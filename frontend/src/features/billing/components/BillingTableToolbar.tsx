@@ -35,7 +35,7 @@ const BillingTableToolbar: React.FC<Props> = ({
           placeholder={t('billing.search_placeholder')}
           value={searchQuery}
           onChange={onSearch}
-          className="pl-8"
+          className="pl-8 w-[240px] sm:w-full"
         />
       </div>
 

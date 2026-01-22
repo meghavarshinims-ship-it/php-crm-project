@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { useEffect, useState } from "react"
 import SendIcon from '@/assets/Contact/SendIcon.svg'
 import clearSvg from '@/assets/clearFilter.svg'
+import { Info } from "lucide-react"
 import { useContactStore } from "@/stores/contactStore"
 import { getApprovedWhatsAppTemplates, getApprovedWhatsAppTemplatesById } from "@/api/contact"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -141,7 +142,7 @@ export function WhatsAppTemplatePopup({
                     body.trim() !== (selectedWhatsAppTemplate.preview_text || ""),
                 button_modified:
                     buttonText.trim() !==
-                    (selectedWhatsAppTemplate.button_text ||  t("whatsapp.default_button")),
+                    (selectedWhatsAppTemplate.button_text || t("whatsapp.default_button")),
                 header_image_added: !!headerFile,
             },
         };
@@ -272,12 +273,20 @@ export function WhatsAppTemplatePopup({
                         </DialogClose>
                     </div>
                     <Separator className="bg-gray-300 h-[1px]" />
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-6 overflow-y-auto pt-4 pb-0">
                         {/* Left Editor */}
                         <div className="flex flex-col gap-2">
                             {/* Template Name */}
                             <div className="flex flex-col gap-2 items-center w-full justify-center">
+                                {/* Info Message */}
+                                <div className="bg-blue-50 border-1 border-blue-200 p-2 rounded w-full flex items-start gap-2">
+                                    <Info className="w-4 h-4 text-blue-500 mt-0.5" />
+                                    <p className="text-xs text-blue-700">
+                                        {t("whatsapp.utility_template_required_msg", "Please select a 'UTILITY' category template to initiate the conversation.")}
+                                    </p>
+                                </div>
+
                                 <Select onValueChange={(value) => {
                                     setSelectedWhatsAppTemplate(templateList.find((item: any) => item.id === value));
                                     setTemplate(value)
@@ -287,7 +296,16 @@ export function WhatsAppTemplatePopup({
                                     </SelectTrigger>
                                     <SelectContent className="w-full">
                                         {templateList?.length > 0 && templateList.map((item: any) => (
-                                            <SelectItem value={item.id}>{item.name}</SelectItem>
+                                            <SelectItem value={item.id} key={item.id}>
+                                                <div className="flex items-center justify-between w-full gap-2">
+                                                    <span className="truncate">{item.name}</span>
+                                                    {item.category === 'UTILITY' && (
+                                                        <span className="bg-blue-100 text-blue-800 text-[10px] px-2 py-0.5 rounded-full uppercase whitespace-nowrap font-medium border border-blue-200">
+                                                            {item.category}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
@@ -299,7 +317,7 @@ export function WhatsAppTemplatePopup({
                                         {t("whatsapp.configure_message")}
                                     </h3>
                                     <p className="text-xs md:text-md text-gray-500">
-                                          {t("whatsapp.select_template_hint")}
+                                        {t("whatsapp.select_template_hint")}
                                     </p>
                                 </div>
                                 <div>
@@ -308,7 +326,7 @@ export function WhatsAppTemplatePopup({
                                     </p>
                                 </div>
                             </div>
-                            
+
                             {/* <div className="hidden md:flex flex-col items-start justify-between h-full ">
                                 <div className="h-full flex flex-col gap-2 w-full">
                                     <div className="rounded-lg">

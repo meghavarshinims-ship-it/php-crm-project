@@ -387,7 +387,7 @@ useEffect(() => {
                         <Input
                             placeholder={t("opportunity.add_opportunity.placeholder_pipeline")}
                             value={pipelineName}
-                            maxLength={150}
+                            maxLength={50}
                             className={`break-words ${nameError || duplicateNameError ? "border-destructive" : ""}`}
                             onChange={(e) => {
                                 setPipelineName(e.target.value);

@@ -78,7 +78,7 @@ function ClientDetail() {
       <PageHeader className="z-[50]" showBackButton backTo={`/${identifier}/contacts/`}>
         <p className="text-lg font-semibold">{industryType === 'homeBuilder' ? t("common.buyer") : t("common.contact")} {t('common.details')}</p>
       </PageHeader>
-      <Main className='pt-0 pb-0 bg-white pl-5'>
+      <Main className='pt-0 pb-0 bg-white pl-3 sm:pl-5'>
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 pl-0 pr-1 sm:pl-2 sm:pr-2 lg:pl-0 lg:pr-1 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden">
 
@@ -108,7 +108,7 @@ function ClientDetail() {
           </div>
 
           {showActivity && (
-            <div className="fixed inset-0 bg-black bg-opacity-30 z-50 lg:hidden">
+            <div className="fixed inset-0 bg-black/40 bg-opacity-30 z-50 lg:hidden">
               <div className="absolute inset-4 bg-white rounded-lg shadow-xl flex flex-col">
                 <div className="flex justify-end p-4 border-b">
                   <X className="cursor-pointer hover:text-red-600" onClick={toggleActivity} />

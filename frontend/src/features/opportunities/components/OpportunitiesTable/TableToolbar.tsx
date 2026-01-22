@@ -179,7 +179,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 placeholder={t('common.search_pipeline')}
                                 value={searchPipelines}
                                 onChange={handlePipeline}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-88 outline-none transition-all
+                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-72 xl:w-88 outline-none transition-all
                                 ${searchPipelines
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}
@@ -222,7 +222,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
+                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] xl:w-[280px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}
@@ -235,8 +235,8 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
     } else {
         return (
             <div className="flex justify-between items-center w-full flex-col lg:flex-row lg:gap-0">
-                <div className="flex items-center justify-between w-full gap-3">
-                    <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row items-end sm:items-center justify-end sm:justify-between w-full gap-3">
+                    <div className="flex items-center gap-2 w-full">
                         <div className="relative">
                             <Search
                                 className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
@@ -247,7 +247,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
+                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[220px] xl:w-[280px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}
@@ -266,7 +266,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                             isLoading={isSearchingPipelines}
                             placeholder={t("opportunity.switch_tab.select_a_pipeline")}
                             searchPlaceholder={t("common.search_pipeline")}
-                            className="w-[180px]"
+                            className="w-full sm:w-[180px]"
                         />
                     )}
 

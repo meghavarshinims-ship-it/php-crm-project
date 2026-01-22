@@ -891,10 +891,7 @@
     "protect": "Proteger",
     "unprotect": "Desproteger",
     "all_tags_listed_below": "Abajo se listan todas las etiquetas",
-    "no_tags_found": "No se encontraron etiquetas",
-    "male": "Hombre",
-    "female": "Mujer",
-    "other": "Otro"
+    "no_tags_found": "No se encontraron etiquetas"
   },
   "employee": {
     "title": "Empleado",
@@ -1164,6 +1161,15 @@
       "slot_interval_type_required": "Seleccione el tipo de intervalo de tiempo",
       "custom_url_required": "La URL personalizada es obligatoria",
       "meeting_color_required": "Por favor seleccione el color de la reunión"
+    },
+    "buttons": {
+      "generate_meet_link": "Generar Enlace de Reunión"
+    },
+    "placeholders": {
+      "choose_location": "Elegir Ubicación"
+    },
+    "messages": {
+      "meeting_link_generated": "Enlace de reunión generado exitosamente"
     }
   },
   "days": {
@@ -1488,7 +1494,26 @@
       "image_size": "El tamaño de la imagen debe ser inferior a 2 MB"
     }
   },
+  "schedule": {
+    "Profile": "Perfil",
+    "profilePlaceholder": "Seleccionar perfil",
+    "selectTimeZone": "Seleccionar zona horaria",
+    "chooseDays": "Elegir días",
+    "Timezone": "Zona horaria",
+    "Dailystarttime": "Hora de inicio diaria",
+    "Dailyendtime": "Hora de finalización diaria",
+    "startDate": "Fecha de inicio de la campaña",
+    "endDate": "Fecha de finalización de la campaña",
+    "selectStartDate": "Seleccionar fecha de inicio",
+    "selectendDate": "Seleccionar fecha de finalización",
+    "maxEmails": "Correos electrónicos máximos por día",
+    "maxLeads": "Máximo de leads por día"
+  },
   "sequence": {
+    "limit": "Límite",
+    "Limitplaceholder": "Ingrese el límite (1–500)",
+    "sent_limit": "El límite debe estar entre 1 y 500",
+    "limitRequired": "El límite es obligatorio",
     "sequence_header": "Secuencias",
     "sequence_list": "Lista de Secuencias",
     "sequence_create": "Crear Secuencia",
@@ -2551,6 +2576,7 @@
     "select_a_template": "Seleccionar una plantilla"
   },
   "software_integration": {
+    "connected_to_account": "Connected to {{account}}",
     "title": "Integración",
     "connect": "Conectar",
     "disconnect": "Desconectar",
@@ -2730,7 +2756,8 @@
       "signout_all_account": "Eliminar todas las cuentas",
       "switching": "Cambiando...",
       "manage_account": "Gestionar cuentas",
-      "switch_account": "Cambiando cuenta..."
+      "switch_account": "Cambiando cuenta...",
+      "connected_accounts": "Cuentas conectadas"
     },
     "linqhive": {
       "name": "Linqhive",
@@ -3654,7 +3681,9 @@
     "showing": "Mostrando",
     "results": "resultados",
     "no_results": "Sin resultados",
-    "rows_per_page": "Filas por página"
+    "rows_per_page": "Filas por página",
+    "go_to_first": "Ir al principio",
+    "go_to_last": "Ir al final"
   },
   "whatsapp_business": {
     "title": "negocios por WhatsApp",
@@ -3733,6 +3762,18 @@
     "spam_complaints_tooltip": "Número de usuarios que marcaron tu mensaje como spam."
   },
   "integrations": {
+    "google_meet": {
+      "name": "Google Meet",
+      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
+      "connected_to": "Connected to {{account}}"
+    },
+    "common": {
+      "connection_failed": "Connection failed",
+      "disconnection_failed": "Disconnection failed",
+      "disconnected_successfully": "Account disconnected",
+      "disconnected_all_successfully": "Signed out from all accounts",
+      "failed_sign_out_all": "Failed to sign out all"
+    },
     "whatsapp": {
       "name": "WhatsApp",
       "description": {
@@ -4164,6 +4205,21 @@
       "account": "Cuenta"
     }
   },
+  "marketing": {
+    "header_marketing": "Marketing"
+  },
+  "filter": {
+    "owner": "Propietario",
+    "followers": "Seguidores",
+    "status": "Estado",
+    "opportunity_source": "Fuente de la oportunidad",
+    "no_results": "Sin resultados",
+    "opportunity_value": "Valor de la oportunidad",
+    "filters": "Filtros",
+    "apply": "Aplicar",
+    "reset": "Restablecer",
+    "no_results_found": "No se encontraron resultados."
+  },
   "email_account": {
     "edit_account": "Editar cuenta",
     "connect_new_account": "Conectar nueva cuenta",
@@ -4212,15 +4268,5 @@
       "smtp_host_required": "El host SMTP es obligatorio",
       "smtp_port_required": "El puerto SMTP es obligatorio"
     }
-  },
-  "pagination": {
-    "go_to_first": "Ir al principio",
-    "go_to_last": "Ir al final",
-    "rows_per_page": "Filas por página",
-    "go_back": "Volver",
-    "next": "Siguiente",
-    "showing": "Mostrando",
-    "results": "resultados",
-    "no_results": "Sin resultados"
   }
 }

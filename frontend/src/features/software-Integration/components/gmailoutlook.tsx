@@ -416,7 +416,7 @@ export default function EmailIntegration() {
                                         </Button>
                                     </PopoverTrigger>
 
-                                    <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                                    <PopoverContent align="start" className="p-0 w-[300px] sm:w-[400px] rounded-xl">
                                         {loading ? (
                                             <AccountListSkeleton />
                                         ) : (

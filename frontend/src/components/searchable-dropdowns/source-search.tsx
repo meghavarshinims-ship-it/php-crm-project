@@ -238,7 +238,7 @@ export const SourceSearch = ({
         }}
       >
         <DialogContent className='sm:max-w-[425px]'>
-          <DialogHeader>
+          <DialogHeader className='text-left'>
             <DialogTitle>{t("contact.add_new_source")}</DialogTitle>
             <DialogDescription>{t("contact.create_new_source")}</DialogDescription>
           </DialogHeader>

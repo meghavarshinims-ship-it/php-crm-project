@@ -75,6 +75,7 @@ interface Sequence {
     step_order?: number;
     whatsapp_template_id?: any
     tag_id?: string[]
+    sent_limit?:number
 
 
 }
@@ -1087,7 +1088,8 @@ export default function SwitchTabs() {
                 step_order: seq.step_order || null,
                 templates: seq?.template,
                 whatsapp_template_id: seq?.whatsapp_template_id,
-                tag_id: seq?.tag_id
+                tag_id: seq?.tag_id,
+                sent_limit:seq?.sent_limit
             }));
 
             // ✅ Enrich sequences with templates
@@ -1255,6 +1257,7 @@ export default function SwitchTabs() {
                                     tag_id: Array.isArray(step.tags)
                                         ? step.tags.map((tag: any) => String(tag.id))
                                         : [],
+                                    sent_limit:step.sent_limit
                                 };
                             }),
 
