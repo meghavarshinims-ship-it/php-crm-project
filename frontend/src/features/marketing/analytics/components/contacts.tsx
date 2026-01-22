@@ -2,6 +2,6 @@
 
 export default function Contacts() {
   return (
-    <div>contacts</div>
+    <div> contacts</div>
   )
 }
