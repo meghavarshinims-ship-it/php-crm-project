@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import {  useState } from 'react'
 import Map, { NavigationControl, Marker, Popup, Source, Layer } from 'react-map-gl/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Lead, RoutePlan, UserLocation } from '../types'
 import { MapLegend } from './map-legend'
-import { useTranslation } from 'react-i18next'
-import { Badge } from '@/components/ui/badge'
+//import { useTranslation } from 'react-i18next'
+//import { Badge } from '@/components/ui/badge'
 
 interface OpenFreeMapViewProps {
     leads: Lead[]
@@ -21,9 +21,9 @@ export function OpenFreeMapView({
     currentRoute,
     userLocation,
     onMarkerClick,
-    hoveredLeadId
+  //  hoveredLeadId
 }: OpenFreeMapViewProps) {
-    const { t } = useTranslation()
+   // const { t } = useTranslation()
     const [popupInfo, setPopupInfo] = useState<Lead | null>(null)
 
     // Filter valid leads

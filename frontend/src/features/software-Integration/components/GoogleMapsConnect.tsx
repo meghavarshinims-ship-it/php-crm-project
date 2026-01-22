@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import { FaMapMarkedAlt } from "react-icons/fa"
 import { connectGoogleMaps, disconnectGoogleMaps, getMapConfig } from "@/api/maps"
-import { useConnectionStatusStore } from "@/stores/connectionStatus"
+//import { useConnectionStatusStore } from "@/stores/connectionStatus"
 import { Loader2 } from "lucide-react"
 
 export function GoogleMapsConnect() {

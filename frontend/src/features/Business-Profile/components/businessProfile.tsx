@@ -1456,7 +1456,7 @@ export const BusinessProfile = () => {
                       disabled={!hasAccess}
                       className={`!placeholder:text-sm w-full rounded-md border py-4.5 pr-20 
                                 !text-sm text-xs placeholder:text-md  sm:text-sm
-                                ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
+                                ${'placeholder:text-gray-400'}`}
                     />
 
                     <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
