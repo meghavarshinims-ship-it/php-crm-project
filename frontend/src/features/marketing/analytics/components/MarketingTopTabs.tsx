@@ -4,13 +4,15 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Main } from "@/components/layout/main";
 import { useTranslation } from "react-i18next";
 import Schedule from "./schedule";
+import Settings from "./settings";
+import Contacts from "./contacts";
 
 export default function MarketingTopTabs() {
     const { t } = useTranslation();
     return (
         <>
             <PageHeader className="border-b">{t("marketing.header_marketing")} </PageHeader>
-            <Main className='pt-0 h-screen bg-white'>
+            <Main className='pt-0 bg-white'>
                 <Tabs defaultValue="analytics" className="w-full gap-0">
                     <TabsList className="border-b rounded-none bg-transparent p-0 w-full justify-start gap-3 mb-4 topTapsMain">
                         <TabsTrigger value="contacts" className="tab-trigger !shadow-none flex-0 px-5 py-3 text-[#64748B]">
@@ -31,7 +33,7 @@ export default function MarketingTopTabs() {
                     </TabsList>
 
                     <TabsContent value="contacts">
-                        <div className="p-3">Contacts page</div>
+                        <div className="p-3"><Contacts /></div>
                     </TabsContent>
 
                     <TabsContent value="sequence">
@@ -43,7 +45,7 @@ export default function MarketingTopTabs() {
                     </TabsContent>
 
                     <TabsContent value="settings">
-                        <div className="p-3">Settings page</div>
+                        <div className="p-3"><Settings/></div>
                     </TabsContent>
 
                     <TabsContent value="analytics">
