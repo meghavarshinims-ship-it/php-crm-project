@@ -889,7 +889,7 @@ export const BusinessProfile = () => {
     permission.includes('settings.business_profile.add') ||
     permission.includes('settings.business_profile.edit')
 
-  const [selectedCountryId, setSelectedCountryId] = useState<string>('')
+ /* const [selectedCountryId, setSelectedCountryId] = useState<string>('')
   console.log("selectedCountryId======<<<", selectedCountryId);
 
   const [userCountry, setUserCountry] = useState('');
@@ -898,6 +898,20 @@ export const BusinessProfile = () => {
   const [userTimezone, setUserTimezone] = useState('');
   console.log("userTimezone=======>><<<", userTimezone);
 
+
+  useEffect(() => {
+    getUserLocation().then((res) => {
+      setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
+      setUserCountry(res?.country?.name);
+      setUserTimezone(res?.timezone?.name);
+
+      if (res?.state) {
+        setSelectedState(String(res?.state?.id));
+        setSelectedStateName(res?.state?.name);
+      }
+    });
+ 
+  }, []);*/
 
   function BusinessProfileSkeleton() {
     return (
