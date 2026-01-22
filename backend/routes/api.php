@@ -58,6 +58,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\TimezoneController;
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
+use App\Http\Controllers\Api\EmailMarketingSettingController;
 // use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\FilesEntryController;
@@ -1053,8 +1054,13 @@ Route::prefix('v1')->group(function () {
 
         // Email Marketing
         Route::get('email-marketing/statistics', [EmailMarketingController::class, 'getStatistics']);
-        Route::match(['post', 'put'], 'email-marketing/{email_marketing}/toggle-status', [EmailMarketingController::class, 'toggleStatus']);
+        Route::post('email-marketing/{email_marketing}/toggle-status', [EmailMarketingController::class, 'toggleStatus']);
+        Route::post('email-marketing/{email_marketing}/update-schedule', [EmailMarketingController::class, 'updateSchedule']);
+        Route::post('email-marketing/{email_marketing}/update-settings', [EmailMarketingController::class, 'updateSettings']);
         Route::apiResource('email-marketing', EmailMarketingController::class);
+
+        // Email Marketing Settings
+        Route::apiResource('email-marketing-settings', EmailMarketingSettingController::class);
 
         // Email Campaigns
         Route::apiResource('email-campaigns', EmailCampaignController::class);
