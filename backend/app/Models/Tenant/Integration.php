@@ -41,6 +41,7 @@ class Integration extends Model
     const PROVIDER_SENDGRID = 'sendgrid';
     const PROVIDER_IMAP_SMTP = 'imap_smtp';
     const PROVIDER_GOOGLE_CALENDAR = 'google_calendar';
+    const PROVIDER_GOOGLE_MAPS = 'google_maps';
     const STATUS_CONNECTED = 'connected';
     const STATUS_DISCONNECTED = 'disconnected';
 

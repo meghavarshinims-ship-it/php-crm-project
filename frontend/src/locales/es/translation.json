@@ -1,5 +1,7 @@
 {
   "common": {
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
     "status": "Estado",
     "active": "Activo",
     "submit": "Enviar",

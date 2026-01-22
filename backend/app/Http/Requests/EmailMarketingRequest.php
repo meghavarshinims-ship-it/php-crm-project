@@ -14,9 +14,11 @@ class EmailMarketingRequest extends FormRequest
 
     public function rules(): array
     {
+        $nameStatusRules = $this->isMethod('post') ? ['required'] : ['nullable'];
+        
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'status' => ['required', Rule::in(['draft', 'opened', 'paused', 'completed'])],
+            'name' => array_merge($nameStatusRules, ['string', 'max:255']),
+            'status' => array_merge($nameStatusRules, [Rule::in(['draft', 'opened', 'paused', 'completed'])]),
             'is_active' => ['nullable', 'boolean'],
             'profile_id' => ['nullable', 'integer'],
             'timezone_id' => ['required', 'integer'],

@@ -245,6 +245,10 @@ export default function DayView({ date }: DayViewProps) {
         onClose={() => setOpenAddDialog(false)}
         selectedDate={selectedDateForAdd}
         onReset={() => { }}
+        onSaveSuccess={(id) => {
+          setSelectedEventId(String(id))
+          setOpenViewDialog(true)
+        }}
       />
     </div>
   )

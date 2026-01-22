@@ -58,10 +58,12 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\TimezoneController;
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
+use App\Http\Controllers\Api\EmailMarketingSettingController;
 // use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
+use App\Http\Controllers\Api\MapsIntegrationController;
 use App\Http\Controllers\Api\GoogleCalendarController;
 use App\Http\Controllers\Api\OutlookCalendarController;
 use App\Http\Controllers\Api\ZoomController;
@@ -441,6 +443,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/all', [WorkspaceIntegrationController::class, 'getIntegrations']);
             Route::put('/update/{id}', [WorkspaceIntegrationController::class, 'updateIntegration']);
             Route::delete('/{id}', [WorkspaceIntegrationController::class, 'deleteIntegration']);
+        });
+
+        Route::prefix('integrations/maps')->group(function () {
+            Route::get('config', [MapsIntegrationController::class, 'getConfig']);
+            Route::post('google', [MapsIntegrationController::class, 'connectGoogle']);
+            Route::post('google/disconnect', [MapsIntegrationController::class, 'disconnectGoogle']);
         });
 
         Route::prefix('email-settings')->group(function () {
@@ -1058,8 +1066,13 @@ Route::prefix('v1')->group(function () {
 
         // Email Marketing
         Route::get('email-marketing/statistics', [EmailMarketingController::class, 'getStatistics']);
-        Route::match(['post', 'put'], 'email-marketing/{email_marketing}/toggle-status', [EmailMarketingController::class, 'toggleStatus']);
+        Route::post('email-marketing/{email_marketing}/toggle-status', [EmailMarketingController::class, 'toggleStatus']);
+        Route::post('email-marketing/{email_marketing}/update-schedule', [EmailMarketingController::class, 'updateSchedule']);
+        Route::post('email-marketing/{email_marketing}/update-settings', [EmailMarketingController::class, 'updateSettings']);
         Route::apiResource('email-marketing', EmailMarketingController::class);
+
+        // Email Marketing Settings
+        Route::apiResource('email-marketing-settings', EmailMarketingSettingController::class);
 
         // Email Campaigns
         Route::apiResource('email-campaigns', EmailCampaignController::class);

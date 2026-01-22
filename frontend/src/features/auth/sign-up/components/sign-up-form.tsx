@@ -21,6 +21,7 @@ import { api, Category, handleApiError, useCategories } from '@/lib/api'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
+import { getUserLocation } from '@/api/Employee'
 
 type SignUpFormProps = HTMLAttributes<HTMLFormElement>
 
@@ -103,13 +104,12 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const response = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await response.json()
-        if (data.country) {
-          const detectedCountry = data.country.toLowerCase()
+        const data = await getUserLocation()
+        if (data?.country) {
+          const detectedCountry = data.country.iso_code?.toLowerCase() || 'in'
           setDefaultCountry(detectedCountry)
-          if (data.country_calling_code) {
-            setPhoneCountryCode(data.country_calling_code.replace('+', ''))
+          if (data.country.phone_code) {
+            setPhoneCountryCode(String(data.country.phone_code).replace('+', ''))
           }
         }
       } catch (error) {

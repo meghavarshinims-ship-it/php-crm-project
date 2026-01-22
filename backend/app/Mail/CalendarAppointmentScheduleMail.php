@@ -7,6 +7,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Carbon\Carbon;
 
 class CalendarAppointmentScheduleMail extends Mailable
 {
@@ -32,8 +33,14 @@ class CalendarAppointmentScheduleMail extends Mailable
         $timezone = $this->calendar->timezone->name ?? 'UTC';
 
         // Convert appointment times to calendar timezone
-        $startTime = $this->appointment->start_time->copy()->setTimezone($timezone);
-        $endTime = $this->appointment->end_time->copy()->setTimezone($timezone);
+        // Handle both Carbon instance and string formats
+        $startTime = $this->appointment->start_time instanceof Carbon
+            ? $this->appointment->start_time->copy()->setTimezone($timezone)
+            : Carbon::parse($this->appointment->start_time, 'UTC')->setTimezone($timezone);
+        
+        $endTime = $this->appointment->end_time instanceof Carbon
+            ? $this->appointment->end_time->copy()->setTimezone($timezone)
+            : Carbon::parse($this->appointment->end_time, 'UTC')->setTimezone($timezone);
         // Generate ICS content dynamically
         $this->icsContent = generateICS([
             'title' => $this->appointment->appointment_title ?? 'Appointment with ' . $this->company['name'],
@@ -51,12 +58,19 @@ class CalendarAppointmentScheduleMail extends Mailable
      */
     public function envelope(): Envelope
     {
-        $start = $this->appointment->start_time;
-        $end = $this->appointment->end_time;
         $timezone = $this->calendar->timezone->name ?? 'UTC';
+        
+        // Handle both Carbon instance and string formats
+        $start = $this->appointment->start_time instanceof Carbon
+            ? $this->appointment->start_time->setTimezone($timezone)
+            : Carbon::parse($this->appointment->start_time, 'UTC')->setTimezone($timezone);
+        
+        $end = $this->appointment->end_time instanceof Carbon
+            ? $this->appointment->end_time->setTimezone($timezone)
+            : Carbon::parse($this->appointment->end_time, 'UTC')->setTimezone($timezone);
 
-        $startFormatted = $start->timezone($timezone)->format('D d M Y h:i A');
-        $endFormatted = $end->timezone($timezone)->format('h:i A');
+        $startFormatted = $start->format('D d M Y h:i A');
+        $endFormatted = $end->format('h:i A');
 
         $subject = sprintf(
             'Appointment Scheduled with %s: %s - %s (%s) (%s)',
