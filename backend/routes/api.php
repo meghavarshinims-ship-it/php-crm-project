@@ -143,7 +143,7 @@ Route::get('/fetch-leads', function () {
 
 Route::prefix('v1')->group(function () {
 
-    
+
 
     Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
     //----------------------------------
@@ -202,7 +202,7 @@ Route::prefix('v1')->group(function () {
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     Route::post('/it-matrix/login', [\App\Http\Controllers\Api\ItMatrixController::class, 'login']);
-     Route::post('/it-matrix/import-matrix', [\App\Http\Controllers\Api\ItMatrixController::class, 'importMatrix']);
+    Route::post('/it-matrix/import-matrix', [\App\Http\Controllers\Api\ItMatrixController::class, 'importMatrix']);
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
 
@@ -316,7 +316,7 @@ Route::prefix('v1')->group(function () {
 
     // after login
     Route::prefix('workspace')->group(function () {
-            Route::get('/callback/{type}', [MailController::class, 'callback']);
+        Route::get('/callback/{type}', [MailController::class, 'callback']);
     });
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('workspace')->group(function () {
@@ -327,13 +327,13 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [GoogleCalendarController::class, 'redirect']);
             Route::get('status', [GoogleCalendarController::class, 'status']);
             Route::post('disconnect', [GoogleCalendarController::class, 'disconnect']);
-            
+
             Route::get('connected-accounts', [GoogleCalendarController::class, 'getConnectedAccounts']);
             Route::post('set-default-account', [GoogleCalendarController::class, 'setDefaultAccount']);
-            
+
             Route::post('create-meeting', [GoogleCalendarController::class, 'createMeeting']);
             Route::post('create-meeting-advanced', [GoogleCalendarController::class, 'createMeetingAdvanced']);
-            
+
             Route::get('calendars', [GoogleCalendarController::class, 'listCalendars']);
             Route::get('events', [GoogleCalendarController::class, 'listEvents']);
         });
@@ -351,11 +351,11 @@ Route::prefix('v1')->group(function () {
             Route::post('disconnect', [ZoomController::class, 'disconnect']);
             Route::post('create-meeting', [ZoomController::class, 'createMeeting']);
         });
-       
+
 
         Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
-         Route::prefix('whatapp-sequences')->group(function () {
-            Route::post('/{id}', [EmailSequenceController::class, 'whatapp']); 
+        Route::prefix('whatapp-sequences')->group(function () {
+            Route::post('/{id}', [EmailSequenceController::class, 'whatapp']);
         });
         Route::prefix('custom-folders')->group(function () {
             Route::get('/all', [CustomFolderController::class, 'indexByType']);
@@ -524,9 +524,9 @@ Route::prefix('v1')->group(function () {
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
         Route::get('/employee-list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
-        
+
         Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeDropdown']);
-        
+
         Route::get('/employees/sales_agents', [\App\Http\Controllers\Api\EmployeeController::class, 'listSalesAgents']);
         Route::get('/employees/supervisors', [\App\Http\Controllers\Api\EmployeeController::class, 'listSupervisors']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
@@ -613,7 +613,7 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::get("notification-count", [NotificationController::class, "notificationCount"]);
-        
+
         //Notifications Routes
         Route::prefix('notifications')->group(function () {
             // List all notifications with filters + pagination
@@ -692,7 +692,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource("home-designs-status", HomeDesignStatusController::class);
 
 
-                // Products
+        // Products
         //----------------------------------
         Route::get("products/list", [ProductController::class, "list"]);
         Route::post("delete-products", [\App\Http\Controllers\Api\ProductController::class, "deleteProducts"]);
@@ -706,7 +706,7 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get("contacts/geocoded", [\App\Http\Controllers\Api\GeocodedContactsController::class, "index"]);
 
-        
+
         // Model Homes
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
@@ -846,23 +846,23 @@ Route::prefix('v1')->group(function () {
 
         // Contacts Routes
         //----------------------------------
-         Route::get('/contacts/email-campaign', [ContactsController::class, 'getContactsForEmailCampaign']);
+        Route::get('/contacts/email-campaign', [ContactsController::class, 'getContactsForEmailCampaign']);
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
         Route::get('/contacts_list', [ContactsController::class, 'listContacts']);
         Route::get('/edit_contact_details/{contact}', [ContactsController::class, 'showForEdit']);
         Route::get('/contacts_dropdown', [ContactsController::class, 'contactsDropdown']);
         Route::get('/appointment_list', [CalendarAppointmentController::class, 'appointment_list']);
 
-         Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
+        Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
         Route::post('/contacts-upload-file', [ContactUploadController::class, 'store']);
-       // Route::get('/contacts-upload-mapping/{upload_id}', [ContactUploadController::class, 'getMappingArray']);
+        // Route::get('/contacts-upload-mapping/{upload_id}', [ContactUploadController::class, 'getMappingArray']);
         Route::post('/contacts-upload-mapping-save/{upload_id}', [ContactUploadController::class, 'savemapping']);
         Route::get('/contact-uploads/{upload_id}/logs', [ContactUploadController::class, 'getUploadLogs']);
         Route::get('/contact-download-logs/{upload_id}', [ContactUploadController::class, 'downloadCsv']);
 
         // contact list api
         Route::get('/contacts-emails', [ContactsController::class, 'getContactEmailsForDropdown']);
-       
+
 
         // Add Contact Documents
         //----------------------------------
@@ -966,7 +966,7 @@ Route::prefix('v1')->group(function () {
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
         Route::get('calendar-appointment-list', [CalendarAppointmentController::class, 'list']);
         Route::get('calendar-appointment/{id}/details', [CalendarAppointmentController::class, 'showDetail']);
-              // Get single appointment
+        // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
@@ -1069,6 +1069,7 @@ Route::prefix('v1')->group(function () {
         Route::post('email-marketing/{email_marketing}/toggle-status', [EmailMarketingController::class, 'toggleStatus']);
         Route::post('email-marketing/{email_marketing}/update-schedule', [EmailMarketingController::class, 'updateSchedule']);
         Route::post('email-marketing/{email_marketing}/update-settings', [EmailMarketingController::class, 'updateSettings']);
+        Route::get('email-marketing/report', [EmailMarketingController::class, 'getreport']);
         Route::apiResource('email-marketing', EmailMarketingController::class);
 
         // Email Marketing Settings
@@ -1265,9 +1266,9 @@ Route::prefix('v1')->group(function () {
         // Outlook endpoints
         //----------------------------------
         Route::get('/connected-account', [EmailLogController::class, 'getConnectedAccount']);
-        Route::post('/sign-out-all-account', [EmailLogController::class,'signOutAllAccount']);
-        Route::post('/disconnect-selected-account', [EmailLogController::class,'disconnectSelectedAcc']);
-        Route::post('/activate-email', [EmailLogController::class,'activateEmail']);
+        Route::post('/sign-out-all-account', [EmailLogController::class, 'signOutAllAccount']);
+        Route::post('/disconnect-selected-account', [EmailLogController::class, 'disconnectSelectedAcc']);
+        Route::post('/activate-email', [EmailLogController::class, 'activateEmail']);
         Route::get('/outlook/auth-url', [OutlookController::class, 'getAuthUrl']);
         Route::get('/outlook/integration', [OutlookController::class, 'getOutlookIntegration']);
         Route::delete('/outlook/integration', [OutlookController::class, 'deleteOutlookIntegration']);
@@ -1296,11 +1297,11 @@ Route::prefix('v1')->group(function () {
         // Stripe Connect routes
         Route::prefix('stripe')
             ->group(function () {
-            Route::get('/connect', [StripeConnectController::class, 'connect']);
-            Route::get('/connect/status', [StripeConnectController::class, 'status']);
-            Route::post('/connect/disconnect', [StripeConnectController::class, 'disconnect']);
-            Route::get('/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
-        });
+                Route::get('/connect', [StripeConnectController::class, 'connect']);
+                Route::get('/connect/status', [StripeConnectController::class, 'status']);
+                Route::post('/connect/disconnect', [StripeConnectController::class, 'disconnect']);
+                Route::get('/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+            });
 
         // Ninja Support URL
         //----------------------------------
