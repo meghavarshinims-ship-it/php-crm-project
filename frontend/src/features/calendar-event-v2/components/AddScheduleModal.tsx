@@ -71,6 +71,7 @@ interface AddScheduleModalProps {
   selectedDate?: Date | null
   contactInvalidateQueries?: () => void
   onReset?: () => void
+  onSaveSuccess?: (id: string | number) => void
 }
 
 // ✅ Static time list like Google Calendar (12:00 AM → 11:30 PM, 30-min steps)
@@ -137,7 +138,8 @@ export default function AddScheduleModal({
   selectedDate,
   appointmentSource = "Calendar Source",
   onReset,
-  contactInvalidateQueries
+  contactInvalidateQueries,
+  onSaveSuccess
 }: AddScheduleModalProps) {
 
   const queryClient = useQueryClient()
@@ -173,75 +175,7 @@ export default function AddScheduleModal({
     }
   }, [open])
 
-  const handleGenerateGoogleMeet = async () => {
-    if (!title.trim()) {
-      toast.error(t('calendar.errors.title_required'), { duration: 3000 })
-      return
-    }
-    if (!contacts || contacts.length === 0) {
-      setErrors((prev) => ({
-        ...prev,
-        contact: t('calendar.guests_required', 'Please select at least one guest'),
-      }))
-      return
-    }
-    if (!startDate || !endDate) {
-      toast.error(t('calendar.errors.date_required'), { duration: 3000 })
-      return
-    }
 
-    if (!selectedGoogleAccountId) {
-      toast.error(t('calendar.errors.google_account_required'), { duration: 3000 })
-      return
-    }
-
-    setIsGeneratingLink(true)
-    try {
-      const payload = {
-        summary: title,
-        start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
-        end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
-        description: description || "",
-        timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-        color: selectedColor || "#4DB251",
-        attendees: [
-          ...externalGuests,
-          ...contacts.map((c: any) => c.email)
-        ],
-        reminders: [
-          { method: 'popup', minutes: reminderTime || 10 },
-          { method: 'email', minutes: 30 }
-        ]
-      }
-
-      console.log("Generating Meet Link with payload:", payload, "Account ID:", selectedGoogleAccountId)
-
-      const res = await createGoogleCalendarMeeting(payload, Number(selectedGoogleAccountId))
-      console.log("Generate Meet Response:", res)
-
-      if (res && (res.meet_link || res.html_link)) {
-        // Prefer meet_link, fallback to html_link or event link
-        const link = res.meet_link || res.html_link
-        setMeetingLink(link)
-        setPlatformIcon(GoogleMeetIcon)
-        toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
-
-        // Ensure the input updates
-        setTimeout(() => {
-          const input = document.getElementById("meeting-link-input") as HTMLInputElement
-          if (input) input.value = link
-        }, 100)
-
-      } else {
-        toast.error(t('calendar.errors.no_meeting_link'), { duration: 3000 })
-      }
-    } catch (error) {
-      console.error("Generate Meet Error:", error)
-      toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
-    } finally {
-      setIsGeneratingLink(false)
-    }
-  }
 
   // Date/time as local-datetime strings (for <input type="datetime-local">)
   const toLocalInput = (d: Date) => {
@@ -663,6 +597,54 @@ export default function AddScheduleModal({
 
     setIsSaving(true)
 
+    // --- INTEGRATED GOOGLE MEET GENERATION ---
+    let finalMeetingLink = meetingLink;
+
+    if (locationType === 'Online' && googleAccounts.length > 0 && !meetingLink && selectedGoogleAccountId) {
+      setIsGeneratingLink(true);
+      try {
+        const meetPayload = {
+          summary: title,
+          start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
+          end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
+          description: description || "",
+          timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+          color: selectedColor || "#4DB251",
+          attendees: [
+            ...externalGuests,
+            ...contacts.map((c: any) => c.email)
+          ],
+          reminders: [
+            { method: 'popup', minutes: reminderTime || 10 },
+            { method: 'email', minutes: 30 }
+          ]
+        }
+
+        const res = await createGoogleCalendarMeeting(meetPayload, Number(selectedGoogleAccountId))
+
+        if (res && (res.meet_link || res.html_link)) {
+          finalMeetingLink = res.meet_link || res.html_link
+          setMeetingLink(finalMeetingLink)
+          setPlatformIcon(GoogleMeetIcon)
+          toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
+        } else {
+          toast.error(t('calendar.errors.no_meeting_link'), { duration: 3000 })
+          setIsSaving(false);
+          setIsGeneratingLink(false);
+          return;
+        }
+      } catch (error) {
+        console.error("Generate Meet Error:", error)
+        toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
+        setIsSaving(false);
+        setIsGeneratingLink(false);
+        return;
+      } finally {
+        setIsGeneratingLink(false);
+      }
+    }
+    // -----------------------------------------
+
     // ✅ No API slots now — just trust startDate & endDate
     const manualStart = new Date(startDate);
     const manualEnd = new Date(endDate);
@@ -690,7 +672,7 @@ export default function AddScheduleModal({
       start_time: formattedStart,
       end_time: formattedEnd,
       meeting_location: locationType,
-      meeting_url: locationType === "Online" ? meetingLink.trim() || null : null,
+      meeting_url: locationType === "Online" ? finalMeetingLink.trim() || null : null,
       person_address: locationType === "In Person" ? location : null,
       additional_info: description || "",
       user_timezone: popTimezone || "UTC",
@@ -707,11 +689,18 @@ export default function AddScheduleModal({
         await axios.put(`/calendar-appointment/event/${appointmentId}`, payload)
         toast.success(t('calendar.update_appointment_success'), { duration: 3000 })
         queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] })
+        if (onSaveSuccess) onSaveSuccess(appointmentId);
       } else {
-        await createAppointment(payload)
+        const response: any = await createAppointment(payload)
         toast.success(t('calendar.create_appointment_success'), { duration: 3000 })
         if (opportunityId) {
           navigate({ to: `/${identifier}/opportunities/` })
+        }
+
+        // Try to get ID from response
+        const newId = response?.data?.id || response?.id;
+        if (onSaveSuccess && newId) {
+          onSaveSuccess(newId);
         }
       }
       if (contactInvalidateQueries) {
@@ -1481,17 +1470,10 @@ export default function AddScheduleModal({
           </Button>
 
           {/* Main Action Button */}
-          {locationType === 'Online' && googleAccounts.length > 0 && !meetingLink ? (
-            <Button onClick={handleGenerateGoogleMeet} disabled={isGeneratingLink || isSaving}>
-              {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4" />}
-              {t('calendar.buttons.generate_meet_link')}
-            </Button>
-          ) : (
-            <Button onClick={handleSave} disabled={isSaving}>
-              {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {isEditMode ? t('common.update') : t('common.save')}
-            </Button>
-          )}
+          <Button onClick={handleSave} disabled={isSaving || isGeneratingLink}>
+            {(isSaving || isGeneratingLink) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+            {isEditMode ? t('common.update') : t('common.save')}
+          </Button>
 
         </div>
       </div>
@@ -2107,24 +2089,17 @@ export default function AddScheduleModal({
             </Button>
 
             {/* Main Action Button */}
-            {locationType === 'Online' && googleAccounts.length > 0 && !meetingLink ? (
-              <Button onClick={handleGenerateGoogleMeet} disabled={isGeneratingLink || isSaving} type="button">
-                {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4" />}
-                Generate Meet Link
-              </Button>
-            ) : (
-              <Button onClick={handleSave} disabled={isSaving} type="button">
-                {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+            <Button onClick={handleSave} disabled={isSaving || isGeneratingLink} type="button">
+              {(isSaving || isGeneratingLink) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
 
-                {isSaving
-                  ? isEditMode
-                    ? t('common.updating', 'Updating...')
-                    : t('common.saving', 'Saving...')
-                  : isEditMode
-                    ? t('common.update', 'Update')
-                    : t('common.save', 'Save')}
-              </Button>
-            )}
+              {isSaving || isGeneratingLink
+                ? isEditMode
+                  ? t('common.updating', 'Updating...')
+                  : t('common.saving', 'Saving...')
+                : isEditMode
+                  ? t('common.update', 'Update')
+                  : t('common.save', 'Save')}
+            </Button>
           </div>
         </div>
       </DialogContent>

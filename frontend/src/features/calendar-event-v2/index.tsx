@@ -9,6 +9,7 @@ import MonthView from './components/month-view'
 import Sidebar from './components/sidebar'
 import WeekView from './components/week-view'
 import AddScheduleModal from "./components/AddScheduleModal"
+import ViewScheduleModal from './components/ViewScheduleModal'
 import { useTranslation } from "react-i18next"
 import {
   CalendarProvider,
@@ -31,12 +32,14 @@ function CalendarHome() {
   const { t } = useTranslation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [openModal, setOpenModal] = useState(false)
+  const [viewModalOpen, setViewModalOpen] = useState(false)
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const { setOpen } = useSidebar()
 
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 1280) {
-        setOpen(false) // Collapse App Sidebar
+        // setOpen(false) // Collapse App Sidebar
         setSidebarOpen(true) // Collapse Internal Sidebar (true = hidden)
       }
     }
@@ -85,7 +88,23 @@ function CalendarHome() {
             {calendarType === 'week' && <WeekView date={currentDate} />}
             {calendarType === 'month' && <MonthView date={currentDate} />}
           </div>
-          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} onReset={() => { }} />
+
+          <AddScheduleModal
+            open={openModal}
+            onClose={() => setOpenModal(false)}
+            onReset={() => { }}
+            onSaveSuccess={(id) => {
+              setSelectedEventId(String(id))
+              setViewModalOpen(true)
+            }}
+          />
+
+          <ViewScheduleModal
+            open={viewModalOpen}
+            onClose={() => setViewModalOpen(false)}
+            appointmentId={selectedEventId}
+            onReset={() => { }}
+          />
         </div>
       </Main>
     </>
