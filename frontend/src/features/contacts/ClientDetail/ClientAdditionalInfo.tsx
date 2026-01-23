@@ -792,32 +792,48 @@ export function ChatSection({
 
             setIsLoading(true);
 
-            try {
-                await sendMessageMutation(formData);
-                updateMessageStatus(messageId, "sent");
-                setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
+            sendMessageMutation(formData, {
+                onSuccess: () => {
+                    updateMessageStatus(messageId, "sent");
+                    setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
+                    invalidateContactQueries(contactId);
+                    toast.success(t('contact.details.sms.message_sent_success'), { duration: 3000 });
+                    setIsLoading(false);
+                },
+                onError: (error: any) => {
+                    console.error("Error sending message:", error);
+                    updateMessageStatus(messageId, "failed");
 
-                invalidateContactQueries(contactId);
-                toast.success(t('contact.details.sms.message_sent_success'), { duration: 3000 });
-            } catch (error: any) {
-                console.error("Error sending message:", error);
-                updateMessageStatus(messageId, "failed");
-
-                let errorMsg = t('contact.details.sms.message_send_failed');
-                if (error?.response?.data?.message) {
-                    errorMsg = error.response.data.message;
-                } else if (error?.message) {
-                    errorMsg = error.message;
+                    let errorMsg = t('contact.details.sms.message_send_failed');
+                    if (error?.response?.data?.data?.response) {
+                        try {
+                            const rawResponse = error.response.data.data.response;
+                            if (typeof rawResponse === 'string') {
+                                const parsedResponse = JSON.parse(rawResponse);
+                                if (parsedResponse.error) {
+                                    errorMsg = parsedResponse.error;
+                                }
+                            }
+                        } catch (e) {
+                            if (typeof error.response.data.data.response === 'string') {
+                                errorMsg = error.response.data.data.response;
+                            }
+                        }
+                    } else if (error?.response?.data?.message) {
+                        errorMsg = error.response.data.message;
+                    } else if (error?.message) {
+                        errorMsg = error.message;
+                    }
+                    
+                    toast.error(
+                        typeof errorMsg === "string" && errorMsg.trim()
+                            ? errorMsg
+                            : t('contact.details.sms.message_send_failed'),
+                        { duration: 3000 }
+                    );
+                    setIsLoading(false);
                 }
-                toast.error(
-                    typeof errorMsg === "string" && errorMsg.trim()
-                        ? errorMsg
-                        : t('contact.details.sms.message_send_failed'),
-                    { duration: 3000 }
-                );
-            } finally {
-                setIsLoading(false);
-            }
+            });
 
             setInput("");
         } else {
