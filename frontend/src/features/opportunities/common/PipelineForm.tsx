@@ -464,8 +464,11 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                 toast.success(t("opportunity.pipeline_updated_successfully"), { duration: 3000 });
                 setSelectedPipeline(editDataId)
             } else {
-                await CreatePiplines(payload)
+                const newPipeline = await CreatePiplines(payload)
                 toast.success(t("opportunity.pipeline_added_successfully"), { duration: 3000 });
+                if (newPipeline && newPipeline.id) {
+                    setSelectedPipeline(newPipeline.id)
+                }
             }
 
             resetForm();

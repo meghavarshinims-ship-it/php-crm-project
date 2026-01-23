@@ -101,10 +101,11 @@ export default function OpportunitiesTable() {
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
     // Fetch pipelines using TanStack Query
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
-        queryKey: ['pipelines', i18n.language],
+        queryKey: ['pipelines', i18n.language, isAnyThingChangedInOpportunities],
         queryFn: async () => {
             const pipes = await getPipelines({}, i18n.language);
             return pipes;
