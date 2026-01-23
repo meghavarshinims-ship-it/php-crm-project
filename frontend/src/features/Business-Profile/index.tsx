@@ -17,7 +17,7 @@ export default function BusinessProfilePage() {
                             {t("bussiness_profile.company_profile_heading")}
                             
                         </h2>
-                        <p className="hidden md:block lg:text-md text-muted-foreground text-sm font-normal pt-1">
+                        <p className="hidden md:hidden lg:text-md text-muted-foreground text-sm font-normal pt-1">
                            {t("bussiness_profile.company_profile_desc")}
                         </p>
                     </div>
