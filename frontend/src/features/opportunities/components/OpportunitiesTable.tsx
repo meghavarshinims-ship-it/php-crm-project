@@ -101,10 +101,11 @@ export default function OpportunitiesTable() {
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
     // Fetch pipelines using TanStack Query
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
-        queryKey: ['pipelines', i18n.language],
+        queryKey: ['pipelines', i18n.language, isAnyThingChangedInOpportunities],
         queryFn: async () => {
             const pipes = await getPipelines({}, i18n.language);
             return pipes;
@@ -117,7 +118,7 @@ export default function OpportunitiesTable() {
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities);
 
     useEffect(() => {
-        if (pipelineData && pipelineData.length > 0) {
+        if (pipelineData && pipelineData.length > 0 && !isLoadingPipelines) {
             setPipelineData(pipelineData);
 
             // Check if currently selected pipeline exists in the new data
@@ -127,7 +128,7 @@ export default function OpportunitiesTable() {
                 setSelectedPipeline(pipelineData[0]?.id?.toString() || "");
             }
         }
-    }, [pipelineData, setPipelineData, selectedPipeline, setSelectedPipeline]);
+    }, [pipelineData, isLoadingPipelines, setPipelineData, selectedPipeline, setSelectedPipeline]);
 
     const loading = isLoadingPipelines;
 

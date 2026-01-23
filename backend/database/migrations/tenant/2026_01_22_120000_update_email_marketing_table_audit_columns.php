@@ -49,12 +49,12 @@ return new class extends Migration
         Schema::table('email_marketing', function (Blueprint $table) {
             // Restore record_status column
             $table->tinyInteger('record_status')->default(1)->index();
-            
+
             // Reverse: drop audit columns and restore timestamps
             if (Schema::hasColumn('email_marketing', 'created_by')) {
                 $table->dropColumn(['created_by', 'updated_by', 'created_at', 'updated_at']);
             }
-            
+
             $table->timestamps();
         });
     }

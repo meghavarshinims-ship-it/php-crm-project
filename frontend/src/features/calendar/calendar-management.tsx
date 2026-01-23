@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useParams, useRouter } from '@tanstack/react-router'
+import { useState, useEffect } from 'react'
+import { useParams, useRouter, useSearch } from '@tanstack/react-router'
 import { Archive, ArchiveRestore, Check, Copy, LoaderCircle, MoreVertical, Search, Share2, Trash2, X } from 'lucide-react'
 import showEmptyIconCalender from '@/assets/calender_management.svg'
 import { usePermissionStore } from '@/stores/permissionStore'
@@ -35,16 +35,31 @@ export default function CalendarManagement() {
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/',
   })
+
+  // Use useSearch hook to get query params
+  const search = useSearch({ from: '/$identifier/_authenticated/calendar/' })
+  const navigate = useRouter().navigate
+
   const { mutateAsync: deleteCalendar, isPending: isDeleting } =
     useDeleteCalendar()
 
-  const [searchTerm, setSearchTerm] = useState('')
-  const [statusFilter, setStatusFilter] = useState('All')
-  const [typeFilter, setTypeFilter] = useState('All')
-  const [ownedByFilter, setOwnedByFilter] = useState('All')
-  const [currentPage, setCurrentPage] = useState(1)
-  const [currentPageSize, setCurrentPageSize] = useState(25)
+  // Derived state from search params
+  const searchTerm = search.q || ''
+  const statusFilter = search.status || 'All'
+  const typeFilter = search.type || 'All'
+  const ownedByFilter = search.ownedBy || 'All'
+  const currentPage = search.page || 1
+  const currentPageSize = search.pageSize || 25
+
   const [selectedCalendars, setSelectedCalendars] = useState<number[]>([])
+
+  // Helper to update search params
+  const updateSearch = (newParams: any) => {
+    navigate({
+      search: (prev: any) => ({ ...prev, ...newParams }),
+      replace: true,
+    })
+  }
 
   const handleSelectCalendar = (id: number, checked: boolean) => {
     if (checked) {
@@ -58,26 +73,26 @@ export default function CalendarManagement() {
     getState: () => ({
       pagination: { pageIndex: currentPage - 1, pageSize: currentPageSize },
     }),
-    setPageIndex: (index: number) => setCurrentPage(index + 1),
-    setPageSize: (size: number) => setCurrentPageSize(size),
+    setPageIndex: (index: number) => updateSearch({ page: index + 1 }),
+    setPageSize: (size: number) => updateSearch({ pageSize: size }),
     getCanPreviousPage: () => currentPage > 1,
     getCanNextPage: () =>
       currentPage < (listCalenderResponse?.meta?.last_page ?? 1),
-    previousPage: () => setCurrentPage(Math.max(1, currentPage - 1)),
-    nextPage: () => setCurrentPage(currentPage + 1),
+    previousPage: () => updateSearch({ page: Math.max(1, currentPage - 1) }),
+    nextPage: () => updateSearch({ page: currentPage + 1 }),
     getPageCount: () => listCalenderResponse?.meta?.last_page ?? 1,
   }
 
   const [searchValue, setSearchValue] = useState('')
-  // Debounce search value to avoid too many API calls
-  const debouncedSearchValue = useDebounce(searchValue, 500) // 300ms delay
+  // Debounce search value to avoid too many API calls (for team member dropdown)
+  const debouncedSearchValue = useDebounce(searchValue, 500)
+
   // Fetch team members using the debounced search value
   const { data: teamMember, isLoading: teamMemberLoading } = useListTeamMembers(
     {
       q: debouncedSearchValue,
       lang: i18n.language,
     },
-
   )
 
   const { mutateAsync: duplicateCalendar, isPending: isDuplicating } =
@@ -87,7 +102,30 @@ export default function CalendarManagement() {
   const { mutateAsync: toggleCalendarStatus, isPending: isToggling } =
     useToggleStatus()
 
-  const debouncedSearchTerm = useDebounce(searchTerm, 500)
+  // Use debounced search term for API call
+
+
+  // Update query on debounce search change
+  // Note: Since we are controlling the input via URL, we need to defer the API call or update URL on debounce.
+  // Ideally, input should update local state, and debounce should update URL.
+  // For simplicity + URL sync, we can let user type in input (local state) -> debounce -> update URL.
+  // But here we are making the input fully controlled by URL for "Hard Refresh" support. 
+  // To avoid laggy input, let's keep a local state for the input field only, and sync it to URL on debounce.
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm)
+
+  // Sync local search term with URL when URL changes explicitly (e.g. navigation)
+  useEffect(() => {
+    setLocalSearchTerm(searchTerm)
+  }, [searchTerm])
+
+  // Sync debounce to URL
+  const debouncedLocalSearch = useDebounce(localSearchTerm, 500)
+  useEffect(() => {
+    if (debouncedLocalSearch !== searchTerm) {
+      updateSearch({ q: debouncedLocalSearch, page: 1 }) // Reset to page 1 on search
+    }
+  }, [debouncedLocalSearch])
+
 
   const { data: listCalenderResponse, isLoading: loadingCalendars, isFetching: isFetchingCalendars } =
     useListCalendars({
@@ -96,22 +134,29 @@ export default function CalendarManagement() {
       team_member_id: ownedByFilter === 'All' ? undefined : ownedByFilter,
       status: statusFilter === 'All' ? undefined : statusFilter?.toLowerCase(),
       type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
-      q: debouncedSearchTerm,
+      q: searchTerm, // Use the URL source of truth
       lang: i18n.language
     })
 
   const filters = {
-    search: debouncedSearchTerm,
+    search: searchTerm,
     status: statusFilter === 'All' ? undefined : statusFilter?.toLowerCase(),
     type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
     ownedBy: ownedByFilter === 'All' ? undefined : ownedByFilter,
   }
 
   const clearFilters = () => {
-    setSearchTerm('')
-    setStatusFilter('All')
-    setTypeFilter('All')
-    setOwnedByFilter('All')
+    setLocalSearchTerm('')
+    navigate({
+      search: (prev: any) => ({
+        ...prev,
+        q: '',
+        status: undefined,
+        type: undefined,
+        ownedBy: undefined,
+        page: 1
+      }),
+    })
   }
 
   const handleDeleteCalendar = async (id: string) => {
@@ -150,8 +195,8 @@ export default function CalendarManagement() {
               <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
               <Input
                 placeholder={t('calendar.search_placeholder')}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={localSearchTerm}
+                onChange={(e) => setLocalSearchTerm(e.target.value)}
                 className='pl-10'
               />
             </div>
@@ -161,7 +206,7 @@ export default function CalendarManagement() {
               label={t('calendar.status')}
               value={statusFilter}
               className='w-full sm:w-auto'
-              onValueChange={setStatusFilter}
+              onValueChange={(val) => updateSearch({ status: val, page: 1 })}
               options={[
                 { value: 'All', label: t('calendar.all') },
                 { value: 'active', label: t('calendar.active') },
@@ -174,7 +219,7 @@ export default function CalendarManagement() {
               label={t('calendar.type')}
               value={typeFilter}
               className='w-full sm:w-auto'
-              onValueChange={setTypeFilter}
+              onValueChange={(val) => updateSearch({ type: val, page: 1 })}
               options={[
                 { value: 'All', label: t('calendar.all') },
                 { value: 'Personal', label: t('calendar.personal') },
@@ -185,7 +230,7 @@ export default function CalendarManagement() {
             {/* Owned By Filter */}
             <SearchableSelect
               value={ownedByFilter}
-              onValueChange={(value) => setOwnedByFilter(value)}
+              onValueChange={(value) => updateSearch({ ownedBy: value, page: 1 })}
               placeholder={t('calendar.select_team_member')}
               searchPlaceholder={t('calendar.search_team_members')}
               emptyMessage={t('calendar.no_team_member_found')}
@@ -382,7 +427,7 @@ export default function CalendarManagement() {
               <DataTableNewPagination
                 table={minimalTable as any}
                 page={currentPage}
-                setPage={(p) => setCurrentPage(p)}
+                setPage={(p) => updateSearch({ page: p })}
                 moduleKey='calendars'
                 filters={filters}
                 fetchPage={async () => Promise.resolve([])}

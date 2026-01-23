@@ -7,6 +7,7 @@ use App\Models\Tenant\Filesentry;
 use App\Models\Tenant\MediaStorageSetting;
 use App\Models\Tenant\FileSentryIntegration;
 use App\Models\Tenant\GoogleDriveIntegration;
+use App\Models\Tenant\DropboxIntegration;
 use App\Services\TenantStorageResolver;
 use Google\Client as GoogleClient;
 use Google\Service\Drive;
@@ -28,7 +29,7 @@ class GoogleDriveController extends Controller
 
     public function setProvider(Request $request)
     {
-        $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,NONE"]);
+        $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,DROPBOX,NONE"]);
 
         $s = MediaStorageSetting::where('user_id', auth()->id())->first() ?? new MediaStorageSetting();
         $s->provider = $request->provider;
@@ -41,6 +42,11 @@ class GoogleDriveController extends Controller
         }
 
         if ($request->provider === MediaStorageSetting::PROVIDER_FILESENTRY && Filesentry::where('user_id', auth()->id())->first()) {
+            $s->status = 'connected';
+            $s->connected_at = now();
+        }
+
+        if ($request->provider === MediaStorageSetting::PROVIDER_DROPBOX && DropboxIntegration::where('user_id', auth()->id())->first()) {
             $s->status = 'connected';
             $s->connected_at = now();
         }
