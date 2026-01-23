@@ -23,6 +23,7 @@ export interface Stage {
     hidePie: boolean;
     hideFunnel: boolean;
     isInitial: boolean;
+    isNew?: boolean;
 }
 
 interface PipelineFormProps {
@@ -47,7 +48,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [pipelineName, setPipelineName] = useState("");
     const [pipeline_id, setPipeline_id] = useState("");
     const [stages, setStages] = useState<Stage[]>([
-        { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
+        { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true, isNew: true },
     ]);
     const [loading, setLoading] = useState(false);
     const [nameError, setNameError] = useState<string | null>(null);
@@ -141,7 +142,8 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                             name: s.name,
                             hidePie: false,
                             hideFunnel: false,
-                            isInitial: idx === 0
+                            isInitial: idx === 0,
+                            isNew: true
                         })));
                     }
                 } catch (error) {
@@ -239,8 +241,9 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                             hidePie: stage.hidePie || false,
                             hideFunnel: stage.hideFunnel || false,
                             isInitial: index === 0,
+                            isNew: false,
                         })) || [
-                            { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true },
+                            { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true, isNew: true },
                         ];
                     setStages(formattedStages);
                 } catch {
@@ -259,7 +262,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
     const resetForm = () => {
         setPipelineName("");
-        setStages([{ id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true }]);
+        setStages([{ id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true, isNew: true }]);
         setNameError(null);
         setStageErrors({});
     };
@@ -272,6 +275,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             hidePie: false,
             hideFunnel: false,
             isInitial: false,
+            isNew: true,
         };
         setStages([...stages, newStage]);
     };
@@ -283,16 +287,16 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         }
 
         if (id) {
-            setStageDeleteLoading({ stageId: id, loading: true })
-            try {
-                // Only call API if it's an existing stage in the DB
-                if (typeof id === 'number' && id > 1000) { // Assuming DB IDs are large or we use a flag
+            const stageToDelete = stages.find(s => s.id === id);
+            if (stageToDelete && !stageToDelete.isNew) {
+                setStageDeleteLoading({ stageId: id, loading: true })
+                try {
                     await deleteStages(id)
+                } catch (error) {
+                    console.log(error)
+                } finally {
+                    setStageDeleteLoading({ stageId: 0, loading: false })
                 }
-            } catch (error) {
-                console.log(error)
-            } finally {
-                setStageDeleteLoading({ stageId: 0, loading: false })
             }
         }
 
@@ -407,15 +411,15 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         if (setupMode === 'create' || (setupMode === 'copy' && allowEditingAfterCopy)) {
             // Source of truth is the 'stages' state
             if (isEdit) {
-                // For edit, existing stages have real IDs, new ones might have temp IDs
-                finalStagesPayload = stages.map(s => {
-                    const stagePayload: any = { name: s.name.trim() };
-                    // Only include ID if it's not a temporary one (assuming temp IDs are < 1000 or from clones)
-                    if (s.id && s.id > 1000) {
-                        stagePayload.id = s.id;
-                    }
-                    return stagePayload;
-                });
+                // For edit, existing stages have real IDs, new ones have id: 0
+                // Point 1: Ensure new stages go to the end
+                const existingStages = stages.filter(s => !s.isNew);
+                const newlyAddedStages = stages.filter(s => s.isNew);
+
+                finalStagesPayload = [
+                    ...existingStages.map(s => ({ id: s.id, name: s.name.trim() })),
+                    ...newlyAddedStages.map(s => ({ id: 0, name: s.name.trim() }))
+                ];
             } else {
                 finalStagesPayload = stages.map(s => s.name.trim());
             }
@@ -424,8 +428,11 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             // Source of truth is templateStages filtered by selectedStageIds
             const filteredTemplateStages = templateStages.filter(s => selectedStageIds.has(s.id));
             if (isEdit) {
-                // These are newly copied stages for an existing pipeline, so no existing IDs for this pipeline
-                finalStagesPayload = filteredTemplateStages.map(s => ({ name: s.name.trim() }));
+                // These are newly copied stages for an existing pipeline, so they are new (id: 0)
+                finalStagesPayload = filteredTemplateStages.map(s => ({
+                    id: 0,
+                    name: s.name.trim()
+                }));
             } else {
                 finalStagesPayload = filteredTemplateStages.map(s => s.name.trim());
             }
@@ -436,12 +443,14 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             stages: finalStagesPayload,
         };
 
-        const reorderPayload = isEdit ? {
+        const reorderPayload = (isEdit && (setupMode === 'create' || allowEditingAfterCopy)) ? {
             pipline_id: pipeline_id,
-            order: stages.map((stage, index) => ({
-                id: stage.id,
-                order: index + 1,
-            })),
+            order: stages
+                .filter(s => !s.isNew) // Only include stages that already exist in DB
+                .map((stage, index) => ({
+                    id: stage.id,
+                    order: index + 1,
+                })),
         } : ""
 
         setLoading(true);
