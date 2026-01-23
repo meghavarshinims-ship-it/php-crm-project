@@ -2925,9 +2925,9 @@
     "selectStartDate": "Select start date",
     "selectendDate": "Select end date",
     "maxEmails": "Maximum emails per day",
-    "maxLeads":"Maximum new Leads to contact per day",
-    "maxLeadsPlaceHolder":"Enter maximum leads value",
-    "maxEmailsPlaceHolder":"Enter maximum email value "
+    "maxLeads": "Maximum new Leads to contact per day",
+    "maxLeadsPlaceHolder": "Enter maximum leads value",
+    "maxEmailsPlaceHolder": "Enter maximum email value "
   },
   "assets": {
     "header_assets": "Assets",
@@ -3075,7 +3075,18 @@
       "pipeline_load_failed": "Failed to load pipeline data",
       "pipeline_updated_successfully": "Pipeline updated successfully",
       "label_stages": "Number of Stages",
-      "no_contact_found": "No contact found"
+      "no_contact_found": "No contact found",
+      "pipeline_setup_mode": "Stage Setup Mode",
+      "setup_mode_description": "How do you want to set up stages?",
+      "create_new_stages": "Create new stages",
+      "copy_stages_from_existing": "Copy stages from existing pipeline",
+      "reuse_stages_help": "You can reuse stages from a existing pipeline to save time and maintain consistency.",
+      "select_pipeline_to_copy": "Select a pipeline to copy stages from",
+      "select_existing_pipeline": "Select Existing Pipeline",
+      "copy_warning": "Stages will be copied. Changes won't affect the original pipeline.",
+      "allow_editing_after_copy": "Allow editing stages after copying",
+      "stages_imported_successfully": "Imported {{count}} stages from {{name}}",
+      "select_at_least_one_stage": "Please select at least one stage to copy"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
