@@ -80,11 +80,13 @@ class DropboxController extends Controller
 
         // Get User Info
         $accountInfo = Http::withToken($data['access_token'])
-            ->post('https://api.dropboxapi.com/2/users/get_current_account');
+            ->post('https://api.dropboxapi.com/2/users/get_current_account', null);
 
         if (!$accountInfo->successful()) {
             return response()->json([
-                'message' => 'Failed to fetch account info from Dropbox', 
+                'message' => 'Failed to fetch account info from Dropbox',
+                'status' => $accountInfo->status(),
+                'body' => $accountInfo->body(),
                 'details' => $accountInfo->json()
             ], 400);
         }
