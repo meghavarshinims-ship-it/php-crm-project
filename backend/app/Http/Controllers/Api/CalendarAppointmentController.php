@@ -461,9 +461,6 @@ class CalendarAppointmentController extends Controller
             $meetingPlatform = strtolower($validated['meeting_platform'] ?? 'custom');
 
             if($meetingPlatform == 'google'){
-
-            
-            
                 try {
                     $googleEventId = $this->createGoogleCalendarEventNew($appointment);
                     
@@ -473,7 +470,6 @@ class CalendarAppointmentController extends Controller
 
                         $appointment->meeting_url = $googleEventId['meet_link'];
                         $appointment->save();
-                        
                     }
                 } catch (\Exception $googleException) {
                     Log::warning('Failed to create Google Calendar event', [
@@ -481,6 +477,36 @@ class CalendarAppointmentController extends Controller
                         'error' => $googleException->getMessage()
                     ]);
                     // Continue even if Google Calendar event creation fails
+                }
+            } elseif ($meetingPlatform == 'slack') {
+                try {
+                    $slackMeetData = $this->createSlackMeeting($appointment);
+                    
+                    if ($slackMeetData) {
+                        $appointment->meeting_url = $slackMeetData['meet_link'];
+                        // If we want to store event_id, we would need a column for it or use a generic one.
+                        // For now, meeting_url is key.
+                        $appointment->save();
+                    }
+                } catch (\Exception $slackException) {
+                    Log::warning('Failed to create Slack meeting logic', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $slackException->getMessage()
+                    ]);
+                }
+            } elseif ($meetingPlatform == 'zoom') {
+                try {
+                    $zoomMeetData = $this->createZoomMeeting($appointment);
+                    if ($zoomMeetData) {
+                        $appointment->meeting_url = $zoomMeetData['join_url'];
+                        $appointment->zoom_meeting_id = $zoomMeetData['meeting_id'];
+                        $appointment->save();
+                    }
+                } catch (\Exception $zoomException) {
+                    Log::warning('Failed to create Zoom meeting', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $zoomException->getMessage()
+                    ]);
                 }
             }
 
@@ -816,6 +842,41 @@ class CalendarAppointmentController extends Controller
                         'error' => $googleException->getMessage()
                     ]);
                     // Continue even if Google Calendar event creation fails
+                }
+            }
+
+            // Handle Zoom meeting updates
+            $meetingPlatform = strtolower($validated['meeting_platform'] ?? '');
+            
+            if ($meetingPlatform == 'zoom') {
+                if ($appointment->zoom_meeting_id) {
+                    // Update existing Zoom meeting
+                    try {
+                        $test = $this->updateZoomMeeting($appointment);
+                        // dd($test);
+                    } catch (\Exception $zoomException) {
+                        Log::warning('Failed to update Zoom meeting', [
+                            'appointment_id' => $appointment->id,
+                            'error' => $zoomException->getMessage()
+                        ]);
+                    }
+                } else {
+                    // Create new Zoom meeting
+                    try {
+                        $zoomMeetData = $this->createZoomMeeting($appointment);
+                        // dd($zoomMeetData);
+                        if ($zoomMeetData) {
+                            $appointment->meeting_url = $zoomMeetData['join_url'];
+                            $appointment->zoom_meeting_id = $zoomMeetData['meeting_id'];
+                            $appointment->save();
+                        }
+                    } catch (\Exception $zoomException) {
+                        dd($zoomException,'error');
+                        Log::warning('Failed to create Zoom meeting', [
+                            'appointment_id' => $appointment->id,
+                            'error' => $zoomException->getMessage()
+                        ]);
+                    }
                 }
             }
 
@@ -1680,5 +1741,297 @@ class CalendarAppointmentController extends Controller
             ]);
             // Continue even if deletion fails (event might already be deleted)
         }
+    }
+    private function createSlackMeeting(CalendarAppointment $appointment)
+    {
+        $integration = Integration::where('provider', 'slack')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->first();
+
+        if (!$integration) {
+            return null;
+        }
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $accessToken = $data['access_token'];
+            $slackUserId = $data['slack_id'] ?? null;
+            
+            // Prepare Block Kit Payload for the Meeting
+            $startTime = Carbon::parse($appointment->start_time)->format('Y-m-d H:i');
+            $endTime = Carbon::parse($appointment->end_time)->format('H:i');
+            $summary = $appointment->appointment_title ?? 'New Meeting';
+            $description = $appointment->additional_info ?? 'No description provided';
+            
+            $blocks = [
+                [
+                    "type" => "header",
+                    "text" => [
+                        "type" => "plain_text",
+                        "text" => "📅 New Meeting Scheduled",
+                        "emoji" => true
+                    ]
+                ],
+                [
+                    "type" => "section",
+                    "fields" => [
+                        [
+                            "type" => "mrkdwn",
+                            "text" => "*Summary:*\n$summary"
+                        ],
+                        [
+                            "type" => "mrkdwn",
+                            "text" => "*Time:*\n$startTime - $endTime"
+                        ]
+                    ]
+                ],
+                [
+                    "type" => "section",
+                    "text" => [
+                        "type" => "mrkdwn",
+                        "text" => "*Description:*\n$description"
+                    ]
+                ],
+                [
+                    "type" => "actions",
+                    "elements" => [
+                        [
+                            "type" => "button",
+                            "text" => [
+                                "type" => "plain_text",
+                                "text" => "Join / View Details",
+                                "emoji" => true
+                            ],
+                            "url" => config('app.frontend_url') . "/dashboard", 
+                            "style" => "primary"
+                        ]
+                    ]
+                ]
+            ];
+
+            // Post to the user (as a DM to themselves, or their primary channel context)
+            $channelToPost = $slackUserId; 
+
+            $response = Http::withToken($accessToken)->post('https://slack.com/api/chat.postMessage', [
+                'channel' => $channelToPost,
+                'text' => "New Meeting: $summary", // Fallback text
+                'blocks' => json_encode($blocks),
+                'as_user' => true
+            ]);
+            
+            $postData = $response->json();
+
+            if (!$response->successful() || !($postData['ok'] ?? false)) {
+                 throw new \Exception('Slack API Error: ' . ($postData['error'] ?? 'Unknown error'));
+            }
+
+            $ts = $postData['ts'];
+            $channelId = $postData['channel'];
+            
+            // Get Permalink
+            $permalinkResponse = Http::withToken($accessToken)->get('https://slack.com/api/chat.getPermalink', [
+                'channel' => $channelId,
+                'message_ts' => $ts
+            ]);
+            
+            $permalink = $permalinkResponse->json()['permalink'] ?? "https://slack.com/archives/$channelId/p" . str_replace('.', '', $ts);
+
+            return [
+                'meet_link' => $permalink,
+                'event_id'  => $channelId . '_' . $ts
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Create Slack Meeting Failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Create Zoom Meeting for Appointment
+     */
+    private function createZoomMeeting(CalendarAppointment $appointment)
+    {
+        // Get default Zoom account
+        $integration = Integration::where('provider', 'zoom')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->where('is_default', true)
+            ->first();
+
+        if (!$integration) {
+            // Fallback to first account if no default
+            $integration = Integration::where('provider', 'zoom')
+                ->where('master_id', auth()->id())
+                ->where('key', 'credentials')
+                ->first();
+        }
+
+        if (!$integration) {
+            return null;
+        }
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $accessToken = $this->refreshZoomTokenIfNeeded($integration, $data);
+
+            // Calculate duration in minutes
+            $startTime = Carbon::parse($appointment->start_time);
+            $endTime = Carbon::parse($appointment->end_time);
+            $duration = $startTime->diffInMinutes($endTime);
+
+            $calendar = $appointment->calendar;
+            $timezone = $calendar->timezone->name ?? config('app.timezone');
+
+            /**
+             * Create Zoom Meeting
+             */
+            $meetingPayload = [
+                'topic' => $appointment->appointment_title ?? 'Meeting',
+                'type' => 2, // Scheduled meeting
+                'start_time' => $startTime->toIso8601String(),
+                'duration' => $duration,
+                'timezone' => $timezone,
+                'agenda' => $appointment->additional_info ?? '',
+                'settings' => [
+                    'host_video' => true,
+                    'participant_video' => true,
+                    'join_before_host' => false,
+                    'mute_upon_entry' => true,
+                    'watermark' => false,
+                    'audio' => 'both',
+                    'auto_recording' => 'none',
+                ],
+            ];
+
+            $meetingResponse = Http::withToken($accessToken)
+                ->post('https://api.zoom.us/v2/users/me/meetings', $meetingPayload);
+
+            if ($meetingResponse->failed()) {
+                Log::error('Zoom Create Meeting Error', ['body' => $meetingResponse->body()]);
+                return null;
+            }
+
+            $meeting = $meetingResponse->json();
+
+            return [
+                'join_url'   => $meeting['join_url'],
+                'meeting_id' => $meeting['id'],
+                'password'   => $meeting['password'] ?? null,
+                'start_url'  => $meeting['start_url'],
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Create Zoom Meeting Failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Update Zoom Meeting for Appointment
+     */
+    private function updateZoomMeeting(CalendarAppointment $appointment)
+    {
+        if (!$appointment->zoom_meeting_id) {
+            return;
+        }
+
+        // Get default Zoom account
+        $integration = Integration::where('provider', 'zoom')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->where('is_default', true)
+            ->first();
+
+        if (!$integration) {
+            $integration = Integration::where('provider', 'zoom')
+                ->where('master_id', auth()->id())
+                ->where('key', 'credentials')
+                ->first();
+        }
+
+        if (!$integration) {
+            return;
+        }
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $accessToken = $this->refreshZoomTokenIfNeeded($integration, $data);
+
+            // Calculate duration in minutes
+            $startTime = Carbon::parse($appointment->start_time);
+            $endTime = Carbon::parse($appointment->end_time);
+            $duration = $startTime->diffInMinutes($endTime);
+
+            $calendar = $appointment->calendar;
+            $timezone = $calendar->timezone->name ?? config('app.timezone');
+
+            $updatePayload = [
+                'topic' => $appointment->appointment_title ?? 'Meeting',
+                'start_time' => $startTime->toIso8601String(),
+                'duration' => $duration,
+                'timezone' => $timezone,
+                'agenda' => $appointment->additional_info ?? '',
+            ];
+
+            $updateResponse = Http::withToken($accessToken)
+                ->patch("https://api.zoom.us/v2/meetings/{$appointment->zoom_meeting_id}", $updatePayload);
+
+            if ($updateResponse->failed()) {
+                Log::error('Zoom Update Meeting Error', [
+                    'meeting_id' => $appointment->zoom_meeting_id,
+                    'body' => $updateResponse->body()
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Update Zoom Meeting Failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Helper: Refresh Zoom token if needed
+     */
+    private function refreshZoomTokenIfNeeded($integration, &$data)
+    {
+        $accessToken  = $data['access_token'];
+        $refreshToken = $data['refresh_token'] ?? null;
+        $created      = $data['created'];
+        $expiresIn    = $data['expires_in'];
+
+        if (time() >= ($created + $expiresIn - 60)) {
+            if (!$refreshToken) {
+                throw new \Exception('Token expired and no refresh token available');
+            }
+
+            $clientId = config('services.zoom.client_id');
+            $clientSecret = config('services.zoom.client_secret');
+
+            $refreshResponse = Http::asForm()
+                ->withBasicAuth($clientId, $clientSecret)
+                ->post('https://zoom.us/oauth/token', [
+                    'grant_type' => 'refresh_token',
+                    'refresh_token' => $refreshToken,
+                ]);
+
+            if ($refreshResponse->failed()) {
+                throw new \Exception('Token refresh failed');
+            }
+
+            $newToken = $refreshResponse->json();
+            $data['access_token'] = $newToken['access_token'];
+            $data['expires_in']   = $newToken['expires_in'];
+            $data['created']      = time();
+            $data['refresh_token'] = $newToken['refresh_token'] ?? $refreshToken;
+
+            $integration->update([
+                'value' => Crypt::encryptString(json_encode($data))
+            ]);
+
+            $accessToken = $data['access_token'];
+        }
+
+        return $accessToken;
     }
 }

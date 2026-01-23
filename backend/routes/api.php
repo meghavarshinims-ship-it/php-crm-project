@@ -361,7 +361,13 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [ZoomController::class, 'redirect']);
             Route::get('status', [ZoomController::class, 'status']);
             Route::post('disconnect', [ZoomController::class, 'disconnect']);
+            
+            Route::get('connected-accounts', [ZoomController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [ZoomController::class, 'setDefaultAccount']);
+            
             Route::post('create-meeting', [ZoomController::class, 'createMeeting']);
+            Route::patch('update-meeting/{meetingId}', [ZoomController::class, 'updateMeeting']);
+            Route::delete('delete-meeting/{meetingId}', [ZoomController::class, 'deleteMeeting']);
         });
        
 
