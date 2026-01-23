@@ -6,6 +6,7 @@ use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class DropboxIntegration extends Model
 {
@@ -28,4 +29,14 @@ class DropboxIntegration extends Model
 
     public function getAccessTokenAttribute() { return Crypt::decryptString($this->access_token_enc); }
     public function getRefreshTokenAttribute() { return Crypt::decryptString($this->refresh_token_enc); }
+
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($model) {
+            if (empty($model->{$model->getKeyName()})) {
+                $model->{$model->getKeyName()} = (string) Str::uuid();
+            }
+        });
+    }
 }
