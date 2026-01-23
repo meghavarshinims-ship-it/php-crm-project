@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { AxiosError } from 'axios'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { AlertCircle, EyeIcon, EyeOffIcon, Pencil, X } from 'lucide-react'
+import { AlertCircle, EyeIcon, EyeOffIcon, Pencil, PlusCircle, X } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
@@ -17,6 +17,41 @@ import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useEmployeeFormValidator } from './validators'
 import { useTranslation } from "react-i18next"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { Separator } from "@radix-ui/react-separator"
+import { Switch } from '@/components/ui/switch'
+import {
+  CalendarIcon,
+  ContactNewIcon,
+  DashboardIcon,
+  HomeSvgIcon,
+  MediaStorageIcon,
+  EmployeeSideBarIcon,
+  OpportunityNewIcon,
+  TicketIcon,
+  SurveyLinkIcon,
+  EmailMarketingsidebaricon,
+  ProductHubIcon,
+  SitesNewsidebarIcon,
+  SequencesidebarIcon,
+  Emailsidebaricon,
+  LeadConversionsidebarIcon,
+  SalesmonthreportsidebarIcon,
+  LostDealsReportsidebarIcon,
+  DollorIcon,
+  BusinessProfileIcon,
+  PhonesidebarIcon,
+  SoftwareIcon,
+  UserRoleIcon,
+  WhatsAppBusinessIcon,
+} from '@/components/icons/custom-icons'
+import { addNewRoles, addRole, addRolesPermission } from '@/api/userRole'
 
 function AddEmployeeSkeleton() {
   return (
@@ -36,6 +71,25 @@ function AddEmployeeSkeleton() {
     </Card>
   )
 }
+interface PermissionActionMap {
+  add: boolean
+  edit: boolean
+  view: boolean
+  delete: boolean
+  access: boolean
+}
+
+interface PermissionGroup {
+  groupName: string
+  modules: PermissionModule[]
+}
+
+interface PermissionModule {
+  key: string
+  label: string
+  icon: React.ElementType
+  actions: Record<string, number>
+}
 
 export default function AddEmployee({ type = 'add' }: { type?: string }) {
   // Route params
@@ -51,8 +105,6 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const citySearchRef = useRef<HTMLInputElement | null>(null)
   const { t, i18n } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-
-
 
   // Form data
   const [formData, setFormData] = useState<any>({
@@ -140,6 +192,171 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const [lastCountry, setLastCountry] = useState<string | null>(null);
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
+  //User Role 
+  const [permissionList, setPermissionList] = useState<PermissionGroup[]>([])
+  const [permissions, setPermissions] = useState<Record<string, PermissionActionMap>>({})
+  const [openDialog, setOpenDialog] = useState(false)
+  const [selectedRole, setSelectedRole] = useState("")
+  const [update_id, setUpdate_id] = useState<number | null>(null)
+  const isAllChecked = (key: string) =>
+    permissions[key] && Object.values(permissions[key]).every(Boolean)
+
+  const handleTogglePermission = (key: string, action: keyof PermissionActionMap) => {
+    setPermissions((prev) => {
+      const newPerms = {
+        ...prev,
+        [key]: {
+          ...prev[key],
+          [action]: !prev[key]?.[action],
+        },
+      }
+
+      if (action === "access") {
+        const newValue = newPerms[key][action]
+        newPerms[key] = {
+          add: newValue,
+          edit: newValue,
+          view: newValue,
+          delete: newValue,
+          access: newValue,
+        }
+      } else {
+        const allChecked = ["add", "edit", "view", "delete"].every(
+          (a) => newPerms[key][a as keyof PermissionActionMap]
+        )
+        newPerms[key].access = allChecked
+      }
+
+      return newPerms
+    })
+  }
+
+  // ✅ FIXED: Fetch grouped permissions with cleanup
+  useEffect(() => {
+    let isMounted = true
+
+    const loadPermissions = async () => {
+      try {
+        const data = await addRolesPermission(i18n.language)
+
+        if (!isMounted) return
+
+        const iconMapping: Record<string, React.ElementType> = {
+          dashboard: DashboardIcon,
+          calendar: CalendarIcon,
+          media_storage: MediaStorageIcon,
+          contacts: ContactNewIcon,
+          employees: EmployeeSideBarIcon,
+          sites: SitesNewsidebarIcon,
+          opportunities: OpportunityNewIcon,
+          "model-homes": HomeSvgIcon,
+          "settings.billing": DollorIcon,
+          "settings.business_profile": BusinessProfileIcon,
+          "settings.calendar_master": CalendarIcon,
+          "settings.phone": PhonesidebarIcon,
+          "settings.software_integration": SoftwareIcon,
+          "settings.user_role": UserRoleIcon,
+          "settings.whatsapp_setup": WhatsAppBusinessIcon,
+          "help.bug_reporting": TicketIcon,
+          survey: SurveyLinkIcon,
+          email: EmailMarketingsidebaricon,
+          products: ProductHubIcon,
+          "automation.sequence": SequencesidebarIcon,
+          "automation.email_templates": Emailsidebaricon,
+          "reports.lead_conversion": LeadConversionsidebarIcon,
+          "reports.lost_deals": SalesmonthreportsidebarIcon,
+          "reports.opportunity_conversion": LostDealsReportsidebarIcon,
+          "reports.sales_month": SalesmonthreportsidebarIcon
+        }
+
+        const groups: Record<string, PermissionModule[]> = {}
+
+        Object.entries(data).forEach(([groupName, modules]: any) => {
+          groups[groupName] = modules.map((mod: any) => {
+            const actions = mod.permissions.reduce((acc: any, perm: any) => {
+              acc[perm.action] = perm.id
+              return acc
+            }, {})
+
+            return {
+              key: mod.module,
+              label: mod.display_name,
+              icon: iconMapping[mod.module] || DashboardIcon,
+              actions,
+            }
+          })
+        })
+
+        const groupedList = Object.entries(groups).map(([groupName, modules]) => ({
+          groupName,
+          modules,
+        }))
+
+        setPermissionList(groupedList)
+
+        const initialPermissions = Object.fromEntries(
+          groupedList.flatMap((g) =>
+            g.modules.map((p) => [
+              p.key,
+              { add: false, edit: false, view: false, delete: false, access: false },
+            ])
+          )
+        )
+        setPermissions(initialPermissions)
+      } catch (err) {
+        console.error(t('user_role.error_loading_permission'), err)
+      }
+    }
+
+    loadPermissions()
+
+    return () => {
+      isMounted = false
+    }
+  }, [i18n.language])
+
+  const fetchRoles = async () => {
+    try {
+      const rolesRes = await getAllRoleId(i18n.language)
+      setSelectedRoleId(rolesRes)
+    } catch {
+      toast.error(t('common.failed_to_load_roles'))
+    }
+  }
+
+  const handleSaveRole = async () => {
+    if (!selectedRole) return toast.error(t('user_role.role_name_validation'))
+    
+    const permissionsArray = Object.entries(permissions)
+      .flatMap(([key, actions]) =>
+        Object.entries(actions)
+          .filter(([_, value]) => value)
+          .map(([action]) => permissionList
+            .flatMap((g) => g.modules)
+            .find((p) => p.key === key)?.actions[action] || null)
+      )
+      .filter((id) => id !== null)
+
+    if (permissionsArray.length === 0)
+      return toast.error(t('user_role.permission_validation'))
+
+    const obj = { name: selectedRole, permissions: permissionsArray }
+    const editObj = { role_name: selectedRole, permissions: permissionsArray }
+
+    try {
+      if (update_id) await addNewRoles(update_id, editObj)
+      else await addRole(obj)
+
+      toast.success(update_id ? t('user_role.role_updated') : t('user_role.role_added'), {duration: 3000})
+
+      await fetchRoles() // 🔥 THIS re-maps your Select
+      setOpenDialog(false)
+      setSelectedRole('')
+      setUpdate_id(null)
+    } catch {
+      toast.error(update_id ? t('user_role.update_failed') : t('user_role.add_failed'), {duration: 3000})
+    }
+  }
 
   // Validator hook (returns errors, validateForm, handleChange)
   const { errors, validateForm, handleChange, clearError } =
@@ -171,7 +388,6 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   )
 
   const { data: employee, isLoading, } = useEmployee(employeeId!);
-
   const isEditPrefillRef = useRef(false)
  
   useEffect(() => {
@@ -284,7 +500,6 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     })()
   }, [selectedStateId, i18n.language])
 
-  // useEffect(() => {
   useEffect(() => {
     if (cities.length && isEditPrefillRef.current) {
       // Edit preload finished
@@ -369,11 +584,11 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
       try {
         setLoadingStatic(true)
   
-        const [countriesRes, timezonesRes, rolesRes, phonesRes] =
+        const [countriesRes, timezonesRes, phonesRes] =
           await Promise.all([
             getCountries(i18n.language),
             getAllTime(),
-            getAllRoleId(i18n.language),
+            //getAllRoleId(i18n.language),
             getAllocatedPhones(), // ✅ SINGLE CALL
           ])
   
@@ -383,7 +598,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
         })))
   
         setSelectedTimeZone(timezonesRes)
-        setSelectedRoleId(rolesRes)
+        //setSelectedRoleId(rolesRes)
   
         setAllocatePhone(
           phonesRes.map((p: any) => ({
@@ -391,6 +606,8 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             value: String(p.friendly_name),
           }))
         )
+
+        await fetchRoles() // ✅ roles load here
       } catch {
         toast.error('Failed to load static data')
       } finally {
@@ -403,7 +620,6 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
   const isEditMode = Boolean(employeeId)
 
-  // Detect user's country using getUserLocation
   // Detect user's country using getUserLocation
   useEffect(() => {
     const detectUserCountry = async () => {
@@ -549,6 +765,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
       {(!employeeId && isLoading) ? (
         <AddEmployeeSkeleton />
       ) : (
+        <>
         <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate autoComplete='off'>
           {/* ---- Autofill Trap Fields (Chrome will autofill these instead) ---- */}
           <input
@@ -657,7 +874,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
               {t('employee.personal_details')}
             </h2>
-            <div className='grid gap-0 md:gap-6 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid gap-0 md:gap-6 lg:gap-x-6 lg:gap-y-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
               <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
                 <div className='relative h-16 w-16'>
                   <Avatar
@@ -1121,7 +1338,14 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </div>
               </div>
               <div className='space-y-2'>
-                <Label>{t('employee.role')}<span className='text-destructive -ml-1.5'>*</span></Label>
+                <div className='flex justify-between mb-1'>
+                  <Label>{t('employee.role')}<span className='text-destructive -ml-1.5'>*</span></Label>
+                  <PlusCircle
+                    className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
+                    onClick={() => setOpenDialog(true)}
+                  />
+                </div>
+                
                 <Select
                   value={formData.role_id}
                   onValueChange={(val) => handleChange('role_id', val)}
@@ -1247,6 +1471,110 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             </Button>
           </div>
         </form>
+
+        <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+          <DialogContent className='w-[95vw] max-w-xl sm:max-w-6xl overflow-hidden'>
+            <div className='max-h-[80vh] max-w-xl sm:max-w-6xl grid grid-rows-[auto,1fr,auto]'>
+                <DialogHeader className='mb-3'>
+                  <DialogTitle>
+                    {t('user_role.add_user_role')}
+                  </DialogTitle>
+                </DialogHeader>
+
+                <Separator className="bg-gray-300 h-[1px] mb-3" />
+                <div className='space-y-4 overflow-y-auto'>
+                  <div className='pl-1'>
+                    <Label>{t('user_role.role_name')}</Label>
+                    <Input
+                      type='text'
+                      placeholder={t('user_role.enter_role_name')}
+                      value={selectedRole}
+                      onChange={(e) => setSelectedRole(e.target.value)}
+                      className='mt-1 w-full sm:w-[70%] md:w-[50%] lg:w-[40%]'
+                    />
+                  </div>
+
+                  {/* Permissions Table */}
+                  <div className='mt-6 space-y-3'>
+                    <div className='grid grid-cols-[220px_repeat(5,100px)] sm:grid-cols-[auto_repeat(5,100px)] border-b pb-2 text-sm font-medium text-gray-600'>
+                      <span>{t('user_role.module_permission')}</span>
+                      <span className='text-center'>{t('user_role.add')}</span>
+                      <span className='text-center'>{t('user_role.edit')}</span>
+                      <span className='text-center'>{t('user_role.view')}</span>
+                      <span className='text-center'>{t('user_role.delete')}</span>
+                      <span className='text-center'>{t('user_role.all')}</span>
+                    </div>
+
+                    {permissionList.map(({ groupName, modules }) => (
+                      <div key={groupName} className="space-y-2">
+                        {modules.length > 1 && (
+                          <div className="bg-gray-100 font-medium px-4 py-2 rounded flex items-center justify-between">
+                            <span>{groupName}</span>
+                          </div>
+                        )}
+
+                        {modules.map((module) => {
+                          const perms = permissions[module.key] || {}
+
+                          return (
+                            <div
+                              key={module.key}
+                              className={`grid grid-cols-[220px_repeat(5,100px)] sm:grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm ${
+                                modules.length > 1 ? "pl-2 md:pl-5" : ""
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <module.icon className="w-5 h-5 text-gray-500" />
+                                <span className="font-medium">{module.label}</span>
+                              </div>
+
+                              {(["add", "edit", "view", "delete", "access"] as (
+                                keyof PermissionActionMap
+                              )[]).map((action) => (
+                                <div key={action} className="flex justify-center">
+                                  <Switch
+                                      checked={
+                                        action === "access"
+                                          ? isAllChecked(module.key)
+                                          : perms[action] || false
+                                      }
+                                      onCheckedChange={() => handleTogglePermission(module.key, action)}
+                                      disabled={
+                                        action !== "access" && !module.actions?.[action]
+                                      }
+                                      className="
+                                        data-[state=checked]:bg-primary
+                                        data-[state=unchecked]:bg-gray-300
+                                      "
+                                    />
+                                </div>
+                              ))}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <DialogFooter className="flex justify-end space-x-2 mt-3">
+                  <Button
+                    className='mr-0'
+                    variant="outline"
+                    onClick={() => {
+                      setOpenDialog(false)
+                      setUpdate_id(null)
+                      setSelectedRole("")
+                    }}
+                  >
+                    {t('user_role.cancel')}
+                  </Button>
+                  <Button onClick={handleSaveRole}>{t('user_role.add')}</Button>
+                </DialogFooter>
+              </div>
+          </DialogContent>
+        </Dialog>
+        </>
       )}
     </>
   )
