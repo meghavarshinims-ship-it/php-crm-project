@@ -93,6 +93,11 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                     label: truncate((pipe as any).name || (pipe as any).label),
                     value: selectedPipeline.toString()
                 });
+            } else {
+                optionsMap.set(selectedPipeline.toString(), {
+                    label: t("common.loading"),
+                    value: selectedPipeline.toString()
+                });
             }
         }
 

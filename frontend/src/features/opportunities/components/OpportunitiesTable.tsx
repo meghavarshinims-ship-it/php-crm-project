@@ -117,7 +117,7 @@ export default function OpportunitiesTable() {
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities);
 
     useEffect(() => {
-        if (pipelineData && pipelineData.length > 0) {
+        if (pipelineData && pipelineData.length > 0 && !isLoadingPipelines) {
             setPipelineData(pipelineData);
 
             // Check if currently selected pipeline exists in the new data
@@ -127,7 +127,7 @@ export default function OpportunitiesTable() {
                 setSelectedPipeline(pipelineData[0]?.id?.toString() || "");
             }
         }
-    }, [pipelineData, setPipelineData, selectedPipeline, setSelectedPipeline]);
+    }, [pipelineData, isLoadingPipelines, setPipelineData, selectedPipeline, setSelectedPipeline]);
 
     const loading = isLoadingPipelines;
 
