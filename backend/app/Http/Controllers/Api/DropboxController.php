@@ -107,7 +107,7 @@ class DropboxController extends Controller
                 'token_expires_at'=> isset($data['expires_in']) ? now()->addSeconds($data['expires_in']) : null,
                 'account_email'   => $user['email'],
                 'account_name'    => $user['name']['display_name'],
-                'connected_by'    => $employeeId,
+                'user_id'    => $employeeId,
                 'root_path'       => '', // default root
             ]
         );
