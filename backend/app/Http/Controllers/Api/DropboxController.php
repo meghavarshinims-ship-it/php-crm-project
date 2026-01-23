@@ -344,42 +344,98 @@ class DropboxController extends Controller
             $token = $this->getValidToken();
             $search = $request->input('search');
             $perPage = (int) $request->input('per_page', 50);
+            
+            // Accept cursor from frontend. Frontend might send 'cursor' or 'nextPageToken'.
+            // Based on listFiles, standard seems to be 'cursor'.
+            // If frontend sends page=N, we are ignoring it generally for Dropbox.
+            $initialCursor = $request->input('cursor'); 
 
             $formatted = [];
             $hasMore = false;
             $cursor = null;
 
-            // Always use search_v2 logic. If search is empty, use '.' to match everything (Global Trash).
-            // This fails if API doesn't support '.', checking heuristic. " " also works sometimes.
-            // User confirmed "fix" to use wildcard search.
-            
-            $query = $search ?: '.'; // Use '.' as wildcard if empty
+            if ($search) {
+                // Use search_v2 if query is present
+                $response = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/search_v2', [
+                        'query' => $search,
+                        'options' => [
+                            'file_status' => 'deleted', // Only deleted
+                            'filename_only' => true,
+                            'max_results' => $perPage
+                        ]
+                    ]);
 
-            // Use search_v2 if query is present
-            $response = Http::withToken($token)
-                ->post('https://api.dropboxapi.com/2/files/search_v2', [
-                    'query' => $query,
-                    'options' => [
-                        'file_status' => 'deleted',
-                        'filename_only' => true,
-                        'max_results' => $perPage
-                    ]
-                ]);
+                if (!$response->successful()) {
+                    throw new \Exception($response->body());
+                }
 
-            if (!$response->successful()) {
-                throw new \Exception($response->body());
-            }
+                $data = $response->json();
+                $hasMore = $data['has_more'] ?? false;
+                
+                foreach ($data['matches'] as $match) {
+                    $meta = $match['metadata']['metadata'] ?? $match['metadata'];
+                    if (!isset($meta['name'])) continue;
+                    $formatted[] = $this->formatTrashItem($meta);
+                }
 
-            $data = $response->json();
-            $hasMore = $data['has_more'] ?? false;
-            
-            // Matches are in ['matches']
-            foreach ($data['matches'] as $match) {
-                $meta = $match['metadata']['metadata'] ?? $match['metadata'];
-                // We only want actual entries, search might return diverse things
-                if (!isset($meta['name'])) continue;
+            } else {
+                // Fallback: List ALL items recursively to find deleted ones.
+                // Scan Loop: Dropbox returns mixed active/deleted. We want only deleted.
+                // If we just fetch 200, we might get 200 active files and 0 deleted.
+                // So we loop until we have enough deleted items or run out of files.
 
-                $formatted[] = $this->formatTrashItem($meta);
+                $collectedTrash = [];
+                $loopLimit = 10; // Safety break (e.g. max 2000 items scanned)
+                $loops = 0;
+                $currentCursor = $initialCursor; 
+                
+                $hasMoreDropbox = true;
+                
+                // If we are starting with a cursor, hasMore is effectively true (implied) unless API says no later
+                // But loop condition needs initial true.
+                
+                while (count($collectedTrash) < $perPage && $hasMoreDropbox && $loops < $loopLimit) {
+                    $loops++;
+                    
+                    if ($currentCursor) {
+                        $response = Http::withToken($token)
+                            ->post('https://api.dropboxapi.com/2/files/list_folder/continue', [
+                                'cursor' => $currentCursor
+                            ]);
+                    } else {
+                        $response = Http::withToken($token)
+                             ->post('https://api.dropboxapi.com/2/files/list_folder', [
+                                'path' => '', // Root
+                                'recursive' => true,
+                                'include_deleted' => true,
+                                'limit' => 200
+                            ]);
+                    }
+
+                    if (!$response->successful()) {
+                         throw new \Exception($response->body());
+                    }
+
+                    $rData = $response->json();
+                    $currentCursor = $rData['cursor']; // Update cursor for next loop/request
+                    $hasMoreDropbox = $rData['has_more'];
+
+                    foreach ($rData['entries'] as $entry) {
+                        if (($entry['.tag'] ?? '') === 'deleted') {
+                            $collectedTrash[] = $this->formatTrashItem($entry);
+                        }
+                    }
+                    
+                    // Break if we run out of items from Dropbox
+                    if (!$hasMoreDropbox) {
+                        break;
+                    }
+                }
+                
+                $formatted = $collectedTrash;
+                $hasMore = $hasMoreDropbox; 
+                $cursor = $currentCursor;
             }
 
             return response()->json([
