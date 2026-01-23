@@ -135,7 +135,7 @@ class DropboxController extends Controller
         } elseif ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
              $path = '/' . $path;
         }
-        $cursor = $request->input('cursor');
+        $cursor = $request->input('cursor') ?? $request->input('pageToken');
 
         try {
             $token = $this->getValidToken();
@@ -184,6 +184,7 @@ class DropboxController extends Controller
                 'per_page'       => $pageSize,
                 'current_page'   => 1, // Dropbox uses cursors
                 'current_folder' => $path,
+                'nextPageToken'  => $data['cursor'] ?? null,
                 'total'          => $data['has_more'] ? 1000 : count($formatted), 
                 'meta' => [
                     'nextPageToken' => $data['cursor'] ?? null,
@@ -712,7 +713,7 @@ class DropboxController extends Controller
                     'Content-Type' => 'application/octet-stream',
                     'Dropbox-API-Arg' => json_encode([
                         'path' => $this->resolveDropboxPath($token, $parentId) . '/' . $fileName,
-                        'mode' => ['.tag' => 'add'],
+                        'mode' => 'add',
                         'autorename' => true,
                         'mute' => false
                     ])
@@ -812,7 +813,7 @@ class DropboxController extends Controller
             
             $commit = [
                 'path' => $this->resolveDropboxPath($token, $parentId) . '/' . $fileName,
-                'mode' => ['.tag' => 'add'],
+                'mode' => 'add',
                 'autorename' => true,
                 'mute' => false
             ];
@@ -955,7 +956,17 @@ class DropboxController extends Controller
             
             $oldPath = $id;
             
-            // Ensure absolute path if not an ID
+            // If ID is provided, we must get the current path to know the parent folder
+            if (str_starts_with($oldPath, 'id:')) {
+                 $metaRes = Http::withHeaders(['Authorization' => 'Bearer ' . $token])
+                    ->post('https://api.dropboxapi.com/2/files/get_metadata', ['path' => $oldPath]);
+                 
+                 if ($metaRes->successful()) {
+                     $oldPath = $metaRes->json()['path_display'];
+                 }
+            }
+
+            // Ensure absolute path
             if (!str_starts_with($oldPath, '/') && !str_starts_with($oldPath, 'id:')) {
                 $oldPath = '/' . $oldPath;
             }
