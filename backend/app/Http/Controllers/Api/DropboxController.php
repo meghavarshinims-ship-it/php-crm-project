@@ -187,10 +187,10 @@ class DropboxController extends Controller
                 'per_page'       => $pageSize,
                 'current_page'   => 1, // Dropbox uses cursors
                 'current_folder' => $path,
-                'nextPageToken'  => $data['cursor'] ?? null,
+                'nextPageToken'  => $data['has_more'] ? ($data['cursor'] ?? null) : null,
                 'total'          => $data['has_more'] ? 1000 : count($formatted), 
                 'meta' => [
-                    'nextPageToken' => $data['cursor'] ?? null,
+                    'nextPageToken' => $data['has_more'] ? ($data['cursor'] ?? null) : null,
                     'has_more'      => $data['has_more']
                 ]
             ]);
@@ -428,6 +428,7 @@ class DropboxController extends Controller
                     foreach ($rData['entries'] as $entry) {
                         if (($entry['.tag'] ?? '') === 'deleted') {
                             $collectedTrash[] = $this->formatTrashItem($entry);
+                            if (count($collectedTrash) >= $perPage) break;
                         }
                     }
                     
@@ -437,18 +438,18 @@ class DropboxController extends Controller
                     }
                 }
                 
-                $formatted = $collectedTrash;
+                $formatted = array_slice($collectedTrash, 0, $perPage);
                 $hasMore = $hasMoreDropbox; 
                 $cursor = $currentCursor;
             }
 
             return response()->json([
                 'data' => $formatted,
-                'nextPageToken' => $cursor,
+                'nextPageToken' => $hasMore ? $cursor : null,
                 'meta' => [
                     'per_page' => $perPage,
                     'has_more' => $hasMore,
-                    'nextPageToken' => $cursor
+                    'nextPageToken' => $hasMore ? $cursor : null
                 ],
                 'current_folder' => 'trash'
             ]);
