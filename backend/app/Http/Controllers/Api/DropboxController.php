@@ -666,16 +666,16 @@ class DropboxController extends Controller
 
         $request->validate([
             'name' => 'required|string',
-            'parentId' => 'nullable|string',
+            'parent_id' => 'nullable|string',
         ]);
 
         try {
             $token = $this->getValidToken();
-            $path = $request->input('parentId', ''); 
+            $path = $request->input('parent_id', ''); 
             if ($path === 'root') $path = '';
             
             // Ensure absolute path for parent if not empty
-            if ($path && !str_starts_with($path, '/')) {
+            if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
                 $path = '/' . $path;
             }
             
@@ -775,6 +775,11 @@ class DropboxController extends Controller
             $token = $this->getValidToken();
             $parentId = $request->input('parent_id', '');
             if ($parentId === 'root') $parentId = '';
+
+            // Ensure absolute path for parent if not empty
+            if ($parentId && !str_starts_with($parentId, '/') && !str_starts_with($parentId, 'id:')) {
+                $parentId = '/' . $parentId;
+            }
 
             $files = $request->file('file');
             $uploadedList = [];
