@@ -35,7 +35,7 @@ class DropboxController extends Controller
             'redirect_uri' => config('services.dropbox.redirect_uri'),
             'state' => $state,
             'token_access_type' => 'offline', // For refresh token
-            'scope' => 'account_info.read files.content.write files.content.read files.metadata.read files.metadata.write',
+            'scope' => 'account_info.read files.content.write files.content.read files.metadata.read files.metadata.write files.permanent_delete',
         ]);
 
         return response()->json(['url' => $url]);
