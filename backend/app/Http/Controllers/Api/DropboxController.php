@@ -123,7 +123,7 @@ class DropboxController extends Controller
         );
 
         $reseller_url = config('app.frontend_url');
-        return redirect($reseller_url . "/$tenantIdentifier/media-storage/drop-box/home");
+        return redirect($reseller_url . "/$tenantIdentifier/media-storage/dropbox/home");
     }
 
     public function listFiles(Request $request)
@@ -165,16 +165,25 @@ class DropboxController extends Controller
                         'size' => $entry['size'],
                         'size_formatted' => $this->formatFileSize($entry['size']),
                         'timestamp' => $entry['server_modified'],
+                        'date_formatted' => date('M j, Y', strtotime($entry['server_modified'])),
                         'path' => $entry['path_display'],
                         'fromType' => 'DROPBOX',
                     ];
                 }
             }
+            
+            $pageSize = (int)$request->input('per_page', 50);
 
             return response()->json([
-                'data' => $formatted,
-                'nextPageToken' => $data['cursor'] ?? null,
-                'has_more' => $data['has_more'],
+                'data'           => $formatted,
+                'per_page'       => $pageSize,
+                'current_page'   => 1, // Dropbox uses cursors
+                'current_folder' => $path,
+                'total'          => $data['has_more'] ? 1000 : count($formatted), 
+                'meta' => [
+                    'nextPageToken' => $data['cursor'] ?? null,
+                    'has_more'      => $data['has_more']
+                ]
             ]);
 
         } catch (\Exception $e) {
