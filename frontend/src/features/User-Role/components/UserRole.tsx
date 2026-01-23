@@ -238,6 +238,8 @@ export default function UserRole() {
   const [permissions, setPermissions] = useState<Record<string, PermissionActionMap>>({})
   const isAllChecked = (key: string) =>
     permissions[key] && Object.values(permissions[key]).every(Boolean)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [roleToDelete, setRoleToDelete] = useState<Role | null>(null)
 
 
   const fetchRolesData = async () => {
@@ -359,11 +361,15 @@ export default function UserRole() {
 
   useEffect(() => {
     const delay = setTimeout(() => {
-      if (searchInput.trim()) handleSearch()
+      if (searchInput.trim()) {
+        handleSearch()
+      } else {
+        // 👈 VERY IMPORTANT: restore original data
+        fetchRolesData()
+      }
     }, 500)
     return () => clearTimeout(delay)
   }, [searchInput])
-
 
   const handleTogglePermission = (key: string, action: keyof PermissionActionMap) => {
     setPermissions((prev) => {
@@ -396,7 +402,9 @@ export default function UserRole() {
   }
 
   const handleSaveRole = async () => {
-    if (!selectedRole) return toast.error(t('user_role.role_name_validation'))
+    if (!selectedRole) {
+      return toast.error(t('user_role.role_name_validation'))
+    }
     
     const permissionsArray = Object.entries(permissions)
       .flatMap(([key, actions]) =>
@@ -408,20 +416,29 @@ export default function UserRole() {
       )
       .filter((id) => id !== null)
 
-    if (permissionsArray.length === 0)
+    if (permissionsArray.length === 0) {
       return toast.error(t('user_role.permission_validation'))
+    }
 
     const obj = { name: selectedRole, permissions: permissionsArray }
     const editObj = { role_name: selectedRole, permissions: permissionsArray }
 
     try {
-      if (update_id) await addNewRoles(update_id, editObj)
-      else await addRole(obj)
+      if (update_id) {
+        await addNewRoles(update_id, editObj)
+      } else {
+        await addRole(obj)
+      }
 
       toast.success(update_id ? t('user_role.role_updated') : t('user_role.role_added'), {duration: 3000})
+
+      // ✅ IMPORTANT PART
+      await fetchRolesData()   // 🔥 refresh table
+      setCurrentPage(1)        // optional: go to first page
       setOpenDialog(false)
       setSelectedRole('')
       setUpdate_id(null)
+      setPayload(undefined)
     } catch {
       toast.error(update_id ? t('user_role.update_failed') : t('user_role.add_failed'), {duration: 3000})
     }
@@ -431,32 +448,53 @@ export default function UserRole() {
     setPayload(role)
     setUpdate_id(role.id)
     setSelectedRole(role.name)
+    setOpenDialog(true)
+  }
 
-    const rolePermissions = Object.fromEntries(
+  useEffect(() => {
+  if (!payload || permissionList.length === 0) return
+
+  const rolePermissions = Object.fromEntries(
       permissionList.flatMap((group) =>
-        group.modules.map((p) => {
-          const modulePermissions = Object.keys(p.actions).reduce((acc, action) => {
-            const hasPermission = Array.isArray(role.permissions)
-              ? role.permissions.some((perm: any) => perm.id === p.actions[action])
-              : false
-            acc[action as keyof PermissionActionMap] = hasPermission
-            return acc
-          }, {} as PermissionActionMap)
-          return [p.key, modulePermissions]
+        group.modules.map((module) => {
+          const perms: PermissionActionMap = {
+            add: false,
+            edit: false,
+            view: false,
+            delete: false,
+            access: false,
+          }
+
+          Object.entries(module.actions).forEach(([action, id]) => {
+            perms[action as keyof PermissionActionMap] =
+              payload.permissions?.some((p: any) => p.id === id) || false
+          })
+
+          perms.access =
+            perms.add && perms.edit && perms.view && perms.delete
+
+          return [module.key, perms]
         })
       )
     )
     setPermissions(rolePermissions)
-    setOpenDialog(true)
-  }
+  }, [payload, permissionList])
 
-  const handleDelete = async (role: Role) => {
+
+  const handleDelete = async () => {
+    if (!roleToDelete) return
+
     try {
-      await deleteRole(role.id, payload)
-      setRoles((prev) => prev.filter((r) => r.id !== role.id))
-      toast.success(t('user_role.role_deleted'))
+      await deleteRole(roleToDelete.id, payload)
+
+      setRoles((prev) => prev.filter((r) => r.id !== roleToDelete.id))
+
+      toast.success(t('user_role.role_deleted'), {duration: 3000})
     } catch {
-      toast.error(t('user_role.failed_to_delete'))
+      toast.error(t('user_role.failed_to_delete'), {duration: 3000})
+    } finally {
+      setDeleteDialogOpen(false)
+      setRoleToDelete(null)
     }
   }
 
@@ -598,7 +636,8 @@ function UserRoleTableContentSkeleton() {
               <TableBody>
                 {getPaginatedData().length > 0 ? (
                   getPaginatedData().map((role) => (
-                    <TableRow key={role.id} onClick={() => handleEdit(role)}>
+                    <TableRow key={role.id} >
+                    {/* <TableRow key={role.id} onClick={() => handleEdit(role)}> */}
                       <TableCell className='font-medium'>{role.name}</TableCell>
                       <TableCell className='text-right'>
                         <DropdownMenu>
@@ -614,7 +653,10 @@ function UserRoleTableContentSkeleton() {
                             </DropdownMenuItem>
                             {role.is_protected !== 1 && (
                               <DropdownMenuItem
-                                onClick={() => handleDelete(role)}
+                                onClick={() => {
+                                  setRoleToDelete(role)
+                                  setDeleteDialogOpen(true)
+                                }}
                                 className='text-muted-foreground cursor-pointer font-medium data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-muted-foreground'
                               >
                                 <Trash2 className="w-5 h-5 text-muted-foreground" />
@@ -758,6 +800,39 @@ function UserRoleTableContentSkeleton() {
             </div>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('user_role.delete')} {t('user_role.user_role')}</DialogTitle>
+          </DialogHeader>
+
+          <p className="text-sm text-gray-600">
+            {t('email_template.desc_template')}
+            <span className="font-semibold"> {roleToDelete?.name}</span>?
+          </p>
+
+          <DialogFooter className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDeleteDialogOpen(false)
+                setRoleToDelete(null)
+              }}
+            >
+              {t('user_role.cancel')}
+            </Button>
+
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+            >
+              {t('user_role.delete')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
     </div>
   )
 }
