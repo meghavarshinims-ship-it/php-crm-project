@@ -99,7 +99,7 @@ class DropboxController extends Controller
 
         // Save Integration
         DropboxIntegration::on('tenant')->updateOrCreate(
-            ['id' => (string) Str::uuid()], // Using UUID as per models
+            ['user_id' => $employeeId],
             [
                 'dropbox_user_id' => $user['account_id'],
                 'access_token'    => $data['access_token'],
@@ -107,14 +107,13 @@ class DropboxController extends Controller
                 'token_expires_at'=> isset($data['expires_in']) ? now()->addSeconds($data['expires_in']) : null,
                 'account_email'   => $user['email'],
                 'account_name'    => $user['name']['display_name'],
-                'user_id'    => $employeeId,
                 'root_path'       => '', // default root
             ]
         );
 
         // Update MediaStorageSetting
         MediaStorageSetting::on('tenant')->updateOrCreate(
-            ['id' => (string) Str::uuid()],
+            ['user_id' => $employeeId],
             [
                 'provider' => MediaStorageSetting::PROVIDER_DROPBOX,
                 'status'   => 'connected',
