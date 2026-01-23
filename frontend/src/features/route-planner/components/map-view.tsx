@@ -14,7 +14,7 @@ import { MapTypeSelector } from './map-type-selector'
 import { MapLegend } from './map-legend'
 import { MapBoundsUpdater } from './map-bounds-updater'
 import { useTranslation } from 'react-i18next'
-import { OpenFreeMapView } from './open-free-map-view'
+import { OpenStreetMapView } from './open-street-map-view'
 
 interface MapViewProps {
   leads: Lead[]
@@ -141,7 +141,7 @@ export function MapView({
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
 
   // State to hold map config and connection status
-  const [mapConfig, setMapConfig] = useState<{ provider: 'google' | 'openfreemap', key: string | null } | null>(null);
+  const [mapConfig, setMapConfig] = useState<{ provider: 'google' | 'openstreetmap', key: string | null } | null>(null);
 
   useEffect(() => {
     // Fetch map configuration on load
@@ -151,17 +151,29 @@ export function MapView({
         setMapConfig(data);
       } catch (error) {
         console.error("Failed to fetch map config", error);
-        // Default to OpenFreeMap on error
-        setMapConfig({ provider: 'openfreemap', key: null });
+        // Default to OpenStreetMap on error
+        setMapConfig({ provider: 'openstreetmap', key: null });
       }
     }
     fetchConfig();
   }, []);
 
+  // Combine all leads (local appointments + leads from current route)
+  const allLeads = useMemo<Lead[]>(() => {
+    const leadsMap = new window.Map<string, Lead>();
+    // Add current date leads
+    leads.forEach(l => leadsMap.set(l.id, l));
+    // Add leads from current route (priority)
+    if (currentRoute) {
+      currentRoute.leads.forEach(l => leadsMap.set(l.id, l));
+    }
+    return Array.from(leadsMap.values());
+  }, [leads, currentRoute]);
+
   const validLeads = useMemo(() => {
     const sourceList = (selectedLeads.length > 0)
-      ? leads.filter(l => selectedLeads.includes(l.id))
-      : leads;
+      ? allLeads.filter(l => selectedLeads.includes(l.id))
+      : allLeads;
 
     return sourceList.filter(l =>
       l.lat !== undefined && l.lng !== undefined &&
@@ -169,7 +181,7 @@ export function MapView({
       Number(l.lat) !== 0 && Number(l.lng) !== 0
     ).map(l => ({ ...l, lat: Number(l.lat), lng: Number(l.lng) }));
 
-  }, [leads, selectedLeads]);
+  }, [allLeads, selectedLeads]);
 
   const routePoints = useMemo<LatLngLiteral[]>(() => {
     if (!currentRoute || !currentRoute.order.length || !userLocation) return [];
@@ -193,16 +205,13 @@ export function MapView({
     return points;
   }, [currentRoute, userLocation]);
 
-  // Import OpenFreeMap dynamically to avoid heavy bundle if not used? 
-  // For now, let's just use conditional rendering.
-  // We need to import OpenFreeMapView.
-
   if (!mapConfig) {
     return <div className="flex items-center justify-center h-full bg-slate-50">Loading map...</div>;
   }
 
-  if (mapConfig.provider === 'openfreemap') {
-    return <OpenFreeMapView
+  // Automatic fallback to openstreetmap if provider is google but key is missing
+  if (mapConfig.provider === 'openstreetmap' || (mapConfig.provider === 'google' && !mapConfig.key)) {
+    return <OpenStreetMapView
       leads={leads}
       selectedLeads={selectedLeads}
       currentRoute={currentRoute}

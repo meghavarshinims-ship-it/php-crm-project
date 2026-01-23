@@ -24,7 +24,7 @@ interface NoteItem {
 }
 
 export function ContactNotePopover({ contactId, children }: ContactNotePopoverProps) {
-    const { t,i18n } = useTranslation()
+    const { t, i18n } = useTranslation()
     const [open, setOpen] = useState(false)
     const [note, setNote] = useState('')
     const [loading, setLoading] = useState(false)
@@ -104,7 +104,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
             </PopoverTrigger>
 
             <PopoverContent
-                className="w-96 p-4 bg-white dark:bg-slate-900"
+                className="w-80 p-4 bg-white dark:bg-slate-900"
                 align="start"
                 onClick={(e) => e.stopPropagation()}
             >

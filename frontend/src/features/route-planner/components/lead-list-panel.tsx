@@ -150,7 +150,7 @@ export function LeadListPanel({
   const referenceLead = referenceLeadId ? leads.find(l => l.id === referenceLeadId) || null : null
   const [viewAppointmentId, setViewAppointmentId] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { t, i18n} = useTranslation()
+  const { t, i18n } = useTranslation()
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -158,7 +158,7 @@ export function LeadListPanel({
     })
   )
 
- const DATE_LOCALES: Record<string, Locale> = {en: enUS, es: es, fr: fr, pt: ptBR, hi: hi, ar: arSA}
+  const DATE_LOCALES: Record<string, Locale> = { en: enUS, es: es, fr: fr, pt: ptBR, hi: hi, ar: arSA }
 
   const currentLocale = DATE_LOCALES[i18n.language] || enUS
   // Filter and sort leads
@@ -448,7 +448,7 @@ export function LeadListPanel({
 
           {/* Content - Scrollable */}
           <div className='flex-1 overflow-y-auto route-planner-scrollbar bg-slate-50/30 dark:bg-slate-900/30'>
-            <div className='p-3 sm:p-4 lg:p-5 space-y-2 sm:space-y-3 max-h-[calc(100vh-400px)] overflow-y-auto'>
+            <div className='p-3 sm:p-4 lg:p-5 space-y-2 sm:space-y-3'>
               {/* Combined Route Summary Card */}
               {currentRoute && (
                 <RouteSummaryCard
