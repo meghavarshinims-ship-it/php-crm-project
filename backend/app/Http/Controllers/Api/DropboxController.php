@@ -135,7 +135,7 @@ class DropboxController extends Controller
         } elseif ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
              $path = '/' . $path;
         }
-        $cursor = $request->input('cursor');
+        $cursor = $request->input('cursor') ?? $request->input('pageToken');
 
         try {
             $token = $this->getValidToken();
@@ -184,6 +184,7 @@ class DropboxController extends Controller
                 'per_page'       => $pageSize,
                 'current_page'   => 1, // Dropbox uses cursors
                 'current_folder' => $path,
+                'nextPageToken'  => $data['cursor'] ?? null,
                 'total'          => $data['has_more'] ? 1000 : count($formatted), 
                 'meta' => [
                     'nextPageToken' => $data['cursor'] ?? null,
