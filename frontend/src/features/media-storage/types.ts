@@ -70,6 +70,7 @@ export type ViewMode = 'grid' | 'list'
 export enum STORAGE_PROVIDERS {
   GOOGLE_DRIVE = 'GOOGLE_DRIVE',
   FILESENTRY = 'FILESENTRY',
+  DROPBOX = 'DROPBOX',
   NONE = 'none',
 }
 
@@ -191,6 +192,9 @@ export const translateStorageProvider = (
   }
   if (provider === STORAGE_PROVIDERS.FILESENTRY) {
     return t("assets.filesentry", "FileSentry");
+  }
+  if (provider === STORAGE_PROVIDERS.DROPBOX) {
+    return t("assets.dropbox", "Dropbox");
   }
 
   return provider;

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Tenant\Filesentry;
 use App\Models\Tenant\FileSentryIntegration;
 use App\Models\Tenant\GoogleDriveIntegration;
+use App\Models\Tenant\DropboxIntegration;
 use App\Models\Tenant\MediaStorageSetting;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Arr;
@@ -16,6 +17,7 @@ class TenantStorageResolver
     {
         $initialCheckGoogleDrive = GoogleDriveIntegration::where('user_id', auth()->id())->first();
         $initialCheckFilesentry = Filesentry::where('user_id', auth()->id())->first();
+        $initialCheckDropbox = DropboxIntegration::where('user_id', auth()->id())->first();
         $setting = MediaStorageSetting::where('user_id', auth()->id())->first();
 
         if (!$initialCheckGoogleDrive && $setting) {
@@ -32,6 +34,15 @@ class TenantStorageResolver
                 return [
                     'connected' => false, 
                     'provider' => $initialCheckFilesentry ? ($setting->provider ?? 'none') : 'none'
+                ];
+            }
+        }
+
+        if (!$initialCheckDropbox && $setting) {
+            if ($setting->provider == MediaStorageSetting::PROVIDER_DROPBOX) {
+                return [
+                    'connected' => false, 
+                    'provider' => $initialCheckDropbox ? ($setting->provider ?? 'none') : 'none'
                 ];
             }
         }
@@ -79,6 +90,16 @@ class TenantStorageResolver
                 'use_path_style_endpoint' => $conf->use_path_style,
                 'root' => $setting->root_path ?: $conf->root_path, // optional prefix under bucket
                 'throw' => true,
+            ]);
+        }
+
+        if ($setting->provider === MediaStorageSetting::PROVIDER_DROPBOX) {
+            $conf = DropboxIntegration::where('user_id', auth()->id())->firstOrFail();
+
+            return Storage::build([
+                'driver' => 'dropbox',
+                'authorization_token' => $conf->access_token,
+                'root' => $setting->root_path ?: $conf->root_path,
             ]);
         }
 
