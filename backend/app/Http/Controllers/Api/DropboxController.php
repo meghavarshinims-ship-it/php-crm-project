@@ -705,6 +705,37 @@ class DropboxController extends Controller
             $content = file_get_contents($chunk->getRealPath());
             $chunkSize = strlen($content);
 
+            // --- Optimization: Single Chunk Upload ---
+            if ($totalChunks === 1) {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type' => 'application/octet-stream',
+                    'Dropbox-API-Arg' => json_encode([
+                        'path' => $this->resolveDropboxPath($token, $parentId) . '/' . $fileName,
+                        'mode' => ['.tag' => 'add'],
+                        'autorename' => true,
+                        'mute' => false
+                    ])
+                ])->withBody($content, 'application/octet-stream')
+                ->post('https://content.dropboxapi.com/2/files/upload');
+
+                if (!$response->successful()) {
+                     throw new \Exception('Upload failed: ' . $response->body());
+                }
+
+                $data = $response->json();
+                return response()->json([
+                    'message' => 'Upload complete',
+                    'file' => [
+                        'id' => $data['path_display'], // or id
+                        'name' => $data['name'],
+                        'size' => $data['size'],
+                        'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION),
+                        'timestamp' => $data['server_modified']
+                    ]
+                ]);
+            }
+
             // --- Step 1: Start Session ---
             if ($chunkIndex === 0) {
                 $response = Http::withHeaders([
@@ -780,8 +811,8 @@ class DropboxController extends Controller
             ];
             
             $commit = [
-                'path' => $parentId . '/' . $fileName,
-                'mode' => 'add',
+                'path' => $this->resolveDropboxPath($token, $parentId) . '/' . $fileName,
+                'mode' => ['.tag' => 'add'],
                 'autorename' => true,
                 'mute' => false
             ];
@@ -1071,5 +1102,33 @@ class DropboxController extends Controller
         } catch (\Exception $e) {
             return $dateString;
         }
+    }
+    /**
+     * Resolve Dropbox Folder ID to Path Display.
+     * Use this because files/upload requires a path, not an ID in the path string (usually).
+     */
+    private function resolveDropboxPath($token, $parentId)
+    {
+        if (empty($parentId)) return '';
+        
+        // If it starts with 'id:', we need to fetch the path
+        if (str_starts_with($parentId, 'id:')) {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $token
+                ])->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                    'path' => $parentId
+                ]);
+
+                if ($response->successful()) {
+                    return $response->json()['path_display'] ?? $parentId;
+                }
+            } catch (\Exception $e) {
+                // heuristic fallback
+                return $parentId;
+            }
+        }
+        
+        return $parentId;
     }
 }
