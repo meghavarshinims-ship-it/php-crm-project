@@ -1,5 +1,5 @@
-import { FC, useState, useEffect, useMemo } from 'react'
-import { Mail, MessageCircle, Search, RotateCw } from 'lucide-react'
+import { FC, useState, useEffect, useMemo, useRef } from 'react'
+import { Mail, MessageCircle, Search, RotateCw, ArrowLeft, MailPlus } from 'lucide-react'
 import { useInfiniteEmails, emailKeys, useEmailThread, useSentEmails } from '@/hooks/queries/useEmailQueries'
 import { useQueryClient, InfiniteData } from "@tanstack/react-query"
 import {
@@ -34,7 +34,14 @@ import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDelete
 import { useCanSendCustomMessage, useInfiniteMessageLogs } from '@/hooks/queries/useContactQueries'
 import { ChatSection, formateMessageLog } from '../contacts/ClientDetail/ClientAdditionalInfo'
 import { useContactStore } from '@/stores/contactStore'
-
+import { useSidebar } from '@/components/ui/sidebar'
+import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type Email = {
   id: number
@@ -69,12 +76,22 @@ const Email: FC = () => {
   );
   
   const selectedEmail = threadData || null;
+  const isMobile = typeof window !== "undefined" && window.innerWidth <= 1023;
+  const [mobileView, setMobileView] = useState<'list' | 'detail'>('list');
+  const [chatMobileView, setChatMobileView] = useState<'list' | 'detail'>('list');
+  // preserve scroll
+  const leftPanelRef = useRef<HTMLDivElement | null>(null);
+  const leftScrollTopRef = useRef(0);
 
+  // preserve chat list scroll
+  const leftChatPanelRef = useRef<HTMLDivElement | null>(null);
+  const leftChatScrollTopRef = useRef(0);
 
   const [searchTerm, setSearchTerm] = useState('')
   const [activeTab, setActiveTab] = useState<'email' | 'chat'>('email')
   const [emailSubTab, setEmailSubTab] = useState<'inbox' | 'sent'>('inbox')
   const [showCompose, setShowCompose] = useState(false)
+  const [showLeftCompose, setLeftShowCompose] = useState(false)
   const [chatDetails, setchatDetails] = useState([] as any)
   const [activeChat, setActiveChat] = useState<Chat | null>(null)
   const { chatUnreadCount, emailUnreadCount }: any = useNotifications()
@@ -275,6 +292,14 @@ const Email: FC = () => {
 
   const handleSelectEmail = async (email: Email | null) => {
     setShowCompose(false);
+    if (isMobile && email) {
+      // save scroll before switching
+      if (leftPanelRef.current) {
+        leftScrollTopRef.current = leftPanelRef.current.scrollTop;
+      }
+      setMobileView('detail');
+    }
+
     if (!email) {
         setSelectedEmailId(null);
         setSelectedConnectedEmail(null);
@@ -459,6 +484,56 @@ const Email: FC = () => {
     return () => clearInterval(interval);
   }, [activeTab, activeEmailFromSwitcher, i18n.language]);
 
+  const { setOpen } = useSidebar()
+  const hasAutoCollapsedRef = useRef(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth
+
+      // Open sidebar between 768px and 1200px
+      if (width >= 768 && width <= 1200) {
+        if (!hasAutoCollapsedRef.current) {
+          setOpen(false);
+          hasAutoCollapsedRef.current = true;
+        }
+        setMobileView('list');
+        setChatMobileView('list');
+      } else {
+        // reset when leaving range
+        hasAutoCollapsedRef.current = false;
+      }
+    }
+
+    // Run once on mount
+    handleResize()
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize)
+  }, [setOpen])
+
+  const handleMobileBack = () => {
+    setMobileView('list');
+
+    // restore scroll
+    requestAnimationFrame(() => {
+      if (leftPanelRef.current) {
+        leftPanelRef.current.scrollTop = leftScrollTopRef.current;
+      }
+    });
+  };
+
+  const handleChatMobileBack = () => {
+    setChatMobileView('list');
+
+    requestAnimationFrame(() => {
+      if (leftChatPanelRef.current) {
+        leftChatPanelRef.current.scrollTop =
+          leftChatScrollTopRef.current;
+      }
+    });
+  };
+
   return (
     <>
       <PageHeader>
@@ -484,9 +559,16 @@ const Email: FC = () => {
               {/* Email Tab Content */}
               <TabsContent
                 value='email'
-                className='m-0 flex flex-1 overflow-hidden h-full'
+                className='m-0 flex flex-1 overflow-hidden h-full w-full'
               >
-                <div className='p-3 border-r border-gray-200'>
+                <div
+                  id="left_side_panel"
+                  ref={leftPanelRef}
+                  className={`p-3 border-r border-gray-200 w-full lg:w-auto ${
+                    isMobile && mobileView === 'detail' ? 'hidden' : 'block'
+                  }`}
+                >
+                {/* <div className='p-3 border-r border-gray-200' id='left_side_panel'> */}
                   <TabsList className='flex w-full gap-2 justify-between rounded-md bg-[#F1F1F1] p-2'>
                     <TabsTrigger
                       value='email'
@@ -518,7 +600,7 @@ const Email: FC = () => {
                     </TabsTrigger>
                   </TabsList>
 
-                  <div className='flex w-[428px] flex-col bg-white'>
+                  <div className='flex w-full lg:w-[428px] flex-col bg-white'>
                     {/* Sidebar Content */}
                     {isLoadingConnections ? (
                        <EmailListSkeleton />
@@ -548,17 +630,30 @@ const Email: FC = () => {
                               setSearchTerm={setSearchTerm}
                             />
                           </div>
-                          <button
-                            onClick={async () => {
-                              setIsManualRefetching(true);
-                              await refetchEmails();
-                              setIsManualRefetching(false);
-                            }}
-                            className='p-2 rounded-md border border-gray-300 hover:bg-gray-100 text-gray-600'
-                            title={t("common.refresh") || "Refresh"}
-                          >
-                            <RotateCw className={`h-5 w-5 ${isManualRefetching ? 'animate-spin' : ''}`} />
-                          </button>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  onClick={async () => {
+                                    setIsManualRefetching(true);
+                                    await refetchEmails();
+                                    setIsManualRefetching(false);
+                                  }}
+                                  className='h-[36px] w-[36px] p-2 rounded-md border border-gray-300 hover:bg-gray-100 text-gray-600'
+                                >
+                                  <RotateCw className={`h-5 w-5 ${isManualRefetching ? 'animate-spin' : ''}`} />
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>{t("contact.refresh") || "Refresh"}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                          <div className='lg:hidden'>
+                            <Button className='h-[36px] w-[36px]' onClick={() => setLeftShowCompose(prev => !prev)}>
+                                <MailPlus className='w-8 h-8 ' />
+                            </Button>
+                          </div>
                         </div>
 
                         {/* Email List */}
@@ -566,7 +661,11 @@ const Email: FC = () => {
                           {emailSubTab === 'inbox' ? (
                             isInboxLoading && !isFetchingNextPage && inboxEmails.length === 0 ? (
                               <EmailListSkeleton />
-                            ) : (
+                            ) : showLeftCompose ? 
+                            <div className='w-full h-full mt-2'>
+                              <ComposeEmail onClose={() => setLeftShowCompose(false)} />
+                            </div>
+                            : (
                               <EmailStatustab
                                 emails={inboxEmails} // 👈 Use server items directly
                                 selectedEmail={selectedEmail}
@@ -605,7 +704,13 @@ const Email: FC = () => {
                     )}
                   </div>
                 </div>
-                <div className='flex flex-1 overflow-hidden'>
+                <div
+                  id="right_side_panel"
+                  className={`flex flex-1 overflow-hidden ${
+                    isMobile && mobileView === 'list' ? 'hidden' : 'flex'
+                  }`}
+                >
+                {/* <div className='flex flex-1 overflow-hidden' id='right_side_panel'> */}
                   {/* Sidebar */}
 
                   {/* Right Section - Email Content */}
@@ -628,6 +733,19 @@ const Email: FC = () => {
 
                         return (
                           <div className='w-full h-full'>
+                            {isMobile && mobileView === 'detail' && (
+                              <div className='px-3 py-2'>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={handleMobileBack}
+                                  className="px-3 py-2 text-sm text-gray-600 border-b border-gray-200"
+                                >
+                                  <ArrowLeft className="w-3 h-3" />
+                                  {t("calendar.back")}
+                                </Button>
+                              </div>
+                            )}
                             <EmailViewer
                               selectedEmail={selectedEmail}
                               hasConnectedAccount={isConnected} // 👈 Pass connection status
@@ -694,7 +812,14 @@ const Email: FC = () => {
               <TabsContent value='chat' className='m-0  h-full flex-1 overflow-hidden'>
                 <div className='flex flex-1 overflow-hidden h-full'>
                   {/* Sidebar - Left Content */}
-                  <div className='flex w-[482px] flex-col border-r border-gray-200 bg-white'>
+                  {/* <div className='flex w-[482px] flex-col border-r border-gray-200 bg-white' id='left_side_chat_panel'> */}
+                  <div
+                    id="left_side_chat_panel"
+                    ref={leftChatPanelRef}
+                    className={`flex w-full lg:w-[482px] flex-col border-r border-gray-200 bg-white ${
+                      isMobile && chatMobileView === 'detail' ? 'hidden' : 'flex'
+                    }`}
+                  >
                     <div className='p-3'>
                       <TabsList className='flex w-full gap-2 justify-between rounded-md bg-[#f1f1f1] p-2'>
                         <TabsTrigger
@@ -738,7 +863,7 @@ const Email: FC = () => {
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>
                     </div>
-                    <div className='max-h-[calc(100vh-230px)] w-[452px] flex-1 overflow-y-auto'>
+                    <div className='max-h-[calc(100vh-230px)] w-full lg:w-[452px] flex-1 overflow-y-auto'>
                       <div className="sticky top-0 z-10 bg-white px-5 py-3 border-b border-gray-200">
                         <h4 className="text-sm font-funnel text-gray-600">{t("inbox.all_chats")}</h4>
                       </div>
@@ -756,7 +881,17 @@ const Email: FC = () => {
                       ) : (chatDetails.map((chat: any) => (
                         <div
                           key={chat.id}
-                          onClick={() => setActiveChat(chat)}
+                          // onClick={() => setActiveChat(chat)}
+                          onClick={() => {
+                            if (isMobile) {
+                              if (leftChatPanelRef.current) {
+                                leftChatScrollTopRef.current =
+                                  leftChatPanelRef.current.scrollTop;
+                              }
+                              setChatMobileView('detail');
+                            }
+                            setActiveChat(chat);
+                          }}
                           className={`flex cursor-pointer items-center gap-3 p-4 hover:bg-gray-100 ${activeChat?.id === chat.id ? 'bg-gray-100' : ''
                             }`}
                         >
@@ -814,7 +949,26 @@ const Email: FC = () => {
                       )))}
                     </div>
                   </div>
-                  <div className='flex-col w-full max-h-[calc(100vh-210px)]'>
+                  {/* <div className='flex-col w-full max-h-[calc(100vh-210px)]' id='right_side_chat_panel'> */}
+                  <div
+                    id="right_side_chat_panel"
+                    className={`flex-col w-full max-h-[calc(100vh-100px)] lg:max-h-[calc(100vh-210px)] ${
+                      isMobile && chatMobileView === 'list' ? 'hidden' : 'flex'
+                    }`}
+                  > 
+                    {isMobile && chatMobileView === 'detail' && (
+                      <div className="px-3 py-2 border-b border-gray-200 bg-white">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleChatMobileBack}
+                          className="flex items-center gap-1 text-gray-600"
+                        >
+                          <ArrowLeft className="h-4 w-4" />
+                          {t("calendar.back")}
+                        </Button>
+                      </div>
+                    )}
                     <ChatSection
                       isWhatsApp={isWhatsApp}
                       initialMessages={messageLogsData || []}
