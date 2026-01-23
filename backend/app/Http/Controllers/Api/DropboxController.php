@@ -711,8 +711,8 @@ class DropboxController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                     'Content-Type' => 'application/octet-stream',
                     'Dropbox-API-Arg' => json_encode([
-                        'path' => $parentId . '/' . $fileName,
-                        'mode' => 'add',
+                        'path' => $this->resolveDropboxPath($token, $parentId) . '/' . $fileName,
+                        'mode' => ['.tag' => 'add'],
                         'autorename' => true,
                         'mute' => false
                     ])
@@ -811,8 +811,8 @@ class DropboxController extends Controller
             ];
             
             $commit = [
-                'path' => $parentId . '/' . $fileName,
-                'mode' => 'add',
+                'path' => $this->resolveDropboxPath($token, $parentId) . '/' . $fileName,
+                'mode' => ['.tag' => 'add'],
                 'autorename' => true,
                 'mute' => false
             ];
@@ -1102,5 +1102,33 @@ class DropboxController extends Controller
         } catch (\Exception $e) {
             return $dateString;
         }
+    }
+    /**
+     * Resolve Dropbox Folder ID to Path Display.
+     * Use this because files/upload requires a path, not an ID in the path string (usually).
+     */
+    private function resolveDropboxPath($token, $parentId)
+    {
+        if (empty($parentId)) return '';
+        
+        // If it starts with 'id:', we need to fetch the path
+        if (str_starts_with($parentId, 'id:')) {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $token
+                ])->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                    'path' => $parentId
+                ]);
+
+                if ($response->successful()) {
+                    return $response->json()['path_display'] ?? $parentId;
+                }
+            } catch (\Exception $e) {
+                // heuristic fallback
+                return $parentId;
+            }
+        }
+        
+        return $parentId;
     }
 }
