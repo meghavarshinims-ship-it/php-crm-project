@@ -605,7 +605,7 @@
       "city_title": "Seleccione ciudad",
       "zip": "Código Postal",
       "zip_title": "Ingrese código postal",
-      "dnd_all": "DND Todos los Canales",
+     "dnd_all": "No molestar",
       "call_voice": "Llamadas y Mensajes de Voz",
       "email": "Correo",
       "text_msg": "Mensajes de Texto",

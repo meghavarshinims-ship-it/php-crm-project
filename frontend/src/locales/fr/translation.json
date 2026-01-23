@@ -704,7 +704,7 @@
       "city_title": "Sélectionnez une ville",
       "zip": "Code Postal",
       "zip_title": "Entrez le code postal",
-      "dnd_all": "DND Tous les Canaux",
+      "dnd_all": "Ne pas déranger",
       "call_voice": "Appels & Messages Vocaux",
       "email": "Email",
       "text_msg": "Messages Textes",

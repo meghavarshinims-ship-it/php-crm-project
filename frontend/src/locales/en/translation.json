@@ -716,7 +716,7 @@
       "city_title": "Select City",
       "zip": "Zip Code",
       "zip_title": "Enter Zip Code",
-      "dnd_all": "DND All Channels",
+      "dnd_all": "Do Not Disturb (DND)",
       "call_voice": "Calls & Voicemails",
       "email": "Email",
       "text_msg": "Text Messages",

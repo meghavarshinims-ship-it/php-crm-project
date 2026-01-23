@@ -279,14 +279,14 @@ class CustomFolderSeeder extends Seeder
                 'deletable' => false,
             ],
              // Gender
-            [
-                'custom_folder_key' => 'overview',
-                'key' => 'gender',
-                'label' => 'Gender',
-                'fields' => ["label" => "Gender", "input_type" => "select", "selection_type" => "single", "placeholder" => "Select gender", "options" => ["Male", "Female", "Other"], "api_url" => null, "required" => false, "value" => "", "industry_type" => []],
-                'sort_order' => 21,
-                'deletable' => false,
-            ],
+            // [
+            //     'custom_folder_key' => 'overview',
+            //     'key' => 'gender',
+            //     'label' => 'Gender',
+            //     'fields' => ["label" => "Gender", "input_type" => "select", "selection_type" => "single", "placeholder" => "Select gender", "options" => ["Male", "Female", "Other"], "api_url" => null, "required" => false, "value" => "", "industry_type" => []],
+            //     'sort_order' => 21,
+            //     'deletable' => false,
+            // ],
             //Business Name
             [
                 'custom_folder_key' => 'overview',
@@ -451,8 +451,8 @@ class CustomFolderSeeder extends Seeder
             [
                 'custom_folder_key' => 'general_information',
                 'key' => 'dnd_all',
-                'label' => 'DND All Channels',
-                'fields' => ["label" => "DND All Channels", "input_type" => "checkbox", "placeholder" => "", "required" => false, "value" => 0, "industry_type" => []],
+                'label' => 'Do Not Disturb (DND)',
+                'fields' => ["label" => "Do Not Disturb (DND)", "input_type" => "checkbox", "placeholder" => "", "required" => false, "value" => 0, "industry_type" => []],
                 'sort_order' => 7,
                 'deletable' => false,
             ],

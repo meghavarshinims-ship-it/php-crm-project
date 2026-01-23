@@ -643,6 +643,15 @@ class OpportunityController extends Controller
                 Contact::where('id', $contact_id)->update($contact_data);
             }
         }
+
+        // Check for duplicate opportunity in the same pipeline
+        $exists = Opportunity::where('contact_id', $request->contact_id)
+            ->where('pipline_id', $request->pipline_id)
+            ->exists();
+
+        if ($exists) {
+            return apiResponse(400, "Opportunity already exists for this contact in this pipeline");
+        }
         $opportunity = Opportunity::createFromRequest($request);
 
         $opportunity = new OpportunityResource($opportunity);
