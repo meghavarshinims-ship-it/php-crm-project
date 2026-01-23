@@ -438,6 +438,379 @@ class DropboxController extends Controller
         }
     }
 
+    public function chunkUpload(Request $request)
+    {
+        $request->validate([
+            "chunk"        => "required|file",
+            "file_name"    => "required|string",
+            "chunk_index"  => "required|integer",
+            "total_chunks" => "required|integer",
+            "total_size"   => "required|integer",
+            "parent_id"    => "nullable|string",
+        ]);
+
+        $status = $this->resolver->status();
+
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_DROPBOX) {
+            return response()->json(['error' => 'Provider not supported'], 400);
+        }
+
+        try {
+            $token = $this->getValidToken();
+
+            $chunk       = $request->file("chunk");
+            $fileName    = $request->file_name;
+            $chunkIndex  = (int)$request->chunk_index;
+            $totalChunks = (int)$request->total_chunks;
+            $totalSize   = (int)$request->total_size;
+            $parentId    = $request->parent_id ?: "";
+            if ($parentId === 'root') $parentId = "";
+
+            $sessionKey = "dropbox_chunk_session_" . md5($fileName . $parentId . auth()->id());
+            $content = file_get_contents($chunk->getRealPath());
+            $chunkSize = strlen($content);
+
+            // --- Step 1: Start Session ---
+            if ($chunkIndex === 0) {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type' => 'application/octet-stream',
+                    'Dropbox-API-Arg' => json_encode(['close' => false])
+                ])->withBody($content, 'application/octet-stream')
+                ->post('https://content.dropboxapi.com/2/files/upload_session/start');
+
+                if (!$response->successful()) {
+                    throw new \Exception('Failed to start upload session: ' . $response->body());
+                }
+
+                $data = $response->json();
+                $sessionId = $data['session_id'];
+
+                cache()->put($sessionKey, [
+                    'session_id' => $sessionId,
+                    'offset' => $chunkSize
+                ], 3600);
+
+                return response()->json([
+                    'message' => 'Chunk 0 uploaded',
+                    'progress' => round(($chunkSize / $totalSize) * 100)
+                ]);
+            }
+
+            // --- Step 2: Append/Finish ---
+            $session = cache()->get($sessionKey);
+            if (!$session) {
+                return response()->json(['error' => 'Session expired or not found'], 400);
+            }
+
+            $sessionId = $session['session_id'];
+            $offset = $session['offset'];
+
+            // Append if not last chunk
+            if ($chunkIndex < $totalChunks - 1) {
+                $cursor = [
+                    'session_id' => $sessionId,
+                    'offset' => $offset
+                ];
+
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type' => 'application/octet-stream',
+                    'Dropbox-API-Arg' => json_encode([
+                        'cursor' => $cursor,
+                        'close' => false
+                    ])
+                ])->withBody($content, 'application/octet-stream')
+                ->post('https://content.dropboxapi.com/2/files/upload_session/append_v2');
+
+                if (!$response->successful()) {
+                    throw new \Exception('Failed to append chunk: ' . $response->body());
+                }
+
+                cache()->put($sessionKey, [
+                    'session_id' => $sessionId,
+                    'offset' => $offset + $chunkSize
+                ], 3600);
+
+                return response()->json([
+                    'message' => "Chunk $chunkIndex uploaded",
+                    'progress' => round((($offset + $chunkSize) / $totalSize) * 100)
+                ]);
+            }
+
+            // --- Step 3: Finish (Last Chunk) ---
+            $cursor = [
+                'session_id' => $sessionId,
+                'offset' => $offset
+            ];
+            
+            $commit = [
+                'path' => $parentId . '/' . $fileName,
+                'mode' => 'add',
+                'autorename' => true,
+                'mute' => false
+            ];
+
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $token,
+                'Content-Type' => 'application/octet-stream',
+                'Dropbox-API-Arg' => json_encode([
+                    'cursor' => $cursor,
+                    'commit' => $commit
+                ])
+            ])->withBody($content, 'application/octet-stream')
+            ->post('https://content.dropboxapi.com/2/files/upload_session/finish');
+
+            if (!$response->successful()) {
+                throw new \Exception('Failed to finish upload: ' . $response->body());
+            }
+
+            $data = $response->json();
+            cache()->forget($sessionKey);
+
+            return response()->json([
+                'message' => 'File upload complete',
+                'file' => [
+                    'id' => $data['path_display'],
+                    'name' => $data['name'],
+                    'size' => $data['size'],
+                    'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION),
+                    'timestamp' => $data['server_modified']
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
+    public function setProvider(Request $request)
+    {
+        $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,DROPBOX,NONE"]);
+
+        $s = MediaStorageSetting::where('user_id', auth()->id())->first() ?? new MediaStorageSetting();
+        $s->provider = $request->provider;
+        $s->status   = 'disconnected';
+
+        // auto-connect flag if config exists
+        if ($request->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE && GoogleDriveIntegration::where('user_id', auth()->id())->first()) {
+            $s->status = 'connected';
+            $s->connected_at = now();
+        }
+
+        if ($request->provider === MediaStorageSetting::PROVIDER_FILESENTRY && \App\Models\Tenant\Filesentry::where('user_id', auth()->id())->first()) {
+            $s->status = 'connected';
+            $s->connected_at = now();
+        }
+
+        if ($request->provider === MediaStorageSetting::PROVIDER_DROPBOX && DropboxIntegration::where('user_id', auth()->id())->first()) {
+            $s->status = 'connected';
+            $s->connected_at = now();
+        }
+
+        if ($request->provider === 'NONE') {
+            $s->disconnected_at = now();
+        }
+
+        $s->save();
+
+        return response()->json([
+            'message' => 'Provider set',
+            'status'  => $this->resolver->status()
+        ]);
+    }
+
+    public function createFolder(Request $request)
+    {
+        $status = $this->resolver->status();
+
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_DROPBOX) {
+            return response()->json(['error' => 'Provider not supported'], 400);
+        }
+
+        $request->validate([
+            'name' => 'required|string',
+            'parentId' => 'nullable|string',
+        ]);
+
+        try {
+            $token = $this->getValidToken();
+            $path = $request->input('parentId', ''); 
+            if ($path === 'root') $path = '';
+            
+            $fullPath = $path . '/' . trim($request->name);
+
+            $response = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
+                    'path' => $fullPath,
+                    'autorename' => true
+                ]);
+
+            if (!$response->successful()) {
+                throw new \Exception($response->body());
+            }
+
+            $data = $response->json();
+            
+            return response()->json([
+                'message' => 'Folder created',
+                'id' => $data['metadata']['path_display'],
+                'name' => $data['metadata']['name']
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
+    public function rename(Request $request, $id)
+    {
+        $status = $this->resolver->status();
+
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_DROPBOX) {
+            return response()->json(['error' => 'Provider not supported'], 400);
+        }
+
+        $request->validate([
+            'name' => 'required|string',
+        ]);
+
+        try {
+            $token = $this->getValidToken();
+            
+            // Allow renaming by ID or path. Dropbox uses paths largely.
+            // If $id is a path like "/folder/file.txt", we just need the new path.
+            // We assume $id is the full path.
+            
+            $oldPath = $id;
+            $parts = explode('/', $oldPath);
+            array_pop($parts);
+            $newPath = implode('/', $parts) . '/' . trim($request->name);
+
+            $response = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/move_v2', [
+                    'from_path' => $oldPath,
+                    'to_path' => $newPath,
+                    'autorename' => true
+                ]);
+
+            if (!$response->successful()) {
+                throw new \Exception($response->body());
+            }
+
+            $data = $response->json();
+
+            return response()->json([
+                'message' => 'Renamed successfully',
+                'name' => $data['metadata']['name']
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
+    public function upload(Request $request)
+    {
+        $status = $this->resolver->status();
+
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_DROPBOX) {
+            return response()->json(['error' => 'Provider not supported'], 400);
+        }
+
+        $request->validate([
+            'file.*' => 'required|file',
+            'file'   => 'required',
+            'parent_id' => 'nullable|string',
+        ]);
+
+        try {
+            $token = $this->getValidToken();
+            $parentId = $request->input('parent_id', '');
+            if ($parentId === 'root') $parentId = '';
+
+            $files = $request->file('file');
+            $uploadedList = [];
+
+            foreach ($files as $file) {
+                 $path = $parentId . '/' . $file->getClientOriginalName();
+                 
+                 // Dropbox Upload API (up to 150MB)
+                 // content.dropboxapi.com/2/files/upload
+                 
+                 $content = file_get_contents($file->getRealPath());
+                 
+                 $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'Dropbox-API-Arg' => json_encode([
+                        'path' => $path,
+                        'mode' => 'add',
+                        'autorename' => true,
+                        'mute' => false,
+                        'strict_conflict' => false
+                    ]),
+                    'Content-Type' => 'application/octet-stream'
+                 ])->withBody($content, 'application/octet-stream')
+                 ->post('https://content.dropboxapi.com/2/files/upload');
+
+                 if (!$response->successful()) {
+                     throw new \Exception('Upload failed: ' . $response->body());
+                 }
+
+                 $data = $response->json();
+                 
+                 $uploadedList[] = [
+                     'id' => $data['path_display'],
+                     'name' => $data['name'],
+                     'size' => $data['size'],
+                     'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION), // Approximation
+                     'timestamp' => $data['server_modified']
+                 ];
+            }
+
+            return response()->json([
+                'message' => 'Uploaded',
+                'files' => $uploadedList
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
+    public function downloadFile(Request $request, $path)
+    {
+        $status = $this->resolver->status();
+
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_DROPBOX) {
+            return response()->json(['error' => 'Provider not supported'], 400);
+        }
+
+        try {
+            $token = $this->getValidToken();
+
+            // Get temporary link
+            $response = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/get_temporary_link', [
+                    'path' => $path
+                ]);
+
+            if (!$response->successful()) {
+                throw new \Exception($response->body());
+            }
+
+            $data = $response->json();
+            
+            return response()->json([
+                'link' => $data['link'],
+                'metadata' => $data['metadata']
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
     private function formatDate($dateString)
     {
         if (!$dateString) return null;
