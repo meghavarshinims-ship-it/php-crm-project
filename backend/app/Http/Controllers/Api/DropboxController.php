@@ -35,6 +35,7 @@ class DropboxController extends Controller
             'redirect_uri' => config('services.dropbox.redirect_uri'),
             'state' => $state,
             'token_access_type' => 'offline', // For refresh token
+            'scope' => 'account_info.read files.content.write files.content.read',
         ]);
 
         return response()->json(['url' => $url]);
@@ -81,7 +82,18 @@ class DropboxController extends Controller
         $accountInfo = Http::withToken($data['access_token'])
             ->post('https://api.dropboxapi.com/2/users/get_current_account');
 
+        if (!$accountInfo->successful()) {
+            return response()->json([
+                'message' => 'Failed to fetch account info from Dropbox', 
+                'details' => $accountInfo->json()
+            ], 400);
+        }
+
         $user = $accountInfo->json();
+
+        if (!$user) {
+             return response()->json(['message' => 'Failed to parse account info'], 400);
+        }
 
         // Save Integration
         DropboxIntegration::on('tenant')->updateOrCreate(
