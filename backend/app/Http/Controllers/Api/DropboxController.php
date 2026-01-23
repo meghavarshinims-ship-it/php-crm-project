@@ -214,7 +214,7 @@ class DropboxController extends Controller
             foreach ($data['entries'] as $entry) {
                 if ($entry['.tag'] === 'folder') {
                     $folders[] = [
-                        'id' => $entry['path_display'],
+                        'id' => $entry['path_display'], // Navigate by path for breadcrumbs support
                         'name' => $entry['name'],
                         'path' => $entry['path_display'],
                     ];
@@ -223,7 +223,7 @@ class DropboxController extends Controller
 
             return response()->json([
                 'folders' => $folders,
-                'current_folder' => $path,
+                'current_folder' => $path === '' ? 'root' : $path,
                 'breadcrumbs' => $this->buildBreadcrumbs($path),
             ]);
 
@@ -234,7 +234,9 @@ class DropboxController extends Controller
 
     private function buildBreadcrumbs($path)
     {
-        if (!$path || $path === '/') return [['id' => 'root', 'name' => 'Dropbox']];
+        if (!$path || $path === '/' || $path === 'root') {
+            return [['id' => 'root', 'name' => 'Dropbox']];
+        }
 
         $parts = array_filter(explode('/', $path));
         $breadcrumbs = [['id' => 'root', 'name' => 'Dropbox']];
@@ -661,6 +663,11 @@ class DropboxController extends Controller
             $path = $request->input('parentId', ''); 
             if ($path === 'root') $path = '';
             
+            // Ensure absolute path for parent if not empty
+            if ($path && !str_starts_with($path, '/')) {
+                $path = '/' . $path;
+            }
+            
             $fullPath = $path . '/' . trim($request->name);
 
             $response = Http::withToken($token)
@@ -706,6 +713,12 @@ class DropboxController extends Controller
             // We assume $id is the full path.
             
             $oldPath = $id;
+            
+            // Ensure absolute path if not an ID
+            if (!str_starts_with($oldPath, '/') && !str_starts_with($oldPath, 'id:')) {
+                $oldPath = '/' . $oldPath;
+            }
+
             $parts = explode('/', $oldPath);
             array_pop($parts);
             $newPath = implode('/', $parts) . '/' . trim($request->name);
