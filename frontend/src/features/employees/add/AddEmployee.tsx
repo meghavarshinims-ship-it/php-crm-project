@@ -403,41 +403,32 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
   const isEditMode = Boolean(employeeId)
 
-  // Detect user's country from IP first
+  // Detect user's country using getUserLocation
+  // Detect user's country using getUserLocation
   useEffect(() => {
-    if (isEditMode) return // ✅ STOP auto-detection on edit
-
-    // ✅ If country already selected, skip IP detection
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await resp.json()
-        if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
+        const res = await getUserLocation();
+        // Always set default country for phone numbers (works for both Add & Edit modes when phone is empty)
+        if (res?.country?.iso_code) {
+          setDefaultCountry(String(res.country.iso_code).toLowerCase());
         }
-      } catch {
-        console.warn('IP-based detection failed, falling back to server location')
+        
+        // Only pre-fill address/location fields in ADD mode
+        if (res && !isEditMode) {
+          setUserCountry(res?.country?.name || '')
+          if (res?.country?.id) setSelectedCountryId(String(res.country.id))
+          if (res?.country?.phone_code) {
+            setPhoneCountryCodeMobile(String(res.country.phone_code))
+            setPhoneCountryCodeWork(String(res.country.phone_code))
+            setPhoneCountryCodeEmergency(String(res.country.phone_code))
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to detect user location', error);
       }
-    }
-    detectUserCountry()
-  }, [isEditMode])
-
-  // Fallback: getUserLocation from backend if available
-  useEffect(() => {
-    if (isEditMode) return // ✅ STOP auto-detection on edit
-
-    // ✅ If country already selected, skip backend location
-    getUserLocation().then((res: any) => {
-      if (!res) return
-      setUserCountry(res?.country?.name || '')
-      if (res?.country?.id) setSelectedCountryId(String(res.country.id))
-      if (res?.country?.phone_code) {
-        setPhoneCountryCodeMobile(String(res.country.phone_code))
-        setPhoneCountryCodeWork(String(res.country.phone_code))
-        setPhoneCountryCodeEmergency(String(res.country.phone_code))
-      }
-    }).catch(() => { })
+    };
+    detectUserCountry();
   }, [isEditMode])
 
   const resetForm = () => {
@@ -736,7 +727,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   </Label>
                   {field === 'mobile_no' || field === 'work_phone_no' ? (
                     <PhoneInput
-                      country={!employeeId && formData[field as keyof typeof formData] ? undefined : defaultCountry}
+                      country={formData[field as keyof typeof formData] ? undefined : defaultCountry}
                       value={formData[field] || ''}
                       onChange={(phone: string, data: any) => {
                         const newCountry = data?.countryCode;

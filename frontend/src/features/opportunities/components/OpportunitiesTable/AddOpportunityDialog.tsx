@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
+import { getUserLocation } from '@/api/Employee'
 
 import {
   createOpportunity,
@@ -78,6 +79,7 @@ export function AddOpportunityDialog({
   const [stages, setStages] = useState<{ id: number; name: string }[]>([])
   const [statuses, setStatuses] = useState<any[]>([])
   const [industries, setIndustries] = useState<any[]>([])
+  const [defaultCountry, setDefaultCountry] = useState<string>('us')
 
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
@@ -129,6 +131,19 @@ export function AddOpportunityDialog({
     }
     if (open) {
       fetchData()
+  
+      const detectUserCountry = async () => {
+        try {
+          const res = await getUserLocation()
+          if (res?.country?.iso_code) {
+             setDefaultCountry(String(res.country.iso_code).toLowerCase());
+          }
+        } catch (error) {
+           console.warn('Failed to detect user location', error);
+           setDefaultCountry('us')
+        }
+      }
+      detectUserCountry()
     }
   }, [open, i18n.language])
 
@@ -351,10 +366,11 @@ export function AddOpportunityDialog({
     if (fieldKey === 'phone_no') {
       return (
         <PhoneInputField
-          name="phone_no"
-          label={label}
-          disabled={false}
-        />
+           name="phone_no"
+           label={label}
+           disabled={false}
+           defaultCountry={defaultCountry}
+         />
       )
     }
 
@@ -548,12 +564,13 @@ export function AddOpportunityDialog({
       case 'phone':
         if (inputType === 'phone') {
           return (
-            <PhoneInputField
-              name={name as any}
-              label={label}
-              disabled={false}
-            />
-          )
+             <PhoneInputField
+               name={name as any}
+               label={label}
+               disabled={false}
+               defaultCountry={defaultCountry}
+             />
+           )
         }
         return (
           <InputField

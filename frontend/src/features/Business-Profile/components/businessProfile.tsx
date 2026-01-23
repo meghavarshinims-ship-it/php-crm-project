@@ -178,7 +178,8 @@ export const BusinessProfile = () => {
     setIsPageLoading(isBusinessLoading)
   }, [isBusinessLoading])
 
-  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const [defaultCompanyPhoneCountry, setDefaultCompanyPhoneCountry] = useState<string>('in')
+  const [defaultWorkPhoneCountry, setDefaultWorkPhoneCountry] = useState<string>('in')
 
   const handleCountrySearch = (value: string) => {
     setSelectedCountryName(value)
@@ -578,6 +579,24 @@ export const BusinessProfile = () => {
         if (businessData?.company?.phone) setSelectedPhone(businessData.company?.phone)
         if (businessData?.company?.business_registration_no)
           setBusinessRegistrationNo(businessData.company.business_registration_no)
+
+        // Fetch location for defaults
+        const fetchLocationDefaults = async () => {
+          try {
+             const locationRes = await getUserLocation()
+             const detectedCode = locationRes?.country?.iso_code ? String(locationRes.country.iso_code).toLowerCase() : 'in'
+             
+             if (!businessData?.company?.phone) {
+                setDefaultCompanyPhoneCountry(detectedCode)
+             }
+             if (!businessData?.employee?.mobile_no) {
+                setDefaultWorkPhoneCountry(detectedCode)
+             }
+          } catch (error) {
+            console.warn('Failed to detect location', error)
+          }
+        }
+        fetchLocationDefaults()
       } catch (error) {
         console.error(error)
         toast.error('Failed to load business profile')
@@ -879,32 +898,6 @@ export const BusinessProfile = () => {
   const [userTimezone, setUserTimezone] = useState('');
   console.log("userTimezone=======>><<<", userTimezone);
 
-
-  useEffect(() => {
-    getUserLocation().then((res) => {
-      setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
-      setUserCountry(res?.country?.name);
-      setUserTimezone(res?.timezone?.name);
-
-      if (res?.state) {
-        setSelectedState(String(res?.state?.id));
-        setSelectedStateName(res?.state?.name);
-      }
-    });
-    const detectUserCountry = async () => {
-      try {
-        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await resp.json()
-        if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
-        }
-      } catch {
-        console.warn('IP-based detection failed, falling back to server location')
-      }
-    }
-    detectUserCountry()
-  }, []);
 
   function BusinessProfileSkeleton() {
     return (
@@ -1315,7 +1308,7 @@ export const BusinessProfile = () => {
                   </Label>
                   <div>
                     <PhoneInput
-                      country={defaultCountry}
+                      country={defaultCompanyPhoneCountry}
                       value={selectedPhone}
                       onChange={(_, __, ___, formattedValue) => {
                         setSelectedPhone(formattedValue)
@@ -1739,7 +1732,7 @@ export const BusinessProfile = () => {
                   </Label>
                   <div>
                     <PhoneInput
-                      country={defaultCountry}
+                      country={defaultWorkPhoneCountry}
                       value={selectedWorkPhone}
                       onChange={(_, __, ___, formattedValue) => {
                         setSelectedWorkPhone(formattedValue)
