@@ -1995,7 +1995,18 @@
       "opportunity_added_successfully": "Oportunidad agregada con éxito",
       "label_stages": "Número de Etapas",
       "no_contact_found": "No se encontraron contactos",
-      "opportunity_add_error": "Error al agregar oportunidad"
+      "opportunity_add_error": "Error al agregar oportunidad",
+      "pipeline_setup_mode": "Modo de configuración de etapas",
+      "setup_mode_description": "¿Cómo quieres configurar las etapas?",
+      "create_new_stages": "Crear nuevas etapas",
+      "copy_stages_from_existing": "Copiar etapas de un pipeline existente",
+      "reuse_stages_help": "Puedes reutilizar etapas de un pipeline existente para ahorrar tiempo y mantener la consistencia.",
+      "select_pipeline_to_copy": "Selecciona un pipeline para copiar las etapas",
+      "select_existing_pipeline": "Seleccionar Pipeline Existente",
+      "copy_warning": "Las etapas se copiarán. Los cambios no afectarán al pipeline original.",
+      "allow_editing_after_copy": "Permitir editar las etapas después de copiar",
+      "stages_imported_successfully": "Importadas {{count}} etapas de {{name}}",
+      "select_at_least_one_stage": "Por favor, selecciona al menos una etapa para copiar"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
