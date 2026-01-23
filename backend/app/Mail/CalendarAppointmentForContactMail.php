@@ -5,6 +5,7 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Carbon\Carbon;
 
 class CalendarAppointmentForContactMail extends Mailable
 {
@@ -26,8 +27,14 @@ class CalendarAppointmentForContactMail extends Mailable
         $this->userTimezone = $userTimezone;
 
         // Convert appointment times to user's timezone
-        $startTime = $this->appointment->start_time->copy()->setTimezone($userTimezone);
-        $endTime = $this->appointment->end_time->copy()->setTimezone($userTimezone);
+        // Handle both Carbon instance and string formats
+        $startTime = $this->appointment->start_time instanceof Carbon 
+            ? $this->appointment->start_time->copy()->setTimezone($userTimezone)
+            : Carbon::parse($this->appointment->start_time, 'UTC')->setTimezone($userTimezone);
+        
+        $endTime = $this->appointment->end_time instanceof Carbon
+            ? $this->appointment->end_time->copy()->setTimezone($userTimezone)
+            : Carbon::parse($this->appointment->end_time, 'UTC')->setTimezone($userTimezone);
 
         // Generate ICS content
         $this->icsContent = generateICS([
@@ -43,8 +50,14 @@ class CalendarAppointmentForContactMail extends Mailable
 
     public function build()
     {
-        $start = $this->appointment->start_time->timezone($this->userTimezone);
-        $end = $this->appointment->end_time->timezone($this->userTimezone);
+        // Handle both Carbon instance and string formats
+        $start = $this->appointment->start_time instanceof Carbon
+            ? $this->appointment->start_time->setTimezone($this->userTimezone)
+            : Carbon::parse($this->appointment->start_time, 'UTC')->setTimezone($this->userTimezone);
+        
+        $end = $this->appointment->end_time instanceof Carbon
+            ? $this->appointment->end_time->setTimezone($this->userTimezone)
+            : Carbon::parse($this->appointment->end_time, 'UTC')->setTimezone($this->userTimezone);
 
         return $this->subject("Your Appointment: " . $start->format('D d M Y h:i A') . " - " . $end->format('h:i A') . " ($this->userTimezone)")
                     ->markdown('emails.appointments.contact')

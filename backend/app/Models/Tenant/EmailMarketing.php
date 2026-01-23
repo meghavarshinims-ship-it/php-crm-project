@@ -32,6 +32,13 @@ class EmailMarketing extends Model
         'campaign_end_date',
         'max_emails_per_day',
         'max_new_leads_per_day',
+        'leads_count',
+        'contacts_count',
+        'track_count',
+        'replies_count',
+        'positive_count',
+        'emails_count',
+        'progress',
         'record_status'
     ];
 
@@ -53,5 +60,10 @@ class EmailMarketing extends Model
     public function timezone()
     {
         return $this->belongsTo(\App\Models\Timezone::class, 'timezone_id');
+    }
+
+    public function settings()
+    {
+        return $this->hasOne(EmailMarketingSetting::class, 'email_marketing_id');
     }
 }

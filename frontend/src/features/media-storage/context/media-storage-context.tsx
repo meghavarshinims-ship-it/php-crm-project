@@ -180,9 +180,10 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const storage_provider_labels: Record<STORAGE_PROVIDERS, string> = {
-    GOOGLE_DRIVE: "Google Drive",
-    FILESENTRY: "Files Entry",
-    none: "None"
+    [STORAGE_PROVIDERS.GOOGLE_DRIVE]: "Google Drive",
+    [STORAGE_PROVIDERS.FILESENTRY]: "Files Entry",
+    [STORAGE_PROVIDERS.DROPBOX]: "Dropbox",
+    [STORAGE_PROVIDERS.NONE]: "None"
   }
 
   async function handleChangeDrive(value: STORAGE_PROVIDERS) {
