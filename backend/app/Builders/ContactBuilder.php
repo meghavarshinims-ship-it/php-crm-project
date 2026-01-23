@@ -65,6 +65,17 @@ class ContactBuilder extends Builder
             }
         });
     }
+     public function orderByLatestWithName($sort_by)
+    {
+        return $this->orderBy('first_name', $sort_by);
+    } 
+    
+    
+    public function orderByLatestOnly()
+    {
+        // Just latest without alphabetical sorting
+        return $this->latest();
+    }
     private function hasSpecialCharacters($search)
     {
         // Check for email and other special characters
@@ -199,7 +210,9 @@ class ContactBuilder extends Builder
         if ($filters->has('name')) {
             $this->whereSearchName($filters->get('name'));
         }
-        
+          if ($filters->has('sort_by') && $filters->get('sort_by')) {
+            $this->orderByLatestWithName($filters->get('sort_by','asc'));
+        }
 
         // if ($filters->get('order_by_field')) {
         //     $orderBy = $filters->get('order_by') ?? 'desc';

@@ -1,5 +1,7 @@
 {
   "common": {
+    "copy": "نسخ",
+    "copied": "تم النسخ!",
     "status": "الحالة",
     "active": "نشط",
     "submit": "إرسال",
@@ -458,7 +460,8 @@
     "totalRevenue": "إجمالي الإيرادات",
     "salesPipeline": "خط المبيعات",
     "openTasks": "المهام المفتوحة",
-    "leadSource": "مصدر الريادة للمكسب",
+    "leadSource": "نسبة الفوز",
+    "lead_Source": "مصدر الريادة للمكسب",
     "piplinepercentage": "لا يوجد تغيير مقارنة بالشهر السابق",
     "previousMonth": "مقارنة بالشهر السابق",
     "noChange": "لا يوجد تغيير",
@@ -718,7 +721,7 @@
       "city_title": "اختر المدينة",
       "zip": "الرمز البريدي",
       "zip_title": "أدخل الرمز البريدي",
-      "dnd_all": "منع جميع القنوات",
+      "dnd_all": "عدم الإزعاج",
       "call_voice": "المكالمات والرسائل الصوتية",
       "email": "البريد الإلكتروني",
       "text_msg": "الرسائل النصية",
@@ -3233,7 +3236,18 @@
       "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح",
       "label_stages": "عدد المراحل",
       "no_contact_found": "لم يتم العثور على جهات الاتصال",
-      "opportunity_add_error": "حدث خطأ اثناء اضافة الفرصة"
+      "opportunity_add_error": "حدث خطأ اثناء اضافة الفرصة",
+      "pipeline_setup_mode": "وضع إعداد المرحلة",
+      "setup_mode_description": "كيف تريد إعداد المراحل؟",
+      "create_new_stages": "إنشاء مراحل جديدة",
+      "copy_stages_from_existing": "نسخ المراحل من مسار موجود",
+      "reuse_stages_help": "يمكنك إعادة استخدام المراحل من مسار موجود لتوفير الوقت والحفاظ على الاتساق.",
+      "select_pipeline_to_copy": "اختر مسارًا لنسخ المراحل منه",
+      "select_existing_pipeline": "اختر المسار الموجود",
+      "copy_warning": "سيتم نسخ المراحل. التغييرات لن تؤثر على المسار الأصلي.",
+      "allow_editing_after_copy": "السماح بتعديل المراحل بعد النسخ",
+      "stages_imported_successfully": "تم استيراد {{count}} من المراحل من {{name}}",
+      "select_at_least_one_stage": "يرجى اختيار مرحلة واحدة على الأقل لنسخها"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",

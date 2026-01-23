@@ -1,5 +1,7 @@
 {
   "common": {
+    "copy": "Copiar",
+    "copied": "Copiado!",
     "status": "Estado",
     "active": "Ativo",
     "submit": "Submeter",
@@ -441,7 +443,8 @@
     "totalRevenue": "Receita Total",
     "salesPipeline": "Gasoduto de Vendas",
     "openTasks": "Tarefas Abertas",
-    "leadSource": "Origem dos Leads Ganhos",
+    "leadSource": "Percentagem de vitórias",
+    "lead_Source": "Origem dos Leads Ganhos",
     "recentActivity": "Atividade Recente",
     "noTasksFound": "Nenhuma tarefa encontrada",
     "piplinepercentage": "sem alterações face ao mês anterior",
@@ -710,7 +713,7 @@
       "city_title": "Selecionar Cidade",
       "zip": "Código Postal",
       "zip_title": "Introduzir Código Postal",
-      "dnd_all": "DND Todos os Canais",
+      "dnd_all": "Não perturbe",
       "call_voice": "Chamadas e Correios de Voz",
       "email": "Email",
       "text_msg": "Mensagens de Texto",
@@ -3036,7 +3039,18 @@
       "pipeline_load_failed": "Falha ao carregar dados do gasoduto",
       "pipeline_updated_successfully": "Pipeline atualizado com sucesso",
       "label_stages": "Número de Estágios",
-      "no_contact_found": "Nenhum contacto encontrado"
+      "no_contact_found": "Nenhum contacto encontrado",
+      "pipeline_setup_mode": "Modo de Configuração de Estágio",
+      "setup_mode_description": "Como você deseja configurar os estágios?",
+      "create_new_stages": "Criar novos estágios",
+      "copy_stages_from_existing": "Copiar estágios de pipeline existente",
+      "reuse_stages_help": "Você pode reutilizar estágios de um pipeline existente para economizar tempo e manter a consistência.",
+      "select_pipeline_to_copy": "Selecione um pipeline para copiar os estágios",
+      "select_existing_pipeline": "Selecionar Pipeline Existente",
+      "copy_warning": "Os estágios serão copiados. As alterações não afetarão o pipeline original.",
+      "allow_editing_after_copy": "Permitir a edição dos estágios após a cópia",
+      "stages_imported_successfully": "Importados {{count}} estágios de {{name}}",
+      "select_at_least_one_stage": "Por favor, selecione pelo menos um estágio para copiar"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por ficheiro",

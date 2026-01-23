@@ -1,5 +1,7 @@
 {
   "common": {
+    "copy": "Copier",
+    "copied": "Copié !",
     "status": "Statut",
     "active": "Actif",
     "submit": "Soumettre",
@@ -442,7 +444,8 @@
     "totalRevenue": "Revenu Total",
     "salesPipeline": "Pipeline de Ventes",
     "openTasks": "Tâches Ouvertes",
-    "leadSource": "Source du prospect gagné",
+    "leadSource": "Pourcentage de victoires",
+    "lead_Source": "Source du prospect gagné",
     "recentActivity": "Activité Récente",
     "noTasksFound": "Aucune tâche trouvée",
     "noDataFound": "Aucune donnée trouvée",
@@ -704,7 +707,7 @@
       "city_title": "Sélectionnez une ville",
       "zip": "Code Postal",
       "zip_title": "Entrez le code postal",
-      "dnd_all": "DND Tous les Canaux",
+      "dnd_all": "Ne pas déranger",
       "call_voice": "Appels & Messages Vocaux",
       "email": "Email",
       "text_msg": "Messages Textes",
@@ -3016,7 +3019,18 @@
       "opportunity_added_successfully": "Opportunité ajoutée avec succès",
       "label_stages": "Nombre d'Étapes",
       "no_contact_found": "Aucun contact trouvé",
-      "opportunity_add_error": "Echec de l'ajout de l'opportunité"
+      "opportunity_add_error": "Echec de l'ajout de l'opportunité",
+      "pipeline_setup_mode": "Mode de configuration des étapes",
+      "setup_mode_description": "Comment voulez-vous configurer les étapes ?",
+      "create_new_stages": "Créer de nouvelles étapes",
+      "copy_stages_from_existing": "Copier les étapes d'un pipeline existant",
+      "reuse_stages_help": "Vous pouvez réutiliser les étapes d'un pipeline existant pour gagner du temps et maintenir la cohérence.",
+      "select_pipeline_to_copy": "Sélectionnez un pipeline pour copier les étapes",
+      "select_existing_pipeline": "Sélectionner un pipeline existant",
+      "copy_warning": "Les étapes seront copiées. Les modifications n'affecteront pas le pipeline d'origine.",
+      "allow_editing_after_copy": "Autoriser l'édition des étapes après la copie",
+      "stages_imported_successfully": "{{count}} étapes importées de {{name}}",
+      "select_at_least_one_stage": "Veuillez sélectionner au moins une étape à copier"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",

@@ -792,32 +792,48 @@ export function ChatSection({
 
             setIsLoading(true);
 
-            try {
-                await sendMessageMutation(formData);
-                updateMessageStatus(messageId, "sent");
-                setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
+            sendMessageMutation(formData, {
+                onSuccess: () => {
+                    updateMessageStatus(messageId, "sent");
+                    setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
+                    invalidateContactQueries(contactId);
+                    toast.success(t('contact.details.sms.message_sent_success'), { duration: 3000 });
+                    setIsLoading(false);
+                },
+                onError: (error: any) => {
+                    console.error("Error sending message:", error);
+                    updateMessageStatus(messageId, "failed");
 
-                invalidateContactQueries(contactId);
-                toast.success(t('contact.details.sms.message_sent_success'), { duration: 3000 });
-            } catch (error: any) {
-                console.error("Error sending message:", error);
-                updateMessageStatus(messageId, "failed");
-
-                let errorMsg = t('contact.details.sms.message_send_failed');
-                if (error?.response?.data?.message) {
-                    errorMsg = error.response.data.message;
-                } else if (error?.message) {
-                    errorMsg = error.message;
+                    let errorMsg = t('contact.details.sms.message_send_failed');
+                    if (error?.response?.data?.data?.response) {
+                        try {
+                            const rawResponse = error.response.data.data.response;
+                            if (typeof rawResponse === 'string') {
+                                const parsedResponse = JSON.parse(rawResponse);
+                                if (parsedResponse.error) {
+                                    errorMsg = parsedResponse.error;
+                                }
+                            }
+                        } catch (e) {
+                            if (typeof error.response.data.data.response === 'string') {
+                                errorMsg = error.response.data.data.response;
+                            }
+                        }
+                    } else if (error?.response?.data?.message) {
+                        errorMsg = error.response.data.message;
+                    } else if (error?.message) {
+                        errorMsg = error.message;
+                    }
+                    
+                    toast.error(
+                        typeof errorMsg === "string" && errorMsg.trim()
+                            ? errorMsg
+                            : t('contact.details.sms.message_send_failed'),
+                        { duration: 3000 }
+                    );
+                    setIsLoading(false);
                 }
-                toast.error(
-                    typeof errorMsg === "string" && errorMsg.trim()
-                        ? errorMsg
-                        : t('contact.details.sms.message_send_failed'),
-                    { duration: 3000 }
-                );
-            } finally {
-                setIsLoading(false);
-            }
+            });
 
             setInput("");
         } else {
@@ -1008,15 +1024,15 @@ export function ChatSection({
             ) :
                 <>
                     {!isWhatsApp || (canSendCustomMessage?.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
-                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>) :
-                            twilioStatus ?
+                        (!isWhatsApp && contactData?.dnd_sms === 1) ? (<div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>) :
+                            (isWhatsApp ? whatsAppStatus : twilioStatus) ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
                                         {t("contact.details.sms.phone_no_miss")}
                                     </div>
                                 ) :
                                     (
-                                        <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                        <div className="sticky bottom-0 bg-white border-t p-2 sm:p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                             <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
                                                 <PopoverTrigger asChild>
                                                     <div data-popover-trigger>
@@ -1047,7 +1063,7 @@ export function ChatSection({
                                                 value={input}
                                                 onChange={(e) => setInput(e.target.value)}
                                                 onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? sanitizedPhone : plusPhone)}
-                                                className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
+                                                className="flex-1 text-xs sm:text-sm px-2 sm:px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-[200px] sm:w-auto placeholder:text-xs sm:placeholder:text-sm"
                                                 placeholder={t("common.start_typing")}
                                             />
 
@@ -1099,14 +1115,14 @@ export function ChatSection({
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
                                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                         >
-                                            {t("inbox.connect_twillo")}
+                                            {isWhatsApp ? t("contact.details.whatsapp_messanger.connect_whatsapp") : t("inbox.connect_twillo")}
                                         </Button>
                                     </div>
                                 )
                     ) : (
                         contactData?.dnd_whatsapp === 1 ? (
                             <div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>)
-                            : contactData?.dnd_whatsapp === 0 && whatsAppStatus ?
+                            : (contactData?.dnd_whatsapp === 0 || !contactData?.dnd_whatsapp) && whatsAppStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
                                         {t("contact.details.sms.phone_no_miss")}

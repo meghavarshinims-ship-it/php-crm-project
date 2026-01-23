@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
 import DayView from './components/day-view'
@@ -9,6 +9,7 @@ import MonthView from './components/month-view'
 import Sidebar from './components/sidebar'
 import WeekView from './components/week-view'
 import AddScheduleModal from "./components/AddScheduleModal"
+import ViewScheduleModal from './components/ViewScheduleModal'
 import { useTranslation } from "react-i18next"
 import {
   CalendarProvider,
@@ -31,22 +32,35 @@ function CalendarHome() {
   const { t } = useTranslation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [openModal, setOpenModal] = useState(false)
+  const [viewModalOpen, setViewModalOpen] = useState(false)
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const { setOpen } = useSidebar()
+  const hasAutoCollapsedRef = useRef(false);
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 1280) {
-        setOpen(false) // Collapse App Sidebar
-        setSidebarOpen(true) // Collapse Internal Sidebar (true = hidden)
+      const isBelowXl = window.innerWidth < 1280;
+
+      if (isBelowXl) {
+        // Auto-collapse App Sidebar ONLY once
+        if (!hasAutoCollapsedRef.current) {
+          setOpen(false);
+          setSidebarOpen(true); // hide internal sidebar
+          hasAutoCollapsedRef.current = true;
+        }
+      } else {
+        // Reset when going back to desktop
+        hasAutoCollapsedRef.current = false;
+        setSidebarOpen(false); // show internal sidebar
+        setOpen(true); // open app sidebar (optional, but recommended)
       }
-    }
+    };
 
-    // Run on mount
-    handleResize()
+    handleResize(); // run on mount
+    window.addEventListener('resize', handleResize);
 
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [setOpen])
+    return () => window.removeEventListener('resize', handleResize);
+  }, [setOpen]);
 
   return (
     <>
@@ -85,7 +99,23 @@ function CalendarHome() {
             {calendarType === 'week' && <WeekView date={currentDate} />}
             {calendarType === 'month' && <MonthView date={currentDate} />}
           </div>
-          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} onReset={() => { }} />
+
+          <AddScheduleModal
+            open={openModal}
+            onClose={() => setOpenModal(false)}
+            onReset={() => { }}
+            onSaveSuccess={(id) => {
+              setSelectedEventId(String(id))
+              setViewModalOpen(true)
+            }}
+          />
+
+          <ViewScheduleModal
+            open={viewModalOpen}
+            onClose={() => setViewModalOpen(false)}
+            appointmentId={selectedEventId}
+            onReset={() => { }}
+          />
         </div>
       </Main>
     </>

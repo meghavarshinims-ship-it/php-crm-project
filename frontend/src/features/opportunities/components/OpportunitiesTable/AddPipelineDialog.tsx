@@ -30,6 +30,7 @@ type AddPipelineDialogProps = {
 export function AddPipelineDialog({ editData = null, isEdit = false, trigger, refreshData }: AddPipelineDialogProps) {
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
+    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     const [open, setOpen] = useState(false)
     const [pipelineName, setPipelineName] = useState("")
     const [stages, setStages] = useState<Stage[]>([
@@ -135,8 +136,11 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                 await updatePipeline(editData.id, payload);
                 toast.success(t("opportunities.pipeline_updated_successfully"), { duration: 3000 });
             } else {
-                await CreatePiplines(payload);
+                const newPipeline = await CreatePiplines(payload);
                 toast.success(t("opportunities.pipeline_added_successfully"), { duration: 3000 });
+                if (newPipeline && newPipeline.id) {
+                    setSelectedPipeline(newPipeline.id);
+                }
             }
 
             setOpen(false);

@@ -1,5 +1,7 @@
 {
   "common": {
+    "copy": "कॉपी करें",
+    "copied": "कॉपी हो गया!",
     "status": "स्थिति",
     "active": "सक्रिय",
     "submit": "जमा करें",
@@ -458,7 +460,8 @@
     "totalRevenue": "कुल राजस्व",
     "salesPipeline": "सेल्स पाइपलाइन",
     "openTasks": "ओपन टास्क्स",
-    "leadSource": "लीड स्रोत - जीता गया",
+    "leadSource": "जीत प्रतिशत",
+    "lead_Source": "लीड स्रोत - जीता गया",
     "recentActivity": "हाल की गतिविधि",
     "noTasksFound": "कोई टास्क नहीं मिला",
     "noDataFound": "कोई डेटा नहीं मिला",
@@ -726,7 +729,7 @@
       "city_title": "शहर चुनें",
       "zip": "पिन कोड",
       "zip_title": "पिन कोड दर्ज करें",
-      "dnd_all": "सभी चैनल DND",
+     "dnd_all": "परेशान न करें",
       "call_voice": "कॉल और वॉयसमेल",
       "email": "ईमेल",
       "text_msg": "टेक्स्ट संदेश",
@@ -3006,7 +3009,18 @@
       "no_opportunities_found": "कोई अवसर नहीं मिला।",
       "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए",
       "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया",
-      "opportunity_add_error": "अवसर जोड़ने में त्रुटि"
+      "opportunity_add_error": "अवसर जोड़ने में त्रुटि",
+      "pipeline_setup_mode": "चरण सेटअप मोड",
+      "setup_mode_description": "आप चरणों को कैसे स्थापित करना चाहते हैं?",
+      "create_new_stages": "नए चरण बनाएं",
+      "copy_stages_from_existing": "मौजूदा पाइपलाइन से चरणों को कॉपी करें",
+      "reuse_stages_help": "समय बचाने और निरंतरता बनाए रखने के लिए आप मौजूदा पाइपलाइन चरणों का पुन: उपयोग कर सकते हैं।",
+      "select_pipeline_to_copy": "चरणों को कॉपी करने के लिए पाइपलाइन चुनें",
+      "select_existing_pipeline": "मौजूदा पाइपलाइन चुनें",
+      "copy_warning": "चरण कॉपी किए जाएंगे। परिवर्तन मूल पाइपलाइन को प्रभावित नहीं करेंगे।",
+      "allow_editing_after_copy": "कॉपी करने के बाद चरणों को संपादित करने की अनुमति दें",
+      "stages_imported_successfully": "{{name}} से {{count}} चरण आयात किए गए",
+      "select_at_least_one_stage": "कृपया कॉपी करने के लिए कम से कम एक चरण चुनें"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
