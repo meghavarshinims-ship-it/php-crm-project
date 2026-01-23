@@ -71,6 +71,13 @@ class Pipline extends Model implements AuditableContract
     {
         $this->update($request->getPiplinePayload());
 
+        $delete_stage_ids = $request->get('delete_stage_ids');
+        if (!empty($delete_stage_ids) && is_array($delete_stage_ids)) {
+             OpportunityStage::where('pipline_id', $this->id)
+                ->whereIn('id', $delete_stage_ids)
+                ->delete();
+        }
+
         $stages = $request->get("stages");
 
         if ($stages) {
