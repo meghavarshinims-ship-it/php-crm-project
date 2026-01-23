@@ -294,7 +294,7 @@ const EmailMessage: React.FC<{
 
     return (
       <div
-        className={`group relative bg-white border-b hover:shadow-sm transition-all ${level > 0 ? 'ml-12' : ''}`}
+        className={`group relative bg-white border-b hover:shadow-sm transition-all ${level > 0 ? 'ml-0 sm:ml-12' : ''}`}
       >
         {/* Collapsed View */}
         {!isExpanded && (
@@ -365,7 +365,7 @@ const EmailMessage: React.FC<{
               </Avatar>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between"
+                <div className="flex flex-col sm:flex-row gap-2 sm:gap-0 items-start sm:items-center justify-between"
                   onClick={(e) => {
                     e.stopPropagation()
                     onToggleExpand(e)

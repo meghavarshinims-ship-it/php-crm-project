@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 interface EmptyCardStateProps {
   icon?: ReactNode; // for Lucide icons or SVG components
   imageSrc?: string; // for image paths
-  title: string;
+  title?: string;
   description?: string;
   primaryButton?: {
     label: string;

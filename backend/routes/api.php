@@ -68,6 +68,7 @@ use App\Http\Controllers\Api\GoogleCalendarController;
 use App\Http\Controllers\Api\OutlookCalendarController;
 use App\Http\Controllers\Api\ZoomController;
 use App\Http\Controllers\Api\GoogleDriveController;
+use App\Http\Controllers\Api\DropboxController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
 use App\Http\Controllers\Api\CalendarAppointmentController;
@@ -160,6 +161,7 @@ Route::prefix('v1')->group(function () {
     Route::get('google-calendar/callback', [GoogleCalendarController::class, 'callback']);
     Route::get('outlook-calendar/callback', [OutlookCalendarController::class, 'callback']);
     Route::get('zoom/callback', [ZoomController::class, 'callback']);
+    Route::get('dropbox/callback', [DropboxController::class, 'callback']);
 
     Route::prefix('dropdown')->group(function () {
         Route::get('/communities', [DropdownController::class, 'communities']);
@@ -1143,6 +1145,23 @@ Route::prefix('v1')->group(function () {
         Route::get('google-drive/account-email', [GoogleDriveController::class, 'getConnectedAccountEmail']);
         Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
         Route::get('google-drive/breadcrumbs', [GoogleDriveController::class, 'breadcrumbs']);
+
+        // Dropbox
+        Route::get('dropbox/auth-url', [DropboxController::class, 'getAuthUrl']);
+        Route::get('dropbox/list', [DropboxController::class, 'listFiles']);
+        Route::get('dropbox/list-folder', [DropboxController::class, 'listFolders']);
+        Route::get('dropbox/trash', [DropboxController::class, 'listTrash']);
+        Route::post('dropbox/restore/{id}', [DropboxController::class, 'restore'])->where('id', '.*');
+        Route::delete('dropbox/delete/{id}', [DropboxController::class, 'delete'])->where('id', '.*');
+        Route::delete('dropbox/hard-delete/{id}', [DropboxController::class, 'hardDelete'])->where('id', '.*');
+        
+        // New routes for Dropbox
+        Route::post('dropbox/provider', [DropboxController::class, 'setProvider']);
+        Route::post('dropbox/folder', [DropboxController::class, 'createFolder']);
+        Route::post('dropbox/upload', [DropboxController::class, 'upload']);
+        Route::post('dropbox/chunk-upload', [DropboxController::class, 'chunkUpload']);
+        Route::match(['post', 'put'], 'dropbox/rename/{id}', [DropboxController::class, 'rename'])->where('id', '.*');
+        Route::get('dropbox/download/{id}', [DropboxController::class, 'downloadFile'])->where('id', '.*'); // Use wildcard for path
 
 
         Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
