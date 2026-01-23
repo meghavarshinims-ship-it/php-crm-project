@@ -453,6 +453,7 @@ class DropboxController extends Controller
             $token = $this->getValidToken();
 
             // 1. Get revisions to find the latest valid one
+            // Note: This fails for folders with 'path/not_file'
             $revResponse = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/list_revisions', [
                     'path' => $id,
@@ -460,6 +461,86 @@ class DropboxController extends Controller
                 ]);
 
             if (!$revResponse->successful()) {
+                $errorBody = $revResponse->json();
+                // Check if error is specifically about it being a folder (path/not_file)
+                if (isset($errorBody['error']['.tag']) && $errorBody['error']['.tag'] === 'path' && 
+                    isset($errorBody['error']['path']['.tag']) && $errorBody['error']['path']['.tag'] === 'not_file') {
+                    
+                    // It's a folder. Folders don't have revisions in list_revisions.
+                    // STRATEGY: 
+                    // 1. Re-create the folder.
+                    // 2. List deleted files inside it (recursive check via list_folder inc_deleted=true).
+                    // 3. Restore each deleted file found.
+
+                    // Step 1: Create
+                    $createRes = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
+                        'path' => $id,
+                        'autorename' => false 
+                    ]);
+                    
+                    // 409 means it might already exist (which is fine, we continue to restore contents)
+                    if (!$createRes->successful() && $createRes->status() !== 409) {
+                        throw new \Exception('Could not restore (re-create) folder: ' . $createRes->body());
+                    }
+
+                    // Step 2: List deleted contents
+                    // We look into the folder we just ensured exists. 
+                    // include_deleted = true will show us the old deleted files.
+                    // We use pagination to ensure we get ALL files, not just the first 100.
+                    
+                    $allEntries = [];
+                    $hasMore = true;
+                    $cursor = null;
+                    
+                    while ($hasMore) {
+                        if ($cursor) {
+                            $listRes = Http::withToken($token)
+                                ->post('https://api.dropboxapi.com/2/files/list_folder/continue', [
+                                    'cursor' => $cursor
+                                ]);
+                        } else {
+                            $listRes = Http::withToken($token)
+                                ->post('https://api.dropboxapi.com/2/files/list_folder', [
+                                    'path' => $id,
+                                    'recursive' => true,
+                                    'include_deleted' => true,
+                                    'limit' => 200 // Higher efficiency per request
+                                ]);
+                        }
+
+                        if (!$listRes->successful()) {
+                            // If listing fails mid-way, we stop but return what we managed so far?
+                            // Or throw? throwing is safer to indicate partial failure.
+                            throw new \Exception('Failed to list deleted contents: ' . $listRes->body());
+                        }
+
+                        $data = $listRes->json();
+                        $currentEntries = $data['entries'];
+                        $allEntries = array_merge($allEntries, $currentEntries);
+                        
+                        $hasMore = $data['has_more'];
+                        $cursor = $data['cursor'] ?? null;
+                    }
+
+                    $restoredCount = 0;
+
+                    foreach ($allEntries as $entry) {
+                        if (($entry['.tag'] ?? '') === 'deleted') {
+                            $itemPath = $entry['path_display'] ?? $entry['path_lower'];
+                            
+                            try {
+                                $this->restoreFileDirectly($token, $itemPath);
+                                $restoredCount++;
+                            } catch (\Exception $e) {
+                                \Illuminate\Support\Facades\Log::warning("Failed to nested restore $itemPath: " . $e->getMessage());
+                            }
+                        }
+                    }
+                    
+                    return response()->json(['message' => "Folder restored with $restoredCount items recovered."]);
+                }
+                
                 throw new \Exception('Could not list revisions: ' . $revResponse->body());
             }
 
@@ -488,6 +569,36 @@ class DropboxController extends Controller
         } catch (\Exception $e) {
              return response()->json(['error' => $e->getMessage()], 400);
         }
+    }
+
+    private function restoreFileDirectly($token, $path)
+    {
+         // 1. Get revisions
+         $revRes = Http::withToken($token)
+             ->post('https://api.dropboxapi.com/2/files/list_revisions', [
+                 'path' => $path,
+                 'limit' => 1
+             ]);
+
+         if ($revRes->successful()) {
+            $e = $revRes->json()['entries'][0] ?? null;
+            if ($e) {
+                // Restore using latest rev found (which should be the one before deletion)
+                Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/restore', [
+                    'path' => $path,
+                    'rev' => $e['rev']
+                ]);
+            } else {
+                // If no revisions, maybe it is a FOLDER?
+                // If it's a folder, we just create it.
+                 Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
+                        'path' => $path,
+                        'autorename' => false 
+                    ]);
+            }
+         }
     }
 
     public function hardDelete($id)
