@@ -342,50 +342,76 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
+            $search = $request->input('search');
+            $perPage = (int) $request->input('per_page', 50);
 
-            // Using search_v2 to find deleted files
-            $response = Http::withToken($token)
-                ->post('https://api.dropboxapi.com/2/files/search_v2', [
-                    'query' => $request->input('search', ''), // Empty query matches all if allowed, or specific search
-                    'options' => [
-                        'file_status' => 'deleted',
-                        'filename_only' => true,
-                        'max_results' => (int) $request->input('per_page', 50)
-                    ]
-                ]);
-
-            if (!$response->successful()) {
-                throw new \Exception($response->body());
-            }
-
-            $data = $response->json();
             $formatted = [];
-            
-            // Matches are in ['matches']
-            foreach ($data['matches'] as $match) {
-                $meta = $match['metadata']['metadata'] ?? $match['metadata'];
+            $hasMore = false;
+            $cursor = null;
 
-                if (!isset($meta['name'])) continue;
+            if ($search) {
+                // Use search_v2 if query is present
+                $response = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/search_v2', [
+                        'query' => $search,
+                        'options' => [
+                            'file_status' => 'deleted',
+                            'filename_only' => true,
+                            'max_results' => $perPage
+                        ]
+                    ]);
 
-                $formatted[] = [
-                    'id' => $meta['path_display'] ?? $meta['path_lower'] ?? $meta['name'], 
-                    'name' => $meta['name'],
-                    'mimetype' => isset($meta['name']) ? pathinfo($meta['name'], PATHINFO_EXTENSION) : 'unknown',
-                    'size' => $meta['size'] ?? 0,
-                    'size_formatted' => $this->formatFileSize($meta['size'] ?? 0),
-                    'timestamp' => $meta['server_modified'] ?? null,
-                    'date_formatted' => $this->formatDate($meta['server_modified'] ?? null),
-                    'path' => $meta['path_display'] ?? '',
-                    'fromType' => 'DROPBOX',
-                    'is_folder' => ($meta['.tag'] ?? '') === 'folder',
-                ];
+                if (!$response->successful()) {
+                    throw new \Exception($response->body());
+                }
+
+                $data = $response->json();
+                $hasMore = $data['has_more'] ?? false;
+                
+                // Matches are in ['matches']
+                foreach ($data['matches'] as $match) {
+                    $meta = $match['metadata']['metadata'] ?? $match['metadata'];
+                    // We only want actual entries, search might return diverse things
+                    if (!isset($meta['name'])) continue;
+
+                    $formatted[] = $this->formatTrashItem($meta);
+                }
+
+            } else {
+                // Fallback: List deleted items in Root (and potentially recursive if needed, but risky)
+                // We use list_folder with include_deleted = true.
+                // Note: This returns ALL files, effectively mixed. We must filter for .tag='deleted'.
+                // This is not efficient for "Global Trash" but avoids invalid_argument error.
+                
+                $response = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/list_folder', [
+                        'path' => '', // Root
+                        'recursive' => false, // Keep it simple for now
+                        'include_deleted' => true,
+                        'limit' => 100 // Fetch a bit more to increase chance of finding deleted items
+                    ]);
+                    
+                if (!$response->successful()) {
+                     throw new \Exception($response->body());
+                }
+
+                $data = $response->json();
+                $hasMore = $data['has_more'] ?? false;
+                $cursor = $data['cursor'] ?? null;
+
+                foreach ($data['entries'] as $entry) {
+                    if ($entry['.tag'] === 'deleted') {
+                        $formatted[] = $this->formatTrashItem($entry);
+                    }
+                }
             }
 
             return response()->json([
                 'data' => $formatted,
                 'meta' => [
-                    'per_page' => (int) $request->input('per_page', 50),
-                    'has_more' => $data['has_more'] ?? false
+                    'per_page' => $perPage,
+                    'has_more' => $hasMore,
+                    'nextPageToken' => $cursor
                 ],
                 'current_folder' => 'trash'
             ]);
@@ -396,6 +422,23 @@ class DropboxController extends Controller
                 'message' => $e->getMessage()
             ], 403);
         }
+    }
+
+    private function formatTrashItem($meta)
+    {
+        return [
+            'id' => $meta['path_display'] ?? $meta['path_lower'] ?? $meta['name'], 
+            'name' => $meta['name'],
+            'mimetype' => isset($meta['name']) ? pathinfo($meta['name'], PATHINFO_EXTENSION) : 'unknown',
+            'size' => $meta['size'] ?? 0,
+            'size_formatted' => $this->formatFileSize($meta['size'] ?? 0),
+            'timestamp' => $meta['server_modified'] ?? null,
+            'date_formatted' => $this->formatDate($meta['server_modified'] ?? null),
+            'path' => $meta['path_display'] ?? '',
+            'fromType' => 'DROPBOX',
+            'is_folder' => ($meta['.tag'] ?? '') === 'folder', // Deleted items might store original type tag differently or not at all
+            'is_deleted' => true
+        ];
     }
 
     public function restore($id)
