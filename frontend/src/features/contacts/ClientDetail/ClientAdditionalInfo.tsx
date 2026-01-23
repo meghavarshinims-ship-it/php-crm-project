@@ -1016,7 +1016,7 @@ export function ChatSection({
                                     </div>
                                 ) :
                                     (
-                                        <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                        <div className="sticky bottom-0 bg-white border-t p-2 sm:p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                             <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
                                                 <PopoverTrigger asChild>
                                                     <div data-popover-trigger>
@@ -1047,7 +1047,7 @@ export function ChatSection({
                                                 value={input}
                                                 onChange={(e) => setInput(e.target.value)}
                                                 onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? sanitizedPhone : plusPhone)}
-                                                className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
+                                                className="flex-1 text-xs sm:text-sm px-2 sm:px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-[200px] sm:w-auto placeholder:text-xs sm:placeholder:text-sm"
                                                 placeholder={t("common.start_typing")}
                                             />
 
