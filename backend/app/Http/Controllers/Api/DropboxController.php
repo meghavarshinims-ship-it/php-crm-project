@@ -97,19 +97,20 @@ class DropboxController extends Controller
              return response()->json(['message' => 'Failed to parse account info'], 400);
         }
 
+        // Force delete any existing integrations for this user to ensure clean state
+        DropboxIntegration::on('tenant')->where('user_id', $employeeId)->forceDelete();
+
         // Save Integration
-        DropboxIntegration::on('tenant')->updateOrCreate(
-            ['user_id' => $employeeId],
-            [
-                'dropbox_user_id' => $user['account_id'],
-                'access_token'    => $data['access_token'],
-                'refresh_token'   => $data['refresh_token'] ?? null,
-                'token_expires_at'=> isset($data['expires_in']) ? now()->addSeconds($data['expires_in']) : null,
-                'account_email'   => $user['email'],
-                'account_name'    => $user['name']['display_name'],
-                'root_path'       => '', // default root
-            ]
-        );
+        DropboxIntegration::on('tenant')->create([
+            'user_id' => $employeeId,
+            'dropbox_user_id' => $user['account_id'],
+            'access_token'    => $data['access_token'],
+            'refresh_token'   => $data['refresh_token'] ?? null,
+            'token_expires_at'=> isset($data['expires_in']) ? now()->addSeconds($data['expires_in']) : null,
+            'account_email'   => $user['email'],
+            'account_name'    => $user['name']['display_name'],
+            'root_path'       => '', // default root
+        ]);
 
         // Update MediaStorageSetting
         MediaStorageSetting::on('tenant')->updateOrCreate(
@@ -122,7 +123,7 @@ class DropboxController extends Controller
         );
 
         $reseller_url = config('app.frontend_url');
-        return redirect($reseller_url . "/$tenantIdentifier/integrations?provider=dropbox&status=success");
+        return redirect($reseller_url . "/$tenantIdentifier/media-storage/drop-box/home");
     }
 
     public function listFiles(Request $request)
