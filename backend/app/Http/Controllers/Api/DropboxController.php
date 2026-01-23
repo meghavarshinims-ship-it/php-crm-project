@@ -130,6 +130,11 @@ class DropboxController extends Controller
     {
         $lang = $request->input('lang', 'en');
         $path = $request->input('folder', ''); // Dropbox root is empty string
+        if ($path === 'root') {
+             $path = '';
+        } elseif ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
+             $path = '/' . $path;
+        }
         $cursor = $request->input('cursor');
 
         try {
@@ -194,6 +199,12 @@ class DropboxController extends Controller
     public function listFolders(Request $request)
     {
         $path = $request->input('folder', '');
+        
+        if ($path === 'root') {
+             $path = '';
+        } elseif ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
+             $path = '/' . $path;
+        }
 
         try {
             $token = $this->getValidToken();
