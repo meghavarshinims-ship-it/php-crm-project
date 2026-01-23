@@ -11,24 +11,7 @@ return new class extends Migration
     // Drop record_status safely
     if (Schema::hasColumn('email_marketing', 'record_status')) {
         Schema::table('email_marketing', function (Blueprint $table) {
-<<<<<<< HEAD
-            // Drop record_status column
-            if (Schema::hasColumn('email_marketing', 'record_status')) {
-                $table->dropColumn('record_status');
-            }
-
-            // Replace timestamps with audit columns
-            if (Schema::hasColumn('email_marketing', 'created_at', 'deleted_at')) {
-                $table->dropColumn(['created_at', 'updated_at', 'deleted_at']);
-            }
-
-            // Add audit columns if they don't exist
-            if (!Schema::hasColumn('email_marketing', 'created_by')) {
-                $table->defaultAuditColumns();
-            }
-=======
             $table->dropColumn('record_status');
->>>>>>> a984d6c0699d4407846f3fdc9090c866aafc428d
         });
     }
 
