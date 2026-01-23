@@ -47,13 +47,13 @@ class EmailMarketingResource extends JsonResource
             'profile_id' => $this->profile_id,
 
             // Statistics / Metrics
-            'leads_count' => $this->leads_count ?? 0,
-            'contacts_count' => $this->contacts_count ?? 0,
-            'track_count' => $this->track_count ?? 0,
-            'replies_count' => $this->replies_count ?? 0,
-            'positive_count' => $this->positive_count ?? 0,
-            'emails_count' => $this->emails_count ?? 0,
-            'progress' => $this->progress ?? 0,
+            'leads_count' => (int) $this->leads_count,
+            'contacts_count' => (int) $this->contacts_count,
+            'track_count' => (int) $this->track_count,
+            'replies_count' => (int) $this->replies_count,
+            'positive_count' => (int) $this->positive_count,
+            'emails_count' => (int) $this->emails_count,
+            'progress' => (int) $this->progress,
 
             // Timestamps
             'created_at' => $this->created_at,

@@ -229,7 +229,7 @@ class EmailMarketingController extends Controller
     public function getreport(Request $request): JsonResponse
     {
         try {
-            $campaigns = EmailMarketing::where('record_status', 1)
+            $totals = EmailMarketing::where('record_status', 1)
                 ->selectRaw('
                 COALESCE(SUM(leads_count), 0) as leads_count,
                 COALESCE(SUM(contacts_count), 0) as contacts_count,
@@ -239,19 +239,13 @@ class EmailMarketingController extends Controller
                 COALESCE(SUM(emails_count), 0) as emails_count,
                 COALESCE(SUM(progress), 0) as progress
             ')
-                ->first(); // ✅ single row
+                ->first();
 
-            dd($campaigns);
-
-            $statistics = $this->getStatisticsData($campaigns);
-            $templateStatistics = $this->getTemplateStatistics($campaigns);
-
-            return apiResponse(200, "Statistics retrieved successfully", [
-                'statistics' => $statistics,
-                'template_statistics' => $templateStatistics,
+            return apiResponse(200, "Global statistics retrieved successfully", [
+                'totals' => $totals,
             ]);
         } catch (\Exception $e) {
-            return apiResponse(500, "Failed to fetch statistics", null, $e->getMessage());
+            return apiResponse(500, "Failed to fetch report", null, $e->getMessage());
         }
     }
     protected function getTemplateStatistics($campaigns): array
