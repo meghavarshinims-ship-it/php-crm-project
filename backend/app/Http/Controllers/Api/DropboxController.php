@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant\DropboxIntegration;
 use App\Models\Tenant\MediaStorageSetting;
 use App\Services\TenantStorageResolver;
-use App\Models\Master\MasterCompany;
+use App\Models\Company as MasterCompany;
 use App\Models\Tenant\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
