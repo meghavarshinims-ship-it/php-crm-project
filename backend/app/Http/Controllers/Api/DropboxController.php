@@ -136,6 +136,7 @@ class DropboxController extends Controller
              $path = '/' . $path;
         }
         $cursor = $request->input('cursor') ?? $request->input('pageToken');
+        $pageSize = (int)$request->input('per_page', 50);
 
         try {
             $token = $this->getValidToken();
@@ -151,6 +152,7 @@ class DropboxController extends Controller
                         'path' => $path === 'root' ? '' : $path,
                         'recursive' => false,
                         'include_media_info' => true,
+                        'limit' => $pageSize,
                     ]);
             }
 
@@ -177,7 +179,8 @@ class DropboxController extends Controller
                 }
             }
             
-            $pageSize = (int)$request->input('per_page', 50);
+            // $pageSize is already defined above
+
 
             return response()->json([
                 'data'           => $formatted,
@@ -349,7 +352,7 @@ class DropboxController extends Controller
             // Accept cursor from frontend. Frontend might send 'cursor' or 'nextPageToken'.
             // Based on listFiles, standard seems to be 'cursor'.
             // If frontend sends page=N, we are ignoring it generally for Dropbox.
-            $initialCursor = $request->input('cursor'); 
+            $initialCursor = $request->input('cursor') ?? $request->input('pageToken'); 
 
             $formatted = [];
             $hasMore = false;
@@ -441,6 +444,7 @@ class DropboxController extends Controller
 
             return response()->json([
                 'data' => $formatted,
+                'nextPageToken' => $cursor,
                 'meta' => [
                     'per_page' => $perPage,
                     'has_more' => $hasMore,
