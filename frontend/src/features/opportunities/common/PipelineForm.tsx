@@ -57,6 +57,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [stageDeleteLoading, setStageDeleteLoading] = useState<{ stageId: number, loading: boolean }>({ stageId: 0, loading: false });
     const [duplicateNameError, setDuplicateNameError] = useState<string | null>(null);
     const [checkingName, setCheckingName] = useState(false);
+    const [persistedStageIds, setPersistedStageIds] = useState<number[]>([]);
     const { t, i18n } = useTranslation();
 
     // New states for Copy Mode
@@ -246,6 +247,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                             { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true, isNew: true },
                         ];
                     setStages(formattedStages);
+                    setPersistedStageIds(data.stages?.map((s: any) => s.id) || []);
                 } catch {
                     toast.error("Failed to load pipeline data");
                 } finally {
@@ -292,6 +294,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                 setStageDeleteLoading({ stageId: id, loading: true })
                 try {
                     await deleteStages(id)
+                    setPersistedStageIds(prev => prev.filter(pid => pid !== id));
                 } catch (error) {
                     console.log(error)
                 } finally {
@@ -438,10 +441,14 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             }
         }
 
-        const payload = {
+        const payload: any = {
             name: pipelineName.trim(),
             stages: finalStagesPayload,
         };
+
+        if (isEdit && setupMode === 'copy') {
+            payload.delete_stage_ids = persistedStageIds;
+        }
 
         const reorderPayload = (isEdit && (setupMode === 'create' || allowEditingAfterCopy)) ? {
             pipline_id: pipeline_id,
@@ -459,7 +466,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             if (isEdit && editDataId) {
                 const response = await updatePipeline(editDataId, payload)
 
-                if (response)
+                if (response && reorderPayload)
                     await updatePipelineStages(reorderPayload);
                 toast.success(t("opportunity.pipeline_updated_successfully"), { duration: 3000 });
                 setSelectedPipeline(editDataId)
