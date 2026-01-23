@@ -705,6 +705,37 @@ class DropboxController extends Controller
             $content = file_get_contents($chunk->getRealPath());
             $chunkSize = strlen($content);
 
+            // --- Optimization: Single Chunk Upload ---
+            if ($totalChunks === 1) {
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type' => 'application/octet-stream',
+                    'Dropbox-API-Arg' => json_encode([
+                        'path' => $parentId . '/' . $fileName,
+                        'mode' => 'add',
+                        'autorename' => true,
+                        'mute' => false
+                    ])
+                ])->withBody($content, 'application/octet-stream')
+                ->post('https://content.dropboxapi.com/2/files/upload');
+
+                if (!$response->successful()) {
+                     throw new \Exception('Upload failed: ' . $response->body());
+                }
+
+                $data = $response->json();
+                return response()->json([
+                    'message' => 'Upload complete',
+                    'file' => [
+                        'id' => $data['path_display'], // or id
+                        'name' => $data['name'],
+                        'size' => $data['size'],
+                        'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION),
+                        'timestamp' => $data['server_modified']
+                    ]
+                ]);
+            }
+
             // --- Step 1: Start Session ---
             if ($chunkIndex === 0) {
                 $response = Http::withHeaders([
