@@ -55,11 +55,15 @@ class CalendarAppointment extends Model implements AuditableContract
         'guest_list',
         'appointment_color',
         'task_id',
+        'google_event_id',
     ];
     
 
     protected $casts = [
-        'guest_list' => 'array'
+        'guest_list' => 'array',
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
+        'reminder_sent_at' => 'datetime',
     ];
 
     protected $auditExclude = [

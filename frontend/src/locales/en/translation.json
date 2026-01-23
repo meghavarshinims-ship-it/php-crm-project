@@ -257,6 +257,8 @@
     "file_renamed_succesfully": "File renamed successfully!",
     "failed_to_rename_file": "Failed to rename file. Please try again.",
     "folder": "Folder",
+    "copy": "Copy",
+    "copied": "Copied!",
     "fileTypes": {
       "Image": "Image",
       "Video": "Video",
@@ -1108,7 +1110,7 @@
     "select_end_time": "Select End Time",
     "end_time": "End Time",
     "meeting_link": "Meeting Link",
-    "enter_meeting_link": "https://zoom.us/...",
+    "enter_meeting_link": "Enter meeting link or URL",
     "address": "Address",
     "enter_address": "Enter address",
     "description": "Description",
@@ -2923,7 +2925,9 @@
     "selectStartDate": "Select start date",
     "selectendDate": "Select end date",
     "maxEmails": "Maximum emails per day",
-    "maxLeads": "Maximum Leads per day"
+    "maxLeads":"Maximum new Leads to contact per day",
+    "maxLeadsPlaceHolder":"Enter maximum leads value",
+    "maxEmailsPlaceHolder":"Enter maximum email value "
   },
   "assets": {
     "header_assets": "Assets",

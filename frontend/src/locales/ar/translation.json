@@ -1,5 +1,7 @@
 {
   "common": {
+    "copy": "نسخ",
+    "copied": "تم النسخ!",
     "status": "الحالة",
     "active": "نشط",
     "submit": "إرسال",

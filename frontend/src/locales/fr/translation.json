@@ -1,5 +1,7 @@
 {
   "common": {
+    "copy": "Copier",
+    "copied": "Copié !",
     "status": "Statut",
     "active": "Actif",
     "submit": "Soumettre",

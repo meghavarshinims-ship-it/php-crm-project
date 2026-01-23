@@ -21,6 +21,10 @@ use App\Models\Tenant\Role;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use App\Services\EmailSequenceService;
+use App\Models\Tenant\Integration;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
+use Google\Client as GoogleClient;
 
 
 class CalendarAppointmentController extends Controller
@@ -319,6 +323,20 @@ class CalendarAppointmentController extends Controller
                 $appointment->contacts()->sync($contactIdsToAttach);
             }
 
+            // Create Google Calendar event if integration exists
+            try {
+                $googleEventId = $this->createGoogleCalendarEvent($appointment);
+                if ($googleEventId) {
+                    $appointment->google_event_id = $googleEventId;
+                    $appointment->save();
+                }
+            } catch (\Exception $googleException) {
+                Log::warning('Failed to create Google Calendar event', [
+                    'appointment_id' => $appointment->id,
+                    'error' => $googleException->getMessage()
+                ]);
+                // Continue even if Google Calendar event creation fails
+            }
 
             try {
 
@@ -440,6 +458,31 @@ class CalendarAppointmentController extends Controller
                 $appointment->contacts()->sync($contactIdsToAttach);
             }
 
+            $meetingPlatform = strtolower($validated['meeting_platform'] ?? 'custom');
+
+            if($meetingPlatform == 'google'){
+
+            
+            
+                try {
+                    $googleEventId = $this->createGoogleCalendarEventNew($appointment);
+                    
+                    if ($googleEventId) {
+                        
+                        $appointment->google_event_id = $googleEventId['id'];
+
+                        $appointment->meeting_url = $googleEventId['meet_link'];
+                        $appointment->save();
+                        
+                    }
+                } catch (\Exception $googleException) {
+                    Log::warning('Failed to create Google Calendar event', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $googleException->getMessage()
+                    ]);
+                    // Continue even if Google Calendar event creation fails
+                }
+            }
 
             try {
                 $employee = Employee::find($teamMemberId);
@@ -633,6 +676,20 @@ class CalendarAppointmentController extends Controller
                 'appointment_color' => $validated['appointment_color'] ?? null,
             ]);
 
+            // Refresh appointment to get updated data
+            $appointment->refresh();
+
+            // Update Google Calendar event if integration exists
+            try {
+                $this->updateGoogleCalendarEvent($appointment);
+            } catch (\Exception $googleException) {
+                Log::warning('Failed to update Google Calendar event', [
+                    'appointment_id' => $appointment->id,
+                    'error' => $googleException->getMessage()
+                ]);
+                // Continue even if Google Calendar event update fails
+            }
+
             // Send updated mail (optional)
             try {
                 $employee = Employee::find($teamMemberId);
@@ -724,6 +781,44 @@ class CalendarAppointmentController extends Controller
                 'appointment_color' => $validated['appointment_color'] ?? null,
             ]);
 
+            // Refresh appointment to get updated data
+            $appointment->refresh();
+
+            // Update Google Calendar event if integration exists
+            if($appointment->google_event_id !== null){
+
+            
+                try {
+                    $this->updateGoogleCalendarEvent($appointment);
+                } catch (\Exception $googleException) {
+                    Log::warning('Failed to update Google Calendar event', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $googleException->getMessage()
+                    ]);
+                    // Continue even if Google Calendar event update fails
+                }
+            } elseif($appointment->google_event_id === null && $validated['meeting_platform'] == 'google'){
+                
+                try {
+                    $googleEventId = $this->createGoogleCalendarEventNew($appointment);
+                    
+                    if ($googleEventId) {
+                        
+                        $appointment->google_event_id = $googleEventId['id'];
+
+                        $appointment->meeting_url = $googleEventId['meet_link'];
+                        $appointment->save();
+                        
+                    }
+                } catch (\Exception $googleException) {
+                    Log::warning('Failed to create Google Calendar event', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $googleException->getMessage()
+                    ]);
+                    // Continue even if Google Calendar event creation fails
+                }
+            }
+
             // Sync only contacts that exist
             $appointment->contacts()->sync($contactIdsToSync);
             try {
@@ -767,6 +862,18 @@ class CalendarAppointmentController extends Controller
     {
         try {
             $appointment = CalendarAppointment::findOrFail($id);
+            
+            // Delete Google Calendar event if integration exists
+            try {
+                $this->deleteGoogleCalendarEvent($appointment);
+            } catch (\Exception $googleException) {
+                Log::warning('Failed to delete Google Calendar event', [
+                    'appointment_id' => $appointment->id,
+                    'error' => $googleException->getMessage()
+                ]);
+                // Continue even if Google Calendar event deletion fails
+            }
+            
             $appointment->delete(); // This is soft-delete. For hard delete, use forceDelete:
             // $appointment->forceDelete();
 
@@ -1138,4 +1245,440 @@ class CalendarAppointmentController extends Controller
     /**
      * Convert duration like "HH:MM:SS" or numeric to minutes.
      */
+
+    /**
+     * Get Google Calendar client with authenticated token
+     */
+    private function getGoogleCalendarClient()
+    {
+        $userId = auth()->id();
+        $integration = Integration::getDefault('google_calendar', $userId);
+
+        if (!$integration) {
+            return null;
+        }
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $client = new GoogleClient();
+            $client->setClientId(config('services.google_calendar.client_id'));
+            $client->setClientSecret(config('services.google_calendar.client_secret'));
+            $client->setRedirectUri(config('services.google_calendar.redirect_uri'));
+            $client->setAccessType('offline');
+            $client->setScopes([
+                'https://www.googleapis.com/auth/calendar.events',
+                'https://www.googleapis.com/auth/userinfo.email'
+            ]);
+            $client->setAccessToken($data);
+
+            // Refresh if expired
+            if ($client->isAccessTokenExpired()) {
+                $refreshToken = $data['refresh_token'] ?? null;
+                if ($refreshToken) {
+                    $newToken = $client->fetchAccessTokenWithRefreshToken($refreshToken);
+                    
+                    if (isset($newToken['error'])) {
+                        Log::error('Google Calendar token refresh failed', ['error' => $newToken['error']]);
+                        return null;
+                    }
+
+                    // Update DB with new token
+                    $data['access_token'] = $newToken['access_token'];
+                    $data['expires_in'] = $newToken['expires_in'];
+                    $data['created'] = time();
+                    $integration->value = Crypt::encryptString(json_encode($data));
+                    $integration->save();
+                } else {
+                    Log::error('Google Calendar token expired and no refresh token available');
+                    return null;
+                }
+            }
+
+            return $client;
+        } catch (\Exception $e) {
+            Log::error('Failed to get Google Calendar client', ['error' => $e->getMessage()]);
+            return null;
+        }
+    }
+
+    /**
+     * Create Google Calendar event for appointment
+     */
+    private function createGoogleCalendarEvent(CalendarAppointment $appointment)
+    {
+        $client = $this->getGoogleCalendarClient();
+        if (!$client) {
+            return null;
+        }
+
+        try {
+            $service = new \Google\Service\Calendar($client);
+            
+            // Prepare attendees from guest list
+            $attendees = [];
+            if ($appointment->guest_list && is_array($appointment->guest_list)) {
+                foreach ($appointment->guest_list as $guest) {
+                    if (isset($guest['email'])) {
+                        $attendees[] = ['email' => $guest['email']];
+                    }
+                }
+            }
+            
+            // Add contact email if available
+            if ($appointment->email && !in_array($appointment->email, array_column($attendees, 'email'))) {
+                $attendees[] = ['email' => $appointment->email];
+            }
+
+            $calendar = $appointment->calendar;
+            $timezone = $calendar->timezone->name ?? config('app.timezone');
+            
+            $eventData = [
+                'summary' => $appointment->appointment_title ?? 'Appointment',
+                'description' => $appointment->additional_info ?? '',
+                'start' => [
+                    'dateTime' => Carbon::parse($appointment->start_time)->setTimezone($timezone)->toIso8601String(),
+                    'timeZone' => $timezone
+                ],
+                'end' => [
+                    'dateTime' => Carbon::parse($appointment->end_time)->setTimezone($timezone)->toIso8601String(),
+                    'timeZone' => $timezone
+                ],
+                'conferenceData' => [
+                    'createRequest' => [
+                        'requestId' => uniqid(),
+                        'conferenceSolutionKey' => ['type' => 'hangoutsMeet']
+                    ]
+                ]
+            ];
+            
+            // Add location if available
+            if ($appointment->meeting_location) {
+                $eventData['location'] = $appointment->meeting_location;
+            } elseif ($appointment->person_address) {
+                $eventData['location'] = $appointment->person_address;
+            }
+            
+            // Add attendees if provided
+            if (!empty($attendees)) {
+                $eventData['attendees'] = $attendees;
+            }
+            
+            $event = new \Google\Service\Calendar\Event($eventData);
+            $calendarId = 'primary';
+            $event = $service->events->insert($calendarId, $event, ['conferenceDataVersion' => 1]);
+
+            return $event->id;
+        } catch (\Exception $e) {
+            Log::error('Failed to create Google Calendar event', [
+                'appointment_id' => $appointment->id,
+                'error' => $e->getMessage()
+            ]);
+            return null;
+        }
+    }
+    private function createGoogleCalendarEventNew(CalendarAppointment $appointment)
+    {
+        $client = $this->getGoogleCalendarClient();
+        if (!$client) {
+            return null;
+        }
+
+        try {
+            $service = new \Google\Service\Calendar($client);
+            
+            // Prepare attendees from guest list
+            $attendees = [];
+            if ($appointment->guest_list && is_array($appointment->guest_list)) {
+                foreach ($appointment->guest_list as $guest) {
+                    if (isset($guest['email'])) {
+                        $attendees[] = ['email' => $guest['email']];
+                    }
+                }
+            }
+            
+            // Add contact email if available
+            if ($appointment->email && !in_array($appointment->email, array_column($attendees, 'email'))) {
+                $attendees[] = ['email' => $appointment->email];
+            }
+
+            $calendar = $appointment->calendar;
+            $timezone = $calendar->timezone->name ?? config('app.timezone');
+            
+            $eventData = [
+                'summary' => $appointment->appointment_title ?? 'Appointment',
+                'description' => $appointment->additional_info ?? '',
+                'start' => [
+                    'dateTime' => Carbon::parse($appointment->start_time)->setTimezone($timezone)->toIso8601String(),
+                    'timeZone' => $timezone
+                ],
+                'end' => [
+                    'dateTime' => Carbon::parse($appointment->end_time)->setTimezone($timezone)->toIso8601String(),
+                    'timeZone' => $timezone
+                ],
+                'conferenceData' => [
+                    'createRequest' => [
+                        'requestId' => uniqid(),
+                        'conferenceSolutionKey' => ['type' => 'hangoutsMeet']
+                    ]
+                ]
+            ];
+            
+            // Add location if available
+            if ($appointment->meeting_location) {
+                $eventData['location'] = $appointment->meeting_location;
+            } elseif ($appointment->person_address) {
+                $eventData['location'] = $appointment->person_address;
+            }
+            
+            // Add attendees if provided
+            if (!empty($attendees)) {
+                $eventData['attendees'] = $attendees;
+            }
+            
+            $event = new \Google\Service\Calendar\Event($eventData);
+            $calendarId = 'primary';
+            $event = $service->events->insert($calendarId, $event, ['conferenceDataVersion' => 1]);
+
+            return ['id' => $event->id, 'meet_link' => $event->conferenceData->entryPoints[0]->uri];
+        } catch (\Exception $e) {
+            Log::error('Failed to create Google Calendar event', [
+                'appointment_id' => $appointment->id,
+                'error' => $e->getMessage()
+            ]);
+            return null;
+        }
+    }
+
+    /**
+     * Update Google Calendar event for appointment
+     */
+    // private function updateGoogleCalendarEvent(CalendarAppointment $appointment)
+    // {
+    //     if (!$appointment->google_event_id) {
+    //         // If no event ID, try to create one
+    //         $eventId = $this->createGoogleCalendarEvent($appointment);
+    //         if ($eventId) {
+    //             $appointment->google_event_id = $eventId;
+    //             $appointment->save();
+    //         }
+    //         return;
+    //     }
+
+    //     $client = $this->getGoogleCalendarClient();
+    //     if (!$client) {
+    //         return;
+    //     }
+
+    //     try {
+    //         $service = new \Google\Service\Calendar($client);
+            
+    //         // Get existing event
+    //         $calendarId = 'primary';
+    //         $event = $service->events->get($calendarId, $appointment->google_event_id);
+    //         dd($calendarId, $appointment->google_event_id, $event);
+    //         // Prepare attendees from guest list
+    //         $attendees = [];
+    //         if ($appointment->guest_list && is_array($appointment->guest_list)) {
+    //             foreach ($appointment->guest_list as $guest) {
+    //                 if (isset($guest['email'])) {
+    //                     $attendees[] = ['email' => $guest['email']];
+    //                 }
+    //             }
+    //         }
+            
+    //         // Add contact email if available
+    //         if ($appointment->email && !in_array($appointment->email, array_column($attendees, 'email'))) {
+    //             $attendees[] = ['email' => $appointment->email];
+    //         }
+
+    //         $calendar = $appointment->calendar;
+    //         $timezone = $calendar->timezone->name ?? config('app.timezone');
+            
+    //         // Update event data
+    //         $event->setSummary($appointment->appointment_title ?? 'Appointment');
+    //         $event->setDescription($appointment->additional_info ?? '');
+            
+    //         $start = new \Google\Service\Calendar\EventDateTime();
+    //         $start->setDateTime(Carbon::parse($appointment->start_time)->setTimezone($timezone)->toIso8601String());
+    //         $start->setTimeZone($timezone);
+    //         $event->setStart($start);
+            
+    //         $end = new \Google\Service\Calendar\EventDateTime();
+    //         $end->setDateTime(Carbon::parse($appointment->end_time)->setTimezone($timezone)->toIso8601String());
+    //         $end->setTimeZone($timezone);
+    //         $event->setEnd($end);
+            
+    //         // Update location
+    //         if ($appointment->meeting_location) {
+    //             $event->setLocation($appointment->meeting_location);
+    //         } elseif ($appointment->person_address) {
+    //             $event->setLocation($appointment->person_address);
+    //         }
+            
+    //         // Update attendees
+    //         if (!empty($attendees)) {
+    //             $eventAttendees = [];
+    //             foreach ($attendees as $attendee) {
+    //                 $eventAttendees[] = new \Google\Service\Calendar\EventAttendee($attendee);
+    //             }
+    //             $event->setAttendees($eventAttendees);
+    //         }
+            
+    //         // Update the event
+    //         $service->events->update($calendarId, $appointment->google_event_id, $event);
+    //     } catch (\Exception $e) {
+    //         Log::error('Failed to update Google Calendar event', [
+    //             'appointment_id' => $appointment->id,
+    //             'event_id' => $appointment->google_event_id,
+    //             'error' => $e->getMessage()
+    //         ]);
+            
+    //         // If event not found, try to create a new one
+    //         if (strpos($e->getMessage(), 'Not Found') !== false) {
+    //             $eventId = $this->createGoogleCalendarEvent($appointment);
+    //             if ($eventId) {
+    //                 $appointment->google_event_id = $eventId;
+    //                 $appointment->save();
+    //             }
+    //         }
+    //     }
+    // }
+    private function updateGoogleCalendarEvent(CalendarAppointment $appointment)
+{
+    if (!$appointment->google_event_id) {
+        $eventId = $this->createGoogleCalendarEvent($appointment);
+        if ($eventId) {
+            $appointment->google_event_id = $eventId;
+            $appointment->save();
+        }
+        return;
+    }
+
+    $client = $this->getGoogleCalendarClient();
+    if (!$client) {
+        return;
+    }
+
+    try {
+        $service = new \Google\Service\Calendar($client);
+        $calendarId = 'primary';
+
+        // 1️⃣ Get existing event
+        $event = $service->events->get(
+            $calendarId,
+            $appointment->google_event_id
+        );
+
+        // 2️⃣ Attendees
+        $emails = [];
+
+        if (is_array($appointment->guest_list)) {
+            foreach ($appointment->guest_list as $guest) {
+                if (!empty($guest['email'])) {
+                    $emails[$guest['email']] = true;
+                }
+            }
+        }
+
+        if ($appointment->email) {
+            $emails[$appointment->email] = true;
+        }
+
+        $attendees = [];
+        foreach (array_keys($emails) as $email) {
+            $attendees[] = new \Google\Service\Calendar\EventAttendee([
+                'email' => $email
+            ]);
+        }
+
+        // 3️⃣ Timezone
+        $timezone = optional($appointment->calendar->timezone)->name
+            ?? config('app.timezone');
+
+        $start = new \Google\Service\Calendar\EventDateTime([
+            'dateTime' => \Carbon\Carbon::parse($appointment->start_time)
+                ->setTimezone($timezone)
+                ->toIso8601String(),
+            'timeZone' => $timezone,
+        ]);
+
+        $end = new \Google\Service\Calendar\EventDateTime([
+            'dateTime' => \Carbon\Carbon::parse($appointment->end_time)
+                ->setTimezone($timezone)
+                ->toIso8601String(),
+            'timeZone' => $timezone,
+        ]);
+
+        // 4️⃣ Update fields ONLY
+        $event->setSummary($appointment->appointment_title ?? 'Appointment');
+        $event->setDescription($appointment->additional_info ?? '');
+        $event->setStart($start);
+        $event->setEnd($end);
+        $event->setAttendees($attendees);
+
+        if ($appointment->meeting_location) {
+            $event->setLocation($appointment->meeting_location);
+        } elseif ($appointment->person_address) {
+            $event->setLocation($appointment->person_address);
+        }
+
+        /**
+         * 🚫 DO NOT TOUCH conferenceData
+         * This preserves the SAME Google Meet link
+         */
+
+        // 5️⃣ PATCH update (safe)
+        $service->events->patch(
+            $calendarId,
+            $appointment->google_event_id,
+            $event,
+            ['sendUpdates' => 'all']
+        );
+
+    } catch (\Google\Service\Exception $e) {
+
+        if ($e->getCode() === 404) {
+            $eventId = $this->createGoogleCalendarEvent($appointment);
+            if ($eventId) {
+                $appointment->google_event_id = $eventId;
+                $appointment->save();
+            }
+        }
+
+        \Log::error('Google Calendar update failed', [
+            'appointment_id' => $appointment->id,
+            'event_id' => $appointment->google_event_id,
+            'error' => $e->getMessage(),
+        ]);
+    }
+}
+
+
+    /**
+     * Delete Google Calendar event for appointment
+     */
+    private function deleteGoogleCalendarEvent(CalendarAppointment $appointment)
+    {
+        if (!$appointment->google_event_id) {
+            return;
+        }
+
+        $client = $this->getGoogleCalendarClient();
+        if (!$client) {
+            return;
+        }
+
+        try {
+            $service = new \Google\Service\Calendar($client);
+            $calendarId = 'primary';
+            $service->events->delete($calendarId, $appointment->google_event_id);
+        } catch (\Exception $e) {
+            Log::error('Failed to delete Google Calendar event', [
+                'appointment_id' => $appointment->id,
+                'event_id' => $appointment->google_event_id,
+                'error' => $e->getMessage()
+            ]);
+            // Continue even if deletion fails (event might already be deleted)
+        }
+    }
 }

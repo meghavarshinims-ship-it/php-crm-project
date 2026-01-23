@@ -4,6 +4,7 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { addWhatsappPhoneNumber } from "@/api/whatsappphone";
 import WarningIcon from "@/assets/whatsappNumber/alert-triangle.svg";
 import LockIcon from "@/assets/whatsappNumber/lock.svg";
+import { getUserLocation } from '@/api/Employee';
 // import GlobalIcon from "@/assets/whatsappNumber/globe-02.svg";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
@@ -144,19 +145,18 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
     };
 
     useEffect(() => {
-        const detectUserCountry = async () => {
+        const detectUserLocation = async () => {
             try {
-                const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-                const data = await resp.json()
-                if (data?.country) {
-                    const detected = String(data.country).toLowerCase()
-                    setDefaultCountry(detected || 'in')
+                const res = await getUserLocation()
+                if (res?.country?.iso_code) {
+                    setDefaultCountry(String(res.country.iso_code).toLowerCase())
                 }
-            } catch {
-                console.warn('IP-based detection failed, falling back to server location')
+            } catch (error) {
+                console.warn('Failed to detect user location', error)
+                setDefaultCountry('in')
             }
         }
-        detectUserCountry()
+        detectUserLocation()
     }, [])
 
 
