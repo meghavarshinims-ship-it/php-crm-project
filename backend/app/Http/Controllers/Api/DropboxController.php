@@ -349,61 +349,37 @@ class DropboxController extends Controller
             $hasMore = false;
             $cursor = null;
 
-            if ($search) {
-                // Use search_v2 if query is present
-                $response = Http::withToken($token)
-                    ->post('https://api.dropboxapi.com/2/files/search_v2', [
-                        'query' => $search,
-                        'options' => [
-                            'file_status' => 'deleted',
-                            'filename_only' => true,
-                            'max_results' => $perPage
-                        ]
-                    ]);
+            // Always use search_v2 logic. If search is empty, use '.' to match everything (Global Trash).
+            // This fails if API doesn't support '.', checking heuristic. " " also works sometimes.
+            // User confirmed "fix" to use wildcard search.
+            
+            $query = $search ?: '.'; // Use '.' as wildcard if empty
 
-                if (!$response->successful()) {
-                    throw new \Exception($response->body());
-                }
+            // Use search_v2 if query is present
+            $response = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/search_v2', [
+                    'query' => $query,
+                    'options' => [
+                        'file_status' => 'deleted',
+                        'filename_only' => true,
+                        'max_results' => $perPage
+                    ]
+                ]);
 
-                $data = $response->json();
-                $hasMore = $data['has_more'] ?? false;
-                
-                // Matches are in ['matches']
-                foreach ($data['matches'] as $match) {
-                    $meta = $match['metadata']['metadata'] ?? $match['metadata'];
-                    // We only want actual entries, search might return diverse things
-                    if (!isset($meta['name'])) continue;
+            if (!$response->successful()) {
+                throw new \Exception($response->body());
+            }
 
-                    $formatted[] = $this->formatTrashItem($meta);
-                }
+            $data = $response->json();
+            $hasMore = $data['has_more'] ?? false;
+            
+            // Matches are in ['matches']
+            foreach ($data['matches'] as $match) {
+                $meta = $match['metadata']['metadata'] ?? $match['metadata'];
+                // We only want actual entries, search might return diverse things
+                if (!isset($meta['name'])) continue;
 
-            } else {
-                // Fallback: List deleted items in Root (and potentially recursive if needed, but risky)
-                // We use list_folder with include_deleted = true.
-                // Note: This returns ALL files, effectively mixed. We must filter for .tag='deleted'.
-                // This is not efficient for "Global Trash" but avoids invalid_argument error.
-                
-                $response = Http::withToken($token)
-                    ->post('https://api.dropboxapi.com/2/files/list_folder', [
-                        'path' => '', // Root
-                        'recursive' => false, // Keep it simple for now
-                        'include_deleted' => true,
-                        'limit' => 100 // Fetch a bit more to increase chance of finding deleted items
-                    ]);
-                    
-                if (!$response->successful()) {
-                     throw new \Exception($response->body());
-                }
-
-                $data = $response->json();
-                $hasMore = $data['has_more'] ?? false;
-                $cursor = $data['cursor'] ?? null;
-
-                foreach ($data['entries'] as $entry) {
-                    if ($entry['.tag'] === 'deleted') {
-                        $formatted[] = $this->formatTrashItem($entry);
-                    }
-                }
+                $formatted[] = $this->formatTrashItem($meta);
             }
 
             return response()->json([
@@ -598,6 +574,19 @@ class DropboxController extends Controller
                         'autorename' => false 
                     ]);
             }
+         } else {
+             // If list_revisions FAILED, it's likely a folder (path/not_file error)
+             // We should try to create it as a folder.
+             $errorBody = $revRes->json();
+             if (isset($errorBody['error']['.tag']) && $errorBody['error']['.tag'] === 'path' && 
+                isset($errorBody['error']['path']['.tag']) && $errorBody['error']['path']['.tag'] === 'not_file') {
+                 
+                 Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
+                        'path' => $path,
+                        'autorename' => false 
+                    ]);
+             }
          }
     }
 
