@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import Schedule from "./schedule";
 import Settings from "./settings";
 import Contacts from "./contacts";
+import CampaignList from "./campaignList";
 
 export default function MarketingTopTabs() {
     const { t } = useTranslation();
@@ -37,7 +38,7 @@ export default function MarketingTopTabs() {
                     </TabsContent>
 
                     <TabsContent value="sequence">
-                        <div className="p-3">Sequence page</div>
+                        <div className="p-3"><CampaignList /></div>
                     </TabsContent>
 
                     <TabsContent value="schedule">
