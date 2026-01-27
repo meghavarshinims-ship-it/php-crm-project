@@ -582,7 +582,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
         case 'Task':
             if ($audit->event === "created") {
                 $title = $newValues['title'] ?? 'Task';
-                return "Task {$title} was created" . ($contact ? " for {$contact->first_name}" : '');
+                return "Task {$title} added for " . ($contact ? " for {$contact->first_name}" : '');
             }
             if ($audit->event === "updated") {
                 $title = $newValues['title'] ?? $oldValues['title'] ?? 'Task';

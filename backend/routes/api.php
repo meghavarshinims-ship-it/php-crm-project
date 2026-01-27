@@ -1151,16 +1151,16 @@ Route::prefix('v1')->group(function () {
         Route::get('dropbox/list', [DropboxController::class, 'listFiles']);
         Route::get('dropbox/list-folder', [DropboxController::class, 'listFolders']);
         Route::get('dropbox/trash', [DropboxController::class, 'listTrash']);
-        Route::post('dropbox/restore/{id}', [DropboxController::class, 'restore']);
-        Route::delete('dropbox/delete/{id}', [DropboxController::class, 'delete']);
-        Route::delete('dropbox/hard-delete/{id}', [DropboxController::class, 'hardDelete']);
+        Route::post('dropbox/restore/{id}', [DropboxController::class, 'restore'])->where('id', '.*');
+        Route::delete('dropbox/delete/{id}', [DropboxController::class, 'delete'])->where('id', '.*');
+        Route::delete('dropbox/hard-delete/{id}', [DropboxController::class, 'hardDelete'])->where('id', '.*');
         
         // New routes for Dropbox
         Route::post('dropbox/provider', [DropboxController::class, 'setProvider']);
         Route::post('dropbox/folder', [DropboxController::class, 'createFolder']);
         Route::post('dropbox/upload', [DropboxController::class, 'upload']);
         Route::post('dropbox/chunk-upload', [DropboxController::class, 'chunkUpload']);
-        Route::post('dropbox/rename/{id}', [DropboxController::class, 'rename']);
+        Route::match(['post', 'put'], 'dropbox/rename/{id}', [DropboxController::class, 'rename'])->where('id', '.*');
         Route::get('dropbox/download/{id}', [DropboxController::class, 'downloadFile'])->where('id', '.*'); // Use wildcard for path
 
 
