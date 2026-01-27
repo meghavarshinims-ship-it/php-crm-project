@@ -56,6 +56,7 @@ export default function CalendarManagement() {
   // Helper to update search params
   const updateSearch = (newParams: any) => {
     navigate({
+      // @ts-expect-error Router typing issue
       search: (prev: any) => ({ ...prev, ...newParams }),
       replace: true,
     })
@@ -148,6 +149,7 @@ export default function CalendarManagement() {
   const clearFilters = () => {
     setLocalSearchTerm('')
     navigate({
+      // @ts-expect-error Router typing issue
       search: (prev: any) => ({
         ...prev,
         q: '',
