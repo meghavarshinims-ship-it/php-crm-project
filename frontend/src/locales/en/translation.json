@@ -1092,6 +1092,7 @@
     "edit_schedule": "Edit Schedule",
     "choose_calendar": "Choose Calendar",
     "select_calendar": "Select Calendar",
+    "select_outlook_account": "Select Outlook Account",
     "calendar": "Calendar",
     "title_label": "Title",
     "enter_title": "Enter title",
@@ -1164,7 +1165,9 @@
       "meetingUrl": "Meeting URL is required",
       "person_address": "Address is required",
       "description": "Description is required",
-      "teamMember": "Team member is required"
+      "teamMember": "Team member is required",
+      "no_meeting_link_teams": "No meeting link returned from Teams",
+      "no_outlook_accounts": "No Outlook accounts connected."
     },
     "failed_to_fetch_appointment_details": "Failed to fetch appointment details",
     "copy_link": "Copy Link",
@@ -1295,7 +1298,8 @@
       "choose_location": "Choose Location"
     },
     "messages": {
-      "meeting_link_generated": "Meeting link generated successfully"
+      "meeting_link_generated": "Meeting link generated successfully",
+      "will_generate_link_teams": "A Teams meeting link will be generated automatically."
     }
   },
   "days": {
@@ -2925,9 +2929,9 @@
     "selectStartDate": "Select start date",
     "selectendDate": "Select end date",
     "maxEmails": "Maximum emails per day",
-    "maxLeads":"Maximum new Leads to contact per day",
-    "maxLeadsPlaceHolder":"Enter maximum leads value",
-    "maxEmailsPlaceHolder":"Enter maximum email value "
+    "maxLeads": "Maximum new Leads to contact per day",
+    "maxLeadsPlaceHolder": "Enter maximum leads value",
+    "maxEmailsPlaceHolder": "Enter maximum email value "
   },
   "assets": {
     "header_assets": "Assets",
@@ -3861,6 +3865,11 @@
     "google_meet": {
       "name": "Google Meet",
       "description": "Connect your Google Meet account to schedule meetings seamlessly.",
+      "connected_to": "Connected to {{account}}"
+    },
+    "teams": {
+      "name": "Microsoft Teams",
+      "description": "Connect your Microsoft account to schedule and manage Teams meetings directly from CRM.",
       "connected_to": "Connected to {{account}}"
     },
     "common": {

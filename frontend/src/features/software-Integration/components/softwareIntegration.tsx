@@ -36,7 +36,9 @@ import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
 import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
 import WhatsAppIcon from '@/assets/whatsapp.svg'
 import GmeetIcon from '@/assets/GMeet.svg'
+import TeamsIcon from '@/assets/teams.svg'
 import { GoogleMapsConnect } from "./GoogleMapsConnect"
+import { createOutlookCalendarIntegration, getOutlookCalendarStatus, disconnectOutlookCalendar } from "@/api/outlookCalendar"
 
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
@@ -793,7 +795,7 @@ export function GoogleMeetConnect() {
                         <div className="text-blue-500 p-3 rounded-lg shadow-md w-16 h-16 flex items-center justify-center bg-white border border-blue-100">
                             <img
                                 src={GmeetIcon}
-                                alt="WhatsApp"
+                                alt="Gmeet"
                                 className="w-10 h-10"
                             />
                         </div>
@@ -898,6 +900,102 @@ export function GoogleMeetConnect() {
                 </CardContent>
             </Card>
         </div>
+    )
+}
+
+export function TeamsConnect() {
+    const { t } = useTranslation()
+    const [isConnected, setIsConnected] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [connecting, setConnecting] = useState(false)
+    const [disconnecting, setDisconnecting] = useState(false)
+    const [status, setStatus] = useState<any>(null)
+
+    const checkStatus = async () => {
+        try {
+            setLoading(true)
+            const data = await getOutlookCalendarStatus()
+            setIsConnected(data.connected)
+            setStatus(data)
+        } catch (error) {
+            console.error("Error checking Teams status:", error)
+            setIsConnected(false)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        checkStatus()
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'outlook_calendar_connected') {
+                checkStatus()
+            }
+        }
+
+        window.addEventListener('message', handleMessage)
+        return () => window.removeEventListener('message', handleMessage)
+    }, [])
+
+    const handleConnect = async () => {
+        setConnecting(true)
+        try {
+            const response = await createOutlookCalendarIntegration()
+            if (response) {
+                const url = response.url || response
+                window.open(url, '_blank')
+            }
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.connection_failed'))
+        } finally {
+            setConnecting(false)
+        }
+    }
+
+    const handleDisconnect = async () => {
+        setDisconnecting(true)
+        try {
+            await disconnectOutlookCalendar()
+            toast.success(t('integrations.common.disconnected_successfully'))
+            await checkStatus()
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.disconnection_failed'))
+        } finally {
+            setDisconnecting(false)
+        }
+    }
+
+    const formatConnectedDate = (dateString: string) => {
+        try {
+            return new Date(dateString).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            })
+        } catch {
+            return ''
+        }
+    }
+
+    return (
+        <IntegrationCard
+            name={t('integrations.teams.name')}
+            icon={<img src={TeamsIcon} alt="Teams" className="w-10 h-10" />}
+            description={t('integrations.teams.description')}
+            isConnected={isConnected}
+            isLoading={loading}
+            credentials={{
+                account: status?.connected_account,
+            }}
+            onConnect={handleConnect}
+            onDisconnect={handleDisconnect}
+            isConnecting={connecting}
+            isDisconnecting={disconnecting}
+            expiryDate={status?.connected_at ? formatConnectedDate(status.connected_at) : ''}
+        />
     )
 }
 
