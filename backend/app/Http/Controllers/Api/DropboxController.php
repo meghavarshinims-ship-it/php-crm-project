@@ -717,7 +717,7 @@ class DropboxController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                     'Content-Type' => 'application/octet-stream',
                     'Dropbox-API-Arg' => json_encode([
-                        'path' => $this->resolveDropboxPath($token, $parentId) . '/' . $fileName,
+                        'path' => '/' . ltrim($this->resolveDropboxPath($token, $parentId) . '/' . $fileName, '/'),
                         'mode' => 'add',
                         'autorename' => true,
                         'mute' => false
@@ -817,7 +817,7 @@ class DropboxController extends Controller
             ];
             
             $commit = [
-                'path' => $this->resolveDropboxPath($token, $parentId) . '/' . $fileName,
+                'path' => '/' . ltrim($this->resolveDropboxPath($token, $parentId) . '/' . $fileName, '/'),
                 'mode' => 'add',
                 'autorename' => true,
                 'mute' => false
