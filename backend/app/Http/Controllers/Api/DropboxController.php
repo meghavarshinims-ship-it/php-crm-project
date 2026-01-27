@@ -134,17 +134,11 @@ class DropboxController extends Controller
         $sortBy = $request->input('sort_by', 'name'); 
         $sortDirection = strtolower($request->input('sort_direction', 'asc'));
         
-        // Decode path
-        if ($path === 'root') {
-             $path = '';
-        } else {
-             $decoded = $this->decodePath($path);
-             $path = $decoded !== null ? $decoded : $path;
-
-             if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
-                  $path = '/' . $path;
-             }
-        }
+        $sortBy = $request->input('sort_by', 'name'); 
+        $sortDirection = strtolower($request->input('sort_direction', 'asc'));
+        
+        // Pass raw folder param to fetchFromDropbox (handles decoding)
+        $path = $request->input('folder', '');
 
         $cursor = $request->input('cursor') ?? $request->input('pageToken');
         $pageSize = (int)$request->input('per_page', 50);
@@ -168,7 +162,7 @@ class DropboxController extends Controller
             foreach ($allItems as $entry) {
                 if (($entry['.tag'] ?? '') === 'file') {
                     $formatted[] = [
-                        'id' => $entry['id'],
+                        'id' => $this->encodePath($entry['id']),
                         'name' => $entry['name'],
                         'mimetype' => pathinfo($entry['name'], PATHINFO_EXTENSION),
                         'size' => $entry['size'],
@@ -217,16 +211,20 @@ class DropboxController extends Controller
         $sortBy = $request->input('sort_by', 'name'); 
         $sortDirection = strtolower($request->input('sort_direction', 'asc'));
 
-        // Decode the path if it's encoded (Base64)
-        if ($folderParam === 'root') {
-             $path = '';
-        } else {
-             $docoded = $this->decodePath($folderParam);
-             $path = $docoded !== null ? $docoded : $folderParam;
+        $sortDirection = strtolower($request->input('sort_direction', 'asc'));
 
-             if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
-                  $path = '/' . $path;
-             }
+        // Pass raw folder param to fetchFromDropbox (it handles decoding)
+        // Check for breadcrumbs separately
+        $path = $folderParam;
+        
+        $breadcrumbPath = '';
+        if ($folderParam !== 'root') {
+             $d = $this->decodePath($folderParam);
+             $breadcrumbPath = $d !== null ? $d : $folderParam;
+             // normalize for breadcrumb parsing
+              if ($breadcrumbPath && !str_starts_with($breadcrumbPath, '/') && !str_starts_with($breadcrumbPath, 'id:')) {
+                   $breadcrumbPath = '/' . $breadcrumbPath;
+              }
         }
 
         try {
@@ -252,8 +250,8 @@ class DropboxController extends Controller
 
             return response()->json([
                 'folders' => $folders,
-                'current_folder' => $path === '' ? 'root' : $this->encodePath($path),
-                'breadcrumbs' => $this->buildBreadcrumbs($path),
+                'current_folder' => $path === '' ? 'root' : $path,
+                'breadcrumbs' => $this->buildBreadcrumbs($breadcrumbPath),
             ]);
 
         } catch (\Exception $e) {
@@ -1150,8 +1148,20 @@ class DropboxController extends Controller
         }
     }
 
-    private function fetchFromDropbox($token, $path, $search = '')
+    private function fetchFromDropbox($token, $pathParam, $search = '')
     {
+        // Internal decoding/normalization
+        if ($pathParam === 'root') {
+             $path = '';
+        } else {
+             $decoded = $this->decodePath($pathParam);
+             $path = $decoded !== null ? $decoded : $pathParam;
+
+             if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
+                  $path = '/' . $path;
+             }
+        }
+
         $allItems = [];
         $maxItems = 1000; // Hard limit for fetch
         $limitPerRequest = 1000;
