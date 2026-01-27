@@ -169,7 +169,7 @@ class DropboxController extends Controller
                         'size_formatted' => $this->formatFileSize($entry['size']),
                         'timestamp' => $entry['server_modified'] ?? null,
                         'date_formatted' => isset($entry['server_modified']) ? date('M j, Y', strtotime($entry['server_modified'])) : '-',
-                        'path' => $this->encodePath($entry['path_display'] ?? $entry['id']),
+                        'path' => $this->encodePath($entry['path_display']),
                         'fromType' => 'DROPBOX',
                     ];
                 }
@@ -237,7 +237,7 @@ class DropboxController extends Controller
             foreach ($allItems as $entry) {
                 if (($entry['.tag'] ?? '') === 'folder') {
                     $folders[] = [
-                        'id' => $this->encodePath($entry['path_display']), 
+                        'id' => $this->encodePath($entry['id']), 
                         'name' => $entry['name'],
                         'path' => $this->encodePath($entry['path_display']),
                         'size' => 0
@@ -247,6 +247,17 @@ class DropboxController extends Controller
 
             // Sort
             $this->applySorting($folders, $sortBy, $sortDirection);
+
+            // If we are navigating by ID, we need to resolve the path for breadcrumbs
+            if ($path !== 'root' && str_starts_with($this->decodePath($path) ?? '', 'id:')) {
+                $metaRes = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                        'path' => $this->decodePath($path)
+                    ]);
+                if ($metaRes->successful()) {
+                    $breadcrumbPath = $metaRes->json()['path_display'];
+                }
+            }
 
             return response()->json([
                 'folders' => $folders,
@@ -556,6 +567,9 @@ class DropboxController extends Controller
                     // 2. List deleted files inside it (recursive check via list_folder inc_deleted=true).
                     // 3. Restore each deleted file found.
 
+                    // Ensure parent exists before re-creating
+                    $this->ensureParentExists($token, $path);
+
                     // Step 1: Create
                     $createRes = Http::withToken($token)
                     ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
@@ -569,9 +583,7 @@ class DropboxController extends Controller
                     }
 
                     // Step 2: List deleted contents
-                    // We look into the folder we just ensured exists. 
-                    // include_deleted = true will show us the old deleted files.
-                    // We use pagination to ensure we get ALL files, not just the first 100.
+                    // ... (rest of the logic remains same)
                     
                     $allEntries = [];
                     $hasMore = true;
@@ -589,30 +601,24 @@ class DropboxController extends Controller
                                     'path' => $path,
                                     'recursive' => true,
                                     'include_deleted' => true,
-                                    'limit' => 200 // Higher efficiency per request
+                                    'limit' => 200 
                                 ]);
                         }
 
                         if (!$listRes->successful()) {
-                            // If listing fails mid-way, we stop but return what we managed so far?
-                            // Or throw? throwing is safer to indicate partial failure.
                             throw new \Exception('Failed to list deleted contents: ' . $listRes->body());
                         }
 
                         $data = $listRes->json();
-                        $currentEntries = $data['entries'];
-                        $allEntries = array_merge($allEntries, $currentEntries);
-                        
+                        $allEntries = array_merge($allEntries, $data['entries']);
                         $hasMore = $data['has_more'];
                         $cursor = $data['cursor'] ?? null;
                     }
 
                     $restoredCount = 0;
-
                     foreach ($allEntries as $entry) {
                         if (($entry['.tag'] ?? '') === 'deleted') {
                             $itemPath = $entry['path_display'] ?? $entry['path_lower'];
-                            
                             try {
                                 $this->restoreFileDirectly($token, $itemPath);
                                 $restoredCount++;
@@ -636,6 +642,9 @@ class DropboxController extends Controller
             }
 
             $latestRev = $entries[0]['rev'];
+
+            // Before restoring file, ensure parent exists
+            $this->ensureParentExists($token, $path);
 
             // 2. Restore
             $response = Http::withToken($token)
@@ -787,7 +796,7 @@ class DropboxController extends Controller
                 return response()->json([
                     'message' => 'Upload complete',
                     'file' => [
-                        'id' => $this->encodePath($data['path_display']), // or id
+                        'id' => $this->encodePath($data['id']), 
                         'name' => $data['name'],
                         'size' => $data['size'],
                         'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION),
@@ -897,7 +906,7 @@ class DropboxController extends Controller
             return response()->json([
                 'message' => 'File upload complete',
                 'file' => [
-                    'id' => $this->encodePath($data['path_display']),
+                    'id' => $this->encodePath($data['id']),
                     'name' => $data['name'],
                     'size' => $data['size'],
                     'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION),
@@ -989,8 +998,9 @@ class DropboxController extends Controller
                         
             return response()->json([
                 'message' => 'Folder created',
-                'id' => $this->encodePath($data['metadata']['path_display']),
-                'name' => $data['metadata']['name']
+                'id' => $this->encodePath($data['metadata']['id']),
+                'name' => $data['metadata']['name'],
+                'path' => $this->encodePath($data['metadata']['path_display'])
             ]);
 
         } catch (\Exception $e) {
@@ -1050,9 +1060,10 @@ class DropboxController extends Controller
 
             return response()->json([
                 'message' => 'Renamed successfully',
-                'name' => $data['metadata']['name']
+                'id' => $this->encodePath($data['metadata']['id']),
+                'name' => $data['metadata']['name'],
+                'path' => $this->encodePath($data['metadata']['path_display'])
             ]);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 403);
         }
@@ -1117,7 +1128,7 @@ class DropboxController extends Controller
                  $data = $response->json();
                  
                  $uploadedList[] = [
-                     'id' => $this->encodePath($data['path_display']),
+                     'id' => $this->encodePath($data['id']),
                      'name' => $data['name'],
                      'size' => $data['size'],
                      'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION), // Approximation
@@ -1365,5 +1376,36 @@ class DropboxController extends Controller
         return $parentId;
     }
 
+    /**
+     * Ensure all parent folders in a path exist.
+     */
+    private function ensureParentExists($token, $path)
+    {
+        if (!$path || $path === '/' || str_starts_with($path, 'id:')) return;
 
+        $parts = explode('/', ltrim($path, '/'));
+        array_pop($parts); // Remove the item itself
+        
+        if (empty($parts)) return;
+
+        $currentPath = '';
+        foreach ($parts as $part) {
+            $currentPath .= '/' . $part;
+            
+            // Check if exists
+            $check = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                    'path' => $currentPath
+                ]);
+
+            if (!$check->successful()) {
+                // Try to create
+                Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
+                        'path' => $currentPath,
+                        'autorename' => false
+                    ]);
+            }
+        }
+    }
 }
