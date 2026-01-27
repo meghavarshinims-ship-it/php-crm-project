@@ -56,8 +56,16 @@ import QMIIconSvg from '@/assets/QMI.svg'
 import Dollor from '@/assets/dollor-currency.svg'
 import RouteIconSvg from '@/assets/route.png'
 import CustomFieldsSvg from '@/assets/CustomFields.svg'
+import AttendanceSvg from '@/assets/Attendance.svg'
+import ExpenseSvg from '@/assets/Expense.svg'
 
 // Export all icon components
+export const ExpenseIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={ExpenseSvg} {...props} />
+)
+export const AttendanceIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={AttendanceSvg} {...props} />
+)
 export const AddEmployeeIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={addEmployeeSvg} {...props} />
 )
