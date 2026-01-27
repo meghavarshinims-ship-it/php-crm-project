@@ -47,7 +47,7 @@ export const createZoomMeeting = async (meetingData: {
     duration: number
     timezone?: string
     agenda?: string
-}) => {
-    const { data } = await axios.post('/zoom/create-meeting', meetingData)
+}, integrationId?: number) => {
+    const { data } = await axios.post('/zoom/create-meeting', { ...meetingData, integration_id: integrationId })
     return data
 }

@@ -39,7 +39,7 @@ import GmeetIcon from '@/assets/GMeet.svg'
 import TeamsIcon from '@/assets/teams.svg'
 import { GoogleMapsConnect } from "./GoogleMapsConnect"
 import { createOutlookCalendarIntegration, getOutlookCalendarStatus, disconnectOutlookCalendar } from "@/api/outlookCalendar"
-import SlackIcon from '@/assets/softwareIntegration/SlackIcon.svg'
+import SlackIcon from '@/assets/slack.svg'
 import ZoomIcon from '@/assets/zoomIcon.svg'
 import { createSlackIntegration, getSlackAccounts, disconnectSlackAccount, disconnectAllSlackAccounts, SlackAccount, setDefaultSlackAccount } from "@/api/slack"
 import { createZoomIntegration, getZoomAccounts, disconnectZoomAccount, disconnectAllZoomAccounts, ZoomAccount, setDefaultZoomAccount } from "@/api/zoom"
@@ -1332,11 +1332,11 @@ export function ZoomConnect() {
                     </div>
 
                     <div>
-                        <h2 className="text-xl font-semibold ">Zoom</h2>
+                        <h2 className="text-xl font-semibold ">{t('integrations.zoom.name')}</h2>
                         <p className="text-gray-600 text-sm leading-relaxed mt-1">
                             {activeAccount
                                 ? t('software_integration.connected_to_account', { account: activeAccount.email })
-                                : "Connect your Zoom account to create and manage video meetings."}
+                                : t('integrations.zoom.description')}
                         </p>
                     </div>
 

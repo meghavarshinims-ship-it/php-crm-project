@@ -1078,6 +1078,7 @@
     "edit_schedule": "Modifier l’horaire",
     "choose_calendar": "Choisir un calendrier",
     "select_calendar": "Sélectionner un calendrier",
+    "select_zoom_account": "Sélectionner un compte Zoom",
     "calendar": "Calendrier",
     "title_label": "Titre",
     "enter_title": "Entrez le titre",
@@ -1150,7 +1151,9 @@
       "meetingUrl": "L'URL de la réunion est obligatoire",
       "person_address": "L'adresse est obligatoire",
       "description": "La description est obligatoire",
-      "teamMember": "Le membre de l'équipe est obligatoire"
+      "teamMember": "Le membre de l'équipe est obligatoire",
+      "no_zoom_accounts": "Aucun compte Zoom connecté.",
+      "no_meeting_link_zoom": "Aucun lien de réunion renvoyé par Zoom"
     },
     "failed_to_fetch_appointment_details": "Échec de la récupération des détails du rendez-vous",
     "copy_link": "Copier le lien",
@@ -1281,7 +1284,8 @@
       "choose_location": "Choisir le lieu"
     },
     "messages": {
-      "meeting_link_generated": "Lien de réunion généré avec succès"
+      "meeting_link_generated": "Lien de réunion généré avec succès",
+      "will_generate_link_zoom": "Un lien de réunion Zoom sera généré automatiquement."
     }
   },
   "days": {
@@ -2054,7 +2058,7 @@
     "select_a_template": "Sélectionnez un modèle"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "Connecté à {{account}}",
     "title": "Intégration",
     "connect": "Connecter",
     "disconnect": "Déconnecter",
@@ -3873,6 +3877,11 @@
     "teams": {
       "name": "Microsoft Teams",
       "description": "Connectez votre compte Microsoft pour planifier et gérer vos réunions Teams directement depuis le CRM.",
+      "connected_to": "Connecté à {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "Connectez votre compte Zoom pour programmer et gérer des réunions vidéo directement depuis le CRM.",
       "connected_to": "Connecté à {{account}}"
     },
     "common": {
