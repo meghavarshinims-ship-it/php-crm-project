@@ -21,7 +21,7 @@ class MapsIntegrationController extends Controller
         }
 
         return response()->json([
-            'provider' => 'openfreemap',
+            'provider' => 'openstreetmap',
             'key' => null
         ]);
     }

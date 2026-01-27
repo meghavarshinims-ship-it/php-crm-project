@@ -42,7 +42,7 @@ export const StorageLoadingSkeleton: React.FC<{ viewMode: 'grid' | 'list' }> = (
       {/* Breadcrumbs Skeleton */}
       <div className='flex items-center space-x-2 mb-6'>
         <Skeleton className='h-4 w-16 rounded' />
-        <span className="text-muted-foreground">/</span>
+       
         <Skeleton className='h-4 w-24 rounded' />
       </div>
 
