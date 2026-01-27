@@ -239,7 +239,7 @@ class DropboxController extends Controller
                     $folders[] = [
                         'id' => $this->encodePath($entry['path_display']), 
                         'name' => $entry['name'],
-                        'path' => $entry['path_display'],
+                        'path' => $this->encodePath($entry['path_display']),
                         'size' => 0
                     ];
                 }
