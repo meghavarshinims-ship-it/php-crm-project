@@ -169,7 +169,7 @@ class DropboxController extends Controller
                         'size_formatted' => $this->formatFileSize($entry['size']),
                         'timestamp' => $entry['server_modified'] ?? null,
                         'date_formatted' => isset($entry['server_modified']) ? date('M j, Y', strtotime($entry['server_modified'])) : '-',
-                        'path' => $entry['path_display'],
+                        'path' => $this->encodePath($entry['path_display'] ?? $entry['id']),
                         'fromType' => 'DROPBOX',
                     ];
                 }
@@ -433,6 +433,31 @@ class DropboxController extends Controller
                 $cursor = $data['cursor'] ?? null;
             }
 
+            // Filter out items whose parents are also deleted in this batch
+            usort($allItems, function($a, $b) {
+                return strlen($a['path_display'] ?? '') - strlen($b['path_display'] ?? '');
+            });
+
+            $topLevelDeleted = [];
+            foreach ($allItems as $entry) {
+                $pathRaw = $entry['path_display'] ?? $entry['path_lower'] ?? '';
+                if (!$pathRaw) continue;
+
+                $isInsideDeleted = false;
+                foreach ($topLevelDeleted as $parent) {
+                    $parentPath = $parent['path_display'] ?? $parent['path_lower'] ?? '';
+                    if ($parentPath && str_starts_with($pathRaw, $parentPath . '/')) {
+                        $isInsideDeleted = true;
+                        break;
+                    }
+                }
+
+                if (!$isInsideDeleted) {
+                    $topLevelDeleted[] = $entry;
+                }
+            }
+            $allItems = $topLevelDeleted;
+
             // Filter & Format
             $formattedTrash = [];
             foreach ($allItems as $entry) {
@@ -490,7 +515,7 @@ class DropboxController extends Controller
             'size_formatted' => $isFolder ? '-' : ($hasValidSize ? $this->formatFileSize($size) : '-'),
             'timestamp' => $meta['server_modified'] ?? null,
             'date_formatted' => isset($meta['server_modified']) ? $this->formatDate($meta['server_modified']) : '-',
-            'path' => $meta['path_display'] ?? '',
+            'path' => $this->encodePath($pathDisplay),
             'fromType' => 'DROPBOX',
             'is_folder' => $isFolder, 
             'is_deleted' => true
