@@ -39,7 +39,9 @@ import {
   DollorIcon,
   ProductHubIcon,
   RoutePlannerIcon,
-  CustomFieldsIcon
+  CustomFieldsIcon,
+  AttendanceIcon,
+  ExpenseIcon
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 import { useTranslation } from "react-i18next"
@@ -156,8 +158,7 @@ export function getSidebarData(identifier: any): SidebarData {
             : []),
            
           {
-            title: company?.crm_type === 'homeBuilder' ? t("menu.buyer") : t("menu.contact"),
-            url: `/${identifier}/contacts`,
+          title: t("menu.contact"), //company?.crm_type === 'homeBuilder' ? t("menu.buyer") :            url: `/${identifier}/contacts`,
             icon: ContactNewIcon,
             permission: 'contacts.view',
           },
@@ -177,6 +178,18 @@ export function getSidebarData(identifier: any): SidebarData {
             title: t("assets.files"),
             url: `/${identifier}/media-storage/${provider}/home`,
             icon: MediaStorageIcon,
+            permission: 'media_storage.view',
+          },
+           {
+            title: t("menu.archestimely"),
+            url: 'https://skad.archestimely.com',
+            icon: AttendanceIcon,
+            permission: 'media_storage.view',
+          },
+           {
+            title: t("menu.spendio"),
+            url: 'https://spendio.hexagon.tools',
+            icon: ExpenseIcon,
             permission: 'media_storage.view',
           },
           {
