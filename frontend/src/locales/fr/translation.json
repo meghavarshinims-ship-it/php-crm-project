@@ -3867,15 +3867,20 @@
   "integrations": {
     "google_meet": {
       "name": "Google Meet",
-      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
-      "connected_to": "Connected to {{account}}"
+      "description": "Connectez votre compte Google Meet pour planifier des réunions de manière transparente.",
+      "connected_to": "Connecté à {{account}}"
+    },
+    "teams": {
+      "name": "Microsoft Teams",
+      "description": "Connectez votre compte Microsoft pour planifier et gérer vos réunions Teams directement depuis le CRM.",
+      "connected_to": "Connecté à {{account}}"
     },
     "common": {
-      "connection_failed": "Connection failed",
-      "disconnection_failed": "Disconnection failed",
-      "disconnected_successfully": "Account disconnected",
-      "disconnected_all_successfully": "Signed out from all accounts",
-      "failed_sign_out_all": "Failed to sign out all"
+      "connection_failed": "Échec de la connexion",
+      "disconnection_failed": "Échec de la déconnexion",
+      "disconnected_successfully": "Compte déconnecté",
+      "disconnected_all_successfully": "Déconnecté de tous les comptes",
+      "failed_sign_out_all": "Échec de la déconnexion de tous les comptes"
     },
     "whatsapp": {
       "name": "WhatsApp",
