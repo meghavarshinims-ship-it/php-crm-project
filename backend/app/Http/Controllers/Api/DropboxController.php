@@ -130,11 +130,19 @@ class DropboxController extends Controller
     {
         $lang = $request->input('lang', 'en');
         $path = $request->input('folder', ''); // Dropbox root is empty string
+        
+        // Decode path
         if ($path === 'root') {
              $path = '';
-        } elseif ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
-             $path = '/' . $path;
+        } else {
+             $decoded = $this->decodePath($path);
+             $path = $decoded !== null ? $decoded : $path;
+
+             if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
+                  $path = '/' . $path;
+             }
         }
+
         $cursor = $request->input('cursor') ?? $request->input('pageToken');
         $pageSize = (int)$request->input('per_page', 50);
 
@@ -202,17 +210,29 @@ class DropboxController extends Controller
 
     public function listFolders(Request $request)
     {
-        $path = $request->input('folder', '');
+        $folderParam = $request->input('folder', '');
         
-        if ($path === 'root') {
+        // Decode the path if it's encoded (Base64)
+        // If it's 'root', treat as empty string.
+        if ($folderParam === 'root') {
              $path = '';
-        } elseif ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
-             $path = '/' . $path;
+        } else {
+             // Try to decode. If it fails or looks like a normal path, use it as is (backward compat)
+             $docoded = $this->decodePath($folderParam);
+             $path = $docoded !== null ? $docoded : $folderParam;
+
+             // Normalize slashes if it was a raw path
+             if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
+                  $path = '/' . $path;
+             }
         }
 
         try {
             $token = $this->getValidToken();
 
+            // Resolve ID if the user provided a raw Dropbox ID (rare now with encoding, but good to keep)
+            // But with our new encoding, the "ID" is just the Base64 path, so no extra API call needed!
+            
             $response = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/list_folder', [
                     'path' => $path === 'root' ? '' : $path,
@@ -229,16 +249,18 @@ class DropboxController extends Controller
             foreach ($data['entries'] as $entry) {
                 if ($entry['.tag'] === 'folder') {
                     $folders[] = [
-                        'id' => $entry['path_display'], // Navigate by path for breadcrumbs support
+                        // Encode the path to be URL-safe for the frontend ID
+                        'id' => $this->encodePath($entry['path_display']), 
                         'name' => $entry['name'],
-                        'path' => $entry['path_display'],
+                        'path' =>  $this->encodePath($entry['path_display']),
                     ];
                 }
             }
 
             return response()->json([
                 'folders' => $folders,
-                'current_folder' => $path === '' ? 'root' : $path,
+                // Return the encoded string as current_folder so usage matches
+                'current_folder' => $path === '' ? 'root' : $this->encodePath($path),
                 'breadcrumbs' => $this->buildBreadcrumbs($path),
             ]);
 
@@ -260,12 +282,35 @@ class DropboxController extends Controller
         foreach ($parts as $part) {
             $currentPath .= '/' . $part;
             $breadcrumbs[] = [
-                'id' => $currentPath,
+                'id' => $this->encodePath($currentPath), // Encode breadcrumb link too!
                 'name' => $part,
             ];
         }
 
         return $breadcrumbs;
+    }
+
+    private function encodePath($path)
+    {
+        if (!$path) return '';
+        // URL-safe Base64: + -> -, / -> _, remove =
+        return rtrim(strtr(base64_encode($path), '+/', '-_'), '=');
+    }
+
+    private function decodePath($encoded)
+    {
+        if (!$encoded || $encoded === 'root') return '';
+        // Add padding back if needed
+        $decoded = base64_decode(strtr($encoded, '-_', '+/'), true);
+        
+        // Strict check: Must be valid Base64 AND produce valid UTF-8 string
+        if ($decoded === false) return null; 
+        
+        if (!mb_check_encoding($decoded, 'UTF-8')) {
+            return null; // Decoded to binary garbage, so it wasn't a valid encoded path
+        }
+
+        return $decoded;
     }
 
     private function getValidToken()
@@ -317,9 +362,12 @@ class DropboxController extends Controller
             try {
                 $token = $this->getValidToken();
 
+                $decoded = $this->decodePath($id);
+                $path = $decoded !== null ? $decoded : $id;
+
                 $response = Http::withToken($token)
                     ->post('https://api.dropboxapi.com/2/files/delete_v2', [
-                        'path' => $id,
+                        'path' => $path,
                     ]);
 
                 if (!$response->successful()) {
@@ -464,17 +512,24 @@ class DropboxController extends Controller
 
     private function formatTrashItem($meta)
     {
+        $pathDisplay = $meta['path_display'] ?? $meta['path_lower'] ?? $meta['name'];
+        // Dropbox deleted items metadata usually has 'size' for files, but not for folders.
+        // If it's a folder, size is null/undefined.
+        
+        $isFolder = ($meta['.tag'] ?? '') === 'folder';
+        $size = $meta['size'] ?? 0;
+        
         return [
-            'id' => $meta['path_display'] ?? $meta['path_lower'] ?? $meta['name'], 
+            'id' => $this->encodePath($pathDisplay), 
             'name' => $meta['name'],
             'mimetype' => isset($meta['name']) ? pathinfo($meta['name'], PATHINFO_EXTENSION) : 'unknown',
-            'size' => $meta['size'] ?? 0,
-            'size_formatted' => $this->formatFileSize($meta['size'] ?? 0),
+            'size' => $size,
+            'size_formatted' => $isFolder ? '-' : $this->formatFileSize($size),
             'timestamp' => $meta['server_modified'] ?? null,
             'date_formatted' => $this->formatDate($meta['server_modified'] ?? null),
             'path' => $meta['path_display'] ?? '',
             'fromType' => 'DROPBOX',
-            'is_folder' => ($meta['.tag'] ?? '') === 'folder', // Deleted items might store original type tag differently or not at all
+            'is_folder' => $isFolder, 
             'is_deleted' => true
         ];
     }
@@ -489,12 +544,15 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
+            
+            $decoded = $this->decodePath($id);
+            $path = $decoded !== null ? $decoded : $id;
 
             // 1. Get revisions to find the latest valid one
             // Note: This fails for folders with 'path/not_file'
             $revResponse = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/list_revisions', [
-                    'path' => $id,
+                    'path' => $path,
                     'limit' => 1
                 ]);
 
@@ -513,7 +571,7 @@ class DropboxController extends Controller
                     // Step 1: Create
                     $createRes = Http::withToken($token)
                     ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
-                        'path' => $id,
+                        'path' => $path,
                         'autorename' => false 
                     ]);
                     
@@ -540,7 +598,7 @@ class DropboxController extends Controller
                         } else {
                             $listRes = Http::withToken($token)
                                 ->post('https://api.dropboxapi.com/2/files/list_folder', [
-                                    'path' => $id,
+                                    'path' => $path,
                                     'recursive' => true,
                                     'include_deleted' => true,
                                     'limit' => 200 // Higher efficiency per request
@@ -594,7 +652,7 @@ class DropboxController extends Controller
             // 2. Restore
             $response = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/restore', [
-                    'path' => $id,
+                    'path' => $path,
                     'rev' => $latestRev
                 ]);
 
@@ -663,9 +721,12 @@ class DropboxController extends Controller
         try {
             $token = $this->getValidToken();
 
+            $decoded = $this->decodePath($id);
+            $path = $decoded !== null ? $decoded : $id;
+
             $response = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/permanently_delete', [
-                    'path' => $id
+                    'path' => $path
                 ]);
 
             if (!$response->successful()) {
@@ -704,7 +765,11 @@ class DropboxController extends Controller
             $chunkIndex  = (int)$request->chunk_index;
             $totalChunks = (int)$request->total_chunks;
             $totalSize   = (int)$request->total_size;
-            $parentId    = $request->parent_id ?: "";
+            
+            $inputParentId = $request->parent_id ?: "";
+            $decodedParent = $this->decodePath($inputParentId);
+            $parentId      = $decodedParent !== null ? $decodedParent : $inputParentId;
+
             if ($parentId === 'root') $parentId = "";
 
             $sessionKey = "dropbox_chunk_session_" . md5($fileName . $parentId . auth()->id());
@@ -907,7 +972,11 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
-            $path = $request->input('parent_id', ''); 
+            $pathInput = $request->input('parent_id', '');
+            
+            $decodedPath = $this->decodePath($pathInput);
+            $path = $decodedPath !== null ? $decodedPath : $pathInput;
+
             if ($path === 'root') $path = '';
             
             // Ensure absolute path for parent if not empty
@@ -955,11 +1024,8 @@ class DropboxController extends Controller
         try {
             $token = $this->getValidToken();
             
-            // Allow renaming by ID or path. Dropbox uses paths largely.
-            // If $id is a path like "/folder/file.txt", we just need the new path.
-            // We assume $id is the full path.
-            
-            $oldPath = $id;
+            $decoded = $this->decodePath($id);
+            $oldPath = $decoded !== null ? $decoded : $id;
             
             // If ID is provided, we must get the current path to know the parent folder
             if (str_starts_with($oldPath, 'id:')) {
@@ -1019,7 +1085,11 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
-            $parentId = $request->input('parent_id', '');
+            $parentIdInput = $request->input('parent_id', '');
+            
+            $decodedParent = $this->decodePath($parentIdInput);
+            $parentId = $decodedParent !== null ? $decodedParent : $parentIdInput;
+            
             if ($parentId === 'root') $parentId = '';
 
             // Ensure absolute path for parent if not empty
@@ -1086,11 +1156,14 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
+            
+            $decoded = $this->decodePath($path);
+            $realPath = $decoded !== null ? $decoded : $path;
 
             // Get temporary link
             $response = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/get_temporary_link', [
-                    'path' => $path
+                    'path' => $realPath
                 ]);
 
             if (!$response->successful()) {

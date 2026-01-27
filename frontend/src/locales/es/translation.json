@@ -608,7 +608,7 @@
       "city_title": "Seleccione ciudad",
       "zip": "Código Postal",
       "zip_title": "Ingrese código postal",
-     "dnd_all": "No molestar",
+      "dnd_all": "No molestar",
       "call_voice": "Llamadas y Mensajes de Voz",
       "email": "Correo",
       "text_msg": "Mensajes de Texto",
@@ -978,6 +978,7 @@
     "edit_schedule": "Editar horario",
     "choose_calendar": "Elegir calendario",
     "select_calendar": "Seleccionar calendario",
+    "select_zoom_account": "Seleccionar cuenta de Zoom",
     "calendar": "Calendario",
     "title_label": "Título",
     "enter_title": "Ingrese el título",
@@ -1041,7 +1042,9 @@
       "invalid_slot": "Selección de horario inválida",
       "meeting_link_required": "El enlace de la reunión es obligatorio",
       "address_required": "La dirección es obligatoria",
-      "required_all_fields": "Por favor complete todos los campos obligatorios"
+      "required_all_fields": "Por favor complete todos los campos obligatorios",
+      "no_zoom_accounts": "No hay cuentas de Zoom conectadas.",
+      "no_meeting_link_zoom": "No se devolvió ningún enlace de reunión de Zoom"
     },
     "failed_to_fetch_appointment_details": "No se pudieron obtener los detalles de la cita",
     "copy_link": "Copiar enlace",
@@ -1172,7 +1175,8 @@
       "choose_location": "Elegir Ubicación"
     },
     "messages": {
-      "meeting_link_generated": "Enlace de reunión generado exitosamente"
+      "meeting_link_generated": "Enlace de reunión generado exitosamente",
+      "will_generate_link_zoom": "Se generará automáticamente un enlace de reunión de Zoom."
     }
   },
   "days": {
@@ -2590,7 +2594,7 @@
     "select_a_template": "Seleccionar una plantilla"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "Conectado a {{account}}",
     "title": "Integración",
     "connect": "Conectar",
     "disconnect": "Desconectar",
@@ -3784,6 +3788,11 @@
     "teams": {
       "name": "Microsoft Teams",
       "description": "Conecte su cuenta de Microsoft para programar y administrar reuniones de Teams directamente desde el CRM.",
+      "connected_to": "Conectado a {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "Conecte su cuenta de Zoom para programar y administrar reuniones de video directamente desde el CRM.",
       "connected_to": "Conectado a {{account}}"
     },
     "common": {

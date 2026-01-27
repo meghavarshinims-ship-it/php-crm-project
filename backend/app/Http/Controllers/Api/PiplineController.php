@@ -25,7 +25,12 @@ class PiplineController extends Controller
         //\Log::info('Invalid credentials',[auth()->user()->role->slug]);
         $role = auth()->user()->role->slug;
         $loggedin_id = Auth::id();
-       
+        $lang = $request->input('lang', 'en');
+ 
+        if ($lang !== 'en' && !$request->has('translation')) {
+            $request->merge(['translation' => true]);
+        }
+ 
         $piplines = Pipline::with(['shares' => function ($q) use ($loggedin_id) {
             $q->where('user_id', $loggedin_id)
             ->where('record_status', 1)

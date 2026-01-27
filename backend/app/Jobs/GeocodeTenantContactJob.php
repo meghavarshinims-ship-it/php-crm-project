@@ -53,6 +53,10 @@ class GeocodeTenantContactJob implements ShouldQueue
                 return;
             }
 
+            if ($contact->geo_status !== 'pending') {
+                return;
+            }
+
             // Extract Data
             $addressLine1 = $contact->address;
             $zip = $contact->zip_code;

@@ -42,6 +42,7 @@ import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
 import { getGoogleCalendarAccounts, GoogleCalendarAccount, createGoogleCalendarMeeting } from "@/api/googleCalendar"
 import { getOutlookCalendarStatus, createOutlookMeeting } from "@/api/outlookCalendar"
+import { getZoomAccounts, createZoomMeeting, ZoomAccount } from "@/api/zoom"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
@@ -194,6 +195,24 @@ export default function AddScheduleModal({
           }
         }
       }).catch(err => console.error("Failed to load outlook accounts", err))
+    }
+  }, [open])
+
+  // Zoom Integration Logic
+  const [zoomAccounts, setZoomAccounts] = useState<ZoomAccount[]>([])
+  const [selectedZoomAccountId, setSelectedZoomAccountId] = useState<string>('')
+  const [isZoomAccountDropdownOpen, setIsZoomAccountDropdownOpen] = useState(false)
+
+  // Fetch Zoom Accounts
+  useEffect(() => {
+    if (open) {
+      getZoomAccounts().then((accounts) => {
+        setZoomAccounts(accounts)
+        if (accounts.length > 0) {
+          const defaultAcc = accounts.find(a => a.is_default)
+          setSelectedZoomAccountId(defaultAcc ? defaultAcc.id.toString() : accounts[0].id.toString())
+        }
+      }).catch(err => console.error("Failed to load zoom accounts", err))
     }
   }, [open])
 
@@ -704,6 +723,38 @@ export default function AddScheduleModal({
         return;
       }
     }
+
+    // --- INTEGRATED ZOOM MEETING GENERATION ---
+    if (locationType === 'Online' && selectedPlatform === 'zoom' && zoomAccounts.length > 0 && !meetingLink && selectedZoomAccountId) {
+      try {
+        const zoomPayload = {
+          topic: title,
+          start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
+          duration: Math.max(15, (new Date(endDate).getTime() - new Date(startDate).getTime()) / 60000), // min 15 mins
+          timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+          agenda: description || ""
+        }
+
+        // Pass selectedZoomAccountId as integrationId
+        const res = await createZoomMeeting(zoomPayload, Number(selectedZoomAccountId))
+
+        if (res && (res.join_url || res.start_url)) {
+          finalMeetingLink = res.join_url
+          setMeetingLink(finalMeetingLink)
+          toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
+        } else {
+          toast.error(t('calendar.errors.no_meeting_link_zoom', 'No meeting link returned from Zoom'), { duration: 3000 })
+          setIsSaving(false);
+          return;
+        }
+      } catch (error) {
+        console.error("Generate Zoom Error:", error)
+        toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
+        setIsSaving(false);
+        return;
+      }
+    }
+    // -----------------------------------------
     // -----------------------------------------
 
     // ✅ No API slots now — just trust startDate & endDate
@@ -1208,9 +1259,9 @@ export default function AddScheduleModal({
                 {/* Platform Buttons */}
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { id: 'google_meet', icon: GoogleMeetIcon, label: 'GMeet' },
-                    { id: 'teams', icon: TeamsIcon, label: 'Teams' },
-                    { id: 'zoom', icon: ZoomIconScheduleIcon, label: 'Zoom' },
+                    { id: 'google_meet', icon: GoogleMeetIcon, label: t('integrations.google_meet.name', 'GMeet') },
+                    { id: 'teams', icon: TeamsIcon, label: t('integrations.teams.name', 'Teams') },
+                    { id: 'zoom', icon: ZoomIconScheduleIcon, label: t('integrations.zoom.name', 'Zoom') },
                     { id: 'slack', icon: SlackIcon, label: 'Slack' },
                     { id: 'custom', icon: MeetingLinkVideoIcon, label: 'Custom' },
                   ].map(p => (
@@ -1293,7 +1344,7 @@ export default function AddScheduleModal({
                         <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link', 'A Google Meet link will be generated automatically.')}</p>
                       </div>
                     ) : (
-                      <div className="text-sm text-gray-500 border border-dashed rounded-md p-3 bg-gray-50">
+                      <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
                         {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
                       </div>
                     )}
@@ -1361,8 +1412,72 @@ export default function AddScheduleModal({
                         <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link_teams', 'A Teams meeting link will be generated automatically.')}</p>
                       </div>
                     ) : (
-                      <div className="text-sm text-gray-500 border border-dashed rounded-md p-3 bg-gray-50">
+                      <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
                         {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
+                      </div>
+                    )}
+                  </div>
+                ) : selectedPlatform === 'zoom' ? (
+                  <div className="w-full">
+                    {zoomAccounts.length > 0 ? (
+                      <div className="relative w-full">
+                        <Popover open={isZoomAccountDropdownOpen} onOpenChange={setIsZoomAccountDropdownOpen}>
+                          <PopoverTrigger asChild>
+                            <div className="flex items-center justify-between w-full border border-gray-300 rounded-md bg-white px-3 py-2 cursor-pointer hover:bg-gray-50 h-10">
+                              {(() => {
+                                const selectedAcc = zoomAccounts.find(a => a.id.toString() === selectedZoomAccountId);
+                                if (selectedAcc) {
+                                  return (
+                                    <div className="flex items-center gap-2">
+                                      <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                        {(selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
+                                      </div>
+                                      <span className="text-sm text-gray-900 truncate">{selectedAcc.email}</span>
+                                    </div>
+                                  )
+                                }
+                                return <span className="text-sm text-gray-500">{t('calendar.select_zoom_account', 'Select Zoom Account')}</span>
+                              })()}
+                            </div>
+                          </PopoverTrigger>
+                          <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                            <div className="p-3 border-b">
+                              <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                            </div>
+                            <div className="max-h-[200px] overflow-y-auto">
+                              {zoomAccounts.map(acc => (
+                                <div
+                                  key={acc.id}
+                                  className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedZoomAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                  onClick={() => {
+                                    setSelectedZoomAccountId(acc.id.toString())
+                                    setIsZoomAccountDropdownOpen(false)
+                                  }}
+                                >
+                                  <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                    {(acc.name || acc.email).charAt(0).toUpperCase()}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                      <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                      {acc.is_default && (
+                                        <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                          Default
+                                        </span>
+                                      )}
+                                    </div>
+                                    {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                        <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link_zoom', 'A Zoom meeting link will be generated automatically.')}</p>
+                      </div>
+                    ) : (
+                      <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                        {t('calendar.errors.no_zoom_accounts', 'No Zoom accounts connected.')}
                       </div>
                     )}
                   </div>
@@ -1933,7 +2048,7 @@ export default function AddScheduleModal({
                           <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link', 'A Google Meet link will be generated automatically.')}</p>
                         </div>
                       ) : (
-                        <div className="text-sm text-gray-500 border border-dashed rounded-md p-3 bg-gray-50">
+                        <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
                           {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
                         </div>
                       )}
@@ -2001,7 +2116,7 @@ export default function AddScheduleModal({
                           <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link_teams', 'A Teams meeting link will be generated automatically.')}</p>
                         </div>
                       ) : (
-                        <div className="text-sm text-gray-500 border border-dashed rounded-md p-3 bg-gray-50">
+                        <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
                           {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
                         </div>
                       )}
