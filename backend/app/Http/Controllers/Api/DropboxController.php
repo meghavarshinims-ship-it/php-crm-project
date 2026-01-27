@@ -646,16 +646,8 @@ class DropboxController extends Controller
             // Before restoring file, ensure parent exists
             $this->ensureParentExists($token, $path);
 
-            // 2. Restore
-            $response = Http::withToken($token)
-                ->post('https://api.dropboxapi.com/2/files/restore', [
-                    'path' => $path,
-                    'rev' => $latestRev
-                ]);
-
-            if (!$response->successful()) {
-                throw new \Exception('Restore failed: ' . $response->body());
-            }
+            // 2. Restore (using helper with retry)
+            $this->dropboxRestoreWithRetry($token, $path, $latestRev);
 
             return response()->json(['message' => 'Restored']);
 
@@ -677,11 +669,7 @@ class DropboxController extends Controller
             $e = $revRes->json()['entries'][0] ?? null;
             if ($e) {
                 // Restore using latest rev found (which should be the one before deletion)
-                Http::withToken($token)
-                ->post('https://api.dropboxapi.com/2/files/restore', [
-                    'path' => $path,
-                    'rev' => $e['rev']
-                ]);
+                $this->dropboxRestoreWithRetry($token, $path, $e['rev']);
             } else {
                 // If no revisions, maybe it is a FOLDER?
                 // If it's a folder, we just create it.
@@ -1403,9 +1391,41 @@ class DropboxController extends Controller
                 Http::withToken($token)
                     ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
                         'path' => $currentPath,
-                        'autorename' => false
-                    ]);
             }
         }
+    }
+
+    /**
+     * Perform Dropbox restore with retry logic for 'in_progress' errors.
+     */
+    private function dropboxRestoreWithRetry($token, $path, $rev, $maxAttempts = 3)
+    {
+        $attempts = 0;
+        $response = null;
+
+        while ($attempts < $maxAttempts) {
+            $attempts++;
+            $response = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/restore', [
+                    'path' => $path,
+                    'rev' => $rev
+                ]);
+
+            if ($response->successful()) {
+                return $response->json();
+            }
+
+            $errorData = $response->json();
+            if (isset($errorData['error']['.tag']) && $errorData['error']['.tag'] === 'in_progress') {
+                if ($attempts < $maxAttempts) {
+                    usleep(1000000); // Wait 1 second before retry
+                    continue;
+                }
+            }
+            
+            throw new \Exception('Restore failed: ' . $response->body());
+        }
+        
+        return null;
     }
 }
