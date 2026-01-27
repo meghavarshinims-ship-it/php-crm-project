@@ -1380,23 +1380,23 @@ class DropboxController extends Controller
         foreach ($parts as $part) {
             $currentPath .= '/' . $part;
             
-            // Check if exists
             $check = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/get_metadata', [
                     'path' => $currentPath
                 ]);
 
             if (!$check->successful()) {
-                // Try to create
                 Http::withToken($token)
                     ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
                         'path' => $currentPath,
+                        'autorename' => false
+                    ]);
             }
         }
     }
 
     /**
-     * Perform Dropbox restore with retry logic for 'in_progress' errors.
+     * Restore item from Dropbox with retry logic for 'in_progress' errors.
      */
     private function dropboxRestoreWithRetry($token, $path, $rev, $maxAttempts = 3)
     {
