@@ -1179,6 +1179,8 @@ Route::prefix('v1')->group(function () {
         Route::post('dropbox/upload', [DropboxController::class, 'upload']);
         Route::post('dropbox/chunk-upload', [DropboxController::class, 'chunkUpload']);
         Route::match(['post', 'put'], 'dropbox/rename/{id}', [DropboxController::class, 'rename'])->where('id', '.*');
+        Route::get('dropbox/view/{id}', [DropboxController::class, 'viewFile'])->where('id', '.*');
+        Route::get('dropbox/thumbnail', [DropboxController::class, 'thumbnail'])->name('api.dropbox.thumbnail');
         Route::get('dropbox/download/{id}', [DropboxController::class, 'downloadFile'])->where('id', '.*'); // Use wildcard for path
 
 
