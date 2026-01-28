@@ -110,6 +110,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
             setSavedConfig(null);
             useConnectionStatusStore.getState().setTwilioConfig({})
             setViewOpen(false);
+            setOpenDelete(false);
             toast.error(t('software_integration.twilio.config_deleted'), { duration: 3000 });
         } catch (error) {
             toast.error(t('software_integration.twilio.delete_failed'), { duration: 3000 });
@@ -204,7 +205,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
 
                             <DialogFooter>
                                 <Button type="submit" disabled={isSubmitting}>
-                                    {isSubmitting ? t('software_integration.common.saving') || 'Saving...' : t('software_integration.twilio.save_configuration')}
+                                    {isSubmitting ? t('common.saving') || 'Saving...' : t('software_integration.twilio.save_configuration')}
                                 </Button>
                             </DialogFooter>
                         </form>
