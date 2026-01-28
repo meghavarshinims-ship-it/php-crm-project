@@ -190,7 +190,7 @@ export default function CalendarManagement() {
     <div className='min-h-screen  p-2'>
       <div>
         {/* Header with Search and Filters */}
-        <div className='mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
+        <div className='mb-3 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
           <div className='flex flex-row flex-wrap gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:gap-4'>
             {/* Search */}
             <div className='relative w-full sm:w-80'>

@@ -90,7 +90,7 @@ const DefaultEmailTemplatesList: React.FC = () => {
 
     return (
         <>
-            <PageHeader>Default Templates</PageHeader>
+            <PageHeader className="border-b">Default Templates</PageHeader>
             <Main className='pt-0 pl-0 pr-0 lg:pl-0 lg:pr-1 h-screen bg-white'>
                 <div className="px-4 pt-2 bg-white rounded-md">
                     <TableToolbar search={search} onSearch={handleSearch} />

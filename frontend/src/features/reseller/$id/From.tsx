@@ -466,7 +466,7 @@ const AddResellerForm: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton backTo={`/${identifier}/reseller`}>
+      <PageHeader className='border-b' showBackButton backTo={`/${identifier}/reseller`}>
         <p className='text-lg font-semibold'>
           {resellerId
             ? t("reseller.form.title_edit", { defaultValue: "Edit Reseller" })

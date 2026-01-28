@@ -23,9 +23,9 @@ export default function SequenceList() {
 
   return (
     <>
-      <PageHeader>{t("sequence.sequence_header")}</PageHeader>
+      <PageHeader className="border-b">{t("sequence.sequence_header")}</PageHeader>
 
-      <Main className="px-4 py-3 border-t border-[#e3e3e3] bg-white min-h-[calc(100vh-64px)]">
+      <Main className="px-4 py-3 bg-white min-h-[calc(100vh-64px)]">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-semibold">{t("sequence.sequence_list")}</h2>
 
