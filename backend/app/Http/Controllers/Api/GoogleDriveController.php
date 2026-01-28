@@ -341,7 +341,7 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
                     'webViewLink' => $file->getWebViewLink(),
                     'webContentLink' => $file->getWebContentLink(),
                     'thumbnailLink' => $file->getThumbnailLink(),
-                    'fromType'      => 'GDRIVE',
+                    'fromType'      => 'GOOGLE_DRIVE',
                 ];
             }
 
@@ -1049,7 +1049,7 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
             'webContentLink'=> $file->getWebContentLink(),
             'thumbnailLink' => $file->getThumbnailLink(),
             'is_folder'     => $isFolder,
-            'fromType'      => 'GDRIVE',
+            'fromType'      => 'GOOGLE_DRIVE',
         ];
     }
 
