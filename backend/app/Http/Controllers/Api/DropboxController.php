@@ -722,12 +722,11 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
-
-            $chunk       = $request->file("chunk");
-            $fileName    = $request->file_name;
+            $chunk = $request->file("chunk");
             $chunkIndex  = (int)$request->chunk_index;
             $totalChunks = (int)$request->total_chunks;
             $totalSize   = (int)$request->total_size;
+            $fileName    = $request->file_name;
             
             $inputParentId = $request->parent_id ?: "";
             $decodedParent = $this->decodePath($inputParentId);
@@ -735,7 +734,23 @@ class DropboxController extends Controller
 
             if ($parentId === 'root') $parentId = "";
 
-            $sessionKey = "dropbox_chunk_session_" . md5($fileName . $parentId . auth()->id());
+            // --- Unique Name Generation (on first chunk) ---
+            if ($chunkIndex === 0) {
+                $fileName = $this->generateUniqueNameForDropbox($token, $parentId, $fileName);
+                
+                // Store the unique filename in cache for subsequent chunks
+                $fileNameCacheKey = "dropbox_upload_filename_" . md5($request->file_name . $parentId . auth()->id());
+                cache()->put($fileNameCacheKey, $fileName, 3600);
+            } else {
+                // Retrieve the filename from cache for subsequent chunks
+                $fileNameCacheKey = "dropbox_upload_filename_" . md5($request->file_name . $parentId . auth()->id());
+                $cachedFileName = cache()->get($fileNameCacheKey);
+                if ($cachedFileName) {
+                    $fileName = $cachedFileName;
+                }
+            }
+
+            $sessionKey = "dropbox_chunk_session_" . md5($request->file_name . $parentId . auth()->id());
             $content = file_get_contents($chunk->getRealPath());
             $chunkSize = strlen($content);
 
@@ -1009,7 +1024,17 @@ class DropboxController extends Controller
 
             $parts = explode('/', $oldPath);
             array_pop($parts);
-            $newPath = implode('/', $parts) . '/' . trim($request->name);
+            $parentPath = implode('/', $parts);
+            
+            $newName = trim($request->name);
+
+            // Check if name is actually different (case-insensitive)
+            if (strcasecmp(basename($oldPath), $newName) !== 0) {
+                // Generate a unique name if it already exists in the same folder
+                $newName = $this->generateUniqueNameForDropbox($token, $parentPath, $newName);
+            }
+
+            $newPath = $parentPath . '/' . $newName;
 
             $response = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/move_v2', [
@@ -1067,7 +1092,9 @@ class DropboxController extends Controller
             $uploadedList = [];
 
             foreach ($files as $file) {
-                 $path = $parentId . '/' . $file->getClientOriginalName();
+                 $originalName = $file->getClientOriginalName();
+                 $uniqueName = $this->generateUniqueNameForDropbox($token, $parentId, $originalName);
+                 $path = $parentId . '/' . $uniqueName;
                  
                  // Dropbox Upload API (up to 150MB)
                  // content.dropboxapi.com/2/files/upload
@@ -1753,5 +1780,53 @@ class DropboxController extends Controller
             \Illuminate\Support\Facades\Log::warning("Failed to fetch revisions for $path: " . $e->getMessage());
         }
         return null;
+    }
+
+    /**
+     * Generate a unique name for Dropbox by checking if a file already exists in the same parent.
+     */
+    private function generateUniqueNameForDropbox($token, $parentId, $name, $isFolder = false)
+    {
+        if (!$isFolder) {
+            $pathInfo = pathinfo($name);
+            $base = $pathInfo['filename'];
+            $ext = isset($pathInfo['extension']) ? ('.' . $pathInfo['extension']) : '';
+        } else {
+            $base = $name;
+            $ext = '';
+        }
+
+        $i = 1;
+        $candidate = $name;
+        
+        // Ensure parent path is correctly formatted for Dropbox
+        $parentPath = $this->resolveDropboxPath($token, $parentId);
+        if ($parentPath && !str_starts_with($parentPath, '/') && !str_starts_with($parentPath, 'id:')) {
+            $parentPath = '/' . $parentPath;
+        }
+
+        while (true) {
+            $fullPath = rtrim($parentPath, '/') . '/' . ltrim($candidate, '/');
+            
+            try {
+                $response = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                        'path' => $fullPath
+                    ]);
+
+                if (!$response->successful()) {
+                    // If metadata check fails (e.g., 404), the name is unique
+                    return $candidate;
+                }
+                
+                // If it exists, try next number
+                $candidate = $base . " ({$i})" . $ext;
+                $i++;
+
+            } catch (\Exception $e) {
+                // On any other error, assume name is unique or fallback to autorename
+                return $candidate;
+            }
+        }
     }
 }
