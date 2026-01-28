@@ -35,6 +35,11 @@ export const getSearchRoleValues = async (value: any) => {
     const { data } = await axios.get(`/roles-permissions/roles?q=${value}`);
     return data.data;
 };
+
+export const getRolePermissions = async (id: number) => {
+    const { data } = await axios.get(`/roles-permissions/roles/${id}/permissions`);
+    return data.data;
+};
 // export const getRoleValues = async () => {
 //     const { data } = await axios.get(`/roles-permissions/roles`);
 //     return data;
