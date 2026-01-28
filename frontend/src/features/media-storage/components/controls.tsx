@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { FolderPlus, LoaderCircle, Plus,LogOut } from 'lucide-react'
+import { FolderPlus, LoaderCircle, CirclePlus, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -103,7 +103,7 @@ export const MediaStorageControls = ({
               {isLoading ? (
                 <LoaderCircle className='h-4 w-4 animate-spin' />
               ) : (
-                <Plus className='h-4 w-4' />
+                <CirclePlus className='h-4 w-4' />
               )}
              {t("assets.add_file")}
             </Button>

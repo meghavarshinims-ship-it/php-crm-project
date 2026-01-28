@@ -10,8 +10,8 @@ export default function LeadConversion() {
     
     return (
         <>
-            <PageHeader>{t("report.lead_conversion_header")}</PageHeader>
-            <Main className='pt-2 px-4 h-screen bg-white'>
+            <PageHeader className="border-b">{t("report.lead_conversion_header")}</PageHeader>
+            <Main className='pt-3 px-4 h-screen bg-white'>
                 <div className='px-0 pb-4 block sm:hidden'>
                     <h1 className="text-lg md:text-lg lg:text-xl font-bold">{t("report.lead_conversion_header")} </h1>
                 </div>

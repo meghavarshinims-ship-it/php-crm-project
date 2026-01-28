@@ -264,7 +264,7 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
                         </div>
                         <label
                             htmlFor="file-upload"
-                            className="mt-4 inline-block px-6 text-sm sm:text-lg py-1.5 bg-blue-600 text-white rounded-md cursor-pointer hover:bg-blue-700 transition-colors font-medium"
+                            className="mt-4 inline-block px-6 text-sm py-2 bg-blue-600 text-white rounded-md cursor-pointer hover:bg-blue-700 transition-colors font-medium"
                         >
                             {t('upload.file_upload.select_file_button')}
                         </label>

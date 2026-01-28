@@ -151,7 +151,7 @@ const LeadConversionTable: React.FC = () => {
             </Card>
 
             {total > 0 && (
-                <div className="pb-4 pt-4">
+                <div className="pb-4 pt-0">
                     <Pagination
                         page={page}
                         total={total}

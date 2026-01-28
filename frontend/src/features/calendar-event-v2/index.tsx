@@ -64,7 +64,7 @@ function CalendarHome() {
 
   return (
     <>
-      <PageHeader>{t('calendar.title')}</PageHeader>
+      <PageHeader className='border-b'>{t('calendar.title')}</PageHeader>
       <Main className='h-[92vh] flex-col overflow-hidden bg-white pt-0'>
         <div className='flex w-full flex-1 flex-col relative'>
           <Header

@@ -902,7 +902,7 @@ export default function KanbanBoard() {
                     />
                 </div>
             ) : (
-                <div className="flex gap-4 p-6 pl-3 overflow-x-auto">
+                <div className="flex gap-4 pt-1 px-3 pb-4 overflow-x-auto">
                     {columns.map((col, index) => (
                         <Column
                             key={col.id}

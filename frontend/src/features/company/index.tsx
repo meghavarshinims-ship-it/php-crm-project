@@ -7,8 +7,8 @@ export default function CompanyList() {
   const { t } = useTranslation()
   return (
     <>
-      <PageHeader>{t("company.title", { defaultValue: "Companies" })}</PageHeader>
-      <Main className='px-4 bg-white pt-3'>
+      <PageHeader className="border-b">{t("company.title", { defaultValue: "Companies" })}</PageHeader>
+      <Main className='px-4 bg-white pt-0'>
         <div className='px-2 md:px-2 pr-4 lg:pr-0 lg:px-4 pb-0 block sm:hidden'>
             <h1 className="text-lg md:text-lg lg:text-xl font-bold ">{t("company.title", { defaultValue: "Companies" })} </h1>
         </div>
