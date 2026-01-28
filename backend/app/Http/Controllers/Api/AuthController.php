@@ -162,6 +162,7 @@ public function login(LoginRequest $request): JsonResponse
                         //'permissions' => $tenantUser->role->permissions->pluck('name')->toArray()
                     ] : null,
                     'permissions' => $tenantUser->getPermissions(),
+                    'preferred_language' => $tenantUser->preferred_language,
                     // 'menu_access' => $this->getMenuAccess($user),
                     // 'feature_access' => $this->getFeatureAccess($user)
                 ],
