@@ -518,7 +518,7 @@
     "campaign": "Campanha",
     "customFields": "Campos Personalizados",
     "archestimely": "Arquiestimely",
-  "spendio": "Spendio"
+    "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Alterar Estado",
@@ -2136,7 +2136,23 @@
       "enter_twilio_from": "Introduzir Número de Origem do Twilio",
       "enter_twilio_api_key": "Introduzir Chave API do Twilio",
       "enter_twilio_api_secret": "Introduzir Segredo da API do Twilio",
-      "enter_twilio_app_sid": "Introduzir Twilio App SID"
+      "enter_twilio_app_sid": "Introduzir Twilio App SID",
+      "connect_modal_title": "Conecte sua conta Twilio",
+      "connect_modal_desc": "Siga estes passos para integrar o Twilio ao nosso CRM e começar a se conectar com seus clientes por SMS e chamadas.",
+      "step_1": "Como conectar o Twilio?",
+      "step_1_detail": "Siga estes passos simples nas definições do seu CRM:",
+      "step_1_sub_1": "1. Navegue até à página de Integrações usando o botão abaixo.",
+      "step_1_sub_2": "2. Localize o card 'Twilio' na lista de software.",
+      "step_1_sub_3": "3. Clique no botão 'Conectar' para abrir o diálogo.",
+      "step_1_sub_4": "4. Preencha os campos obrigatórios do seu Console Twilio.",
+      "fields_to_fill_title": "Campos Obrigatórios:",
+      "fields_list": "Account SID, Auth Token, From Number, API Key, API Secret e App SID.",
+      "step_2": "Encontre as credenciais no Console",
+      "step_2_sub": "Inicie sessão no Twilio para obter as suas chaves.",
+      "step_3": "Teste e Verifique a Integração",
+      "need_help": "Precisa de ajuda? Confira o",
+      "integration_guide": "guia oficial da API do Twilio.",
+      "open_integration_btn": "Ir para Página de Integração"
     },
     "openai": {
       "name": "OpenAI",

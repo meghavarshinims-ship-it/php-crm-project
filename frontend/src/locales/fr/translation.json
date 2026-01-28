@@ -519,7 +519,7 @@
     "campaign": "Campagne",
     "customFields": "Champs Personnalisés",
     "archestimely": "Archestimely",
-   "spendio": "Spendio"
+    "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Changer le statut",
@@ -2137,7 +2137,23 @@
       "enter_twilio_from": "Entrez le numéro d’envoi Twilio",
       "enter_twilio_api_key": "Entrez la clé API Twilio",
       "enter_twilio_api_secret": "Entrez le secret API Twilio",
-      "enter_twilio_app_sid": "Entrez l’App SID Twilio"
+      "enter_twilio_app_sid": "Entrez l’App SID Twilio",
+      "connect_modal_title": "Connectez votre compte Twilio",
+      "connect_modal_desc": "Suivez ces étapes pour intégrer Twilio à notre CRM et commencer à communiquer avec vos clients via SMS et appels.",
+      "step_1": "Comment connecter Twilio ?",
+      "step_1_detail": "Suivez ces étapes simples dans les paramètres de votre CRM :",
+      "step_1_sub_1": "1. Accédez à la page des Intégrations via le bouton ci-dessous.",
+      "step_1_sub_2": "2. Localisez la carte 'Twilio' dans la liste.",
+      "step_1_sub_3": "3. Cliquez sur 'Connecter' pour ouvrir la configuration.",
+      "step_1_sub_4": "4. Remplissez les champs requis depuis votre console Twilio.",
+      "fields_to_fill_title": "Champs Requis :",
+      "fields_list": "Account SID, Auth Token, From Number, API Key, API Secret et App SID.",
+      "step_2": "Trouvez vos identifiants Twilio",
+      "step_2_sub": "Connectez-vous à Twilio pour obtenir vos clés.",
+      "step_3": "Testez et vérifiez l'intégration",
+      "need_help": "Besoin d'aide ? Consultez le",
+      "integration_guide": "guide officiel de l'API Twilio.",
+      "open_integration_btn": "Aller à la page d'intégration"
     },
     "openai": {
       "name": "OpenAI",

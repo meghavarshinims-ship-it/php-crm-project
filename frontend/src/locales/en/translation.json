@@ -522,8 +522,8 @@
     "beta": "Beta",
     "campaign": "Campaign",
     "customFields": "Custom Fields",
-    "archestimely":"Archestimely",
-     "spendio":"Spendio"
+    "archestimely": "Archestimely",
+    "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Change Status",
@@ -2155,7 +2155,23 @@
       "enter_twilio_from": "Enter Twilio From Number",
       "enter_twilio_api_key": "Enter Twilio API Key",
       "enter_twilio_api_secret": "Enter Twilio API Secret",
-      "enter_twilio_app_sid": "Enter Twilio App SID"
+      "enter_twilio_app_sid": "Enter Twilio App SID",
+      "connect_modal_title": "Connect your Twilio account",
+      "connect_modal_desc": "Follow these steps to integrate Twilio with our CRM and start connecting with your customers over SMS and calls.",
+      "step_1": "How to connect Twilio?",
+      "step_1_detail": "Follow these simple steps in your CRM settings:",
+      "step_1_sub_1": "1. Navigate to the Integrations page using the button below.",
+      "step_1_sub_2": "2. Locate the 'Twilio' card in the software list.",
+      "step_1_sub_3": "3. Click the 'Connect' button to open the configuration dialog.",
+      "step_1_sub_4": "4. Fill in the required fields from your Twilio Console:",
+      "fields_to_fill_title": "Required Fields:",
+      "fields_list": "Account SID, Auth Token, From Number, API Key, API Secret, and App SID.",
+      "step_2": "Find credentials in Twilio Console",
+      "step_2_sub": "Log in to your Twilio account to get your SID and Token.",
+      "step_3": "Test and Verify Integration",
+      "need_help": "Need help? Check out the",
+      "integration_guide": "official Twilio API guide.",
+      "open_integration_btn": "Go to Integration Page"
     },
     "openai": {
       "name": "OpenAI",
