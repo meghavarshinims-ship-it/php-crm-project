@@ -732,7 +732,7 @@
       "city_title": "शहर चुनें",
       "zip": "पिन कोड",
       "zip_title": "पिन कोड दर्ज करें",
-     "dnd_all": "परेशान न करें",
+      "dnd_all": "परेशान न करें",
       "call_voice": "कॉल और वॉयसमेल",
       "email": "ईमेल",
       "text_msg": "टेक्स्ट संदेश",
@@ -1102,6 +1102,7 @@
     "edit_schedule": "शेड्यूल संपादित करें",
     "choose_calendar": "कैलेंडर चुनें",
     "select_calendar": "कैलेंडर चुनें",
+    "select_zoom_account": "Zoom खाता चुनें",
     "calendar": "कैलेंडर",
     "title_label": "शीर्षक",
     "enter_title": "शीर्षक दर्ज करें",
@@ -1174,7 +1175,9 @@
       "meetingUrl": "Meeting URL is required",
       "person_address": "Address is required",
       "description": "Description is required",
-      "teamMember": "Team member is required"
+      "teamMember": "Team member is required",
+      "no_zoom_accounts": "कोई Zoom खाता कनेक्ट नहीं है।",
+      "no_meeting_link_zoom": "Zoom से कोई मीटिंग लिंक प्राप्त नहीं हुआ"
     },
     "failed_to_fetch_appointment_details": "अपॉइंटमेंट विवरण प्राप्त करने में विफल",
     "copy_link": "लिंक कॉपी करें",
@@ -1305,7 +1308,8 @@
       "choose_location": "Choose Location"
     },
     "messages": {
-      "meeting_link_generated": "Meeting link generated successfully"
+      "meeting_link_generated": "Meeting link generated successfully",
+      "will_generate_link_zoom": "Zoom मीटिंग लिंक स्वचालित रूप से उत्पन्न किया जाएगा।"
     }
   },
   "days": {
@@ -2054,7 +2058,7 @@
     "select_a_template": "एक टेम्पलेट चुनें"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "{{account}} से कनेक्टेड",
     "title": "इंटीग्रेशन",
     "connect": "कनेक्ट करें",
     "disconnect": "डिसकनेक्ट करें",
@@ -3806,8 +3810,13 @@
     "integrations": {
       "google_meet": {
         "name": "Google Meet",
-        "description": "Connect your Google Meet account to schedule meetings seamlessly.",
-        "connected_to": "Connected to {{account}}"
+        "description": "सहज रूप से मीटिंग शेड्यूल करने के लिए अपने Google Meet खाते को कनेक्ट करें।",
+        "connected_to": "{{account}} से कनेक्टेड"
+      },
+      "zoom": {
+        "name": "Zoom",
+        "description": "CRM से सीधे वीडियो मीटिंग शेड्यूल करने और प्रबंधित करने के लिए अपना Zoom खाता कनेक्ट करें।",
+        "connected_to": "{{account}} से कनेक्टेड"
       },
       "common": {
         "connection_failed": "Connection failed",

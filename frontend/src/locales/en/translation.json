@@ -1095,6 +1095,7 @@
     "edit_schedule": "Edit Schedule",
     "choose_calendar": "Choose Calendar",
     "select_calendar": "Select Calendar",
+    "select_zoom_account": "Select Zoom Account",
     "select_outlook_account": "Select Outlook Account",
     "calendar": "Calendar",
     "title_label": "Title",
@@ -1170,7 +1171,9 @@
       "description": "Description is required",
       "teamMember": "Team member is required",
       "no_meeting_link_teams": "No meeting link returned from Teams",
-      "no_outlook_accounts": "No Outlook accounts connected."
+      "no_outlook_accounts": "No Outlook accounts connected.",
+      "no_zoom_accounts": "No Zoom accounts connected.",
+      "no_meeting_link_zoom": "No meeting link returned from Zoom"
     },
     "failed_to_fetch_appointment_details": "Failed to fetch appointment details",
     "copy_link": "Copy Link",
@@ -1302,7 +1305,8 @@
     },
     "messages": {
       "meeting_link_generated": "Meeting link generated successfully",
-      "will_generate_link_teams": "A Teams meeting link will be generated automatically."
+      "will_generate_link_teams": "A Teams meeting link will be generated automatically.",
+      "will_generate_link_zoom": "A Zoom meeting link will be generated automatically."
     }
   },
   "days": {
@@ -3884,6 +3888,11 @@
     "teams": {
       "name": "Microsoft Teams",
       "description": "Connect your Microsoft account to schedule and manage Teams meetings directly from CRM.",
+      "connected_to": "Connected to {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "Connect your Zoom account to schedule and manage video meetings directly from CRM.",
       "connected_to": "Connected to {{account}}"
     },
     "common": {

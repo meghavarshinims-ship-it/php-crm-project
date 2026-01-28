@@ -161,6 +161,7 @@ Route::prefix('v1')->group(function () {
     Route::get('google-calendar/callback', [GoogleCalendarController::class, 'callback']);
     Route::get('outlook-calendar/callback', [OutlookCalendarController::class, 'callback']);
     Route::get('zoom/callback', [ZoomController::class, 'callback']);
+    Route::get('slack/callback', [\App\Http\Controllers\Api\SlackMeetingController::class, 'callback']);
     Route::get('dropbox/callback', [DropboxController::class, 'callback']);
 
     Route::prefix('dropdown')->group(function () {
@@ -347,11 +348,28 @@ Route::prefix('v1')->group(function () {
             Route::post('create-meeting', [OutlookCalendarController::class, 'createMeeting']);
         });
 
+        Route::prefix('slack')->group(function () {
+            Route::get('redirect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'redirect']);
+            Route::get('status', [\App\Http\Controllers\Api\SlackMeetingController::class, 'status']);
+            Route::post('disconnect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'disconnect']);
+            
+            Route::get('connected-accounts', [\App\Http\Controllers\Api\SlackMeetingController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [\App\Http\Controllers\Api\SlackMeetingController::class, 'setDefaultAccount']);
+            
+            Route::post('create-meeting', [\App\Http\Controllers\Api\SlackMeetingController::class, 'createMeeting']);
+        });
+
         Route::prefix('zoom')->group(function () {
             Route::get('redirect', [ZoomController::class, 'redirect']);
             Route::get('status', [ZoomController::class, 'status']);
             Route::post('disconnect', [ZoomController::class, 'disconnect']);
+            
+            Route::get('connected-accounts', [ZoomController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [ZoomController::class, 'setDefaultAccount']);
+            
             Route::post('create-meeting', [ZoomController::class, 'createMeeting']);
+            Route::patch('update-meeting/{meetingId}', [ZoomController::class, 'updateMeeting']);
+            Route::delete('delete-meeting/{meetingId}', [ZoomController::class, 'deleteMeeting']);
         });
 
 
