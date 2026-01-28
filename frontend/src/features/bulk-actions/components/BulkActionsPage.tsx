@@ -387,7 +387,7 @@ const BulkActionsPage: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-white">
-            <div className="px-4 sm:px-6 lg:px-8 py-4">
+            <div className="px-2 sm:px-4 py-4">
                 {/* Filters */}
                 <div className="bg-white rounded-lg mb-3">
                     <div className="flex flex-wrap gap-4">
@@ -416,7 +416,7 @@ const BulkActionsPage: React.FC = () => {
                                         initialFocus
                                         showOutsideDays={false}
                                         classNames={{
-                                          months: 'flex flex-row gap-4',
+                                          months: 'flex flex-col sm:flex-row gap-4',
                                         }}
                                     />
                                 </PopoverContent>
@@ -492,7 +492,7 @@ const BulkActionsPage: React.FC = () => {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white rounded-lg shadow-sm">
+                <div className="bg-white rounded-lg">
                     <CommonTable<BulkActionItem>
                         columns={columns as any}
                         data={bulkActionsData}

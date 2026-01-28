@@ -8,6 +8,8 @@ import 'react-image-crop/dist/ReactCrop.css'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import fallbackLogo from '@/assets/user.png'
+import fallbackCompanyLogo from '@/assets/logo-img.png'
+import fallbackFavicon from '@/assets/logo-favicon.png'
 import { useTranslation } from "react-i18next"
 import {
   getAllBusinessIndustry,
@@ -1116,7 +1118,7 @@ export const BusinessProfile = () => {
                         />
                       ) : fallbackLogo ? (
                         <img
-                          src={fallbackLogo}
+                          src={fallbackCompanyLogo}
                           alt='Fallback Logo'
                           className='max-h-full w-full h-full m-auto object-contain rounded-md'
                         />
@@ -1171,27 +1173,37 @@ export const BusinessProfile = () => {
 
                   {/* Favicon Display and Upload Section */}
                   <div className='flex flex-col items-center gap-4 w-full'>
-                    <Label className='text-sm font-semibold'>{t("bussiness_profile.label_favicon")}</Label>
-                    <div className='w-[48px] h-[48px] rounded-md border bg-gray-50 flex items-center justify-center'>
+                    <div className=''>
+                      <CardTitle className='text-md text-[#111322]'>
+                        {t("bussiness_profile.label_favicon")}
+                      </CardTitle>
+                    </div>
+                    <div className='w-[100px] h-[100px] rounded-md'>
+                    {/* <div className='w-[48px] h-[48px] rounded-md border bg-gray-50 flex items-center justify-center'> */}
                       {selectedFavicon?.preview ? (
                         <img
                           src={selectedFavicon.preview}
                           alt='Business Favicon'
-                          className='max-h-full w-full h-full m-auto object-contain'
+                          className='max-h-full w-full h-full m-auto object-contain rounded-md'
                         />
                       ) : business?.company?.favicon && !faviconError ? (
                         <img
                           src={business.company.favicon}
                           alt='Business Favicon'
-                          className='max-h-full w-full h-full m-auto object-contain'
+                          className='max-h-full w-full h-full m-auto object-contain rounded-md'
                           onError={() => {
                             setFaviconError(true);
                           }}
                         />
                       ) : (
-                        <div className='flex h-full w-full items-center justify-center text-gray-400'>
-                          <Upload className='h-4 w-4 opacity-20' />
-                        </div>
+                        // <div className='flex h-full w-full items-center justify-center text-gray-400'>
+                        //   <Upload className='h-4 w-4 opacity-20' />
+                        // </div>
+                        <img
+                          src={fallbackFavicon}
+                          alt='Fallback Logo'
+                          className='max-h-full w-full h-full m-auto object-contain rounded-md'
+                        />
                       )}
                     </div>
 

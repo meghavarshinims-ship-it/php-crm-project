@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { Search } from 'lucide-react'
+import { FolderPlus, Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -119,7 +119,10 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                             <Dialog open={open} onOpenChange={setOpen}>
                                 <form>
                                     <DialogTrigger asChild>
-                                        <Button className="" variant="outline">{t("email_template.header_add_folder")}</Button>
+                                        <Button className="" variant="outline">
+                                            <FolderPlus className='h-4 w-4' />
+                                            {t("email_template.header_add_folder")}
+                                        </Button>
                                     </DialogTrigger>
                                     <DialogContent className="sm:max-w-[425px]">
                                         <DialogHeader>
