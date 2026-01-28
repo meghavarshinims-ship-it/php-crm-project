@@ -16,6 +16,7 @@ export default function MediaStorageLayout() {
   return (
     <MediaStorageProvider>
      <PageHeader
+      className='border-b'
       showBackButton
       backTo={backUrl}
       >

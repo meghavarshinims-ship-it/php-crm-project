@@ -316,7 +316,7 @@ const AddCompanyForm: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton backTo={`/${identifier}/company`}>
+      <PageHeader className="border-b" showBackButton backTo={`/${identifier}/company`}>
         <p className="text-lg font-semibold">
           {isEditMode
             ? t("company.form.title_edit", { defaultValue: "Edit Company" })

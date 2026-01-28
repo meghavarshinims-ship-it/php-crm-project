@@ -10,7 +10,7 @@ export default function BusinessProfilePage() {
     
     return (
         <EmployeesProvider>
-            <PageHeader>
+            <PageHeader className='border-b'>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h2 className="text-sm lg:text-xl tracking-tight mt-1 hidden md:block">
@@ -24,7 +24,7 @@ export default function BusinessProfilePage() {
                 </div>
             </PageHeader>
 
-            <Main className="pt-5 bg-white">
+            <Main className="pt-3 bg-white">
                 <div className='px-3 md:px-2 pr-4 lg:pr-0 lg:px-4 pb-2 block sm:hidden'>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>

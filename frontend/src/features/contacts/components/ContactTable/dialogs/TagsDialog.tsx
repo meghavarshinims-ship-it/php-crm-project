@@ -157,7 +157,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <form onSubmit={(e) => e.preventDefault()}>
-        <DialogContent className='sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden'>
+        <DialogContent className='sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden bg-white px-4 sm:px-6'>
           <DialogClose asChild>
             <Button
               onClick={() => {
@@ -173,7 +173,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
             </Button>
           </DialogClose>
 
-          <DialogHeader>
+          <DialogHeader className='text-left'>
             <DialogTitle className='mt-2 mb-2'>
               {t(`contact.tags_dialog.title.${mode}`)}
             </DialogTitle>
@@ -201,7 +201,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                       {selectedContacts.slice(0, 4).map((contact) => (
                         <li
                           key={contact.id}
-                          className='z-40 -ml-2 flex h-10 w-10 items-center justify-center rounded-full bg-gray-300 text-sm font-semibold text-gray-700 ring-2 ring-white'
+                          className='z-40 flex h-10 w-10 items-center justify-center rounded-full bg-gray-300 text-sm font-semibold text-gray-700 ring-2 ring-white'
                         >
                           {contact.name?.charAt(0)?.toUpperCase() ?? '?'}
                         </li>
@@ -217,7 +217,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                     </ul>
                   </div>
 
-                  <div className='mt-6 mb-6 grid gap-4'>
+                  <div className='my-4 grid gap-4'>
                     {mode === 'remove' && (
                       <div className='flex items-start gap-2'>
                         <Checkbox
@@ -235,7 +235,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                       </div>
                     )}
 
-                    <div className='grid w-full gap-3'>
+                    <div className='grid w-full'>
                       <Label htmlFor='tags-1' className='mb-1 text-sm font-semibold'>
                         {t('contact.tags_dialog.tags_label')}
                       </Label>

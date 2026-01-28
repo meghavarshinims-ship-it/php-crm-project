@@ -14,8 +14,8 @@ export default function Employees() {
   // const userList = userListSchema.parse(users)
   return (
     <EmployeesProvider>
-      <PageHeader>{t("employee.title")}</PageHeader>
-      <Main className="bg-white pl-3">
+      <PageHeader className="border-b">{t("employee.title")}</PageHeader>
+      <Main className="bg-white pl-3 pt-3">
         <div className='pl-2 pr-4 pb-2 block sm:hidden'>
             <h1 className="text-lg md:text-lg lg:text-xl font-bold">{t("employee.title")} </h1>
         </div>

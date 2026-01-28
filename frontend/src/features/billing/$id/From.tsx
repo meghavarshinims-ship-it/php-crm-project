@@ -326,7 +326,7 @@ const AddBillingForm: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton backTo={`/${identifier}/billing`}>
+      <PageHeader className="border-b" showBackButton backTo={`/${identifier}/billing`}>
         <p className="text-lg font-semibold">
           {billingId ? t('reseller_billing.edit_billing') : t('reseller_billing.add_billing')}
         </p>

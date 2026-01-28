@@ -713,7 +713,7 @@ export function AddOpportunityDialog({
       <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[500px] md:w-[600px] sm:max-w-xl bg-white'>
         <FormProvider {...form}>
           <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col h-full max-h-[85vh]'>
-            <div className='px-6 pt-6 pb-2 border-b'>
+            <div className='px-4 sm:px-6 pt-6 pb-2 border-b'>
               <DialogHeader className='items-start'>
                 <DialogTitle className='text-lg font-bold'>
                   {t("opportunity.header_add_opportunity")}
@@ -721,7 +721,7 @@ export function AddOpportunityDialog({
               </DialogHeader>
             </div>
 
-            <div className='flex-1 overflow-y-auto overflow-x-hidden px-6 py-4'>
+            <div className='flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4'>
               {isLoadingFields ? (
                 <div className="flex h-40 flex-col items-center justify-center gap-2">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -730,7 +730,7 @@ export function AddOpportunityDialog({
               ) : (
                 <div className="space-y-6 pb-4">
                   {Object.values(groupedFields).map((group, idx) => (
-                    <Card key={idx} className="p-6">
+                    <Card key={idx} className="p-4 sm:p-6">
                       <div className="space-y-4">
                         {group.name && (
                           <div>
@@ -754,7 +754,7 @@ export function AddOpportunityDialog({
               )}
             </div>
 
-            <div className='flex items-center justify-end gap-3 border-t px-6 py-4 bg-gray-50/50'>
+            <div className='flex items-center justify-end gap-3 border-t px-4 sm:px-6 py-4 bg-gray-50/50'>
               <DialogClose asChild>
                 <Button variant='outline' type="button" className="h-10 px-6">
                   {t("common.cancel")}
