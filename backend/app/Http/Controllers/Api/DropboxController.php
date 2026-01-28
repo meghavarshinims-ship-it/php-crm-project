@@ -557,7 +557,7 @@ class DropboxController extends Controller
                     
                     // 409 means it might already exist (which is fine, we continue to restore contents)
                     if (!$createRes->successful() && $createRes->status() !== 409) {
-                        throw new \Exception('Could not restore (re-create) folder: ' . $createRes->body());
+                        $this->handleDropboxError($createRes, 'Folder restoration');
                     }
 
                     // Step 2: List deleted contents
@@ -754,7 +754,7 @@ class DropboxController extends Controller
                 ->post('https://content.dropboxapi.com/2/files/upload');
 
                 if (!$response->successful()) {
-                     throw new \Exception('Upload failed: ' . $response->body());
+                     $this->handleDropboxError($response, 'Upload');
                 }
 
                 $data = $response->json();
@@ -781,7 +781,7 @@ class DropboxController extends Controller
                 ->post('https://content.dropboxapi.com/2/files/upload_session/start');
 
                 if (!$response->successful()) {
-                    throw new \Exception('Failed to start upload session: ' . $response->body());
+                    $this->handleDropboxError($response, 'Upload session start');
                 }
 
                 $data = $response->json();
@@ -825,7 +825,7 @@ class DropboxController extends Controller
                 ->post('https://content.dropboxapi.com/2/files/upload_session/append_v2');
 
                 if (!$response->successful()) {
-                    throw new \Exception('Failed to append chunk: ' . $response->body());
+                    $this->handleDropboxError($response, 'Upload session append');
                 }
 
                 cache()->put($sessionKey, [
@@ -863,7 +863,7 @@ class DropboxController extends Controller
             ->post('https://content.dropboxapi.com/2/files/upload_session/finish');
 
             if (!$response->successful()) {
-                throw new \Exception('Failed to finish upload: ' . $response->body());
+                $this->handleDropboxError($response, 'Upload completion');
             }
 
             $data = $response->json();
@@ -957,7 +957,7 @@ class DropboxController extends Controller
                 ]);
 
             if (!$response->successful()) {
-                throw new \Exception($response->body());
+                $this->handleDropboxError($response, 'Folder creation');
             }
 
             $data = $response->json();
@@ -1019,7 +1019,7 @@ class DropboxController extends Controller
                 ]);
 
             if (!$response->successful()) {
-                throw new \Exception($response->body());
+                $this->handleDropboxError($response, 'Rename');
             }
 
             $data = $response->json();
@@ -1088,7 +1088,7 @@ class DropboxController extends Controller
                  ->post('https://content.dropboxapi.com/2/files/upload');
 
                  if (!$response->successful()) {
-                     throw new \Exception('Upload failed: ' . $response->body());
+                     $this->handleDropboxError($response, 'Upload');
                  }
 
                  $data = $response->json();
@@ -1627,9 +1627,60 @@ class DropboxController extends Controller
                 }
             }
             
-            throw new \Exception('Restore failed: ' . $response->body());
+            $this->handleDropboxError($response, 'Restore');
         }
         
         return null;
+    }
+
+    /**
+     * Parse Dropbox error response and throw a user-friendly exception.
+     */
+    private function handleDropboxError($response, $context = 'Operation')
+    {
+        if ($response->successful()) {
+            return $response->json();
+        }
+
+        $errorData = $response->json();
+        $message = $response->body();
+        
+        // Handle Quota Error
+        if ($this->isQuotaError($errorData)) {
+            throw new \Exception(DynamicTranslator::auto_translate(
+                "Your Dropbox storage is full (2GB limit reached). Please clear some space or upgrade your plan.",
+                request()->input('lang', 'en')
+            ));
+        }
+
+        // Handle other common errors
+        if (isset($errorData['error_summary'])) {
+            $summary = $errorData['error_summary'];
+            if (str_contains($summary, 'insufficient_quota')) {
+                throw new \Exception(DynamicTranslator::auto_translate(
+                    "Insufficient storage space on your Dropbox account.",
+                    request()->input('lang', 'en')
+                ));
+            }
+        }
+
+        throw new \Exception("$context failed: " . $message);
+    }
+
+    private function isQuotaError($errorData)
+    {
+        if (!$errorData || !isset($errorData['error'])) return false;
+
+        $tag = $errorData['error']['.tag'] ?? '';
+        
+        // Check for direct insufficient_quota tag
+        if ($tag === 'insufficient_quota') return true;
+
+        // Check for nested path/insufficient_quota
+        if ($tag === 'path' && isset($errorData['error']['path']['.tag']) && $errorData['error']['path']['.tag'] === 'insufficient_quota') {
+            return true;
+        }
+
+        return false;
     }
 }

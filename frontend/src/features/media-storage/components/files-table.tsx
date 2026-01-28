@@ -44,7 +44,8 @@ import { FileItem, fileIcons } from '../types'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { FilePreviewModal } from './file-preview'
 import { RenameDialog } from './rename-dialog'
-import { useTranslation } from "react-i18next"
+import { useTranslation } from "react-i18next";
+import { handleApiError } from '@/lib/api'
 
 type Props = {
   files: FileItem[]
@@ -220,8 +221,8 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
       await rename({ id: selectedFile.id, name: newName })
       setIsRenameOpen(false)
       toast.success(t('common.file_renamed_succesfully'), { duration: 3000 })
-    } catch (_) {
-      toast.error(t('common.failed_to_rename_file'), {
+    } catch (error) {
+      toast.error(handleApiError(error), {
         duration: 3000,
       })
     } finally {
@@ -234,8 +235,8 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
     try {
       await restore(file.id)
       toast.success(t('common.file_restore_success'), {duration:3000})
-    } catch (_) {
-      toast.error(t('common.failed_to_restore_folder'), {
+    } catch (error) {
+      toast.error(handleApiError(error), {
         duration: 3000,
       })
     } finally {
@@ -250,10 +251,8 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
       toast.success(`${t('common.file')} ${selectedFile?.name} ${t('common.deleted_permenently')}`, {
         duration: 3000,
       })
-    } catch (_) {
-      toast.error(t('common.failed_to_delete_folder_permenant'), {
-        duration: 3000,
-      })
+    } catch (error) {
+      toast.error(handleApiError(error), { duration: 3000 })
     } finally {
       // setActionsOpen(false)
       setConfirmDeleteDialog(false)
