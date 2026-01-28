@@ -24,10 +24,10 @@ const index = () => {
 
     return (
         <>
-            <PageHeader>
+            <PageHeader className='border-b'>
                 {t("custom_fields.title")}
             </PageHeader>
-            <Main className={`pl-2 pr-2 lg:pl-0 lg:pr-1 h-auto bg-white pt-0`}>
+            <Main className={`pl-2 pr-2 lg:pl-0 lg:pr-1 h-auto bg-white pt-3`}>
                 <CustomFieldsList />
             </Main>
         </>

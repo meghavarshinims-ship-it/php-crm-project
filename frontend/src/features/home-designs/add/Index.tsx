@@ -23,6 +23,7 @@ function Index(): React.ReactElement {
   return (
     <EmployeesProvider>
       <PageHeader
+        className='border-b'
         showBackButton
         backTo={`/${identifier}/home-designs/`}
       >
@@ -71,7 +72,7 @@ function Index(): React.ReactElement {
             </TabsContent>
           </Tabs>
         ) : (
-          <div className='py-6'>
+          <div className='py-0'>
             <HomeDesignsForm
               isEditMode={isEditMode}
               homeDesignId={homeDesignId}

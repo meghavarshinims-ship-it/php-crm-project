@@ -70,6 +70,7 @@ import { Button } from '@/components/ui/button'
 
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TwilioConnectPopup } from "@/components/TwilioConnectPopup";
 import {
   Popover,
   PopoverContent,
@@ -1051,6 +1052,7 @@ function ChatSection({
   contactData,
 }: ChatSectionProps) {
   const navigate = useNavigate()
+  const [openTwilioPopup, setOpenTwilioPopup] = useState(false)
   const { identifier }: any = useParams({ strict: false })
   const [messages, setMessages] = useState<any[]>([])
   const [input, setInput] = useState('')
@@ -1415,6 +1417,7 @@ function ChatSection({
 
   return (
     <>
+      <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
       <div className='flex h-auto flex-col justify-between'>
         <div className='sticky top-0 flex flex-col items-start justify-between gap-2 border-b bg-white p-3 sm:flex-row sm:items-center'>
           <div className="flex items-center gap-2">
@@ -1650,9 +1653,13 @@ function ChatSection({
                         <Button
                           variant='default'
                           className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                          onClick={() =>
-                            navigate({ to: `/${identifier}/integrations` })
-                          }
+                          onClick={() => {
+                            if (!isWhatsApp) {
+                              setOpenTwilioPopup(true);
+                            } else {
+                              navigate({ to: `/${identifier}/integrations` });
+                            }
+                          }}
                         >
                           {t("contact.details.calls.connect_twilio")}
                         </Button>
@@ -2408,7 +2415,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
-  
+
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const industryType = usePermissionStore((state) => state.industryType)
@@ -3149,6 +3156,7 @@ const EditOpportunities = ({ }) => {
   const editOpportunityActiveTab = useOpportunitiesStore((state) => state.editOpportunityActiveTab)
   const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask)
   const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
+  const [openTwilioPopup, setOpenTwilioPopup] = useState(false)
   const [searchTasks, setSearchTasks] = useState('')
   const [searchNotes, setSearchNotes] = useState('')
   const [searchCallLogs, setSearchCallLogs] = useState('')
@@ -3599,7 +3607,7 @@ const EditOpportunities = ({ }) => {
                   <Button className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
                     onClick={() => {
                       if (!twilioStatus) {
-                        window.location.href = `/${identifier}/integrations`; // redirect
+                        setOpenTwilioPopup(true);
                         return;
                       }
                       setOpenNumberListPopover(true);
@@ -3861,6 +3869,7 @@ const EditOpportunities = ({ }) => {
           </TabsContent>
         </div>
       </Tabs>
+      <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
     </div>
   )
 }

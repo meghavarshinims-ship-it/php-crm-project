@@ -16,6 +16,7 @@ import { useContactStore } from '@/stores/contactStore'
 // import { toast } from '@/lib/toast-utils'
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Input } from '@/components/ui/input'
 
 interface Option {
   label: string
@@ -184,12 +185,12 @@ export function MultiSelectDropdown({
         {!hideInput && (
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
-            <input
+            <Input
               type="text"
               placeholder={t("common.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-auto"
+              className="pl-9 pr-4 py-2 border border-gray-300 rounded-md w-auto h-[36px]"
             />
           </div>
         )}

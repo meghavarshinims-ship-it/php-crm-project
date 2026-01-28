@@ -94,6 +94,7 @@ export function AddSourceDialog({ setLeadData }: any) {
                             id="newSource"
                             placeholder={t("dashboard.enterSource")}
                             value={newSource}
+                            autoComplete="off"
                             onChange={(e) => {
                                 setNewSource(e.target.value);
                                 setError("");

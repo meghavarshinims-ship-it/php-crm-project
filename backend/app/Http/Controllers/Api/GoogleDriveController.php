@@ -341,7 +341,7 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
                     'webViewLink' => $file->getWebViewLink(),
                     'webContentLink' => $file->getWebContentLink(),
                     'thumbnailLink' => $file->getThumbnailLink(),
-                    'fromType'      => 'GDRIVE',
+                    'fromType'      => 'GOOGLE_DRIVE',
                 ];
             }
 
@@ -475,7 +475,11 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
                 'parents' => [$request->input('parent_id', 'root')]
             ]);
 
-            $folder = $drive->files->create($fileMetadata);
+            try {
+                $folder = $drive->files->create($fileMetadata);
+            } catch (\Exception $e) {
+                $this->handleGoogleError($e, 'Folder creation');
+            }
 
             return response()->json([
                 'message' => 'Folder created',
@@ -554,12 +558,16 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
 
             $content = file_get_contents($file->getRealPath());
 
-            $uploadedFile = $drive->files->create($fileMetadata, [
-                'data' => $content,
-                'mimeType' => $file->getMimeType(),
-                'uploadType' => 'multipart',
-                'fields' => 'id, name, mimeType, size, webContentLink'
-            ]);
+            try {
+                $uploadedFile = $drive->files->create($fileMetadata, [
+                    'data' => $content,
+                    'mimeType' => $file->getMimeType(),
+                    'uploadType' => 'multipart',
+                    'fields' => 'id, name, mimeType, size, webContentLink'
+                ]);
+            } catch (\Exception $e) {
+                $this->handleGoogleError($e, 'Upload');
+            }
 
             // Make public
             try {
@@ -1049,7 +1057,7 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
             'webContentLink'=> $file->getWebContentLink(),
             'thumbnailLink' => $file->getThumbnailLink(),
             'is_folder'     => $isFolder,
-            'fromType'      => 'GDRIVE',
+            'fromType'      => 'GOOGLE_DRIVE',
         ];
     }
 
@@ -1199,11 +1207,15 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
                 $newName = $this->generateUniqueNameForDrive($drive, $parent, $newName, strpos($file->getMimeType(), 'folder') !== false);
             }
 
-            $updatedFile = $drive->files->update(
-                $id,
-                new \Google\Service\Drive\DriveFile(['name' => $newName]),
-                ['fields' => 'id, name']
-            );
+            try {
+                $updatedFile = $drive->files->update(
+                    $id,
+                    new \Google\Service\Drive\DriveFile(['name' => $newName]),
+                    ['fields' => 'id, name']
+                );
+            } catch (\Exception $e) {
+                $this->handleGoogleError($e, 'Rename');
+            }
 
             return response()->json([
                 'message' => 'File renamed',
@@ -1319,5 +1331,27 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
             $candidate = $base . " ({$i})" . $ext;
             $i++;
         }
+    }
+
+    /**
+     * Handle Google API errors and throw user-friendly exceptions.
+     */
+    private function handleGoogleError($e, $context = 'Operation')
+    {
+        $message = $e->getMessage();
+        
+        if ($e instanceof \Google\Service\Exception) {
+            $errors = $e->getErrors();
+            foreach ($errors as $error) {
+                if (isset($error['reason']) && $error['reason'] === 'storageQuotaExceeded') {
+                    throw new \Exception(DynamicTranslator::auto_translate(
+                        "Your Google Drive storage is full. Please clear some space or upgrade your plan.",
+                        request()->input('lang', 'en')
+                    ));
+                }
+            }
+        }
+
+        throw new \Exception("$context failed: " . $message);
     }
 }

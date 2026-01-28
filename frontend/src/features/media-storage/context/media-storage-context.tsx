@@ -13,6 +13,7 @@ import { useDisconnectProvider } from '../hooks/useDisconnectProvider'
 import { ListFilesParams } from '../api/list-files'
 import { useChunkUploadMutation } from '../hooks/useChunkUploadMutation'
 import { useTranslation } from 'react-i18next'
+import { handleApiError } from '@/lib/api'
 
 type ViewMode = 'grid' | 'list'
 
@@ -202,8 +203,8 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     try {
       await createFolder({ name, parentId: lastFolder })
       toast.success(t('common.folder_created_succesfully'), {duration:3000})
-    } catch {
-      toast.error(t('common.failed_to_create_folder'), {duration:3000})
+    } catch (error) {
+      toast.error(handleApiError(error), {duration:3000})
     }
   }
 
@@ -287,8 +288,10 @@ const handleUploadFilesAfterValid = (filesList: FileList, parentIds: string[] = 
 
   const handleDisconnectDrive = async () => {
     try {
-      await disconnectProvider()
-      toast.success('Google Drive disconnected', {duration:3000})
+      if (!parsedStorage) return
+      await disconnectProvider(parsedStorage)
+      const providerLabel = storage_provider_labels[parsedStorage] ?? parsedStorage
+      toast.success(`${providerLabel} disconnected`, {duration:3000})
     } catch {
       toast.error('Failed to disconnect', {duration:3000})
     }

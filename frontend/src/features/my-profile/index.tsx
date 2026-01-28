@@ -9,10 +9,10 @@ export default function MyProfiles() {
     const { t } = useTranslation();
     return (
         <EmployeesProvider>
-            <PageHeader>
+            <PageHeader className='border-b'>
                {t("user_profile.header_user_profile")}
             </PageHeader>
-            <Main className='pt-3 bg-white'>
+            <Main className='pt-0 bg-white'>
                 <MyProfile />
             </Main>
         </EmployeesProvider>

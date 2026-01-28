@@ -124,7 +124,7 @@ const DocumentListView: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton>{t("email_template.email_marketing")}</PageHeader>
+      <PageHeader className="border-b" showBackButton>{t("email_template.email_marketing")}</PageHeader>
       <Main className='pt-3 pl-2 pr-2 lg:pl-0 lg:pr-1 h-screen bg-white'>
           <div className="space-y-6 rounded-md bg-white">
               <div className="space-y-1 rounded-md bg-white">
@@ -143,7 +143,7 @@ const DocumentListView: React.FC = () => {
                           <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-5 py-3 rounded-[5px] ml-0 lg:ml-3 mr-0 md:mr-4">
                               <BreadcrumbList className="flex-wrap">
                                   <BreadcrumbItem>
-                                      <BreadcrumbLink href={emailMarketingUrl}>
+                                      <BreadcrumbLink href={emailMarketingUrl} className="hover:text-(--crm-btn-color)">
                                           <div className="flex gap-2 items-center flex-shrink-0">
                                               <Folder className="h-4 w-4" />
                                               {isFolderLoading ?t("common.loading") : folderName}

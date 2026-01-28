@@ -18,7 +18,7 @@ export default function SoftwareIntegrationPage() {
     return (
         <EmployeesProvider>
             <IntegrationProvider>
-                <PageHeader>
+                <PageHeader className='border-b'>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                             <h2 className="text-sm  lg:text-xl tracking-tight mt-1">

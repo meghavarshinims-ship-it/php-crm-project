@@ -252,7 +252,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[220px] xl:w-[280px] outline-none transition-all
+                                className={`pl-9 pr-4 py-2 border rounded-md w-full sm:w-[220px] xl:w-[280px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}

@@ -11,7 +11,7 @@ export default function AddProduct() {
 
   return (
     <>
-      <PageHeader showBackButton backTo={`/${identifier}/products`}>{t("product_list.product_header")}</PageHeader>
+      <PageHeader className='border-b' showBackButton backTo={`/${identifier}/products`}>{t("product_list.product_header")}</PageHeader>
       <Main className="pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white">
         <CreateProduct />
       </Main>

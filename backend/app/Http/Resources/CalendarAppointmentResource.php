@@ -67,6 +67,9 @@ class CalendarAppointmentResource extends JsonResource
                 'start_time'        => $formattedStart,
                 'end_time'          => $formattedEnd,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
+                'appointment_source'=> !empty($this->appointment_source) ? $this->appointment_source : '',
+
+
             ];
         }
 
