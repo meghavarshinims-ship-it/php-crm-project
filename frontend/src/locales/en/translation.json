@@ -370,6 +370,7 @@
     "failed_to_load_roles": "Failed to load roles",
     "search_failed": "Search failed",
     "error_loading_permission": "Error loading permissions",
+    "failed_to_load_permissions": "Failed to load permissions",
     "role_name_validation": "Please enter a role name",
     "permission_validation": "Please select at least one permission",
     "role_updated": "Role updated",
@@ -522,8 +523,8 @@
     "beta": "Beta",
     "campaign": "Campaign",
     "customFields": "Custom Fields",
-    "archestimely":"Archestimely",
-     "spendio":"Spendio"
+    "archestimely": "Archestimely",
+    "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Change Status",
