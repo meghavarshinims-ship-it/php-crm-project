@@ -66,27 +66,40 @@ class GoogleDriveController extends Controller
 
     public function disconnectProvider(Request $request)
     {
-        $userId = auth()->id();
+        $userId   = auth()->id();
+        $provider = $request->input('provider');
+
+        if (!$provider) {
+            return response()->json(['error' => 'Provider required'], 400);
+        }
+
         $s = MediaStorageSetting::where('user_id', $userId)->first();
 
-        if ($s) {
-            if ($s->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-                GoogleDriveIntegration::where('user_id', $userId)->delete();
-            }
+        // 1. Delete integration
+        if ($provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            GoogleDriveIntegration::where('user_id', $userId)->delete();
+        } elseif ($provider === MediaStorageSetting::PROVIDER_DROPBOX) {
+            DropboxIntegration::where('user_id', $userId)->delete();
+        }
+
+        // 2. Update status if this was the active provider
+        if ($s && $s->provider === $provider) {
+            // Find another connected provider to switch to, or set to NONE
+            $newActive = 'NONE';
             
-            if ($s->provider === MediaStorageSetting::PROVIDER_DROPBOX) {
-                DropboxIntegration::where('user_id', $userId)->delete();
+            if (GoogleDriveIntegration::where('user_id', $userId)->exists()) {
+                $newActive = MediaStorageSetting::PROVIDER_GOOGLE_DRIVE;
+            } elseif (DropboxIntegration::where('user_id', $userId)->exists()) {
+                $newActive = MediaStorageSetting::PROVIDER_DROPBOX;
+            } elseif (Filesentry::where('user_id', $userId)->exists()) {
+                $newActive = MediaStorageSetting::PROVIDER_FILESENTRY;
             }
 
-            $s->provider         = 'NONE';
-            $s->status           = 'disconnected';
-            $s->disconnected_at  = now();
-            $s->connected_at     = null;
+            $s->provider         = $newActive;
+            $s->status           = ($newActive === 'NONE') ? 'disconnected' : 'connected';
+            $s->disconnected_at  = ($newActive === 'NONE') ? now() : null;
+            $s->connected_at     = ($newActive !== 'NONE') ? now() : null;
             $s->save();
-        } else {
-            // Safety cleanup if no settings record found
-            GoogleDriveIntegration::where('user_id', $userId)->delete();
-            DropboxIntegration::where('user_id', $userId)->delete();
         }
 
         return response()->json([

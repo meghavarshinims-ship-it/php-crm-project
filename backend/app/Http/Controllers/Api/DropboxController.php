@@ -35,7 +35,7 @@ class DropboxController extends Controller
             'redirect_uri' => config('services.dropbox.redirect_uri'),
             'state' => $state,
             'token_access_type' => 'offline', // For refresh token
-            'scope' => 'account_info.read files.content.write files.content.read files.metadata.read files.metadata.write',
+            'scope' => 'account_info.read files.content.write files.content.read files.metadata.read files.metadata.write sharing.read sharing.write',
         ]);
 
         return response()->json(['url' => $url]);
@@ -1310,7 +1310,7 @@ class DropboxController extends Controller
                 }
             }
 
-            // 2. Create if not exists
+            // 2. Try to create a permanent shared link (Requires sharing.write)
             $createRes = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings', [
                     'path' => $path,
@@ -1323,8 +1323,12 @@ class DropboxController extends Controller
                 return redirect($createRes->json()['url']);
             }
 
-            // If it failed because it already exists (409), try list again
-            if ($createRes->status() === 409) {
+            // 3. Handle specific errors or missing permission
+            $errorData = $createRes->json();
+            $tag = $errorData['error']['.tag'] ?? '';
+
+            // If it failed because it already exists (409), try list again without direct_only
+            if ($createRes->status() === 409 || $tag === 'shared_link_already_exists') {
                  $listResRec = Http::withToken($token)
                     ->post('https://api.dropboxapi.com/2/sharing/list_shared_links', [
                         'path' => $path
@@ -1337,7 +1341,18 @@ class DropboxController extends Controller
                 }
             }
 
-            throw new \Exception('Failed to generate shared link: ' . $createRes->body());
+            // 4. Final Fallback (Temporary Link) if creating failed (e.g. due to scope)
+            $tempLinkRes = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/get_temporary_link', [
+                    'path' => $path
+                ]);
+
+            if ($tempLinkRes->successful()) {
+                \Illuminate\Support\Facades\Log::warning("Falling back to temporary link for $path. Note: sharing.write scope may be missing.");
+                return redirect($tempLinkRes->json()['link']);
+            }
+
+            throw new \Exception('Failed to generate shared or temporary link: ' . $createRes->body());
 
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 403);
