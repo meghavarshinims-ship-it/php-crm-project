@@ -1197,7 +1197,20 @@ class DropboxController extends Controller
 
         try {
             if ($search) {
-                // --- SEARCH MODE ---
+                // To implement non-recursive search, we need the folder's path_display
+                $currentFolderPath = '';
+                if ($path && str_starts_with($path, 'id:')) {
+                    $metaRes = Http::withToken($token)
+                        ->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                            'path' => $path
+                        ]);
+                    if ($metaRes->successful()) {
+                        $currentFolderPath = $metaRes->json()['path_display'] ?? '';
+                    }
+                } else {
+                    $currentFolderPath = $path;
+                }
+
                 $options = [
                     'max_results' => $limitPerRequest
                 ];
@@ -1222,8 +1235,6 @@ class DropboxController extends Controller
                     }
 
                     if (!$response->successful()) {
-                        // If search fails, we might just return what we have or throw.
-                        // Throwing ensures we don't return partial misleading results without error.
                         throw new \Exception($response->body());
                     }
 
@@ -1232,12 +1243,18 @@ class DropboxController extends Controller
                     if (isset($data['matches'])) {
                         foreach ($data['matches'] as $match) {
                             $meta = $match['metadata']['metadata'] ?? $match['metadata'];
-                            // Normalize to same structure as list_folder
-                            // We need '.tag', 'name', 'path_display', 'id', 'server_modified', 'size'
                             
-                            // Trust API match
+                            // FILTERING: Check if the item is a direct child of the current folder
+                            $itemPath = $meta['path_display'] ?? '';
+                            $itemDir = dirname($itemPath);
                             
-                            $allItems[] = $meta;
+                            // Normalize comparisons (trim slashes)
+                            $normalizedItemDir = trim($itemDir, '/');
+                            $normalizedCurrentDir = trim($currentFolderPath, '/');
+
+                            if ($normalizedItemDir === $normalizedCurrentDir) {
+                                $allItems[] = $meta;
+                            }
                         }
                     }
 
