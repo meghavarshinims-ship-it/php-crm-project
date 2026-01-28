@@ -59,7 +59,9 @@ export const TwilioConnectPopup: React.FC<TwilioConnectPopupProps> = ({ open, on
                                             <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                         </div>
                                         <div>
-                                            <p className="text-[10px] sm:text-xs font-semibold text-gray-900 uppercase tracking-tight">Step 1</p>
+                                            <p className="text-[10px] sm:text-xs font-semibold text-gray-900 uppercase tracking-tight">
+                                                {t("software_integration.twilio.step_label_1") || "Step 1"}
+                                            </p>
                                             <p className="text-sm text-gray-600 font-medium">
                                                 {t("software_integration.twilio.step_1") || "How to connect Twilio?"}
                                             </p>
@@ -107,7 +109,9 @@ export const TwilioConnectPopup: React.FC<TwilioConnectPopupProps> = ({ open, on
                                     <Key className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-[10px] sm:text-xs font-semibold text-gray-900 uppercase tracking-tight">Step 2</p>
+                                    <p className="text-[10px] sm:text-xs font-semibold text-gray-900 uppercase tracking-tight">
+                                        {t("software_integration.twilio.step_label_2") || "Step 2"}
+                                    </p>
                                     <p className="text-sm text-gray-900 font-medium truncate">
                                         {t("software_integration.twilio.step_2") || "Find credentials in Twilio Console"}
                                     </p>
@@ -123,7 +127,9 @@ export const TwilioConnectPopup: React.FC<TwilioConnectPopupProps> = ({ open, on
                                     <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                                 </div>
                                 <div>
-                                    <p className="text-[10px] sm:text-xs font-semibold text-gray-900 uppercase tracking-tight">Step 3</p>
+                                    <p className="text-[10px] sm:text-xs font-semibold text-gray-900 uppercase tracking-tight">
+                                        {t("software_integration.twilio.step_label_3") || "Step 3"}
+                                    </p>
                                     <p className="text-sm text-gray-900 font-medium">
                                         {t("software_integration.twilio.step_3") || "Test and Verify Integration"}
                                     </p>
