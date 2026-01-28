@@ -521,7 +521,9 @@
     "reseller_invoice": "Invoice",
     "beta": "Beta",
     "campaign": "Campaign",
-    "customFields": "Custom Fields"
+    "customFields": "Custom Fields",
+    "archestimely":"Archestimely",
+     "spendio":"Spendio"
   },
   "contact": {
     "change_status": "Change Status",

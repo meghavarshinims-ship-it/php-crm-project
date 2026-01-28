@@ -533,7 +533,10 @@
     "reseller_invoice": "इनवॉइस",
     "beta": "बीटा",
     "campaign": "अभियान",
-    "customFields": "कस्टम फ़ील्ड"
+    "customFields": "कस्टम फ़ील्ड",
+    "archestimely": "आर्कएस्टिमेली",
+    "spendio": "स्पेंडियो"
+
   },
   "contact": {
     "change_status": "स्थिति बदलें",

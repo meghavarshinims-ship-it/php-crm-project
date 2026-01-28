@@ -71,7 +71,7 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
         tooltip={item.title}
       >
         <Link
-          target={`${item.title === 'Survey' || item.title === 'Tickets' ? '_blank' : '_self'}`}
+          target={`${item.title === 'Survey' || item.title === 'Tickets' || item.title === 'Archestimely' || item.title === 'Spendio'  ? '_blank' : '_self'}`}
           to={item.url}
           onClick={() => setOpenMobile(false)}
           // className={`${

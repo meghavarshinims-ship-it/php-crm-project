@@ -516,7 +516,9 @@
     "reseller_invoice": "Fatura",
     "beta": "Beta",
     "campaign": "Campanha",
-    "customFields": "Campos Personalizados"
+    "customFields": "Campos Personalizados",
+    "archestimely": "Arquiestimely",
+  "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Alterar Estado",

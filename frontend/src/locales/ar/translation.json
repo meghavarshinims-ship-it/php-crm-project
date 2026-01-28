@@ -531,7 +531,9 @@
     "reseller_invoice": "الفاتورة",
     "beta": "بيتا",
     "campaign": "الحملة",
-    "customFields": "الحقول المخصصة"
+    "customFields": "الحقول المخصصة",
+     "archestimely": "أرشستيميلي",
+      "spendio": "سبينديو"
   },
   "contact": {
     "change_status": "تغيير الحالة",

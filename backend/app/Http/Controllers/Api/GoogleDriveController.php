@@ -67,15 +67,26 @@ class GoogleDriveController extends Controller
     public function disconnectProvider(Request $request)
     {
         $userId = auth()->id();
-        GoogleDriveIntegration::where('user_id', $userId)->delete();
         $s = MediaStorageSetting::where('user_id', $userId)->first();
 
         if ($s) {
+            if ($s->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+                GoogleDriveIntegration::where('user_id', $userId)->delete();
+            }
+            
+            if ($s->provider === MediaStorageSetting::PROVIDER_DROPBOX) {
+                DropboxIntegration::where('user_id', $userId)->delete();
+            }
+
             $s->provider         = 'NONE';
             $s->status           = 'disconnected';
             $s->disconnected_at  = now();
             $s->connected_at     = null;
             $s->save();
+        } else {
+            // Safety cleanup if no settings record found
+            GoogleDriveIntegration::where('user_id', $userId)->delete();
+            DropboxIntegration::where('user_id', $userId)->delete();
         }
 
         return response()->json([

@@ -137,7 +137,7 @@ export const MediaStorageControls = ({
 
         {/* Disconnect button (Google Drive) */}
         <div className='flex items-center space-x-2'>
-          {storageProvider?.provider === 'GOOGLE_DRIVE' && (
+          {(storageProvider?.provider === 'GOOGLE_DRIVE' || storageProvider?.provider === 'DROPBOX') && (
             <Button className='ml-0 md:ml-3' onClick={handleDisconnectDrive} variant='outline' disabled={disconnecting}>
               {disconnecting ? (
                 <LoaderCircle className="h-4 w-4 animate-spin" />
