@@ -557,7 +557,7 @@ class DropboxController extends Controller
                     
                     // 409 means it might already exist (which is fine, we continue to restore contents)
                     if (!$createRes->successful() && $createRes->status() !== 409) {
-                        throw new \Exception('Could not restore (re-create) folder: ' . $createRes->body());
+                        $this->handleDropboxError($createRes, 'Folder restoration');
                     }
 
                     // Step 2: List deleted contents
@@ -722,12 +722,11 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
-
-            $chunk       = $request->file("chunk");
-            $fileName    = $request->file_name;
+            $chunk = $request->file("chunk");
             $chunkIndex  = (int)$request->chunk_index;
             $totalChunks = (int)$request->total_chunks;
             $totalSize   = (int)$request->total_size;
+            $fileName    = $request->file_name;
             
             $inputParentId = $request->parent_id ?: "";
             $decodedParent = $this->decodePath($inputParentId);
@@ -735,7 +734,23 @@ class DropboxController extends Controller
 
             if ($parentId === 'root') $parentId = "";
 
-            $sessionKey = "dropbox_chunk_session_" . md5($fileName . $parentId . auth()->id());
+            // --- Unique Name Generation (on first chunk) ---
+            if ($chunkIndex === 0) {
+                $fileName = $this->generateUniqueNameForDropbox($token, $parentId, $fileName);
+                
+                // Store the unique filename in cache for subsequent chunks
+                $fileNameCacheKey = "dropbox_upload_filename_" . md5($request->file_name . $parentId . auth()->id());
+                cache()->put($fileNameCacheKey, $fileName, 3600);
+            } else {
+                // Retrieve the filename from cache for subsequent chunks
+                $fileNameCacheKey = "dropbox_upload_filename_" . md5($request->file_name . $parentId . auth()->id());
+                $cachedFileName = cache()->get($fileNameCacheKey);
+                if ($cachedFileName) {
+                    $fileName = $cachedFileName;
+                }
+            }
+
+            $sessionKey = "dropbox_chunk_session_" . md5($request->file_name . $parentId . auth()->id());
             $content = file_get_contents($chunk->getRealPath());
             $chunkSize = strlen($content);
 
@@ -754,7 +769,7 @@ class DropboxController extends Controller
                 ->post('https://content.dropboxapi.com/2/files/upload');
 
                 if (!$response->successful()) {
-                     throw new \Exception('Upload failed: ' . $response->body());
+                     $this->handleDropboxError($response, 'Upload');
                 }
 
                 $data = $response->json();
@@ -781,7 +796,7 @@ class DropboxController extends Controller
                 ->post('https://content.dropboxapi.com/2/files/upload_session/start');
 
                 if (!$response->successful()) {
-                    throw new \Exception('Failed to start upload session: ' . $response->body());
+                    $this->handleDropboxError($response, 'Upload session start');
                 }
 
                 $data = $response->json();
@@ -825,7 +840,7 @@ class DropboxController extends Controller
                 ->post('https://content.dropboxapi.com/2/files/upload_session/append_v2');
 
                 if (!$response->successful()) {
-                    throw new \Exception('Failed to append chunk: ' . $response->body());
+                    $this->handleDropboxError($response, 'Upload session append');
                 }
 
                 cache()->put($sessionKey, [
@@ -863,7 +878,7 @@ class DropboxController extends Controller
             ->post('https://content.dropboxapi.com/2/files/upload_session/finish');
 
             if (!$response->successful()) {
-                throw new \Exception('Failed to finish upload: ' . $response->body());
+                $this->handleDropboxError($response, 'Upload completion');
             }
 
             $data = $response->json();
@@ -957,7 +972,7 @@ class DropboxController extends Controller
                 ]);
 
             if (!$response->successful()) {
-                throw new \Exception($response->body());
+                $this->handleDropboxError($response, 'Folder creation');
             }
 
             $data = $response->json();
@@ -1009,7 +1024,17 @@ class DropboxController extends Controller
 
             $parts = explode('/', $oldPath);
             array_pop($parts);
-            $newPath = implode('/', $parts) . '/' . trim($request->name);
+            $parentPath = implode('/', $parts);
+            
+            $newName = trim($request->name);
+
+            // Check if name is actually different (case-insensitive)
+            if (strcasecmp(basename($oldPath), $newName) !== 0) {
+                // Generate a unique name if it already exists in the same folder
+                $newName = $this->generateUniqueNameForDropbox($token, $parentPath, $newName);
+            }
+
+            $newPath = $parentPath . '/' . $newName;
 
             $response = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/move_v2', [
@@ -1019,7 +1044,7 @@ class DropboxController extends Controller
                 ]);
 
             if (!$response->successful()) {
-                throw new \Exception($response->body());
+                $this->handleDropboxError($response, 'Rename');
             }
 
             $data = $response->json();
@@ -1067,7 +1092,9 @@ class DropboxController extends Controller
             $uploadedList = [];
 
             foreach ($files as $file) {
-                 $path = $parentId . '/' . $file->getClientOriginalName();
+                 $originalName = $file->getClientOriginalName();
+                 $uniqueName = $this->generateUniqueNameForDropbox($token, $parentId, $originalName);
+                 $path = $parentId . '/' . $uniqueName;
                  
                  // Dropbox Upload API (up to 150MB)
                  // content.dropboxapi.com/2/files/upload
@@ -1088,7 +1115,7 @@ class DropboxController extends Controller
                  ->post('https://content.dropboxapi.com/2/files/upload');
 
                  if (!$response->successful()) {
-                     throw new \Exception('Upload failed: ' . $response->body());
+                     $this->handleDropboxError($response, 'Upload');
                  }
 
                  $data = $response->json();
@@ -1241,6 +1268,24 @@ class DropboxController extends Controller
                 ->post('https://content.dropboxapi.com/2/files/get_thumbnail');
 
             if (!$response->successful()) {
+                // FALLBACK: Try to get latest revision if the path is deleted (common in Trash)
+                $rev = $this->getLatestRevision($token, $path);
+                if ($rev) {
+                    $response = Http::withToken($token)
+                        ->withHeaders([
+                            'Dropbox-API-Arg' => json_encode([
+                                'path' => 'rev:' . $rev, // Use revision ID with rev: prefix
+                                'format' => $format,
+                                'size' => 'w640h480'
+                            ]),
+                            'Content-Type' => 'application/octet-stream',
+                        ])
+                        ->withBody('', 'application/octet-stream')
+                        ->post('https://content.dropboxapi.com/2/files/get_thumbnail');
+                }
+            }
+
+            if (!$response->successful()) {
                 \Illuminate\Support\Facades\Log::error("Dropbox API Thumbnail error for $path: " . $response->body());
                 return response()->json(['error' => 'Thumbnail not available'], 404);
             }
@@ -1352,6 +1397,19 @@ class DropboxController extends Controller
                 return redirect($tempLinkRes->json()['link']);
             }
 
+            // 5. Trash Fallback: If it's deleted, try latest revision
+            $rev = $this->getLatestRevision($token, $path);
+            if ($rev) {
+                $revTempRes = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/get_temporary_link', [
+                        'path' => 'rev:' . $rev
+                    ]);
+                
+                if ($revTempRes->successful()) {
+                    return redirect($revTempRes->json()['link']);
+                }
+            }
+
             throw new \Exception('Failed to generate shared or temporary link: ' . $createRes->body());
 
         } catch (\Exception $e) {
@@ -1401,6 +1459,20 @@ class DropboxController extends Controller
                 ])
                 ->withBody('', 'application/octet-stream')
                 ->post('https://content.dropboxapi.com/2/files/download');
+
+            if (!$response->successful()) {
+                // FALLBACK: Try to get latest revision if the path is deleted
+                $rev = $this->getLatestRevision($token, $realPath);
+                if ($rev) {
+                    $response = Http::withToken($token)
+                        ->withHeaders([
+                            'Dropbox-API-Arg' => json_encode(['path' => 'rev:' . $rev]),
+                            'Content-Type' => 'application/octet-stream',
+                        ])
+                        ->withBody('', 'application/octet-stream')
+                        ->post('https://content.dropboxapi.com/2/files/download');
+                }
+            }
 
             if (!$response->successful()) {
                 throw new \Exception($response->body());
@@ -1627,9 +1699,134 @@ class DropboxController extends Controller
                 }
             }
             
-            throw new \Exception('Restore failed: ' . $response->body());
+            $this->handleDropboxError($response, 'Restore');
         }
         
         return null;
+    }
+
+    /**
+     * Parse Dropbox error response and throw a user-friendly exception.
+     */
+    private function handleDropboxError($response, $context = 'Operation')
+    {
+        if ($response->successful()) {
+            return $response->json();
+        }
+
+        $errorData = $response->json();
+        $message = $response->body();
+        
+        // Handle Quota Error
+        if ($this->isQuotaError($errorData)) {
+            throw new \Exception(DynamicTranslator::auto_translate(
+                "Your Dropbox storage is full (2GB limit reached). Please clear some space or upgrade your plan.",
+                request()->input('lang', 'en')
+            ));
+        }
+
+        // Handle other common errors
+        if (isset($errorData['error_summary'])) {
+            $summary = $errorData['error_summary'];
+            if (str_contains($summary, 'insufficient_quota')) {
+                throw new \Exception(DynamicTranslator::auto_translate(
+                    "Insufficient storage space on your Dropbox account.",
+                    request()->input('lang', 'en')
+                ));
+            }
+        }
+
+        throw new \Exception("$context failed: " . $message);
+    }
+
+    private function isQuotaError($errorData)
+    {
+        if (!$errorData || !isset($errorData['error'])) return false;
+
+        $tag = $errorData['error']['.tag'] ?? '';
+        
+        // Check for direct insufficient_quota tag
+        if ($tag === 'insufficient_quota') return true;
+
+        // Check for nested path/insufficient_quota
+        if ($tag === 'path' && isset($errorData['error']['path']['.tag']) && $errorData['error']['path']['.tag'] === 'insufficient_quota') {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Get the latest revision ID for a file path.
+     * Useful for fetching contents/thumbnails of deleted items.
+     */
+    private function getLatestRevision($token, $path)
+    {
+        try {
+            $response = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/list_revisions', [
+                    'path' => $path,
+                    'limit' => 1
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                $entries = $data['entries'] ?? [];
+                if (!empty($entries)) {
+                    return $entries[0]['rev'] ?? null;
+                }
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning("Failed to fetch revisions for $path: " . $e->getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * Generate a unique name for Dropbox by checking if a file already exists in the same parent.
+     */
+    private function generateUniqueNameForDropbox($token, $parentId, $name, $isFolder = false)
+    {
+        if (!$isFolder) {
+            $pathInfo = pathinfo($name);
+            $base = $pathInfo['filename'];
+            $ext = isset($pathInfo['extension']) ? ('.' . $pathInfo['extension']) : '';
+        } else {
+            $base = $name;
+            $ext = '';
+        }
+
+        $i = 1;
+        $candidate = $name;
+        
+        // Ensure parent path is correctly formatted for Dropbox
+        $parentPath = $this->resolveDropboxPath($token, $parentId);
+        if ($parentPath && !str_starts_with($parentPath, '/') && !str_starts_with($parentPath, 'id:')) {
+            $parentPath = '/' . $parentPath;
+        }
+
+        while (true) {
+            $fullPath = rtrim($parentPath, '/') . '/' . ltrim($candidate, '/');
+            
+            try {
+                $response = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                        'path' => $fullPath
+                    ]);
+
+                if (!$response->successful()) {
+                    // If metadata check fails (e.g., 404), the name is unique
+                    return $candidate;
+                }
+                
+                // If it exists, try next number
+                $candidate = $base . " ({$i})" . $ext;
+                $i++;
+
+            } catch (\Exception $e) {
+                // On any other error, assume name is unique or fallback to autorename
+                return $candidate;
+            }
+        }
     }
 }

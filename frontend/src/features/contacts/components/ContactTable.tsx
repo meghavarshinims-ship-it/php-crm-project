@@ -76,7 +76,7 @@ export function ContactTableSkeleton() {
 function ContactTableContentSkeleton() {
     return (
         <div className="divide-y">
-            {[...Array(11)].map((_, row) => (
+            {[...Array(6)].map((_, row) => (
                 <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
                     {[...Array(6)].map((_, col) => (
                         <Skeleton key={col} className="h-4 w-24 bg-gray-200 rounded" />

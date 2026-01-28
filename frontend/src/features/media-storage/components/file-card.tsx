@@ -12,6 +12,7 @@ import { useRenameFile } from '../hooks/useRenameFile'
 import { RenameDialog } from './rename-dialog'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { useTranslation } from "react-i18next";
+import { handleApiError } from '@/lib/api'
 
 
 export const FileCard = ({
@@ -75,8 +76,8 @@ export const FileCard = ({
       await rename({ id: file.id, name: newName })
       setIsRenameOpen(false)
       toast.success(t('common.file_renamed_succesfully'), { duration: 3000 })
-    } catch (_) {
-      toast.error(t('common.failed_to_rename_file'), {
+    } catch (error) {
+      toast.error(handleApiError(error), {
         duration: 3000,
       })
     } finally {
@@ -89,8 +90,8 @@ export const FileCard = ({
     try {
       await deleteFile(file.id)
       toast.success(t('common.file_move_to_trash'), { duration: 3000 })
-    } catch (_) {
-      toast.error(t('common.failed_to_move_trash_file') ,{ duration: 3000 })
+    } catch (error) {
+      toast.error(handleApiError(error) ,{ duration: 3000 })
     } finally {
       setActionsOpen(false)
       setLoading(false)
@@ -101,10 +102,8 @@ export const FileCard = ({
     try {
       await restore(file.id)
       toast.success(t('common.file_restore_success'), { duration: 3000 })
-    } catch (_) {
-      toast.error(t('common.failed_to_restore_folder'), {
-        duration: 3000,
-      })
+    } catch (error) {
+      toast.error(handleApiError(error), { duration: 3000 })
     } finally {
       setActionsOpen(false)
     }

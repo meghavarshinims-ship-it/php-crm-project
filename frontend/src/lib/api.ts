@@ -428,7 +428,7 @@ export function handleApiError(error: any): string {
       return 'Service temporarily unavailable. Please try again later.'
 
     default:
-      return data?.message || `An error occurred (${status}). Please try again.`
+      return data?.message || data?.error || `An error occurred (${status}). Please try again.`
   }
 }
 

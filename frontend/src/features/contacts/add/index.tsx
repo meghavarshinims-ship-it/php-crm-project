@@ -14,7 +14,7 @@ function Index(): React.ReactElement {
 
   return (
     <EmployeesProvider>
-      <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
+      <PageHeader className='border-b' showBackButton backTo={`/${identifier}/contacts/`}>
         <p className="text-lg font-semibold"> {industryType === 'homeBuilder' ? t("contact.add_contact_form.add_new_buyer_title")  : t("contact.add_contact_form.add_new_contact_title")}</p>
       </PageHeader>
 

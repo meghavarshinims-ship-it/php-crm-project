@@ -401,16 +401,14 @@ export default function EditProduct() {
 
     return (
         <> 
-           <PageHeader showBackButton backTo={`/${identifier}/products`}>{t("product_list.product_header")}</PageHeader>
+           <PageHeader className='border-b' showBackButton backTo={`/${identifier}/products`}>{t("product_list.product_header")}</PageHeader>
            <Main className="pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white">
-        <div className="space-y-6 py-4 px-2 w-full">
+        <div className="space-y-6 px-2 w-full">
             {/* Enhanced Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-2 pb-0 mb-4 border-b border-gray-200">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-2 pb-0 mb-0 border-gray-200">
                 <div className="space-y-1">
                     <div className="flex items-center gap-3">
-                        <div>
-                            <h1 className="p-2 text-xl sm:text-2xl font-bold text-gray-900">{t("product_list.product_edit_header") || "Edit Product"}</h1>
-                        </div>
+                        <h1 className="p-2 text-xl sm:text-2xl font-bold text-gray-900">{t("product_list.product_edit_header") || "Edit Product"}</h1>
                     </div>
                 </div>               
             </div>

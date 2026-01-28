@@ -337,7 +337,7 @@ export function CustomFieldsList() {
     return (
         <div className="md:pl-3 pl-1 pr-0 px-6 sm:pr-3">
             {/* Breadcrumbs */}
-            <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-5 py-3 rounded-[5px] mb-4 h-12">
+            <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-5 py-3 rounded-[5px] mb-4">
                 <BreadcrumbList className="flex-wrap">
                     <BreadcrumbItem>
                         <BreadcrumbLink

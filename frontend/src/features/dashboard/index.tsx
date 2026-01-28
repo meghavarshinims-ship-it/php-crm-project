@@ -13,6 +13,7 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { RecentActivity } from './components/recent-activity'
 import { OpenTasks } from './components/open-tasks'
 import { LeadSourceReportView } from './components/lead-source-report'
+import { MetricCardWithFilter } from './components/MetricCardWithFilter'
 import { ColumnDef } from '@tanstack/react-table'
 
 import { useTranslation } from "react-i18next";
@@ -49,7 +50,7 @@ import {
 
 
 import { getPipelines } from "@/api/Opportunity";
-import { getMatrix, getRevenueTask, getLeadReports, getSalesPipeline } from '@/api/Dashboard'
+import { getMatrix, getRevenueTask, getLeadReports, getSalesPipeline, getFilteredMetrics } from '@/api/Dashboard'
 import { getWhatsAppStatus } from '@/api/whatsapp';
 import { getTwilioDetails } from '@/api/twilio';
 import { useConnectionStatusStore } from '@/stores/connectionStatus';
@@ -312,7 +313,6 @@ const checkWhatsAppStatus = async () => {
 export default function Dashboard() {
 
   const { t, i18n } = useTranslation();
-  const [loading, setLoading] = useState(false);
 
   const [leadData, setLeadData] = useState<HomeModel[]>([]);
   const [filterType, setFilterType] = useState<string>("");
@@ -364,6 +364,17 @@ export default function Dashboard() {
   });
 
   const [dashMetrics, setDashMetrix] = useState<Metrics | null>(null);
+
+  // Individual metric states for filtered data
+  const [pipelineMetric, setPipelineMetric] = useState<string | null>(null);
+  const [conversionMetric, setConversionMetric] = useState<string | null>(null);
+  const [revenueMetric, setRevenueMetric] = useState<string | null>(null);
+  const [contactMetric, setContactMetric] = useState<string | null>(null);
+
+  // Individual loading states for each card
+  const [conversionLoading, setConversionLoading] = useState(false);
+  const [contactLoading, setContactLoading] = useState(false);
+
   const [revenueChart, setRevenueChart] = useState<RevenueChart>({ total_revenue: "0", data: [] });
   const [fromDateTR, setTRFromDate] = useState<Date | undefined>(() => {
     const currentYear = new Date().getFullYear();
@@ -482,14 +493,11 @@ export default function Dashboard() {
   };
 
   const fetchMatrix = async () => {
-    setLoading(true);
     try {
       const data = await getMatrix(i18n.language);
       setDashMetrix(data);
     } catch (error) {
       handleApiError(error, "Failed to fetch matrix");
-    } finally {
-      setLoading(false); // stop loader
     }
   };
   const [pipelineLoading, setPipelineLoading] = useState(false);
@@ -761,153 +769,137 @@ export default function Dashboard() {
           </div>
 
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5'>
-            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[90px] shadow-none rounded-[8px] relative border-0 bg-[#EEFEF0]'>
-              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
-                <CardTitle className='text-sm font-medium text-[#111322]'>{t("dashboard.pipelineValue")}</CardTitle>
-                <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#D3FDD6]">
+            {/* Pipeline Value Card */}
+            <MetricCardWithFilter
+              title={t("dashboard.pipelineValue")}
+              value={`$${pipelineMetric || dashMetrics?.metrics?.pipeline_status?.this_month_revenue || '0'}`}
+              loading={pipelineLoading}
+              defaultValue="$0"
+              bgColor="#EEFEF0"
+              iconBgColor="#D3FDD6"
+              showTooltip={true}
+              onFilterChange={async (filter, dateRange) => {
+                try {
+                  setPipelineLoading(true);
+                  const fromDate = dateRange?.from ? formatDateForApi(dateRange.from) : undefined;
+                  const toDate = dateRange?.to ? formatDateForApi(dateRange.to) : undefined;
 
-                  <svg width="26" height="24" viewBox="0 0 26 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M20.3639 6.77017L16.2063 6.16603L14.347 2.39868C13.6291 0.943882 11.5524 0.943341 10.8342 2.39863L8.9749 6.16603L4.81732 6.77017C3.21191 7.0034 2.5698 8.97814 3.73185 10.111L6.74031 13.0435L6.03013 17.1842C5.75587 18.783 7.43535 20.004 8.872 19.249L12.5906 17.2939L16.3093 19.249C17.7476 20.005 19.4247 18.7794 19.151 17.1842L18.4408 13.0435L21.4494 10.111C22.611 8.97853 21.9699 7.00355 20.3639 6.77017Z" fill="#55BE5D" />
-                    <path d="M6.62596 1.72774L5.62204 0.346024C5.34951 -0.0289639 4.82455 -0.112136 4.44956 0.160399C4.07453 0.432885 3.9914 0.957839 4.26389 1.33288L5.26781 2.71459C5.54049 3.08977 6.0655 3.17265 6.44029 2.90021C6.81532 2.62778 6.89845 2.10277 6.62596 1.72774Z" fill="#55BE5D" />
-                    <path d="M3.29525 14.1103C3.15197 13.6695 2.67851 13.428 2.23752 13.5714L0.580222 14.1099C0.139325 14.2531 -0.101928 14.7267 0.0412991 15.1677C0.184822 15.6094 0.659262 15.8497 1.09903 15.7066L2.75637 15.168C3.19727 15.0249 3.43852 14.5513 3.29525 14.1103Z" fill="#55BE5D" />
-                    <path d="M20.7333 0.160413C20.3583 -0.112122 19.8333 -0.028999 19.5608 0.346038L18.5569 1.72775C18.2843 2.10279 18.3675 2.62779 18.7426 2.90023C19.1177 3.17281 19.6426 3.08949 19.915 2.7146L20.919 1.33289C21.1915 0.957853 21.1083 0.432899 20.7333 0.160413Z" fill="#55BE5D" />
-                    <path d="M24.6021 14.11L22.9448 13.5714C22.5039 13.4279 22.0303 13.6695 21.887 14.1104C21.7437 14.5513 21.985 15.0248 22.4259 15.1681L24.0833 15.7066C24.5233 15.8497 24.9975 15.6092 25.141 15.1677C25.2842 14.7268 25.043 14.2532 24.6021 14.11Z" fill="#55BE5D" />
-                    <path d="M12.5913 20.6174C12.1278 20.6174 11.752 20.9933 11.752 21.4568V23.1605C11.752 23.6241 12.1278 23.9999 12.5913 23.9999C13.0549 23.9999 13.4307 23.6241 13.4307 23.1605V21.4568C13.4308 20.9933 13.055 20.6174 12.5913 20.6174Z" fill="#55BE5D" />
-                  </svg>
+                  const data = await getFilteredMetrics(filter, 'pipeline', fromDate, toDate, i18n.language);
+                  setPipelineMetric(data?.metrics?.pipeline_status?.this_month_revenue || data?.value || '0');
+                } catch (error) {
+                  handleApiError(error, "Failed to fetch pipeline metrics");
+                } finally {
+                  setPipelineLoading(false);
+                }
+              }}
+              icon={
+                <svg width="26" height="24" viewBox="0 0 26 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M20.3639 6.77017L16.2063 6.16603L14.347 2.39868C13.6291 0.943882 11.5524 0.943341 10.8342 2.39863L8.9749 6.16603L4.81732 6.77017C3.21191 7.0034 2.5698 8.97814 3.73185 10.111L6.74031 13.0435L6.03013 17.1842C5.75587 18.783 7.43535 20.004 8.872 19.249L12.5906 17.2939L16.3093 19.249C17.7476 20.005 19.4247 18.7794 19.151 17.1842L18.4408 13.0435L21.4494 10.111C22.611 8.97853 21.9699 7.00355 20.3639 6.77017Z" fill="#55BE5D" />
+                  <path d="M6.62596 1.72774L5.62204 0.346024C5.34951 -0.0289639 4.82455 -0.112136 4.44956 0.160399C4.07453 0.432885 3.9914 0.957839 4.26389 1.33288L5.26781 2.71459C5.54049 3.08977 6.0655 3.17265 6.44029 2.90021C6.81532 2.62778 6.89845 2.10277 6.62596 1.72774Z" fill="#55BE5D" />
+                  <path d="M3.29525 14.1103C3.15197 13.6695 2.67851 13.428 2.23752 13.5714L0.580222 14.1099C0.139325 14.2531 -0.101928 14.7267 0.0412991 15.1677C0.184822 15.6094 0.659262 15.8497 1.09903 15.7066L2.75637 15.168C3.19727 15.0249 3.43852 14.5513 3.29525 14.1103Z" fill="#55BE5D" />
+                  <path d="M20.7333 0.160413C20.3583 -0.112122 19.8333 -0.028999 19.5608 0.346038L18.5569 1.72775C18.2843 2.10279 18.3675 2.62779 18.7426 2.90023C19.1177 3.17281 19.6426 3.08949 19.915 2.7146L20.919 1.33289C21.1915 0.957853 21.1083 0.432899 20.7333 0.160413Z" fill="#55BE5D" />
+                  <path d="M24.6021 14.11L22.9448 13.5714C22.5039 13.4279 22.0303 13.6695 21.887 14.1104C21.7437 14.5513 21.985 15.0248 22.4259 15.1681L24.0833 15.7066C24.5233 15.8497 24.9975 15.6092 25.141 15.1677C25.2842 14.7268 25.043 14.2532 24.6021 14.11Z" fill="#55BE5D" />
+                  <path d="M12.5913 20.6174C12.1278 20.6174 11.752 20.9933 11.752 21.4568V23.1605C11.752 23.6241 12.1278 23.9999 12.5913 23.9999C13.0549 23.9999 13.4307 23.6241 13.4307 23.1605V21.4568C13.4308 20.9933 13.055 20.6174 12.5913 20.6174Z" fill="#55BE5D" />
+                </svg>
+              }
+            />
 
-                </div>
-              </CardHeader>
-              <CardContent className="px-3 xl:px-6">
-                {!loading ? (<>
-                  <div className="xl:hidden">
-                    <ShadTooltip>
-                      <TooltipTrigger asChild>
-                        <div className="pb-1 text-[24px] lg:text-[18px] truncate">
-                          ${dashMetrics?.metrics?.pipeline_status?.this_month_revenue}
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        ${dashMetrics?.metrics?.pipeline_status?.this_month_revenue}
-                      </TooltipContent>
-                    </ShadTooltip>
-                  </div>
-                  <div className="hidden xl:block">
-                    <div className="pb-1 text-[24px] truncate">
-                      ${dashMetrics?.metrics?.pipeline_status?.this_month_revenue}
-                    </div>
-                  </div>
+            {/* Conversion Rate Card */}
+            <MetricCardWithFilter
+              title={t("dashboard.conversionRate")}
+              value={`${conversionMetric || dashMetrics?.metrics?.conversion_rate?.this_month_conversion_rate || '0'}%`}
+              loading={conversionLoading}
+              defaultValue="0%"
+              bgColor="#ECF6FE"
+              iconBgColor="#CCE7FD"
+              onFilterChange={async (filter, dateRange) => {
+                try {
+                  setConversionLoading(true);
+                  const fromDate = dateRange?.from ? formatDateForApi(dateRange.from) : undefined;
+                  const toDate = dateRange?.to ? formatDateForApi(dateRange.to) : undefined;
 
-                  {/* <p className="text-[#64748B] text-xs">
-                    {dashMetrics?.metrics?.pipeline_status?.trend === 'increase' && `+${dashMetrics?.metrics?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                    {dashMetrics?.metrics?.pipeline_status?.trend === 'decrease' && `${dashMetrics?.metrics?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                    {dashMetrics?.metrics?.pipeline_status?.trend === 'no change' && `0% ${t("dashboard.piplinepercentage")}`}
-                  </p> */}</>) : <div className='pb-1 text-[24px]'>$0</div>}
+                  const data = await getFilteredMetrics(filter, 'conversion', fromDate, toDate, i18n.language);
+                  setConversionMetric(data?.metrics?.conversion_rate?.this_month_conversion_rate || data?.value || '0');
+                } catch (error) {
+                  handleApiError(error, "Failed to fetch conversion metrics");
+                } finally {
+                  setConversionLoading(false);
+                }
+              }}
+              icon={
+                <svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M15.5742 1.22827C12.0534 1.22827 9.13431 3.73905 8.47852 7.06735C8.49388 7.06735 8.50763 7.06493 8.52299 7.06493C13.1871 7.06493 16.982 10.8598 16.982 15.5248C16.982 15.5393 16.9796 15.5539 16.9796 15.5684C20.3079 14.9126 22.8187 11.9935 22.8187 8.47274C22.8195 4.47086 19.5769 1.22827 15.5742 1.22827Z" fill="#4F8BBC" />
+                  <path d="M8.52229 8.27783C4.5204 8.27783 1.27539 11.522 1.27539 15.5247C1.27539 19.5266 4.5196 22.7716 8.52229 22.7716C12.525 22.7716 15.7692 19.5274 15.7692 15.5247C15.7692 11.522 12.525 8.27783 8.52229 8.27783ZM9.24682 18.6371V18.9565C9.24682 19.3584 8.92094 19.6843 8.51906 19.6843C8.11717 19.6843 7.79129 19.3584 7.79129 18.9565V18.832C7.43954 18.8158 7.10154 18.6759 6.84924 18.4325C6.56703 18.1592 6.41178 17.7929 6.41178 17.4007C6.41178 17.0005 6.73523 16.6778 7.13631 16.6762H7.13954C7.53253 16.6762 7.85356 16.9916 7.8665 17.3821C8.07512 17.3741 9.42229 17.298 9.43604 16.7587C9.43846 16.6811 9.24844 16.4377 8.35571 16.2347C6.82741 15.887 6.08752 15.1997 6.15625 14.1889C6.19345 13.6414 6.48213 12.7972 7.79129 12.4131V12.0921C7.79129 11.6902 8.11717 11.3644 8.51906 11.3644C8.92094 11.3644 9.24682 11.6902 9.24682 12.0921V12.2191C9.60585 12.2288 9.92687 12.3662 10.1832 12.6145C10.463 12.8846 10.6231 13.2622 10.6231 13.6503C10.6231 14.0522 10.2972 14.3781 9.89534 14.3781C9.49345 14.3781 9.16757 14.0522 9.16757 13.6503C8.72606 13.6843 7.64331 13.7765 7.60854 14.2883C7.60531 14.3352 7.64251 14.5794 8.67836 14.8148C10.1727 15.1544 10.9166 15.8215 10.8916 16.7967C10.8794 17.2608 10.6684 18.2183 9.24682 18.6371Z" fill="#4F8BBC" />
+                  <path d="M1.45553 6.57574V5.47763C1.45553 4.17736 2.51321 3.11968 3.81348 3.11968H4.91806L4.49757 3.54016C4.21294 3.8248 4.21294 4.28571 4.49757 4.56954C4.63989 4.71186 4.82588 4.78302 5.01186 4.78302C5.19784 4.78302 5.38383 4.71186 5.52614 4.56954L7.18949 2.9062C7.2566 2.83908 7.30997 2.75903 7.34636 2.66927C7.41995 2.49137 7.41995 2.29084 7.34636 2.11294C7.30916 2.02399 7.2566 1.94313 7.18949 1.87601L5.52695 0.213477C5.24232 -0.071159 4.78221 -0.071159 4.49838 0.213477C4.21455 0.498113 4.21375 0.959029 4.49838 1.24286L4.91887 1.66334H3.81348C1.71024 1.66334 0 3.37439 0 5.47763V6.57574C0 6.97763 0.325876 7.3035 0.727763 7.3035C1.12965 7.3035 1.45553 6.97763 1.45553 6.57574Z" fill="#4F8BBC" />
+                  <path d="M23.3699 16.6948C22.968 16.6948 22.6421 17.0207 22.6421 17.4226V18.5207C22.6421 19.821 21.5845 20.8787 20.285 20.8787H19.1796L19.6001 20.4582C19.8847 20.1735 19.8847 19.7126 19.6001 19.4288C19.3155 19.145 18.8545 19.1442 18.5707 19.4288L16.9074 21.0921C16.9025 21.097 16.9017 21.1034 16.8969 21.1083C16.8362 21.1722 16.7853 21.2458 16.7505 21.3291C16.6769 21.507 16.6769 21.7083 16.7505 21.8862C16.7853 21.9695 16.8362 22.0423 16.8969 22.107C16.9017 22.1118 16.9025 22.1183 16.9074 22.1231L18.5707 23.7865C18.713 23.9288 18.899 23.9999 19.0858 23.9999C19.2726 23.9999 19.4586 23.9288 19.6009 23.7865C19.8855 23.5018 19.8855 23.0409 19.6009 22.7571L19.1804 22.3366H20.2858C22.3882 22.3366 24.0993 20.6256 24.0993 18.5223V17.4242C24.0977 17.0207 23.7718 16.6948 23.3699 16.6948Z" fill="#4F8BBC" />
+                </svg>
+              }
+            />
 
-              </CardContent>
-            </Card>
+            {/* Revenue Closed Card */}
+            <MetricCardWithFilter
+              title={t("dashboard.revenvueClosed")}
+              value={`$${revenueMetric || dashMetrics?.metrics?.revenue_closed?.this_month_revenue || '0'}`}
+              loading={revenueLoading}
+              defaultValue="$0"
+              bgColor="#FFFED9"
+              iconBgColor="#EAE89A"
+              showTooltip={true}
+              onFilterChange={async (filter, dateRange) => {
+                try {
+                  setRevenueLoading(true);
+                  const fromDate = dateRange?.from ? formatDateForApi(dateRange.from) : undefined;
+                  const toDate = dateRange?.to ? formatDateForApi(dateRange.to) : undefined;
 
+                  const data = await getFilteredMetrics(filter, 'revenue', fromDate, toDate, i18n.language);
+                  setRevenueMetric(data?.metrics?.revenue_closed?.this_month_revenue || data?.value || '0');
+                } catch (error) {
+                  handleApiError(error, "Failed to fetch revenue metrics");
+                } finally {
+                  setRevenueLoading(false);
+                }
+              }}
+              icon={
+                <svg width="26" height="24" viewBox="0 0 26 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4.00227 15.4863C4.69514 16.1061 5.48088 16.5976 6.32297 16.967L10.7515 14.1861C11.6677 13.608 12.8948 13.7447 13.6617 14.5158L15.1508 16.0049C17.3828 14.3593 18.7821 11.7266 18.7821 8.86956C18.7821 3.97878 14.8033 0 9.91253 0C5.02175 0 1.04297 3.97878 1.04297 8.86956C1.04297 11.3937 2.12088 13.8052 4.00227 15.4863ZM10.3091 9.65217H9.51601C8.29619 9.65217 7.30384 8.65982 7.30384 7.44C7.30384 6.3433 8.09479 5.44069 9.12992 5.25704V4.43478C9.12992 4.00278 9.48053 3.65217 9.91253 3.65217C10.3445 3.65217 10.6951 4.00278 10.6951 4.43478V5.21739H11.7386C12.1706 5.21739 12.5212 5.568 12.5212 6C12.5212 6.432 12.1706 6.78261 11.7386 6.78261H9.51601C9.15914 6.78261 8.86905 7.07269 8.86905 7.42956C8.86905 7.79687 9.15914 8.08695 9.51601 8.08695H10.3091C11.5289 8.08695 12.5212 9.0793 12.5212 10.2991C12.5212 11.3958 11.7303 12.2984 10.6951 12.4821V13.3033C10.6951 13.7353 10.3445 14.0859 9.91253 14.0859C9.48053 14.0859 9.12992 13.7353 9.12992 13.3033V12.5217H8.08645C7.65445 12.5217 7.30384 12.1711 7.30384 11.7391C7.30384 11.3071 7.65445 10.9565 8.08645 10.9565H10.3091C10.6659 10.9565 10.956 10.6664 10.956 10.3096C10.956 9.94226 10.6659 9.65217 10.3091 9.65217Z" fill="#ACA726" />
+                  <path d="M23.9996 11.4783H19.8257C19.4041 11.4783 19.0222 11.7329 18.8615 12.1221C18.6998 12.5124 18.7895 12.9611 19.088 13.2595L20.4372 14.6087L16.1735 18.8724L12.7374 15.4362C12.3961 15.0929 11.8598 15.0334 11.4507 15.287L0.494229 22.0696C0.00379421 22.3732 -0.146467 23.016 0.156142 23.5054C0.353359 23.8247 0.694577 24 1.04414 24C1.23197 24 1.42084 23.9499 1.59197 23.8435L11.8452 17.496L15.4347 21.0856C15.8427 21.4936 16.5022 21.4936 16.9102 21.0856L21.9127 16.0842L23.2619 17.4334C23.4612 17.6327 23.7283 17.7391 23.9996 17.7391C24.1342 17.7391 24.2699 17.7131 24.3993 17.6598C24.7895 17.4981 25.0431 17.1172 25.0431 16.6957V12.5217C25.0431 11.9457 24.5767 11.4783 23.9996 11.4783Z" fill="#ACA726" />
+                </svg>
+              }
+            />
 
-            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[90px] shadow-none rounded-[8px] relative border-0 bg-[#ECF6FE]'>
-              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
-                <CardTitle className='text-sm font-medium text-[#111322]'>
-                  {t("dashboard.conversionRate")}
-                </CardTitle>
-                <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#CCE7FD]">
+            {/* New Leads Card */}
+            <MetricCardWithFilter
+              title={t("dashboard.newLeads")}
+              value={`${contactMetric || dashMetrics?.metrics?.new_leads?.this_month_count || '0'}`}
+              loading={contactLoading}
+              defaultValue="0"
+              bgColor="#FDF6EB"
+              iconBgColor="#FBE6CA"
+              onFilterChange={async (filter, dateRange) => {
+                try {
+                  setContactLoading(true);
+                  const fromDate = dateRange?.from ? formatDateForApi(dateRange.from) : undefined;
+                  const toDate = dateRange?.to ? formatDateForApi(dateRange.to) : undefined;
 
-                  <svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M15.5742 1.22827C12.0534 1.22827 9.13431 3.73905 8.47852 7.06735C8.49388 7.06735 8.50763 7.06493 8.52299 7.06493C13.1871 7.06493 16.982 10.8598 16.982 15.5248C16.982 15.5393 16.9796 15.5539 16.9796 15.5684C20.3079 14.9126 22.8187 11.9935 22.8187 8.47274C22.8195 4.47086 19.5769 1.22827 15.5742 1.22827Z" fill="#4F8BBC" />
-                    <path d="M8.52229 8.27783C4.5204 8.27783 1.27539 11.522 1.27539 15.5247C1.27539 19.5266 4.5196 22.7716 8.52229 22.7716C12.525 22.7716 15.7692 19.5274 15.7692 15.5247C15.7692 11.522 12.525 8.27783 8.52229 8.27783ZM9.24682 18.6371V18.9565C9.24682 19.3584 8.92094 19.6843 8.51906 19.6843C8.11717 19.6843 7.79129 19.3584 7.79129 18.9565V18.832C7.43954 18.8158 7.10154 18.6759 6.84924 18.4325C6.56703 18.1592 6.41178 17.7929 6.41178 17.4007C6.41178 17.0005 6.73523 16.6778 7.13631 16.6762H7.13954C7.53253 16.6762 7.85356 16.9916 7.8665 17.3821C8.07512 17.3741 9.42229 17.298 9.43604 16.7587C9.43846 16.6811 9.24844 16.4377 8.35571 16.2347C6.82741 15.887 6.08752 15.1997 6.15625 14.1889C6.19345 13.6414 6.48213 12.7972 7.79129 12.4131V12.0921C7.79129 11.6902 8.11717 11.3644 8.51906 11.3644C8.92094 11.3644 9.24682 11.6902 9.24682 12.0921V12.2191C9.60585 12.2288 9.92687 12.3662 10.1832 12.6145C10.463 12.8846 10.6231 13.2622 10.6231 13.6503C10.6231 14.0522 10.2972 14.3781 9.89534 14.3781C9.49345 14.3781 9.16757 14.0522 9.16757 13.6503C8.72606 13.6843 7.64331 13.7765 7.60854 14.2883C7.60531 14.3352 7.64251 14.5794 8.67836 14.8148C10.1727 15.1544 10.9166 15.8215 10.8916 16.7967C10.8794 17.2608 10.6684 18.2183 9.24682 18.6371Z" fill="#4F8BBC" />
-                    <path d="M1.45553 6.57574V5.47763C1.45553 4.17736 2.51321 3.11968 3.81348 3.11968H4.91806L4.49757 3.54016C4.21294 3.8248 4.21294 4.28571 4.49757 4.56954C4.63989 4.71186 4.82588 4.78302 5.01186 4.78302C5.19784 4.78302 5.38383 4.71186 5.52614 4.56954L7.18949 2.9062C7.2566 2.83908 7.30997 2.75903 7.34636 2.66927C7.41995 2.49137 7.41995 2.29084 7.34636 2.11294C7.30916 2.02399 7.2566 1.94313 7.18949 1.87601L5.52695 0.213477C5.24232 -0.071159 4.78221 -0.071159 4.49838 0.213477C4.21455 0.498113 4.21375 0.959029 4.49838 1.24286L4.91887 1.66334H3.81348C1.71024 1.66334 0 3.37439 0 5.47763V6.57574C0 6.97763 0.325876 7.3035 0.727763 7.3035C1.12965 7.3035 1.45553 6.97763 1.45553 6.57574Z" fill="#4F8BBC" />
-                    <path d="M23.3699 16.6948C22.968 16.6948 22.6421 17.0207 22.6421 17.4226V18.5207C22.6421 19.821 21.5845 20.8787 20.285 20.8787H19.1796L19.6001 20.4582C19.8847 20.1735 19.8847 19.7126 19.6001 19.4288C19.3155 19.145 18.8545 19.1442 18.5707 19.4288L16.9074 21.0921C16.9025 21.097 16.9017 21.1034 16.8969 21.1083C16.8362 21.1722 16.7853 21.2458 16.7505 21.3291C16.6769 21.507 16.6769 21.7083 16.7505 21.8862C16.7853 21.9695 16.8362 22.0423 16.8969 22.107C16.9017 22.1118 16.9025 22.1183 16.9074 22.1231L18.5707 23.7865C18.713 23.9288 18.899 23.9999 19.0858 23.9999C19.2726 23.9999 19.4586 23.9288 19.6009 23.7865C19.8855 23.5018 19.8855 23.0409 19.6009 22.7571L19.1804 22.3366H20.2858C22.3882 22.3366 24.0993 20.6256 24.0993 18.5223V17.4242C24.0977 17.0207 23.7718 16.6948 23.3699 16.6948Z" fill="#4F8BBC" />
-                  </svg>
-                </div>
-              </CardHeader>
-              <CardContent className="px-3 xl:px-6">
-                {!loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{dashMetrics?.metrics?.conversion_rate?.this_month_conversion_rate}%</div>
-                  {/* <p className="text-[#64748B] text-xs">
-
-                    {dashMetrics?.metrics?.conversion_rate?.trend === 'increase' && `+${dashMetrics?.metrics?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                    {dashMetrics?.metrics?.conversion_rate?.trend === 'decrease' && `${dashMetrics?.metrics?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                    {dashMetrics?.metrics?.conversion_rate?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
-                  </p> */} </>) : <div className='pb-1 text-[24px]'>0%</div>}
-              </CardContent>
-            </Card>
-
-            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[90px] shadow-none rounded-[8px] relative border-0 bg-[#FFFED9]'>
-              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
-                <CardTitle className='text-sm font-medium text-[#111322]'>
-                  {t("dashboard.revenvueClosed")}
-                </CardTitle>
-
-                <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#EAE89A]">
-                  <svg width="26" height="24" viewBox="0 0 26 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M4.00227 15.4863C4.69514 16.1061 5.48088 16.5976 6.32297 16.967L10.7515 14.1861C11.6677 13.608 12.8948 13.7447 13.6617 14.5158L15.1508 16.0049C17.3828 14.3593 18.7821 11.7266 18.7821 8.86956C18.7821 3.97878 14.8033 0 9.91253 0C5.02175 0 1.04297 3.97878 1.04297 8.86956C1.04297 11.3937 2.12088 13.8052 4.00227 15.4863ZM10.3091 9.65217H9.51601C8.29619 9.65217 7.30384 8.65982 7.30384 7.44C7.30384 6.3433 8.09479 5.44069 9.12992 5.25704V4.43478C9.12992 4.00278 9.48053 3.65217 9.91253 3.65217C10.3445 3.65217 10.6951 4.00278 10.6951 4.43478V5.21739H11.7386C12.1706 5.21739 12.5212 5.568 12.5212 6C12.5212 6.432 12.1706 6.78261 11.7386 6.78261H9.51601C9.15914 6.78261 8.86905 7.07269 8.86905 7.42956C8.86905 7.79687 9.15914 8.08695 9.51601 8.08695H10.3091C11.5289 8.08695 12.5212 9.0793 12.5212 10.2991C12.5212 11.3958 11.7303 12.2984 10.6951 12.4821V13.3033C10.6951 13.7353 10.3445 14.0859 9.91253 14.0859C9.48053 14.0859 9.12992 13.7353 9.12992 13.3033V12.5217H8.08645C7.65445 12.5217 7.30384 12.1711 7.30384 11.7391C7.30384 11.3071 7.65445 10.9565 8.08645 10.9565H10.3091C10.6659 10.9565 10.956 10.6664 10.956 10.3096C10.956 9.94226 10.6659 9.65217 10.3091 9.65217Z" fill="#ACA726" />
-                    <path d="M23.9996 11.4783H19.8257C19.4041 11.4783 19.0222 11.7329 18.8615 12.1221C18.6998 12.5124 18.7895 12.9611 19.088 13.2595L20.4372 14.6087L16.1735 18.8724L12.7374 15.4362C12.3961 15.0929 11.8598 15.0334 11.4507 15.287L0.494229 22.0696C0.00379421 22.3732 -0.146467 23.016 0.156142 23.5054C0.353359 23.8247 0.694577 24 1.04414 24C1.23197 24 1.42084 23.9499 1.59197 23.8435L11.8452 17.496L15.4347 21.0856C15.8427 21.4936 16.5022 21.4936 16.9102 21.0856L21.9127 16.0842L23.2619 17.4334C23.4612 17.6327 23.7283 17.7391 23.9996 17.7391C24.1342 17.7391 24.2699 17.7131 24.3993 17.6598C24.7895 17.4981 25.0431 17.1172 25.0431 16.6957V12.5217C25.0431 11.9457 24.5767 11.4783 23.9996 11.4783Z" fill="#ACA726" />
-                  </svg>
-                </div>
-              </CardHeader>
-              <CardContent className="px-3 xl:px-6">
-                {!loading ? (<>
-                  <div className="xl:hidden">
-                    <ShadTooltip>
-                      <TooltipTrigger asChild>
-                        <div className="pb-1 text-[24px] lg:text-[18px] truncate">
-                          ${dashMetrics?.metrics?.revenue_closed?.this_month_revenue}
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        ${dashMetrics?.metrics?.revenue_closed?.this_month_revenue}
-                      </TooltipContent>
-                    </ShadTooltip>
-                  </div>
-                  <div className="hidden xl:block">
-                    <div className="pb-1 text-[24px] truncate">
-                      ${dashMetrics?.metrics?.revenue_closed?.this_month_revenue}
-                    </div>
-                  </div>
-                  {/* <p className="text-[#64748B] text-xs">
-                    {dashMetrics?.metrics?.revenue_closed?.trend === 'increase' && `+${dashMetrics?.metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                    {dashMetrics?.metrics?.revenue_closed?.trend === 'decrease' && `${dashMetrics?.metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                    {dashMetrics?.metrics?.revenue_closed?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
-                  </p> */}</>) : <div className='pb-1 text-[24px]'>$0</div>}
-              </CardContent>
-            </Card>
-
-
-
-
-            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[90px] shadow-none rounded-[8px] relative border-0 bg-[#FDF6EB]'>
-              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
-                <CardTitle className='text-sm font-medium text-[#111322]'>
-                  {t("dashboard.newLeads")}
-                </CardTitle>
-
-                <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#FBE6CA]">
-                  <svg width="29" height="24" viewBox="0 0 29 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M24.2076 12.957H22.0195C22.2426 13.5676 22.3644 14.2266 22.3644 14.9134V23.1829C22.3644 23.4693 22.3146 23.7441 22.2239 23.9998H25.8412C27.1924 23.9998 28.2917 22.9005 28.2917 21.5493V17.0412C28.2918 14.7892 26.4596 12.957 24.2076 12.957Z" fill="#B48A52" />
-                    <path d="M5.92736 14.9137C5.92736 14.2268 6.04921 13.5679 6.27223 12.9573H4.0842C1.83217 12.9573 0 14.7894 0 17.0415V21.5496C0 22.9008 1.09927 24.0001 2.45052 24.0001H6.06788C5.9772 23.7443 5.92736 23.4695 5.92736 23.1832V14.9137Z" fill="#B48A52" />
-                    <path d="M16.6469 10.8293H11.6447C9.39272 10.8293 7.56055 12.6615 7.56055 14.9135V23.1831C7.56055 23.6341 7.92625 23.9999 8.37739 23.9999H19.9143C20.3654 23.9999 20.7311 23.6342 20.7311 23.1831V14.9135C20.7311 12.6615 18.8989 10.8293 16.6469 10.8293Z" fill="#B48A52" />
-                    <path d="M14.1461 0C11.4378 0 9.23438 2.2034 9.23438 4.91181C9.23438 6.7489 10.2483 8.35334 11.7457 9.19571C12.456 9.59524 13.2748 9.82357 14.1461 9.82357C15.0175 9.82357 15.8363 9.59524 16.5465 9.19571C18.044 8.35334 19.0579 6.74884 19.0579 4.91181C19.0579 2.20345 16.8545 0 14.1461 0Z" fill="#B48A52" />
-                    <path d="M5.521 4.57812C3.49548 4.57812 1.84766 6.22595 1.84766 8.25147C1.84766 10.277 3.49548 11.9248 5.521 11.9248C6.0348 11.9248 6.52406 11.8184 6.96851 11.6271C7.73694 11.2962 8.37054 10.7106 8.76261 9.97704C9.0378 9.4622 9.19435 8.87485 9.19435 8.25147C9.19435 6.226 7.54652 4.57812 5.521 4.57812Z" fill="#B48A52" />
-                    <path d="M22.771 4.57812C20.7455 4.57812 19.0977 6.22595 19.0977 8.25147C19.0977 8.8749 19.2542 9.46225 19.5294 9.97704C19.9215 10.7107 20.5551 11.2963 21.3235 11.6271C21.7679 11.8184 22.2572 11.9248 22.771 11.9248C24.7965 11.9248 26.4443 10.277 26.4443 8.25147C26.4443 6.22595 24.7965 4.57812 22.771 4.57812Z" fill="#B48A52" />
-                  </svg>
-                </div>
-
-              </CardHeader>
-              <CardContent className="px-3 xl:px-6">
-                {!loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{dashMetrics?.metrics?.new_leads?.this_month_count}</div>
-
-                  {/* <p className="text-[#64748B] text-xs">
-
-                    {dashMetrics?.metrics?.new_leads?.status === 'increase' && `+${dashMetrics?.metrics?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                    {dashMetrics?.metrics?.new_leads?.status === 'decrease' && `${dashMetrics?.metrics?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                    {dashMetrics?.metrics?.new_leads?.status === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
-
-                  </p> */}</>) : <div className='pb-1 text-[24px]'>0</div>}
-              </CardContent>
-            </Card>
-
-
+                  const data = await getFilteredMetrics(filter, 'contact', fromDate, toDate, i18n.language);
+                  setContactMetric(data?.metrics?.new_leads?.this_month_count || data?.value || '0');
+                } catch (error) {
+                  handleApiError(error, "Failed to fetch contact metrics");
+                } finally {
+                  setContactLoading(false);
+                }
+              }}
+              icon={
+                <svg width="29" height="24" viewBox="0 0 29 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M24.2076 12.957H22.0195C22.2426 13.5676 22.3644 14.2266 22.3644 14.9134V23.1829C22.3644 23.4693 22.3146 23.7441 22.2239 23.9998H25.8412C27.1924 23.9998 28.2917 22.9005 28.2917 21.5493V17.0412C28.2918 14.7892 26.4596 12.957 24.2076 12.957Z" fill="#B48A52" />
+                  <path d="M5.92736 14.9137C5.92736 14.2268 6.04921 13.5679 6.27223 12.9573H4.0842C1.83217 12.9573 0 14.7894 0 17.0415V21.5496C0 22.9008 1.09927 24.0001 2.45052 24.0001H6.06788C5.9772 23.7443 5.92736 23.4695 5.92736 23.1832V14.9137Z" fill="#B48A52" />
+                  <path d="M16.6469 10.8293H11.6447C9.39272 10.8293 7.56055 12.6615 7.56055 14.9135V23.1831C7.56055 23.6341 7.92625 23.9999 8.37739 23.9999H19.9143C20.3654 23.9999 20.7311 23.6342 20.7311 23.1831V14.9135C20.7311 12.6615 18.8989 10.8293 16.6469 10.8293Z" fill="#B48A52" />
+                  <path d="M14.1461 0C11.4378 0 9.23438 2.2034 9.23438 4.91181C9.23438 6.7489 10.2483 8.35334 11.7457 9.19571C12.456 9.59524 13.2748 9.82357 14.1461 9.82357C15.0175 9.82357 15.8363 9.59524 16.5465 9.19571C18.044 8.35334 19.0579 6.74884 19.0579 4.91181C19.0579 2.20345 16.8545 0 14.1461 0Z" fill="#B48A52" />
+                  <path d="M5.521 4.57812C3.49548 4.57812 1.84766 6.22595 1.84766 8.25147C1.84766 10.277 3.49548 11.9248 5.521 11.9248C6.0348 11.9248 6.52406 11.8184 6.96851 11.6271C7.73694 11.2962 8.37054 10.7106 8.76261 9.97704C9.0378 9.4622 9.19435 8.87485 9.19435 8.25147C9.19435 6.226 7.54652 4.57812 5.521 4.57812Z" fill="#B48A52" />
+                  <path d="M22.771 4.57812C20.7455 4.57812 19.0977 6.22595 19.0977 8.25147C19.0977 8.8749 19.2542 9.46225 19.5294 9.97704C19.9215 10.7107 20.5551 11.2963 21.3235 11.6271C21.7679 11.8184 22.2572 11.9248 22.771 11.9248C24.7965 11.9248 26.4443 10.277 26.4443 8.25147C26.4443 6.22595 24.7965 4.57812 22.771 4.57812Z" fill="#B48A52" />
+                </svg>
+              }
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 mb-5 ">
@@ -1353,7 +1345,7 @@ export default function Dashboard() {
                             const item = leadChart.find((d) => d.name === value)
                             const truncatedName = value.length > 25 ? value.substring(0, 25) + '...' : value;
                             return (
-                              <span 
+                              <span
                                 style={{ color: '#000', fontSize: '11px' }}
                                 title={value} // Native browser tooltip shows full name
                               >
