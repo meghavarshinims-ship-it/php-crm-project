@@ -1241,6 +1241,24 @@ class DropboxController extends Controller
                 ->post('https://content.dropboxapi.com/2/files/get_thumbnail');
 
             if (!$response->successful()) {
+                // FALLBACK: Try to get latest revision if the path is deleted (common in Trash)
+                $rev = $this->getLatestRevision($token, $path);
+                if ($rev) {
+                    $response = Http::withToken($token)
+                        ->withHeaders([
+                            'Dropbox-API-Arg' => json_encode([
+                                'path' => 'rev:' . $rev, // Use revision ID with rev: prefix
+                                'format' => $format,
+                                'size' => 'w640h480'
+                            ]),
+                            'Content-Type' => 'application/octet-stream',
+                        ])
+                        ->withBody('', 'application/octet-stream')
+                        ->post('https://content.dropboxapi.com/2/files/get_thumbnail');
+                }
+            }
+
+            if (!$response->successful()) {
                 \Illuminate\Support\Facades\Log::error("Dropbox API Thumbnail error for $path: " . $response->body());
                 return response()->json(['error' => 'Thumbnail not available'], 404);
             }
@@ -1352,6 +1370,19 @@ class DropboxController extends Controller
                 return redirect($tempLinkRes->json()['link']);
             }
 
+            // 5. Trash Fallback: If it's deleted, try latest revision
+            $rev = $this->getLatestRevision($token, $path);
+            if ($rev) {
+                $revTempRes = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/get_temporary_link', [
+                        'path' => 'rev:' . $rev
+                    ]);
+                
+                if ($revTempRes->successful()) {
+                    return redirect($revTempRes->json()['link']);
+                }
+            }
+
             throw new \Exception('Failed to generate shared or temporary link: ' . $createRes->body());
 
         } catch (\Exception $e) {
@@ -1401,6 +1432,20 @@ class DropboxController extends Controller
                 ])
                 ->withBody('', 'application/octet-stream')
                 ->post('https://content.dropboxapi.com/2/files/download');
+
+            if (!$response->successful()) {
+                // FALLBACK: Try to get latest revision if the path is deleted
+                $rev = $this->getLatestRevision($token, $realPath);
+                if ($rev) {
+                    $response = Http::withToken($token)
+                        ->withHeaders([
+                            'Dropbox-API-Arg' => json_encode(['path' => 'rev:' . $rev]),
+                            'Content-Type' => 'application/octet-stream',
+                        ])
+                        ->withBody('', 'application/octet-stream')
+                        ->post('https://content.dropboxapi.com/2/files/download');
+                }
+            }
 
             if (!$response->successful()) {
                 throw new \Exception($response->body());
@@ -1682,5 +1727,31 @@ class DropboxController extends Controller
         }
 
         return false;
+    }
+
+    /**
+     * Get the latest revision ID for a file path.
+     * Useful for fetching contents/thumbnails of deleted items.
+     */
+    private function getLatestRevision($token, $path)
+    {
+        try {
+            $response = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/list_revisions', [
+                    'path' => $path,
+                    'limit' => 1
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                $entries = $data['entries'] ?? [];
+                if (!empty($entries)) {
+                    return $entries[0]['rev'] ?? null;
+                }
+            }
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::warning("Failed to fetch revisions for $path: " . $e->getMessage());
+        }
+        return null;
     }
 }
