@@ -93,6 +93,11 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                     label: truncate((pipe as any).name || (pipe as any).label),
                     value: selectedPipeline.toString()
                 });
+            } else {
+                optionsMap.set(selectedPipeline.toString(), {
+                    label: t("common.loading"),
+                    value: selectedPipeline.toString()
+                });
             }
         }
 
@@ -166,7 +171,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
 
     if (type === 'pipeline') {
         return (
-            <div className="flex justify-between items-center w-full p-3 flex-col lg:flex-row gap-3 lg:gap-0">
+            <div className="flex justify-between items-start w-full p-3 flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2">
                         <div className="relative">
@@ -247,7 +252,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[220px] xl:w-[280px] outline-none transition-all
+                                className={`pl-9 pr-4 py-2 border rounded-md w-full sm:w-[220px] xl:w-[280px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}

@@ -15,43 +15,41 @@ class TenantStorageResolver
 {
     public function status(): array
     {
-        $initialCheckGoogleDrive = GoogleDriveIntegration::where('user_id', auth()->id())->first();
-        $initialCheckFilesentry = Filesentry::where('user_id', auth()->id())->first();
-        $initialCheckDropbox = DropboxIntegration::where('user_id', auth()->id())->first();
-        $setting = MediaStorageSetting::where('user_id', auth()->id())->first();
+        $userId = auth()->id();
+        $initialCheckGoogleDrive = GoogleDriveIntegration::where('user_id', $userId)->first();
+        $initialCheckFilesentry = Filesentry::where('user_id', $userId)->first();
+        $initialCheckDropbox = DropboxIntegration::where('user_id', $userId)->first();
+        $setting = MediaStorageSetting::where('user_id', $userId)->first();
 
-        if (!$initialCheckGoogleDrive && $setting) {
-            if ($setting->provider == MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-                return [
-                    'connected' => false, 
-                    'provider' => $initialCheckGoogleDrive ? ($setting->provider ?? 'none') : 'none'
-                ];
-            }
+        // Baseline status
+        $response = [
+            'connected' => false,
+            'provider'  => $setting ? ($setting->provider ?? 'none') : 'none',
+            'is_google_connected' => (bool)$initialCheckGoogleDrive,
+            'is_dropbox_connected' => (bool)$initialCheckDropbox,
+            'is_filesentry_connected' => (bool)$initialCheckFilesentry
+        ];
+
+        // Specific disconnect check logic from original code, preserved but simplified
+        if (!$initialCheckGoogleDrive && $setting && $setting->provider == MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+             return array_merge($response, ['provider' => 'none']);
         }
 
-        if (!$initialCheckFilesentry && $setting) {
-            if ($setting->provider == MediaStorageSetting::PROVIDER_FILESENTRY) {
-                return [
-                    'connected' => false, 
-                    'provider' => $initialCheckFilesentry ? ($setting->provider ?? 'none') : 'none'
-                ];
-            }
+        if (!$initialCheckFilesentry && $setting && $setting->provider == MediaStorageSetting::PROVIDER_FILESENTRY) {
+             return array_merge($response, ['provider' => 'none']);
         }
 
-        if (!$initialCheckDropbox && $setting) {
-            if ($setting->provider == MediaStorageSetting::PROVIDER_DROPBOX) {
-                return [
-                    'connected' => false, 
-                    'provider' => $initialCheckDropbox ? ($setting->provider ?? 'none') : 'none'
-                ];
-            }
+        if (!$initialCheckDropbox && $setting && $setting->provider == MediaStorageSetting::PROVIDER_DROPBOX) {
+             return array_merge($response, ['provider' => 'none']);
         }
 
         if (!$setting || $setting->provider === 'none' || $setting->status !== 'connected') {
-            return ['connected' => false, 'provider' => $setting->provider ?? 'none'];
+            $response['connected'] = false;
+            return $response;
         }
 
-        return ['connected' => true,  'provider' => $setting->provider];
+        $response['connected'] = true;
+        return $response;
     }
 
     public function disk()

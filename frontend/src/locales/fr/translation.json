@@ -366,6 +366,7 @@
     "failed_to_load_roles": "Échec du chargement des rôles",
     "search_failed": "Échec de la recherche",
     "error_loading_permission": "Erreur lors du chargement des permissions",
+    "failed_to_load_permissions": "Échec du chargement des permissions",
     "role_name_validation": "Veuillez entrer un nom de rôle",
     "permission_validation": "Veuillez sélectionner au moins une permission",
     "role_updated": "Rôle mis à jour",
@@ -443,8 +444,9 @@
     "newLeads": "Nouveaux Prospects",
     "totalRevenue": "Revenu Total",
     "salesPipeline": "Pipeline de Ventes",
-    "openTasks": "Tâches Ouvertes",
-    "leadSource": "Source du prospect gagné",
+    "openTasks": "Tâches",
+    "leadSource": "Pourcentage de victoires",
+    "lead_Source": "Source du prospect gagné",
     "recentActivity": "Activité Récente",
     "noTasksFound": "Aucune tâche trouvée",
     "noDataFound": "Aucune donnée trouvée",
@@ -516,7 +518,9 @@
     "reseller_invoice": "Facture",
     "beta": "Bêta",
     "campaign": "Campagne",
-    "customFields": "Champs Personnalisés"
+    "customFields": "Champs Personnalisés",
+    "archestimely": "Archestimely",
+    "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Changer le statut",
@@ -706,7 +710,7 @@
       "city_title": "Sélectionnez une ville",
       "zip": "Code Postal",
       "zip_title": "Entrez le code postal",
-      "dnd_all": "DND Tous les Canaux",
+      "dnd_all": "Ne pas déranger",
       "call_voice": "Appels & Messages Vocaux",
       "email": "Email",
       "text_msg": "Messages Textes",
@@ -1077,6 +1081,7 @@
     "edit_schedule": "Modifier l’horaire",
     "choose_calendar": "Choisir un calendrier",
     "select_calendar": "Sélectionner un calendrier",
+    "select_zoom_account": "Sélectionner un compte Zoom",
     "calendar": "Calendrier",
     "title_label": "Titre",
     "enter_title": "Entrez le titre",
@@ -1149,7 +1154,9 @@
       "meetingUrl": "L'URL de la réunion est obligatoire",
       "person_address": "L'adresse est obligatoire",
       "description": "La description est obligatoire",
-      "teamMember": "Le membre de l'équipe est obligatoire"
+      "teamMember": "Le membre de l'équipe est obligatoire",
+      "no_zoom_accounts": "Aucun compte Zoom connecté.",
+      "no_meeting_link_zoom": "Aucun lien de réunion renvoyé par Zoom"
     },
     "failed_to_fetch_appointment_details": "Échec de la récupération des détails du rendez-vous",
     "copy_link": "Copier le lien",
@@ -1280,7 +1287,8 @@
       "choose_location": "Choisir le lieu"
     },
     "messages": {
-      "meeting_link_generated": "Lien de réunion généré avec succès"
+      "meeting_link_generated": "Lien de réunion généré avec succès",
+      "will_generate_link_zoom": "Un lien de réunion Zoom sera généré automatiquement."
     }
   },
   "days": {
@@ -2053,7 +2061,7 @@
     "select_a_template": "Sélectionnez un modèle"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "Connecté à {{account}}",
     "title": "Intégration",
     "connect": "Connecter",
     "disconnect": "Déconnecter",
@@ -2130,7 +2138,26 @@
       "enter_twilio_from": "Entrez le numéro d’envoi Twilio",
       "enter_twilio_api_key": "Entrez la clé API Twilio",
       "enter_twilio_api_secret": "Entrez le secret API Twilio",
-      "enter_twilio_app_sid": "Entrez l’App SID Twilio"
+      "enter_twilio_app_sid": "Entrez l’App SID Twilio",
+      "connect_modal_title": "Connectez votre compte Twilio",
+      "connect_modal_desc": "Suivez ces étapes pour intégrer Twilio à notre CRM et commencer à communiquer avec vos clients via SMS et appels.",
+      "step_label_1": "Étape 1",
+      "step_label_2": "Étape 2",
+      "step_label_3": "Étape 3",
+      "step_1": "Comment connecter Twilio ?",
+      "step_1_detail": "Suivez ces étapes simples dans les paramètres de votre CRM :",
+      "step_1_sub_1": "1. Accédez à la page des Intégrations via le bouton ci-dessous.",
+      "step_1_sub_2": "2. Localisez la carte 'Twilio' dans la liste.",
+      "step_1_sub_3": "3. Cliquez sur 'Connecter' pour ouvrir la configuration.",
+      "step_1_sub_4": "4. Remplissez les champs requis depuis votre console Twilio.",
+      "fields_to_fill_title": "Champs Requis :",
+      "fields_list": "Account SID, Auth Token, From Number, API Key, API Secret et App SID.",
+      "step_2": "Trouvez vos identifiants Twilio",
+      "step_2_sub": "Connectez-vous à Twilio pour obtenir vos clés.",
+      "step_3": "Testez et vérifiez l'intégration",
+      "need_help": "Besoin d'aide ? Consultez le",
+      "integration_guide": "guide officiel de l'API Twilio.",
+      "open_integration_btn": "Aller à la page d'intégration"
     },
     "openai": {
       "name": "OpenAI",
@@ -3018,7 +3045,18 @@
       "opportunity_added_successfully": "Opportunité ajoutée avec succès",
       "label_stages": "Nombre d'Étapes",
       "no_contact_found": "Aucun contact trouvé",
-      "opportunity_add_error": "Echec de l'ajout de l'opportunité"
+      "opportunity_add_error": "Echec de l'ajout de l'opportunité",
+      "pipeline_setup_mode": "Mode de configuration des étapes",
+      "setup_mode_description": "Comment voulez-vous configurer les étapes ?",
+      "create_new_stages": "Créer de nouvelles étapes",
+      "copy_stages_from_existing": "Copier les étapes d'un pipeline existant",
+      "reuse_stages_help": "Vous pouvez réutiliser les étapes d'un pipeline existant pour gagner du temps et maintenir la cohérence.",
+      "select_pipeline_to_copy": "Sélectionnez un pipeline pour copier les étapes",
+      "select_existing_pipeline": "Sélectionner un pipeline existant",
+      "copy_warning": "Les étapes seront copiées. Les modifications n'affecteront pas le pipeline d'origine.",
+      "allow_editing_after_copy": "Autoriser l'édition des étapes après la copie",
+      "stages_imported_successfully": "{{count}} étapes importées de {{name}}",
+      "select_at_least_one_stage": "Veuillez sélectionner au moins une étape à copier"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",
@@ -3855,15 +3893,25 @@
   "integrations": {
     "google_meet": {
       "name": "Google Meet",
-      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
-      "connected_to": "Connected to {{account}}"
+      "description": "Connectez votre compte Google Meet pour planifier des réunions de manière transparente.",
+      "connected_to": "Connecté à {{account}}"
+    },
+    "teams": {
+      "name": "Microsoft Teams",
+      "description": "Connectez votre compte Microsoft pour planifier et gérer vos réunions Teams directement depuis le CRM.",
+      "connected_to": "Connecté à {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "Connectez votre compte Zoom pour programmer et gérer des réunions vidéo directement depuis le CRM.",
+      "connected_to": "Connecté à {{account}}"
     },
     "common": {
-      "connection_failed": "Connection failed",
-      "disconnection_failed": "Disconnection failed",
-      "disconnected_successfully": "Account disconnected",
-      "disconnected_all_successfully": "Signed out from all accounts",
-      "failed_sign_out_all": "Failed to sign out all"
+      "connection_failed": "Échec de la connexion",
+      "disconnection_failed": "Échec de la déconnexion",
+      "disconnected_successfully": "Compte déconnecté",
+      "disconnected_all_successfully": "Déconnecté de tous les comptes",
+      "failed_sign_out_all": "Échec de la déconnexion de tous les comptes"
     },
     "whatsapp": {
       "name": "WhatsApp",

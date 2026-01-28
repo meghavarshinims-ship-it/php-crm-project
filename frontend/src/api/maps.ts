@@ -1,7 +1,7 @@
 import { api } from '@/lib/api'
 
 export interface MapConfig {
-    provider: 'google' | 'openfreemap'
+    provider: 'google' | 'openstreetmap'
     key: string | null
 }
 

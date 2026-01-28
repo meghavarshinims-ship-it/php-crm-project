@@ -28,16 +28,13 @@ export function FilePreviewModal({
   onClose,
   file,
 }: FilePreviewModalProps) {
-  if (!file) return null
-  
-
   const [isError, setError] = useState(false)
-
   const { mutateAsync: downloadFile } = useDownloadFile()
-  //const { storage } = useStorageParam()
+  const { t } = useTranslation();
+
+  if (!file) return null
 
   const handleDownload = () => {
-   
     downloadFile({
       id: file.id,
       name: file.name,
@@ -46,7 +43,6 @@ export function FilePreviewModal({
         onClose()
       })
   }
-    const { t } = useTranslation();
 
   const handleCopyLink = async () => {
     try {
@@ -128,6 +124,7 @@ export function FilePreviewModal({
     
       const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
       const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
+      const previewDropboxTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff']
     
       const ext = file.format?.toLowerCase() || ''
     
@@ -142,8 +139,13 @@ export function FilePreviewModal({
           imageSrc = file.url
           isValidImage = true
         }
-      } else if (file.fromType === 'GDRIVE') {
-        if (previewGdriveTypes.includes(ext) && file.thumbnail) {
+      } else if (file.fromType?.toUpperCase() === 'GDRIVE' || file.fromType?.toUpperCase() === 'GOOGLE_DRIVE') {
+        if ((previewGdriveTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
+          imageSrc = file.thumbnail
+          isValidImage = true
+        }
+      } else if (file.fromType?.toUpperCase() === 'DROPBOX') {
+        if ((previewDropboxTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
           imageSrc = file.thumbnail
           isValidImage = true
         }
@@ -183,6 +185,7 @@ export function FilePreviewModal({
         <img
           src={imageSrc}
           alt={file.name}
+          referrerPolicy="no-referrer"
           onError={() => setError(true)}
           className="h-full w-auto m-auto object-cover"
         />
@@ -192,6 +195,7 @@ export function FilePreviewModal({
           <img
             src={imageSrc}
             alt={file.name}
+            referrerPolicy="no-referrer"
             onError={() => setError(true)}
             className="w-30 object-cover"
           />

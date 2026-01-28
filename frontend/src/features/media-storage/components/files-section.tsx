@@ -116,16 +116,25 @@ export const FilesSection = ({
       </div>
 
    
-      {
-       
-      viewMode === 'list' ? (
-        <FilesTable files={files} isTrashEnabled={isTrashEnabled}   onCopyLink={handleCopyLink} />
+      {viewMode === 'list' ? (
+        <FilesTable files={files} isTrashEnabled={isTrashEnabled} onCopyLink={handleCopyLink} />
+      ) : files.length === 0 ? (
+        <div className='flex w-full flex-col items-center justify-center mt-6'>
+          <NoFilesIcon size={130} />
+          <p className='text-center text-gray-500'>
+            {t('assets.no_files_found')}
+          </p>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
+        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6'>
           {files.map((file) => (
-            <FileCard key={file.id} file={file}
-            onCopyLink={handleCopyLink}
-            onSelect={onFileSelect} isTrashEnabled={isTrashEnabled} />
+            <FileCard
+              key={file.id}
+              file={file}
+              onCopyLink={handleCopyLink}
+              onSelect={onFileSelect}
+              isTrashEnabled={isTrashEnabled}
+            />
           ))}
         </div>
       )}
@@ -134,14 +143,6 @@ export const FilesSection = ({
       {(hasMore || isLoadingMore) && (
         <div ref={ref} className="flex justify-center p-4 w-full">
            {isLoadingMore && <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />}
-        </div>
-      )}
-
-      {/* EMPTY STATE */}
-      {files.length === 0 && (
-        <div className="flex w-full flex-col items-center justify-center mt-6">
-          <NoFilesIcon size={130} />
-          <p className="text-center text-gray-500">{t("assets.no_files_found")}</p>
         </div>
       )}
     </section>

@@ -12,6 +12,7 @@ import { useRenameFile } from '../hooks/useRenameFile'
 import { RenameDialog } from './rename-dialog'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { useTranslation } from "react-i18next";
+import { handleApiError } from '@/lib/api'
 
 
 export const FileCard = ({
@@ -30,7 +31,7 @@ export const FileCard = ({
     const [isLoading, setLoading] = useState(false)
     const [isRenameOpen, setIsRenameOpen] = useState(false)
 
-  const { handleDownloadFile } = useMediaStorage()
+  const { handleDownloadFile, storageProvider } = useMediaStorage()
   const { mutateAsync: deleteFile } = useDeleteFile('file')
     const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
 
@@ -41,6 +42,7 @@ export const FileCard = ({
 
   const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
   const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
+  const previewDropboxTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff']
 
   const ext = file.format?.toLowerCase() || ''
 
@@ -55,12 +57,18 @@ export const FileCard = ({
       imageSrc = file.url
       isValidImage = true
     }
-  } else if (file.fromType === 'GDRIVE') {
-    if (previewGdriveTypes.includes(ext) && file.thumbnail) {
+  } else if (file.fromType?.toUpperCase() === 'GDRIVE' || file.fromType?.toUpperCase() === 'GOOGLE_DRIVE') {
+    if ((previewGdriveTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
+      imageSrc = file.thumbnail
+      isValidImage = true
+    }
+  } else if (file.fromType?.toUpperCase() === 'DROPBOX') {
+    if ((previewDropboxTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
       imageSrc = file.thumbnail
       isValidImage = true
     }
   }
+
 
     const handleRename = async (newName: string) => {
     try {
@@ -68,8 +76,8 @@ export const FileCard = ({
       await rename({ id: file.id, name: newName })
       setIsRenameOpen(false)
       toast.success(t('common.file_renamed_succesfully'), { duration: 3000 })
-    } catch (_) {
-      toast.error(t('common.failed_to_rename_file'), {
+    } catch (error) {
+      toast.error(handleApiError(error), {
         duration: 3000,
       })
     } finally {
@@ -82,8 +90,8 @@ export const FileCard = ({
     try {
       await deleteFile(file.id)
       toast.success(t('common.file_move_to_trash'), { duration: 3000 })
-    } catch (_) {
-      toast.error(t('common.failed_to_move_trash_file') ,{ duration: 3000 })
+    } catch (error) {
+      toast.error(handleApiError(error) ,{ duration: 3000 })
     } finally {
       setActionsOpen(false)
       setLoading(false)
@@ -94,10 +102,8 @@ export const FileCard = ({
     try {
       await restore(file.id)
       toast.success(t('common.file_restore_success'), { duration: 3000 })
-    } catch (_) {
-      toast.error(t('common.failed_to_restore_folder'), {
-        duration: 3000,
-      })
+    } catch (error) {
+      toast.error(handleApiError(error), { duration: 3000 })
     } finally {
       setActionsOpen(false)
     }
@@ -139,6 +145,7 @@ export const FileCard = ({
             <img
               src={imageSrc}
               alt={file.name}
+              referrerPolicy="no-referrer"
               onError={() => setError(true)}
               className={`${
                 isValidImage ? 'h-full w-full object-cover' : 'w-15 object-cover'
@@ -249,6 +256,7 @@ export const FileCard = ({
                    {t("assets.restore")}
                 </button>
 
+                {storageProvider?.provider !== 'DROPBOX' && (
                 <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
                   onClick={() => {
@@ -264,6 +272,7 @@ export const FileCard = ({
                  
                    {t("assets.delete")}
                 </button>
+                )}
               </>
             )}
           </PopoverContent>

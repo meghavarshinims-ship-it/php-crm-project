@@ -442,8 +442,9 @@
     "newLeads": "Novos Leads",
     "totalRevenue": "Receita Total",
     "salesPipeline": "Gasoduto de Vendas",
-    "openTasks": "Tarefas Abertas",
-    "leadSource": "Origem dos Leads Ganhos",
+    "openTasks": "Tarefas",
+    "leadSource": "Percentagem de vitórias",
+    "lead_Source": "Origem dos Leads Ganhos",
     "recentActivity": "Atividade Recente",
     "noTasksFound": "Nenhuma tarefa encontrada",
     "piplinepercentage": "sem alterações face ao mês anterior",
@@ -515,7 +516,9 @@
     "reseller_invoice": "Fatura",
     "beta": "Beta",
     "campaign": "Campanha",
-    "customFields": "Campos Personalizados"
+    "customFields": "Campos Personalizados",
+    "archestimely": "Arquiestimely",
+    "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Alterar Estado",
@@ -712,7 +715,7 @@
       "city_title": "Selecionar Cidade",
       "zip": "Código Postal",
       "zip_title": "Introduzir Código Postal",
-      "dnd_all": "DND Todos os Canais",
+      "dnd_all": "Não perturbe",
       "call_voice": "Chamadas e Correios de Voz",
       "email": "Email",
       "text_msg": "Mensagens de Texto",
@@ -1084,6 +1087,7 @@
     "edit_schedule": "Editar Agendamento",
     "choose_calendar": "Escolher Calendário",
     "select_calendar": "Selecionar Calendário",
+    "select_zoom_account": "Selecionar conta Zoom",
     "calendar": "Calendário",
     "title_label": "Título",
     "enter_title": "Introduzir título",
@@ -1147,7 +1151,9 @@
       "invalid_slot": "Seleção de horário inválida",
       "meeting_link_required": "O link da reunião é obrigatório",
       "address_required": "A morada é obrigatória",
-      "required_all_fields": "Por favor, preencha todos os campos obrigatórios"
+      "required_all_fields": "Por favor, preencha todos os campos obrigatórios",
+      "no_zoom_accounts": "Nenhuma conta Zoom ligada.",
+      "no_meeting_link_zoom": "Nenhum link de reunião devolvido pelo Zoom"
     },
     "failed_to_fetch_appointment_details": "Falha ao obter os detalhes do compromisso",
     "copy_link": "Copiar Link",
@@ -1270,6 +1276,10 @@
       "slot_interval_type_required": "Selecione o tipo de intervalo de horários",
       "custom_url_required": "O URL personalizado é obrigatório",
       "meeting_color_required": "Por favor, selecione a cor da reunião"
+    },
+    "messages": {
+      "meeting_link_generated": "Link da reunião gerado com sucesso",
+      "will_generate_link_zoom": "Um link de reunião Zoom será gerado automaticamente."
     }
   },
   "days": {
@@ -2049,7 +2059,7 @@
     "select_a_template": "Selecionar um modelo"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "Ligado a {{account}}",
     "title": "Integração",
     "connect": "Ligar",
     "disconnect": "Desligar",
@@ -2126,7 +2136,26 @@
       "enter_twilio_from": "Introduzir Número de Origem do Twilio",
       "enter_twilio_api_key": "Introduzir Chave API do Twilio",
       "enter_twilio_api_secret": "Introduzir Segredo da API do Twilio",
-      "enter_twilio_app_sid": "Introduzir Twilio App SID"
+      "enter_twilio_app_sid": "Introduzir Twilio App SID",
+      "connect_modal_title": "Conecte sua conta Twilio",
+      "connect_modal_desc": "Siga estes passos para integrar o Twilio ao nosso CRM e começar a se conectar com seus clientes por SMS e chamadas.",
+      "step_label_1": "Passo 1",
+      "step_label_2": "Passo 2",
+      "step_label_3": "Passo 3",
+      "step_1": "Como conectar o Twilio?",
+      "step_1_detail": "Siga estes passos simples nas definições do seu CRM:",
+      "step_1_sub_1": "1. Navegue até à página de Integrações usando o botão abaixo.",
+      "step_1_sub_2": "2. Localize o card 'Twilio' na lista de software.",
+      "step_1_sub_3": "3. Clique no botão 'Conectar' para abrir o diálogo.",
+      "step_1_sub_4": "4. Preencha os campos obrigatórios do seu Console Twilio.",
+      "fields_to_fill_title": "Campos Obrigatórios:",
+      "fields_list": "Account SID, Auth Token, From Number, API Key, API Secret e App SID.",
+      "step_2": "Encontre as credenciais no Console",
+      "step_2_sub": "Inicie sessão no Twilio para obter as suas chaves.",
+      "step_3": "Teste e Verifique a Integração",
+      "need_help": "Precisa de ajuda? Confira o",
+      "integration_guide": "guia oficial da API do Twilio.",
+      "open_integration_btn": "Ir para Página de Integração"
     },
     "openai": {
       "name": "OpenAI",
@@ -3038,7 +3067,18 @@
       "pipeline_load_failed": "Falha ao carregar dados do gasoduto",
       "pipeline_updated_successfully": "Pipeline atualizado com sucesso",
       "label_stages": "Número de Estágios",
-      "no_contact_found": "Nenhum contacto encontrado"
+      "no_contact_found": "Nenhum contacto encontrado",
+      "pipeline_setup_mode": "Modo de Configuração de Estágio",
+      "setup_mode_description": "Como você deseja configurar os estágios?",
+      "create_new_stages": "Criar novos estágios",
+      "copy_stages_from_existing": "Copiar estágios de pipeline existente",
+      "reuse_stages_help": "Você pode reutilizar estágios de um pipeline existente para economizar tempo e manter a consistência.",
+      "select_pipeline_to_copy": "Selecione um pipeline para copiar os estágios",
+      "select_existing_pipeline": "Selecionar Pipeline Existente",
+      "copy_warning": "Os estágios serão copiados. As alterações não afetarão o pipeline original.",
+      "allow_editing_after_copy": "Permitir a edição dos estágios após a cópia",
+      "stages_imported_successfully": "Importados {{count}} estágios de {{name}}",
+      "select_at_least_one_stage": "Por favor, selecione pelo menos um estágio para copiar"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por ficheiro",
@@ -3811,8 +3851,13 @@
   "integrations": {
     "google_meet": {
       "name": "Google Meet",
-      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
-      "connected_to": "Connected to {{account}}"
+      "description": "Ligue a sua conta Google Meet para agendar reuniões de forma integrada.",
+      "connected_to": "Ligado a {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "Ligue a sua conta Zoom para agendar e gerir reuniões de vídeo diretamente no CRM.",
+      "connected_to": "Ligado a {{account}}"
     },
     "common": {
       "connection_failed": "Connection failed",

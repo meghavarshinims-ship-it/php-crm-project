@@ -222,6 +222,14 @@ type TrashListModalProps = {
 export function TrashListModal({ isOpen, onClose }: TrashListModalProps) {
   const { data } = useTrashFiles()
 
+  const flattenedData: TrashFilesResponse | undefined = data
+    ? {
+        data: data.pages.flatMap((page) => page.data),
+        total: data.pages[0]?.total ?? 0,
+        nextPageToken: data.pages[data.pages.length - 1]?.nextPageToken ?? null,
+      }
+    : undefined
+
   const onRestore = () => {}
   const onPermanentDelete = () => {}
 
@@ -233,7 +241,7 @@ export function TrashListModal({ isOpen, onClose }: TrashListModalProps) {
         </DialogHeader>
 
         <TrashFilesTable
-          data={data}
+          data={flattenedData}
           onRestore={onRestore}
           onPermanentDelete={onPermanentDelete}
         />

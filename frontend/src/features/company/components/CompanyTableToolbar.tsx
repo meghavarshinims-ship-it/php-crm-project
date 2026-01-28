@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, Search } from 'lucide-react'
+import { CirclePlus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 // import {
@@ -76,7 +76,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
             className='rounded-md bg-[var(--crm-btn-color)] p-2 text-white transition hover:opacity-90'
             variant='default'
           >
-            <Plus /> {t('company.actions.add', { defaultValue: 'Add Company' })}
+            <CirclePlus /> {t('company.actions.add', { defaultValue: 'Add Company' })}
           </Button>
           {/* <TooltipProvider delayDuration={150}>
             <Tooltip>

@@ -427,7 +427,7 @@ export function handleApiError(error: any): string {
       return 'Service temporarily unavailable. Please try again later.'
 
     default:
-      return data?.message || `An error occurred (${status}). Please try again.`
+      return data?.message || data?.error || `An error occurred (${status}). Please try again.`
   }
 }
 
@@ -484,7 +484,7 @@ export function downloadFile(response: AxiosResponse<Blob>, filename: string): v
  * Format file size for display
  */
 export function formatFileSize(bytes: number): string {
-  if (bytes === 0) return '0 Bytes';
+  if (bytes === 0) return '-';
   const k = 1024;
   const sizes = ['Bytes', 'KB', 'MB', 'GB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));

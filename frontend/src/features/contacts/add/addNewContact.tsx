@@ -952,10 +952,10 @@ function AddContact(): React.ReactElement {
           <p className='mt-2 text-sm text-gray-600'>{t("contact.add_contact_form.submitting")}</p>
         </div>
       )}
-      <section className='mt-8 mb-20'>
+      <section className='mt-0 mb-8'>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4' autoComplete='off'>
-            <div className="space-y-8">
+            <div className="space-y-6">
               {/* Profile Picture Upload Section at the top */}
               {!isLoadingFields && (
                 <Card className="p-4 sm:p-6">

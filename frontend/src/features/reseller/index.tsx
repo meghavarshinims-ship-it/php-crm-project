@@ -7,8 +7,8 @@ export default function ResellerList() {
   const { t } = useTranslation()
   return (
     <>
-      <PageHeader>{t("reseller.title", { defaultValue: "Resellers" })}</PageHeader>
-      <Main className='px-4 bg-white pt-3'>
+      <PageHeader className='border-b'>{t("reseller.title", { defaultValue: "Resellers" })}</PageHeader>
+      <Main className='px-4 bg-white pt-0'>
         <div className='px-0 pr-4 pb-0 block sm:hidden'>
             <h1 className="text-lg md:text-lg lg:text-xl font-bold ">{t("reseller.title", { defaultValue: "Resellers" })} </h1>
         </div>

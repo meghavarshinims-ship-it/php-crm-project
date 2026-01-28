@@ -459,8 +459,9 @@
     "newLeads": "العملاء المحتملون الجدد",
     "totalRevenue": "إجمالي الإيرادات",
     "salesPipeline": "خط المبيعات",
-    "openTasks": "المهام المفتوحة",
-    "leadSource": "مصدر الريادة للمكسب",
+    "openTasks": "المهام",
+    "leadSource": "نسبة الفوز",
+    "lead_Source": "مصدر الريادة للمكسب",
     "piplinepercentage": "لا يوجد تغيير مقارنة بالشهر السابق",
     "previousMonth": "مقارنة بالشهر السابق",
     "noChange": "لا يوجد تغيير",
@@ -530,7 +531,9 @@
     "reseller_invoice": "الفاتورة",
     "beta": "بيتا",
     "campaign": "الحملة",
-    "customFields": "الحقول المخصصة"
+    "customFields": "الحقول المخصصة",
+    "archestimely": "أرشستيميلي",
+    "spendio": "سبينديو"
   },
   "contact": {
     "change_status": "تغيير الحالة",
@@ -720,7 +723,7 @@
       "city_title": "اختر المدينة",
       "zip": "الرمز البريدي",
       "zip_title": "أدخل الرمز البريدي",
-      "dnd_all": "منع جميع القنوات",
+      "dnd_all": "عدم الإزعاج",
       "call_voice": "المكالمات والرسائل الصوتية",
       "email": "البريد الإلكتروني",
       "text_msg": "الرسائل النصية",
@@ -1086,6 +1089,7 @@
     "edit_schedule": "تعديل الموعد",
     "choose_calendar": "اختر التقويم",
     "select_calendar": "حدد التقويم",
+    "select_zoom_account": "حدد حساب Zoom",
     "calendar": "التقويم",
     "title_label": "العنوان",
     "enter_title": "أدخل العنوان",
@@ -1158,7 +1162,9 @@
       "meetingUrl": "Meeting URL is required",
       "person_address": "Address is required",
       "description": "Description is required",
-      "teamMember": "Team member is required"
+      "teamMember": "Team member is required",
+      "no_zoom_accounts": "لا توجد حسابات Zoom متصلة.",
+      "no_meeting_link_zoom": "لم يتم إرجاع رابط اجتماع من Zoom"
     },
     "failed_to_fetch_appointment_details": "فشل في جلب تفاصيل الموعد",
     "copy_link": "نسخ الرابط",
@@ -1289,7 +1295,8 @@
       "choose_location": "Choose Location"
     },
     "messages": {
-      "meeting_link_generated": "Meeting link generated successfully"
+      "meeting_link_generated": "Meeting link generated successfully",
+      "will_generate_link_zoom": "سيتم إنشاء رابط اجتماع Zoom تلقائيًا."
     }
   },
   "days": {
@@ -2050,7 +2057,7 @@
     "select_a_template": "اختر قالبًا"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "متصل بـ {{account}}",
     "title": "التكامل",
     "connect": "اتصال",
     "disconnect": "قطع الاتصال",
@@ -2127,7 +2134,26 @@
       "enter_twilio_from": "أدخل رقم الإرسال",
       "enter_twilio_api_key": "أدخل مفتاح الواجهة",
       "enter_twilio_api_secret": "أدخل السر",
-      "enter_twilio_app_sid": "أدخل معرف التطبيق"
+      "enter_twilio_app_sid": "أدخل معرف التطبيق",
+      "connect_modal_title": "ربط حساب تويليو الخاص بك",
+      "connect_modal_desc": "اتبع هذه الخطوات لدمج تويليو مع نظام إدارة علاقات العملاء لدينا وابدأ في التواصل مع عملائك عبر الرسائل النصية والمكالمات.",
+      "step_label_1": "خطوة 1",
+      "step_label_2": "خطوة 2",
+      "step_label_3": "خطوة 3",
+      "step_1": "كيفية ربط تويليو؟",
+      "step_1_detail": "اتبع هذه الخطوات البسيطة في إعدادات نظام إدارة علاقات العملاء:",
+      "step_1_sub_1": "1. انتقل إلى صفحة التكامل باستخدام الزر أدناه.",
+      "step_1_sub_2": "2. حدد بطاقة 'تويليو' في قائمة البرامج.",
+      "step_1_sub_3": "3. انقر على زر 'اتصال' لفتح نافذة الإعدادات.",
+      "step_1_sub_4": "4. املأ الحقول المطلوبة من لوحة تحكم تويليو الخاصة بك.",
+      "fields_to_fill_title": "الحقول المطلوبة:",
+      "fields_list": "معرف الحساب (SID)، ورمز المصادقة، ورقم الإرسال، ومفتاح API، والسر الخاص بـ API، ومعرف التطبيق (App SID).",
+      "step_2": "العثور على بيانات الاعتماد في لوحة تحكم تويليو",
+      "step_2_sub": "قم بتسجيل الدخول إلى حساب تويليو الخاص بك للحصول على مفاتيحك.",
+      "step_3": "اختبار وتفعيل التكامل",
+      "need_help": "هل تحتاج إلى مساعدة؟ اطلع على",
+      "integration_guide": "دليل تويليو API الرسمي.",
+      "open_integration_btn": "الانتقال إلى صفحة التكامل"
     },
     "openai": {
       "name": "أوبن أي آي",
@@ -3235,7 +3261,18 @@
       "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح",
       "label_stages": "عدد المراحل",
       "no_contact_found": "لم يتم العثور على جهات الاتصال",
-      "opportunity_add_error": "حدث خطأ اثناء اضافة الفرصة"
+      "opportunity_add_error": "حدث خطأ اثناء اضافة الفرصة",
+      "pipeline_setup_mode": "وضع إعداد المرحلة",
+      "setup_mode_description": "كيف تريد إعداد المراحل؟",
+      "create_new_stages": "إنشاء مراحل جديدة",
+      "copy_stages_from_existing": "نسخ المراحل من مسار موجود",
+      "reuse_stages_help": "يمكنك إعادة استخدام المراحل من مسار موجود لتوفير الوقت والحفاظ على الاتساق.",
+      "select_pipeline_to_copy": "اختر مسارًا لنسخ المراحل منه",
+      "select_existing_pipeline": "اختر المسار الموجود",
+      "copy_warning": "سيتم نسخ المراحل. التغييرات لن تؤثر على المسار الأصلي.",
+      "allow_editing_after_copy": "السماح بتعديل المراحل بعد النسخ",
+      "stages_imported_successfully": "تم استيراد {{count}} من المراحل من {{name}}",
+      "select_at_least_one_stage": "يرجى اختيار مرحلة واحدة على الأقل لنسخها"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
@@ -4056,8 +4093,13 @@
   "integrations": {
     "google_meet": {
       "name": "Google Meet",
-      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
-      "connected_to": "Connected to {{account}}"
+      "description": "قم بتوصيل حساب Google Meet الخاص بك لجدولة الاجتماعات بسلاسة.",
+      "connected_to": "متصل بـ {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "قم بتوصيل حساب Zoom الخاص بك لجدولة وإدارة اجتماعات الفيديو مباشرة من CRM.",
+      "connected_to": "متصل بـ {{account}}"
     },
     "common": {
       "connection_failed": "Connection failed",

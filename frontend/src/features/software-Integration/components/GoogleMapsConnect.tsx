@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
-import { FaMapMarkedAlt } from "react-icons/fa"
 import { connectGoogleMaps, disconnectGoogleMaps, getMapConfig } from "@/api/maps"
+import GoogleMapsIcon from "@/assets/google-maps.svg"
 //import { useConnectionStatusStore } from "@/stores/connectionStatus"
 import { Loader2 } from "lucide-react"
 
@@ -82,7 +82,7 @@ export function GoogleMapsConnect() {
         <>
             <IntegrationCard
                 name="Google Maps"
-                icon={<FaMapMarkedAlt size={40} className="text-blue-500" />}
+                icon={<img src={GoogleMapsIcon} alt="Google Maps" className="w-10 h-10" />}
                 description={
                     <>
                         Integrate <b>Google Maps</b> for route planning and geocoding.

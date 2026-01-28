@@ -105,6 +105,9 @@ class ContactRequest extends FormRequest
                 "state_id" => ["nullable", Rule::exists("states", "id")],
                 "timezone_id" => ["nullable", Rule::exists("timezones", "id")],
                 "zip_code" => ["nullable", "string", "max:30"],
+                "latitude" => ["nullable", "numeric", "between:-90,90"],
+                "longitude" => ["nullable", "numeric", "between:-180,180"],
+                "geo_status" => ["nullable", "string", "in:pending,success,failed"],
                 "price_range_id" => ["nullable", Rule::exists("tenant.price_ranges", "id")->whereNull("deleted_at")],
                 "financial_fit" => ["nullable", "boolean"],
                 "description" => ["nullable"],
@@ -273,6 +276,8 @@ class ContactRequest extends FormRequest
                 "state_id" => ["nullable", Rule::exists("states", "id")],
                 "timezone_id" => ["nullable", Rule::exists("timezones", "id")],
                 "zip_code" => ["nullable", "string", "max:30"],
+                "latitude" => ["nullable", "numeric", "between:-90,90"],
+                "longitude" => ["nullable", "numeric", "between:-180,180"],
                 "price_range_id" => ["nullable", Rule::exists("tenant.price_ranges", "id")->whereNull("deleted_at")],
                 "financial_fit" => ["nullable", "boolean"],
                 "description" => ["nullable"],
@@ -493,7 +498,7 @@ class ContactRequest extends FormRequest
             "no_of_children", "pipline_id", "dnd_whatsapp", "dnd_sms", "dnd_call", "dnd_mail",
             "priority", "home_budget", "intend_to_buy", "employer_name", "special_instruction",
             "phone_number_country_code", "home_phone_number_country_code", "is_email_verified",
-            "is_business_email_verified", "source", "source_id", "dob", "owner_id"
+            "is_business_email_verified", "source", "source_id", "dob", "owner_id", "latitude", "longitude", "geo_status"
         ];
 
         $payload = $validated->only($nativeFields)->toArray();

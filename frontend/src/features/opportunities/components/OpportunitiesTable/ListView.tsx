@@ -37,7 +37,7 @@ export function ListViewSkeleton() {
                 </div>
 
                 {/* Table Rows */}
-                {Array.from({ length: 12 }).map((_, rowIdx) => (
+                {Array.from({ length: 8 }).map((_, rowIdx) => (
                     <div
                         key={rowIdx}
                         className="flex justify-between items-center p-4 border-t"

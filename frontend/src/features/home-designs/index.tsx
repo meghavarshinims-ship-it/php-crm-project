@@ -27,7 +27,7 @@ export default function HomeDesigns() {
 
   return (
     <EmployeesProvider>
-      <PageHeader>{t('homeDesign.title')}</PageHeader>
+      <PageHeader className='border-b'>{t('homeDesign.title')}</PageHeader>
       <Main className='bg-white py-3 pl-2 pr-1 lg:pl-0 lg:pr-2'>
         <div className='px-2 md:px-2 pr-4 lg:pr-0 lg:px-4 pb-0 block sm:hidden'>
             <h1 className="text-lg md:text-lg lg:text-xl font-bold ">{t('homeDesign.title')}</h1>

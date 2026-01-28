@@ -42,7 +42,7 @@ export const StorageLoadingSkeleton: React.FC<{ viewMode: 'grid' | 'list' }> = (
       {/* Breadcrumbs Skeleton */}
       <div className='flex items-center space-x-2 mb-6'>
         <Skeleton className='h-4 w-16 rounded' />
-        <span className="text-muted-foreground">/</span>
+       
         <Skeleton className='h-4 w-24 rounded' />
       </div>
 
@@ -199,7 +199,7 @@ export default function MediaStorage() {
       format: file.mimetype || 'unknown',
       size: formatFileSize(file.size ?? 0),
       thumbnail: file.thumbnailLink || '',
-      updatedOn: new Date(file.timestamp).toLocaleDateString(),
+      updatedOn: file.timestamp ? new Date(file.timestamp).toLocaleDateString() : '-',
       url: file.webViewLink || '',
       timestamp: file.timestamp,
       fromType: file?.fromType || '',

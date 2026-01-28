@@ -9,6 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { Input } from '@/components/ui/input'
 
 interface TableToolbarProps {
   selectedRowsData: Record<number, boolean>
@@ -43,12 +44,12 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
       <div className="flex justify-between items-center w-full gap-3 flex-col sm:flex-row">
         <div className="relative mr-3 md:mr-0 w-full sm:w-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
-          <input
+          <Input
             type="text"
             placeholder={t("common.search") || "Search"}
             value={searchInput}
             onChange={e => setSearchInput(e.target.value)}
-            className="pl-10 pr-4 py-1.5 border border-gray-300 rounded-md w-full sm:w-72"
+            className="pl-9 pr-4 py-1.5 border border-gray-300 rounded-md w-full sm:w-72 h-[36px]"
           />
         </div>
 

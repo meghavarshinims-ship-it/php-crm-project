@@ -112,14 +112,14 @@ export function NotificationPopup() {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[420px] p-0" align="end">
+      <PopoverContent className="w-[95vw] sm:w-[420px] p-0" align="end">
         <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="font-semibold text-lg">{t("notification.label_notification")}</h3>
+          <h3 className="font-semibold text-sm sm:text-lg">{t("notification.label_notification")}</h3>
           {unreadCount > 0 && (
             <Button
               variant="link"
               size="sm"
-              className="h-auto p-0 text-sm"
+              className="h-auto p-0 text-xs sm:text-sm"
               onClick={markAllAsRead}
             >
               {t("notification.mark_ad_read")}
