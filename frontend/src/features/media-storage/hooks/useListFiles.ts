@@ -19,8 +19,10 @@ export const useListFiles = (params?: ListFilesParams, storage?: STORAGE_PROVIDE
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage) => {
-      // Google Drive Token Pagination
-      if (lastPage.nextPageToken) return lastPage.nextPageToken
+      // Google Drive & Dropbox Token Pagination
+      if (storage === STORAGE_PROVIDERS.GOOGLE_DRIVE || storage === STORAGE_PROVIDERS.DROPBOX) {
+        return lastPage.nextPageToken ?? undefined
+      }
 
       // FilesEntry Page Pagination
       const total = lastPage.meta?.total ?? lastPage.total

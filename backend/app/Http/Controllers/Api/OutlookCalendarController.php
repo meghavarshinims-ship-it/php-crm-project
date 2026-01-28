@@ -199,7 +199,7 @@ class OutlookCalendarController extends Controller
             }
 
             $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            return redirect("{$frontendUrl}/details/params?integration=outlook_calendar&status=success");
+            return redirect("{$frontendUrl}/$tenantIdentifier/integrations");
 
         } catch (\Exception $e) {
             Log::error('Outlook Callback Exception', ['message' => $e->getMessage()]);

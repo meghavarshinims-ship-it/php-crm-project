@@ -160,7 +160,7 @@ const FileIcon = ({
 }
 
 export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
-  const { handleDownloadFile } = useMediaStorage()
+  const { handleDownloadFile, storageProvider } = useMediaStorage()
 
 
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
@@ -301,7 +301,9 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
                   setConfirmDeleteDialog(true)
                 }}
                 handleRestore={handleRestore}
+                handleRestore={handleRestore}
                 isLoadingRestore={loadingRestore}
+                isDropbox={storageProvider?.provider === 'DROPBOX'}
               />
             ))
             ) : (
@@ -410,6 +412,7 @@ interface FileRowProps {
   handleDelete?: () => void
       onCopyLink: (file: string) => void;
   isLoadingRestore?: boolean
+  isDropbox?: boolean
 }
 
 export function FileRow({
@@ -427,6 +430,7 @@ export function FileRow({
   handleRestore,
   isLoadingRestore,
   handleDelete,
+  isDropbox,
 }: FileRowProps) {
   const [actionsOpen, setActionsOpen] = useState(false)
 
@@ -498,6 +502,7 @@ export function FileRow({
                     {t("assets.restore")}
                 </button>
 
+                {!isDropbox && (
                 <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
                   onClick={() => handleDelete?.()}
@@ -505,6 +510,7 @@ export function FileRow({
                   <Trash2 className='h-4 w-4' />
                   {t("assets.delete")}
                 </button>
+                )}
               </>
             ) : (
               <>

@@ -161,6 +161,7 @@ Route::prefix('v1')->group(function () {
     Route::get('google-calendar/callback', [GoogleCalendarController::class, 'callback']);
     Route::get('outlook-calendar/callback', [OutlookCalendarController::class, 'callback']);
     Route::get('zoom/callback', [ZoomController::class, 'callback']);
+    Route::get('slack/callback', [\App\Http\Controllers\Api\SlackMeetingController::class, 'callback']);
     Route::get('dropbox/callback', [DropboxController::class, 'callback']);
 
     Route::prefix('dropdown')->group(function () {
@@ -347,11 +348,28 @@ Route::prefix('v1')->group(function () {
             Route::post('create-meeting', [OutlookCalendarController::class, 'createMeeting']);
         });
 
+        Route::prefix('slack')->group(function () {
+            Route::get('redirect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'redirect']);
+            Route::get('status', [\App\Http\Controllers\Api\SlackMeetingController::class, 'status']);
+            Route::post('disconnect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'disconnect']);
+            
+            Route::get('connected-accounts', [\App\Http\Controllers\Api\SlackMeetingController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [\App\Http\Controllers\Api\SlackMeetingController::class, 'setDefaultAccount']);
+            
+            Route::post('create-meeting', [\App\Http\Controllers\Api\SlackMeetingController::class, 'createMeeting']);
+        });
+
         Route::prefix('zoom')->group(function () {
             Route::get('redirect', [ZoomController::class, 'redirect']);
             Route::get('status', [ZoomController::class, 'status']);
             Route::post('disconnect', [ZoomController::class, 'disconnect']);
+            
+            Route::get('connected-accounts', [ZoomController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [ZoomController::class, 'setDefaultAccount']);
+            
             Route::post('create-meeting', [ZoomController::class, 'createMeeting']);
+            Route::patch('update-meeting/{meetingId}', [ZoomController::class, 'updateMeeting']);
+            Route::delete('delete-meeting/{meetingId}', [ZoomController::class, 'deleteMeeting']);
         });
 
 
@@ -1161,6 +1179,7 @@ Route::prefix('v1')->group(function () {
         Route::post('dropbox/upload', [DropboxController::class, 'upload']);
         Route::post('dropbox/chunk-upload', [DropboxController::class, 'chunkUpload']);
         Route::match(['post', 'put'], 'dropbox/rename/{id}', [DropboxController::class, 'rename'])->where('id', '.*');
+        Route::get('dropbox/view/{id}', [DropboxController::class, 'viewFile'])->where('id', '.*');
         Route::get('dropbox/download/{id}', [DropboxController::class, 'downloadFile'])->where('id', '.*'); // Use wildcard for path
 
 
@@ -1343,6 +1362,9 @@ Route::prefix('v1')->group(function () {
         Route::get('facebookconnect/integration', [FacebookController::class, 'getFacebookIntegration']);
         Route::delete('facebookconnect/integration', [FacebookController::class, 'deleteFacebookIntegration']);
     });
+
+    Route::get('dropbox/thumbnail', [DropboxController::class, 'thumbnail'])->name('api.dropbox.thumbnail');
+    Route::get('dropbox/share/{id}', [DropboxController::class, 'share'])->name('api.dropbox.share')->where('id', '.*');
 });
 
 Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
@@ -1409,6 +1431,9 @@ Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
 Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
 Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
 Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
+
+// Handle preflight requests
+
 // Handle preflight requests
 Route::options('{any}', function () {
     return response()->json([], 200);

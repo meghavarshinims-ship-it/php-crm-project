@@ -35,7 +35,7 @@ class ContactService
     {
         return DB::transaction(function () use ($request) {
 
-            $data = $request->only((new Contact)->getFillable());
+            $data = $request instanceof \App\Http\Requests\ContactRequest ? $request->getContactPayload() : $request->all();
 
             // Handle profile picture upload
             if ($request->hasFile('profile_picture')) {
@@ -50,13 +50,7 @@ class ContactService
 
             $this->syncRelations($contact, $request);
 
-            // Dispatch Geocode Job
-            $tenantIdentifier = request()->attributes->get('requestIdentifier') ?? request()->header('x-tenant');
-            $company = \App\Models\Company::where('identifier', $tenantIdentifier)->first();
-            
-            if ($company) {
-                 \App\Jobs\GeocodeTenantContactJob::dispatch($company->id, $contact->id);
-            }
+
 
             return $contact->load(['tags', 'employees', 'secondaryContacts', 'notes']);
         });
@@ -70,7 +64,7 @@ class ContactService
         return DB::transaction(function () use ($request, $id) {
             $contact = Contact::findOrFail($id);
 
-            $data = $request->only((new Contact)->getFillable());
+            $data = $request instanceof \App\Http\Requests\ContactRequest ? $request->getContactPayload() : $request->all();
 
             // Handle profile picture upload
             if ($request->hasFile('profile_picture')) {
@@ -85,13 +79,7 @@ class ContactService
 
             $this->syncRelations($contact, $request);
 
-            // Dispatch Geocode Job
-            $tenantIdentifier = request()->attributes->get('requestIdentifier') ?? request()->header('x-tenant');
-            $company = \App\Models\Company::where('identifier', $tenantIdentifier)->first();
-            
-            if ($company) {
-                 \App\Jobs\GeocodeTenantContactJob::dispatch($company->id, $contact->id);
-            }
+
 
             return $contact->load(['tags', 'employees', 'secondaryContacts', 'notes']);
         });
@@ -196,25 +184,30 @@ class ContactService
     protected function syncRelations(Contact $contact, Request $request)
     {
         // Tags
-        if ($request->filled('tags')) {
-            $contact->tags()->sync($request->tags);
+        if ($request->has('tags')) {
+            $contact->tags()->sync($request->tags ?? []);
         }
 
         // Employees
-        if ($request->filled('employees')) {
-            $contact->employees()->sync($request->employees);
+        if ($request->has('employees') || $request->has('followers')) {
+            $employees = $request->employees ?? $request->followers ?? [];
+            $contact->employees()->sync($employees);
         }
 
         // Secondary Contacts
-        if ($request->filled('secondary_contacts')) {
+        if ($request->has('secondary_contacts')) {
             $contact->secondaryContacts()->delete();
-            $contact->secondaryContacts()->createMany($request->secondary_contacts);
+            if (!empty($request->secondary_contacts)) {
+                $contact->secondaryContacts()->createMany($request->secondary_contacts);
+            }
         }
 
         // Notes
-        if ($request->filled('notes')) {
+        if ($request->has('notes')) {
             $contact->notes()->delete();
-            $contact->notes()->createMany($request->notes);
+            if (!empty($request->notes)) {
+                $contact->notes()->createMany($request->notes);
+            }
         }
     }
     /**

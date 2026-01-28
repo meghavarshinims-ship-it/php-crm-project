@@ -531,7 +531,9 @@
     "reseller_invoice": "الفاتورة",
     "beta": "بيتا",
     "campaign": "الحملة",
-    "customFields": "الحقول المخصصة"
+    "customFields": "الحقول المخصصة",
+     "archestimely": "أرشستيميلي",
+      "spendio": "سبينديو"
   },
   "contact": {
     "change_status": "تغيير الحالة",
@@ -1087,6 +1089,7 @@
     "edit_schedule": "تعديل الموعد",
     "choose_calendar": "اختر التقويم",
     "select_calendar": "حدد التقويم",
+    "select_zoom_account": "حدد حساب Zoom",
     "calendar": "التقويم",
     "title_label": "العنوان",
     "enter_title": "أدخل العنوان",
@@ -1159,7 +1162,9 @@
       "meetingUrl": "Meeting URL is required",
       "person_address": "Address is required",
       "description": "Description is required",
-      "teamMember": "Team member is required"
+      "teamMember": "Team member is required",
+      "no_zoom_accounts": "لا توجد حسابات Zoom متصلة.",
+      "no_meeting_link_zoom": "لم يتم إرجاع رابط اجتماع من Zoom"
     },
     "failed_to_fetch_appointment_details": "فشل في جلب تفاصيل الموعد",
     "copy_link": "نسخ الرابط",
@@ -1290,7 +1295,8 @@
       "choose_location": "Choose Location"
     },
     "messages": {
-      "meeting_link_generated": "Meeting link generated successfully"
+      "meeting_link_generated": "Meeting link generated successfully",
+      "will_generate_link_zoom": "سيتم إنشاء رابط اجتماع Zoom تلقائيًا."
     }
   },
   "days": {
@@ -2051,7 +2057,7 @@
     "select_a_template": "اختر قالبًا"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "متصل بـ {{account}}",
     "title": "التكامل",
     "connect": "اتصال",
     "disconnect": "قطع الاتصال",
@@ -4068,8 +4074,13 @@
   "integrations": {
     "google_meet": {
       "name": "Google Meet",
-      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
-      "connected_to": "Connected to {{account}}"
+      "description": "قم بتوصيل حساب Google Meet الخاص بك لجدولة الاجتماعات بسلاسة.",
+      "connected_to": "متصل بـ {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "قم بتوصيل حساب Zoom الخاص بك لجدولة وإدارة اجتماعات الفيديو مباشرة من CRM.",
+      "connected_to": "متصل بـ {{account}}"
     },
     "common": {
       "connection_failed": "Connection failed",

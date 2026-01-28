@@ -516,7 +516,9 @@
     "reseller_invoice": "Fatura",
     "beta": "Beta",
     "campaign": "Campanha",
-    "customFields": "Campos Personalizados"
+    "customFields": "Campos Personalizados",
+    "archestimely": "Arquiestimely",
+  "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Alterar Estado",
@@ -1085,6 +1087,7 @@
     "edit_schedule": "Editar Agendamento",
     "choose_calendar": "Escolher Calendário",
     "select_calendar": "Selecionar Calendário",
+    "select_zoom_account": "Selecionar conta Zoom",
     "calendar": "Calendário",
     "title_label": "Título",
     "enter_title": "Introduzir título",
@@ -1148,7 +1151,9 @@
       "invalid_slot": "Seleção de horário inválida",
       "meeting_link_required": "O link da reunião é obrigatório",
       "address_required": "A morada é obrigatória",
-      "required_all_fields": "Por favor, preencha todos os campos obrigatórios"
+      "required_all_fields": "Por favor, preencha todos os campos obrigatórios",
+      "no_zoom_accounts": "Nenhuma conta Zoom ligada.",
+      "no_meeting_link_zoom": "Nenhum link de reunião devolvido pelo Zoom"
     },
     "failed_to_fetch_appointment_details": "Falha ao obter os detalhes do compromisso",
     "copy_link": "Copiar Link",
@@ -1271,6 +1276,10 @@
       "slot_interval_type_required": "Selecione o tipo de intervalo de horários",
       "custom_url_required": "O URL personalizado é obrigatório",
       "meeting_color_required": "Por favor, selecione a cor da reunião"
+    },
+    "messages": {
+      "meeting_link_generated": "Link da reunião gerado com sucesso",
+      "will_generate_link_zoom": "Um link de reunião Zoom será gerado automaticamente."
     }
   },
   "days": {
@@ -2050,7 +2059,7 @@
     "select_a_template": "Selecionar um modelo"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "Ligado a {{account}}",
     "title": "Integração",
     "connect": "Ligar",
     "disconnect": "Desligar",
@@ -3823,8 +3832,13 @@
   "integrations": {
     "google_meet": {
       "name": "Google Meet",
-      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
-      "connected_to": "Connected to {{account}}"
+      "description": "Ligue a sua conta Google Meet para agendar reuniões de forma integrada.",
+      "connected_to": "Ligado a {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "Ligue a sua conta Zoom para agendar e gerir reuniões de vídeo diretamente no CRM.",
+      "connected_to": "Ligado a {{account}}"
     },
     "common": {
       "connection_failed": "Connection failed",

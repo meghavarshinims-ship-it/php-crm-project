@@ -130,68 +130,74 @@ class DropboxController extends Controller
     {
         $lang = $request->input('lang', 'en');
         $path = $request->input('folder', ''); // Dropbox root is empty string
-        if ($path === 'root') {
-             $path = '';
-        } elseif ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
-             $path = '/' . $path;
-        }
+        $search = trim($request->input('search', ''));
+        $sortBy = $request->input('sort_by', 'name'); 
+        $sortDirection = strtolower($request->input('sort_direction', 'asc'));
+        
+        $sortBy = $request->input('sort_by', 'name'); 
+        $sortDirection = strtolower($request->input('sort_direction', 'asc'));
+        
+        // Pass raw folder param to fetchFromDropbox (handles decoding)
+        $path = $request->input('folder', '');
+
         $cursor = $request->input('cursor') ?? $request->input('pageToken');
         $pageSize = (int)$request->input('per_page', 50);
+
+        // Check if cursor is a custom page token
+        $cursorPage = 1;
+        if ($cursor) {
+            $decoded = json_decode(base64_decode($cursor), true);
+            if (is_array($decoded) && isset($decoded['page'])) {
+                 $cursorPage = (int)$decoded['page'];
+            }
+        }
 
         try {
             $token = $this->getValidToken();
 
-            if ($cursor) {
-                $response = Http::withToken($token)
-                    ->post('https://api.dropboxapi.com/2/files/list_folder/continue', [
-                        'cursor' => $cursor,
-                    ]);
-            } else {
-                $response = Http::withToken($token)
-                    ->post('https://api.dropboxapi.com/2/files/list_folder', [
-                        'path' => $path === 'root' ? '' : $path,
-                        'recursive' => false,
-                        'include_media_info' => true,
-                        'limit' => $pageSize,
-                    ]);
-            }
+            // Unified Fetch
+            $allItems = $this->fetchFromDropbox($token, $path, $search);
 
-            if (!$response->successful()) {
-                throw new \Exception($response->body());
-            }
-
-            $data = $response->json();
             $formatted = [];
-
-            foreach ($data['entries'] as $entry) {
-                if ($entry['.tag'] === 'file') {
+            foreach ($allItems as $entry) {
+                if (($entry['.tag'] ?? '') === 'file') {
                     $formatted[] = [
-                        'id' => $entry['id'],
+                        'id' => $this->encodePath($entry['id']),
                         'name' => $entry['name'],
                         'mimetype' => pathinfo($entry['name'], PATHINFO_EXTENSION),
                         'size' => $entry['size'],
                         'size_formatted' => $this->formatFileSize($entry['size']),
-                        'timestamp' => $entry['server_modified'],
-                        'date_formatted' => date('M j, Y', strtotime($entry['server_modified'])),
-                        'path' => $entry['path_display'],
+                        'timestamp' => $entry['server_modified'] ?? null,
+                        'date_formatted' => isset($entry['server_modified']) ? date('M j, Y', strtotime($entry['server_modified'])) : '-',
+                        'path' => $this->encodePath($entry['path_display']),
+                        'thumbnailLink' => $this->generateSignedUrl('api.dropbox.thumbnail', $entry['path_display']),
+                        'webViewLink' => $this->generateSignedUrl('api.dropbox.share', $entry['path_display']),
                         'fromType' => 'DROPBOX',
                     ];
                 }
             }
-            
-            // $pageSize is already defined above
 
+            // Sort
+            $this->applySorting($formatted, $sortBy, $sortDirection);
+
+            // Paginate
+            $page = $cursorPage > 1 ? $cursorPage : (int)$request->input('page', 1);
+            $offset = ($page - 1) * $pageSize;
+            $paginated = array_slice($formatted, $offset, $pageSize);
+            $totalItems = count($formatted);
+            $hasMore = ($offset + $pageSize) < $totalItems;
+            $nextCursor = $hasMore ? base64_encode(json_encode(['page' => $page + 1])) : null;
 
             return response()->json([
-                'data'           => $formatted,
+                'data'           => $paginated,
                 'per_page'       => $pageSize,
-                'current_page'   => 1, // Dropbox uses cursors
+                'current_page'   => $page,
                 'current_folder' => $path,
-                'nextPageToken'  => $data['has_more'] ? ($data['cursor'] ?? null) : null,
-                'total'          => $data['has_more'] ? 1000 : count($formatted), 
+                'nextPageToken'  => $hasMore ? $nextCursor : null,
+                'total'          => $totalItems, 
                 'meta' => [
-                    'nextPageToken' => $data['has_more'] ? ($data['cursor'] ?? null) : null,
-                    'has_more'      => $data['has_more']
+                    'nextPageToken' => $hasMore ? $nextCursor : null,
+                    'has_more'      => $hasMore
                 ]
             ]);
 
@@ -202,44 +208,63 @@ class DropboxController extends Controller
 
     public function listFolders(Request $request)
     {
-        $path = $request->input('folder', '');
+        $folderParam = $request->input('folder', '');
+        $search = trim($request->input('search', ''));
+        $sortBy = $request->input('sort_by', 'name'); 
+        $sortDirection = strtolower($request->input('sort_direction', 'asc'));
+
+        $sortDirection = strtolower($request->input('sort_direction', 'asc'));
+
+        // Pass raw folder param to fetchFromDropbox (it handles decoding)
+        // Check for breadcrumbs separately
+        $path = $folderParam;
         
-        if ($path === 'root') {
-             $path = '';
-        } elseif ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
-             $path = '/' . $path;
+        $breadcrumbPath = '';
+        if ($folderParam !== 'root') {
+             $d = $this->decodePath($folderParam);
+             $breadcrumbPath = $d !== null ? $d : $folderParam;
+             // normalize for breadcrumb parsing
+              if ($breadcrumbPath && !str_starts_with($breadcrumbPath, '/') && !str_starts_with($breadcrumbPath, 'id:')) {
+                   $breadcrumbPath = '/' . $breadcrumbPath;
+              }
         }
 
         try {
             $token = $this->getValidToken();
 
-            $response = Http::withToken($token)
-                ->post('https://api.dropboxapi.com/2/files/list_folder', [
-                    'path' => $path === 'root' ? '' : $path,
-                    'recursive' => false,
-                ]);
+            // Unified Fetch
+            $allItems = $this->fetchFromDropbox($token, $path, $search);
 
-            if (!$response->successful()) {
-                throw new \Exception($response->body());
+            $folders = [];
+            foreach ($allItems as $entry) {
+                if (($entry['.tag'] ?? '') === 'folder') {
+                    $folders[] = [
+                        'id' => $this->encodePath($entry['id']), 
+                        'name' => $entry['name'],
+                        'path' => $this->encodePath($entry['path_display']),
+                        'size' => 0
+                    ];
+                }
             }
 
-            $data = $response->json();
-            $folders = [];
+            // Sort
+            $this->applySorting($folders, $sortBy, $sortDirection);
 
-            foreach ($data['entries'] as $entry) {
-                if ($entry['.tag'] === 'folder') {
-                    $folders[] = [
-                        'id' => $entry['path_display'], // Navigate by path for breadcrumbs support
-                        'name' => $entry['name'],
-                        'path' => $entry['path_display'],
-                    ];
+            // If we are navigating by ID, we need to resolve the path for breadcrumbs
+            if ($path !== 'root' && str_starts_with($this->decodePath($path) ?? '', 'id:')) {
+                $metaRes = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                        'path' => $this->decodePath($path)
+                    ]);
+                if ($metaRes->successful()) {
+                    $breadcrumbPath = $metaRes->json()['path_display'];
                 }
             }
 
             return response()->json([
                 'folders' => $folders,
                 'current_folder' => $path === '' ? 'root' : $path,
-                'breadcrumbs' => $this->buildBreadcrumbs($path),
+                'breadcrumbs' => $this->buildBreadcrumbs($breadcrumbPath),
             ]);
 
         } catch (\Exception $e) {
@@ -260,12 +285,35 @@ class DropboxController extends Controller
         foreach ($parts as $part) {
             $currentPath .= '/' . $part;
             $breadcrumbs[] = [
-                'id' => $currentPath,
+                'id' => $this->encodePath($currentPath), // Encode breadcrumb link too!
                 'name' => $part,
             ];
         }
 
         return $breadcrumbs;
+    }
+
+    private function encodePath($path)
+    {
+        if (!$path) return '';
+        // URL-safe Base64: + -> -, / -> _, remove =
+        return rtrim(strtr(base64_encode($path), '+/', '-_'), '=');
+    }
+
+    private function decodePath($encoded)
+    {
+        if (!$encoded || $encoded === 'root') return '';
+        // Add padding back if needed
+        $decoded = base64_decode(strtr($encoded, '-_', '+/'), true);
+        
+        // Strict check: Must be valid Base64 AND produce valid UTF-8 string
+        if ($decoded === false) return null; 
+        
+        if (!mb_check_encoding($decoded, 'UTF-8')) {
+            return null; // Decoded to binary garbage, so it wasn't a valid encoded path
+        }
+
+        return $decoded;
     }
 
     private function getValidToken()
@@ -317,9 +365,12 @@ class DropboxController extends Controller
             try {
                 $token = $this->getValidToken();
 
+                $decoded = $this->decodePath($id);
+                $path = $decoded !== null ? $decoded : $id;
+
                 $response = Http::withToken($token)
                     ->post('https://api.dropboxapi.com/2/files/delete_v2', [
-                        'path' => $id,
+                        'path' => $path,
                     ]);
 
                 if (!$response->successful()) {
@@ -337,144 +388,125 @@ class DropboxController extends Controller
 
     public function listTrash(Request $request)
     {
-        $lang = $request->input('lang', 'en');
         $status = $this->resolver->status();
-
         if ($status['provider'] !== MediaStorageSetting::PROVIDER_DROPBOX) {
             return response()->json(['data' => [], 'meta' => []]);
         }
 
         try {
             $token = $this->getValidToken();
-            $search = $request->input('search');
-            $perPage = (int) $request->input('per_page', 50);
-            
-            // Accept cursor from frontend. Frontend might send 'cursor' or 'nextPageToken'.
-            // Based on listFiles, standard seems to be 'cursor'.
-            // If frontend sends page=N, we are ignoring it generally for Dropbox.
-            $initialCursor = $request->input('cursor') ?? $request->input('pageToken'); 
+            $search = trim($request->input('search', ''));
+            $sortBy = $request->input('sort_by', 'name'); 
+            $sortDirection = strtolower($request->input('sort_direction', 'asc'));
+            $perPage = (int)$request->input('per_page', 50);
 
-            $formatted = [];
-            $hasMore = false;
+            // Use the unified fetch logic but force it to look at root and include deleted
+            // Note: fetchFromDropbox doesn't support include_deleted yet, let's do it here
+            $allItems = [];
+            $maxItems = 1000;
             $cursor = null;
-
-            if ($search) {
-                // Use search_v2 if query is present
-                $response = Http::withToken($token)
-                    ->post('https://api.dropboxapi.com/2/files/search_v2', [
-                        'query' => $search,
-                        'options' => [
-                            'file_status' => 'deleted', // Only deleted
-                            'filename_only' => true,
-                            'max_results' => $perPage
-                        ]
-                    ]);
-
-                if (!$response->successful()) {
-                    throw new \Exception($response->body());
+            $hasMore = true;
+            $loopCount = 0;
+            
+            // Check if cursor is a custom page token
+            $cursorPage = 1;
+            $requestCursor = $request->input('cursor') ?? $request->input('pageToken');
+            if ($requestCursor) {
+                $decoded = json_decode(base64_decode($requestCursor), true);
+                if (is_array($decoded) && isset($decoded['page'])) {
+                     $cursorPage = (int)$decoded['page'];
                 }
-
-                $data = $response->json();
-                $hasMore = $data['has_more'] ?? false;
-                
-                foreach ($data['matches'] as $match) {
-                    $meta = $match['metadata']['metadata'] ?? $match['metadata'];
-                    if (!isset($meta['name'])) continue;
-                    $formatted[] = $this->formatTrashItem($meta);
-                }
-
-            } else {
-                // Fallback: List ALL items recursively to find deleted ones.
-                // Scan Loop: Dropbox returns mixed active/deleted. We want only deleted.
-                // If we just fetch 200, we might get 200 active files and 0 deleted.
-                // So we loop until we have enough deleted items or run out of files.
-
-                $collectedTrash = [];
-                $loopLimit = 10; // Safety break (e.g. max 2000 items scanned)
-                $loops = 0;
-                $currentCursor = $initialCursor; 
-                
-                $hasMoreDropbox = true;
-                
-                // If we are starting with a cursor, hasMore is effectively true (implied) unless API says no later
-                // But loop condition needs initial true.
-                
-                while (count($collectedTrash) < $perPage && $hasMoreDropbox && $loops < $loopLimit) {
-                    $loops++;
-                    
-                    if ($currentCursor) {
-                        $response = Http::withToken($token)
-                            ->post('https://api.dropboxapi.com/2/files/list_folder/continue', [
-                                'cursor' => $currentCursor
-                            ]);
-                    } else {
-                        $response = Http::withToken($token)
-                             ->post('https://api.dropboxapi.com/2/files/list_folder', [
-                                'path' => '', // Root
-                                'recursive' => true,
-                                'include_deleted' => true,
-                                'limit' => 200
-                            ]);
-                    }
-
-                    if (!$response->successful()) {
-                         throw new \Exception($response->body());
-                    }
-
-                    $rData = $response->json();
-                    $currentCursor = $rData['cursor']; // Update cursor for next loop/request
-                    $hasMoreDropbox = $rData['has_more'];
-
-                    foreach ($rData['entries'] as $entry) {
-                        if (($entry['.tag'] ?? '') === 'deleted') {
-                            $collectedTrash[] = $this->formatTrashItem($entry);
-                            if (count($collectedTrash) >= $perPage) break;
-                        }
-                    }
-                    
-                    // Break if we run out of items from Dropbox
-                    if (!$hasMoreDropbox) {
-                        break;
-                    }
-                }
-                
-                $formatted = array_slice($collectedTrash, 0, $perPage);
-                $hasMore = $hasMoreDropbox; 
-                $cursor = $currentCursor;
             }
 
+            while ($hasMore && count($allItems) < $maxItems && $loopCount < 20) {
+                $loopCount++;
+                if ($cursor) {
+                     $response = Http::withToken($token)->post('https://api.dropboxapi.com/2/files/list_folder/continue', ['cursor' => $cursor]);
+                } else {
+                     $response = Http::withToken($token)->post('https://api.dropboxapi.com/2/files/list_folder', [
+                         'path' => '', // root
+                         'recursive' => false, // STRICTLY NON-RECURSIVE
+                         'include_deleted' => true,
+                         'limit' => 1000
+                     ]);
+                }
+                
+                if (!$response->successful()) break;
+                
+                $data = $response->json();
+                foreach ($data['entries'] as $entry) {
+                    if (($entry['.tag'] ?? '') === 'deleted') {
+                        if ($search) {
+                            if (stripos($entry['name'], $search) !== false) {
+                                $allItems[] = $entry;
+                            }
+                        } else {
+                            $allItems[] = $entry;
+                        }
+                    }
+                    if (count($allItems) >= $maxItems) break;
+                }
+                
+                $hasMore = $data['has_more'] ?? false;
+                $cursor = $data['cursor'] ?? null;
+            }
+
+            // Filter & Format
+            $formattedTrash = [];
+            foreach ($allItems as $entry) {
+                $formattedTrash[] = $this->formatTrashItem($entry);
+            }
+
+            // Sort
+            $this->applySorting($formattedTrash, $sortBy, $sortDirection);
+
+            // Paginate
+            $page = $cursorPage;
+            $offset = ($page - 1) * $perPage;
+            $result = array_slice($formattedTrash, $offset, $perPage);
+            $total = count($formattedTrash);
+            $hasMorePages = ($offset + $perPage) < $total;
+            $nextCursor = $hasMorePages ? base64_encode(json_encode(['page' => $page + 1])) : null;
+
             return response()->json([
-                'data' => $formatted,
-                'nextPageToken' => $hasMore ? $cursor : null,
+                'data' => $result,
+                'nextPageToken' => $nextCursor,
                 'meta' => [
                     'per_page' => $perPage,
-                    'has_more' => $hasMore,
-                    'nextPageToken' => $hasMore ? $cursor : null
+                    'has_more' => $hasMorePages,
+                    'current_page' => $page,
+                    'nextPageToken' => $nextCursor
                 ],
                 'current_folder' => 'trash'
             ]);
 
         } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'dropbox_error',
-                'message' => $e->getMessage()
-            ], 403);
+            return response()->json(['error' => $e->getMessage()], 403);
         }
     }
 
     private function formatTrashItem($meta)
     {
+        $pathDisplay = $meta['path_display'] ?? $meta['path_lower'] ?? $meta['name'];
+        // Dropbox deleted items metadata usually doesn't include size or timestamp
+        
+        $isFolder = ($meta['.tag'] ?? '') === 'folder';
+        $size = $meta['size'] ?? 0;
+        $hasValidSize = isset($meta['size']) && $meta['size'] > 0;
+        
         return [
-            'id' => $meta['path_display'] ?? $meta['path_lower'] ?? $meta['name'], 
+            'id' => $this->encodePath($pathDisplay), 
             'name' => $meta['name'],
             'mimetype' => isset($meta['name']) ? pathinfo($meta['name'], PATHINFO_EXTENSION) : 'unknown',
-            'size' => $meta['size'] ?? 0,
-            'size_formatted' => $this->formatFileSize($meta['size'] ?? 0),
+            'size' => $size,
+            'size_formatted' => $isFolder ? '-' : ($hasValidSize ? $this->formatFileSize($size) : '-'),
             'timestamp' => $meta['server_modified'] ?? null,
-            'date_formatted' => $this->formatDate($meta['server_modified'] ?? null),
-            'path' => $meta['path_display'] ?? '',
+            'date_formatted' => isset($meta['server_modified']) ? $this->formatDate($meta['server_modified']) : '-',
+            'path' => $this->encodePath($pathDisplay),
+            'thumbnailLink' => $isFolder ? null : $this->generateSignedUrl('api.dropbox.thumbnail', $pathDisplay),
+            'webViewLink' => $isFolder ? null : $this->generateSignedUrl('api.dropbox.share', $pathDisplay),
             'fromType' => 'DROPBOX',
-            'is_folder' => ($meta['.tag'] ?? '') === 'folder', // Deleted items might store original type tag differently or not at all
+            'is_folder' => $isFolder, 
             'is_deleted' => true
         ];
     }
@@ -489,12 +521,15 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
+            
+            $decoded = $this->decodePath($id);
+            $path = $decoded !== null ? $decoded : $id;
 
             // 1. Get revisions to find the latest valid one
             // Note: This fails for folders with 'path/not_file'
             $revResponse = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/list_revisions', [
-                    'path' => $id,
+                    'path' => $path,
                     'limit' => 1
                 ]);
 
@@ -510,10 +545,13 @@ class DropboxController extends Controller
                     // 2. List deleted files inside it (recursive check via list_folder inc_deleted=true).
                     // 3. Restore each deleted file found.
 
+                    // Ensure parent exists before re-creating
+                    $this->ensureParentExists($token, $path);
+
                     // Step 1: Create
                     $createRes = Http::withToken($token)
                     ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
-                        'path' => $id,
+                        'path' => $path,
                         'autorename' => false 
                     ]);
                     
@@ -523,9 +561,7 @@ class DropboxController extends Controller
                     }
 
                     // Step 2: List deleted contents
-                    // We look into the folder we just ensured exists. 
-                    // include_deleted = true will show us the old deleted files.
-                    // We use pagination to ensure we get ALL files, not just the first 100.
+                    // ... (rest of the logic remains same)
                     
                     $allEntries = [];
                     $hasMore = true;
@@ -540,33 +576,27 @@ class DropboxController extends Controller
                         } else {
                             $listRes = Http::withToken($token)
                                 ->post('https://api.dropboxapi.com/2/files/list_folder', [
-                                    'path' => $id,
+                                    'path' => $path,
                                     'recursive' => true,
                                     'include_deleted' => true,
-                                    'limit' => 200 // Higher efficiency per request
+                                    'limit' => 200 
                                 ]);
                         }
 
                         if (!$listRes->successful()) {
-                            // If listing fails mid-way, we stop but return what we managed so far?
-                            // Or throw? throwing is safer to indicate partial failure.
                             throw new \Exception('Failed to list deleted contents: ' . $listRes->body());
                         }
 
                         $data = $listRes->json();
-                        $currentEntries = $data['entries'];
-                        $allEntries = array_merge($allEntries, $currentEntries);
-                        
+                        $allEntries = array_merge($allEntries, $data['entries']);
                         $hasMore = $data['has_more'];
                         $cursor = $data['cursor'] ?? null;
                     }
 
                     $restoredCount = 0;
-
                     foreach ($allEntries as $entry) {
                         if (($entry['.tag'] ?? '') === 'deleted') {
                             $itemPath = $entry['path_display'] ?? $entry['path_lower'];
-                            
                             try {
                                 $this->restoreFileDirectly($token, $itemPath);
                                 $restoredCount++;
@@ -591,16 +621,11 @@ class DropboxController extends Controller
 
             $latestRev = $entries[0]['rev'];
 
-            // 2. Restore
-            $response = Http::withToken($token)
-                ->post('https://api.dropboxapi.com/2/files/restore', [
-                    'path' => $id,
-                    'rev' => $latestRev
-                ]);
+            // Before restoring file, ensure parent exists
+            $this->ensureParentExists($token, $path);
 
-            if (!$response->successful()) {
-                throw new \Exception('Restore failed: ' . $response->body());
-            }
+            // 2. Restore (using helper with retry)
+            $this->dropboxRestoreWithRetry($token, $path, $latestRev);
 
             return response()->json(['message' => 'Restored']);
 
@@ -622,11 +647,7 @@ class DropboxController extends Controller
             $e = $revRes->json()['entries'][0] ?? null;
             if ($e) {
                 // Restore using latest rev found (which should be the one before deletion)
-                Http::withToken($token)
-                ->post('https://api.dropboxapi.com/2/files/restore', [
-                    'path' => $path,
-                    'rev' => $e['rev']
-                ]);
+                $this->dropboxRestoreWithRetry($token, $path, $e['rev']);
             } else {
                 // If no revisions, maybe it is a FOLDER?
                 // If it's a folder, we just create it.
@@ -663,9 +684,12 @@ class DropboxController extends Controller
         try {
             $token = $this->getValidToken();
 
+            $decoded = $this->decodePath($id);
+            $path = $decoded !== null ? $decoded : $id;
+
             $response = Http::withToken($token)
                 ->post('https://api.dropboxapi.com/2/files/permanently_delete', [
-                    'path' => $id
+                    'path' => $path
                 ]);
 
             if (!$response->successful()) {
@@ -704,7 +728,11 @@ class DropboxController extends Controller
             $chunkIndex  = (int)$request->chunk_index;
             $totalChunks = (int)$request->total_chunks;
             $totalSize   = (int)$request->total_size;
-            $parentId    = $request->parent_id ?: "";
+            
+            $inputParentId = $request->parent_id ?: "";
+            $decodedParent = $this->decodePath($inputParentId);
+            $parentId      = $decodedParent !== null ? $decodedParent : $inputParentId;
+
             if ($parentId === 'root') $parentId = "";
 
             $sessionKey = "dropbox_chunk_session_" . md5($fileName . $parentId . auth()->id());
@@ -730,10 +758,11 @@ class DropboxController extends Controller
                 }
 
                 $data = $response->json();
+                
                 return response()->json([
                     'message' => 'Upload complete',
                     'file' => [
-                        'id' => $data['path_display'], // or id
+                        'id' => $this->encodePath($data['id']), 
                         'name' => $data['name'],
                         'size' => $data['size'],
                         'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION),
@@ -843,7 +872,7 @@ class DropboxController extends Controller
             return response()->json([
                 'message' => 'File upload complete',
                 'file' => [
-                    'id' => $data['path_display'],
+                    'id' => $this->encodePath($data['id']),
                     'name' => $data['name'],
                     'size' => $data['size'],
                     'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION),
@@ -907,7 +936,11 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
-            $path = $request->input('parent_id', ''); 
+            $pathInput = $request->input('parent_id', '');
+            
+            $decodedPath = $this->decodePath($pathInput);
+            $path = $decodedPath !== null ? $decodedPath : $pathInput;
+
             if ($path === 'root') $path = '';
             
             // Ensure absolute path for parent if not empty
@@ -928,11 +961,12 @@ class DropboxController extends Controller
             }
 
             $data = $response->json();
-            
+                        
             return response()->json([
                 'message' => 'Folder created',
-                'id' => $data['metadata']['path_display'],
-                'name' => $data['metadata']['name']
+                'id' => $this->encodePath($data['metadata']['id']),
+                'name' => $data['metadata']['name'],
+                'path' => $this->encodePath($data['metadata']['path_display'])
             ]);
 
         } catch (\Exception $e) {
@@ -955,11 +989,8 @@ class DropboxController extends Controller
         try {
             $token = $this->getValidToken();
             
-            // Allow renaming by ID or path. Dropbox uses paths largely.
-            // If $id is a path like "/folder/file.txt", we just need the new path.
-            // We assume $id is the full path.
-            
-            $oldPath = $id;
+            $decoded = $this->decodePath($id);
+            $oldPath = $decoded !== null ? $decoded : $id;
             
             // If ID is provided, we must get the current path to know the parent folder
             if (str_starts_with($oldPath, 'id:')) {
@@ -995,9 +1026,10 @@ class DropboxController extends Controller
 
             return response()->json([
                 'message' => 'Renamed successfully',
-                'name' => $data['metadata']['name']
+                'id' => $this->encodePath($data['metadata']['id']),
+                'name' => $data['metadata']['name'],
+                'path' => $this->encodePath($data['metadata']['path_display'])
             ]);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 403);
         }
@@ -1019,7 +1051,11 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
-            $parentId = $request->input('parent_id', '');
+            $parentIdInput = $request->input('parent_id', '');
+            
+            $decodedParent = $this->decodePath($parentIdInput);
+            $parentId = $decodedParent !== null ? $decodedParent : $parentIdInput;
+            
             if ($parentId === 'root') $parentId = '';
 
             // Ensure absolute path for parent if not empty
@@ -1058,13 +1094,15 @@ class DropboxController extends Controller
                  $data = $response->json();
                  
                  $uploadedList[] = [
-                     'id' => $data['path_display'],
+                     'id' => $this->encodePath($data['id']),
                      'name' => $data['name'],
                      'size' => $data['size'],
                      'mimetype' => pathinfo($data['name'], PATHINFO_EXTENSION), // Approximation
                      'timestamp' => $data['server_modified']
                  ];
             }
+
+
 
             return response()->json([
                 'message' => 'Uploaded',
@@ -1074,6 +1112,257 @@ class DropboxController extends Controller
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 403);
         }
+    }
+
+    public function viewFile($id)
+    {
+        $status = $this->resolver->status();
+
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_DROPBOX) {
+            return response()->json(['error' => 'Provider not supported'], 400);
+        }
+
+        try {
+            $token = $this->getValidToken();
+            $decoded = $this->decodePath($id);
+            $path = $decoded !== null ? $decoded : $id;
+
+            // 1. Get metadata to find name and check if it's a file
+            $metaRes = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                    'path' => $path
+                ]);
+
+            if (!$metaRes->successful()) {
+                throw new \Exception('Failed to get metadata: ' . $metaRes->body());
+            }
+
+            $metadata = $metaRes->json();
+
+            // 2. Get temporary link for direct download/view
+            $linkRes = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/get_temporary_link', [
+                    'path' => $path
+                ]);
+
+            if (!$linkRes->successful()) {
+                throw new \Exception('Failed to get temporary link: ' . $linkRes->body());
+            }
+
+            $linkData = $linkRes->json();
+
+            // 3. Prepare response
+            return response()->json([
+                'id' => $id,
+                'name' => $metadata['name'],
+                'mime_type' => 'application/octet-stream', 
+                'thumbnail' => $this->generateSignedUrl('api.dropbox.thumbnail', $path),
+                'view_url'   => $linkData['link'],
+                'download_url' => $linkData['link'],
+                'webViewLink' => $this->generateSignedUrl('api.dropbox.share', $path),
+                'message' => 'Links generated successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
+    public function thumbnail(Request $request)
+    {
+        $pathParam = $request->input('path');
+        $signature = $request->input('sig');
+        $userId    = $request->input('u');
+        $tenantId  = $request->input('t');
+
+        if (!$pathParam || !$signature || !$userId || !$tenantId) {
+            return response()->json(['error' => 'Invalid request'], 400);
+        }
+
+        // Verify signature
+        $expectedSig = hash_hmac('sha256', $pathParam . $userId . $tenantId, config('app.key'));
+        if (!hash_equals($expectedSig, $signature)) {
+            return response()->json(['error' => 'Invalid signature'], 403);
+        }
+
+        try {
+            \Illuminate\Support\Facades\Log::info('Dropbox Thumbnail Request:', [
+                'path' => $pathParam,
+                'userId' => $userId,
+                'tenantId' => $tenantId,
+                'sig' => $signature
+            ]);
+
+            // Switch to tenant database
+            $company = MasterCompany::where('identifier', $tenantId)->first();
+            if (!$company) {
+                \Illuminate\Support\Facades\Log::error("Tenant not found: $tenantId");
+                throw new \Exception('Tenant not found');
+            }
+
+            Config::set('database.connections.tenant.database', $company->database_name);
+            DB::purge('tenant');
+            DB::reconnect('tenant');
+
+            // Get token for the specific user
+            $integration = DropboxIntegration::on('tenant')->where('user_id', $userId)->first();
+            if (!$integration) {
+                \Illuminate\Support\Facades\Log::error("Dropbox integration not found for user: $userId in tenant: $tenantId");
+                throw new \Exception('Integration not found');
+            }
+            
+            if ($integration->token_expires_at && $integration->token_expires_at->isPast()) {
+                $token = $this->refreshToken($integration);
+            } else {
+                $token = $integration->access_token;
+            }
+
+            $decoded = $this->decodePath($pathParam);
+            $path = $decoded !== null ? $decoded : $pathParam;
+
+            if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
+                $path = '/' . $path;
+            }
+
+            // Determine format for Dropbox API
+            $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+            $format = ($ext === 'png') ? 'png' : 'jpeg';
+
+            $response = Http::withToken($token)
+                ->withHeaders([
+                    'Dropbox-API-Arg' => json_encode([
+                        'path' => $path,
+                        'format' => $format,
+                        'size' => 'w640h480'
+                    ]),
+                    'Content-Type' => 'application/octet-stream',
+                ])
+                ->withBody('', 'application/octet-stream')
+                ->post('https://content.dropboxapi.com/2/files/get_thumbnail');
+
+            if (!$response->successful()) {
+                \Illuminate\Support\Facades\Log::error("Dropbox API Thumbnail error for $path: " . $response->body());
+                return response()->json(['error' => 'Thumbnail not available'], 404);
+            }
+
+            return response($response->body(), 200)
+                ->header('Content-Type', 'image/' . $format)
+                ->header('Cache-Control', 'public, max-age=86400');
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
+    public function share(Request $request, $id)
+    {
+        $pathParam = $id; // ID is the path from route
+        $signature = $request->input('sig');
+        $userId    = $request->input('u');
+        $tenantId  = $request->input('t');
+
+        if (!$pathParam || !$signature || !$userId || !$tenantId) {
+            return response()->json(['error' => 'Invalid request'], 400);
+        }
+
+        // Verify signature
+        $expectedSig = hash_hmac('sha256', $pathParam . $userId . $tenantId, config('app.key'));
+        if (!hash_equals($expectedSig, $signature)) {
+            return response()->json(['error' => 'Invalid signature'], 403);
+        }
+
+        try {
+             // Switch to tenant database
+             $company = MasterCompany::where('identifier', $tenantId)->first();
+             if (!$company) throw new \Exception('Tenant not found');
+ 
+             Config::set('database.connections.tenant.database', $company->database_name);
+             DB::purge('tenant');
+             DB::reconnect('tenant');
+
+            // Get token for the specific user
+            $integration = DropboxIntegration::on('tenant')->where('user_id', $userId)->firstOrFail();
+            
+            if ($integration->token_expires_at && $integration->token_expires_at->isPast()) {
+                $token = $this->refreshToken($integration);
+            } else {
+                $token = $integration->access_token;
+            }
+
+            $decoded = $this->decodePath($pathParam);
+            $path = $decoded !== null ? $decoded : $pathParam;
+
+            if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
+                $path = '/' . $path;
+            }
+
+            // 1. Check for existing shared links
+            $listRes = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/sharing/list_shared_links', [
+                    'path' => $path,
+                    'direct_only' => true
+                ]);
+
+            if ($listRes->successful()) {
+                $links = $listRes->json()['links'] ?? [];
+                if (!empty($links)) {
+                    return redirect($links[0]['url']);
+                }
+            }
+
+            // 2. Create if not exists
+            $createRes = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings', [
+                    'path' => $path,
+                    'settings' => [
+                        'requested_visibility' => 'public'
+                    ]
+                ]);
+
+            if ($createRes->successful()) {
+                return redirect($createRes->json()['url']);
+            }
+
+            // If it failed because it already exists (409), try list again
+            if ($createRes->status() === 409) {
+                 $listResRec = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/sharing/list_shared_links', [
+                        'path' => $path
+                    ]);
+                if ($listResRec->successful()) {
+                    $links = $listResRec->json()['links'] ?? [];
+                    if (!empty($links)) {
+                        return redirect($links[0]['url']);
+                    }
+                }
+            }
+
+            throw new \Exception('Failed to generate shared link: ' . $createRes->body());
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
+    private function generateSignedUrl($routeName, $path)
+    {
+        $encodedPath = $this->encodePath($path);
+        $userId = auth()->id();
+        $tenantId = request()->header('X-Tenant') ?: request()->input('tenant_id');
+
+        if (!$tenantId) {
+             $tenantId = auth()->user()->company->identifier ?? null;
+        }
+
+        $signature = hash_hmac('sha256', $encodedPath . $userId . $tenantId, config('app.key'));
+
+        return route($routeName, [
+            'path' => $encodedPath,
+            'id'   => $encodedPath, // For share route
+            'u'    => $userId,
+            't'    => $tenantId,
+            'sig'  => $signature
+        ]);
     }
 
     public function downloadFile(Request $request, $path)
@@ -1086,26 +1375,106 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
+            
+            $decoded = $this->decodePath($path);
+            $realPath = $decoded !== null ? $decoded : $path;
 
-            // Get temporary link
             $response = Http::withToken($token)
-                ->post('https://api.dropboxapi.com/2/files/get_temporary_link', [
-                    'path' => $path
-                ]);
+                ->withHeaders([
+                    'Dropbox-API-Arg' => json_encode(['path' => $realPath]),
+                    'Content-Type' => 'application/octet-stream',
+                ])
+                ->withBody('', 'application/octet-stream')
+                ->post('https://content.dropboxapi.com/2/files/download');
 
             if (!$response->successful()) {
                 throw new \Exception($response->body());
             }
 
-            $data = $response->json();
-            
-            return response()->json([
-                'link' => $data['link'],
-                'metadata' => $data['metadata']
-            ]);
+            $metadata = json_decode($response->header('Dropbox-API-Result'), true);
+            $filename = $metadata['name'] ?? 'download';
+            $mimeType = 'application/octet-stream';
+
+            return response($response->body(), 200)
+                ->header('Content-Type', $mimeType)
+                ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
 
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
+    private function fetchFromDropbox($token, $pathParam, $search = '')
+    {
+        // Internal decoding/normalization
+        if ($pathParam === 'root') {
+             $path = '';
+        } else {
+             $decoded = $this->decodePath($pathParam);
+             $path = $decoded !== null ? $decoded : $pathParam;
+
+             if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
+                  $path = '/' . $path;
+             }
+        }
+
+        $allItems = [];
+        $maxItems = 1000;
+        
+        $hasMore = true;
+        $cursor = null;
+        $loopCount = 0;
+        $maxLoops = 10;
+
+        try {
+            // Dropbox Search API is recursive by default and doesn't support non-recursive scoping well.
+            // Since we want non-recursive search at all levels, we use list_folder for both modes
+            // and filter the names in PHP if a search string is provided.
+            while ($hasMore && count($allItems) < $maxItems && $loopCount < $maxLoops) {
+                $loopCount++;
+
+                if ($cursor) {
+                    $response = Http::withToken($token)
+                        ->post('https://api.dropboxapi.com/2/files/list_folder/continue', [
+                            'cursor' => $cursor
+                        ]);
+                } else {
+                    $response = Http::withToken($token)
+                        ->post('https://api.dropboxapi.com/2/files/list_folder', [
+                            'path' => $path,
+                            'recursive' => false,
+                            'include_deleted' => false
+                        ]);
+                }
+
+                if (!$response->successful()) {
+                    throw new \Exception($response->body());
+                }
+
+                $data = $response->json();
+                $entries = $data['entries'] ?? [];
+
+                foreach ($entries as $entry) {
+                    if ($search) {
+                        // Case-insensitive substring match for search
+                        if (stripos($entry['name'], $search) !== false) {
+                            $allItems[] = $entry;
+                        }
+                    } else {
+                        $allItems[] = $entry;
+                    }
+                    
+                    if (count($allItems) >= $maxItems) break;
+                }
+
+                $hasMore = $data['has_more'] ?? false;
+                $cursor = $data['cursor'] ?? null;
+            }
+
+            return $allItems;
+
+        } catch (\Exception $e) {
+            throw $e;
         }
     }
 
@@ -1119,6 +1488,42 @@ class DropboxController extends Controller
             return $dateString;
         }
     }
+
+    /**
+     * Apply custom sorting to the files/folders array
+     */
+    private function applySorting(&$items, $sortBy, $sortDirection)
+    {
+        $collection = collect($items);
+
+        $sortFunction = function ($item) use ($sortBy) {
+            switch ($sortBy) {
+                case 'name':
+                    return strtolower($item['name']); // Case-insensitive sort
+
+                case 'date':
+                    // Timestamp might be string or null
+                    return isset($item['timestamp']) ? strtotime($item['timestamp']) : 0;
+
+                case 'size':
+                    // Folders usually have 0 or '-' size formatted, but raw 'size' should be int
+                    return $item['size'] ?? 0;
+
+                default:
+                    return strtolower($item['name']);
+            }
+        };
+
+        // Use sortBy for ascending, sortByDesc for descending
+        if ($sortDirection === 'desc') {
+            $sortedCollection = $collection->sortByDesc($sortFunction);
+        } else {
+            $sortedCollection = $collection->sortBy($sortFunction);
+        }
+
+        $items = $sortedCollection->values()->all();
+    }
+
     /**
      * Resolve Dropbox Folder ID to Path Display.
      * Use this because files/upload requires a path, not an ID in the path string (usually).
@@ -1146,5 +1551,70 @@ class DropboxController extends Controller
         }
         
         return $parentId;
+    }
+
+    /**
+     * Ensure all parent folders in a path exist.
+     */
+    private function ensureParentExists($token, $path)
+    {
+        if (!$path || $path === '/' || str_starts_with($path, 'id:')) return;
+
+        $parts = explode('/', ltrim($path, '/'));
+        array_pop($parts); // Remove the item itself
+        
+        if (empty($parts)) return;
+
+        $currentPath = '';
+        foreach ($parts as $part) {
+            $currentPath .= '/' . $part;
+            
+            $check = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/get_metadata', [
+                    'path' => $currentPath
+                ]);
+
+            if (!$check->successful()) {
+                Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/create_folder_v2', [
+                        'path' => $currentPath,
+                        'autorename' => false
+                    ]);
+            }
+        }
+    }
+
+    /**
+     * Restore item from Dropbox with retry logic for 'in_progress' errors.
+     */
+    private function dropboxRestoreWithRetry($token, $path, $rev, $maxAttempts = 3)
+    {
+        $attempts = 0;
+        $response = null;
+
+        while ($attempts < $maxAttempts) {
+            $attempts++;
+            $response = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/files/restore', [
+                    'path' => $path,
+                    'rev' => $rev
+                ]);
+
+            if ($response->successful()) {
+                return $response->json();
+            }
+
+            $errorData = $response->json();
+            if (isset($errorData['error']['.tag']) && $errorData['error']['.tag'] === 'in_progress') {
+                if ($attempts < $maxAttempts) {
+                    usleep(1000000); // Wait 1 second before retry
+                    continue;
+                }
+            }
+            
+            throw new \Exception('Restore failed: ' . $response->body());
+        }
+        
+        return null;
     }
 }

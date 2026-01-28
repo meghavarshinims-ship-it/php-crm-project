@@ -30,7 +30,7 @@ export const FileCard = ({
     const [isLoading, setLoading] = useState(false)
     const [isRenameOpen, setIsRenameOpen] = useState(false)
 
-  const { handleDownloadFile } = useMediaStorage()
+  const { handleDownloadFile, storageProvider } = useMediaStorage()
   const { mutateAsync: deleteFile } = useDeleteFile('file')
     const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
 
@@ -249,6 +249,7 @@ export const FileCard = ({
                    {t("assets.restore")}
                 </button>
 
+                {storageProvider?.provider !== 'DROPBOX' && (
                 <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
                   onClick={() => {
@@ -264,6 +265,7 @@ export const FileCard = ({
                  
                    {t("assets.delete")}
                 </button>
+                )}
               </>
             )}
           </PopoverContent>

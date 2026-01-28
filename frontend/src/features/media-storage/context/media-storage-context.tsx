@@ -34,6 +34,7 @@ interface MediaStorageContextValue {
   isTrashEnabled?: boolean
   storageProvider?: DriveStatusResponse
   updatingStorageProvider?: boolean
+  currentUrlStorage?: string
 
   onSearch: (query: string) => void
   handleSort: (value: string) => void
