@@ -41,6 +41,7 @@ export const FileCard = ({
 
   const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
   const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
+  const previewDropboxTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff']
 
   const ext = file.format?.toLowerCase() || ''
 
@@ -55,12 +56,18 @@ export const FileCard = ({
       imageSrc = file.url
       isValidImage = true
     }
-  } else if (file.fromType === 'GDRIVE') {
-    if (previewGdriveTypes.includes(ext) && file.thumbnail) {
+  } else if (file.fromType?.toUpperCase() === 'GDRIVE' || file.fromType?.toUpperCase() === 'GOOGLE_DRIVE') {
+    if ((previewGdriveTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
+      imageSrc = file.thumbnail
+      isValidImage = true
+    }
+  } else if (file.fromType?.toUpperCase() === 'DROPBOX') {
+    if ((previewDropboxTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
       imageSrc = file.thumbnail
       isValidImage = true
     }
   }
+
 
     const handleRename = async (newName: string) => {
     try {
@@ -139,6 +146,7 @@ export const FileCard = ({
             <img
               src={imageSrc}
               alt={file.name}
+              referrerPolicy="no-referrer"
               onError={() => setError(true)}
               className={`${
                 isValidImage ? 'h-full w-full object-cover' : 'w-15 object-cover'
