@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class EmailCampaign extends Model
 {
     use HasFactory;
-    
+
 
     protected $connection = 'tenant';
 
@@ -34,7 +34,7 @@ class EmailCampaign extends Model
         'sent_at' => 'datetime',
     ];
 
-    
+
 
     public function template(): BelongsTo
     {
@@ -114,7 +114,12 @@ class EmailCampaign extends Model
     {
         $sent = $this->sent_count;
         $unsubscribed = $this->unsubscribed_count;
-        
+
         return $sent > 0 ? round(($unsubscribed / $sent) * 100, 2) : 0;
+    }
+
+    public function sequenceStepCodes(): HasMany
+    {
+        return $this->hasMany(EmailMarketingSequenceStepCode::class, 'email_campaign_id');
     }
 }

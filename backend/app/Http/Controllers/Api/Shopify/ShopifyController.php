@@ -1,0 +1,1130 @@
+<?php
+
+namespace App\Http\Controllers\Api\Shopify;
+
+use App\Http\Controllers\Controller;
+use App\Models\Tenant\Shop;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use App\Services\TenantService;
+use Illuminate\Support\Facades\DB;
+
+
+class ShopifyController extends Controller
+{
+    /**
+     * Initiate Shopify OAuth Installation
+     */
+    public function install()
+    {
+        $shop = Shop::where('is_active', true)->first();
+        if (!$shop) {
+            return response()->json([
+                'success' => false,
+                'message' => "Shop not found. Please connect your shop first."
+            ], 404);
+        }
+        $scopes = "read_customers,write_customers,read_products,write_products,read_orders,write_orders";
+        $redirect_uri = env('APP_URL') . 'api/v1/shopify/callback';
+
+        $state = encrypt(auth()->id());
+        $installUrl = "https://{$shop->shop_domain}/admin/oauth/authorize?client_id={$shop->api_key}&scope={$scopes}&state={$state}&redirect_uri=" . urlencode($redirect_uri);
+
+        return response()->json([
+            'success' => true,
+            'url' => $installUrl
+        ]);
+    }
+    public function callback(Request $request)
+    {
+        $shop = $request->get('shop');
+        $code = $request->get('code');
+        $hmac = $request->get('hmac');
+
+        if (!$shop || !$code || !$hmac) {
+            abort(400, 'Missing parameters');
+        }
+        try {
+            $userId = decrypt($request->state);
+        } catch (\Exception $e) {
+            return response()->json(["error" => "Invalid state token"], 400);
+        }
+        auth()->loginUsingId($userId);
+
+        if (!auth()->check()) {
+            return response()->json(["error" => "User authentication failed"], 401);
+        }
+        $tenantService = app(TenantService::class);
+
+        \DB::purge('tenant');
+        $tenantService->switchToTenantDatabase(auth()->user()->company);
+        \DB::reconnect('tenant');
+        $params = $request->query();
+        unset($params['hmac']);
+
+        ksort($params);
+        $queryString = urldecode(http_build_query($params));
+
+        $calculatedHmac = hash_hmac(
+            'sha256',
+            $queryString,
+            config('services.shopify.secret')
+        );
+
+        if (!hash_equals($hmac, $calculatedHmac)) {
+            abort(403, 'Invalid HMAC');
+        }
+        $shops = Shop::where('shop_domain', $shop)->first();
+
+        $response = Http::post(
+            "https://{$shops->shop_domain}/admin/oauth/access_token",
+            [
+                'client_id'     => $shops->api_key,
+                'client_secret' => $shops->api_secret,
+                'code'          => $code,
+            ]
+        );
+
+        if (!$response->ok()) {
+            abort(500, 'Failed to get access token');
+        }
+
+        $adminToken = $response->json('access_token');
+        $shopInstance = Shop::updateOrCreate(
+            ['shop_domain' => $shop],
+            [
+                'access_token' => $adminToken,
+                'installed_at' => now(),
+                'is_active'    => true,
+            ]
+        );
+        $this->autoRegisterWebhooks($shopInstance);
+        return response()->json([
+            'success' => true,
+            'message' => 'Shopify connected successfully'
+        ]);
+    }
+
+
+    public function index()
+    {
+        return response()->json([
+            'success' => true,
+            'data' => Shop::all()
+        ]);
+    }
+
+    /**
+     * Display the specified shop.
+     */
+    public function show($id)
+    {
+        $shop = Shop::findOrFail($id);
+        return response()->json([
+            'success' => true,
+            'data' => $shop
+        ]);
+    }
+
+    /**
+     * Remove the specified shop.
+     */
+    public function destroy($id)
+    {
+        $shop = Shop::findOrFail($id);
+        $shop->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Shop deleted successfully'
+        ]);
+    }
+
+    /**
+     * Get Customers from Shopify
+     */
+    public function getCustomers()
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop->access_token,
+        ])->get("https://{$shop->shop_domain}/admin/api/2024-01/customers.json");
+        // dd($response);
+
+        if ($response->ok()) {
+            return response()->json([
+                'success' => true,
+                'data' => $response->json('customers')
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch customers from Shopify',
+            'error' => $response->json()
+        ], $response->status());
+    }
+    public function storeCustomer(Request $request)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+
+            if (!$shop) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Shop not found. Please connect your shop first."
+                ], 404);
+            }
+            $firstName = $request->input('first_name');
+            $lastName = $request->input('last_name');
+            $email = $request->input('email');
+            $phone = $request->input('phone');
+
+            if ($request->has('contact_id')) {
+                $contact = \App\Models\Tenant\Contact::find($request->contact_id);
+                if ($contact) {
+                    $firstName = $firstName ?? $contact->first_name;
+                    $lastName = $lastName ?? $contact->last_name;
+                    $email = $email ?? $contact->email;
+                    $phone = $phone ?? $contact->phone_no;
+                }
+            }
+
+            if (!$email) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Email is required to create a Shopify customer.'
+                ], 400);
+            }
+
+            $customerData = [
+                'customer' => [
+                    'first_name' => $firstName ?? 'CRM',
+                    'last_name' => $lastName ?? 'Contact',
+                    'email' => $email,
+                    'phone' => $phone,
+                    'verified_email' => true,
+                    'send_email_welcome' => false,
+                ]
+            ];
+
+            // Remove null values
+            $customerData['customer'] = array_filter($customerData['customer']);
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/customers.json", $customerData);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Customer created in Shopify successfully',
+                    'data' => $response->json('customer')
+                ]);
+            }
+
+            // Log the error for the developer
+            Log::error("Shopify Create Customer Failed", [
+                'shop' => $shop->shop_domain,
+                'status' => $response->status(),
+                'response' => $response->json(),
+                'payload' => $customerData
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Shopify API Error',
+                'error' => $response->json()
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Server Error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Update Customer in Shopify
+     */
+    public function updateCustomer(Request $request, $customerId)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+
+            if (!$shop) {
+                return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+            }
+
+            $customerData = ['customer' => $request->all()];
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->put("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/customers/{$customerId}.json", $customerData);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Customer updated successfully',
+                    'data' => $response->json('customer')
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update customer',
+                'error' => $response->json()
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Server Error', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Delete Customer from Shopify
+     */
+    public function deleteCustomer($customerId)
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop->access_token,
+        ])->delete("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/customers/{$customerId}.json");
+
+        if ($response->successful()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Customer deleted successfully'
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to delete customer',
+            'error' => $response->json()
+        ], $response->status());
+    }
+
+    /**
+     * Get Products from Shopify
+     */
+    public function getProducts()
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop->access_token,
+        ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/products.json");
+
+        if ($response->ok()) {
+            return response()->json([
+                'success' => true,
+                'data' => $response->json('products')
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch products from Shopify',
+            'error' => $response->json()
+        ], $response->status());
+    }
+
+    /**
+     * Create Product in Shopify
+     */
+    public function storeProduct(Request $request)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+
+            if (!$shop) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Shop with ID $id not found."
+                ], 404);
+            }
+
+            $productData = [
+                'product' => [
+                    'title' => $request->input('title'),
+                    'body_html' => $request->input('description'),
+                    'vendor' => $request->input('vendor', 'CRM'),
+                    'product_type' => $request->input('product_type'),
+                    'status' => $request->input('status', 'draft'),
+                ]
+            ];
+
+            // Add variants if provided
+            if ($request->has('price')) {
+                $productData['product']['variants'] = [
+                    [
+                        'price' => $request->input('price'),
+                        'sku' => $request->input('sku'),
+                        'inventory_quantity' => $request->input('inventory_quantity', 0),
+                    ]
+                ];
+            }
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/products.json", $productData);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Product created in Shopify successfully',
+                    'data' => $response->json('product')
+                ]);
+            }
+
+            Log::error("Shopify Create Product Failed", [
+                'shop' => $shop->shop_domain,
+                'status' => $response->status(),
+                'response' => $response->json(),
+                'payload' => $productData
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Shopify API Error',
+                'error' => $response->json()
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Server Error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Update Product in Shopify
+     */
+    public function updateProduct(Request $request, $productId)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+
+            if (!$shop) {
+                return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+            }
+
+            $productData = ['product' => $request->all()];
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->put("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/products/{$productId}.json", $productData);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Product updated successfully',
+                    'data' => $response->json('product')
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update product',
+                'error' => $response->json()
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Server Error', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Delete Product from Shopify
+     */
+    public function deleteProduct($productId)
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop->access_token,
+        ])->delete("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/products/{$productId}.json");
+
+        if ($response->successful()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Product deleted successfully'
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to delete product',
+            'error' => $response->json()
+        ], $response->status());
+    }
+
+    /**
+     * Get Orders from Shopify
+     */
+    public function getOrders()
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop->access_token,
+        ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders.json");
+
+        if ($response->ok()) {
+            return response()->json([
+                'success' => true,
+                'data' => $response->json('orders')
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch orders from Shopify',
+            'error' => $response->json()
+        ], $response->status());
+    }
+
+    /**
+     * Create Order in Shopify
+     */
+    public function storeOrder(Request $request)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+
+            if (!$shop) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Shop with ID $id not found."
+                ], 404);
+            }
+
+            $orderData = [
+                'order' => [
+                    'line_items' => $request->input('line_items'), // Array of products
+                    'customer' => $request->input('customer'), // Customer details
+                    'financial_status' => $request->input('financial_status', 'pending'),
+                    'send_receipt' => $request->input('send_receipt', false),
+                    'send_fulfillment_receipt' => $request->input('send_fulfillment_receipt', false),
+                ]
+            ];
+
+            // Add billing/shipping address if provided
+            if ($request->has('billing_address')) {
+                $orderData['order']['billing_address'] = $request->input('billing_address');
+            }
+
+            if ($request->has('shipping_address')) {
+                $orderData['order']['shipping_address'] = $request->input('shipping_address');
+            }
+
+            // Add transactions if provided (for paid orders)
+            if ($request->has('transactions')) {
+                $orderData['order']['transactions'] = $request->input('transactions');
+            }
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders.json", $orderData);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Order created in Shopify successfully',
+                    'data' => $response->json('order')
+                ]);
+            }
+
+            Log::error("Shopify Create Order Failed", [
+                'shop' => $shop->shop_domain,
+                'status' => $response->status(),
+                'response' => $response->json(),
+                'payload' => $orderData
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Shopify API Error',
+                'error' => $response->json()
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Server Error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Update Order in Shopify
+     */
+    public function updateOrder(Request $request, $orderId)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+
+            if (!$shop) {
+                return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+            }
+
+            // Orders have limited update capabilities (notes, tags, shipping address, etc.)
+            $orderData = ['order' => $request->all()];
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->put("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}.json", $orderData);
+
+            if ($response->successful()) {
+                $order = $response->json('order');
+                $order['shopify_admin_url'] = "https://{$shop->shop_domain}/admin/orders/{$order['id']}";
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Order updated successfully',
+                    'data' => $order
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update order',
+                'error' => $response->json()
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Server Error', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Delete Order from Shopify
+     */
+    public function deleteOrder($orderId)
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop->access_token,
+        ])->delete("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}.json");
+
+        if ($response->successful()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Order deleted successfully'
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to delete order',
+            'error' => $response->json()
+        ], $response->status());
+    }
+
+    /**
+     * Get Transactions for an Order
+     */
+    public function getTransactions($orderId)
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop->access_token,
+        ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json");
+
+        if ($response->ok()) {
+            return response()->json([
+                'success' => true,
+                'data' => $response->json('transactions')
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch transactions from Shopify',
+            'error' => $response->json()
+        ], $response->status());
+    }
+
+    /**
+     * Create a Transaction (Payment)
+     */
+    public function createTransaction(Request $request, $orderId)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+
+            if (!$shop) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Shop not found."
+                ], 404);
+            }
+
+            $transactionData = [
+                'transaction' => [
+                    'kind' => $request->input('kind', 'sale'), // sale, authorization, capture, void, refund
+                    'amount' => $request->input('amount'),
+                    'currency' => $request->input('currency', 'USD'),
+                    'gateway' => $request->input('gateway', 'manual'),
+                    'source' => $request->input('source', 'external'),
+                ]
+            ];
+
+            // Add test mode if specified
+            if ($request->has('test')) {
+                $transactionData['transaction']['test'] = $request->input('test');
+            }
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json", $transactionData);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Transaction created successfully',
+                    'data' => $response->json('transaction')
+                ]);
+            }
+
+            Log::error("Shopify Create Transaction Failed", [
+                'shop' => $shop->shop_domain,
+                'order_id' => $orderId,
+                'status' => $response->status(),
+                'response' => $response->json(),
+                'payload' => $transactionData
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Shopify API Error',
+                'error' => $response->json()
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Server Error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Capture Payment (for authorized payments)
+     */
+    public function capturePayment(Request $request, $orderId)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+
+            if (!$shop) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Shop not found."
+                ], 404);
+            }
+
+            $captureData = [
+                'transaction' => [
+                    'kind' => 'capture',
+                    'amount' => $request->input('amount'),
+                ]
+            ];
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json", $captureData);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Payment captured successfully',
+                    'data' => $response->json('transaction')
+                ]);
+            }
+
+            // Check for "Unable to find parent transaction" error
+            $errorData = $response->json();
+            $isParentTransactionError = isset($errorData['errors']['base']) &&
+                in_array('Unable to find parent transaction', $errorData['errors']['base']);
+
+            if ($isParentTransactionError) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot capture payment: No authorization found',
+                    'error' => $errorData,
+                    'help' => [
+                        'reason' => 'Capture requires a prior authorization transaction',
+                        'solution' => 'Use one of these approaches:',
+                        'option_1' => 'Create a direct payment with kind="sale" instead of capture',
+                        'option_2' => 'First create an authorization (kind="authorization"), then capture it',
+                        'example_direct_payment' => [
+                            'method' => 'POST',
+                            'url' => "/api/v1/shopify/{$id}/orders/{$orderId}/transactions",
+                            'body' => [
+                                'kind' => 'sale',
+                                'amount' => $request->input('amount'),
+                                'gateway' => 'manual'
+                            ]
+                        ]
+                    ]
+                ], 400);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to capture payment',
+                'error' => $errorData
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Server Error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Refund Payment
+     */
+    public function refundPayment(Request $request, $orderId)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+
+            if (!$shop) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Shop not found."
+                ], 404);
+            }
+
+            $refundData = [
+                'refund' => [
+                    'currency' => $request->input('currency', 'USD'),
+                    'notify' => $request->input('notify', true),
+                    'note' => $request->input('note', 'Refund processed'),
+                ]
+            ];
+
+            // Add refund line items if provided
+            if ($request->has('refund_line_items')) {
+                $refundData['refund']['refund_line_items'] = $request->input('refund_line_items');
+            }
+
+            // Add shipping refund if provided
+            if ($request->has('shipping')) {
+                $refundData['refund']['shipping'] = $request->input('shipping');
+            }
+
+            // Add transactions for refund
+            if ($request->has('transactions')) {
+                $refundData['refund']['transactions'] = $request->input('transactions');
+            } else {
+                // Fetch existing transactions to get parent_id
+                $transactionsResponse = Http::withHeaders([
+                    'X-Shopify-Access-Token' => $shop->access_token,
+                ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json");
+
+                $parentTransactionId = null;
+
+                if ($transactionsResponse->ok()) {
+                    $transactions = $transactionsResponse->json('transactions');
+
+                    // Find the first successful payment transaction (sale, capture, or authorization)
+                    foreach ($transactions as $transaction) {
+                        if (in_array($transaction['kind'], ['sale', 'capture']) && $transaction['status'] === 'success') {
+                            $parentTransactionId = $transaction['id'];
+                            break;
+                        }
+                    }
+                }
+
+                // Build refund transaction
+                $refundTransaction = [
+                    'kind' => 'refund',
+                    'gateway' => $request->input('gateway', 'manual'),
+                    'amount' => $request->input('amount'),
+                ];
+
+                // Add parent_id if found
+                if ($parentTransactionId) {
+                    $refundTransaction['parent_id'] = $parentTransactionId;
+                }
+
+                $refundData['refund']['transactions'] = [$refundTransaction];
+            }
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/refunds.json", $refundData);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Refund processed successfully',
+                    'data' => $response->json('refund')
+                ]);
+            }
+
+            Log::error("Shopify Refund Failed", [
+                'shop' => $shop->shop_domain,
+                'order_id' => $orderId,
+                'status' => $response->status(),
+                'response' => $response->json(),
+                'payload' => $refundData
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to process refund',
+                'error' => $response->json()
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Server Error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Void (Cancel) Payment
+     * This acts as the "delete" for authorized payments
+     */
+    public function voidPayment(Request $request, $orderId)
+    {
+        try {
+            $shop = Shop::where('is_active', true)->first();
+            if (!$shop) return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+
+            $voidData = [
+                'transaction' => [
+                    'kind' => 'void',
+                    'gateway' => $request->input('gateway', 'manual') // Explicitly require a gateway
+                ]
+            ];
+
+            $parentTransactionId = $request->input('parent_id');
+
+            // If parent ID is missing, we MUST find it for void to work
+            if (!$parentTransactionId) {
+                $transactionsResponse = Http::withHeaders([
+                    'X-Shopify-Access-Token' => $shop->access_token,
+                ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json");
+
+                if ($transactionsResponse->ok()) {
+                    foreach ($transactionsResponse->json('transactions') as $transaction) {
+                        // Look for a successful authorization to void
+                        if ($transaction['kind'] === 'authorization' && $transaction['status'] === 'success') {
+                            $parentTransactionId = $transaction['id'];
+                            // Use the gateway from the parent transaction if not explicitly provided
+                            if (!$request->has('gateway')) {
+                                $voidData['transaction']['gateway'] = $transaction['gateway'];
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if ($parentTransactionId) {
+                $voidData['transaction']['parent_id'] = $parentTransactionId;
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unable to void payment: No authorized transaction found to void.',
+                    'help' => 'Voiding requires an existing "authorization" transaction. If you wanted to refund a "sale" or "capture", use the refund endpoint instead.'
+                ], 400);
+            }
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json", $voidData);
+
+            if ($response->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Payment voided successfully',
+                    'data' => $response->json('transaction'),
+                    'shopify_admin_url' => "https://{$shop->shop_domain}/admin/orders/{$orderId}"
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to void payment',
+                'error' => $response->json()
+            ], $response->status());
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Server Error', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    // ==================== Webhook Management ====================
+
+    /**
+     * Register webhooks for a shop
+     */
+    public function registerWebhooks()
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+        $webhookUrl = config('app.url') . '/api/v1/shopify/webhooks';
+
+        $topics = [
+            'customers/create',
+            'customers/update',
+            'customers/delete',
+            'products/create',
+            'products/update',
+            'products/delete',
+            'orders/create',
+            'orders/updated',
+            'orders/cancelled',
+            'orders/paid',
+        ];
+
+        $registered = [];
+        $failed = [];
+
+        foreach ($topics as $topic) {
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $shop->access_token,
+                'Content-Type' => 'application/json',
+            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/webhooks.json", [
+                'webhook' => [
+                    'topic' => $topic,
+                    'address' => $webhookUrl,
+                    'format' => 'json'
+                ]
+            ]);
+
+            if ($response->successful()) {
+                $registered[] = $topic;
+            } else {
+                $failed[] = [
+                    'topic' => $topic,
+                    'error' => $response->json()
+                ];
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Webhook registration completed',
+            'webhook_url' => $webhookUrl,
+            'registered' => $registered,
+            'failed' => $failed
+        ]);
+    }
+
+    /**
+     * List all webhooks for a shop
+     */
+    public function listWebhooks()
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop->access_token,
+        ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/webhooks.json");
+        dd($response->json());
+
+        if ($response->ok()) {
+            return response()->json([
+                'success' => true,
+                'data' => $response->json('webhooks')
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch webhooks',
+            'error' => $response->json()
+        ], $response->status());
+    }
+
+    /**
+     * Delete a webhook
+     */
+    public function deleteWebhook($webhookId)
+    {
+        $shop = Shop::where('is_active', true)->first();
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop->access_token,
+        ])->delete("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/webhooks/{$webhookId}.json");
+
+        if ($response->successful()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Webhook deleted successfully'
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to delete webhook',
+            'error' => $response->json()
+        ], $response->status());
+    }
+
+    /**
+     * Auto-register webhooks after installation (private helper)
+     */
+    private function autoRegisterWebhooks($shop)
+    {
+        $webhookUrl = config('app.url') . '/api/v1/shopify/webhooks';
+
+        $topics = [
+            'customers/create',
+            'customers/update',
+            'customers/delete',
+            'products/create',
+            'products/update',
+            'orders/create',
+            'orders/updated',
+            'orders/paid',
+        ];
+
+        foreach ($topics as $topic) {
+            try {
+                Http::withHeaders([
+                    'X-Shopify-Access-Token' => $shop->access_token,
+                    'Content-Type' => 'application/json',
+                ])->post("https://{$shop->shop_domain}/admin/api/2024-01/webhooks.json", [
+                    'webhook' => [
+                        'topic' => $topic,
+                        'address' => $webhookUrl,
+                        'format' => 'json'
+                    ]
+                ]);
+            } catch (\Exception $e) {
+                Log::error("Failed to register webhook", [
+                    'topic' => $topic,
+                    'shop' => $shop->shop_domain,
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+    }
+}
