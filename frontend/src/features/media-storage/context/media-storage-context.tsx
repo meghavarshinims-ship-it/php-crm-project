@@ -287,8 +287,10 @@ const handleUploadFilesAfterValid = (filesList: FileList, parentIds: string[] = 
 
   const handleDisconnectDrive = async () => {
     try {
-      await disconnectProvider()
-      toast.success('Google Drive disconnected', {duration:3000})
+      if (!parsedStorage) return
+      await disconnectProvider(parsedStorage)
+      const providerLabel = storage_provider_labels[parsedStorage] ?? parsedStorage
+      toast.success(`${providerLabel} disconnected`, {duration:3000})
     } catch {
       toast.error('Failed to disconnect', {duration:3000})
     }

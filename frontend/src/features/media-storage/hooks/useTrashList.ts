@@ -1,12 +1,13 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { listTrashFiles } from '../api/list-trash-files'
 import { TrashFilesResponse, STORAGE_PROVIDERS } from '../types'
+import { ListFilesParams } from '../api/list-files'
 
 export function useTrashFiles(storage?: STORAGE_PROVIDERS) {
   return useInfiniteQuery<TrashFilesResponse>({
     queryKey: ['trash-files', storage],
     queryFn: ({ pageParam = 1 }) => {
-       const params: any = {}
+       const params: ListFilesParams = {}
        if (typeof pageParam === 'string') {
           params.pageToken = pageParam
        } else {

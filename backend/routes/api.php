@@ -534,7 +534,7 @@ Route::prefix('v1')->group(function () {
             Route::get('roles_list', [RolePermissionController::class, 'rolesList']);
 
             Route::post('roles', [RolePermissionController::class, 'createRole']);
-            // Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
+            Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
             Route::get('permissions', [RolePermissionController::class, 'listPermissions']);
             Route::get('roles/{role}/permissions', [RolePermissionController::class, 'getRolePermissions']);
             Route::patch('update-status', [RolePermissionController::class, 'updateRoleStatus']);
@@ -1179,6 +1179,7 @@ Route::prefix('v1')->group(function () {
         Route::post('dropbox/upload', [DropboxController::class, 'upload']);
         Route::post('dropbox/chunk-upload', [DropboxController::class, 'chunkUpload']);
         Route::match(['post', 'put'], 'dropbox/rename/{id}', [DropboxController::class, 'rename'])->where('id', '.*');
+        Route::get('dropbox/view/{id}', [DropboxController::class, 'viewFile'])->where('id', '.*');
         Route::get('dropbox/download/{id}', [DropboxController::class, 'downloadFile'])->where('id', '.*'); // Use wildcard for path
 
 
@@ -1361,6 +1362,9 @@ Route::prefix('v1')->group(function () {
         Route::get('facebookconnect/integration', [FacebookController::class, 'getFacebookIntegration']);
         Route::delete('facebookconnect/integration', [FacebookController::class, 'deleteFacebookIntegration']);
     });
+
+    Route::get('dropbox/thumbnail', [DropboxController::class, 'thumbnail'])->name('api.dropbox.thumbnail');
+    Route::get('dropbox/share/{id}', [DropboxController::class, 'share'])->name('api.dropbox.share')->where('id', '.*');
 });
 
 Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
@@ -1427,6 +1431,9 @@ Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
 Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
 Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
 Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
+
+// Handle preflight requests
+
 // Handle preflight requests
 Route::options('{any}', function () {
     return response()->json([], 200);

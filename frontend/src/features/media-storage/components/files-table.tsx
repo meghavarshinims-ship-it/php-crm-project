@@ -62,7 +62,7 @@ const FileIcon = ({
   type: string
   thumbnail?: string
   format?: string
-  fromType?: "FENTRY" | "GDRIVE" | null
+  fromType?: "FENTRY" | "GDRIVE" | "DROPBOX" | null
   url?: string
 }) => {
   const [isError, setIsError] = useState(false)
@@ -73,6 +73,7 @@ const FileIcon = ({
 
   const previewFentryTypes = ["jpg", "jpeg", "png", "gif"]
   const previewGdriveTypes = ["jpg", "jpeg", "png", "gif", "csv", "doc"]
+  const previewDropboxTypes = ["jpg", "jpeg", "png", "gif", "bmp", "tiff"]
 
   const ext = format?.toLowerCase() || "";
   let imageSrc =
@@ -90,8 +91,16 @@ const FileIcon = ({
   }
 
   // GDRIVE
-  else if (fromType === "GDRIVE") {
-    if (previewGdriveTypes.includes(ext!) && thumbnail) {
+  else if (fromType?.toUpperCase() === "GDRIVE" || fromType?.toUpperCase() === "GOOGLE_DRIVE") {
+    if ((previewGdriveTypes.includes(ext!) || type === 'Image') && thumbnail) {
+      imageSrc = thumbnail
+      isValidImage = true
+    }
+  }
+
+  // DROPBOX
+  else if (fromType?.toUpperCase() === "DROPBOX") {
+    if ((previewDropboxTypes.includes(ext!) || type === 'Image') && thumbnail) {
       imageSrc = thumbnail
       isValidImage = true
     }
@@ -125,6 +134,7 @@ const FileIcon = ({
           <img
             src={imageSrc}
             alt="File preview"
+            referrerPolicy="no-referrer"
             onError={onError}
             className={`${
               isValidImage
@@ -282,38 +292,37 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {files?.length ? ( files.map((file, index) => (
-              <FileRow
-                key={file.id}
-                file={file}
-                index={index}
-                onCopyLink={onCopyLink}
-                selectedFiles={selectedFiles}
-                handleSelectFile={handleSelectFile}
-                handleFilePreview={handleFilePreview}
-                setSelectedFile={setSelectedFile}
-                setIsRenameOpen={setIsRenameOpen}
-                handleDownloadFile={handleDownloadFile}
-                deleteFile={deleteFile}
-                isTrashView={isTrashEnabled}
-                handleDelete={() => {
-                  setSelectedFile(file)
-                  setConfirmDeleteDialog(true)
-                }}
-                handleRestore={handleRestore}
-                handleRestore={handleRestore}
-                isLoadingRestore={loadingRestore}
-                isDropbox={storageProvider?.provider === 'DROPBOX'}
-              />
-            ))
+            {files.length > 0 ? (
+              files.map((file, index) => (
+                <FileRow
+                  key={file.id}
+                  file={file}
+                  index={index}
+                  onCopyLink={onCopyLink}
+                  selectedFiles={selectedFiles}
+                  handleSelectFile={handleSelectFile}
+                  handleFilePreview={handleFilePreview}
+                  setSelectedFile={setSelectedFile}
+                  setIsRenameOpen={setIsRenameOpen}
+                  handleDownloadFile={handleDownloadFile}
+                  deleteFile={deleteFile}
+                  isTrashView={isTrashEnabled}
+                  handleDelete={() => {
+                    setSelectedFile(file)
+                    setConfirmDeleteDialog(true)
+                  }}
+                  handleRestore={handleRestore}
+                  isLoadingRestore={loadingRestore}
+                  isDropbox={storageProvider?.provider === 'DROPBOX'}
+                />
+              ))
             ) : (
-          <tr>
-            <td colSpan={6} className="text-center py-8 text-gray-500">
-             {t("assets.no_files_found")}
-            </td>
-          </tr>
-        )}
-            
+              <TableRow>
+                <TableCell colSpan={6} className='py-8 text-center text-gray-500'>
+                  {t('assets.no_files_found')}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>
@@ -334,7 +343,7 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
                   type={file.type}
                   thumbnail={file.thumbnail}
                   format={file.format}
-                  fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
+                  fromType={file.fromType as any}
                   url={file.url}
                 />
                 <div className='min-w-0 flex-1'>
@@ -456,7 +465,7 @@ export function FileRow({
             type={file.type}
             thumbnail={file.thumbnail}
             format={file.format}
-            fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
+            fromType={file.fromType as any}
             url={file.url}
           />
             <button

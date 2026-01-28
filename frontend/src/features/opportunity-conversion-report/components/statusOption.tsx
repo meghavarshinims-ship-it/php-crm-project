@@ -24,8 +24,8 @@ export function MultiSelectStatus({
   
   // Define STATUS_OPTIONS inside the component using useMemo
   const STATUS_OPTIONS = useMemo(() => [
-    { label: t("report.converted"), value: "Converted" },
-    { label: t("report.not_converted"), value: "Not Converted" },
+    { label: t("report.Converted"), value: "Converted" },
+    { label: t("report.Not Converted"), value: "Not Converted" },
   ], [t])
 
   // Filter search

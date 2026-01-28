@@ -734,7 +734,8 @@ const MyProfile = () => {
                     <div className="flex flex-col space-y-3 ms-5 mt-3">
                         <div className="flex flex-col sm:flex-row gap-3">
                             <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white  hover:bg-[#455DE4]">
-                                {t("user_profile.upload")} <Upload className="h-4 w-4" />
+                                <Upload className="h-4 w-4" />
+                                {t("user_profile.upload")} 
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
 
@@ -746,7 +747,8 @@ const MyProfile = () => {
                                     }
                                     className="bg-light hover:bg-[#CBD5E1] text-dark border border-2px-dark"
                                 >
-                                    {t("user_profile.remove")}<Trash2 className="h-4 w-4 ml-1" />
+                                    <Trash2 className="h-4 w-4" />
+                                    {t("user_profile.remove")}
                                 </Button>
                             </AlertDialogTrigger>
 

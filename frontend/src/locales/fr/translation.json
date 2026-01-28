@@ -366,6 +366,7 @@
     "failed_to_load_roles": "Échec du chargement des rôles",
     "search_failed": "Échec de la recherche",
     "error_loading_permission": "Erreur lors du chargement des permissions",
+    "failed_to_load_permissions": "Échec du chargement des permissions",
     "role_name_validation": "Veuillez entrer un nom de rôle",
     "permission_validation": "Veuillez sélectionner au moins une permission",
     "role_updated": "Rôle mis à jour",

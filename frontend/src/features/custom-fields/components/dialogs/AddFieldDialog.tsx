@@ -140,7 +140,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto transition-all duration-300 bg-white sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto transition-all duration-300 bg-white sm:max-w-lg p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle>{t('custom_fields.dialog.new_field')}</DialogTitle>
         </DialogHeader>
@@ -148,7 +148,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
           {/* Field Name */}
           <div className="space-y-2">
-            <Label htmlFor="field_name">{t('custom_fields.form.field_name')} <span className='text-destructive'>*</span></Label>
+            <Label htmlFor="field_name">{t('custom_fields.form.field_name')} <span className='text-destructive -ml-1.5'>*</span></Label>
             <Input
               id="field_name"
               placeholder={t('custom_fields.form.field_name_placeholder')}
@@ -161,7 +161,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
 
           {/* Input Type Dropdown */}
           <div className="space-y-2">
-            <Label htmlFor="field_type">{t('custom_fields.form.field_type')} <span className='text-destructive'>*</span></Label>
+            <Label htmlFor="field_type">{t('custom_fields.form.field_type')} <span className='text-destructive -ml-1.5'>*</span></Label>
             <Select
               value={selectedType}
               onValueChange={(v) => setValue('field_type', v as FieldType)}
@@ -181,7 +181,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
 
           {/* Object Selection */}
           <div className="space-y-2">
-            <Label htmlFor="object">{t('custom_fields.form.object')} <span className='text-destructive'>*</span></Label>
+            <Label htmlFor="object">{t('custom_fields.form.object')} <span className='text-destructive -ml-1.5'>*</span></Label>
             <Select value={selectedObject} onValueChange={(v) => setValue('object', v)}>
               <SelectTrigger id="object" className='w-full'>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
@@ -202,7 +202,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
           {/* Folder Selection */}
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <Label htmlFor="folder_id">{t('custom_fields.table.folder')} <span className='text-destructive'>*</span></Label>
+              <Label htmlFor="folder_id">{t('custom_fields.table.folder')} <span className='text-destructive -ml-1.5'>*</span></Label>
               <Button
                 type="button"
                 variant="link"
