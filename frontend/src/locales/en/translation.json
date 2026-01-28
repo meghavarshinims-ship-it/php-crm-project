@@ -2999,6 +2999,8 @@
     "link_copied": "Link copied to clipboard",
     "updated": "Updated storage provider to ",
     "downloading": "Downloading...",
+    "download_completed": "Download completed",
+    "download_failed": "Download failed",
     "folder_name_required": "Folder name is required",
     "folder_name_exceeds": "Folder name cannot exceed 50 characters",
     "capital_folder_name": "Folder name can only contain letters, numbers, and spaces"
