@@ -59,6 +59,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ReplyEditor } from "./common/ReplyEditor";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
 import { EmptyCardState } from "../components/EmptyCard/EmptyState";
+import { TwilioConnectPopup } from "@/components/TwilioConnectPopup";
 
 import EmptyNoCall from "@/assets/Contact/4nocall.svg"
 import EmptyNoText from "@/assets/Contact/6notext.svg"
@@ -580,6 +581,7 @@ export function ChatSection({
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
+    const [openTwilioPopup, setOpenTwilioPopup] = useState(false);
     const [input, setInput] = useState('');
     const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
     const [toPopOverOpen, setToPopOverOpen] = useState(false)
@@ -824,7 +826,7 @@ export function ChatSection({
                     } else if (error?.message) {
                         errorMsg = error.message;
                     }
-                    
+
                     toast.error(
                         typeof errorMsg === "string" && errorMsg.trim()
                             ? errorMsg
@@ -938,6 +940,7 @@ export function ChatSection({
     const { t } = useTranslation();
     return (
         <>
+            <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <Avatar className="w-8 h-8">
@@ -1113,7 +1116,13 @@ export function ChatSection({
                                     ) : (
                                     <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
-                                            onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                                            onClick={() => {
+                                                if (!isWhatsApp) {
+                                                    setOpenTwilioPopup(true);
+                                                } else {
+                                                    navigate({ to: `/${identifier}/integrations` });
+                                                }
+                                            }}
                                         >
                                             {isWhatsApp ? t("contact.details.whatsapp_messanger.connect_whatsapp") : t("inbox.connect_twillo")}
                                         </Button>
@@ -1847,6 +1856,7 @@ function ClientAdditionalInfoSkeleton() {
 }
 
 function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData }: any) {
+    const [openTwilioPopup, setOpenTwilioPopup] = useState(false);
     const [showCreationModel, setShowCreationModel] = useState(false);
     const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
     const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false);
@@ -2366,7 +2376,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]"
                                                 onClick={() => {
                                                     if (!twilioStatus) {
-                                                        window.location.href = `/${identifier}/integrations`;
+                                                        setOpenTwilioPopup(true);
                                                         return;
                                                     }
                                                     setOpenNumberListPopover(true);
@@ -2710,6 +2720,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     <ConfirmDeleteDocument open={openConfirmDeleteDocument} setOpen={setOpenConfirmDeleteDocument} deleteDocumentId={deleteDocumentId} contactId={contactId} />
                 </TabsContent>
             </Tabs>
+            <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
         </div >
     )
 }
