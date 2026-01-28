@@ -33,8 +33,11 @@ class EmployeeProfileController extends Controller
         }
 
         $data = $request->validated();
-
-        if ($request->remove_profile_picture && $employee->profile_picture) {
+        if (isset($data['personal_email'])) {
+            $data['work_email'] = $data['personal_email'];
+            unset($data['personal_email']);
+        }
+                if ($request->remove_profile_picture && $employee->profile_picture) {
             Storage::disk('public')->delete($employee->profile_picture);
             $data['profile_picture'] = null;
         }

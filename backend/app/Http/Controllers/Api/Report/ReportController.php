@@ -416,49 +416,62 @@ return $this->emailSequenceService->jsonResponse([
     $sortBy = $request->sort_by;
     $sortDir = $request->sort_order ?? 'asc';
 
-    $results = Contact::query()
-        ->select([
-            'contacts.first_name as Contact_Name',
-            'lead_sources.name as Source',
-            'contacts.created_at as Contact_Date',
-            DB::raw('CAST(COUNT(opportunities.id) AS CHAR) as Opportunities'),
-            DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Total_Value'),
-            DB::raw("
+   $results = Contact::query()
+    ->select([
+        'contacts.id',
+        'contacts.first_name as Contact_Name',
+        'lead_sources.name as Source',
+        'contacts.created_at as Contact_Date',
+
+        DB::raw('COUNT(opportunities.id) as Opportunities'),
+
+       DB::raw('
+            COALESCE(
+                SUM(opportunities.opportunity_value + 0),
+            0) as Total_Value
+        '),
+
+        DB::raw("
             CASE 
                 WHEN COUNT(opportunities.id) > 0 THEN 'Converted'
                 ELSE 'Not Converted'
             END as Conversion_Status
-        ")
-        ])
-        ->leftJoin('opportunities', function ($join) {
-            $join->on('opportunities.contact_id', '=', 'contacts.id');
-        })
-        ->leftjoin('lead_sources', 'lead_sources.id', '=', 'contacts.source_id')
-        ->when(!empty($owners), function ($query) use ($owners) {
-            $query->whereIn('contacts.owner_id', $owners);
-        })
-        ->whereBetween('contacts.created_at', [$from, $to])
-        ->when(!empty($sources), function ($query) use ($sources) {
-            $query->whereIn('contacts.source_Id', $sources);
-        })
-        ->groupBy('contacts.first_name', 'lead_sources.name', 'contacts.created_at')
+        "),
+    ])
+    ->leftJoin('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
+    ->leftJoin('lead_sources', 'lead_sources.id', '=', 'contacts.source_id')
+    ->whereBetween('contacts.created_at', [$from, $to])
 
-        // MULTI-SELECT STATUS FILTER (Converted / Not Converted)
-        ->when(!empty($statuses), function ($query) use ($statuses) {
-            $conditions = [];
+    ->when(!empty($owners), fn ($q) =>
+        $q->whereIn('contacts.owner_id', $owners)
+    )
+    ->when(!empty($sources), fn ($q) =>
+        $q->whereIn('contacts.source_id', $sources)
+    )
 
-            if (in_array('Converted', $statuses)) {
-                $conditions[] = 'COUNT(opportunities.id) > 0';
-            }
-            if (in_array('Not Converted', $statuses)) {
-                $conditions[] = 'COUNT(opportunities.id) = 0';
-            }
-            if (!empty($conditions)) {
-                $query->havingRaw('(' . implode(' OR ', $conditions) . ')');
-            }
-        })
-        ->orderByDesc('contacts.created_at')
-        ->get()
+    ->groupBy(
+        'contacts.id',
+        'contacts.first_name',
+        'lead_sources.name',
+        'contacts.created_at'
+    )
+
+    ->when(!empty($statuses), function ($query) use ($statuses) {
+        $conditions = [];
+
+        if (in_array('Converted', $statuses)) {
+            $conditions[] = 'COUNT(opportunities.id) > 0';
+        }
+        if (in_array('Not Converted', $statuses)) {
+            $conditions[] = 'COUNT(opportunities.id) = 0';
+        }
+
+        if ($conditions) {
+            $query->havingRaw('(' . implode(' OR ', $conditions) . ')');
+        }
+    })
+    ->orderByDesc('contacts.created_at')
+    ->get()
         ->map(function ($item) {
             $item->Contact_Date = Carbon::parse($item->Contact_Date)->format('m/d/Y');
             $item->Total_Value = '$' . number_format((float) $item->Total_Value, 2);
