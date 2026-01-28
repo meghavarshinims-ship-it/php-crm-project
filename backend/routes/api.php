@@ -534,7 +534,7 @@ Route::prefix('v1')->group(function () {
             Route::get('roles_list', [RolePermissionController::class, 'rolesList']);
 
             Route::post('roles', [RolePermissionController::class, 'createRole']);
-            // Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
+            Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
             Route::get('permissions', [RolePermissionController::class, 'listPermissions']);
             Route::get('roles/{role}/permissions', [RolePermissionController::class, 'getRolePermissions']);
             Route::patch('update-status', [RolePermissionController::class, 'updateRoleStatus']);
