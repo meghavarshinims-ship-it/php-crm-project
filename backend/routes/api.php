@@ -1364,6 +1364,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('dropbox/thumbnail', [DropboxController::class, 'thumbnail'])->name('api.dropbox.thumbnail');
+    Route::get('dropbox/share/{id}', [DropboxController::class, 'share'])->name('api.dropbox.share')->where('id', '.*');
 });
 
 Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');

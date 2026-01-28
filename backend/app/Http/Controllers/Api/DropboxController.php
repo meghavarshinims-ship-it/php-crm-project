@@ -170,7 +170,8 @@ class DropboxController extends Controller
                         'timestamp' => $entry['server_modified'] ?? null,
                         'date_formatted' => isset($entry['server_modified']) ? date('M j, Y', strtotime($entry['server_modified'])) : '-',
                         'path' => $this->encodePath($entry['path_display']),
-                        'thumbnailLink' => route('api.dropbox.thumbnail', ['path' => $this->encodePath($entry['path_display'])]),
+                        'thumbnailLink' => $this->generateSignedUrl('api.dropbox.thumbnail', $entry['path_display']),
+                        'webViewLink' => $this->generateSignedUrl('api.dropbox.share', $entry['path_display']),
                         'fromType' => 'DROPBOX',
                     ];
                 }
@@ -502,7 +503,8 @@ class DropboxController extends Controller
             'timestamp' => $meta['server_modified'] ?? null,
             'date_formatted' => isset($meta['server_modified']) ? $this->formatDate($meta['server_modified']) : '-',
             'path' => $this->encodePath($pathDisplay),
-            'thumbnailLink' => $isFolder ? null : route('api.dropbox.thumbnail', ['path' => $this->encodePath($pathDisplay)]),
+            'thumbnailLink' => $isFolder ? null : $this->generateSignedUrl('api.dropbox.thumbnail', $pathDisplay),
+            'webViewLink' => $isFolder ? null : $this->generateSignedUrl('api.dropbox.share', $pathDisplay),
             'fromType' => 'DROPBOX',
             'is_folder' => $isFolder, 
             'is_deleted' => true
@@ -1154,9 +1156,10 @@ class DropboxController extends Controller
                 'id' => $id,
                 'name' => $metadata['name'],
                 'mime_type' => 'application/octet-stream', 
-                'thumbnail' => route('api.dropbox.thumbnail', ['path' => $id]),
+                'thumbnail' => $this->generateSignedUrl('api.dropbox.thumbnail', $path),
                 'view_url'   => $linkData['link'],
                 'download_url' => $linkData['link'],
+                'webViewLink' => $this->generateSignedUrl('api.dropbox.share', $path),
                 'message' => 'Links generated successfully'
             ]);
 
@@ -1168,10 +1171,52 @@ class DropboxController extends Controller
     public function thumbnail(Request $request)
     {
         $pathParam = $request->input('path');
-        if (!$pathParam) return response()->json(['error' => 'No path'], 400);
+        $signature = $request->input('sig');
+        $userId    = $request->input('u');
+        $tenantId  = $request->input('t');
+
+        if (!$pathParam || !$signature || !$userId || !$tenantId) {
+            return response()->json(['error' => 'Invalid request'], 400);
+        }
+
+        // Verify signature
+        $expectedSig = hash_hmac('sha256', $pathParam . $userId . $tenantId, config('app.key'));
+        if (!hash_equals($expectedSig, $signature)) {
+            return response()->json(['error' => 'Invalid signature'], 403);
+        }
 
         try {
-            $token = $this->getValidToken();
+            \Illuminate\Support\Facades\Log::info('Dropbox Thumbnail Request:', [
+                'path' => $pathParam,
+                'userId' => $userId,
+                'tenantId' => $tenantId,
+                'sig' => $signature
+            ]);
+
+            // Switch to tenant database
+            $company = MasterCompany::where('identifier', $tenantId)->first();
+            if (!$company) {
+                \Illuminate\Support\Facades\Log::error("Tenant not found: $tenantId");
+                throw new \Exception('Tenant not found');
+            }
+
+            Config::set('database.connections.tenant.database', $company->database_name);
+            DB::purge('tenant');
+            DB::reconnect('tenant');
+
+            // Get token for the specific user
+            $integration = DropboxIntegration::on('tenant')->where('user_id', $userId)->first();
+            if (!$integration) {
+                \Illuminate\Support\Facades\Log::error("Dropbox integration not found for user: $userId in tenant: $tenantId");
+                throw new \Exception('Integration not found');
+            }
+            
+            if ($integration->token_expires_at && $integration->token_expires_at->isPast()) {
+                $token = $this->refreshToken($integration);
+            } else {
+                $token = $integration->access_token;
+            }
+
             $decoded = $this->decodePath($pathParam);
             $path = $decoded !== null ? $decoded : $pathParam;
 
@@ -1179,27 +1224,145 @@ class DropboxController extends Controller
                 $path = '/' . $path;
             }
 
+            // Determine format for Dropbox API
+            $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+            $format = ($ext === 'png') ? 'png' : 'jpeg';
+
             $response = Http::withToken($token)
                 ->withHeaders([
                     'Dropbox-API-Arg' => json_encode([
                         'path' => $path,
-                        'format' => 'jpeg',
+                        'format' => $format,
                         'size' => 'w640h480'
-                    ])
+                    ]),
+                    'Content-Type' => 'application/octet-stream',
                 ])
+                ->withBody('', 'application/octet-stream')
                 ->post('https://content.dropboxapi.com/2/files/get_thumbnail');
 
             if (!$response->successful()) {
+                \Illuminate\Support\Facades\Log::error("Dropbox API Thumbnail error for $path: " . $response->body());
                 return response()->json(['error' => 'Thumbnail not available'], 404);
             }
 
             return response($response->body(), 200)
-                ->header('Content-Type', 'image/jpeg')
+                ->header('Content-Type', 'image/' . $format)
                 ->header('Cache-Control', 'public, max-age=86400');
 
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 403);
         }
+    }
+
+    public function share(Request $request, $id)
+    {
+        $pathParam = $id; // ID is the path from route
+        $signature = $request->input('sig');
+        $userId    = $request->input('u');
+        $tenantId  = $request->input('t');
+
+        if (!$pathParam || !$signature || !$userId || !$tenantId) {
+            return response()->json(['error' => 'Invalid request'], 400);
+        }
+
+        // Verify signature
+        $expectedSig = hash_hmac('sha256', $pathParam . $userId . $tenantId, config('app.key'));
+        if (!hash_equals($expectedSig, $signature)) {
+            return response()->json(['error' => 'Invalid signature'], 403);
+        }
+
+        try {
+             // Switch to tenant database
+             $company = MasterCompany::where('identifier', $tenantId)->first();
+             if (!$company) throw new \Exception('Tenant not found');
+ 
+             Config::set('database.connections.tenant.database', $company->database_name);
+             DB::purge('tenant');
+             DB::reconnect('tenant');
+
+            // Get token for the specific user
+            $integration = DropboxIntegration::on('tenant')->where('user_id', $userId)->firstOrFail();
+            
+            if ($integration->token_expires_at && $integration->token_expires_at->isPast()) {
+                $token = $this->refreshToken($integration);
+            } else {
+                $token = $integration->access_token;
+            }
+
+            $decoded = $this->decodePath($pathParam);
+            $path = $decoded !== null ? $decoded : $pathParam;
+
+            if ($path && !str_starts_with($path, '/') && !str_starts_with($path, 'id:')) {
+                $path = '/' . $path;
+            }
+
+            // 1. Check for existing shared links
+            $listRes = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/sharing/list_shared_links', [
+                    'path' => $path,
+                    'direct_only' => true
+                ]);
+
+            if ($listRes->successful()) {
+                $links = $listRes->json()['links'] ?? [];
+                if (!empty($links)) {
+                    return redirect($links[0]['url']);
+                }
+            }
+
+            // 2. Create if not exists
+            $createRes = Http::withToken($token)
+                ->post('https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings', [
+                    'path' => $path,
+                    'settings' => [
+                        'requested_visibility' => 'public'
+                    ]
+                ]);
+
+            if ($createRes->successful()) {
+                return redirect($createRes->json()['url']);
+            }
+
+            // If it failed because it already exists (409), try list again
+            if ($createRes->status() === 409) {
+                 $listResRec = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/sharing/list_shared_links', [
+                        'path' => $path
+                    ]);
+                if ($listResRec->successful()) {
+                    $links = $listResRec->json()['links'] ?? [];
+                    if (!empty($links)) {
+                        return redirect($links[0]['url']);
+                    }
+                }
+            }
+
+            throw new \Exception('Failed to generate shared link: ' . $createRes->body());
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        }
+    }
+
+    private function generateSignedUrl($routeName, $path)
+    {
+        $encodedPath = $this->encodePath($path);
+        $userId = auth()->id();
+        $tenantId = request()->header('X-Tenant') ?: request()->input('tenant_id');
+
+        if (!$tenantId) {
+             $tenantId = auth()->user()->company->identifier ?? null;
+        }
+
+        $signature = hash_hmac('sha256', $encodedPath . $userId . $tenantId, config('app.key'));
+
+        return route($routeName, [
+            'path' => $encodedPath,
+            'id'   => $encodedPath, // For share route
+            'u'    => $userId,
+            't'    => $tenantId,
+            'sig'  => $signature
+        ]);
     }
 
     public function downloadFile(Request $request, $path)
@@ -1216,22 +1379,25 @@ class DropboxController extends Controller
             $decoded = $this->decodePath($path);
             $realPath = $decoded !== null ? $decoded : $path;
 
-            // Get temporary link
             $response = Http::withToken($token)
-                ->post('https://api.dropboxapi.com/2/files/get_temporary_link', [
-                    'path' => $realPath
-                ]);
+                ->withHeaders([
+                    'Dropbox-API-Arg' => json_encode(['path' => $realPath]),
+                    'Content-Type' => 'application/octet-stream',
+                ])
+                ->withBody('', 'application/octet-stream')
+                ->post('https://content.dropboxapi.com/2/files/download');
 
             if (!$response->successful()) {
                 throw new \Exception($response->body());
             }
 
-            $data = $response->json();
-            
-            return response()->json([
-                'link' => $data['link'],
-                'metadata' => $data['metadata']
-            ]);
+            $metadata = json_decode($response->header('Dropbox-API-Result'), true);
+            $filename = $metadata['name'] ?? 'download';
+            $mimeType = 'application/octet-stream';
+
+            return response($response->body(), 200)
+                ->header('Content-Type', $mimeType)
+                ->header('Content-Disposition', 'attachment; filename="' . $filename . '"');
 
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 403);
