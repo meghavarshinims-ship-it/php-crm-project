@@ -774,7 +774,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                 resetForm();
                                 navigate({ to: `/${identifier}/opportunities` });
                             }}
-                            className="px-6 h-11"
+                            className=""
                         >
                             {t("common.cancel")}
                         </Button>
@@ -782,7 +782,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                         <Button
                             onClick={handleSubmit}
                             disabled={loading}
-                            className="bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color) px-8 h-11"
+                            className="bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)"
                         >
                             {loading ? (
                                 <span className="flex items-center gap-2">

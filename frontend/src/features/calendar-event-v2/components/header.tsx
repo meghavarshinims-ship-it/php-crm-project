@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Menu, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CirclePlus, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -157,14 +157,11 @@ export default function Header({
             className='bg-primary text-primary-foreground px-3 text-xs md:px-4 md:text-sm flex flex-row'
             onClick={onAddSchedule}
           >
-            <span className='hidden sm:inline'>
-              <Plus />
+            <span className='sm:inline text-lg'>
+              <CirclePlus />
             </span>
             <span className='hidden sm:inline'>
               {t('calendar.add_schedule')}
-            </span>
-            <span className='sm:hidden text-lg'>
-              <Plus />
             </span>
           </Button>
         </div>

@@ -79,7 +79,7 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md bg-white">
+      <DialogContent className="sm:max-w-lg p-4 sm:p-6 bg-white">
         <DialogHeader>
           <DialogTitle>{t('custom_fields.dialog.new_folder')}</DialogTitle>
         </DialogHeader>

@@ -222,7 +222,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="max-h-[80vh] overflow-hidden flex flex-col bg-white sm:max-w-[80%]">
+            <DialogContent className="max-h-[80vh] overflow-hidden flex flex-col bg-white sm:max-w-[80%] p-4 sm:p-6">
                 <DialogHeader className="flex flex-row items-center justify-between pb-4">
                     <DialogTitle className="text-xl font-bold">
                         {t('bulk_actions.stats.header.title')}
