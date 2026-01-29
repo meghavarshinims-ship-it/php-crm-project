@@ -188,7 +188,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
 
         // Append normal fields
         formData.append("to_email", cleanedEmailObj.to_email);
-        
+
         if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
             const ccList = Array.isArray(cleanedEmailObj.cc)
                 ? cleanedEmailObj.cc
@@ -261,7 +261,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
 
     useEffect(() => {
         if (Array.isArray(profileData) && profileData.length > 0 && !requestEmailObj.to_email) {
-             setRequestEmailObj(prev => ({...prev, to_email: profileData[0]}));
+            setRequestEmailObj(prev => ({ ...prev, to_email: profileData[0] }));
         }
     }, [profileData, requestEmailObj.to_email])
 
@@ -352,18 +352,18 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                             disabled
                             className="w-full flex justify-start text-gray-500 bg-gray-50 cursor-not-allowed opacity-100"
                         >
-                           {t("contact.details.email_box.no_email")}
+                            {t("contact.details.email_box.no_email")}
                         </Button>
                     )}
                     <div className="w-1/6 flex items-start gap-5">
-                        <p 
-                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`} 
+                        <p
+                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`}
                             onClick={() => hasEmails && setCcToggle(!ccToggle)}
                         >
                             Cc
                         </p>
-                        <p 
-                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`} 
+                        <p
+                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`}
                             onClick={() => hasEmails && setBccToggle(!bccToggle)}
                         >
                             Bcc
@@ -498,14 +498,14 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await addNotes(formData);
-            queryClient.invalidateQueries({
+            await queryClient.invalidateQueries({
                 predicate: (query) =>
                     query.queryKey[0] === 'contacts' &&
                     query.queryKey[1] === 'notes' &&
                     query.queryKey[2] === normalizedContactId
             });
 
-            queryClient.invalidateQueries({
+            await queryClient.invalidateQueries({
                 predicate: (query) =>
                     query.queryKey[0] === 'contacts' &&
                     query.queryKey[1] === 'activities' &&
@@ -554,14 +554,14 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await axios.post(`/notes/${noteId}`, formData);
-            queryClient.invalidateQueries({
+            await queryClient.invalidateQueries({
                 predicate: (query) =>
                     query.queryKey[0] === 'contacts' &&
                     query.queryKey[1] === 'notes' &&
                     query.queryKey[2] === normalizedContactId
             });
 
-            queryClient.invalidateQueries({
+            await queryClient.invalidateQueries({
                 predicate: (query) =>
                     query.queryKey[0] === 'contacts' &&
                     query.queryKey[1] === 'activities' &&

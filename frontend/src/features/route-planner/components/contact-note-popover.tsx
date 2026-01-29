@@ -62,10 +62,9 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
             formData.append('contact_id', contactId.toString())
 
             await addNotes(formData)
+            await fetchExistingNotes()
             toast.success(t('route_planner.note_saved', 'Note saved successfully'))
             setNote('')
-            // Refresh notes list
-            fetchExistingNotes()
         } catch (error) {
             console.error('Failed to save note:', error)
             toast.error(t('route_planner.note_save_failed', 'Failed to save note'))
