@@ -485,7 +485,10 @@
       "lost": "مفقود",
       "abandoned": "مهجور",
       "winPercentage": "نسبة الفوز"
-    }
+    },
+    "today": "اليوم",
+    "overdue": "متأخر",
+    "upcoming": "القادمة"
   },
   "menu": {
     "main_menu": "القائمة الرئيسية",

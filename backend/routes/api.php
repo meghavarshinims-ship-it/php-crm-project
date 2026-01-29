@@ -1190,7 +1190,6 @@ Route::prefix('v1')->group(function () {
         Route::delete('dropbox/hard-delete/{id}', [DropboxController::class, 'hardDelete'])->where('id', '.*');
 
         // New routes for Dropbox
-        Route::post('dropbox/provider', [DropboxController::class, 'setProvider']);
         Route::post('dropbox/folder', [DropboxController::class, 'createFolder']);
         Route::post('dropbox/upload', [DropboxController::class, 'upload']);
         Route::post('dropbox/chunk-upload', [DropboxController::class, 'chunkUpload']);
