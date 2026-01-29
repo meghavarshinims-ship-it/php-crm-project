@@ -1223,31 +1223,33 @@ export default function AddScheduleModal({
           </div>
 
           {/* Location Type */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+          {appointmentSource !== "Task Creation" && (
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">{t("calendar.location")}</label>
               </div>
-              <label className="text-sm font-medium">{t("calendar.location")}</label>
+              <div className="min-w-0 w-full">
+                <Select
+                  value={locationType}
+                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Online">{t("calendar.online")}</SelectItem>
+                    <SelectItem value="In Person">{t("calendar.in_person")}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
+              </div>
             </div>
-            <div className="min-w-0 w-full">
-              <Select
-                value={locationType}
-                onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
-                <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Online">{t("calendar.online")}</SelectItem>
-                  <SelectItem value="In Person">{t("calendar.in_person")}</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
-            </div>
-          </div>
+          )}
 
           {/* Meeting Platform Selection for Online - Layout 1 */}
-          {locationType === 'Online' && (
+          {locationType === 'Online' && appointmentSource !== "Task Creation" && (
             <div className="flex flex-col items-start md:items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2 pt-1">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -1502,7 +1504,7 @@ export default function AddScheduleModal({
           )}
 
           {/* Address for In Person */}
-          {locationType === 'In Person' && (
+          {locationType === 'In Person' && appointmentSource !== "Task Creation" && (
             <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2 pt-0">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -1924,31 +1926,33 @@ export default function AddScheduleModal({
             </div>
 
             {/* Location Type */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+            {appointmentSource !== "Task Creation" && (
+              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+                  </div>
+                  <label className="text-sm font-medium">{t('calendar.location')}</label>
                 </div>
-                <label className="text-sm font-medium">{t('calendar.location')}</label>
+                <div className="min-w-0 w-full space-y-2">
+                  <Select
+                    value={locationType}
+                    onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
+                    <SelectTrigger className="h-10 w-full">
+                      <SelectValue placeholder={t('calendar.choose_location')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Online">{t('calendar.online')}</SelectItem>
+                      <SelectItem value="In Person">{t('calendar.in_person')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
+                </div>
               </div>
-              <div className="min-w-0 w-full space-y-2">
-                <Select
-                  value={locationType}
-                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder={t('calendar.choose_location')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Online">{t('calendar.online')}</SelectItem>
-                    <SelectItem value="In Person">{t('calendar.in_person')}</SelectItem>
-                  </SelectContent>
-                </Select>
-                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
-              </div>
-            </div>
+            )}
 
             {/* Meeting Platform Selection for Online - Layout 2 */}
-            {locationType === 'Online' && (
+            {locationType === 'Online' && appointmentSource !== "Task Creation" && (
               <div className="flex flex-col items-start md:items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
                 <div className="flex items-center gap-2 pt-1">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -2142,7 +2146,7 @@ export default function AddScheduleModal({
             )}
 
             {/* Address for In Person */}
-            {locationType === 'In Person' && (
+            {locationType === 'In Person' && appointmentSource !== "Task Creation" && (
               <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
                 <div className="flex items-center gap-2 pt-0">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
