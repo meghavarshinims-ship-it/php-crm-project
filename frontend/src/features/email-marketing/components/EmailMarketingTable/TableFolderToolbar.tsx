@@ -124,7 +124,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                                             {t("email_template.header_add_folder")}
                                         </Button>
                                     </DialogTrigger>
-                                    <DialogContent className="sm:max-w-[425px]">
+                                    <DialogContent className="sm:max-w-[425px] bg-white">
                                         <DialogHeader>
                                             <DialogTitle>{t("email_template.header_add_new_folder")}</DialogTitle>
                                         </DialogHeader>
