@@ -27,7 +27,7 @@ return new class extends Migration
         // 2. Sequence Variation Codes (A, B, C variants for each step)
         Schema::create('email_marketing_sequences_code', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('email_marketing_sequence_id')->constrained('email_marketing_sequences')->onDelete('cascade');
+            $table->foreignId('sequence_id')->constrained('email_marketing_sequences')->onDelete('cascade');
             // $table->foreignId('email_campaign_id')->nullable()->constrained('email_campaigns')->onDelete('set null');
             $table->foreignId('template_id')->nullable()->constrained('email_templates')->onDelete('set null');
             $table->string('subject')->nullable();

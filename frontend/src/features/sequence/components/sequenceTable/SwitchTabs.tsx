@@ -974,7 +974,7 @@ export default function SwitchTabs() {
                 toast.success(t("sequence.workflow_push_sucess"), { duration: 1000 });
                 handleCancel()
             } else {
-                toast.error(t("sequence.retrieve_failed"), { duration: 1000 });
+                toast.error(t("sequence.sequence_title_valid"), { duration: 1000 });
             }
 
         } catch (error: any) {
