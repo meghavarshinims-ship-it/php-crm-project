@@ -432,7 +432,10 @@
       "lost": "Perdido",
       "abandoned": "Abandonado",
       "winPercentage": "Porcentaje de Éxito"
-    }
+    },
+    "today": "Hoy",
+    "overdue": "Atrasado",
+    "upcoming": "Próximo"
   },
   "menu": {
     "main_menu": "Menú Principal",
@@ -1901,6 +1904,8 @@
     "link_copied": "Enlace copiado al portapapeles",
     "updated": "Proveedor de almacenamiento actualizado a: ",
     "downloading": "Descargando...",
+    "download_completed": "Descarga completada",
+    "download_failed": "Descarga fallida",
     "folder_name_required": "El nombre de la carpeta es obligatorio",
     "folder_name_exceeds": "El nombre de la carpeta no puede exceder 50 caracteres",
     "capital_folder_name": "El nombre de la carpeta solo puede contener letras, números y espacios"
