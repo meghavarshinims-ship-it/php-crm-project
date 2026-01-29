@@ -362,10 +362,10 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'redirect']);
             Route::get('status', [\App\Http\Controllers\Api\SlackMeetingController::class, 'status']);
             Route::post('disconnect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'disconnect']);
-            
+
             Route::get('connected-accounts', [\App\Http\Controllers\Api\SlackMeetingController::class, 'getConnectedAccounts']);
             Route::post('set-default-account', [\App\Http\Controllers\Api\SlackMeetingController::class, 'setDefaultAccount']);
-            
+
             Route::post('create-meeting', [\App\Http\Controllers\Api\SlackMeetingController::class, 'createMeeting']);
         });
 
@@ -373,10 +373,10 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [ZoomController::class, 'redirect']);
             Route::get('status', [ZoomController::class, 'status']);
             Route::post('disconnect', [ZoomController::class, 'disconnect']);
-            
+
             Route::get('connected-accounts', [ZoomController::class, 'getConnectedAccounts']);
             Route::post('set-default-account', [ZoomController::class, 'setDefaultAccount']);
-            
+
             Route::post('create-meeting', [ZoomController::class, 'createMeeting']);
             Route::patch('update-meeting/{meetingId}', [ZoomController::class, 'updateMeeting']);
             Route::delete('delete-meeting/{meetingId}', [ZoomController::class, 'deleteMeeting']);
@@ -1415,6 +1415,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('{id}/webhooks/{webhookId}', [ShopifyController::class, 'deleteWebhook']);
 
             // Shop Management
+            Route::post('/', [ShopifyController::class, 'store']);
             Route::get('/', [ShopifyController::class, 'index']);
             Route::get('{id}', [ShopifyController::class, 'show']);
             Route::delete('{id}', [ShopifyController::class, 'destroy']);

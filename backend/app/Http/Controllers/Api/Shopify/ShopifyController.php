@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\Shopify;
 
 use App\Http\Controllers\Controller;
-use App\Models\Tenant\Shop;
+use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -18,7 +18,7 @@ class ShopifyController extends Controller
      */
     public function install()
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
         if (!$shop) {
             return response()->json([
                 'success' => false,
@@ -29,7 +29,7 @@ class ShopifyController extends Controller
         $redirect_uri = env('APP_URL') . 'api/v1/shopify/callback';
 
         $state = encrypt(auth()->id());
-        $installUrl = "https://{$shop->shop_domain}/admin/oauth/authorize?client_id={$shop->api_key}&scope={$scopes}&state={$state}&redirect_uri=" . urlencode($redirect_uri);
+        $installUrl = "https://{$shop['shop_domain']}/admin/oauth/authorize?client_id={$shop['api_key']}&scope={$scopes}&state={$state}&redirect_uri=" . urlencode($redirect_uri);
 
         return response()->json([
             'success' => true,
@@ -66,22 +66,29 @@ class ShopifyController extends Controller
         ksort($params);
         $queryString = urldecode(http_build_query($params));
 
+        $shops = Integration::getShopifyCredentials();
+
+        // If we don't have credentials yet, we can't verify HMAC using the secret stored in DB
+        // But for this flow to work, the user MUST have saved the credentials first.
+        if (!$shops) {
+            abort(404, 'Shop credentials not found. Please configure Shopify first.');
+        }
+
         $calculatedHmac = hash_hmac(
             'sha256',
             $queryString,
-            config('services.shopify.secret')
+            $shops['api_secret']
         );
 
         if (!hash_equals($hmac, $calculatedHmac)) {
             abort(403, 'Invalid HMAC');
         }
-        $shops = Shop::where('shop_domain', $shop)->first();
 
         $response = Http::post(
-            "https://{$shops->shop_domain}/admin/oauth/access_token",
+            "https://{$shops['shop_domain']}/admin/oauth/access_token",
             [
-                'client_id'     => $shops->api_key,
-                'client_secret' => $shops->api_secret,
+                'client_id'     => $shops['api_key'],
+                'client_secret' => $shops['api_secret'],
                 'code'          => $code,
             ]
         );
@@ -91,15 +98,34 @@ class ShopifyController extends Controller
         }
 
         $adminToken = $response->json('access_token');
-        $shopInstance = Shop::updateOrCreate(
-            ['shop_domain' => $shop],
-            [
-                'access_token' => $adminToken,
-                'installed_at' => now(),
-                'is_active'    => true,
-            ]
-        );
-        $this->autoRegisterWebhooks($shopInstance);
+
+        // Fetch Shop Details (Email, Shop Owner)
+        $shopResponse = Http::withHeaders([
+            'X-Shopify-Access-Token' => $adminToken,
+        ])->get("https://{$shops['shop_domain']}/admin/api/2024-01/shop.json");
+
+        $shopData = $shopResponse->json('shop');
+        $email = $shopData['email'] ?? null;
+        $name = $shopData['name'] ?? null;
+        $shopOwner = $shopData['shop_owner'] ?? null;
+
+        // Prepare data for storage (One row per key)
+        $updateData = [
+            'api_key' => $shops['api_key'],
+            'api_secret' => $shops['api_secret'],
+            'shop_domain' => $shops['shop_domain'],
+            'access_token' => $adminToken,
+            'email' => $email,
+            'name' => $name, // Shop Name
+            'shop_owner' => $shopOwner,
+            'status' => 'connected',
+            'installed_at' => now(),
+            'is_active' => true
+        ];
+
+        Integration::setShopifyCredentials($updateData);
+
+        $this->autoRegisterWebhooks($shops); // Pass array
         return response()->json([
             'success' => true,
             'message' => 'Shopify connected successfully'
@@ -107,11 +133,39 @@ class ShopifyController extends Controller
     }
 
 
-    public function index()
+
+    /**
+     * Store initial Shopify credentials
+     */
+    public function store(Request $request)
     {
+        $request->validate([
+            'api_key' => 'required|string',
+            'api_secret' => 'required|string',
+            'shop_domain' => 'required|string',
+        ]);
+
+        $credentials = [
+            'api_key' => $request->api_key,
+            'api_secret' => $request->api_secret,
+            'shop_domain' => $request->shop_domain,
+            'is_active' => false // Not active until OAuth happens
+        ];
+
+        Integration::setShopifyCredentials($credentials);
+
         return response()->json([
             'success' => true,
-            'data' => Shop::all()
+            'message' => 'Shopify credentials saved successfully. Please proceed with installation.'
+        ]);
+    }
+
+    public function index()
+    {
+        $shop = Integration::getShopifyCredentials();
+        return response()->json([
+            'success' => true,
+            'data' => $shop ? [$shop] : []
         ]);
     }
 
@@ -120,7 +174,7 @@ class ShopifyController extends Controller
      */
     public function show($id)
     {
-        $shop = Shop::findOrFail($id);
+        $shop = Integration::getShopifyCredentials();
         return response()->json([
             'success' => true,
             'data' => $shop
@@ -132,12 +186,11 @@ class ShopifyController extends Controller
      */
     public function destroy($id)
     {
-        $shop = Shop::findOrFail($id);
-        $shop->delete();
+        Integration::where('provider', Integration::PROVIDER_SHOPIFY)->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Shop deleted successfully'
+            'message' => 'Shop disconnected successfully'
         ]);
     }
 
@@ -146,12 +199,18 @@ class ShopifyController extends Controller
      */
     public function getCustomers()
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
 
+        if (!$shop) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Shopify not connected'
+            ], 404);
+        }
 
         $response = Http::withHeaders([
-            'X-Shopify-Access-Token' => $shop->access_token,
-        ])->get("https://{$shop->shop_domain}/admin/api/2024-01/customers.json");
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->get("https://{$shop['shop_domain']}/admin/api/2024-01/customers.json");
         // dd($response);
 
         if ($response->ok()) {
@@ -170,7 +229,7 @@ class ShopifyController extends Controller
     public function storeCustomer(Request $request)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
 
             if (!$shop) {
                 return response()->json([
@@ -215,9 +274,9 @@ class ShopifyController extends Controller
             $customerData['customer'] = array_filter($customerData['customer']);
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/customers.json", $customerData);
+            ])->post("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/customers.json", $customerData);
 
             if ($response->successful()) {
                 return response()->json([
@@ -229,7 +288,7 @@ class ShopifyController extends Controller
 
             // Log the error for the developer
             Log::error("Shopify Create Customer Failed", [
-                'shop' => $shop->shop_domain,
+                'shop' => $shop['shop_domain'],
                 'status' => $response->status(),
                 'response' => $response->json(),
                 'payload' => $customerData
@@ -255,7 +314,7 @@ class ShopifyController extends Controller
     public function updateCustomer(Request $request, $customerId)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
 
             if (!$shop) {
                 return response()->json(['success' => false, 'message' => "Shop not found"], 404);
@@ -264,9 +323,9 @@ class ShopifyController extends Controller
             $customerData = ['customer' => $request->all()];
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->put("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/customers/{$customerId}.json", $customerData);
+            ])->put("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/customers/{$customerId}.json", $customerData);
 
             if ($response->successful()) {
                 return response()->json([
@@ -291,11 +350,15 @@ class ShopifyController extends Controller
      */
     public function deleteCustomer($customerId)
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
+
+        if (!$shop) {
+            return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+        }
 
         $response = Http::withHeaders([
-            'X-Shopify-Access-Token' => $shop->access_token,
-        ])->delete("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/customers/{$customerId}.json");
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->delete("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/customers/{$customerId}.json");
 
         if ($response->successful()) {
             return response()->json([
@@ -316,11 +379,18 @@ class ShopifyController extends Controller
      */
     public function getProducts()
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
+
+        if (!$shop) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Shopify not connected'
+            ], 404);
+        }
 
         $response = Http::withHeaders([
-            'X-Shopify-Access-Token' => $shop->access_token,
-        ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/products.json");
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->get("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/products.json");
 
         if ($response->ok()) {
             return response()->json([
@@ -342,12 +412,12 @@ class ShopifyController extends Controller
     public function storeProduct(Request $request)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
 
             if (!$shop) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Shop with ID $id not found."
+                    'message' => "Shop not found. Please connect your shop first."
                 ], 404);
             }
 
@@ -373,9 +443,9 @@ class ShopifyController extends Controller
             }
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/products.json", $productData);
+            ])->post("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/products.json", $productData);
 
             if ($response->successful()) {
                 return response()->json([
@@ -386,7 +456,7 @@ class ShopifyController extends Controller
             }
 
             Log::error("Shopify Create Product Failed", [
-                'shop' => $shop->shop_domain,
+                'shop' => $shop['shop_domain'],
                 'status' => $response->status(),
                 'response' => $response->json(),
                 'payload' => $productData
@@ -412,7 +482,7 @@ class ShopifyController extends Controller
     public function updateProduct(Request $request, $productId)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
 
             if (!$shop) {
                 return response()->json(['success' => false, 'message' => "Shop not found"], 404);
@@ -421,9 +491,9 @@ class ShopifyController extends Controller
             $productData = ['product' => $request->all()];
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->put("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/products/{$productId}.json", $productData);
+            ])->put("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/products/{$productId}.json", $productData);
 
             if ($response->successful()) {
                 return response()->json([
@@ -448,11 +518,15 @@ class ShopifyController extends Controller
      */
     public function deleteProduct($productId)
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
+
+        if (!$shop) {
+            return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+        }
 
         $response = Http::withHeaders([
-            'X-Shopify-Access-Token' => $shop->access_token,
-        ])->delete("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/products/{$productId}.json");
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->delete("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/products/{$productId}.json");
 
         if ($response->successful()) {
             return response()->json([
@@ -473,11 +547,15 @@ class ShopifyController extends Controller
      */
     public function getOrders()
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
+
+        if (!$shop) {
+            return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+        }
 
         $response = Http::withHeaders([
-            'X-Shopify-Access-Token' => $shop->access_token,
-        ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders.json");
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->get("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders.json");
 
         if ($response->ok()) {
             return response()->json([
@@ -499,12 +577,12 @@ class ShopifyController extends Controller
     public function storeOrder(Request $request)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
 
             if (!$shop) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Shop with ID $id not found."
+                    'message' => "Shop not found. Please connect your shop first."
                 ], 404);
             }
 
@@ -533,9 +611,9 @@ class ShopifyController extends Controller
             }
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders.json", $orderData);
+            ])->post("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders.json", $orderData);
 
             if ($response->successful()) {
                 return response()->json([
@@ -546,7 +624,7 @@ class ShopifyController extends Controller
             }
 
             Log::error("Shopify Create Order Failed", [
-                'shop' => $shop->shop_domain,
+                'shop' => $shop['shop_domain'],
                 'status' => $response->status(),
                 'response' => $response->json(),
                 'payload' => $orderData
@@ -572,7 +650,7 @@ class ShopifyController extends Controller
     public function updateOrder(Request $request, $orderId)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
 
             if (!$shop) {
                 return response()->json(['success' => false, 'message' => "Shop not found"], 404);
@@ -582,13 +660,13 @@ class ShopifyController extends Controller
             $orderData = ['order' => $request->all()];
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->put("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}.json", $orderData);
+            ])->put("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders/{$orderId}.json", $orderData);
 
             if ($response->successful()) {
                 $order = $response->json('order');
-                $order['shopify_admin_url'] = "https://{$shop->shop_domain}/admin/orders/{$order['id']}";
+                $order['shopify_admin_url'] = "https://{$shop['shop_domain']}/admin/orders/{$order['id']}";
 
                 return response()->json([
                     'success' => true,
@@ -612,11 +690,15 @@ class ShopifyController extends Controller
      */
     public function deleteOrder($orderId)
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
+
+        if (!$shop) {
+            return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+        }
 
         $response = Http::withHeaders([
-            'X-Shopify-Access-Token' => $shop->access_token,
-        ])->delete("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}.json");
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->delete("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders/{$orderId}.json");
 
         if ($response->successful()) {
             return response()->json([
@@ -637,11 +719,15 @@ class ShopifyController extends Controller
      */
     public function getTransactions($orderId)
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
+
+        if (!$shop) {
+            return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+        }
 
         $response = Http::withHeaders([
-            'X-Shopify-Access-Token' => $shop->access_token,
-        ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json");
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->get("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders/{$orderId}/transactions.json");
 
         if ($response->ok()) {
             return response()->json([
@@ -663,7 +749,7 @@ class ShopifyController extends Controller
     public function createTransaction(Request $request, $orderId)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
 
             if (!$shop) {
                 return response()->json([
@@ -688,9 +774,9 @@ class ShopifyController extends Controller
             }
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json", $transactionData);
+            ])->post("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders/{$orderId}/transactions.json", $transactionData);
 
             if ($response->successful()) {
                 return response()->json([
@@ -728,7 +814,7 @@ class ShopifyController extends Controller
     public function capturePayment(Request $request, $orderId)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
 
             if (!$shop) {
                 return response()->json([
@@ -745,9 +831,9 @@ class ShopifyController extends Controller
             ];
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json", $captureData);
+            ])->post("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders/{$orderId}/transactions.json", $captureData);
 
             if ($response->successful()) {
                 return response()->json([
@@ -805,7 +891,7 @@ class ShopifyController extends Controller
     public function refundPayment(Request $request, $orderId)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
 
             if (!$shop) {
                 return response()->json([
@@ -838,8 +924,8 @@ class ShopifyController extends Controller
             } else {
                 // Fetch existing transactions to get parent_id
                 $transactionsResponse = Http::withHeaders([
-                    'X-Shopify-Access-Token' => $shop->access_token,
-                ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json");
+                    'X-Shopify-Access-Token' => $shop['access_token'],
+                ])->get("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders/{$orderId}/transactions.json");
 
                 $parentTransactionId = null;
 
@@ -871,9 +957,9 @@ class ShopifyController extends Controller
             }
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/refunds.json", $refundData);
+            ])->post("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders/{$orderId}/refunds.json", $refundData);
 
             if ($response->successful()) {
                 return response()->json([
@@ -884,7 +970,7 @@ class ShopifyController extends Controller
             }
 
             Log::error("Shopify Refund Failed", [
-                'shop' => $shop->shop_domain,
+                'shop' => $shop['shop_domain'],
                 'order_id' => $orderId,
                 'status' => $response->status(),
                 'response' => $response->json(),
@@ -912,7 +998,7 @@ class ShopifyController extends Controller
     public function voidPayment(Request $request, $orderId)
     {
         try {
-            $shop = Shop::where('is_active', true)->first();
+            $shop = Integration::getShopifyCredentials();
             if (!$shop) return response()->json(['success' => false, 'message' => "Shop not found"], 404);
 
             $voidData = [
@@ -927,8 +1013,8 @@ class ShopifyController extends Controller
             // If parent ID is missing, we MUST find it for void to work
             if (!$parentTransactionId) {
                 $transactionsResponse = Http::withHeaders([
-                    'X-Shopify-Access-Token' => $shop->access_token,
-                ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json");
+                    'X-Shopify-Access-Token' => $shop['access_token'],
+                ])->get("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders/{$orderId}/transactions.json");
 
                 if ($transactionsResponse->ok()) {
                     foreach ($transactionsResponse->json('transactions') as $transaction) {
@@ -956,9 +1042,9 @@ class ShopifyController extends Controller
             }
 
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/orders/{$orderId}/transactions.json", $voidData);
+            ])->post("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/orders/{$orderId}/transactions.json", $voidData);
 
             if ($response->successful()) {
                 return response()->json([
@@ -986,7 +1072,10 @@ class ShopifyController extends Controller
      */
     public function registerWebhooks()
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
+        if (!$shop) {
+            return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+        }
 
         $webhookUrl = config('app.url') . '/api/v1/shopify/webhooks';
 
@@ -1008,9 +1097,9 @@ class ShopifyController extends Controller
 
         foreach ($topics as $topic) {
             $response = Http::withHeaders([
-                'X-Shopify-Access-Token' => $shop->access_token,
+                'X-Shopify-Access-Token' => $shop['access_token'],
                 'Content-Type' => 'application/json',
-            ])->post("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/webhooks.json", [
+            ])->post("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/webhooks.json", [
                 'webhook' => [
                     'topic' => $topic,
                     'address' => $webhookUrl,
@@ -1042,11 +1131,14 @@ class ShopifyController extends Controller
      */
     public function listWebhooks()
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
+        if (!$shop) {
+            return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+        }
 
         $response = Http::withHeaders([
-            'X-Shopify-Access-Token' => $shop->access_token,
-        ])->get("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/webhooks.json");
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->get("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/webhooks.json");
         dd($response->json());
 
         if ($response->ok()) {
@@ -1068,11 +1160,14 @@ class ShopifyController extends Controller
      */
     public function deleteWebhook($webhookId)
     {
-        $shop = Shop::where('is_active', true)->first();
+        $shop = Integration::getShopifyCredentials();
+        if (!$shop) {
+            return response()->json(['success' => false, 'message' => "Shop not found"], 404);
+        }
 
         $response = Http::withHeaders([
-            'X-Shopify-Access-Token' => $shop->access_token,
-        ])->delete("https://{$shop->shop_domain}/admin/api/{$shop->api_version}/webhooks/{$webhookId}.json");
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->delete("https://{$shop['shop_domain']}/admin/api/{$shop['api_version']}/webhooks/{$webhookId}.json");
 
         if ($response->successful()) {
             return response()->json([
@@ -1109,9 +1204,9 @@ class ShopifyController extends Controller
         foreach ($topics as $topic) {
             try {
                 Http::withHeaders([
-                    'X-Shopify-Access-Token' => $shop->access_token,
+                    'X-Shopify-Access-Token' => $shop['access_token'],
                     'Content-Type' => 'application/json',
-                ])->post("https://{$shop->shop_domain}/admin/api/2024-01/webhooks.json", [
+                ])->post("https://{$shop['shop_domain']}/admin/api/2024-01/webhooks.json", [
                     'webhook' => [
                         'topic' => $topic,
                         'address' => $webhookUrl,
@@ -1121,7 +1216,7 @@ class ShopifyController extends Controller
             } catch (\Exception $e) {
                 Log::error("Failed to register webhook", [
                     'topic' => $topic,
-                    'shop' => $shop->shop_domain,
+                    'shop' => $shop['shop_domain'],
                     'error' => $e->getMessage()
                 ]);
             }
