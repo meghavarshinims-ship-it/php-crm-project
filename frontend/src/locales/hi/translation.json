@@ -1649,6 +1649,7 @@
     "label_replied": "जवाब दिया गया",
     "label_bounced": "बाउंस हुआ",
     "label_owner": "स्वामी",
+    "label_created_by": "द्वारा बनाया गया",
     "label_created_on": "निर्मित तिथि",
     "label_status": "स्थिति",
     "label_enabled/disabled": "सक्रिय / निष्क्रिय",

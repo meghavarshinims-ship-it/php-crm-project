@@ -1780,6 +1780,7 @@
     "label_replied": "Replied",
     "label_bounced": "Bounced",
     "label_owner": "Owner",
+    "label_created_by": "Created By",
     "label_created_on": "Created On",
     "label_updated_on": "Updated On",
     "label_status": "Status",

@@ -1640,6 +1640,7 @@
     "label_replied": "تم الرد",
     "label_bounced": "مرتد",
     "label_owner": "المالك",
+    "label_created_by": "تم الإنشاء بواسطة",
     "label_created_on": "تم الإنشاء في",
     "label_status": "الحالة",
     "label_enabled/disabled": "مفعل / معطل",

@@ -1681,6 +1681,7 @@
     "label_replied": "Répondu",
     "label_bounced": "Rejeté",
     "label_owner": "Propriétaire",
+    "label_created_by": "Créé par",
     "label_created_on": "Créé le",
     "label_updated_on": "Mis à jour le",
     "label_status": "Statut",

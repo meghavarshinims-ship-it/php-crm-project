@@ -131,16 +131,16 @@ export function AddOpportunityDialog({
     }
     if (open) {
       fetchData()
-  
+
       const detectUserCountry = async () => {
         try {
           const res = await getUserLocation()
           if (res?.country?.iso_code) {
-             setDefaultCountry(String(res.country.iso_code).toLowerCase());
+            setDefaultCountry(String(res.country.iso_code).toLowerCase());
           }
         } catch (error) {
-           console.warn('Failed to detect user location', error);
-           setDefaultCountry('us')
+          console.warn('Failed to detect user location', error);
+          setDefaultCountry('us')
         }
       }
       detectUserCountry()
@@ -165,6 +165,7 @@ export function AddOpportunityDialog({
 
   useEffect(() => {
     if (open) {
+      reset()
       if (stageId) {
         setValue('opportunity_stage_id', stageId.toString())
       }
@@ -174,7 +175,7 @@ export function AddOpportunityDialog({
         setValue('pipline_id', selectedPipelineId.toString())
       }
     }
-  }, [open, stageId, pipeline, selectedPipelineId, setValue])
+  }, [open, stageId, pipeline, selectedPipelineId, setValue, reset])
 
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
     if (dynamicOptions[fieldKey]) return
@@ -317,7 +318,7 @@ export function AddOpportunityDialog({
           rules={isRequired ? { required: { value: true, message: t("opportunity.add_opportunity.contact_required") } } : {}}
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <ContactSearch
-              label={<Label className='font-semibold mb-2 text-black'>{label}<span className='text-destructive'>*</span></Label>}
+              label={<Label className='font-semibold mb-2 text-black gap-0'>{label}<span className='text-destructive'>*</span></Label>}
               value={value}
               onValueChange={async (val) => {
                 onChange(val)
@@ -366,11 +367,11 @@ export function AddOpportunityDialog({
     if (fieldKey === 'phone_no') {
       return (
         <PhoneInputField
-           name="phone_no"
-           label={label}
-           disabled={false}
-           defaultCountry={defaultCountry}
-         />
+          name="phone_no"
+          label={label}
+          disabled={false}
+          defaultCountry={defaultCountry}
+        />
       )
     }
 
@@ -564,13 +565,13 @@ export function AddOpportunityDialog({
       case 'phone':
         if (inputType === 'phone') {
           return (
-             <PhoneInputField
-               name={name as any}
-               label={label}
-               disabled={false}
-               defaultCountry={defaultCountry}
-             />
-           )
+            <PhoneInputField
+              name={name as any}
+              label={label}
+              disabled={false}
+              defaultCountry={defaultCountry}
+            />
+          )
         }
         return (
           <InputField

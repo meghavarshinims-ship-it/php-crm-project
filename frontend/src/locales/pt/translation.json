@@ -1764,6 +1764,7 @@
     "label_replied": "Respondidos",
     "label_bounced": "Devolvidos",
     "label_owner": "Responsável",
+    "label_created_by": "Criado por",
     "label_created_on": "Criado em",
     "label_updated_on": "Atualizado em",
     "label_status": "Estado",
