@@ -66,4 +66,9 @@ class EmailMarketing extends Model
     {
         return $this->hasOne(EmailMarketingSetting::class, 'email_marketing_id');
     }
+
+    public function sequences()
+    {
+        return $this->hasMany(EmailMarketingSequence::class, 'email_marketing_id');
+    }
 }
