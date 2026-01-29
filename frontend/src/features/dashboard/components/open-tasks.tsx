@@ -13,7 +13,11 @@ type TaskItem = {
 
 
 
-export function OpenTasks() {
+interface OpenTasksProps {
+  filter?: string;
+}
+
+export function OpenTasks({ filter }: OpenTasksProps) {
   const { t, i18n } = useTranslation();
   const [tasks, setTasks] = useState<TaskItem[]>([]);
 
@@ -21,7 +25,7 @@ export function OpenTasks() {
 
     async function fetchTasks() {
       try {
-        const data = await getTasks(i18n.language); // pass language
+        const data = await getTasks(i18n.language, filter); // pass language and filter
 
         const formatted: TaskItem[] = data.open_tasks.map((task: any) => ({
           title: task.title ?? "",
@@ -39,7 +43,7 @@ export function OpenTasks() {
 
     fetchTasks()
 
-  }, [i18n.language]);
+  }, [i18n.language, filter]);
 
 
   return (
