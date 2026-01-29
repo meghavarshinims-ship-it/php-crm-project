@@ -14,9 +14,14 @@ interface ConnectionStatusStore {
     setTwilioConfig: (config: any) => void
     setTwilioConnectionStatus: (status: boolean) => void
     setWhatsAppConnectionStatus: (status: boolean) => void
-    
+
     sendGridConnectionStatus: boolean
     setSendGridConnectionStatus: (status: boolean) => void
+
+    shopifyConnectionStatus: boolean
+    shopifyConfig: any
+    setShopifyConnectionStatus: (status: boolean) => void
+    setShopifyConfig: (config: any) => void
 }
 
 export const useConnectionStatusStore = create<ConnectionStatusStore>()(
@@ -41,7 +46,12 @@ export const useConnectionStatusStore = create<ConnectionStatusStore>()(
 
             sendGridConnectionStatus: false,
             setSendGridConnectionStatus: (status: boolean) =>
-            set({ sendGridConnectionStatus: status }),
+                set({ sendGridConnectionStatus: status }),
+
+            shopifyConnectionStatus: false,
+            shopifyConfig: {},
+            setShopifyConnectionStatus: (status: boolean) => set({ shopifyConnectionStatus: status }),
+            setShopifyConfig: (config: any) => set({ shopifyConfig: config }),
 
         }),
         {
