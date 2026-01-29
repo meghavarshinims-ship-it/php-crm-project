@@ -1,9 +1,8 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Input } from "@/components/ui/input";
-import { X } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 // import { getContacts } from "@/api/contact"; // Using direct axios for cancellation now
-import { Popover, PopoverContent, PopoverAnchor } from "@/components/ui/popover";
 import { useTranslation } from "react-i18next";
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
 import axios from "axios";
@@ -11,41 +10,70 @@ import axios from "axios";
 export default function GuestSelect({ contacts, setContacts, error }: any) {
     const [allContacts, setAllContacts] = useState<any[]>([]);
     const [query, setQuery] = useState("");
+    const [isOpen, setIsOpen] = useState(false);
+    const [nextCursor, setNextCursor] = useState<string | null>(null);
+    const [hasMore, setHasMore] = useState(false);
+    const [isFetchingMore, setIsFetchingMore] = useState(false);
+    const observer = useRef<IntersectionObserver | null>(null);
+
     const { t, i18n } = useTranslation();
     const debouncedQuery = useDebounce(query, 500);
 
-    useEffect(() => {
-        const controller = new AbortController();
-        const fetchContacts = async () => {
-            try {
-                // Direct axios call to support cancellation
-                const res = await axios.get('/contacts_list', {
-                    params: {
-                        search: debouncedQuery,
-                        limit: '10',
-                        lang: i18n.language,
-                        has_email: 'true'
-                    },
-                    signal: controller.signal
-                });
+    const fetchContacts = useCallback(async (cursor: string | null = null) => {
+        try {
+            if (cursor) setIsFetchingMore(true);
 
-                const result = res?.data?.data ?? res?.data ?? res;
-                if (Array.isArray(result)) {
-                    // Filter out contacts without email
-                    setAllContacts(result.filter((c: any) => c.email && c.email.trim() !== ""));
+            const res = await axios.get('/contacts_list', {
+                params: {
+                    search: debouncedQuery,
+                    limit: '10',
+                    lang: i18n.language,
+                    has_email: 'true',
+                    cursor: cursor
                 }
-            } catch (error: any) {
-                if (axios.isCancel(error)) return;
-                console.error("Failed to fetch contacts", error);
-            }
-        };
+            });
 
-        fetchContacts();
+            const result = res?.data?.data ?? [];
+            const meta = res?.data?.meta ?? {};
 
-        return () => {
-            controller.abort();
-        };
+            setAllContacts(prev => {
+                if (cursor) {
+                    // Filter duplicates
+                    const existingIds = new Set(prev.map(c => c.id));
+                    const newContacts = result.filter((c: any) => !existingIds.has(c.id) && c.email && c.email.trim() !== "");
+                    return [...prev, ...newContacts];
+                }
+                return result.filter((c: any) => c.email && c.email.trim() !== "");
+            });
+
+            setNextCursor(meta.next_cursor || null);
+            setHasMore(meta.has_more || false);
+
+        } catch (error: any) {
+            console.error("Failed to fetch contacts", error);
+        } finally {
+            setIsFetchingMore(false);
+        }
     }, [debouncedQuery, i18n.language]);
+
+    useEffect(() => {
+        setNextCursor(null);
+        setHasMore(false);
+        fetchContacts(null);
+    }, [fetchContacts]);
+
+    const lastContactElementRef = useCallback((node: any) => {
+        if (isFetchingMore) return;
+        if (observer.current) observer.current.disconnect();
+
+        observer.current = new IntersectionObserver(entries => {
+            if (entries[0].isIntersecting && hasMore && nextCursor) {
+                fetchContacts(nextCursor);
+            }
+        });
+
+        if (node) observer.current.observe(node);
+    }, [isFetchingMore, hasMore, nextCursor, fetchContacts]);
 
     const filtered = allContacts;
 
@@ -63,6 +91,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
             profile: item.profile || null
         }]);
         setQuery("");
+        setIsOpen(false);
     };
 
     const handleAddExternal = () => {
@@ -70,49 +99,72 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
         if (!isValidEmail(query) || contacts.some((c: any) => c.email === query)) return;
         setContacts([...contacts, { id: `external-${Date.now()}`, email: query }]);
         setQuery("");
+        setIsOpen(false);
     };
 
     return (
-        <div className="w-full relative">
-            <Popover open={!!query} onOpenChange={() => { }} modal={false}>
-                <PopoverAnchor asChild>
-                    <div className="relative">
-                        <Input
-                            placeholder={t("calendar.add_guest")}
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                        />
+        <div className="w-full relative guest-input-container">
+            <div className="relative w-full">
+                <Input
+                    placeholder={t("calendar.add_guest")}
+                    value={query}
+                    onChange={(e) => {
+                        setQuery(e.target.value);
+                        if (!isOpen) setIsOpen(true);
+                    }}
+                    onFocus={() => setIsOpen(true)}
+                />
+            </div>
+
+            {isOpen && (
+                <>
+                    {/* Click-away overlay */}
+                    <div
+                        className="fixed inset-0 z-[100]"
+                        onClick={() => setIsOpen(false)}
+                    />
+
+                    {/* Dropdown list */}
+                    <div className="absolute top-full left-0 w-full mt-1 bg-white border rounded-md shadow-lg z-[101] max-h-52 overflow-hidden flex flex-col">
+                        <ul
+                            className="w-full overflow-auto bg-white"
+                            onWheel={(e) => e.stopPropagation()}
+                        >
+                            {filtered.map((c: any, index: number) => (
+                                <li
+                                    key={c.id}
+                                    ref={index === filtered.length - 1 ? lastContactElementRef : null}
+                                    className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100"
+                                    onClick={() => handleSelect(c)}
+                                >
+                                    {c.first_name} {c.last_name} — {c.email}
+                                </li>
+                            ))}
+
+                            {isFetchingMore && (
+                                <li className="px-3 py-2 flex justify-center border-t">
+                                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                                </li>
+                            )}
+
+                            {isValidEmail(query) && !filtered.find((f: any) => f.email === query) && (
+                                <li
+                                    className="px-3 py-2 cursor-pointer hover:bg-gray-100 text-blue-600 font-medium"
+                                    onClick={handleAddExternal}
+                                >
+                                    {t("calendar.invite")} "{query}"
+                                </li>
+                            )}
+
+                            {!filtered.length && !isValidEmail(query) && !isFetchingMore && (
+                                <li className="px-3 py-2 text-muted-foreground cursor-default text-sm">
+                                    {t("common.no_results")}
+                                </li>
+                            )}
+                        </ul>
                     </div>
-                </PopoverAnchor>
-                <PopoverContent className="p-0 w-[--radix-popover-trigger-width] min-w-[200px]" align="start" onOpenAutoFocus={(e) => e.preventDefault()}>
-                    <ul className="w-full bg-white max-h-52 overflow-auto">
-                        {filtered.slice(0, 6).map((c: any) => (
-                            <li
-                                key={c.id}
-                                className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100"
-                                onClick={() => handleSelect(c)}
-                            >
-                                {c.first_name} {c.last_name} — {c.email}
-                            </li>
-                        ))}
-
-                        {isValidEmail(query) && !filtered.find((f: any) => f.email === query) && (
-                            <li
-                                className="px-3 py-2 cursor-pointer hover:bg-gray-100 text-blue-600 font-medium"
-                                onClick={handleAddExternal}
-                            >
-                                {t("calendar.invite")} "{query}"
-                            </li>
-                        )}
-
-                        {!filtered.length && !isValidEmail(query) && (
-                            <li className="px-3 py-2 text-muted-foreground cursor-default">
-                                {t("common.no_results")}
-                            </li>
-                        )}
-                    </ul>
-                </PopoverContent>
-            </Popover>
+                </>
+            )}
 
             <div className="flex flex-wrap gap-x-2">
                 {contacts.map((c: any) => (

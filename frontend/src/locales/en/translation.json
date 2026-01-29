@@ -5,6 +5,7 @@
     "submit": "Submit",
     "inactive": "Inactive",
     "all": "All",
+    "contact": "Contact",
     "completed": "Completed",
     "community_gallery": "Gallery",
     "activate": "Activate",
@@ -1180,6 +1181,7 @@
       "no_meeting_link_zoom": "No meeting link returned from Zoom"
     },
     "failed_to_fetch_appointment_details": "Failed to fetch appointment details",
+    "created_from_task": "Created from Task",
     "copy_link": "Copy Link",
     "before": "Before",
     "no_appointment_found": "No appointments found",

@@ -1013,7 +1013,7 @@ export default function AddScheduleModal({
                 <SelectTrigger className="h-10 w-full">
                   <SelectValue placeholder={t("calendar.choose_calendar")} />
                 </SelectTrigger>
-                <SelectContent className="max-h-[250px] overflow-y-auto">
+                <SelectContent className="max-h-[250px] overflow-y-auto [&_[data-slot='select-scroll-up-button']]:hidden [&_[data-slot='select-scroll-down-button']]:hidden">
                   <div className="sticky top-0 z-10 bg-white p-2 border-b">
                     <div className="relative">
                       <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -1203,51 +1203,56 @@ export default function AddScheduleModal({
             </div>
           </div>
 */}
-          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-            <div className="flex items-center gap-2 pt-0">
-              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+          {/* Guests Section */}
+          {appointmentSource !== "Task Creation" && (
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2 pt-0">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">
+                  {t('calendar.guests')} <span className="text-red-600">*</span>
+                </label>
               </div>
-              <label className="text-sm font-medium">
-                {t('calendar.guests')} <span className="text-red-600">*</span>
-              </label>
-            </div>
 
-            <div className="flex items-start gap-2 w-full">
-              <GuestSelect
-                contacts={contacts}
-                setContacts={setContacts}
-                error={errors.contact}
-              />
+              <div className="flex items-start gap-2 w-full">
+                <GuestSelect
+                  contacts={contacts}
+                  setContacts={setContacts}
+                  error={errors.contact}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Location Type */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+          {appointmentSource !== "Task Creation" && (
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">{t("calendar.location")}</label>
               </div>
-              <label className="text-sm font-medium">{t("calendar.location")}</label>
+              <div className="min-w-0 w-full">
+                <Select
+                  value={locationType}
+                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Online">{t("calendar.online")}</SelectItem>
+                    <SelectItem value="In Person">{t("calendar.in_person")}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
+              </div>
             </div>
-            <div className="min-w-0 w-full">
-              <Select
-                value={locationType}
-                onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
-                <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Online">{t("calendar.online")}</SelectItem>
-                  <SelectItem value="In Person">{t("calendar.in_person")}</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
-            </div>
-          </div>
+          )}
 
           {/* Meeting Platform Selection for Online - Layout 1 */}
-          {locationType === 'Online' && (
+          {locationType === 'Online' && appointmentSource !== "Task Creation" && (
             <div className="flex flex-col items-start md:items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2 pt-1">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -1502,7 +1507,7 @@ export default function AddScheduleModal({
           )}
 
           {/* Address for In Person */}
-          {locationType === 'In Person' && (
+          {locationType === 'In Person' && appointmentSource !== "Task Creation" && (
             <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2 pt-0">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -1856,7 +1861,7 @@ export default function AddScheduleModal({
                   <SelectTrigger className="h-10 w-full">
                     <SelectValue placeholder={t('calendar.select_calendar')} />
                   </SelectTrigger>
-                  <SelectContent className="max-h-[250px] overflow-y-auto">
+                  <SelectContent className="max-h-[250px] overflow-y-auto [&_[data-slot='select-scroll-up-button']]:hidden [&_[data-slot='select-scroll-down-button']]:hidden">
                     <div className="sticky top-0 z-10 bg-white p-2 border-b">
                       <div className="relative">
                         <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -1904,51 +1909,55 @@ export default function AddScheduleModal({
             </div>
 
             {/* Guests Section */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-              <div className="flex items-center gap-2 pt-0">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+            {appointmentSource !== "Task Creation" && (
+              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+                <div className="flex items-center gap-2 pt-0">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+                  </div>
+                  <label className="text-sm font-medium">
+                    {t('calendar.guests')} <span className="text-red-600">*</span>
+                  </label>
                 </div>
-                <label className="text-sm font-medium">
-                  {t('calendar.guests')} <span className="text-red-600">*</span>
-                </label>
-              </div>
 
-              <div className="flex items-start gap-2 w-full">
-                <GuestSelect
-                  contacts={contacts}
-                  setContacts={setContacts}
-                  error={errors.contact}
-                />
+                <div className="flex items-start gap-2 w-full">
+                  <GuestSelect
+                    contacts={contacts}
+                    setContacts={setContacts}
+                    error={errors.contact}
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Location Type */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+            {appointmentSource !== "Task Creation" && (
+              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+                  </div>
+                  <label className="text-sm font-medium">{t('calendar.location')}</label>
                 </div>
-                <label className="text-sm font-medium">{t('calendar.location')}</label>
+                <div className="min-w-0 w-full space-y-2">
+                  <Select
+                    value={locationType}
+                    onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
+                    <SelectTrigger className="h-10 w-full">
+                      <SelectValue placeholder={t('calendar.choose_location')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Online">{t('calendar.online')}</SelectItem>
+                      <SelectItem value="In Person">{t('calendar.in_person')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
+                </div>
               </div>
-              <div className="min-w-0 w-full space-y-2">
-                <Select
-                  value={locationType}
-                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder={t('calendar.choose_location')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Online">{t('calendar.online')}</SelectItem>
-                    <SelectItem value="In Person">{t('calendar.in_person')}</SelectItem>
-                  </SelectContent>
-                </Select>
-                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
-              </div>
-            </div>
+            )}
 
             {/* Meeting Platform Selection for Online - Layout 2 */}
-            {locationType === 'Online' && (
+            {locationType === 'Online' && appointmentSource !== "Task Creation" && (
               <div className="flex flex-col items-start md:items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
                 <div className="flex items-center gap-2 pt-1">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -2142,7 +2151,7 @@ export default function AddScheduleModal({
             )}
 
             {/* Address for In Person */}
-            {locationType === 'In Person' && (
+            {locationType === 'In Person' && appointmentSource !== "Task Creation" && (
               <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
                 <div className="flex items-center gap-2 pt-0">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">

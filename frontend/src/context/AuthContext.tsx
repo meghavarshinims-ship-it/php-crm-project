@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { api, User, Company, RegisterData } from '@/lib/api'
 import { toast } from '@/lib/toast-utils'
 import { usePermissionStore } from '@/stores/permissionStore'
+import i18n from '@/i18n'
 
 interface AuthContextType {
   user: User | null
@@ -14,6 +15,7 @@ interface AuthContextType {
   register: (data: RegisterData) => Promise<void>
   checkAuth: () => Promise<void>
   updateUserPermissions: (newPermissions: any, newRole?: any) => void
+  updateUserLanguage: (newLang: string) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -40,6 +42,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem('user_display_name')
     localStorage.removeItem('profile_picture')
     localStorage.removeItem('companyLogo')
+    localStorage.removeItem('i18nextLng')
+    i18n.changeLanguage('en')
     setUser(null)
     setCompany(null)
     setTenantIdentifier(null)
@@ -58,6 +62,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIndustryType(companyData.crm_type)
     setPermissions(userData.permissions)
     setRole(userData.role)
+    if (userData.preferred_language) {
+      i18n.changeLanguage(userData.preferred_language)
+    }
   }
 
   const checkAuth = async () => {
@@ -93,6 +100,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIndustryType(parsedCompany.crm_type)
       setPermissions(parsedUser.permissions)
       setRole(parsedUser.role)
+      if (parsedUser.preferred_language) {
+        i18n.changeLanguage(parsedUser.preferred_language)
+      }
     } catch (error) {
       clearAuthData()
     } finally {
@@ -176,6 +186,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     })
   }
 
+  const updateUserLanguage = (newLang: string) => {
+    setUser((prevUser) => {
+      if (!prevUser) return prevUser
+      const updatedUser = { ...prevUser, preferred_language: newLang }
+      localStorage.setItem('user_data', JSON.stringify(updatedUser))
+      return updatedUser
+    })
+  }
+
   useEffect(() => {
     if (!hasInitialized) {
       checkAuth()
@@ -192,7 +211,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     logout,
     register,
     checkAuth,
-    updateUserPermissions
+    updateUserPermissions,
+    updateUserLanguage
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

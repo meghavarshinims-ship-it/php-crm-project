@@ -2,6 +2,7 @@
 
 import { format, parse } from 'date-fns'
 import { getEventColors } from '../helper'
+import MeetingIcon from './MeetingIcon'
 import {
   Tooltip,
   TooltipContent,
@@ -18,6 +19,7 @@ interface EventBlockProps {
     color: string
     category: string
     appointment_color?: string
+    appointment_source?: string
     showTime?: boolean
   }
   top: number
@@ -91,14 +93,21 @@ export default function EventBlock({
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="truncate w-full font-bold">{event.title}</div>
+            <div className="flex items-center gap-1 truncate w-full font-bold">
+              <MeetingIcon
+                type={event.category === "Online" ? "online" : "in-person"}
+                color={event.appointment_color || event.color || "#4DB251"}
+                source={event.appointment_source}
+              />
+              <span className="truncate">{event.title}</span>
+            </div>
           </TooltipTrigger>
           <TooltipContent>
             {event.title}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      
+
 
       {(viewType === 'day' || viewType === 'week') && showTime && (
         <div className="font-medium text-xs truncate w-full">
