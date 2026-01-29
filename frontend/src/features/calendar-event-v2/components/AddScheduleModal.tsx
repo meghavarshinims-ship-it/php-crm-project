@@ -1013,7 +1013,7 @@ export default function AddScheduleModal({
                 <SelectTrigger className="h-10 w-full">
                   <SelectValue placeholder={t("calendar.choose_calendar")} />
                 </SelectTrigger>
-                <SelectContent className="max-h-[250px] overflow-y-auto">
+                <SelectContent className="max-h-[250px] overflow-y-auto [&_[data-slot='select-scroll-up-button']]:hidden [&_[data-slot='select-scroll-down-button']]:hidden">
                   <div className="sticky top-0 z-10 bg-white p-2 border-b">
                     <div className="relative">
                       <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -1203,24 +1203,27 @@ export default function AddScheduleModal({
             </div>
           </div>
 */}
-          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-            <div className="flex items-center gap-2 pt-0">
-              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+          {/* Guests Section */}
+          {appointmentSource !== "Task Creation" && (
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2 pt-0">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">
+                  {t('calendar.guests')} <span className="text-red-600">*</span>
+                </label>
               </div>
-              <label className="text-sm font-medium">
-                {t('calendar.guests')} <span className="text-red-600">*</span>
-              </label>
-            </div>
 
-            <div className="flex items-start gap-2 w-full">
-              <GuestSelect
-                contacts={contacts}
-                setContacts={setContacts}
-                error={errors.contact}
-              />
+              <div className="flex items-start gap-2 w-full">
+                <GuestSelect
+                  contacts={contacts}
+                  setContacts={setContacts}
+                  error={errors.contact}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Location Type */}
           {appointmentSource !== "Task Creation" && (
@@ -1858,7 +1861,7 @@ export default function AddScheduleModal({
                   <SelectTrigger className="h-10 w-full">
                     <SelectValue placeholder={t('calendar.select_calendar')} />
                   </SelectTrigger>
-                  <SelectContent className="max-h-[250px] overflow-y-auto">
+                  <SelectContent className="max-h-[250px] overflow-y-auto [&_[data-slot='select-scroll-up-button']]:hidden [&_[data-slot='select-scroll-down-button']]:hidden">
                     <div className="sticky top-0 z-10 bg-white p-2 border-b">
                       <div className="relative">
                         <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -1906,24 +1909,26 @@ export default function AddScheduleModal({
             </div>
 
             {/* Guests Section */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-              <div className="flex items-center gap-2 pt-0">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+            {appointmentSource !== "Task Creation" && (
+              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+                <div className="flex items-center gap-2 pt-0">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+                  </div>
+                  <label className="text-sm font-medium">
+                    {t('calendar.guests')} <span className="text-red-600">*</span>
+                  </label>
                 </div>
-                <label className="text-sm font-medium">
-                  {t('calendar.guests')} <span className="text-red-600">*</span>
-                </label>
-              </div>
 
-              <div className="flex items-start gap-2 w-full">
-                <GuestSelect
-                  contacts={contacts}
-                  setContacts={setContacts}
-                  error={errors.contact}
-                />
+                <div className="flex items-start gap-2 w-full">
+                  <GuestSelect
+                    contacts={contacts}
+                    setContacts={setContacts}
+                    error={errors.contact}
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Location Type */}
             {appointmentSource !== "Task Creation" && (
