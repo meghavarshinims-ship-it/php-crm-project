@@ -694,7 +694,7 @@ export default function UserRole() {
 
       {/* Add/Edit Dialog */}
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className='w-[95vw] max-w-xl sm:max-w-6xl overflow-hidden'>
+        <DialogContent className='w-[95vw] max-w-xl sm:max-w-6xl overflow-hidden bg-white'>
           <div className='max-h-[80vh] max-w-xl sm:max-w-6xl grid grid-rows-[auto,1fr,auto]'>
             <DialogHeader className='mb-3'>
               <DialogTitle>
@@ -703,7 +703,7 @@ export default function UserRole() {
             </DialogHeader>
 
             <Separator className="bg-gray-300 h-[1px] mb-3" />
-            <div className='space-y-4 overflow-y-auto'>
+            <div className='space-y-4 overflow-y-auto pl-1'>
               <div>
                 <Label>{t('user_role.role_name')}</Label>
                 <Input
