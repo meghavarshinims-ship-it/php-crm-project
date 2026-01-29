@@ -22,7 +22,11 @@ i18n
       ar: { translation: ar },
     },
     fallbackLng: "en",
-    lng: 'en',
+    load: "languageOnly",
+    detection: {
+      order: ['localStorage', 'cookie', 'htmlTag', 'navigator', 'path', 'subdomain'],
+      caches: ['localStorage', 'cookie'],
+    },
     interpolation: { escapeValue: false },
   });
 
