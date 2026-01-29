@@ -432,7 +432,10 @@
       "lost": "Perdido",
       "abandoned": "Abandonado",
       "winPercentage": "Porcentaje de Éxito"
-    }
+    },
+    "today": "Hoy",
+    "overdue": "Atrasado",
+    "upcoming": "Próximo"
   },
   "menu": {
     "main_menu": "Menú Principal",

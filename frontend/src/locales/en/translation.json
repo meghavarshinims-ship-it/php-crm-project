@@ -475,7 +475,10 @@
       "lost": "Lost",
       "abandoned": "Abandoned",
       "winPercentage": "Win%"
-    }
+    },
+    "today": "Today",
+    "overdue": "Overdue",
+    "upcoming": "Upcoming"
   },
   "menu": {
     "main_menu": "Main Menu",
