@@ -213,14 +213,14 @@ function AddContact(): React.ReactElement {
 
   useEffect(() => {
     const detectUserCountry = async () => {
-        try {
-          const res = await getUserLocation()
-          if (res?.country?.iso_code) {
-             setDefaultCountry(String(res.country.iso_code).toLowerCase())
-          }
-        } catch (error) {
-          console.warn('Failed to detect user location', error)
+      try {
+        const res = await getUserLocation()
+        if (res?.country?.iso_code) {
+          setDefaultCountry(String(res.country.iso_code).toLowerCase())
         }
+      } catch (error) {
+        console.warn('Failed to detect user location', error)
+      }
     }
     detectUserCountry()
   }, [])
@@ -541,11 +541,11 @@ function AddContact(): React.ReactElement {
           key={field.id}
           control={form.control}
           name={fieldName as any}
-          rules={{ required: isRequired ? t("contact.add_contact_form.owner_required") : false }}
+          rules={{ required: t("contact.owner_requried") }}
           render={({ field: controllerField, fieldState }) => (
             <div className="space-y-2">
               <TeamMemberSearch
-                label={<Label className='font-semibold'>{fieldLabel}</Label>}
+                label={<Label className='font-semibold'>{fieldLabel} <span className="text-destructive">*</span></Label>}
                 value={controllerField.value}
                 onValueChange={(val) => controllerField.onChange(val)}
                 placeholder={fieldPlaceholder}

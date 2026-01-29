@@ -29,8 +29,8 @@ import { InputField } from '@/features/contacts/form/InputField'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import { CheckboxField } from '@/features/contacts/form/CheckboxField'
 import { Separator } from '@/components/ui/separator'
-import { Card } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Card, CardContent } from '@/components/ui/card'
+// import { Skeleton } from '@/components/ui/skeleton'
 import axios from 'axios'
 import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
@@ -137,7 +137,8 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 }
 
 const OpportunityFormSkeleton = () => (
-  <div className="space-y-6">
+  <>
+  {/* <div className="space-y-6">
     {[1, 2].map((group) => (
       <div key={group} className="space-y-4">
         <Skeleton className="h-4 w-32 mb-4" />
@@ -151,7 +152,22 @@ const OpportunityFormSkeleton = () => (
         </div>
       </div>
     ))}
-  </div>
+  </div> */}
+  <Card className="w-full rounded-xl bg-white shadow-sm">
+    <CardContent className="grid grid-cols-12 gap-6 p-6">
+      {[...Array(12)].map((_, i) => (
+        <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
+          <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+          <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
+        </div>
+      ))}
+      <div className="col-span-12 mt-6 flex justify-end gap-4">
+        <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+        <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+      </div>
+    </CardContent>
+  </Card>
+  </>
 )
 
 export function AddOpportunity({ pipeline, stageId }: any) {
@@ -752,11 +768,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
   return (
     <FormProvider {...form}>
-      <div className='flex h-full flex-col overflow-hidden bg-white'>
+      <div className='flex  flex-col overflow-hidden bg-white'>
         <div className='flex-1 overflow-y-auto px-4 sm:px-6 pb-6 bg-white'>
           {isLoadingFields ? (
             <OpportunityFormSkeleton />
           ) : (
+            <>
             <div className="space-y-6">
               {Object.values(groupedFields).map((folder, index) => (
                 <Card key={index} className="p-4 sm:p-6">
@@ -767,17 +784,18 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                       </h3>
                       <Separator className="flex-1" />
                     </div>
-                    <div className='grid grid-cols-1 gap-4 lg:gap-8 md:grid-cols-2 lg:grid-cols-2 items-start'>
+                    <div className='grid grid-cols-1 gap-4 lg:gap-6 2xl:gap-8 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-4 items-start'>
                       {folder.fields.map((field) => renderDynamicField(field))}
                     </div>
                   </div>
                 </Card>
               ))}
             </div>
+            </>
           )}
         </div>
 
-        <div className='flex w-full flex-col justify-end gap-3 px-6 py-4 sm:flex-row border-t bg-white sticky bottom-0 z-20'>
+        <div className='flex w-full flex-col justify-end gap-3 px-6 py-4 sm:flex-row bg-white  z-20'>
           <Button
             variant='outline'
             className='min-w-[100px]'

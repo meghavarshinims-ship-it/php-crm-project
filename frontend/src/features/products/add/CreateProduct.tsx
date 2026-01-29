@@ -757,8 +757,9 @@ export default function CreateProduct() {
           <Button
             type="button"
             onClick={handleCancel}
+            variant='outline'
             disabled={loading}
-            className="flex-1 sm:flex-none bg-white text-black border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
+            className="flex-1 sm:flex-none border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
           >
             {t("product_list.button_cancel")}
           </Button>
@@ -766,7 +767,7 @@ export default function CreateProduct() {
             type="button"
             onClick={() => handleSave(true)}
             disabled={loading}
-            className="flex-1 sm:flex-none bg-gray-100 text-black border border-gray-400 hover:bg-gray-200 rounded-md shadow-none h-9 px-4 font-medium"
+            className="flex-1 sm:flex-none border border-gray-400 rounded-md shadow-none h-9 px-4 font-medium bg-green-600 hover:bg-green-700 text-white"
           >
             {t("product_list.button_save_new")}
           </Button>
