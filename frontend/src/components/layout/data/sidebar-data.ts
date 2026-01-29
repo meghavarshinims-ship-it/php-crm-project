@@ -183,7 +183,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
            {
             title: t("menu.archestimely"),
-            url: 'https://skad.archestimely.com',
+            url: 'https://skad.archestimely.com?company=CRM',
             icon: AttendanceIcon,
             permission: 'media_storage.view',
           },
