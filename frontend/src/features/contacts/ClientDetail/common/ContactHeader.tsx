@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Pencil } from 'lucide-react';
+import { Pencil, Loader2 } from 'lucide-react';
 import { Tag } from '../types/ContactFormTypes';
 import ShowAllTagsDialog from '../../components/ContactTable/dialogs/ShowAllTagsDialog';
 interface ContactHeaderProps {
@@ -11,6 +11,7 @@ interface ContactHeaderProps {
     collapsedAll: boolean;
     setCollapsedAll: (value: boolean) => void;
     onProfileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    isUploading?: boolean;
 }
 
 const colorClasses = [
@@ -25,6 +26,7 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
     collapsedAll,
     setCollapsedAll,
     onProfileUpload,
+    isUploading = false,
 }) => {
     const [showTagModal, setShowTagModal] = useState(false);
     return (
@@ -48,6 +50,11 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
                     onChange={onProfileUpload}
                     className="hidden"
                 />
+                {isUploading && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full z-20">
+                        <Loader2 className="w-6 h-6 animate-spin text-white" />
+                    </div>
+                )}
             </div>
             <div>
                 <h2 className="font-semibold text-base text-[#0F172A]">
