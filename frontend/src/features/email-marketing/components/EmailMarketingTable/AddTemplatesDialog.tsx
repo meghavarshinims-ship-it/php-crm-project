@@ -396,7 +396,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
 
       {/* ===== New Template Dialog ===== */}
       <Dialog open={openNew} onOpenChange={setOpenNew}>
-        <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[85%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
+        <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[85%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden bg-white">
           <div className="grid h-[95vh] md:h-[560px] lg:h-[560px] xl:h-[75vh] 2xl:h-[70vh] grid-rows-[auto,1fr,auto]">
             <div className="px-2 md:px-6 pt-6 pb-2">
               <DialogHeader className="mb-2 md:mb-4 text-left">
@@ -584,7 +584,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
             </div>
 
             {/* Buttons */}
-            <div className="bg-background flex w-full flex-col justify-end gap-2 px-2 md:px-6 py-2 sm:flex-row">
+            <div className=" flex w-full flex-col justify-end gap-2 px-2 md:px-6 py-2 sm:flex-row">
               <DialogFooter className="flex  justify-end gap-2 pt-2">
 
                 {/* <Button
@@ -670,7 +670,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
           <div className="grid grid-rows-[auto,1fr,auto]">
             <div className="px-6 pt-6 pb-2">
               <DialogHeader>
-                <DialogTitle className="mb-2">Preview</DialogTitle>
+                <DialogTitle className="mb-2">{t("email_template.preview")}</DialogTitle>
               </DialogHeader>
               <div className="border border-gray-300 rounded-md p-3">
                 <h2 className="text-lg font-semibold mb-3 ">
