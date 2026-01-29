@@ -32,9 +32,9 @@ export const getRevenueTask = async (fromDate = '', toDate = '', lang?: string) 
 };
 
 
-export const getTasks = async (lang?: string) => {
+export const getTasks = async (lang?: string, filter?: string) => {
   const { data } = await axios.get(`/dashboard-tasks`, {
-    params: { lang },
+    params: { lang, task_filter: filter },
   });
   return data.data;
 };

@@ -486,7 +486,10 @@
       "lost": "खोया",
       "abandoned": "छोड़ दिया",
       "winPercentage": "जीत प्रतिशत"
-    }
+    },
+    "today": "आज",
+    "overdue": "अतिदेय",
+    "upcoming": "आगामी"
   },
   "menu": {
     "main_menu": "मुख्य मेनू",
