@@ -76,43 +76,50 @@ export function SingleEmailSelect({ emails, requestEmailObj, setRequestEmailObj 
             selectEmail(emails[0])
         }
     }, [])
+
     const { t } = useTranslation();
+
     return (
         <div className="relative w-full">
-            {/* Button to toggle dropdown */}
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full flex justify-between text-muted-foreground bg-white"
-                onClick={() => setOpen(!open)}
-            >
-                {selectedEmail || "To"}
-                {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            </Button>
-
-            {/* Dropdown overlay */}
-            {open && (
-                <Command className="absolute top-full left-0 z-50 h-auto mt-1 w-full max-h-[400px] overflow-y-auto border rounded-md bg-white shadow-lg">
-                    <CommandGroup heading={t("contact.details.email_box.heading")} className="overflow-auto">
-                        {emails.map((email: string) => (
-                            <CommandItem
-                                key={email}
-                                value={email}
-                                onSelect={() => selectEmail(email)}
-                                className="cursor-pointer"
-                            >
-                                <span className={selectedEmail === email ? "font-bold" : ""}>
-                                    {email}
-                                </span>
-                            </CommandItem>
-                        ))}
-                    </CommandGroup>
-                </Command>
-            )}
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="w-full flex justify-between text-muted-foreground bg-white"
+                    >
+                        {selectedEmail || "To"}
+                        {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                    className="p-0 border rounded-md bg-white shadow-lg z-50 overflow-hidden"
+                    align="start"
+                    style={{ width: 'var(--radix-popover-trigger-width)' }}
+                >
+                    <Command className="h-auto w-full max-h-[400px] overflow-y-auto">
+                        <CommandGroup heading={t("contact.details.email_box.heading")} className="overflow-auto">
+                            {emails.map((email: string) => (
+                                <CommandItem
+                                    key={email}
+                                    value={email}
+                                    onSelect={() => selectEmail(email)}
+                                    className="cursor-pointer"
+                                >
+                                    <span className={selectedEmail === email ? "font-bold" : ""}>
+                                        {email}
+                                    </span>
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                    </Command>
+                </PopoverContent>
+            </Popover>
         </div>
     )
 }
+
 
 
 const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: number, profileData: any, onCloseEmail: any }) => {
@@ -291,7 +298,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
     }, [])
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 px-1">
             <p className="font-semibold text-sm bg-gray-100 p-2 rounded-md">{t("contact.details.email_box.new_message")}</p>
             <div className="flex items-center gap-3">
                 <span className="text-sm text-gray-500 whitespace-nowrap">
@@ -373,7 +380,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
             </div>
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
             {bccToggle && <Input type="email" placeholder="Bcc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
-            <Input placeholder={t("contact.details.email_box.subject")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
+            <Input placeholder={t("contact.details.email_box.subject")} className="border-2 pl-1 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
             <div>
                 <div
                     ref={textRef}
