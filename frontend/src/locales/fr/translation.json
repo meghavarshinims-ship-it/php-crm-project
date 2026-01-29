@@ -2945,6 +2945,8 @@
     "link_copied": "Lien copié dans le presse-papiers",
     "updated": "Fournisseur de stockage mis à jour vers: ",
     "downloading": "Téléchargement...",
+    "download_completed": "Téléchargement terminé",
+    "download_failed": "Échec du téléchargement",
     "folder_name_required": "Le nom du dossier est requis",
     "folder_name_exceeds": "Le nom du dossier ne peut pas dépasser 50 caractères",
     "capital_folder_name": "Le nom du dossier ne peut contenir que des lettres, des chiffres et des espaces"

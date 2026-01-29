@@ -2965,6 +2965,8 @@
     "link_copied": "Ligação copiada para a área de transferência",
     "updated": "Fornecedor de armazenamento atualizado para ",
     "downloading": "A transferir...",
+    "download_completed": "Download concluído",
+    "download_failed": "Falha no download",
     "folder_name_required": "O nome da pasta é obrigatório",
     "folder_name_exceeds": "O nome da pasta não pode exceder 50 caracteres",
     "capital_folder_name": "O nome da pasta só pode conter letras, números e espaços"
