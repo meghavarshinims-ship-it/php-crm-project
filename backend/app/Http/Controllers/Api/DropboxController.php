@@ -161,9 +161,9 @@ class DropboxController extends Controller
             $formatted = [];
             foreach ($allItems as $entry) {
                 if (($entry['.tag'] ?? '') === 'file') {
-                    $formatted[] = [
+                    $formatted[] = [    
                         'id' => $this->encodePath($entry['id']),
-                        'name' => $entry['name'],
+                        'name' => DynamicTranslator::auto_translate($entry['name'],$lang) ?? null,
                         'mimetype' => pathinfo($entry['name'], PATHINFO_EXTENSION),
                         'size' => $entry['size'],
                         'size_formatted' => $this->formatFileSize($entry['size']),
@@ -208,6 +208,7 @@ class DropboxController extends Controller
 
     public function listFolders(Request $request)
     {
+        $lang = $request->input('lang', 'en');
         $folderParam = $request->input('folder', '');
         $search = trim($request->input('search', ''));
         $sortBy = $request->input('sort_by', 'name'); 
@@ -240,7 +241,7 @@ class DropboxController extends Controller
                 if (($entry['.tag'] ?? '') === 'folder') {
                     $folders[] = [
                         'id' => $this->encodePath($entry['id']), 
-                        'name' => $entry['name'],
+                        'name' => DynamicTranslator::auto_translate($entry['name'], $lang),
                         'path' => $this->encodePath($entry['path_display']),
                         'size' => 0
                     ];
@@ -395,6 +396,7 @@ class DropboxController extends Controller
 
         try {
             $token = $this->getValidToken();
+            $lang = $request->input('lang', 'en');
             $search = trim($request->input('search', ''));
             $sortBy = $request->input('sort_by', 'name'); 
             $sortDirection = strtolower($request->input('sort_direction', 'asc'));
@@ -454,7 +456,7 @@ class DropboxController extends Controller
             // Filter & Format
             $formattedTrash = [];
             foreach ($allItems as $entry) {
-                $formattedTrash[] = $this->formatTrashItem($entry);
+                $formattedTrash[] = $this->formatTrashItem($entry, $lang);
             }
 
             // Sort
@@ -485,7 +487,7 @@ class DropboxController extends Controller
         }
     }
 
-    private function formatTrashItem($meta)
+    private function formatTrashItem($meta, $lang = 'en')
     {
         $pathDisplay = $meta['path_display'] ?? $meta['path_lower'] ?? $meta['name'];
         // Dropbox deleted items metadata usually doesn't include size or timestamp
@@ -496,7 +498,7 @@ class DropboxController extends Controller
         
         return [
             'id' => $this->encodePath($pathDisplay), 
-            'name' => $meta['name'],
+            'name' => DynamicTranslator::auto_translate($meta['name'], $lang),
             'mimetype' => isset($meta['name']) ? pathinfo($meta['name'], PATHINFO_EXTENSION) : 'unknown',
             'size' => $size,
             'size_formatted' => $isFolder ? '-' : ($hasValidSize ? $this->formatFileSize($size) : '-'),
@@ -900,41 +902,7 @@ class DropboxController extends Controller
         }
     }
 
-    public function setProvider(Request $request)
-    {
-        $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,DROPBOX,NONE"]);
 
-        $s = MediaStorageSetting::where('user_id', auth()->id())->first() ?? new MediaStorageSetting();
-        $s->provider = $request->provider;
-        $s->status   = 'disconnected';
-
-        // auto-connect flag if config exists
-        if ($request->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE && GoogleDriveIntegration::where('user_id', auth()->id())->first()) {
-            $s->status = 'connected';
-            $s->connected_at = now();
-        }
-
-        if ($request->provider === MediaStorageSetting::PROVIDER_FILESENTRY && \App\Models\Tenant\Filesentry::where('user_id', auth()->id())->first()) {
-            $s->status = 'connected';
-            $s->connected_at = now();
-        }
-
-        if ($request->provider === MediaStorageSetting::PROVIDER_DROPBOX && DropboxIntegration::where('user_id', auth()->id())->first()) {
-            $s->status = 'connected';
-            $s->connected_at = now();
-        }
-
-        if ($request->provider === 'NONE') {
-            $s->disconnected_at = now();
-        }
-
-        $s->save();
-
-        return response()->json([
-            'message' => 'Provider set',
-            'status'  => $this->resolver->status()
-        ]);
-    }
 
     public function createFolder(Request $request)
     {

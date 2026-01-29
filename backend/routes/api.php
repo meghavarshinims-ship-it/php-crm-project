@@ -58,6 +58,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\TimezoneController;
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
+use App\Http\Controllers\Api\EmailMarketingSequenceController;
 use App\Http\Controllers\Api\EmailMarketingSettingController;
 // use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
@@ -109,6 +110,7 @@ use App\Http\Controllers\Api\InvoiceController;
 
 use App\Http\Controllers\Api\EmailTemplateFolderController;
 use App\Http\Controllers\Api\FacebookController;
+use App\Http\Controllers\Api\Shopify\ShopifyController;
 use App\Http\Controllers\Api\Report\ReportController;
 use App\Http\Controllers\Api\DefaultEmailTemplateController;
 
@@ -321,6 +323,14 @@ Route::prefix('v1')->group(function () {
     Route::prefix('workspace')->group(function () {
         Route::get('/callback/{type}', [MailController::class, 'callback']);
     });
+    // Shopify OAuth Routes (Public - No Authentication Required)
+    Route::prefix('shopify')->group(function () {
+
+        Route::get('callback', [ShopifyController::class, 'callback']);
+
+        // Webhook endpoint (must be public, no auth middleware)
+        Route::post('webhooks', [\App\Http\Controllers\Api\Shopify\ShopifyWebhookController::class, 'handle']);
+    });
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('workspace')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
@@ -352,10 +362,10 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'redirect']);
             Route::get('status', [\App\Http\Controllers\Api\SlackMeetingController::class, 'status']);
             Route::post('disconnect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'disconnect']);
-            
+
             Route::get('connected-accounts', [\App\Http\Controllers\Api\SlackMeetingController::class, 'getConnectedAccounts']);
             Route::post('set-default-account', [\App\Http\Controllers\Api\SlackMeetingController::class, 'setDefaultAccount']);
-            
+
             Route::post('create-meeting', [\App\Http\Controllers\Api\SlackMeetingController::class, 'createMeeting']);
         });
 
@@ -363,10 +373,10 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [ZoomController::class, 'redirect']);
             Route::get('status', [ZoomController::class, 'status']);
             Route::post('disconnect', [ZoomController::class, 'disconnect']);
-            
+
             Route::get('connected-accounts', [ZoomController::class, 'getConnectedAccounts']);
             Route::post('set-default-account', [ZoomController::class, 'setDefaultAccount']);
-            
+
             Route::post('create-meeting', [ZoomController::class, 'createMeeting']);
             Route::patch('update-meeting/{meetingId}', [ZoomController::class, 'updateMeeting']);
             Route::delete('delete-meeting/{meetingId}', [ZoomController::class, 'deleteMeeting']);
@@ -1092,6 +1102,12 @@ Route::prefix('v1')->group(function () {
         Route::get('email-marketing/report', [EmailMarketingController::class, 'getreport']);
         Route::apiResource('email-marketing', EmailMarketingController::class);
 
+        // Email Marketing Sequences
+        Route::prefix('email-marketing-sequences')->group(function () {
+            Route::get('/', [EmailMarketingSequenceController::class, 'index']);
+            Route::post('bulk-sync', [EmailMarketingSequenceController::class, 'bulkSync']);
+        });
+
         // Email Marketing Settings
         Route::apiResource('email-marketing-settings', EmailMarketingSettingController::class);
 
@@ -1172,9 +1188,8 @@ Route::prefix('v1')->group(function () {
         Route::post('dropbox/restore/{id}', [DropboxController::class, 'restore'])->where('id', '.*');
         Route::delete('dropbox/delete/{id}', [DropboxController::class, 'delete'])->where('id', '.*');
         Route::delete('dropbox/hard-delete/{id}', [DropboxController::class, 'hardDelete'])->where('id', '.*');
-        
+
         // New routes for Dropbox
-        Route::post('dropbox/provider', [DropboxController::class, 'setProvider']);
         Route::post('dropbox/folder', [DropboxController::class, 'createFolder']);
         Route::post('dropbox/upload', [DropboxController::class, 'upload']);
         Route::post('dropbox/chunk-upload', [DropboxController::class, 'chunkUpload']);
@@ -1361,11 +1376,56 @@ Route::prefix('v1')->group(function () {
 
         Route::get('facebookconnect/integration', [FacebookController::class, 'getFacebookIntegration']);
         Route::delete('facebookconnect/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+
+        // Shopify Integration (Authenticated Routes)
+        Route::prefix('shopify')->group(function () {
+            //install 
+            Route::get('install', [ShopifyController::class, 'install']);
+
+
+            // Customers
+            Route::get('customers', [ShopifyController::class, 'getCustomers']);
+            Route::post('customers', [ShopifyController::class, 'storeCustomer']);
+            Route::put('customers/{customerId}', [ShopifyController::class, 'updateCustomer']);
+            Route::delete('customers/{customerId}', [ShopifyController::class, 'deleteCustomer']);
+
+            // Products
+            Route::get('products', [ShopifyController::class, 'getProducts']);
+            Route::post('products', [ShopifyController::class, 'storeProduct']);
+            Route::put('products/{productId}', [ShopifyController::class, 'updateProduct']);
+            Route::delete('products/{productId}', [ShopifyController::class, 'deleteProduct']);
+
+            // Orders
+            Route::get('orders', [ShopifyController::class, 'getOrders']);
+            Route::post('orders', [ShopifyController::class, 'storeOrder']);
+            Route::put('orders/{orderId}', [ShopifyController::class, 'updateOrder']);
+            Route::delete('orders/{orderId}', [ShopifyController::class, 'deleteOrder']);
+
+            // Payments & Transactions
+            Route::get('orders/{orderId}/transactions', [ShopifyController::class, 'getTransactions']);
+            Route::post('orders/{orderId}/transactions', [ShopifyController::class, 'createTransaction']);
+            Route::post('orders/{orderId}/capture', [ShopifyController::class, 'capturePayment']);
+            Route::post('orders/{orderId}/refund', [ShopifyController::class, 'refundPayment']);
+            Route::post('orders/{orderId}/void', [ShopifyController::class, 'voidPayment']);
+
+            // Webhook Management
+            Route::post('webhooks/register', [ShopifyController::class, 'registerWebhooks']);
+            Route::get('{id}/webhooks', [ShopifyController::class, 'listWebhooks']);
+            Route::delete('{id}/webhooks/{webhookId}', [ShopifyController::class, 'deleteWebhook']);
+
+            // Shop Management
+            Route::post('/', [ShopifyController::class, 'store']);
+            Route::get('/', [ShopifyController::class, 'index']);
+            Route::get('{id}', [ShopifyController::class, 'show']);
+            Route::delete('{id}', [ShopifyController::class, 'destroy']);
+        });
     });
 
     Route::get('dropbox/thumbnail', [DropboxController::class, 'thumbnail'])->name('api.dropbox.thumbnail');
     Route::get('dropbox/share/{id}', [DropboxController::class, 'share'])->name('api.dropbox.share')->where('id', '.*');
 });
+
+
 
 Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
 Route::get('/gmail-callback', [App\Http\Controllers\Api\EmailIntegrationController::class, 'gmailCallback'])->name('gmail.callback');
@@ -1424,7 +1484,8 @@ Route::prefix('facebook')->group(function () {
     // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
     // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 });
-// Route::post('lead-webhooks/{source}', [LeadWebhookController::class, 'handle']);
+
+// Handle preflight requests
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
 Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
