@@ -38,6 +38,7 @@ class ContactsController extends Controller
      */
     public function index(Request $request)
     {
+        
         $user = $request->user();
         $data = $request->all();
         $data['view'] = 'list';
@@ -232,11 +233,11 @@ class ContactsController extends Controller
                 "priority" => $contact->priority,
                 "profile" => $contact->profile,
                 // optimized formatting - only format if value exists
-                "formatted_created_at" => $contact->created_at ?
-                    ($translate ? DynamicTranslator::auto_translate(refactorDateTimezone($contact->created_at, 'M d, Y h:i a'), $lang) : refactorDateTimezone($contact->created_at, 'M d, Y h:i a'))
+                "created_at" => $contact->created_at ?
+                    ($translate ? DynamicTranslator::auto_translate($contact->created_at, $lang) : $contact->created_at)
                     : null,
-                "formatted_last_contacted_at" => $contact->last_contacted_at ?
-                    ($translate ? DynamicTranslator::auto_translate(refactorDateTimezone($contact->last_contacted_at, 'M d, Y h:i a'), $lang) : refactorDateTimezone($contact->last_contacted_at, 'M d, Y h:i a'))
+                "last_contacted_at" => $contact->last_contacted_at ?
+                    ($translate ? DynamicTranslator::auto_translate($contact->last_contacted_at, $lang) : $contact->last_contacted_at)
                     : null,
                 "agent" => $contact->agent ? [
                     "id" => $contact->agent->id,

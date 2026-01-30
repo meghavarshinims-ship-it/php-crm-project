@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
-import { getUserLocation } from '@/api/Employee'
+// import { getUserLocation } from '@/api/Employee'
 
 import {
   createOpportunity,
@@ -79,7 +79,7 @@ export function AddOpportunityDialog({
   const [stages, setStages] = useState<{ id: number; name: string }[]>([])
   const [statuses, setStatuses] = useState<any[]>([])
   const [industries, setIndustries] = useState<any[]>([])
-  const [defaultCountry, setDefaultCountry] = useState<string>('us')
+  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'us')
 
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
@@ -132,18 +132,18 @@ export function AddOpportunityDialog({
     if (open) {
       fetchData()
 
-      const detectUserCountry = async () => {
-        try {
-          const res = await getUserLocation()
-          if (res?.country?.iso_code) {
-            setDefaultCountry(String(res.country.iso_code).toLowerCase());
-          }
-        } catch (error) {
-          console.warn('Failed to detect user location', error);
-          setDefaultCountry('us')
-        }
-      }
-      detectUserCountry()
+      // const detectUserCountry = async () => {
+      //   try {
+      //     const res = await getUserLocation()
+      //     if (res?.country?.iso_code) {
+      //       setDefaultCountry(String(res.country.iso_code).toLowerCase());
+      //     }
+      //   } catch (error) {
+      //     console.warn('Failed to detect user location', error);
+      //     setDefaultCountry('us')
+      //   }
+      // }
+      // detectUserCountry()
     }
   }, [open, i18n.language])
 

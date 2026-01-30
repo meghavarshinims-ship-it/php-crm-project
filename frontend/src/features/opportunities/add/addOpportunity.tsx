@@ -10,7 +10,6 @@ import {
   getStatuses,
 } from '@/api/Opportunity'
 import { getContactById } from '@/api/contact'
-import { getUserLocation } from '@/api/Employee'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -179,7 +178,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
 
-  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
   const form = useForm({
     defaultValues: {
@@ -273,18 +272,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       getStatuses(i18n.language).then(setStatuses),
     ])
 
-    const detectUserCountry = async () => {
-      try {
-        const res = await getUserLocation()
-        if (res?.country?.iso_code) {
-          setDefaultCountry(String(res.country.iso_code).toLowerCase());
-        }
-      } catch (error) {
-        console.warn('Failed to detect user location', error);
-        setDefaultCountry('us')
-      }
-    }
-    detectUserCountry()
   }, [i18n.language])
 
   useEffect(() => {
