@@ -216,14 +216,17 @@ const QmiListView: React.FC = () => {
 
           {loading ? (
             <QmiTableSkeleton />
-          ) : qmiData.length === 0 ? (
-            <Card>
-              <p className="py-6 text-center text-gray-500">
-                {t('qmi.no_data')}
-              </p>
-            </Card>
           ) : (
-            <CommonTable columns={qmiColumns} data={qmiData} disableRowClick />
+            <CommonTable 
+              columns={qmiColumns} 
+              data={qmiData} 
+              disableRowClick 
+              emptyState={
+                <p className="py-6 text-center text-gray-500 text-[16px]">
+                  {t('qmi.no_data')}
+                </p>
+              }
+            />
           )}
         </CardContent>
       </Card>
