@@ -7,7 +7,6 @@
     "submit": "إرسال",
     "inactive": "غير نشط",
     "all": "الكل",
-    "contact": "جهة الاتصال",
     "completed": "مكتمل",
     "community_gallery": "المعرض",
     "activate": "تفعيل",
@@ -1640,6 +1639,7 @@
     "label_replied": "تم الرد",
     "label_bounced": "مرتد",
     "label_owner": "المالك",
+    "label_created_by": "تم الإنشاء بواسطة",
     "label_created_on": "تم الإنشاء في",
     "label_status": "الحالة",
     "label_enabled/disabled": "مفعل / معطل",
@@ -3014,7 +3014,9 @@
     "ready": "جاهز",
     "title": "العنوان",
     "updated_on": "تم التحديث في",
-    "updated_by": "تم التحديث بواسطة"
+    "updated_by": "تم التحديث بواسطة",
+    "failed_to_load": "تعذر تحميل مجلدات البريد الإلكتروني. يرجى المحاولة مرة أخرى",
+    "no_folder_found": "لم يتم العثور على مجلد البريد الإلكتروني"
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",

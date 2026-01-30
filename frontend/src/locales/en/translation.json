@@ -5,7 +5,6 @@
     "submit": "Submit",
     "inactive": "Inactive",
     "all": "All",
-    "contact": "Contact",
     "completed": "Completed",
     "community_gallery": "Gallery",
     "activate": "Activate",
@@ -527,7 +526,7 @@
     "beta": "Beta",
     "campaign": "Campaign",
     "customFields": "Custom Fields",
-    "archestimely": "Archestimely",
+    "archestimely": "Arches Timely",
     "spendio": "Spendio"
   },
   "contact": {
@@ -1780,6 +1779,7 @@
     "label_replied": "Replied",
     "label_bounced": "Bounced",
     "label_owner": "Owner",
+    "label_created_by": "Created By",
     "label_created_on": "Created On",
     "label_updated_on": "Updated On",
     "label_status": "Status",
@@ -2827,7 +2827,9 @@
     "no_template_found": "No template found",
     "delete_template": "Delete Template",
     "desc_template": "Are you sure you want to delete",
-    "yes_delete": "Yes, Delete"
+    "yes_delete": "Yes, Delete",
+    "failed_to_load": "Failed to load email folders. Please try again.",
+    "no_folder_found": "No email folder found"
   },
   "inbox": {
     "emails_not_configured": "Mail Account not Configured",

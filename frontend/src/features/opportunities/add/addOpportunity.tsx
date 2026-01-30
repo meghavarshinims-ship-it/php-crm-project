@@ -178,7 +178,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
-  
+
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const form = useForm({
