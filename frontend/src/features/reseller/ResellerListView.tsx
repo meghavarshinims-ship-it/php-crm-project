@@ -78,18 +78,17 @@ const ResellerListView: React.FC = () => {
   let content
   if (isLoading) {
     content = <ResellerTableSkeleton />
-  } else if (!resellers || resellers.data.length === 0) {
-    content = (
-      <div className="p-8 text-center text-gray-500 border-t">
-        {t("reseller.empty", { defaultValue: "No reseller records found." })}
-      </div>
-    )
   } else {
     content = (
       <CommonTable
         columns={columns}
-        data={resellers.data}
+        data={resellers?.data?? []}
         disableRowClick
+        emptyState={
+          <div className="p-8 text-center text-gray-500">
+            {t("reseller.empty", { defaultValue: "No reseller records found." })}
+          </div>
+        }
       />
     )
   }

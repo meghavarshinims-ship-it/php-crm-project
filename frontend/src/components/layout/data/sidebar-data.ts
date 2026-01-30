@@ -58,7 +58,7 @@ export function getSidebarData(identifier: any): SidebarData {
   // This prevents API calls on every sidebar render
   const provider = localStorage.getItem('media_storage_provider') || 'none';
 
-
+  const encrptedEmail = btoa(JSON.stringify({email: user?.email}));
 
 
   // ✅ Helper to check permission
@@ -183,7 +183,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
            {
             title: t("menu.archestimely"),
-            url: 'https://skad.archestimely.com',
+            url: `https://skad.archestimely.com/loginCrm?token=${encrptedEmail}`,
             icon: AttendanceIcon,
             permission: 'media_storage.view',
           },

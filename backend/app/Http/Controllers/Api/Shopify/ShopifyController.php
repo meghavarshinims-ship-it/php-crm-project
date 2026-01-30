@@ -94,7 +94,10 @@ class ShopifyController extends Controller
         );
 
         if (!$response->ok()) {
-            abort(500, 'Failed to get access token');
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to get access token'
+            ], 400);
         }
 
         $adminToken = $response->json('access_token');
@@ -126,10 +129,7 @@ class ShopifyController extends Controller
         Integration::setShopifyCredentials($updateData);
 
         $this->autoRegisterWebhooks($shops); // Pass array
-        return response()->json([
-            'success' => true,
-            'message' => 'Shopify connected successfully'
-        ]);
+        return redirect()->to(env('FRONTEND_URL') . '/' . auth()->user()->company->identifier . '/integrations');
     }
 
 

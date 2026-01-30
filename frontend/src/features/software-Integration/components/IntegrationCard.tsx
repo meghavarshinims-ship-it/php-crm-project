@@ -40,7 +40,7 @@ export default function IntegrationCard({
         if (isLoading) return t('software_integration.checking');
         if (isConnecting) return t('software_integration.connecting');
         if (isDisconnecting) return t('software_integration.disconnecting');
-        if (isConnected && (moduleName === "Twilio" || moduleName === "SMTP & IMAP")) return t('software_integration.view_details');
+        if (isConnected && (moduleName === "Twilio" || moduleName === "SMTP & IMAP" || moduleName === "Shopify")) return t('software_integration.view_details');
         return isConnected ? t('software_integration.disconnect') : t('software_integration.connect');
     };
 
@@ -109,7 +109,7 @@ export default function IntegrationCard({
                     {/* Action Button */}
                     {permission.includes('settings.software_integration.add') &&
                         <Button
-                            className={`w-fit font-medium py-2 rounded-md ${(name === "Twilio" || name === "SMTP & IMAP")
+                            className={`w-fit font-medium py-2 rounded-md ${(name === "Twilio" || name === "SMTP & IMAP" || name === "Shopify")
                                 ? "bg-background hover:bg-blue-700 text-black hover:text-white"
                                 : isConnected
                                     ? "bg-red-600 hover:bg-red-700 text-white"

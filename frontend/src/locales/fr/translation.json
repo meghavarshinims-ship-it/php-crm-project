@@ -7,7 +7,6 @@
     "submit": "Soumettre",
     "inactive": "Inactif",
     "all": "Tous",
-    "contact": "Contact",
     "completed": "Terminé",
     "community_gallery": "Galerie",
     "activate": "Activer",
@@ -523,7 +522,7 @@
     "beta": "Bêta",
     "campaign": "Campagne",
     "customFields": "Champs Personnalisés",
-    "archestimely": "Archestimely",
+    "archestimely": "Arches Timely",
     "spendio": "Spendio"
   },
   "contact": {
@@ -1681,6 +1680,7 @@
     "label_replied": "Répondu",
     "label_bounced": "Rejeté",
     "label_owner": "Propriétaire",
+    "label_created_by": "Créé par",
     "label_created_on": "Créé le",
     "label_updated_on": "Mis à jour le",
     "label_status": "Statut",
@@ -2283,6 +2283,30 @@
       "personal_profile": "Profil personnel",
       "business_profile": "Profil professionnel"
     },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Connectez votre boutique Shopify à Arches CRM pour synchroniser produits, clients et commandes de manière fluide.",
+      "connect_title": "Connecter Shopify",
+      "save_configuration": "Enregistrer la configuration",
+      "configuration_title": "Configuration Shopify",
+      "config_saved": "Configuration Shopify enregistrée !",
+      "config_deleted": "Configuration Shopify supprimée !",
+      "delete_failed": "Échec de la suppression de la configuration Shopify",
+      "api_key": "Clé API Shopify",
+      "api_secret": "Secret API Shopify",
+      "shop_domain": "Domaine de la boutique (ex: votre-boutique.myshopify.com)",
+      "api_key_required": "La clé API est requise",
+      "api_secret_required": "Le secret API est requis",
+      "shop_domain_required": "Le domaine de la boutique est requis",
+      "enter_api_key": "Entrer la clé API Shopify",
+      "enter_api_secret": "Entrer le secret API Shopify",
+      "enter_shop_domain": "Entrer le domaine de la boutique",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "confirm_disconnect_title": "Déconnecter Shopify",
+      "confirm_disconnect_desc": "Êtes-vous sûr de vouloir vous déconnecter de Shopify ?",
+      "continue": "Continuer"
+    },
     "common": {
       "something_went_wrong": "Une erreur s'est produite",
       "invalid_date": "Date invalide",
@@ -2766,7 +2790,9 @@
     "ready": "Prêt",
     "title": "Titre",
     "updated_on": "Mis à jour le",
-    "updated_by": "Mis à jour par"
+    "updated_by": "Mis à jour par",
+    "failed_to_load": "Impossible de charger les dossiers de messagerie. Veuillez réessayer.",
+    "no_folder_found": "Aucun dossier de messagerie trouvé"
   },
   "inbox": {
     "emails_not_configured": "Compte de messagerie non configuré",

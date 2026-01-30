@@ -23,7 +23,6 @@ import {
   createContact,
   getRelationships,
 } from '@/api/contact'
-import { getUserLocation } from '@/api/Employee'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { useAuth } from '@/context/AuthContext'
@@ -209,21 +208,9 @@ function AddContact(): React.ReactElement {
   })
 
   // Detect user's country from IP first
-  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
-  useEffect(() => {
-    const detectUserCountry = async () => {
-      try {
-        const res = await getUserLocation()
-        if (res?.country?.iso_code) {
-          setDefaultCountry(String(res.country.iso_code).toLowerCase())
-        }
-      } catch (error) {
-        console.warn('Failed to detect user location', error)
-      }
-    }
-    detectUserCountry()
-  }, [])
+  // Effect removed: Default country is now initialized synchronously from localStorage
 
   useEffect(() => {
     const fetchCustomFields = async () => {

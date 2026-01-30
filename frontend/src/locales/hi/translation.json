@@ -7,7 +7,6 @@
     "submit": "जमा करें",
     "inactive": "निष्क्रिय",
     "all": "सभी",
-    "contact": "संपर्क",
     "completed": "पूर्ण",
     "community_gallery": "गैलरी",
     "activate": "सक्रिय करें",
@@ -1649,6 +1648,7 @@
     "label_replied": "जवाब दिया गया",
     "label_bounced": "बाउंस हुआ",
     "label_owner": "स्वामी",
+    "label_created_by": "द्वारा बनाया गया",
     "label_created_on": "निर्मित तिथि",
     "label_status": "स्थिति",
     "label_enabled/disabled": "सक्रिय / निष्क्रिय",
@@ -2279,6 +2279,30 @@
       "personal_profile": "व्यक्तिगत प्रोफ़ाइल",
       "business_profile": "व्यावसायिक प्रोफ़ाइल"
     },
+    "shopify": {
+      "name": "शॉपिफाई",
+      "description": "उत्पादों, ग्राहकों और ऑर्डर को निर्बाध रूप से सिंक करने के लिए अपने शॉपिफाई स्टोर को Arches CRM से जोड़ें।",
+      "connect_title": "शॉपिफाई कनेक्ट करें",
+      "save_configuration": "सेटिंग्स सहेजें",
+      "configuration_title": "शॉपिफाई सेटिंग्स",
+      "config_saved": "शॉपिफाई सेटिंग्स सहेजी गईं!",
+      "config_deleted": "शॉपिफाई सेटिंग्स हटाई गईं!",
+      "delete_failed": "शॉपिफाई सेटिंग्स हटाने में विफल",
+      "api_key": "शॉपिफाई API कुंजी",
+      "api_secret": "शॉपिफाई API सीक्रेट",
+      "shop_domain": "स्टोर डोमेन (जैसे, your-store.myshopify.com)",
+      "api_key_required": "API कुंजी आवश्यक है",
+      "api_secret_required": "API सीक्रेट आवश्यक है",
+      "shop_domain_required": "स्टोर डोमेन आवश्यक है",
+      "enter_api_key": "शॉपिफाई API कुंजी दर्ज करें",
+      "enter_api_secret": "शॉपिफाई API सीक्रेट दर्ज करें",
+      "enter_shop_domain": "स्टोर डोमेन दर्ज करें",
+      "active": "सक्रिय",
+      "inactive": "निष्क्रिय",
+      "confirm_disconnect_title": "शॉपिफाई डिसकनेक्ट करें",
+      "confirm_disconnect_desc": "आप सुनिश्चित हैं कि आप शॉपिफाई डिसकनेक्ट करना चाहते हैं?",
+      "continue": "जारी रखें"
+    },
     "common": {
       "something_went_wrong": "कुछ गलत हो गया",
       "invalid_date": "अमान्य तिथि",
@@ -2762,7 +2786,9 @@
     "ready": "तैयार",
     "title": "शीर्षक",
     "updated_on": "अपडेट किया गया",
-    "updated_by": "द्वारा अपडेट किया गया"
+    "updated_by": "द्वारा अपडेट किया गया",
+    "failed_to_load": "ईमेल फ़ोल्डर लोड करने में विफल। कृपया पुनः प्रयास करें।",
+    "no_folder_found": "कोई ईमेल फ़ोल्डर नहीं मिला"
   },
   "inbox": {
     "label_inbox": "इनबॉक्स",

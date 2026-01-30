@@ -28,23 +28,22 @@ export function useNotifications(fetchList: boolean = false) {
     refetchInterval: 30000,
   });
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: ['notifications', page, isReadFilter, lang],
     queryFn: () => getNotifications({ page, is_read: isReadFilter as 0 | 1 | undefined, lang }),
     enabled: fetchList,
     placeholderData: keepPreviousData,
   });
 
-  // Whenever tab changes reset paging and ensure fresh fetch
+  // Whenever tab or language changes, reset paging. 
+  // We rely on the useQuery dependency array to trigger fetches.
   React.useEffect(() => {
     if (!fetchList) return;
     setPage(1);
-    setAllNotifications([]);
-    // invalidate queries that start with 'notifications' so a fresh query runs immediately
-    queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    // also trigger refetch for the current key
-    refetch();
-  }, [activeTab, queryClient, refetch, i18n.language, fetchList]);
+    // Note: We don't manually clear allNotifications here anymore. 
+    // The data-sync useEffect below will handle overwriting or appending.
+    // This avoids the 'No notifications' flash when cache is already available.
+  }, [activeTab, i18n.language, fetchList]);
 
   React.useEffect(() => {
     if (data?.data) {

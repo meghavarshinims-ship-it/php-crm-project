@@ -1,7 +1,7 @@
 import { useCommunity } from '../context/community-context'
 import CommunityListHeader from './list-header'
 import CommunityListTable from './list-table'
-import { useTranslation } from 'react-i18next'
+// import { useTranslation } from 'react-i18next'
 import Pagination from '@/components/pagination/pagination'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -40,7 +40,7 @@ const TableSkeleton: React.FC = () => (
 
 
 export default function CommunityList() {
-  const { t } = useTranslation()
+  // const { t } = useTranslation()
 
   const {
     communities,
@@ -59,11 +59,11 @@ export default function CommunityList() {
     return <TableSkeleton />
   }
 
-  const NoRecordFound = () => (
-    <Card>
-        <p className="text-center text-gray-500 py-6">  {t('community.noCommunitiesFound')}</p>
-    </Card>
-  )
+  // const NoRecordFound = () => (
+  //   <Card>
+  //       <p className="text-center text-gray-500 py-6">  {t('community.noCommunitiesFound')}</p>
+  //   </Card>
+  // )
 
 
   return (
@@ -81,9 +81,7 @@ export default function CommunityList() {
 
           />
 
-          {!communities || communities?.data?.length === 0 ? (
-            <NoRecordFound />
-          ) : (
+          {(
             <CommunityListTable
               communities={
                 communities?.data?.map((el) => ({
