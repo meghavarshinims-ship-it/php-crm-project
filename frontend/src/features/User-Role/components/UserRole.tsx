@@ -79,7 +79,6 @@ import {
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 import { Separator } from "@radix-ui/react-separator"
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from 'react-i18next'
 
@@ -507,46 +506,12 @@ export default function UserRole() {
     }
   }
 
-  function UserRoleTableSkeleton() {
-    return (
-      <Card className="w-full rounded-xl shadow-sm bg-white">
-        <CardContent className="p-0">
-          <div className="flex items-center justify-between p-4">
-            <Skeleton className="h-8 w-40" />
-            <div className="flex gap-2">
-              <Skeleton className="h-8 w-24" />
-              <Skeleton className="h-8 w-24" />
-            </div>
-          </div>
-
-          {/* Table header skeleton */}
-          <div className="grid grid-cols-12 gap-4 px-6 py-3 w-full">
-            {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-4 w-20" />
-            ))}
-          </div>
-
-          {/* Table rows skeleton */}
-          <div className="divide-y">
-            {[...Array(4)].map((_, row) => (
-              <div key={row} className="grid grid-cols-12 gap-4 px-6 py-4 w-full">
-                {[...Array(4)].map((_, col) => (
-                  <Skeleton key={col} className="h-4 w-24" />
-                ))}
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
   function UserRoleTableContentSkeleton() {
     return (
       <div className="divide-y">
-        {[...Array(4)].map((_, row) => (
-          <div key={row} className="grid grid-cols-12 gap-4 px-6 py-4 w-full">
-            {[...Array(4)].map((_, col) => (
+        {[...Array(6)].map((_, row) => (
+          <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
+            {[...Array(6)].map((_, col) => (
               <Skeleton key={col} className="h-4 w-24" />
             ))}
           </div>
@@ -558,11 +523,7 @@ export default function UserRole() {
   const [loading, setLoading] = useState(true)
 
   // ✅ Loading and not found logic
-  const showNotFound = roles.length === 0 && searchInput.trim() !== ""
-
-  if (loading && roles.length === 0) {
-    return <UserRoleTableSkeleton />
-  }
+  //const showNotFound = roles.length === 0 && searchInput.trim() !== ""
 
   return (
     <div className='space-y-4 pl-0 pr-1 lg:pl-0 lg:pr-1'>
@@ -608,32 +569,18 @@ export default function UserRole() {
         </TooltipProvider>
 
       </div>
-      {showNotFound ? (
+      {loading ? (
         <div className="border rounded-md">
-          <p className="text-center text-gray-500 py-6">
-            {t('user_role.no_role_found')}
-          </p>
-        </div>
-      ) : loading ? (
-        <div className="border rounded-md">
-          {/* Header skeleton */}
-          <div className="bg-[#F3F4F8] h-[20px] border-b">
-            <div className="grid grid-cols-2 gap-4 px-6 py-3">
-              <div className="h-4 w-20 bg-gray-200 animate-pulse rounded" />
+          <div className="bg-[#F3F4F8] h-[50px] border-b">
+            <div className="grid grid-cols-6 gap-4 px-6 py-3">
+              {[...Array(6)].map((_, i) => (
+                <Skeleton key={i} className="h-4 w-20" />
+              ))}
             </div>
           </div>
-          {/* Table body skeleton */}
           <UserRoleTableContentSkeleton />
         </div>
-      ) : roles.length === 0 && !loading ? (
-        <div className="border rounded-md">
-          <EmptyCardState
-            imageSrc={showEmptyIconUserRole}
-            title={t('user_role.no_role_found')}
-          />
-        </div>
       ) : (
-
         <div className='overflow-hidden rounded-lg border'>
           <Table>
             <TableHeader>
@@ -677,7 +624,16 @@ export default function UserRole() {
                     </TableCell>
                   </TableRow>
                 ))
-              ) : null}
+              ) : (
+                <TableRow className='data-[state=selected]:bg-muted border-b group h-[50px] transition-colors duration-150'>
+                  <TableCell colSpan={2}>
+                      <EmptyCardState
+                        imageSrc={showEmptyIconUserRole}
+                        title={t('user_role.no_role_found')}
+                      />
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
@@ -694,7 +650,7 @@ export default function UserRole() {
 
       {/* Add/Edit Dialog */}
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className='w-[95vw] max-w-xl sm:max-w-6xl overflow-hidden'>
+        <DialogContent className='w-[95vw] max-w-xl sm:max-w-6xl overflow-hidden bg-white'>
           <div className='max-h-[80vh] max-w-xl sm:max-w-6xl grid grid-rows-[auto,1fr,auto]'>
             <DialogHeader className='mb-3'>
               <DialogTitle>
@@ -703,7 +659,7 @@ export default function UserRole() {
             </DialogHeader>
 
             <Separator className="bg-gray-300 h-[1px] mb-3" />
-            <div className='space-y-4 overflow-y-auto'>
+            <div className='space-y-4 overflow-y-auto pl-1'>
               <div>
                 <Label>{t('user_role.role_name')}</Label>
                 <Input

@@ -80,7 +80,7 @@ export function AddSourceDialog({ setLeadData }: any) {
                         setError(""); // clear the input when dialog closes
                     }
                     }}>
-               <DialogContent className="!w-full !max-w-full p-4 md:!max-w-[425px] md:p-6 md:my-auto">
+               <DialogContent className="!w-full !max-w-full p-4 md:!max-w-[425px] md:p-6 md:my-auto bg-white">
 
 
                     <DialogHeader>

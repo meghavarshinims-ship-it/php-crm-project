@@ -755,16 +755,16 @@ export function AddOpportunityDialog({
               )}
             </div>
 
-            <div className='flex items-center justify-end gap-3 border-t px-4 sm:px-6 py-4 bg-gray-50/50'>
+            <div className='flex items-center justify-end gap-3 border-t px-4 sm:px-6 py-4 '>
               <DialogClose asChild>
-                <Button variant='outline' type="button" className="h-10 px-6">
+                <Button variant='outline' type="button" className="px-6">
                   {t("common.cancel")}
                 </Button>
               </DialogClose>
               <Button
                 type='submit'
                 disabled={loading}
-                className='h-10 px-8 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
+                className=' px-8 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
               >
                 {loading ? (
                   <>

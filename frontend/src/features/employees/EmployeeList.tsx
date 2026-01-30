@@ -9,8 +9,8 @@ import ExportEmployeeDialog from "./dialog/ExportDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
 import { ColumnDef, getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
-import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
-import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
+// import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
+// import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
 import { useDebounce } from "../media-storage/hooks/useDebounce";
 import { useTranslation } from "react-i18next";
 import axios from 'axios'
@@ -132,27 +132,14 @@ const EmployeeListView = () => {
         manualPagination: true,
     });
 
-    const showNotFound = employeeData.length === 0 && searchedValue.trim() !== "";
+    //const showNotFound = employeeData.length === 0 && searchedValue.trim() !== "";
 
     return (
         <>
             <Card className="w-full rounded-none shadow-none border-none bg-white py-0 pt-1">
                 <CardContent className="p-0">
                     <EmployeeTableToolbar />
-                    {showNotFound ? (
-                        <Card>
-                            <p className="text-center text-gray-500 py-6">
-                                {t('common.no_results_found')} "{searchedValue}"
-                            </p>
-                        </Card>
-                    ) : employeeData.length === 0 && !loading ? (
-                        <Card>
-                            <EmptyCardState
-                                imageSrc={showEmptyIconEmployees}
-                                title={t('common.no_data_found')}
-                            />
-                        </Card>
-                    ) : loading ? (
+                    {loading ? (
                         <div className="border rounded-md">
                             <div className="bg-[#F3F4F8] h-[50px] border-b">
                                 <div className="grid grid-cols-6 gap-4 px-6 py-3">
@@ -164,7 +151,15 @@ const EmployeeListView = () => {
                             <EmployeeTableContentSkeleton />
                         </div>
                     ) : (
-                        <CommonTable columns={employeeColumns} data={employeeData} />
+                        <CommonTable 
+                            columns={employeeColumns} 
+                            data={employeeData} 
+                            emptyState={
+                                <p className="text-center text-gray-500 py-6 text-[15px]">
+                                    {t('common.no_results_found')} "{searchedValue}"
+                                </p>
+                            }
+                        />
                     )}
                 </CardContent>
             </Card>

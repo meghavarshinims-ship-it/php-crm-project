@@ -68,7 +68,7 @@ export default function EditFolderDialog({ open, onClose, folder }: EditFolderDi
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px] bg-white">
         <DialogHeader>
           <DialogTitle> {t("email_template.rename_folder")}</DialogTitle>
         </DialogHeader>

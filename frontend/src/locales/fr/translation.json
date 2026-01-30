@@ -7,7 +7,6 @@
     "submit": "Soumettre",
     "inactive": "Inactif",
     "all": "Tous",
-    "contact": "Contact",
     "completed": "Terminé",
     "community_gallery": "Galerie",
     "activate": "Activer",
@@ -523,7 +522,7 @@
     "beta": "Bêta",
     "campaign": "Campagne",
     "customFields": "Champs Personnalisés",
-    "archestimely": "Archestimely",
+    "archestimely": "Arches Timely",
     "spendio": "Spendio"
   },
   "contact": {
@@ -2767,7 +2766,9 @@
     "ready": "Prêt",
     "title": "Titre",
     "updated_on": "Mis à jour le",
-    "updated_by": "Mis à jour par"
+    "updated_by": "Mis à jour par",
+    "failed_to_load": "Impossible de charger les dossiers de messagerie. Veuillez réessayer.",
+    "no_folder_found": "Aucun dossier de messagerie trouvé"
   },
   "inbox": {
     "emails_not_configured": "Compte de messagerie non configuré",
