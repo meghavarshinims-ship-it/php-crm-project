@@ -57,8 +57,8 @@ function AddEmployeeSkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
       <CardContent className="grid grid-cols-12 gap-6 p-6">
-        {[...Array(9)].map((_, i) => (
-          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+        {[...Array(12)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
             <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
             <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
           </div>
@@ -606,6 +606,19 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             value: String(p.friendly_name),
           }))
         )
+
+        // Set default timezone if adding new employee
+        if (!employeeId) {
+          const storedTimezoneName = localStorage.getItem('current_time_zone_name');
+          
+          if (storedTimezoneName) {
+            const matchingTimezone = timezonesRes.find((tz: any) => tz.name === storedTimezoneName);
+            if (matchingTimezone) {
+              setFormData((prev: any) => ({ ...prev, timezone_id: String(matchingTimezone.id) }));
+            }
+          }
+        }
+
 
         await fetchRoles() // ✅ roles load here
       } catch {

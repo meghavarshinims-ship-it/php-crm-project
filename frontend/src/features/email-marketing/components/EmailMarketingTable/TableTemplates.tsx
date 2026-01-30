@@ -124,7 +124,7 @@ const DocumentListView: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton>{t("email_template.email_marketing")}</PageHeader>
+      <PageHeader className="border-b" showBackButton>{t("email_template.email_marketing")}</PageHeader>
       <Main className='pt-3 pl-2 pr-2 lg:pl-0 lg:pr-1 h-screen bg-white'>
           <div className="space-y-6 rounded-md bg-white">
               <div className="space-y-1 rounded-md bg-white">
@@ -143,7 +143,7 @@ const DocumentListView: React.FC = () => {
                           <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-5 py-3 rounded-[5px] ml-0 lg:ml-3 mr-0 md:mr-4">
                               <BreadcrumbList className="flex-wrap">
                                   <BreadcrumbItem>
-                                      <BreadcrumbLink href={emailMarketingUrl}>
+                                      <BreadcrumbLink href={emailMarketingUrl} className="hover:text-(--crm-btn-color)">
                                           <div className="flex gap-2 items-center flex-shrink-0">
                                               <Folder className="h-4 w-4" />
                                               {isFolderLoading ?t("common.loading") : folderName}
@@ -182,18 +182,21 @@ const DocumentListView: React.FC = () => {
                           ) : isTemplatesError ? (
                             <Card>
                               <p className="py-6 text-center text-red-500">
-                                {t("sequence.failed_message")}
-                              </p>
-                            </Card>
-                          ) : templates.length === 0 ? (
-                            <Card className="ml-3 mr-4 mt-3">
-                              <p className="py-6 text-center text-gray-500">
-                               {t("email_template.no_template")}
+                                {t("email_template.failed_message")}
                               </p>
                             </Card>
                           ) : (
                             <div className="pl-0 lg:pl-3 pr-0 md:pr-4 pt-3">
-                              <CommonTable columns={documentColumns} data={templates} disableRowClick />
+                              <CommonTable 
+                                columns={documentColumns} 
+                                data={templates} 
+                                disableRowClick 
+                                emptyState={
+                                  <p className="text-center text-gray-500 py-6 text-[15px]">
+                                    {t("email_template.no_template")}
+                                  </p>
+                                }
+                              />
                             </div>
                           )}
 

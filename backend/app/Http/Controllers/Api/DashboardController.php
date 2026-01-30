@@ -10,6 +10,7 @@ use App\Models\Tenant\Permission;
 use Illuminate\Http\Request;
 use App\Services\OpportunityService;
 use Illuminate\Support\Str;
+use App\Models\Tenant\Task;
 use Carbon\Carbon;
 use App\Helpers\DynamicTranslator;
 
@@ -104,51 +105,76 @@ class DashboardController extends Controller
 }
 
 
-    public function task_list(Request $request)
+   public function task_list(Request $request)
     {
         try {
-            $limit = $request->get('limit', config('crm.limit'));
+            $limit = $request->get('limit', 5);
             $lang = $request->get('lang', 'en');
+            $filter = $request->get('task_filter', 'today');
 
-                $request->merge([
-                        'translation' => true,
-                        'lang' => $lang,
-                    ]);
-            // Fetch tasks
-            $tasksRequest = new Request(['all_tasks' => true, 'limit' => $limit]);
-            $allTasks = app(TasksController::class)->index($tasksRequest);
-            $allTasksArray = $allTasks->getData(true);
+            $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
 
-            // Transform data and order by created_at descending
-            $tasks = collect($allTasksArray['data'] ?? [])
-                ->sortByDesc('created_at') // latest first
-                ->take(5) // limit to 5 tasks
-                ->map(function($task)  use ($lang) {
-                    $createdAt = Carbon::parse($task['created_at']);
+            $user = $request->user();
+            $roleSlug = $user?->role?->slug;
 
-                    if ($createdAt->isToday()) {
+            $query = Task::query()->select(['id', 'title', 'description', 'due_date', 'created_at']);
+
+            // Role Access
+            if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
+                $query->where('created_by', $user->id);
+            }
+
+            // Date Filters (Scoped to This Month)
+            $now = Carbon::now();
+            $startOfMonth = $now->copy()->startOfMonth();
+            $endOfMonth = $now->copy()->endOfMonth();
+
+            if ($filter == 'today') {
+                $query->whereDate('due_date', Carbon::today());
+            } elseif ($filter == 'upcoming') {
+                $query->whereDate('due_date', '>', Carbon::today())
+                      ->whereDate('due_date', '<=', $endOfMonth);
+            } elseif ($filter == 'overdue') {
+                $query->whereDate('due_date', '<', Carbon::today())
+                      ->whereDate('due_date', '>=', $startOfMonth);
+            }
+
+            $tasks = $query->orderBy('due_date', 'asc')
+                           ->limit($limit)
+                           ->get();
+
+            $formattedTasks = $tasks->map(function($task) use ($lang) {
+                $dueDate = $task->due_date;
+                
+                if (!$dueDate) {
+                     $formattedDate = 'No Due Date';
+                } else {
+                    if ($dueDate->isToday()) {
                         $formattedDate = 'Today';
-                    } elseif ($createdAt->isTomorrow()) {
+                    } elseif ($dueDate->isTomorrow()) {
                         $formattedDate = 'Tomorrow';
                     } else {
-                        $formattedDate = $createdAt->format('M d'); // e.g., Aug 25
+                        $formattedDate = $dueDate->format('M d'); 
                     }
+                }
 
-                    return [
-                        'title' => DynamicTranslator::auto_translate($task['title'], $lang), // $task['title'],
-                        'description' => DynamicTranslator::auto_translate(Str::limit(strip_tags($task['description']), 35, '...'), $lang),
-                        'formatted_created_at' => DynamicTranslator::auto_translate($formattedDate, $lang), // $formattedDate,
-                    ];
-                });
-
-            $response = [
-                'open_tasks' => $tasks->values(), // reset keys
-            ];
+                return [
+                    'id' => $task->id,
+                    'title' => DynamicTranslator::auto_translate($task['title'], $lang),
+                    'description' => DynamicTranslator::auto_translate(Str::limit(strip_tags($task['description']), 35, '...'), $lang),
+                    'formatted_created_at' => DynamicTranslator::auto_translate($formattedDate, $lang),
+                ];
+            });
 
             return response()->json([
                 'status' => 'success',
                 'message' => 'Tasks retrieved successfully',
-                'data' => $response
+                'data' => [
+                    'open_tasks' => $formattedTasks
+                ]
             ]);
         } catch (\Exception $e) {
             return response()->json([

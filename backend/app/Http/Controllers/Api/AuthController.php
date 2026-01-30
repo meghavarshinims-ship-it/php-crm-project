@@ -10,6 +10,7 @@ use App\Models\MasterEmployee;
 use App\Models\Tenant\Company as TenantCompany;
 use App\Models\Tenant\Employee;
 use App\Models\User;
+use App\Models\Timezone;
 use App\Services\TenantService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -59,6 +60,8 @@ public function login(LoginRequest $request): JsonResponse
         if ($masterEmployee && !$masterEmployee->is_active) {
             return response()->json(['success' => false, 'message' => 'Your account is inactive'], 403);
         }
+        // MasterEmployee is used only for retrieving company info and verifying existence.
+        // It is NOT used for the main authentication session (Sanctum token is for Tenant/Employee).
         //$companyId = $masterEmployee ? $masterEmployee->company_id : null;
         $companyId = MasterEmployee::where('username', $request->email)
             ->orWhere('work_email', $request->email)
@@ -137,13 +140,17 @@ public function login(LoginRequest $request): JsonResponse
         $expiresAt = $remember ? null : now()->addDay();
         
         $token = $tenantUser->createToken('auth-token', ['*'], $expiresAt)->plainTextToken;
-        // Load role with permissions
-        $tenantUser->load(['role.permissions']);
+        // Load role with permissions and timezone
+        $tenantUser->load(['role.permissions', 'timezone']);
         // 7. Set the tenant database connection dynamically
         Config::set('database.connections.tenant.database', $company->database_name);
         DB::purge('tenant');
         DB::reconnect('tenant');
-        $tenantCompany = TenantCompany::first();
+        $tenantCompany = TenantCompany::with('timezone')->first();
+        
+        $ipDetails = getLocationDetailsBasesOnIP($request->ip());
+        $detectedTimezone = $ipDetails['timezone'] ?? 'UTC';
+        $detectedCountryCode = $ipDetails['country_code'] ?? '';
 
         $response = response()->json([
             'success' => true,
@@ -162,6 +169,11 @@ public function login(LoginRequest $request): JsonResponse
                         //'permissions' => $tenantUser->role->permissions->pluck('name')->toArray()
                     ] : null,
                     'permissions' => $tenantUser->getPermissions(),
+                    'preferred_language' => $tenantUser->preferred_language,
+                    'timezone' => $tenantUser->timezonename ?? '',
+                    'current_time' => \Carbon\Carbon::now($detectedTimezone)->format('Y-m-d H:i:s'),
+                    'current_time_zone_name' => $detectedTimezone,
+                    'country_code' => $detectedCountryCode,
                     // 'menu_access' => $this->getMenuAccess($user),
                     // 'feature_access' => $this->getFeatureAccess($user)
                 ],
@@ -177,6 +189,7 @@ public function login(LoginRequest $request): JsonResponse
                     'is_reseller'=>$chk_reseller,
                     'survey_url'=>$this->tenantService->getSurveyUrl($company,$tenantUser),
                     'tickets_url'=>$this->tenantService->getTicketsUrl($company),
+                    'timezone' => $tenantCompany->timezone?->name ?? '',
                 ],
                 'token' => $token
             ]
@@ -186,6 +199,7 @@ public function login(LoginRequest $request): JsonResponse
              $cookie = cookie('auth_token', $token, 60 * 24 * 365, null, null, true, true); // 1 year, httpOnly
              return $response->withCookie($cookie);
         }
+
 
         return $response;
     }

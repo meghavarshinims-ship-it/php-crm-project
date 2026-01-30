@@ -39,6 +39,8 @@ export const ConnectSendGrid = ({
   const { t } = useTranslation();
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
   const [openDelete, setOpenDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // ✅ Validation Schema
   const formSchema = z.object({
@@ -76,6 +78,7 @@ export const ConnectSendGrid = ({
     console.log("Submitting SendGrid Config:", finalValues);
 
     setConnecting(true);
+    setIsSubmitting(true);
     try {
       await createSendGridDetails(finalValues);
       toast.success(t('software_integration.sendgrid.config_saved'));
@@ -87,21 +90,25 @@ export const ConnectSendGrid = ({
       toast.error(t('software_integration.sendgrid.config_save_failed'));
     } finally {
       setConnecting(false);
+      setIsSubmitting(false);
     }
   };
 
   const handleDelete = async () => {
     setDisconnecting(true);
+    setIsDeleting(true);
     try {
       await deleteSendGridDetails();
       setSavedConfig(null);
       setViewOpen(false);
+      setOpenDelete(false);
       toast.error(t('software_integration.sendgrid.config_deleted'));
       useConnectionStatusStore.getState().setSendGridConnectionStatus(false);
     } catch {
       toast.error(t('software_integration.sendgrid.delete_failed'));
     } finally {
       setDisconnecting(false);
+      setIsDeleting(false);
     }
   };
 
@@ -150,7 +157,9 @@ export const ConnectSendGrid = ({
               ))}
 
               <DialogFooter>
-                <Button type="submit">{t('software_integration.sendgrid.save_configuration')}</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? t('software_integration.common.saving') : t('software_integration.sendgrid.save_configuration')}
+                </Button>
               </DialogFooter>
             </form>
           </Form>
@@ -205,6 +214,7 @@ export const ConnectSendGrid = ({
         open={openDelete}
         onOpenChange={setOpenDelete}
         onConfirm={handleDelete}
+        loading={isDeleting}
       />
     </>
   );

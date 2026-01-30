@@ -432,7 +432,10 @@
       "lost": "Perdido",
       "abandoned": "Abandonado",
       "winPercentage": "Porcentaje de Éxito"
-    }
+    },
+    "today": "Hoy",
+    "overdue": "Atrasado",
+    "upcoming": "Próximo"
   },
   "menu": {
     "main_menu": "Menú Principal",
@@ -480,7 +483,7 @@
     "beta": "Beta",
     "campaign": "Campaña",
     "customFields": "Campos Personalizados",
-    "archestimely": "Archestimely",
+    "archestimely": "Arches Timely",
     "spendio": "Spendio"
   },
   "contact": {
@@ -1536,6 +1539,7 @@
     "label_replied": "Respondido",
     "label_bounced": "Rebotado",
     "label_owner": "Propietario",
+    "label_created_by": "Creado por",
     "label_created_on": "Creado el",
     "label_updated_on": "Actualizado el",
     "label_status": "Estado",
@@ -1721,7 +1725,9 @@
     "ready": "Listo",
     "title": "Título",
     "updated_on": "Actualizado el",
-    "updated_by": "Actualizado por"
+    "updated_by": "Actualizado por",
+    "failed_to_load": "No se pudieron cargar las carpetas de correo electrónico. Inténtalo de nuevo.",
+    "no_folder_found": "No se encontró ninguna carpeta de correo electrónico"
   },
   "inbox": {
     "emails_not_configured": "Cuenta de correo no configurada",
@@ -1901,6 +1907,8 @@
     "link_copied": "Enlace copiado al portapapeles",
     "updated": "Proveedor de almacenamiento actualizado a: ",
     "downloading": "Descargando...",
+    "download_completed": "Descarga completada",
+    "download_failed": "Descarga fallida",
     "folder_name_required": "El nombre de la carpeta es obligatorio",
     "folder_name_exceeds": "El nombre de la carpeta no puede exceder 50 caracteres",
     "capital_folder_name": "El nombre de la carpeta solo puede contener letras, números y espacios"
@@ -2814,6 +2822,30 @@
       "sync_profile": "Sincronizar enlaces de perfil",
       "personal_profile": "Perfil personal",
       "business_profile": "Perfil empresarial"
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Conecta tu tienda Shopify con Arches CRM para sincronizar productos, clientes y pedidos sin problemas.",
+      "connect_title": "Conectar Shopify",
+      "save_configuration": "Guardar configuración",
+      "configuration_title": "Configuración de Shopify",
+      "config_saved": "¡Configuración de Shopify guardada!",
+      "config_deleted": "¡Configuración de Shopify eliminada!",
+      "delete_failed": "Error al eliminar la configuración de Shopify",
+      "api_key": "Clave API de Shopify",
+      "api_secret": "Secreto API de Shopify",
+      "shop_domain": "Dominio de la tienda (ej. tienda.myshopify.com)",
+      "api_key_required": "La clave API es obligatoria",
+      "api_secret_required": "El secreto API es obligatorio",
+      "shop_domain_required": "El dominio de la tienda es obligatorio",
+      "enter_api_key": "Ingrese la clave API de Shopify",
+      "enter_api_secret": "Ingrese el secreto API de Shopify",
+      "enter_shop_domain": "Ingrese el dominio de la tienda",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "confirm_disconnect_title": "Desconectar Shopify",
+      "confirm_disconnect_desc": "Estás seguro de que deseas desconectar de Shopify?",
+      "continue": "Continuar"
     },
     "common": {
       "something_went_wrong": "Algo salió mal",

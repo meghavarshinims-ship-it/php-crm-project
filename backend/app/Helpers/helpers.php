@@ -884,12 +884,13 @@ function getLocationDetailsBasesOnIP($ip)
         'region' => 'Unknown',
         'timezone' => 'UTC',
         'country' => 'Unknown',
+        'country_code' => 'Unknown',
         'latitude' => null,
         'longitude' => null,
     ];
 
     try {
-        $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}?fields=status,message,country,regionName,city,lat,lon,timezone");
+        $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}?fields=status,message,country,countryCode,regionName,city,lat,lon,timezone");
 
         if ($response->successful()) {
             $data = $response->json();
@@ -899,6 +900,7 @@ function getLocationDetailsBasesOnIP($ip)
                     'city' => $data['city'] ?? 'Unknown',
                     'region' => $data['regionName'] ?? 'Unknown',
                     'country' => $data['country'] ?? 'Unknown',
+                    'country_code' => $data['countryCode'] ?? 'Unknown',
                     'latitude' => $data['lat'] ?? null,
                     'longitude' => $data['lon'] ?? null,
                     'timezone' => $data['timezone'] ?? 'UTC',

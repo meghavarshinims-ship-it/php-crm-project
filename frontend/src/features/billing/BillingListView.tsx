@@ -70,18 +70,17 @@ const BillingListView: React.FC = () => {
   let content
   if (isLoading) {
     content = <BillingTableSkeleton />
-  } else if (!billings || billings.data.length === 0) {
-    content = (
-      <div className="p-8 text-center text-gray-500 border rounded-lg">
-        {t('billing.no_records')}
-      </div>
-    )
   } else {
     content = (
       <CommonTable
         columns={columns}
-        data={billings.data}
+        data={billings?.data ?? []}
         disableRowClick
+        emptyState={
+          <div className="p-8 text-center text-gray-500">
+            {t('billing.no_records')}
+          </div>
+        }
       />
     )
   }

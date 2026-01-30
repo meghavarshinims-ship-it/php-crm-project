@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { api, User, Company, RegisterData } from '@/lib/api'
 import { toast } from '@/lib/toast-utils'
 import { usePermissionStore } from '@/stores/permissionStore'
+import i18n from '@/i18n'
 
 interface AuthContextType {
   user: User | null
@@ -13,7 +14,10 @@ interface AuthContextType {
   logout: () => Promise<void>
   register: (data: RegisterData) => Promise<void>
   checkAuth: () => Promise<void>
+  updateUser: (userData: Partial<User>) => void
+  updateCompany: (companyData: Partial<Company>) => void
   updateUserPermissions: (newPermissions: any, newRole?: any) => void
+  updateUserLanguage: (newLang: string) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -40,6 +44,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem('user_display_name')
     localStorage.removeItem('profile_picture')
     localStorage.removeItem('companyLogo')
+    localStorage.removeItem('i18nextLng')
+    localStorage.removeItem('user_timezone')
+    localStorage.removeItem('company_timezone')
+    localStorage.removeItem('current_time_zone_name')
+    localStorage.removeItem('country_code')
+    i18n.changeLanguage('en')
     setUser(null)
     setCompany(null)
     setTenantIdentifier(null)
@@ -52,12 +62,41 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.setItem('user_data', JSON.stringify(userData))
     localStorage.setItem('company_data', JSON.stringify(companyData))
     localStorage.setItem('tenant_identifier', identifier)
+    if (userData.timezone) localStorage.setItem('user_timezone', userData.timezone)
+    if (companyData.timezone) localStorage.setItem('company_timezone', companyData.timezone)
+    if (userData.current_time_zone_name) localStorage.setItem('current_time_zone_name', userData.current_time_zone_name)
+    if (userData.country_code) localStorage.setItem('country_code', userData.country_code)
     setUser(userData)
     setCompany(companyData)
     setTenantIdentifier(identifier)
     setIndustryType(companyData.crm_type)
     setPermissions(userData.permissions)
     setRole(userData.role)
+    if (userData.preferred_language) {
+      i18n.changeLanguage(userData.preferred_language)
+    }
+  }
+
+  const updateUser = (userData: Partial<User>) => {
+    setUser((prev) => {
+      if (!prev) return null
+      const updated = { ...prev, ...userData }
+      localStorage.setItem('user_data', JSON.stringify(updated))
+      if (updated.timezone) localStorage.setItem('user_timezone', updated.timezone)
+      if (updated.current_time_zone_name) localStorage.setItem('current_time_zone_name', updated.current_time_zone_name)
+      if (updated.country_code) localStorage.setItem('country_code', updated.country_code)
+      return updated
+    })
+  }
+
+  const updateCompany = (companyData: Partial<Company>) => {
+    setCompany((prev) => {
+      if (!prev) return null
+      const updated = { ...prev, ...companyData }
+      localStorage.setItem('company_data', JSON.stringify(updated))
+      if (updated.timezone) localStorage.setItem('company_timezone', updated.timezone)
+      return updated
+    })
   }
 
   const checkAuth = async () => {
@@ -93,6 +132,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIndustryType(parsedCompany.crm_type)
       setPermissions(parsedUser.permissions)
       setRole(parsedUser.role)
+      if (parsedUser.preferred_language) {
+        i18n.changeLanguage(parsedUser.preferred_language)
+      }
     } catch (error) {
       clearAuthData()
     } finally {
@@ -176,6 +218,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     })
   }
 
+  const updateUserLanguage = (newLang: string) => {
+    setUser((prevUser) => {
+      if (!prevUser) return prevUser
+      const updatedUser = { ...prevUser, preferred_language: newLang }
+      localStorage.setItem('user_data', JSON.stringify(updatedUser))
+      return updatedUser
+    })
+  }
+
   useEffect(() => {
     if (!hasInitialized) {
       checkAuth()
@@ -192,7 +243,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     logout,
     register,
     checkAuth,
-    updateUserPermissions
+    updateUser,
+    updateCompany,
+    updateUserPermissions,
+    updateUserLanguage
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

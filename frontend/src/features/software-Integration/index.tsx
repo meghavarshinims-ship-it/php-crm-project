@@ -10,6 +10,7 @@ import { usePermissionStore } from '@/stores/permissionStore'
 import StripeConnect from './components/StripeConnect'
 import { useTranslation } from 'react-i18next'
 import { IMAPSMTPConnect } from './components/IMAPSMTPConnect'
+import { ShopifyConnect } from './components/ShopifyConnect'
 // import FacebookConnect from './components/Facebook'
 
 export default function SoftwareIntegrationPage() {
@@ -18,7 +19,7 @@ export default function SoftwareIntegrationPage() {
     return (
         <EmployeesProvider>
             <IntegrationProvider>
-                <PageHeader>
+                <PageHeader className='border-b'>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                             <h2 className="text-sm  lg:text-xl tracking-tight mt-1">
@@ -38,6 +39,7 @@ export default function SoftwareIntegrationPage() {
                             <OpenAIConnect />
                             <GeminiConnect />
                             <StripeConnect />
+                            <ShopifyConnect />
                             <GoogleMapsConnectWrapper />
                         </>
                     )}

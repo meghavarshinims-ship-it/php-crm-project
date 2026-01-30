@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useProducts } from '@/features/products/hooks/useProducts'
 import { getProductColumns } from '@/components/common-table/columns/productColumns'
 import { CommonTable } from '@/components/common-table/CommonTable'
@@ -9,12 +9,15 @@ import { useReactTable, getCoreRowModel, getSortedRowModel, getPaginationRowMode
 import { useParams, useNavigate } from '@tanstack/react-router'
 import DeleteConfirmDialog from './ProductTable/dialogs/DeleteConfirmDialog'
 import { useTranslation } from 'react-i18next'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export default function ProductTable() {
   const navigate = useNavigate()
   const params = useParams({ strict: false })
   const identifier = (params as any)?.identifier
   const { t } = useTranslation()
+  const [loading, setLoading] = useState(false)
+
   const {
     products,
     setProducts,
@@ -37,21 +40,20 @@ export default function ProductTable() {
   } = useProducts()
 
   const columns = useMemo(
-  () =>
-    getProductColumns({
-      selectedRows,
-      toggleRow,
-      toggleSelectAll,
-      allSelected,
-      setOpenDelete,
-      setProductToDelete,
-      identifier,
-      navigate,
-      t,
-    }),
-  [selectedRows, allSelected, identifier, navigate, t] // Also add t to dependencies
-)
-
+    () =>
+      getProductColumns({
+        selectedRows,
+        toggleRow,
+        toggleSelectAll,
+        allSelected,
+        setOpenDelete,
+        setProductToDelete,
+        identifier,
+        navigate,
+        t,
+      }),
+    [selectedRows, allSelected, identifier, navigate, t] // Also add t to dependencies
+  )
 
   const table = useReactTable({
     data: products,
@@ -61,6 +63,20 @@ export default function ProductTable() {
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   })
+
+  function ProductTableContentSkeleton() {
+    return (
+      <div className="divide-y">
+        {[...Array(6)].map((_, row) => (
+          <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
+            {[...Array(6)].map((_, col) => (
+              <Skeleton key={col} className="h-4 w-24" />
+            ))}
+          </div>
+        ))}
+      </div>
+    )
+  }
 
   return (
     <>
@@ -73,12 +89,28 @@ export default function ProductTable() {
             setOpenDelete={setOpenDelete}
           />
           <div className="pr-3">
-            {products.length > 0 ? (
-              <CommonTable columns={columns} data={products} disableRowClick/>
+            {loading ? (
+              <div className="border rounded-md">
+                <div className="bg-[#F3F4F8] h-[50px] border-b">
+                  <div className="grid grid-cols-6 gap-4 px-6 py-3">
+                    {[...Array(6)].map((_, i) => (
+                      <Skeleton key={i} className="h-4 w-20" />
+                    ))}
+                  </div>
+                </div>
+                <ProductTableContentSkeleton />
+              </div>
             ) : (
-              <Card className="text-center py-8 text-gray-500">
-                {search ? t("common.no_data_found") || "No data found" : t("common.no_data_found") || "No data found"}
-              </Card>
+              <CommonTable 
+                columns={columns} 
+                data={products} 
+                disableRowClick 
+                emptyState={
+                  <p className="text-center text-gray-500 py-6 text-[15px]">
+                      {t('common.no_results_found')} "{search}"
+                  </p>
+                }
+              />
             )}
           </div>
         </CardContent>
@@ -90,9 +122,12 @@ export default function ProductTable() {
         setPage={setPage}
         fetchPage={fetchPage}
         usePageMeta={true}
-        onPageData={(res) => setProducts(res)}
         moduleKey="products"
         filters={filters}
+        onLoadingChange={(isLoading) => {
+          setLoading(isLoading)
+        }}
+        onPageData={(res) => setProducts(res)}
       />
 
       <DeleteConfirmDialog

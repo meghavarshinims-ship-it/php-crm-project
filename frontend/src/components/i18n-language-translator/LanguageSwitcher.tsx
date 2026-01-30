@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import axios from "axios";
+import { useAuth } from "@/context/AuthContext";
 
 import {
   Select,
@@ -11,6 +12,7 @@ import {
 
 export default function LanguageSwitcher() {
   const { i18n } = useTranslation();
+  const { updateUserLanguage } = useAuth();
 
   // prevent crash
   if (!i18n) {
@@ -27,7 +29,10 @@ export default function LanguageSwitcher() {
     // 1️⃣ Change language in React
     i18n.changeLanguage(newLang);
 
-    // 2️⃣ Save to database
+    // 2️⃣ Update local state and storage immediately
+    updateUserLanguage(newLang);
+
+    // 3️⃣ Save to database
     try {
       await axios.post(`/save-language`, {
         params: JSON.stringify({ language: newLang }),
@@ -44,17 +49,17 @@ export default function LanguageSwitcher() {
       <SelectTrigger className="w-[160px] !h-[30px] [@media(min-width:320px)_and_(max-width:900px)]:max-w-[80px]">
         <SelectValue>
           <span className="hidden [@media(min-width:320px)_and_(max-width:900px)]:inline">
-                {i18n.language === 'en' && 'Eng'}
-                {i18n.language === 'fr' && 'Fre'}
-                {i18n.language === 'es' && 'Spa'}
-                {i18n.language === 'pt' && 'Por'}
+            {i18n.language === 'en' && 'Eng'}
+            {i18n.language === 'fr' && 'Fre'}
+            {i18n.language === 'es' && 'Spa'}
+            {i18n.language === 'pt' && 'Por'}
           </span>
-          
-              <span className="inline [@media(min-width:320px)_and_(max-width:900px)]:hidden">
-                {i18n.language === 'en' && 'English'}
-                {i18n.language === 'fr' && 'French'}
-                {i18n.language === 'es' && 'Spanish'}
-                {i18n.language === 'pt' && 'Portuguese'}
+
+          <span className="inline [@media(min-width:320px)_and_(max-width:900px)]:hidden">
+            {i18n.language === 'en' && 'English'}
+            {i18n.language === 'fr' && 'French'}
+            {i18n.language === 'es' && 'Spanish'}
+            {i18n.language === 'pt' && 'Portuguese'}
           </span>
         </SelectValue>
       </SelectTrigger>

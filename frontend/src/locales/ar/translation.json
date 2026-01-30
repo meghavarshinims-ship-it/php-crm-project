@@ -485,7 +485,10 @@
       "lost": "مفقود",
       "abandoned": "مهجور",
       "winPercentage": "نسبة الفوز"
-    }
+    },
+    "today": "اليوم",
+    "overdue": "متأخر",
+    "upcoming": "القادمة"
   },
   "menu": {
     "main_menu": "القائمة الرئيسية",
@@ -1636,6 +1639,7 @@
     "label_replied": "تم الرد",
     "label_bounced": "مرتد",
     "label_owner": "المالك",
+    "label_created_by": "تم الإنشاء بواسطة",
     "label_created_on": "تم الإنشاء في",
     "label_status": "الحالة",
     "label_enabled/disabled": "مفعل / معطل",
@@ -2274,6 +2278,30 @@
       "sync_profile": "مزامنة روابط الملف الشخصي",
       "personal_profile": "الملف الشخصي",
       "business_profile": "ملف الشركة"
+    },
+    "shopify": {
+      "name": "شوبيفاي",
+      "description": "اربط متجر شوبيفاي مع نظام إدارة علاقات العملاء لمزامنة المنتجات والعملاء والطلبات بسلاسة.",
+      "connect_title": "ربط شوبيفاي",
+      "save_configuration": "حفظ الإعدادات",
+      "configuration_title": "إعدادات شوبيفاي",
+      "config_saved": "تم حفظ إعدادات شوبيفاي!",
+      "config_deleted": "تم حذف إعدادات شوبيفاي!",
+      "delete_failed": "فشل في حذف إعدادات شوبيفاي",
+      "api_key": "مفتاح واجهة برمجة تطبيقات شوبيفاي",
+      "api_secret": "السر الخاص بـ شوبيفاي",
+      "shop_domain": "نطاق المتجر (مثلا: your-store.myshopify.com)",
+      "api_key_required": "مفتاح واجهة البرمجة مطلوب",
+      "api_secret_required": "السر مطلوب",
+      "shop_domain_required": "نطاق المتجر مطلوب",
+      "enter_api_key": "أدخل مفتاح شوبيفاي",
+      "enter_api_secret": "أدخل السر الخاص بـ شوبيفاي",
+      "enter_shop_domain": "أدخل نطاق المتجر",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "confirm_disconnect_title": "استقامة شوبيفاي",
+      "confirm_disconnect_desc": "هل تريد استقامة شوبيفاي؟",
+      "continue": "متابعة"
     },
     "common": {
       "something_went_wrong": "حدث خطأ ما",
@@ -2986,7 +3014,9 @@
     "ready": "جاهز",
     "title": "العنوان",
     "updated_on": "تم التحديث في",
-    "updated_by": "تم التحديث بواسطة"
+    "updated_by": "تم التحديث بواسطة",
+    "failed_to_load": "تعذر تحميل مجلدات البريد الإلكتروني. يرجى المحاولة مرة أخرى",
+    "no_folder_found": "لم يتم العثور على مجلد البريد الإلكتروني"
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",

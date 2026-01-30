@@ -24,7 +24,7 @@ export default function HomeBuildersSettings() {
 
   return (
     <>
-      <PageHeader>{t('builderOptions.title')}</PageHeader>
+      <PageHeader className="border-b">{t('builderOptions.title')}</PageHeader>
       <Main className="py-6 pl-2 pr-1 lg:pl-0 lg:pr-2 h-screen bg-white">
          <div className='px-2 md:px-2 pr-4 lg:pr-0 lg:px-4 pb-0 block sm:hidden mb-4'>
             <h1 className="text-lg md:text-lg lg:text-xl font-bold ">{t('builderOptions.title')}</h1>

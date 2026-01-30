@@ -36,6 +36,7 @@ class Product extends Model implements HasMedia
         'sales_end_date' => 'date',
         'support_start_date' => 'date',
         'support_end_date' => 'date',
+        'shopify_synced_at' => 'datetime',
     ];
 
     public function owner()
@@ -66,24 +67,24 @@ class Product extends Model implements HasMedia
         if (!$media) {
             return null;
         }
-        
+
         // Get the full URL from media library
         $fullUrl = $media->getUrl();
-        
+
         // The media library stores files in: storage/app/public/{tenant}/{collection}/{id}/filename
         // The public URL should be: /storage/{tenant}/{collection}/{id}/filename
         // We need to extract everything after 'public/' and prepend '/storage/'
-        
+
         // Parse the URL to get the path
         $parsedUrl = parse_url($fullUrl);
         $path = $parsedUrl['path'] ?? '';
-        
+
         // Find 'storage/' in the path and extract everything after it
         if (strpos($path, 'storage/') !== false) {
             $relativePath = substr($path, strpos($path, 'storage/'));
             return '/' . $relativePath;
         }
-        
+
         // Fallback: return the full URL if we can't parse it
         return $fullUrl;
     }
@@ -91,14 +92,14 @@ class Product extends Model implements HasMedia
     public static function createFromRequest(Request $request)
     {
         $data = $request->except(['image']);
-        
+
         // Sanitize numeric fields
         $numericFields = [
-            'unit_price', 
-            'commission_rate', 
-            'quantity_in_stock', 
-            'qty_ordered', 
-            'reorder_level', 
+            'unit_price',
+            'commission_rate',
+            'quantity_in_stock',
+            'qty_ordered',
+            'reorder_level',
             'quantity_in_demand'
         ];
 
@@ -107,7 +108,7 @@ class Product extends Model implements HasMedia
                 $data[$field] = 0;
             }
         }
-        
+
         $product = self::create($data);
 
         if ($request->hasFile('image')) {
@@ -120,14 +121,14 @@ class Product extends Model implements HasMedia
     public function updateFromRequest(Request $request)
     {
         $data = $request->except(['image']);
-        
+
         // Sanitize numeric fields
         $numericFields = [
-            'unit_price', 
-            'commission_rate', 
-            'quantity_in_stock', 
-            'qty_ordered', 
-            'reorder_level', 
+            'unit_price',
+            'commission_rate',
+            'quantity_in_stock',
+            'qty_ordered',
+            'reorder_level',
             'quantity_in_demand'
         ];
 
@@ -136,7 +137,7 @@ class Product extends Model implements HasMedia
                 $data[$field] = 0;
             }
         }
-        
+
         $this->update($data);
 
         if ($request->hasFile('image')) {
@@ -144,5 +145,27 @@ class Product extends Model implements HasMedia
         }
 
         return $this;
+    }
+
+    /**
+     * Scope: Find product by Shopify product ID
+     */
+    public function scopeByShopifyId($query, $shopifyProductId, $shopDomain = null)
+    {
+        $query->where('shopify_product_id', $shopifyProductId);
+
+        if ($shopDomain) {
+            $query->where('shopify_shop_domain', $shopDomain);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Check if product is from Shopify
+     */
+    public function isFromShopify()
+    {
+        return !is_null($this->shopify_product_id);
     }
 }

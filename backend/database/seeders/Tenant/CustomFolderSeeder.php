@@ -619,7 +619,7 @@ class CustomFolderSeeder extends Seeder
                 'custom_folder_key' => 'opportunity_details',
                 'key' => 'owner_id',
                 'label' => 'Opportunity Owner',
-                'fields' => ["label" => "Opportunity Owner", "input_type" => "select", "selection_type" => "single", "placeholder" => "Select Opportunity Owner", "api_url" => "/employees", "required" => true, "value" => "", "industry_type" => []],
+                'fields' => ["label" => "Opportunity Owner", "input_type" => "select", "selection_type" => "single", "placeholder" => "Select Opportunity Owner",  "required" => true, "api_url" => "/employees", "required" => true, "value" => "", "industry_type" => []],
                 'sort_order' => 6,
                 'deletable' => false,
             ],

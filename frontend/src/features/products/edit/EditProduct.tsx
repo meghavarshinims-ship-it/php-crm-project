@@ -395,506 +395,535 @@ export default function EditProduct() {
     }
     }
 
-    if (fetching) {
-        return <div className="p-4">Loading...</div>
+    // if (fetching) {
+    //     return (
+    //         // <div className="p-4">Loading...</div>
+    //         <EditProductSkeleton />
+    //     ) 
+    // }
+
+    function EditProductSkeleton() {
+      return (
+        // <div className="p-4">Loading...</div>
+        <Card className="w-full rounded-xl bg-white shadow-sm">
+            <CardContent className="grid grid-cols-12 gap-6 p-6">
+                {[...Array(12)].map((_, i) => (
+                    <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
+                        <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+                        <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
+                    </div>
+                ))}
+                <div className="col-span-12 mt-6 flex justify-end gap-4">
+                    <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+                    <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+                </div>
+            </CardContent>
+        </Card>
+      )
     }
 
     return (
         <> 
-           <PageHeader showBackButton backTo={`/${identifier}/products`}>{t("product_list.product_header")}</PageHeader>
+           <PageHeader className='border-b' showBackButton backTo={`/${identifier}/products`}>{t("product_list.product_header")}</PageHeader>
            <Main className="pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white">
-        <div className="space-y-6 py-4 px-2 w-full">
-            {/* Enhanced Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-2 pb-0 mb-4 border-b border-gray-200">
-                <div className="space-y-1">
-                    <div className="flex items-center gap-3">
-                        <div>
-                            <h1 className="p-2 text-xl sm:text-2xl font-bold text-gray-900">{t("product_list.product_edit_header") || "Edit Product"}</h1>
-                        </div>
-                    </div>
-                </div>               
-            </div>
-
-            <div className="px-0 sm:px-2 space-y-6">
-                {/* Product Information Section - Enhanced */}
-                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3">
-                    <CardHeader className="px-3 sm:px-6">
-                        <CardTitle className="flex items-center gap-2 text-lg">
-                            {t("product_list.header_product_information")}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="px-3 sm:px-6">
-                        <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-                            <div className="space-y-2">
-                                 <div className="flex items-center gap-6">
-                            <div className="relative group z-1">
-                                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[var(--crm-btn-color)]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
-                                <Avatar className="h-28 w-28 rounded-full border-4 border-white shadow-lg ring-2 ring-gray-100 relative z-10">
-                                    <AvatarImage src={productImagePreview || "https://skadai.hexagonsolutions.net/static/images/logo-bot-arche-crm-removebg-preview.png"} alt="Product" className="object-cover" />
-                                    <AvatarFallback className="bg-gradient-to-br from-blue-100 to-purple-100">
-                                        <Package className="h-12 w-12 text-blue-600" />
-                                    </AvatarFallback>
-                                </Avatar>
-                                <label
-                                    htmlFor="product-image-upload"
-                                    className="absolute -bottom-1 -right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[var(--crm-btn-color)] text-white shadow-lg hover:bg-[var(--crm-btnHover-color)] hover:scale-110 transition-transform ring-4 ring-white z-20"
-                                >
-                                    <Upload className="h-4 w-4" />
-                                    <input
-                                        id="product-image-upload"
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={handleImageUpload}
-                                        ref={fileInputRef}
-                                    />
-                                </label>
-                            </div>
-                            <div className="flex-1">
-                                <p className="text-sm font-medium text-gray-700 mb-1">{t("product_list.label_upload_product_image")}</p>
-                                <p className="text-xs text-muted-foreground">{t("company.form.logo_help")}</p>
-                            </div>
-                        </div>
-                        {errors.image && (
-                            <div className="mt-2 flex items-center gap-1 text-red-500">
-                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                <span className="text-xs">{t(errors.image)}</span>
-                            </div>
-                        )}
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="product-owner" className="text-sm font-semibold text-black gap-0">
-                                    {t("product_list.label_product_owner")}<span className="text-destructive ml-1">*</span>
-                                </Label>
-                               <SearchableSingleSelect
-                                    options={employees.map(emp => ({
-                                        value: String(emp.id),
-                                        label: `${emp.first_name} ${emp.last_name}`,
-                                    }))}
-                                    value={selects.product_owner}
-                                    onValueChange={(val) => {
-                                        setSelects(prev => ({ ...prev, product_owner: val }))
-                                        setErrors(prev => ({ ...prev, product_owner: "" }))
-                                    }}
-                                    placeholder={t("contact.details.select_owner") || "Select Owner"}
-                                    searchPlaceholder={t("common.search") || "Search"}
-                                    emptyMessage={t("contact.no_match_found") || "No employees found."}
-                                    className=""
-                                />
-                                 {errors.product_owner && (
-                                    <div className="flex items-center gap-1 text-red-500">
-                                        <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                        <span className="text-xs">{t(errors.product_owner)}</span>
+                <div className="space-y-6 px-2 w-full">
+                    {/* Enhanced Header */}
+                    
+                    {fetching ? ( 
+                        <EditProductSkeleton />
+                    ) : (
+                        <>
+                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-2 pb-0 mb-0 border-gray-200">
+                                <div className="space-y-1">
+                                    <div className="flex items-center gap-3">
+                                        <h1 className="p-2 text-xl sm:text-2xl font-bold text-gray-900">{t("product_list.product_edit_header") || "Edit Product"}</h1>
                                     </div>
-                                )}
+                                </div>               
                             </div>
 
-                            <div className="space-y-2">
-                                <Label htmlFor="product-code" className="text-sm font-semibold text-black gap-0">
-                                    {t("product_list.label_product_code")}<span className="text-destructive ml-1">*</span>
-                                </Label>
-                                <Input
-                                    id="product-code"
-                                    value={values.product_code}
-                                    onChange={handleInputChange}
-                                    maxLength={20}
-                                    placeholder={t("product_list.placeholder_product_code")}
-                                    className=""
-                                    onKeyDown={(e) => {
-                                        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"]
-                                        const alphaNumericRegex = /^[a-zA-Z0-9]$/
-
-                                        if (!alphaNumericRegex.test(e.key) && !allowedKeys.includes(e.key)) {
-                                        e.preventDefault()
-                                        }
-                                    }}
-                                    onPaste={(e) => {
-                                        const paste = e.clipboardData.getData("text")
-                                        const alphaNumericRegex = /^[a-zA-Z0-9]+$/
-
-                                        if (!alphaNumericRegex.test(paste)) {
-                                        e.preventDefault()
-                                        }
-                                    }}
-                                />
-                                {errors.product_code && (
-                                    <div className="flex items-center gap-1 text-red-500">
-                                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                    <span className="text-xs">{t(errors.product_code)}</span>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="product-active" className="text-sm font-semibold text-black gap-0">
-                                    {t("product_list.label_product_active")}<span className="text-destructive ml-1">*</span>
-                                </Label>
-                                <Select onValueChange={(val: string) => {
-                                        setSelects(prev => ({ ...prev, product_active: val }))
-                                        setErrors(prev => ({ ...prev, product_active: "" }))
-                                    }}
-                                    value={selects.product_active}>
-                                    <SelectTrigger id="product-active" className="w-full">
-                                        <SelectValue placeholder={t("product_list.placeholder_product_active")} />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="yes">
-                                            <div className="flex items-center gap-2">
-                                                <span>{t("product_list.active")}</span>
+                            <div className="px-0 sm:px-2 space-y-6">
+                                {/* Product Information Section - Enhanced */}
+                                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3">
+                                    <CardHeader className="px-3 sm:px-6">
+                                        <CardTitle className="flex items-center gap-2 text-lg">
+                                            {t("product_list.header_product_information")}
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="px-3 sm:px-6">
+                                        <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                                            <div className="space-y-2">
+                                                <div className="flex items-center gap-6">
+                                            <div className="relative group z-1">
+                                                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[var(--crm-btn-color)]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
+                                                <Avatar className="h-28 w-28 rounded-full border-4 border-white shadow-lg ring-2 ring-gray-100 relative z-10">
+                                                    <AvatarImage src={productImagePreview || "https://skadai.hexagonsolutions.net/static/images/logo-bot-arche-crm-removebg-preview.png"} alt="Product" className="object-cover" />
+                                                    <AvatarFallback className="bg-gradient-to-br from-blue-100 to-purple-100">
+                                                        <Package className="h-12 w-12 text-blue-600" />
+                                                    </AvatarFallback>
+                                                </Avatar>
+                                                <label
+                                                    htmlFor="product-image-upload"
+                                                    className="absolute -bottom-1 -right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[var(--crm-btn-color)] text-white shadow-lg hover:bg-[var(--crm-btnHover-color)] hover:scale-110 transition-transform ring-4 ring-white z-20"
+                                                >
+                                                    <Upload className="h-4 w-4" />
+                                                    <input
+                                                        id="product-image-upload"
+                                                        type="file"
+                                                        accept="image/*"
+                                                        className="hidden"
+                                                        onChange={handleImageUpload}
+                                                        ref={fileInputRef}
+                                                    />
+                                                </label>
                                             </div>
-                                        </SelectItem>
-                                        <SelectItem value="no">
-                                            <div className="flex items-center gap-2">
-                                                <span>{t("product_list.inactive")}</span>
+                                            <div className="flex-1">
+                                                <p className="text-sm font-medium text-gray-700 mb-1">{t("product_list.label_upload_product_image")}</p>
+                                                <p className="text-xs text-muted-foreground">{t("company.form.logo_help")}</p>
                                             </div>
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                {errors.product_active && (
-                                <div className="flex items-center gap-1 text-red-500">
-                                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                    <span className="text-xs">{t(errors.product_active)}</span>
+                                        </div>
+                                        {errors.image && (
+                                            <div className="mt-2 flex items-center gap-1 text-red-500">
+                                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                                <span className="text-xs">{t(errors.image)}</span>
+                                            </div>
+                                        )}
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="product-owner" className="text-sm font-semibold text-black gap-0">
+                                                    {t("product_list.label_product_owner")}<span className="text-destructive ml-1">*</span>
+                                                </Label>
+                                            <SearchableSingleSelect
+                                                    options={employees.map(emp => ({
+                                                        value: String(emp.id),
+                                                        label: `${emp.first_name} ${emp.last_name}`,
+                                                    }))}
+                                                    value={selects.product_owner}
+                                                    onValueChange={(val) => {
+                                                        setSelects(prev => ({ ...prev, product_owner: val }))
+                                                        setErrors(prev => ({ ...prev, product_owner: "" }))
+                                                    }}
+                                                    placeholder={t("contact.details.select_owner") || "Select Owner"}
+                                                    searchPlaceholder={t("common.search") || "Search"}
+                                                    emptyMessage={t("contact.no_match_found") || "No employees found."}
+                                                    className=""
+                                                />
+                                                {errors.product_owner && (
+                                                    <div className="flex items-center gap-1 text-red-500">
+                                                        <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                                        <span className="text-xs">{t(errors.product_owner)}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="product-code" className="text-sm font-semibold text-black gap-0">
+                                                    {t("product_list.label_product_code")}<span className="text-destructive ml-1">*</span>
+                                                </Label>
+                                                <Input
+                                                    id="product-code"
+                                                    value={values.product_code}
+                                                    onChange={handleInputChange}
+                                                    maxLength={20}
+                                                    placeholder={t("product_list.placeholder_product_code")}
+                                                    className=""
+                                                    onKeyDown={(e) => {
+                                                        const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"]
+                                                        const alphaNumericRegex = /^[a-zA-Z0-9]$/
+
+                                                        if (!alphaNumericRegex.test(e.key) && !allowedKeys.includes(e.key)) {
+                                                        e.preventDefault()
+                                                        }
+                                                    }}
+                                                    onPaste={(e) => {
+                                                        const paste = e.clipboardData.getData("text")
+                                                        const alphaNumericRegex = /^[a-zA-Z0-9]+$/
+
+                                                        if (!alphaNumericRegex.test(paste)) {
+                                                        e.preventDefault()
+                                                        }
+                                                    }}
+                                                />
+                                                {errors.product_code && (
+                                                    <div className="flex items-center gap-1 text-red-500">
+                                                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                                    <span className="text-xs">{t(errors.product_code)}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="product-active" className="text-sm font-semibold text-black gap-0">
+                                                    {t("product_list.label_product_active")}<span className="text-destructive ml-1">*</span>
+                                                </Label>
+                                                <Select onValueChange={(val: string) => {
+                                                        setSelects(prev => ({ ...prev, product_active: val }))
+                                                        setErrors(prev => ({ ...prev, product_active: "" }))
+                                                    }}
+                                                    value={selects.product_active}>
+                                                    <SelectTrigger id="product-active" className="w-full">
+                                                        <SelectValue placeholder={t("product_list.placeholder_product_active")} />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="yes">
+                                                            <div className="flex items-center gap-2">
+                                                                <span>{t("product_list.active")}</span>
+                                                            </div>
+                                                        </SelectItem>
+                                                        <SelectItem value="no">
+                                                            <div className="flex items-center gap-2">
+                                                                <span>{t("product_list.inactive")}</span>
+                                                            </div>
+                                                        </SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                                {errors.product_active && (
+                                                <div className="flex items-center gap-1 text-red-500">
+                                                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                                    <span className="text-xs">{t(errors.product_active)}</span>
+                                                </div>
+                                                )}
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="product-name" className="text-sm font-semibold text-black gap-0">
+                                                    {t("product_list.label_product_name")}<span className="text-destructive ml-1">*</span>
+                                                </Label>
+                                                <Input
+                                                    id="product-name"
+                                                    value={values.product_name}
+                                                    onChange={handleInputChange}
+                                                    placeholder={t("product_list.placeholder_product_name")}
+                                                    maxLength={50}
+                                                    className=""
+                                                />
+                                                {errors.product_name && (
+                                                    <div className="flex items-center gap-1 text-red-500">
+                                                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                                    <span className="text-xs">{t(errors.product_name)}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="vendor-name" className="text-sm font-semibold text-black flex items-center gap-2">
+                                                    {t("product_list.label_vendor_name")}
+                                                </Label>
+                                                <Input
+                                                    id="vendor-name"
+                                                    value={values.vendor_name}
+                                                    onChange={handleInputChange}
+                                                    placeholder={t("product_list.placeholder_vendor_name")}
+                                                    className=""
+                                                />
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="manufacturer" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_manufacturer")}
+                                                </Label>
+                                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, manufacturer: val }))} value={selects.manufacturer}>
+                                                    <SelectTrigger id="manufacturer" className="w-full">
+                                                        <SelectValue placeholder={t("product_list.placeholder_manufacturer")} />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="manufacturer1">{t("product_list.manufacture_1")}</SelectItem>
+                                                        <SelectItem value="manufacturer2">{t("product_list.manufacture_2")}</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="product-category" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_product_category")}
+                                                </Label>
+                                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, category: val }))} value={selects.category}>
+                                                    <SelectTrigger id="product-category" className="w-full">
+                                                        <SelectValue placeholder={t("product_list.placeholder_product_category")} />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="1">{t("product_list.category_1")}</SelectItem>
+                                                        <SelectItem value="2">{t("product_list.category_2")}</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="sales-start-date" className="text-sm font-semibold text-black flex items-center gap-2">
+                                                    {t("product_list.label_sales_start_date")}
+                                                </Label>
+                                                <DatePicker
+                                                    id="sales-start-date"
+                                                    value={dates.sales_start_date}
+                                                    onChange={(date: Date | undefined) => setDates(prev => ({ ...prev, sales_start_date: date }))}
+                                                    placeholder={t("product_list.placeholder_sales_start_date")}
+                                                    className=""
+                                                />
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="sales-end-date" className="text-sm font-semibold text-black flex items-center gap-2">
+                                                    {t("product_list.label_sales_end_date")}
+                                                </Label>
+                                                <DatePicker
+                                                    id="sales-end-date"
+                                                    value={dates.sales_end_date}
+                                                    onChange={(date: Date | undefined) => setDates(prev => ({ ...prev, sales_end_date: date }))}
+                                                    placeholder={t("product_list.placeholder_sales_end_date")}
+                                                    className=""
+                                                />
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="support-start-date" className="text-sm font-semibold text-black flex items-center gap-2">
+                                                    {t("product_list.label_support_start_date")}
+                                                </Label>
+                                                <DatePicker
+                                                    id="support-start-date"
+                                                    value={dates.support_start_date}
+                                                    onChange={(date: Date | undefined) => setDates(prev => ({ ...prev, support_start_date: date }))}
+                                                    placeholder={t("product_list.placeholder_support_start_date")}
+                                                    className=""
+                                                />
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="support-end-date" className="text-sm font-semibold text-black flex items-center gap-2">
+                                                    {t("product_list.label_support_end_date")}
+                                                </Label>
+                                                <DatePicker
+                                                    id="support-end-date"
+                                                    value={dates.support_end_date}
+                                                    onChange={(date: Date | undefined) => setDates(prev => ({ ...prev, support_end_date: date }))}
+                                                    placeholder={t("product_list.placeholder_support_end_date")}
+                                                    className=""
+                                                />
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+
+                                {/* Price Information Section - Enhanced */}
+                                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3 sm:gap-6">
+                                    <CardHeader className="px-3 sm:px-6">
+                                        <CardTitle className="flex items-center gap-2 text-lg">
+                                            {t("product_list.header_price_information")}
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="px-3 sm:px-6">
+                                        <div className="grid gap-6 md:grid-cols-3">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="unit-price" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_unit_price")}
+                                                </Label>
+                                                <Input
+                                                    id="unit-price"
+                                                    type="number"
+                                                    value={values.unit_price}
+                                                    onChange={handleInputChange}
+                                                    placeholder="0.00"
+                                                    className=""
+                                                />
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="tax" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_tax")}
+                                                </Label>
+                                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, tax: val }))} value={selects.tax}>
+                                                    <SelectTrigger id="tax" className="w-full">
+                                                        <SelectValue placeholder={t("product_list.placeholder_tax")} />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="tax1">{t("product_list.tax_1")}</SelectItem>
+                                                        <SelectItem value="tax2">{t("product_list.tax_2")}</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="commission-rate" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_commission_rate")}
+                                                </Label>
+                                                <Input
+                                                    id="commission-rate"
+                                                    type="number"
+                                                    value={values.commission_rate}
+                                                    onChange={handleInputChange}
+                                                    placeholder="0.00"
+                                                    className=""
+                                                />
+                                            </div>
+
+                                            <div className="flex items-center space-x-3">
+                                                <Checkbox
+                                                    id="taxable"
+                                                    checked={taxable}
+                                                    onCheckedChange={(checked: boolean | string) => setTaxable(!!checked)}
+                                                    className="h-5 w-5 border-2 border-gray-300 data-[state=checked]:bg-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                                                />
+                                                <Label htmlFor="taxable" className="cursor-pointer text-sm font-semibold text-black">
+                                                    {t("product_list.checkbox_tax")}
+                                                </Label>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+
+                                {/* Stock Information Section - Enhanced */}
+                                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3 sm:gap-6">
+                                    <CardHeader className="px-3 sm:px-6">
+                                        <CardTitle className="flex items-center gap-2 text-lg">
+                                            {t("product_list.header_stock_information")}
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="px-3 sm:px-6">
+                                        <div className="grid gap-6 md:grid-cols-3">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="charge-unit" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_charge_unit")}
+                                                </Label>
+                                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, charge_unit: val }))} value={selects.charge_unit}>
+                                                    <SelectTrigger id="charge-unit" className="w-full">
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="box">{t("product_list.box")}</SelectItem>
+                                                        <SelectItem value="piece">{t("product_list.piece")}</SelectItem>
+                                                        <SelectItem value="unit">{t("product_list.unit")}</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="quantity-in-stock" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_quantity_in_stock")}
+                                                </Label>
+                                                <Input
+                                                    id="quantity-in-stock"
+                                                    type="number"
+                                                    value={values.quantity_in_stock}
+                                                    onChange={handleInputChange}
+                                                    placeholder="0"
+                                                    className=""
+                                                />
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="handler" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_handler")}
+                                                </Label>
+                                                <SearchableSingleSelect
+                                                    options={employees.map(emp => ({
+                                                        value: String(emp.id),
+                                                        label: `${emp.first_name} ${emp.last_name}`,
+                                                    }))}
+                                                    value={selects.handler}
+                                                    onValueChange={(val) =>
+                                                        setSelects(prev => ({ ...prev, handler: val }))
+                                                    }
+                                                    placeholder={t("product_list.placeholder_handler") || "Select Handler"}
+                                                    searchPlaceholder={t("common.search") || "Search"}
+                                                    emptyMessage={t("contact.no_employees_found") || "No employees found"}
+                                                    className=""
+                                                    />
+
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="qty-ordered" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_qty_ordered")}
+                                                </Label>
+                                                <Input
+                                                    id="qty-ordered"
+                                                    type="number"
+                                                    value={values.qty_ordered}
+                                                    onChange={handleInputChange}
+                                                    placeholder="0"
+                                                    className=""
+                                                />
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="reorder-level" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_reorder_level")}
+                                                </Label>
+                                                <Input
+                                                    id="reorder-level"
+                                                    type="number"
+                                                    value={values.reorder_level}
+                                                    onChange={handleInputChange}
+                                                    placeholder="0"
+                                                    className=""
+                                                />
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor="quantity-in-demand" className="text-sm font-semibold text-black">
+                                                    {t("product_list.label_quantity_in_demand")}
+                                                </Label>
+                                                <Input
+                                                    id="quantity-in-demand"
+                                                    type="number"
+                                                    value={values.quantity_in_demand}
+                                                    onChange={handleInputChange}
+                                                    placeholder="0"
+                                                    className=""
+                                                />
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+
+                                {/* Description Information Section - Enhanced */}
+                                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                                    {/* <CardHeader>
+                                        <CardTitle className="flex items-center gap-2 text-lg">
+                                            {t("product_list.header_description_information")}
+
+                                        </CardTitle>
+                                    </CardHeader> */}
+                                    <CardContent className="px-3 sm:px-6">
+                                        <div className="">
+                                            <Label htmlFor="description" className="text-sm font-semibold text-black mb-3">
+                                                {t("product_list.label_description")}
+                                            </Label>
+                                            <Textarea
+                                                id="description"
+                                                value={values.description}
+                                                onChange={handleInputChange}
+                                                placeholder={t("product_list.placeholder_description")}
+                                                className="min-h-[140px] resize-none"
+                                            />
+                                            {/* <p className="text-xs text-muted-foreground mt-3">
+                                                {t("product_list.desc_content")}
+                                            </p> */}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                                <div className="flex gap-2 w-full sm:w-auto justify-end">
+                                    <Button
+                                        type="button"
+                                        variant='outline'
+                                        onClick={handleCancel}
+                                        disabled={loading}
+                                        className="flex-1 sm:flex-none text-black border border-gray-300 rounded-md shadow-none h-9 px-4 font-medium"
+                                    >
+                                        {t("product_list.button_cancel")}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] rounded-md flex-1 sm:flex-none shadow-none h-9 px-4 font-medium"
+                                        onClick={() => handleSave(false)}
+                                        disabled={loading}
+                                    >
+                                        {extractLoadingText(loading, t("common.update") || "Update", t)}
+                                    </Button>
                                 </div>
-                                )}
                             </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="product-name" className="text-sm font-semibold text-black gap-0">
-                                    {t("product_list.label_product_name")}<span className="text-destructive ml-1">*</span>
-                                </Label>
-                                <Input
-                                    id="product-name"
-                                    value={values.product_name}
-                                    onChange={handleInputChange}
-                                    placeholder={t("product_list.placeholder_product_name")}
-                                    maxLength={50}
-                                    className=""
-                                />
-                                {errors.product_name && (
-                                    <div className="flex items-center gap-1 text-red-500">
-                                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                    <span className="text-xs">{t(errors.product_name)}</span>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="vendor-name" className="text-sm font-semibold text-black flex items-center gap-2">
-                                    {t("product_list.label_vendor_name")}
-                                </Label>
-                                <Input
-                                    id="vendor-name"
-                                    value={values.vendor_name}
-                                    onChange={handleInputChange}
-                                    placeholder={t("product_list.placeholder_vendor_name")}
-                                    className=""
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="manufacturer" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_manufacturer")}
-                                </Label>
-                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, manufacturer: val }))} value={selects.manufacturer}>
-                                    <SelectTrigger id="manufacturer" className="w-full">
-                                        <SelectValue placeholder={t("product_list.placeholder_manufacturer")} />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="manufacturer1">{t("product_list.manufacture_1")}</SelectItem>
-                                        <SelectItem value="manufacturer2">{t("product_list.manufacture_2")}</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="product-category" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_product_category")}
-                                </Label>
-                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, category: val }))} value={selects.category}>
-                                    <SelectTrigger id="product-category" className="w-full">
-                                        <SelectValue placeholder={t("product_list.placeholder_product_category")} />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="1">{t("product_list.category_1")}</SelectItem>
-                                        <SelectItem value="2">{t("product_list.category_2")}</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="sales-start-date" className="text-sm font-semibold text-black flex items-center gap-2">
-                                    {t("product_list.label_sales_start_date")}
-                                </Label>
-                                <DatePicker
-                                    id="sales-start-date"
-                                    value={dates.sales_start_date}
-                                    onChange={(date: Date | undefined) => setDates(prev => ({ ...prev, sales_start_date: date }))}
-                                    placeholder={t("product_list.placeholder_sales_start_date")}
-                                    className=""
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="sales-end-date" className="text-sm font-semibold text-black flex items-center gap-2">
-                                    {t("product_list.label_sales_end_date")}
-                                </Label>
-                                <DatePicker
-                                    id="sales-end-date"
-                                    value={dates.sales_end_date}
-                                    onChange={(date: Date | undefined) => setDates(prev => ({ ...prev, sales_end_date: date }))}
-                                    placeholder={t("product_list.placeholder_sales_end_date")}
-                                    className=""
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="support-start-date" className="text-sm font-semibold text-black flex items-center gap-2">
-                                    {t("product_list.label_support_start_date")}
-                                </Label>
-                                <DatePicker
-                                    id="support-start-date"
-                                    value={dates.support_start_date}
-                                    onChange={(date: Date | undefined) => setDates(prev => ({ ...prev, support_start_date: date }))}
-                                    placeholder={t("product_list.placeholder_support_start_date")}
-                                    className=""
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="support-end-date" className="text-sm font-semibold text-black flex items-center gap-2">
-                                    {t("product_list.label_support_end_date")}
-                                </Label>
-                                <DatePicker
-                                    id="support-end-date"
-                                    value={dates.support_end_date}
-                                    onChange={(date: Date | undefined) => setDates(prev => ({ ...prev, support_end_date: date }))}
-                                    placeholder={t("product_list.placeholder_support_end_date")}
-                                    className=""
-                                />
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* Price Information Section - Enhanced */}
-                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3 sm:gap-6">
-                    <CardHeader className="px-3 sm:px-6">
-                        <CardTitle className="flex items-center gap-2 text-lg">
-                            {t("product_list.header_price_information")}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="px-3 sm:px-6">
-                        <div className="grid gap-6 md:grid-cols-3">
-                            <div className="space-y-2">
-                                <Label htmlFor="unit-price" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_unit_price")}
-                                </Label>
-                                <Input
-                                    id="unit-price"
-                                    type="number"
-                                    value={values.unit_price}
-                                    onChange={handleInputChange}
-                                    placeholder="0.00"
-                                    className=""
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="tax" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_tax")}
-                                </Label>
-                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, tax: val }))} value={selects.tax}>
-                                    <SelectTrigger id="tax" className="w-full">
-                                        <SelectValue placeholder={t("product_list.placeholder_tax")} />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="tax1">{t("product_list.tax_1")}</SelectItem>
-                                        <SelectItem value="tax2">{t("product_list.tax_2")}</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="commission-rate" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_commission_rate")}
-                                </Label>
-                                <Input
-                                    id="commission-rate"
-                                    type="number"
-                                    value={values.commission_rate}
-                                    onChange={handleInputChange}
-                                    placeholder="0.00"
-                                    className=""
-                                />
-                            </div>
-
-                            <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="taxable"
-                                    checked={taxable}
-                                    onCheckedChange={(checked: boolean | string) => setTaxable(!!checked)}
-                                    className="h-5 w-5 border-2 border-gray-300 data-[state=checked]:bg-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
-                                />
-                                <Label htmlFor="taxable" className="cursor-pointer text-sm font-semibold text-black">
-                                    {t("product_list.checkbox_tax")}
-                                </Label>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* Stock Information Section - Enhanced */}
-                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3 sm:gap-6">
-                    <CardHeader className="px-3 sm:px-6">
-                        <CardTitle className="flex items-center gap-2 text-lg">
-                            {t("product_list.header_stock_information")}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="px-3 sm:px-6">
-                        <div className="grid gap-6 md:grid-cols-3">
-                            <div className="space-y-2">
-                                <Label htmlFor="charge-unit" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_charge_unit")}
-                                </Label>
-                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, charge_unit: val }))} value={selects.charge_unit}>
-                                    <SelectTrigger id="charge-unit" className="w-full">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="box">{t("product_list.box")}</SelectItem>
-                                        <SelectItem value="piece">{t("product_list.piece")}</SelectItem>
-                                        <SelectItem value="unit">{t("product_list.unit")}</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="quantity-in-stock" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_quantity_in_stock")}
-                                </Label>
-                                <Input
-                                    id="quantity-in-stock"
-                                    type="number"
-                                    value={values.quantity_in_stock}
-                                    onChange={handleInputChange}
-                                    placeholder="0"
-                                    className=""
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="handler" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_handler")}
-                                </Label>
-                                <SearchableSingleSelect
-                                    options={employees.map(emp => ({
-                                        value: String(emp.id),
-                                        label: `${emp.first_name} ${emp.last_name}`,
-                                    }))}
-                                    value={selects.handler}
-                                    onValueChange={(val) =>
-                                        setSelects(prev => ({ ...prev, handler: val }))
-                                    }
-                                    placeholder={t("product_list.placeholder_handler") || "Select Handler"}
-                                    searchPlaceholder={t("common.search") || "Search"}
-                                    emptyMessage={t("contact.no_employees_found") || "No employees found"}
-                                    className=""
-                                    />
-
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="qty-ordered" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_qty_ordered")}
-                                </Label>
-                                <Input
-                                    id="qty-ordered"
-                                    type="number"
-                                    value={values.qty_ordered}
-                                    onChange={handleInputChange}
-                                    placeholder="0"
-                                    className=""
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="reorder-level" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_reorder_level")}
-                                </Label>
-                                <Input
-                                    id="reorder-level"
-                                    type="number"
-                                    value={values.reorder_level}
-                                    onChange={handleInputChange}
-                                    placeholder="0"
-                                    className=""
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <Label htmlFor="quantity-in-demand" className="text-sm font-semibold text-black">
-                                    {t("product_list.label_quantity_in_demand")}
-                                </Label>
-                                <Input
-                                    id="quantity-in-demand"
-                                    type="number"
-                                    value={values.quantity_in_demand}
-                                    onChange={handleInputChange}
-                                    placeholder="0"
-                                    className=""
-                                />
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* Description Information Section - Enhanced */}
-                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                    {/* <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-lg">
-                            {t("product_list.header_description_information")}
-
-                        </CardTitle>
-                    </CardHeader> */}
-                    <CardContent className="px-3 sm:px-6">
-                        <div className="">
-                            <Label htmlFor="description" className="text-sm font-semibold text-black mb-3">
-                                {t("product_list.label_description")}
-                            </Label>
-                            <Textarea
-                                id="description"
-                                value={values.description}
-                                onChange={handleInputChange}
-                                placeholder={t("product_list.placeholder_description")}
-                                className="min-h-[140px] resize-none"
-                            />
-                            {/* <p className="text-xs text-muted-foreground mt-3">
-                                {t("product_list.desc_content")}
-                            </p> */}
-                        </div>
-                    </CardContent>
-                </Card>
-                <div className="flex gap-2 w-full sm:w-auto justify-end">
-                    <Button
-                        type="button"
-                        onClick={handleCancel}
-                        disabled={loading}
-                        className="flex-1 sm:flex-none bg-white text-black border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
-                    >
-                        {t("product_list.button_cancel")}
-                    </Button>
-                    <Button
-                        type="button"
-                        className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] rounded-md flex-1 sm:flex-none shadow-none h-9 px-4 font-medium"
-                        onClick={() => handleSave(false)}
-                        disabled={loading}
-                    >
-                        {extractLoadingText(loading, t("common.update") || "Update", t)}
-                    </Button>
+                        </>
+                    )}
                 </div>
-            </div>
-        </div>
-        </Main>
+            </Main>
         </>
     )
 }

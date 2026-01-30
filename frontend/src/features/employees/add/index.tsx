@@ -16,13 +16,13 @@ function AddEditEmployee({ type = 'add' }: AddEditEmployeeProps): React.ReactEle
 
   return (
     <EmployeesProvider>
-      <PageHeader showBackButton backTo={`/${identifier}/employees/`}>
+      <PageHeader className='border-b' showBackButton backTo={`/${identifier}/employees/`}>
         <p className="text-lg font-semibold">
           {/* {isEditMode ? 'Edit Employee' : 'Add Employee'} */}
           {type === 'edit' ? t('employee.edit_employee') : t('employee.add_employee')}
         </p>
       </PageHeader>
-      <Main className="px-4 py-4 bg-white">
+      <Main className="px-4 pt-3 bg-white">
         <div className='pl-2 pr-4 pb-2 block sm:hidden'>
             <h1 className="text-lg md:text-lg lg:text-xl font-bold">{type === 'edit' ? t('employee.edit_employee') : t('employee.add_employee')} </h1>
         </div>

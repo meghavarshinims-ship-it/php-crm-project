@@ -11,8 +11,8 @@ const OpportunitiesList = () => {
 
     return (
         <>
-            <PageHeader>{t("opportunity.header_opportunity")}</PageHeader>
-            <Main className={`pl-2 pr-2 lg:pl-0 lg:pr-1 h-auto bg-white pt-0 ${ shouldAddZIndex ? "z-[51]" : "" }`}>
+            <PageHeader className="border-b">{t("opportunity.header_opportunity")}</PageHeader>
+            <Main className={`pl-2 pr-2 lg:pl-0 lg:pr-1 h-auto bg-white pt-2 ${ shouldAddZIndex ? "z-[51]" : "" }`}>
                 <OpportunitiesTable />
             </Main>
         </>

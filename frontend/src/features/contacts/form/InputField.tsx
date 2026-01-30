@@ -147,7 +147,7 @@ export const InputField = <T extends FieldValues>({
                     let value = e.target.value;
 
                     // === LIVE VALIDATION: if more than 50 chars ===
-                    if (value.length > 50) {
+                    if (value.length > 50 && label !== "Address") {
                       form.setError(name, {
                         type: "maxLength",
                         message: t("contact.add_contact_form.validation_reached_50")

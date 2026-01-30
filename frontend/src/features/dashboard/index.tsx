@@ -61,6 +61,13 @@ import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 import { NotificationPopup } from "@/components/notifications/notification-popup"
 import { CustomCalendar } from "./components/DashboardCalendar";
 import { SearchableSelect } from "@/components/ui/searchable-dropdown";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface CalendarFormValues {
   type: string;
@@ -325,6 +332,7 @@ export default function Dashboard() {
   const [meta, setMeta] = useState<any>(null);
   const [offset, setOffset] = useState(0);
   const [cursor, setCursor] = useState<string | null>(null);
+  const [taskFilter, setTaskFilter] = useState("today");
 
   // Async pipeline search state
   const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
@@ -1283,12 +1291,21 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 mb-4">
             {/* Card 1 */}
             <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader className="px-4 sm:px-6">
+              <CardHeader className="px-4 sm:px-6 flex flex-row items-center justify-between pb-2 space-y-0">
                 <CardTitle className='text-slate-500'>{t("dashboard.openTasks")}</CardTitle>
-
+                <Select value={taskFilter} onValueChange={setTaskFilter}>
+                  <SelectTrigger className="w-[120px] h-8 text-xs">
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="today" className="text-xs">{t("dashboard.today")}</SelectItem>
+                    <SelectItem value="overdue" className="text-xs">{t("dashboard.overdue")}</SelectItem>
+                    <SelectItem value="upcoming" className="text-xs">{t("dashboard.upcoming")}</SelectItem>
+                  </SelectContent>
+                </Select>
               </CardHeader>
               <CardContent className="max-h-[350px] overflow-y-auto px-4 sm:px-6" >
-                <OpenTasks />
+                <OpenTasks filter={taskFilter} />
               </CardContent>
             </Card>
 

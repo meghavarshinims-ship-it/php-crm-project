@@ -42,9 +42,11 @@ import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 // import { AppSidebar } from '@/components/layout/app-sidebar'
 import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-search'
-import { getUserLocation } from '@/api/Employee'
+// import { getUserLocation } from '@/api/Employee'
+import { useAuth } from '@/context/AuthContext'
 
 export const BusinessProfile = () => {
+  const { updateCompany, updateUser } = useAuth()
   const queryClient = useQueryClient()
   const { t, i18n } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -180,8 +182,8 @@ export const BusinessProfile = () => {
     setIsPageLoading(isBusinessLoading)
   }, [isBusinessLoading])
 
-  const [defaultCompanyPhoneCountry, setDefaultCompanyPhoneCountry] = useState<string>('in')
-  const [defaultWorkPhoneCountry, setDefaultWorkPhoneCountry] = useState<string>('in')
+  const [defaultCompanyPhoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+  const [defaultWorkPhoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
   const handleCountrySearch = (value: string) => {
     setSelectedCountryName(value)
@@ -583,22 +585,22 @@ export const BusinessProfile = () => {
           setBusinessRegistrationNo(businessData.company.business_registration_no)
 
         // Fetch location for defaults
-        const fetchLocationDefaults = async () => {
-          try {
-             const locationRes = await getUserLocation()
-             const detectedCode = locationRes?.country?.iso_code ? String(locationRes.country.iso_code).toLowerCase() : 'in'
-             
-             if (!businessData?.company?.phone) {
-                setDefaultCompanyPhoneCountry(detectedCode)
-             }
-             if (!businessData?.employee?.mobile_no) {
-                setDefaultWorkPhoneCountry(detectedCode)
-             }
-          } catch (error) {
-            console.warn('Failed to detect location', error)
-          }
-        }
-        fetchLocationDefaults()
+        // const fetchLocationDefaults = async () => {
+        //   try {
+        //      const locationRes = await getUserLocation()
+        //      const detectedCode = locationRes?.country?.iso_code ? String(locationRes.country.iso_code).toLowerCase() : 'in'
+        //      
+        //      if (!businessData?.company?.phone) {
+        //         setDefaultCompanyPhoneCountry(detectedCode)
+        //      }
+        //      if (!businessData?.employee?.mobile_no) {
+        //         setDefaultWorkPhoneCountry(detectedCode)
+        //      }
+        //   } catch (error) {
+        //     console.warn('Failed to detect location', error)
+        //   }
+        // }
+        // fetchLocationDefaults()
       } catch (error) {
         console.error(error)
         toast.error('Failed to load business profile')
@@ -753,6 +755,24 @@ export const BusinessProfile = () => {
         selectedRegions.length > 0 ? selectedRegions : []
       const updated = await updateBusiness(payload)
       setBusiness(updated)
+      
+      // Update Auth Context
+      if (updated?.company) {
+        const companyUpdate = { ...updated.company }
+        // Ensure timezone string is used for storage
+        if (updated.company.timezone?.name) {
+          companyUpdate.timezone = updated.company.timezone.name
+        }
+        updateCompany(companyUpdate)
+      }
+      
+      if (updated?.employee) {
+        updateUser({
+            name: `${updated.employee.first_name} ${updated.employee.last_name}`,
+            email: updated.employee.work_email || updated.employee.email,
+            // Add other fields if necessary
+        })
+      }
       const logoFormData = new FormData()
       logoFormData.append('id', String(business.company.id ?? ''))
       if (selectedImage?.file) {
@@ -920,7 +940,7 @@ export const BusinessProfile = () => {
       <Card className="w-full rounded-xl bg-white shadow-sm">
         <CardContent className="grid grid-cols-12 gap-6 p-6">
           {[...Array(12)].map((_, i) => (
-            <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+            <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
               <div className="h-4 w-28 bg-gray-300 rounded animate-pulse" />
               <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse" />
             </div>

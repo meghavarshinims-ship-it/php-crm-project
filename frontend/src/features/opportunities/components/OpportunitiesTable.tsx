@@ -258,7 +258,7 @@ export default function OpportunitiesTable() {
                                 </div>
                             </>
                         ) : (
-                            <div className="flex flex-row lg:flex-row flex-wrap lg:flex-nowrap justify-end items-center gap-2 lg:gap-3 h-[-webkit-fill-available] pb-0 lg:pb-2 xl:pb-0">
+                            <div className="flex flex-row lg:flex-row flex-wrap lg:flex-nowrap justify-end items-center gap-2 lg:gap-2 2xl:gap-3 h-[-webkit-fill-available] pb-0 lg:pb-2 xl:pb-0">
                                 <TableToolbar type={viewValue} setViewValue={setViewValue} />
                                 <Tooltip>
                                     <TooltipTrigger asChild>

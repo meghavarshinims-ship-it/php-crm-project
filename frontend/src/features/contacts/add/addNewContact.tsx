@@ -23,7 +23,6 @@ import {
   createContact,
   getRelationships,
 } from '@/api/contact'
-import { getUserLocation } from '@/api/Employee'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { useAuth } from '@/context/AuthContext'
@@ -209,21 +208,9 @@ function AddContact(): React.ReactElement {
   })
 
   // Detect user's country from IP first
-  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
-  useEffect(() => {
-    const detectUserCountry = async () => {
-        try {
-          const res = await getUserLocation()
-          if (res?.country?.iso_code) {
-             setDefaultCountry(String(res.country.iso_code).toLowerCase())
-          }
-        } catch (error) {
-          console.warn('Failed to detect user location', error)
-        }
-    }
-    detectUserCountry()
-  }, [])
+  // Effect removed: Default country is now initialized synchronously from localStorage
 
   useEffect(() => {
     const fetchCustomFields = async () => {
@@ -541,11 +528,11 @@ function AddContact(): React.ReactElement {
           key={field.id}
           control={form.control}
           name={fieldName as any}
-          rules={{ required: isRequired ? t("contact.add_contact_form.owner_required") : false }}
+          rules={{ required: t("contact.owner_requried") }}
           render={({ field: controllerField, fieldState }) => (
             <div className="space-y-2">
               <TeamMemberSearch
-                label={<Label className='font-semibold'>{fieldLabel}</Label>}
+                label={<Label className='font-semibold'>{fieldLabel} <span className="text-destructive">*</span></Label>}
                 value={controllerField.value}
                 onValueChange={(val) => controllerField.onChange(val)}
                 placeholder={fieldPlaceholder}
@@ -952,10 +939,10 @@ function AddContact(): React.ReactElement {
           <p className='mt-2 text-sm text-gray-600'>{t("contact.add_contact_form.submitting")}</p>
         </div>
       )}
-      <section className='mt-2 mb-8'>
+      <section className='mt-0 mb-8'>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4' autoComplete='off'>
-            <div className="space-y-8">
+            <div className="space-y-6">
               {/* Profile Picture Upload Section at the top */}
               {!isLoadingFields && (
                 <Card className="p-4 sm:p-6">
