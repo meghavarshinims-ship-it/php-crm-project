@@ -74,7 +74,7 @@ export function FilterBlock() {
         </div>
 
         {/* Content */}
-        <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-100px)] pb-32">
+        <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-130px)]">
           <div>
             <label className="text-sm font-medium">{t("contact.first_name")}</label>
             <Input

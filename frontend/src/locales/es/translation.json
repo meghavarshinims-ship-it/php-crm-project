@@ -1539,6 +1539,7 @@
     "label_replied": "Respondido",
     "label_bounced": "Rebotado",
     "label_owner": "Propietario",
+    "label_created_by": "Creado por",
     "label_created_on": "Creado el",
     "label_updated_on": "Actualizado el",
     "label_status": "Estado",
