@@ -26,7 +26,7 @@ class ShopifyController extends Controller
             ], 404);
         }
         $scopes = "read_customers,write_customers,read_products,write_products,read_orders,write_orders";
-        $redirect_uri = env('APP_URL') . 'api/v1/shopify/callback';
+        $redirect_uri = rtrim(env('APP_URL'), '/') . '/api/v1/shopify/callback';
 
         $state = encrypt(auth()->id());
         $installUrl = "https://{$shop['shop_domain']}/admin/oauth/authorize?client_id={$shop['api_key']}&scope={$scopes}&state={$state}&redirect_uri=" . urlencode($redirect_uri);
