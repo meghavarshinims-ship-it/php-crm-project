@@ -161,6 +161,7 @@ Route::prefix('v1')->group(function () {
     Route::get('google-calendar/callback', [GoogleCalendarController::class, 'callback']);
     Route::get('outlook-calendar/callback', [OutlookCalendarController::class, 'callback']);
     Route::get('zoom/callback', [ZoomController::class, 'callback']);
+    Route::post('zoom/webhook', [\App\Http\Controllers\Api\ZoomWebhookController::class, 'handle']);
     Route::get('slack/callback', [\App\Http\Controllers\Api\SlackMeetingController::class, 'callback']);
     Route::get('dropbox/callback', [DropboxController::class, 'callback']);
 

@@ -145,6 +145,7 @@ return [
         'client_secret' => env('ZOOM_CLIENT_SECRET'),
         'redirect_uri' => env('ZOOM_REDIRECT_URI', 'http://localhost:8000/api/v1/zoom/callback'),
         'account_id' => env('ZOOM_ACCOUNT_ID'), // For Server-to-Server OAuth
+        'webhook_secret' => env('ZOOM_WEBHOOK_SECRET'),
     ],
     'dropbox' => [
         'client_id'     => env('DROPBOX_CLIENT_ID'),
