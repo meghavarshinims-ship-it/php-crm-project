@@ -16,30 +16,46 @@ export function ShopifyConnect() {
     const [open, setOpen] = useState(false)
     const [viewOpen, setViewOpen] = useState(false)
 
+    const isShopifyOauthConnected = (details: any) => {
+        if (!details || typeof details !== "object") return false;
+
+        // Prefer explicit flags if backend provides them
+        const explicit =
+            details.oauth_success === true ||
+            details.is_connected === true ||
+            details.connected === true ||
+            details.connection_status === "connected" ||
+            details.status === "connected" ||
+            details.oauth_status === "success";
+
+        if (explicit) return true;
+
+        // Otherwise infer from presence of an access token set after OAuth callback
+        const tokenKeys = [
+            "access_token",
+            "shopify_access_token",
+            "oauth_access_token",
+            "oauth_token",
+            "token",
+        ];
+
+        return tokenKeys.some((k) => typeof details?.[k] === "string" && details[k].trim() !== "");
+    };
+
     const fetchShopifyDetails = async () => {
         try {
             const response = await getShopifyDetails()
             const details = response?.data?.[0] || response?.data; // Support nested or direct data
 
-            if (details) {
-                // If details is an object and has keys, it's connected
-                const isDetailsValid = typeof details === 'object' && Object.keys(details).length > 0;
+            const validObject = details && typeof details === "object" && Object.keys(details).length > 0 ? details : null;
+            const connected = isShopifyOauthConnected(validObject);
 
-                if (isDetailsValid) {
-                    setIsConnected(true)
-                    setConfig(details)
-                    useConnectionStatusStore.getState().setShopifyConfig(details)
-                    useConnectionStatusStore.getState().setShopifyConnectionStatus(true)
-                } else {
-                    setIsConnected(false)
-                    useConnectionStatusStore.getState().setShopifyConfig({})
-                    useConnectionStatusStore.getState().setShopifyConnectionStatus(false)
-                }
-            } else {
-                setIsConnected(false)
-                useConnectionStatusStore.getState().setShopifyConfig({})
-                useConnectionStatusStore.getState().setShopifyConnectionStatus(false)
-            }
+            // Store details (if present) for prefilling the connect form, but only treat as "connected"
+            // when OAuth is actually completed.
+            setConfig(validObject);
+            setIsConnected(connected);
+            useConnectionStatusStore.getState().setShopifyConfig(validObject || {});
+            useConnectionStatusStore.getState().setShopifyConnectionStatus(connected);
         } catch (error) {
             console.error('Error fetching Shopify details:', error)
             setIsConnected(false)

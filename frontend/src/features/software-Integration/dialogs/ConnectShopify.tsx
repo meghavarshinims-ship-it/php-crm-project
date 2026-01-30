@@ -24,7 +24,7 @@ import {
     DialogFooter,
 } from "@/components/ui/dialog";
 import { DialogClose } from "@radix-ui/react-dialog";
-import { deleteShopifyDetails, saveShopifyDetails, installShopify } from "@/api/shopify";
+import { deleteShopifyDetails, saveShopifyDetails, installShopify, getShopifyDetails } from "@/api/shopify";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
 import {
     AlertDialog,
@@ -58,20 +58,41 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
     const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const emptyValues: FormValues = {
+        api_key: "",
+        api_secret: "",
+        shop_domain: "",
+    };
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
-        defaultValues: {
-            api_key: "",
-            api_secret: "",
-            shop_domain: "",
-        },
+        defaultValues: emptyValues,
     });
 
 
     const onSubmit = async (values: FormValues) => {
         setSavedConfig(values);
         setIsSubmitting(true);
-        setConnecting(true)
+        setConnecting(true);
+        
+        let popupWindow: Window | null = null;
+        let pollInterval: NodeJS.Timeout | null = null;
+        let pollTimeout: NodeJS.Timeout | null = null;
+        
+        const cleanup = () => {
+            if (pollInterval) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+            }
+            if (pollTimeout) {
+                clearTimeout(pollTimeout);
+                pollTimeout = null;
+            }
+            if (popupWindow && !popupWindow.closed) {
+                popupWindow.close();
+            }
+            setIsSubmitting(false);
+        };
+
         try {
             // 1. Save Details (API Keys and Shop Domain)
             await saveShopifyDetails(values);
@@ -86,13 +107,167 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                 throw new Error(t('software_integration.shopify.no_install_url') || "No installation URL received from server.");
             }
 
-            // 3. Redirect to Shopify for OAuth Approval
-            // We use window.location.href because this is a full-page redirect required by Shopify
-            window.location.href = installUrl;
+            // 3. Open Shopify OAuth URL in a popup window
+            const width = 600;
+            const height = 700;
+            const left = (window.screen.width - width) / 2;
+            const top = (window.screen.height - height) / 2;
+            
+            popupWindow = window.open(
+                installUrl,
+                'shopify-oauth',
+                `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no,scrollbars=yes,resizable=yes`
+            );
+
+            if (!popupWindow) {
+                throw new Error(t('software_integration.shopify.popup_blocked') || "Popup blocked. Please allow popups for this site.");
+            }
+
+            // 4. Extract callback URL from install URL for status checking
+            let callbackUrl: string | null = null;
+            try {
+                const urlObj = new URL(installUrl);
+                // URLSearchParams.get() automatically decodes URL-encoded values
+                callbackUrl = urlObj.searchParams.get('redirect_uri');
+                // If callback URL is relative, make it absolute (though it should already be absolute from Shopify)
+                if (callbackUrl && !callbackUrl.startsWith('http')) {
+                    // This shouldn't happen, but handle it just in case
+                    console.warn('Callback URL is relative, expected absolute URL');
+                }
+            } catch (e) {
+                // If URL parsing fails, try to extract from response
+                callbackUrl = installResponse?.callback_url || null;
+            }
+            
+            let pollCount = 0;
+            const maxPolls = 120; // 2 minutes (120 * 1 second)
+            const pollDelay = 1000; // 1 second
+
+            pollInterval = setInterval(async () => {
+                pollCount++;
+                
+                try {
+                    // Method 1: Check connection status by fetching Shopify details
+                    const statusResponse = await getShopifyDetails();
+                    const details = statusResponse?.data?.[0] || statusResponse?.data;
+                    
+                    // Check if OAuth was successful by looking for access token or success flag
+                    const isConnected = 
+                        details?.access_token ||
+                        details?.shopify_access_token ||
+                        details?.oauth_access_token ||
+                        details?.oauth_success === true ||
+                        details?.is_connected === true;
+
+                    if (isConnected) {
+                        cleanup();
+                        setOpen(false);
+                        // Update connection status store
+                        useConnectionStatusStore.getState().setShopifyConfig(details || {});
+                        useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
+                        setConnecting(false);
+                        toast.success(
+                            t('software_integration.shopify.connected_successfully') || 
+                            "Shopify connected successfully",
+                            { duration: 3000 }
+                        );
+                        return;
+                    }
+
+                    // Method 2: Try to fetch the callback URL directly to check status
+                    // This is what the user mentioned - the callback URL can return success/error
+                    if (callbackUrl) {
+                        try {
+                            const callbackResponse = await axios.get(callbackUrl, { 
+                                timeout: 5000,
+                                validateStatus: (status) => status < 500 // Don't throw on 4xx
+                            });
+                            
+                            if (callbackResponse.data?.success === true) {
+                                cleanup();
+                                setOpen(false);
+                                // Refresh details after successful connection
+                                const updatedDetails = await getShopifyDetails();
+                                const updatedData = updatedDetails?.data?.[0] || updatedDetails?.data;
+                                useConnectionStatusStore.getState().setShopifyConfig(updatedData || {});
+                                useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
+                                setConnecting(false);
+                                toast.success(
+                                    callbackResponse.data?.message || 
+                                    t('software_integration.shopify.connected_successfully') || 
+                                    "Shopify connected successfully",
+                                    { duration: 3000 }
+                                );
+                                return;
+                            } else if (callbackResponse.data?.error) {
+                                cleanup();
+                                setConnecting(false);
+                                toast.error(
+                                    callbackResponse.data.error || 
+                                    t('software_integration.shopify.auth_failed') || 
+                                    "User authentication failed",
+                                    { duration: 3000 }
+                                );
+                                return;
+                            }
+                        } catch (callbackError: any) {
+                            // Callback URL might not be accessible directly yet, continue polling
+                            // This is expected during OAuth flow - Shopify hasn't redirected yet
+                            if (callbackError.response?.status === 404 || callbackError.response?.status === 403) {
+                                // Expected - callback hasn't been hit yet
+                            } else {
+                                console.log("Callback check error (continuing):", callbackError.message);
+                            }
+                        }
+                    }
+
+                    // Check if popup was closed manually
+                    if (popupWindow?.closed) {
+                        cleanup();
+                        setConnecting(false);
+                        toast.error(
+                            t('software_integration.shopify.auth_cancelled') || 
+                            "Authentication was cancelled",
+                            { duration: 3000 }
+                        );
+                        return;
+                    }
+
+                    // Timeout after max polls
+                    if (pollCount >= maxPolls) {
+                        cleanup();
+                        setConnecting(false);
+                        toast.error(
+                            t('software_integration.shopify.auth_timeout') || 
+                            "Authentication timeout. Please try again.",
+                            { duration: 3000 }
+                        );
+                        return;
+                    }
+
+                } catch (error: any) {
+                    // Continue polling on error, might be temporary
+                    console.log("Polling error (continuing):", error.message);
+                }
+            }, pollDelay);
+
+            // Set overall timeout
+            pollTimeout = setTimeout(() => {
+                if (pollInterval) {
+                    cleanup();
+                    setConnecting(false);
+                    toast.error(
+                        t('software_integration.shopify.auth_timeout') || 
+                        "Authentication timeout. Please try again.",
+                        { duration: 3000 }
+                    );
+                }
+            }, maxPolls * pollDelay);
 
         } catch (error: any) {
+            cleanup();
             console.error("Shopify connection error", error);
-            let realMessage = t('common.something_went_wrong');
+            let realMessage = t('common.something_went_wrong') || "Something went wrong";
 
             if (axios.isAxiosError(error)) {
                 realMessage =
@@ -104,8 +279,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
             }
 
             toast.error(realMessage, { duration: 3000 });
-            setIsSubmitting(false);
-            setConnecting(false)
+            setConnecting(false);
         }
     };
 
@@ -128,17 +302,59 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         }
     };
 
+    // Normalize configData and update savedConfig whenever configData changes
     useEffect(() => {
-        if (configData) {
-            setSavedConfig(configData);
-        }
-    }, [configData])
+        if (configData && typeof configData === "object") {
+            const normalized = {
+                api_key: (configData.api_key as string) || "",
+                api_secret: (configData.api_secret as string) || "",
+                shop_domain: (configData.shop_domain as string) || "",
+            };
 
-    useEffect(() => {
-        if (savedConfig) {
-            form.reset(savedConfig);
+            const hasAllValues =
+                normalized.api_key.trim() !== "" &&
+                normalized.api_secret.trim() !== "" &&
+                normalized.shop_domain.trim() !== "";
+
+            if (hasAllValues) {
+                setSavedConfig(normalized);
+            } else {
+                setSavedConfig(null);
+            }
+        } else {
+            setSavedConfig(null);
         }
-    }, [savedConfig, form]);
+    }, [configData]);
+
+    // Auto-fill form when dialog opens - check both savedConfig and configData
+    useEffect(() => {
+        if (!open) return;
+
+        // Determine what values to use: prefer savedConfig, fallback to normalizing configData directly
+        let valuesToUse: FormValues | null = null;
+
+        if (savedConfig) {
+            valuesToUse = savedConfig;
+        } else if (configData && typeof configData === "object") {
+            const normalized = {
+                api_key: (configData.api_key as string) || "",
+                api_secret: (configData.api_secret as string) || "",
+                shop_domain: (configData.shop_domain as string) || "",
+            };
+
+            const hasAllValues =
+                normalized.api_key.trim() !== "" &&
+                normalized.api_secret.trim() !== "" &&
+                normalized.shop_domain.trim() !== "";
+
+            if (hasAllValues) {
+                valuesToUse = normalized;
+            }
+        }
+
+        // Reset form with the determined values
+        form.reset(valuesToUse || emptyValues);
+    }, [open, savedConfig, configData, form]);
 
     function maskValue(value: string, visibleChars = 4) {
         if (!value) return "";
