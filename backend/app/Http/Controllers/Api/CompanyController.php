@@ -42,6 +42,7 @@ class CompanyController extends Controller
             //     return response()->json(['message' => 'You can not register company'], 400);
             // }
  
+            $request->merge(['timezone_id' => null]);
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'category_id', 'crm_type']);
             $ip = $request->ip();
           //  \Log::error('Company creation failed: ' . $companyData);
@@ -69,6 +70,11 @@ class CompanyController extends Controller
             ];
             if ($locationDetails) {
                 $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
+                
+                if (!$timezone) {
+                    $timezone = Timezone::where('name', 'UTC')->first();
+                }
+
                 $companyData['timezone_id'] = $timezone->id  ?? NULL;
                 $employeeData['timezone_id'] = $timezone->id  ?? NULL;
             }
