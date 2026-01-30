@@ -441,7 +441,7 @@ export function WhatsAppTemplatePopup({
                                     <div className="border rounded-lg p-4 bg-white shadow-sm h-auto">
                                         {headerImage && renderPreviewHeader()}
 
-                                        <div className="text-sm whitespace-pre-line">{body}</div>
+                                        <div className="text-sm whitespace-pre-line" dangerouslySetInnerHTML={{ __html: body }} />
                                         <Button className="mt-4 w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">
                                             {buttonText}
                                         </Button>

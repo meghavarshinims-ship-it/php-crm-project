@@ -24,7 +24,13 @@ import {
     PlayCircle,
     Edit,
     Pencil,
+    Info,
 } from "lucide-react"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 import {
     EmailCard,
     createDownloadHandler
@@ -232,7 +238,8 @@ export const formateMessageLog = (messages: any[]) => {
             text: message.message,
             time,
             avatar: message.loggable.profile,
-            status: (msgResponse.hasOwnProperty("error") || message.status === 0) ? "failed" : "sent"
+            status: (msgResponse.hasOwnProperty("error") || message.status === 0) ? "failed" : "sent",
+            failInfo: msgResponse?.error || (message.status === 0 ? t("contact.details.sms.message_send_failed") : null)
         }
 
         if (!grouped[dateKey]) {
@@ -494,7 +501,7 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                                 </div>
                                             )}
 
-                                            {msg.text && <div className="whitespace-pre-line">{msg.text}</div>}
+                                            {msg.text && <div className="whitespace-pre-line" dangerouslySetInnerHTML={{ __html: msg.text }} />}
                                             {msg.attachments && msg.attachments.length > 0 && <MessageAttachments msg={msg} downloadFileFromChat={downloadFileFromChat} />}
 
                                             {msg.isTemplate && msg.templateData?.button_text && (
@@ -515,12 +522,19 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                             >
                                                 <span>{msg.time}</span>
                                                 {isMe && MessageStatusIcon && (
-                                                    <MessageStatusIcon status={msg.status} />
+                                                    <MessageStatusIcon status={msg.status} failInfo={msg.failInfo} />
                                                 )}
                                                 {isMe && !MessageStatusIcon && (
                                                     <>
                                                         {msg.status === 'failed' ? (
-                                                            <X className="w-3 h-3 text-red-500" />
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild>
+                                                                    <Info className="w-3 h-3 text-red-500 cursor-pointer" />
+                                                                </TooltipTrigger>
+                                                                <TooltipContent>
+                                                                    <p>{msg.failInfo || t("contact.details.sms.message_send_failed")}</p>
+                                                                </TooltipContent>
+                                                            </Tooltip>
                                                         ) : msg.status === 'sending' ? (
                                                             <Loader2 className="w-3 h-3 animate-spin opacity-70" />
                                                         ) : msg.status === 'delivered' ? (
@@ -555,6 +569,7 @@ export interface Message {
     isTemplate?: boolean;
     templateData?: any;
     headerImage?: string;
+    failInfo?: string | null;
 }
 
 interface ChatSectionProps {
@@ -658,12 +673,12 @@ export function ChatSection({
         };
     };
 
-    const updateMessageStatus = (messageId: number, status: Message['status']) => {
+    const updateMessageStatus = (messageId: number, status: Message['status'], failInfo?: string | null) => {
         setMessages((prev) => {
             return prev.map((group) => ({
                 ...group,
                 messages: group.messages.map((msg: Message) =>
-                    msg.id === messageId ? { ...msg, status } : msg
+                    msg.id === messageId ? { ...msg, status, failInfo: failInfo || msg.failInfo } : msg
                 )
             }));
         });
@@ -740,13 +755,13 @@ export function ChatSection({
 
         } catch (error: any) {
             console.error('Error sending template:', error);
-            updateMessageStatus(messageId, 'failed');
             let errorMsg = t('contact.details.whatsapp_messanger.template_send_failed');
             if (error?.response?.data?.message) {
                 errorMsg = error.response.data.message;
             } else if (error?.message) {
                 errorMsg = error.message;
             }
+            updateMessageStatus(messageId, 'failed', errorMsg);
             toast.error(errorMsg, { duration: 3000 });
         } finally {
             setIsLoading(false);
@@ -804,7 +819,6 @@ export function ChatSection({
                 },
                 onError: (error: any) => {
                     console.error("Error sending message:", error);
-                    updateMessageStatus(messageId, "failed");
 
                     let errorMsg = t('contact.details.sms.message_send_failed');
                     if (error?.response?.data?.data?.response) {
@@ -833,6 +847,7 @@ export function ChatSection({
                             : t('contact.details.sms.message_send_failed'),
                         { duration: 3000 }
                     );
+                    updateMessageStatus(messageId, "failed", errorMsg);
                     setIsLoading(false);
                 }
             });
@@ -843,7 +858,7 @@ export function ChatSection({
         }
     };
 
-    const MessageStatusIcon = ({ status }: { status?: Message['status'] }) => {
+    const MessageStatusIcon = ({ status, failInfo }: { status?: Message['status'], failInfo?: string | null }) => {
         switch (status) {
             case 'sending':
                 return <Loader2 className="w-3 h-3 animate-spin opacity-70" />;
@@ -854,7 +869,16 @@ export function ChatSection({
             case 'read':
                 return <CheckCheck className="w-3 h-3 text-blue-500" />;
             case 'failed':
-                return <X className="w-3 h-3 text-red-500" />;
+                return (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Info className="w-3 h-3 text-red-500 cursor-pointer" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{failInfo || t("contact.details.sms.message_send_failed")}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                );
             default:
                 return null;
         }
