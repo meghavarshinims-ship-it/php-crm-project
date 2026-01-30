@@ -24,24 +24,22 @@ export default function CommunityListTable({
   setPage,
 }: TableProps) {
   const { t } = useTranslation()
-
-    const comunityColumns = getCommunityColumns({setPage});
-
+  const comunityColumns = getCommunityColumns({setPage});
 
   return (
-
     <>
-   <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
+      <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
           <CardContent className="p-0">
-            {communities.length === 0 ? (
-              <p className="py-6 text-center text-gray-500">{t('common.no_data_found')}</p>
-            ) : (
-              <CommonTable columns={comunityColumns} data={communities} disableRowClick />
-            )}
+              <CommonTable 
+                columns={comunityColumns} 
+                data={communities} 
+                disableRowClick 
+                emptyState={
+                  <p className="py-6 text-center text-gray-500 text-[16px]">{t('community.noCommunitiesFound')}</p>
+                }
+              />
           </CardContent>
-        </Card>
-
-   
+      </Card>
     </>
   )
 }

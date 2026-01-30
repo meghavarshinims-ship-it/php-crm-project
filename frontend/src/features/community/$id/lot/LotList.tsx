@@ -161,17 +161,17 @@ const fetchLots = async () => {
   return (
     <div className='bg-white py-4 px-0'> 
      <LotTableToolbar homeDesigns={homeDesigns} setAddOption={setAddOption} setPage={setPage} filters={filters} setFilters={setFilters} />
-      <h3 className='mt-0  text-[16px] font-bold'>{t('community.lot.lots')}</h3>
+      <h3 className='mt-0  text-[16px] font-bold pb-2 hidden'>{t('community.lot.lots')}</h3>
       <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
         <CardContent className="p-0">
-          {lotData.length === 0 ? (
-            <div className="mx-0 my-3 flex h-[120px] items-center justify-center rounded-lg border border-gray-300">
-              <p className="py-6 text-center text-gray-500">{t('common.noDataFound')}</p>
-            </div>
-            
-          ) : (
-            <CommonTable columns={lotColumns} data={lotData} disableRowClick />
-          )}
+            <CommonTable 
+              columns={lotColumns} 
+              data={lotData} 
+              disableRowClick 
+              emptyState={
+                <p className="py-6 text-center text-gray-500">{t('common.noDataFound')}</p>
+              }
+            />
         </CardContent>
       </Card>
 
