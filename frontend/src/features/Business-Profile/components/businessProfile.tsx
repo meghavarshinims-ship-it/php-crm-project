@@ -920,7 +920,7 @@ export const BusinessProfile = () => {
       <Card className="w-full rounded-xl bg-white shadow-sm">
         <CardContent className="grid grid-cols-12 gap-6 p-6">
           {[...Array(12)].map((_, i) => (
-            <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+            <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
               <div className="h-4 w-28 bg-gray-300 rounded animate-pulse" />
               <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse" />
             </div>

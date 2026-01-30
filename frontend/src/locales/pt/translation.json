@@ -7,7 +7,6 @@
     "submit": "Submeter",
     "inactive": "Inativo",
     "all": "Todos",
-    "contact": "Contacto",
     "completed": "Concluído",
     "community_gallery": "Galeria",
     "activate": "Ativar",
@@ -2783,7 +2782,9 @@
     "no_template_found": "Nenhum modelo encontrado",
     "delete_template": "Excluir Modelo",
     "desc_template": "Tem certeza que deseja excluir",
-    "yes_delete": "Sim, Excluir"
+    "yes_delete": "Sim, Excluir",
+    "failed_to_load": "Não foi possível carregar as pastas de e-mail. Tente novamente.",
+    "no_folder_found": "Nenhuma pasta de e-mail encontrada"
   },
   "inbox": {
     "emails_not_configured": "Conta de e-mail não configurada",

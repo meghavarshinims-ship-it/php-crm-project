@@ -7,7 +7,6 @@
     "submit": "Enviar",
     "inactive": "Inactivo",
     "all": "Todos",
-    "contact": "Contacto",
     "completed": "Completado",
     "community_gallery": "Galería",
     "activate": "Activar",
@@ -1725,7 +1724,9 @@
     "ready": "Listo",
     "title": "Título",
     "updated_on": "Actualizado el",
-    "updated_by": "Actualizado por"
+    "updated_by": "Actualizado por",
+    "failed_to_load": "No se pudieron cargar las carpetas de correo electrónico. Inténtalo de nuevo.",
+    "no_folder_found": "No se encontró ninguna carpeta de correo electrónico"
   },
   "inbox": {
     "emails_not_configured": "Cuenta de correo no configurada",
