@@ -824,6 +824,7 @@ export default function AddScheduleModal({
       invalidateContactAppointments();
       queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
+      queryClient.invalidateQueries({ queryKey: ["teamMembers"] })
       clearForm()
       onClose()
       onReset?.()

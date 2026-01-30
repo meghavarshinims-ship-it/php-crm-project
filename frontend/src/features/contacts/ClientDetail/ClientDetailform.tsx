@@ -519,9 +519,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         updateProfilePictureMutation.mutate(
             { contactId: normalizedContactId, data: { file, type: "Update" } },
             {
-                onSuccess: (_) => {
+                onSuccess: async (_) => {
+                    await queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
                     toast.success('Profile picture updated successfully', { duration: 3000 });
-                    queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
@@ -1096,6 +1096,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 collapsedAll={collapsedAll}
                 setCollapsedAll={setCollapsedAll}
                 onProfileUpload={handleProfileUpload}
+                isUploading={updateProfilePictureMutation.isPending}
             />
 
             {/* Icons Row */}

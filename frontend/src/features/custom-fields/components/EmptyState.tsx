@@ -1,6 +1,6 @@
 // src/features/custom-fields/components/EmptyState.tsx
 import { Button } from '@/components/ui/button';
-import { FileQuestion, FolderPlus, Plus } from 'lucide-react';
+import { CirclePlus, FileQuestion, FolderPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface EmptyStateProps {
@@ -26,7 +26,7 @@ export function EmptyState({ type, onAddField, onAddFolder }: EmptyStateProps) {
                 </p>
                 {onAddField && (
                     <Button onClick={onAddField}>
-                        <Plus className="h-4 w-4 mr-2" />
+                        <CirclePlus className="h-4 w-4" />
                         {t('custom_fields.empty_state.create_field')}
                     </Button>
                 )}
@@ -48,7 +48,7 @@ export function EmptyState({ type, onAddField, onAddFolder }: EmptyStateProps) {
                 </p>
                 {onAddFolder && (
                     <Button onClick={onAddFolder} variant="outline">
-                        <FolderPlus className="h-4 w-4 mr-2" />
+                        <FolderPlus className="h-4 w-4" />
                         {t('custom_fields.empty_state.create_folder')}
                     </Button>
                 )}

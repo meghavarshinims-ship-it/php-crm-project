@@ -10,8 +10,7 @@ import { useTranslation } from 'react-i18next'
 // Types
 interface User {
   id: string | number
-  first_name: string
-  last_name: string
+  name: string
   calendar_appointments_count?: number
 }
 
@@ -39,7 +38,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
     isLoading,
     isError,
   } = useInfiniteQuery({
-    queryKey: ['teamMembers', searchQuery, i18n.language],
+    queryKey: ['teamMembers', debouncedSearchQuery, i18n.language],
     queryFn: ({ pageParam = 1 }) =>
       listTeamMembersDropdown({
         page: pageParam,
@@ -64,7 +63,11 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
           fetchNextPage()
         }
       },
-      { threshold: 0.1 }
+      {
+        root: scrollContainerRef.current,
+        threshold: 0.1,
+        rootMargin: '20px'
+      }
     )
 
     const currentTarget = observerTarget.current
@@ -84,8 +87,8 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
     if (!data?.pages) return []
 
     const userMap = new Map<string, User>()
-    data.pages.forEach((page) => {
-      page.data.forEach((user) => {
+    data.pages.forEach((page: any) => {
+      page.data.forEach((user: User) => {
         const userId = user.id?.toString()
         if (!userMap.has(userId)) {
           userMap.set(userId, user)
@@ -119,7 +122,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
       style={{ scrollBehavior: 'smooth' }}
     >
       <div className='space-y-3'>
-        {allUsers.map((user: any) => {
+        {allUsers.map((user) => {
           const userId = user.id?.toString()
           return (
             <div key={userId} className='flex items-center space-x-3'>
@@ -150,7 +153,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
         )}
 
         {/* Intersection observer target */}
-        {/* <div ref={observerTarget} className='h-4' /> */}
+        <div ref={observerTarget} className='h-4' />
 
         {/* End of list message */}
         {/* {!hasNextPage && allUsers.length > 0 && (
