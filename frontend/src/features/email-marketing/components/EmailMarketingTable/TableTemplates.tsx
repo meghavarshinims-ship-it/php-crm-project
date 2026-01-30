@@ -182,18 +182,21 @@ const DocumentListView: React.FC = () => {
                           ) : isTemplatesError ? (
                             <Card>
                               <p className="py-6 text-center text-red-500">
-                                {t("sequence.failed_message")}
-                              </p>
-                            </Card>
-                          ) : templates.length === 0 ? (
-                            <Card className="ml-3 mr-4 mt-3">
-                              <p className="py-6 text-center text-gray-500">
-                               {t("email_template.no_template")}
+                                {t("email_template.failed_message")}
                               </p>
                             </Card>
                           ) : (
                             <div className="pl-0 lg:pl-3 pr-0 md:pr-4 pt-3">
-                              <CommonTable columns={documentColumns} data={templates} disableRowClick />
+                              <CommonTable 
+                                columns={documentColumns} 
+                                data={templates} 
+                                disableRowClick 
+                                emptyState={
+                                  <p className="text-center text-gray-500 py-6 text-[15px]">
+                                    {t("email_template.no_template")}
+                                  </p>
+                                }
+                              />
                             </div>
                           )}
 
