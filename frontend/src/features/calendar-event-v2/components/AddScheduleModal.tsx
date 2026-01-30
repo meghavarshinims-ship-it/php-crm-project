@@ -40,9 +40,9 @@ import { useAuth } from "@/context/AuthContext"
 import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
 import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
-import { getGoogleCalendarAccounts, GoogleCalendarAccount, createGoogleCalendarMeeting } from "@/api/googleCalendar"
-import { getOutlookCalendarStatus, createOutlookMeeting } from "@/api/outlookCalendar"
-import { getZoomAccounts, createZoomMeeting, ZoomAccount } from "@/api/zoom"
+import { getGoogleCalendarAccounts, GoogleCalendarAccount } from "@/api/googleCalendar"
+import { getOutlookCalendarStatus } from "@/api/outlookCalendar"
+import { getZoomAccounts, ZoomAccount } from "@/api/zoom"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
@@ -654,109 +654,6 @@ export default function AddScheduleModal({
 
     setIsSaving(true)
 
-    // --- INTEGRATED GOOGLE MEET GENERATION ---
-    let finalMeetingLink = meetingLink;
-
-    if (locationType === 'Online' && selectedPlatform === 'google_meet' && googleAccounts.length > 0 && !meetingLink && selectedGoogleAccountId) {
-      try {
-        const meetPayload = {
-          summary: title,
-          start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
-          end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
-          description: description || "",
-          timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-          color: selectedColor || "#4DB251",
-          attendees: [
-            ...externalGuests,
-            ...contacts.map((c: any) => c.email)
-          ],
-          reminders: [
-            { method: 'popup', minutes: reminderTime || 10 },
-            { method: 'email', minutes: 30 }
-          ]
-        }
-
-        const res = await createGoogleCalendarMeeting(meetPayload, Number(selectedGoogleAccountId))
-
-        if (res && (res.meet_link || res.html_link)) {
-          finalMeetingLink = res.meet_link || res.html_link
-          setMeetingLink(finalMeetingLink)
-          toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
-        } else {
-          toast.error(t('calendar.errors.no_meeting_link'), { duration: 3000 })
-          setIsSaving(false);
-          return;
-        }
-      } catch (error) {
-        console.error("Generate Meet Error:", error)
-        toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
-        setIsSaving(false);
-        return;
-      }
-    }
-
-    // --- INTEGRATED TEAMS/OUTLOOK MEETING GENERATION ---
-    if (locationType === 'Online' && selectedPlatform === 'teams' && outlookAccounts.length > 0 && !meetingLink && selectedOutlookAccountId) {
-      try {
-        const teamsPayload = {
-          account_id: Number(selectedOutlookAccountId),
-          subject: title,
-          start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
-          end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
-        }
-
-        const res = await createOutlookMeeting(teamsPayload)
-
-        if (res && res.data?.joinUrl) {
-          finalMeetingLink = res.data.joinUrl
-          setMeetingLink(finalMeetingLink)
-          toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
-        } else {
-          toast.error(t('calendar.errors.no_meeting_link_teams', 'No meeting link returned from Teams'), { duration: 3000 })
-          setIsSaving(false);
-          return;
-        }
-      } catch (error) {
-        console.error("Generate Teams Error:", error)
-        toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
-        setIsSaving(false);
-        return;
-      }
-    }
-
-    // --- INTEGRATED ZOOM MEETING GENERATION ---
-    if (locationType === 'Online' && selectedPlatform === 'zoom' && zoomAccounts.length > 0 && !meetingLink && selectedZoomAccountId) {
-      try {
-        const zoomPayload = {
-          topic: title,
-          start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
-          duration: Math.max(15, (new Date(endDate).getTime() - new Date(startDate).getTime()) / 60000), // min 15 mins
-          timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-          agenda: description || ""
-        }
-
-        // Pass selectedZoomAccountId as integrationId
-        const res = await createZoomMeeting(zoomPayload, Number(selectedZoomAccountId))
-
-        if (res && (res.join_url || res.start_url)) {
-          finalMeetingLink = res.join_url
-          setMeetingLink(finalMeetingLink)
-          toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
-        } else {
-          toast.error(t('calendar.errors.no_meeting_link_zoom', 'No meeting link returned from Zoom'), { duration: 3000 })
-          setIsSaving(false);
-          return;
-        }
-      } catch (error) {
-        console.error("Generate Zoom Error:", error)
-        toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
-        setIsSaving(false);
-        return;
-      }
-    }
-    // -----------------------------------------
-    // -----------------------------------------
-
     // ✅ No API slots now — just trust startDate & endDate
     const manualStart = new Date(startDate);
     const manualEnd = new Date(endDate);
@@ -784,7 +681,7 @@ export default function AddScheduleModal({
       start_time: formattedStart,
       end_time: formattedEnd,
       meeting_location: locationType,
-      meeting_url: locationType === "Online" ? finalMeetingLink?.trim() || null : null,
+      meeting_url: locationType === "Online" ? meetingLink?.trim() || null : null,
       person_address: locationType === "In Person" ? location : null,
       additional_info: description || "",
       user_timezone: popTimezone || "UTC",
@@ -796,7 +693,10 @@ export default function AddScheduleModal({
       appointment_color: selectedColor,
       meeting_platform: locationType === "Online"
         ? (selectedPlatform === "google_meet" ? "google" : selectedPlatform)
-        : null
+        : null,
+      google_account_id: (locationType === 'Online' && selectedPlatform === 'google_meet') ? Number(selectedGoogleAccountId) : null,
+      outlook_account_id: (locationType === 'Online' && selectedPlatform === 'teams') ? Number(selectedOutlookAccountId) : null,
+      zoom_account_id: (locationType === 'Online' && selectedPlatform === 'zoom') ? Number(selectedZoomAccountId) : null,
     };
 
     try {

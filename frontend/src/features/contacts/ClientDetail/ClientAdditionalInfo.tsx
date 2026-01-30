@@ -16,7 +16,6 @@ import {
     UploadIcon,
     Search,
     Check,
-    X,
     Phone,
     Videotape,
     Download,
