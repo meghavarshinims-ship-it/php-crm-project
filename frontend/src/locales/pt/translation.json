@@ -515,7 +515,9 @@
     "reseller_invoice": "Fatura",
     "beta": "Beta",
     "campaign": "Campanha",
-    "customFields": "Campos Personalizados"
+    "customFields": "Campos Personalizados",
+    "spendio": "Spendio",
+    "archestimely": "Arqueos de Tempo"
   },
   "contact": {
     "change_status": "Alterar Estado",

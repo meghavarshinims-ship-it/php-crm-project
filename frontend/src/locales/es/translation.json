@@ -477,7 +477,9 @@
     "reseller_invoice": "Factura",
     "beta": "Beta",
     "campaign": "Campaña",
-    "customFields": "Campos Personalizados"
+    "customFields": "Campos Personalizados",
+    "spendio": "Spendio",
+    "archestimely": "Arqueos de Tiempo"
   },
   "contact": {
     "change_status": "Cambiar estado",

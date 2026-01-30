@@ -58,7 +58,7 @@ export function getSidebarData(identifier: any): SidebarData {
   // This prevents API calls on every sidebar render
   const provider = localStorage.getItem('media_storage_provider') || 'none';
 
-
+  const encrptedEmail = btoa(JSON.stringify({email: user?.email}));
 
 
   // ✅ Helper to check permission
@@ -158,8 +158,8 @@ export function getSidebarData(identifier: any): SidebarData {
             : []),
            
           {
-            title: t("menu.contact"), //company?.crm_type === 'homeBuilder' ? t("menu.buyer") :
-            url: `/${identifier}/contacts`,
+          title: t("menu.contact"), //company?.crm_type === 'homeBuilder' ? t("menu.buyer") :           
+           url: `/${identifier}/contacts`,
             icon: ContactNewIcon,
             permission: 'contacts.view',
           },
@@ -176,19 +176,19 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'calendar.view',
           },
           {
-            title: t("menu.assets"),
+            title: t("assets.files"),
             url: `/${identifier}/media-storage/${provider}/home`,
             icon: MediaStorageIcon,
             permission: 'media_storage.view',
           },
-          {
-            title: "Archestimely",
-            url: 'https://skad.archestimely.com',
+           {
+            title: t("menu.archestimely"),
+            url: `https://skad.archestimely.com/loginCrm?token=${encrptedEmail}`,
             icon: AttendanceIcon,
             permission: 'media_storage.view',
           },
            {
-            title: "Spendio",
+            title: t("menu.spendio"),
             url: 'https://spendio.hexagon.tools',
             icon: ExpenseIcon,
             permission: 'media_storage.view',

@@ -530,7 +530,9 @@
     "reseller_invoice": "الفاتورة",
     "beta": "بيتا",
     "campaign": "الحملة",
-    "customFields": "الحقول المخصصة"
+    "customFields": "الحقول المخصصة",
+    "spendio": "سبنديو",
+    "archestimely": "الأقواس في الوقت المناسب"
   },
   "contact": {
     "change_status": "تغيير الحالة",

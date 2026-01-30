@@ -520,7 +520,9 @@
     "reseller_invoice": "Invoice",
     "beta": "Beta",
     "campaign": "Campaign",
-    "customFields": "Custom Fields"
+    "customFields": "Custom Fields",
+    "spendio": "Spendio",
+    "archestimely": "Arches Timely"
   },
   "contact": {
     "change_status": "Change Status",
