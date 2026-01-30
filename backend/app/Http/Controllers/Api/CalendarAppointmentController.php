@@ -713,7 +713,26 @@ class CalendarAppointmentController extends Controller
                     'appointment_id' => $appointment->id,
                     'error' => $googleException->getMessage()
                 ]);
-                // Continue even if Google Calendar event update fails
+            }
+
+            // Update Zoom Meeting if exists
+            try {
+                if ($appointment->zoom_meeting_id) {
+                    $this->updateZoomMeeting($appointment);
+                } elseif (($validated['meeting_platform'] ?? '') === 'zoom') {
+                     // Convert to Zoom if platform changed
+                     $zoomMeetData = $this->createZoomMeeting($appointment);
+                     if ($zoomMeetData) {
+                         $appointment->meeting_url = $zoomMeetData['join_url'];
+                         $appointment->zoom_meeting_id = $zoomMeetData['meeting_id'];
+                         $appointment->save();
+                     }
+                }
+            } catch (\Exception $zoomException) {
+                Log::warning('Failed to update Zoom meeting', [
+                    'appointment_id' => $appointment->id,
+                    'error' => $zoomException->getMessage()
+                ]);
             }
 
             // Send updated mail (optional)
@@ -932,7 +951,16 @@ class CalendarAppointmentController extends Controller
                     'appointment_id' => $appointment->id,
                     'error' => $googleException->getMessage()
                 ]);
-                // Continue even if Google Calendar event deletion fails
+            }
+
+            // Delete Zoom Meeting if exists
+            try {
+                $this->deleteZoomMeeting($appointment);
+            } catch (\Exception $zoomException) {
+                Log::warning('Failed to delete Zoom meeting', [
+                    'appointment_id' => $appointment->id,
+                    'error' => $zoomException->getMessage()
+                ]);
             }
             
             $appointment->delete(); // This is soft-delete. For hard delete, use forceDelete:
@@ -1882,17 +1910,21 @@ class CalendarAppointmentController extends Controller
             $duration = $startTime->diffInMinutes($endTime);
 
             $calendar = $appointment->calendar;
-            $timezone = $calendar->timezone->name ?? config('app.timezone');
+            $timezone = $appointment->user_timezone ?? config('app.timezone');
 
             /**
              * Create Zoom Meeting
              */
+            // Convert UTC DB time to the Target Timezone (Calendar's Timezone)
+            // This ensures we send "15:30" if the timezone is "Asia/Kolkata", not "10:00" (UTC).
+            $zoomStartTime = $startTime->copy()->setTimezone($timezone);
+
             $meetingPayload = [
                 'topic' => $appointment->appointment_title ?? 'Meeting',
                 'type' => 2, // Scheduled meeting
-                'start_time' => $startTime->toIso8601String(),
+                'start_time' => $zoomStartTime->format('Y-m-d\TH:i:s'), 
                 'duration' => $duration,
-                'timezone' => $timezone,
+                'timezone' => $timezone, 
                 'agenda' => $appointment->additional_info ?? '',
                 'settings' => [
                     'host_video' => true,
@@ -1902,11 +1934,21 @@ class CalendarAppointmentController extends Controller
                     'watermark' => false,
                     'audio' => 'both',
                     'auto_recording' => 'none',
+                    'registrants_email_notification' => true,
+                    'meeting_invitees' => collect($appointment->guest_list ?? [])->map(function ($guest) {
+                        // The guest_list is stored as an array of structured arrays: [['contact_id' => 1, 'email' => 'a@b.com'], ...]
+                        // So $guest is an array, we need $guest['email'].
+                        return ['email' => $guest['email'] ?? $guest]; 
+                    })->toArray(),
                 ],
             ];
 
+            Log::info('Zoom Create Meeting Payload', ['payload' => $meetingPayload]);
+
             $meetingResponse = Http::withToken($accessToken)
                 ->post('https://api.zoom.us/v2/users/me/meetings', $meetingPayload);
+
+            Log::info('Zoom Create Meeting Response', ['status' => $meetingResponse->status(), 'body' => $meetingResponse->json()]);
 
             if ($meetingResponse->failed()) {
                 Log::error('Zoom Create Meeting Error', ['body' => $meetingResponse->body()]);
@@ -1965,18 +2007,30 @@ class CalendarAppointmentController extends Controller
             $duration = $startTime->diffInMinutes($endTime);
 
             $calendar = $appointment->calendar;
-            $timezone = $calendar->timezone->name ?? config('app.timezone');
+            $timezone = $appointment->user_timezone ?? config('app.timezone');
+
+            // Convert UTC DB time to the Target Timezone
+            $zoomStartTime = $startTime->copy()->setTimezone($timezone);
 
             $updatePayload = [
                 'topic' => $appointment->appointment_title ?? 'Meeting',
-                'start_time' => $startTime->toIso8601String(),
+                'start_time' => $zoomStartTime->format('Y-m-d\TH:i:s'),
                 'duration' => $duration,
                 'timezone' => $timezone,
                 'agenda' => $appointment->additional_info ?? '',
+                 'settings' => [
+                     'meeting_invitees' => collect($appointment->guest_list ?? [])->map(function ($guest) {
+                        return ['email' => $guest['email'] ?? $guest];
+                    })->toArray(),
+                ]
             ];
+
+            Log::info('Zoom Update Meeting Payload', ['meeting_id' => $appointment->zoom_meeting_id, 'payload' => $updatePayload]);
 
             $updateResponse = Http::withToken($accessToken)
                 ->patch("https://api.zoom.us/v2/meetings/{$appointment->zoom_meeting_id}", $updatePayload);
+            
+            Log::info('Zoom Update Meeting Response', ['status' => $updateResponse->status(), 'body' => $updateResponse->body()]);
 
             if ($updateResponse->failed()) {
                 Log::error('Zoom Update Meeting Error', [
@@ -2033,5 +2087,52 @@ class CalendarAppointmentController extends Controller
         }
 
         return $accessToken;
+    }
+
+    /**
+     * Delete Zoom Meeting
+     */
+    private function deleteZoomMeeting(CalendarAppointment $appointment)
+    {
+        if (!$appointment->zoom_meeting_id) {
+            return;
+        }
+
+        // Get default Zoom account
+        $integration = Integration::where('provider', 'zoom')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->where('is_default', true)
+            ->first();
+
+        if (!$integration) {
+            // Fallback
+            $integration = Integration::where('provider', 'zoom')
+                ->where('master_id', auth()->id())
+                ->where('key', 'credentials')
+                ->first();
+        }
+
+        if (!$integration) {
+            return;
+        }
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $accessToken = $this->refreshZoomTokenIfNeeded($integration, $data);
+
+            $response = Http::withToken($accessToken)
+                ->delete("https://api.zoom.us/v2/meetings/{$appointment->zoom_meeting_id}");
+
+            if ($response->failed()) {
+                 Log::error('Zoom Delete Meeting Error', [
+                    'meeting_id' => $appointment->zoom_meeting_id,
+                    'body' => $response->body()
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Delete Zoom Meeting Failed: ' . $e->getMessage());
+        }
     }
 }

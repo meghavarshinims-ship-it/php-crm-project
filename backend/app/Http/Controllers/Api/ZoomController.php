@@ -38,6 +38,7 @@ class ZoomController extends Controller
             . "?response_type=code"
             . "&client_id={$clientId}"
             . "&redirect_uri=" . urlencode($redirectUri)
+            . "&prompt=login"
             . "&state={$state}";
 
         return response()->json(['url' => $authUrl]);
@@ -48,25 +49,33 @@ class ZoomController extends Controller
      */
     public function callback(Request $request)
     {
+        Log::info('Zoom Callback Hit', ['params' => $request->all()]);
         try {
             $code  = $request->input('code');
             $state = $request->input('state');
 
             if (!$code || !$state) {
+                Log::error('Zoom Callback: Authorization data missing', ['code' => $code, 'state' => $state]);
                 return response()->json(['error' => 'Authorization data missing'], 400);
             }
 
             // Decode state to get user_id and tenant
             try {
-                $stateData = json_decode(decrypt($state), true);
+                $decryptedState = decrypt($state);
+                Log::info('Zoom Callback: Decrypted State Raw', ['data' => $decryptedState]);
+                $stateData = json_decode($decryptedState, true);
             } catch (\Exception $e) {
+                Log::error('Zoom Callback: Invalid state parameter', ['error' => $e->getMessage()]);
                 return response()->json(['error' => 'Invalid state parameter'], 400);
             }
 
             $userId    = $stateData['user_id'] ?? null;
             $tenantIdentifier = $stateData['tenant'] ?? null;
 
+            Log::info('Zoom Callback: State Data', ['user_id' => $userId, 'tenant' => $tenantIdentifier]);
+
             if (!$userId) {
+                Log::error('Zoom Callback: User context missing in state');
                 return response()->json(['error' => 'User context missing'], 400);
             }
 
@@ -121,6 +130,8 @@ class ZoomController extends Controller
             $clientSecret = config('services.zoom.client_secret');
             $redirectUri = config('services.zoom.redirect_uri');
 
+            Log::info('Zoom Callback: Requesting Token', ['redirect_uri' => $redirectUri]);
+
             $tokenResponse = Http::asForm()
                 ->withBasicAuth($clientId, $clientSecret)
                 ->post('https://zoom.us/oauth/token', [
@@ -135,12 +146,17 @@ class ZoomController extends Controller
             }
 
             $tokenData = $tokenResponse->json();
+            Log::info('Zoom Callback: Token Retrieved Successfully');
 
             /**
              * Get Zoom User Info
              */
             $userResponse = Http::withToken($tokenData['access_token'])
                 ->get('https://api.zoom.us/v2/users/me');
+
+            if ($userResponse->failed()) {
+                 Log::error('Zoom Callback: Failed to fetch user info', ['error' => $userResponse->body()]);
+            }
 
             $email = $userResponse->successful()
                 ? ($userResponse->json()['email'] ?? 'Unknown')
@@ -149,6 +165,8 @@ class ZoomController extends Controller
             $userName = $userResponse->successful()
                 ? ($userResponse->json()['first_name'] . ' ' . $userResponse->json()['last_name'])
                 : 'Zoom User';
+
+            Log::info('Zoom Callback: User Info Fetched', ['email' => $email, 'name' => $userName]);
 
             /**
              * Token Payload
@@ -169,7 +187,7 @@ class ZoomController extends Controller
             /**
              * Save / Update Integration (support multiple accounts)
              */
-            Integration::updateOrCreate(
+            $integration = Integration::updateOrCreate(
                 [
                     'provider'  => 'zoom',
                     'key'       => 'credentials',
@@ -187,6 +205,8 @@ class ZoomController extends Controller
                 ]
             );
 
+            Log::info('Zoom Callback: Integration Saved', ['id' => $integration->id]);
+
             // Set as default if no default account exists
             if (!Integration::where('provider', 'zoom')
                     ->where('master_id', $userId)
@@ -197,6 +217,7 @@ class ZoomController extends Controller
                     ->where('master_id', $userId)
                     ->where('connected_account', $email)
                     ->update(['is_default' => true]);
+                Log::info('Zoom Callback: Set as default account');
             }
 
             if ($request->wantsJson()) {
@@ -210,7 +231,7 @@ class ZoomController extends Controller
             return redirect("{$frontendUrl}/{$tenantIdentifier}/integrations");
 
         } catch (\Exception $e) {
-            Log::error('Zoom Callback Exception', ['message' => $e->getMessage()]);
+            Log::error('Zoom Callback Exception', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
             return response()->json(['error' => 'Internal Server Error'], 500);
         }
     }
