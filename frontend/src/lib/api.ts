@@ -18,6 +18,9 @@ export interface User {
   is_master_admin?: boolean
   permissions: string[]
   preferred_language?: string
+  timezone?: string
+  current_time_zone_name?: string
+  country_code?: string
 }
 
 export interface Company {
@@ -31,6 +34,7 @@ export interface Company {
   is_reseller?: boolean
   survey_url?: string | null
   tickets_url?: string | null
+  timezone?: string
 }
 
 export interface LoginResponse {

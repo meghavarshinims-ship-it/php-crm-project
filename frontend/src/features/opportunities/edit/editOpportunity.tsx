@@ -48,7 +48,6 @@ import {
   sendMessage,
   updateEmailLog,
 } from '@/api/contact'
-import { getUserLocation } from '@/api/Employee'
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
 import { PhoneInputField } from '@/features/opportunities/add/addOpportunity'
@@ -2416,7 +2415,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
 
-  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
   const industryType = usePermissionStore((state) => state.industryType)
   const navigate = useNavigate()
@@ -2449,20 +2448,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     fetchFields()
   }, [i18n.language])
 
-  useEffect(() => {
-    const detectUserCountry = async () => {
-      try {
-        const res = await getUserLocation()
-        if (res?.country?.iso_code) {
-          setDefaultCountry(String(res.country.iso_code).toLowerCase());
-        }
-      } catch (error) {
-        console.warn('Failed to detect user location', error);
-        setDefaultCountry('us')
-      }
-    }
-    detectUserCountry()
-  }, [])
+ 
 
   // Fetch dynamic options from API
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {

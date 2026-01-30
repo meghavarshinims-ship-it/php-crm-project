@@ -13,7 +13,7 @@ import { Upload, Trash2 } from "lucide-react"
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css';
 import fallbackLogo from '@/assets/user.png'
-import { getUserLocation } from '@/api/Employee';
+// import { getUserLocation } from '@/api/Employee';
 import {
     AlertDialog, AlertDialogTrigger, AlertDialogContent,
     AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
@@ -53,7 +53,7 @@ const MyProfile = () => {
     const [attachements, setAttachements] = useState<{ file: File | null; preview: string | null } | null>(null);
     console.log(attachements);
     const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string }>({});
-    const { user } = useAuth()
+    const { user, updateUser } = useAuth()
     const [loading, setLoading] = useState(false)
     // const [isFocusedFname, setIsFocusedFname] = useState(false);
     // const [isFocusedLname, setIsFocusedLname] = useState(false);
@@ -67,7 +67,7 @@ const MyProfile = () => {
     // const [isFocusedPassword, setIsFocusedPassword] = useState(false);
     // const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
-    const [time , setTime] = useState('');
+    const [time ] = useState(localStorage.getItem('current_time_zone_name') || '');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
@@ -89,8 +89,8 @@ const MyProfile = () => {
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
     const [confirmDialog, setConfirmDialog] = useState(false);
     const { t } = useTranslation();
-    const [defaultMobileCountry, setDefaultMobileCountry] = useState<string>('in')
-    const [defaultTelephoneCountry, setDefaultTelephoneCountry] = useState<string>('in')
+    const [defaultMobileCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+    const [defaultTelephoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
     const [calendarSelectOpen, setCalendarSelectOpen] = useState(false);
     const [calendarSearchTerm, setCalendarSearchTerm] = useState('');
@@ -266,26 +266,26 @@ const MyProfile = () => {
         })
         
         // Detect location defaults if needed
-        const fetchLocationDefaults = async () => {
-            try {
-                const res = await getUserLocation()
-                if (res?.timezone?.name) {
-                    setTime(res.timezone.name)
-                }
-                // Only set default country if no phone numbers exist
-                const detectedCountry = res?.country?.iso_code ? String(res.country.iso_code).toLowerCase() : 'in'
-                
-                if (!formattedPhone) {
-                    setDefaultMobileCountry(detectedCountry)
-                }
-                if (!formattedTelephone) {
-                    setDefaultTelephoneCountry(detectedCountry)
-                }
-            } catch (error) {
-                console.warn('Failed to detect user location', error)
-            }
-        }
-        fetchLocationDefaults()
+        // const fetchLocationDefaults = async () => {
+        //     try {
+        //         const res = await getUserLocation()
+        //         if (res?.timezone?.name) {
+        //             setTime(res.timezone.name)
+        //         }
+        //         // Only set default country if no phone numbers exist
+        //         const detectedCountry = res?.country?.iso_code ? String(res.country.iso_code).toLowerCase() : 'in'
+        //         
+        //         if (!formattedPhone) {
+        //             setDefaultMobileCountry(detectedCountry)
+        //         }
+        //         if (!formattedTelephone) {
+        //             setDefaultTelephoneCountry(detectedCountry)
+        //         }
+        //     } catch (error) {
+        //         console.warn('Failed to detect user location', error)
+        //     }
+        // }
+        // fetchLocationDefaults()
     }
 
     const getLoginApi = async () => {
@@ -511,6 +511,14 @@ const MyProfile = () => {
                     ...prev,
                     ...updated,
                 }));
+                
+                updateUser({
+                    name: `${firstName} ${lastName}`,
+                    email: email,
+                    timezone: selectedTimeZoneName,
+                    // Add other fields matching User interface if needed
+                });
+
                 toast.success("User Profile Updated", {
                     duration: 3000,
                 });

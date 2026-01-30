@@ -607,6 +607,19 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           }))
         )
 
+        // Set default timezone if adding new employee
+        if (!employeeId) {
+          const storedTimezoneName = localStorage.getItem('current_time_zone_name');
+          
+          if (storedTimezoneName) {
+            const matchingTimezone = timezonesRes.find((tz: any) => tz.name === storedTimezoneName);
+            if (matchingTimezone) {
+              setFormData((prev: any) => ({ ...prev, timezone_id: String(matchingTimezone.id) }));
+            }
+          }
+        }
+
+
         await fetchRoles() // ✅ roles load here
       } catch {
         toast.error('Failed to load static data')
