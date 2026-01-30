@@ -105,18 +105,17 @@ const CompanyListView: React.FC = () => {
   let content: React.ReactNode
   if (isLoading) {
     content = <CompanyTableSkeleton />
-  } else if (!companies?.data?.length) {
-    content = (
-      <div className="p-8 text-center text-gray-500 border-t">
-        {t("company.empty", { defaultValue: "No companies found." })}
-      </div>
-    )
   } else {
     content = (
       <CommonTable
         columns={companyColumns}
-        data={companies.data}
+        data={companies?.data ?? []}
         disableRowClick
+        emptyState={
+          <div className="p-8 text-center text-gray-500">
+            {t("company.empty", { defaultValue: "No companies found." })}
+          </div>
+        }
       />
     )
   }
