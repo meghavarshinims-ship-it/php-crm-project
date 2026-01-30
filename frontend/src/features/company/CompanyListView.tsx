@@ -58,6 +58,13 @@ const CompanyListView: React.FC = () => {
   const { t, i18n } = useTranslation()
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
+  // ✅ Sorting State
+  const [sorting, setSorting] = useState<any>([{ id: "created_at", desc: true }])
+
+  // Extract for API
+  const sortBy = sorting.length > 0 ? sorting[0].id : "created_at"
+  const sortOrder = sorting.length > 0 && sorting[0].desc ? "desc" : "asc"
+
   const { company } = useAuth()
   const isReseller = company?.is_reseller ? company.is_reseller : false
 
@@ -66,11 +73,18 @@ const CompanyListView: React.FC = () => {
     data: companies,
     isLoading,
     isError,
-  } = useCompanies(page, searchQuery , company?.reseller_id ? Number(company.reseller_id) :0, i18n.language) as {
+  } = useCompanies(
+    page,
+    searchQuery,
+    company?.reseller_id ? Number(company.reseller_id) : 0,
+    i18n.language,
+    sortBy,
+    sortOrder
+  ) as {
     data?: CompanyListResponse
     isLoading: boolean
     isError: boolean
-    
+
   }
 
   // ✅ Handlers
@@ -78,16 +92,16 @@ const CompanyListView: React.FC = () => {
     setSearchQuery(value)
     setPage(1)
   }, [])
- // Handle add reseller
+  // Handle add reseller
   const handleAddCompany = useCallback(() => {
     navigate({ to: `/${identifier}/company/add` })
   }, [identifier, navigate])
 
 
   // ✅ Columns
- const companyColumns = useMemo(
-    () => getCompanyColumns({isReseller, t}),
-    [ isReseller, t]
+  const companyColumns = useMemo(
+    () => getCompanyColumns({ isReseller, t }),
+    [isReseller, t]
   )
 
   // ✅ Error state
@@ -105,17 +119,20 @@ const CompanyListView: React.FC = () => {
   let content: React.ReactNode
   if (isLoading) {
     content = <CompanyTableSkeleton />
+  } else if (!companies?.data?.length) {
+    content = (
+      <div className="p-8 text-center text-gray-500 border-t">
+        {t("company.empty", { defaultValue: "No companies found." })}
+      </div>
+    )
   } else {
     content = (
       <CommonTable
         columns={companyColumns}
-        data={companies?.data ?? []}
+        data={companies.data}
         disableRowClick
-        emptyState={
-          <div className="p-8 text-center text-gray-500">
-            {t("company.empty", { defaultValue: "No companies found." })}
-          </div>
-        }
+        sorting={sorting}
+        onSortingChange={setSorting}
       />
     )
   }

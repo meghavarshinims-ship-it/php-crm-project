@@ -195,8 +195,23 @@ public function list(Request $request): JsonResponse
                 'c.status',
                 'c.logo',
                 'r.name'
-            )
-            ->orderBy('c.created_at', 'desc');
+            );
+
+        $sortMap = [
+            'company_name' => 'c.name',
+            'company_email' => 'c.email',
+            'contact_person' => 'c.contact_person',
+            'mobile_number' => 'c.phone',
+            'reseller_name' => 'r.name',
+            'user_count' => 'employee_count',
+            'status' => 'c.status',
+            'created_at' => 'c.created_at',
+        ];
+
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortColumn = $sortMap[$sortBy] ?? 'c.created_at'; // Default to c.created_at if invalid key
+
+        $companiesQuery->orderBy($sortColumn, $request->get('sort_order', 'desc'));
 
         // Handle "all" limit
         if ($limit === 'all') {
@@ -589,7 +604,7 @@ public function updateCompany(Request $request, $id): JsonResponse
 
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|string|max:255',
-            'email' => 'sometimes|email|unique:companies,email,' . $id,
+            // 'email' => 'sometimes|email|unique:companies,email,' . $id,
             'phone' => 'sometimes|string|max:20',
             'address' => 'nullable|string',
            // 'identifier' => 'sometimes|string|unique:companies,identifier,' . $id . '|alpha_dash|max:50',
@@ -621,7 +636,7 @@ public function updateCompany(Request $request, $id): JsonResponse
 
         $data = [
             'name' => $validated['name'] ?? $company->name,
-            'email' => $validated['email'] ?? $company->email,
+            // 'email' => $validated['email'] ?? $company->email,
             'phone' => $validated['phone'] ?? $company->phone,
             'address' => $validated['address'] ?? $company->address,
             'country_code' => $validated['country_code'] ?? $company->country_code,

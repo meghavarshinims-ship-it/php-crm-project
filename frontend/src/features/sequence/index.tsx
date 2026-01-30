@@ -10,14 +10,14 @@ import { Button } from "@/components/ui/button";
 
 export default function SequenceList() {
   const navigate = useNavigate();
-        const { t } = useTranslation(); 
+  const { t } = useTranslation();
 
   const { identifier } = useParams({ from: "/$identifier/_authenticated/sequence/" }); // 👈 use actual identifier
 
   const handleCreateSequence = () => {
     navigate({
-      to: `/${identifier}/sequence/switchTabs`, // ✅ explicitly go to sequence list page
-      replace: true, // optional: prevents going back to this page
+      to: `/${identifier}/sequence/create`, // ✅ go to sequence create page
+      // replace: true, // optional: prevents going back to this page
     });
   };
 
@@ -34,7 +34,7 @@ export default function SequenceList() {
             className="px-4 py-2 rounded-md text-white font-medium bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white transition-all"
           >
             {t("sequence.sequence_create")}
-          
+
           </Button>
         </div>
 

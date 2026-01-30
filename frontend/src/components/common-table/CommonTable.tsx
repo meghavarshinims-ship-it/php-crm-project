@@ -35,6 +35,8 @@ interface CommonTableProps<TData extends RowData> {
   toggleRow?: any
   onRowClick?: (row: TData) => void
   emptyState?: JSX.Element
+  sorting?: SortingState
+  onSortingChange?: React.Dispatch<React.SetStateAction<SortingState>>
 }
 
 export function CustomFooter() {
@@ -103,8 +105,14 @@ export function CommonTable<TData extends RowData>({
   toggleRow,
   onRowClick,
   emptyState,
+  sorting: externalSorting,
+  onSortingChange: setExternalSorting,
 }: CommonTableProps<TData>) {
-  const [sorting, setSorting] = useState<SortingState>([])
+  const [internalSorting, setInternalSorting] = useState<SortingState>([])
+
+  const sorting = externalSorting ?? internalSorting;
+  const setSorting = setExternalSorting ?? setInternalSorting;
+
   // const [openEditDialog, setOpenEditDialog] = useState(false)
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
