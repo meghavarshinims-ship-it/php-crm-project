@@ -229,6 +229,12 @@ export default function SequenceTableList() {
       accessorKey: "created_at",
       header: t("sequence.label_created_on"),
       enableSorting: true,
+     cell: ({ getValue }) => {
+  const value = getValue<string>();
+  return value ? value.replace(/:\d{2}$/, "") : "-";
+}
+
+
     },
 
     {
