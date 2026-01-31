@@ -12,6 +12,16 @@ use Illuminate\Support\Facades\Log;
 class ContactObserver
 {
     /**
+     * Handle the Contact "creating" event.
+     */
+    public function creating(Contact $contact): void
+    {
+        if (empty($contact->geo_status)) {
+            $contact->geo_status = 'pending';
+        }
+    }
+
+    /**
      * Handle the Contact "created" event.
      */
     public function created(Contact $contact): void
@@ -19,6 +29,17 @@ class ContactObserver
         SystemCount::incrementCount('contact');
 
         $this->triggerGeocoding($contact);
+    }
+
+    /**
+     * Handle the Contact "updating" event.
+     */
+    public function updating(Contact $contact): void
+    {
+        // If address related fields changed, reset geo_status to pending
+        if ($contact->isDirty(['address', 'city_id', 'state_id', 'country_id', 'zip_code'])) {
+            $contact->geo_status = 'pending';
+        }
     }
 
     /**
@@ -45,7 +66,7 @@ class ContactObserver
         $companyId = $this->getCompanyId();
 
         if ($companyId) {
-            GeocodeTenantContactJob::dispatch($companyId, $contact->id);
+            GeocodeTenantContactJob::dispatch($companyId, $contact->id)->afterCommit();
             Log::info("ContactObserver: Dispatched geocoding job for Contact ID: {$contact->id}");
         } else {
             Log::warning("ContactObserver: Could not determine Company ID for Contact ID: {$contact->id}. Geocoding skipped.");
