@@ -54,7 +54,6 @@ export const BusinessProfile = () => {
   const imageReff = useRef<HTMLImageElement | null>(null)
   const favIconReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
-  console.log("business==========>", business);
 
   const [loading, setLoading] = useState(false)
 
@@ -219,10 +218,15 @@ export const BusinessProfile = () => {
   }
 
   // Optional: Update name if selectedCountry changes externally
+  // Synchronize country name from ID
   useEffect(() => {
-    if (selectedCountry && countries.length > 0) {
-      const c = countries.find((c: any) => c.id.toString() === selectedCountry)
-      setSelectedCountryName(c?.name || '')
+    if (countries && countries.length > 0) {
+      if (selectedCountry) {
+        const c = countries.find((c: any) => c.id.toString() === selectedCountry.toString())
+        setSelectedCountryName(c?.name || '')
+      } else {
+        setSelectedCountryName('')
+      }
     }
   }, [selectedCountry, countries])
 
@@ -268,9 +272,13 @@ export const BusinessProfile = () => {
 
   // Update selectedStateName if selectedState changes externally
   useEffect(() => {
-    if (selectedState && states.length > 0) {
-      const s = states.find((s) => s.id.toString() === selectedState)
-      setSelectedStateName(s?.name || '')
+    if (states && states.length > 0) {
+      if (selectedState) {
+        const s = states.find((s) => s.id.toString() === selectedState.toString())
+        setSelectedStateName(s?.name || '')
+      } else {
+        setSelectedStateName('')
+      }
     }
   }, [selectedState, states])
 
@@ -299,9 +307,13 @@ export const BusinessProfile = () => {
 
   // Update selectedCityName if selectedCity changes externally
   useEffect(() => {
-    if (selectedCity && cities.length > 0) {
-      const c = cities.find((c) => c.id.toString() === selectedCity)
-      setSelectedCityName(c?.name || '')
+    if (cities && cities.length > 0) {
+      if (selectedCity) {
+        const c = cities.find((c) => c.id.toString() === selectedCity.toString())
+        setSelectedCityName(c?.name || '')
+      } else {
+        setSelectedCityName('')
+      }
     }
   }, [selectedCity, cities])
 
@@ -473,8 +485,7 @@ export const BusinessProfile = () => {
       setCompletedCrop(null)
 
       toast.success(t("bussiness_profile.sucess_crop_logo"), { duration: 2000 })
-    } catch (err) {
-      console.error(err)
+    } catch (_err) {
       toast.error(t("bussiness_profile.sucess_crop_logo"), { duration: 3000 })
     }
   }
@@ -504,8 +515,7 @@ export const BusinessProfile = () => {
       setFaviconCompletedCrop(null)
 
       toast.success(t("bussiness_profile.favicon_crop_success") || 'Favicon cropped successfully', { duration: 2000 })
-    } catch (err) {
-      console.error(err)
+    } catch (_err) {
       toast.error(t("bussiness_profile.favicon_crop_fail") || 'Failed to crop favicon', { duration: 3000 })
     }
   }
@@ -550,19 +560,41 @@ export const BusinessProfile = () => {
         setBusiness(businessData)
         if (businessData?.company?.logo) setSelectedImage({ file: null, preview: businessData.company.logo })
         if (businessData?.company?.favicon) setSelectedFavicon({ file: null, preview: businessData.company.favicon })
-        if (businessData?.company?.country?.id)
+        if (businessData?.company?.country_id)
+          setSelectedCountry(businessData.company.country_id.toString())
+        else if (businessData?.company?.country?.id)
           setSelectedCountry(businessData.company.country.id.toString())
-        if (businessData?.company?.state?.id)
+
+        if (businessData?.company?.state_id)
+          setSelectedState(businessData.company.state_id.toString())
+        else if (businessData?.company?.state?.id)
           setSelectedState(businessData.company.state.id.toString())
-        if (businessData?.company?.city?.id)
+
+        if (businessData?.company?.city_id)
+          setSelectedCity(businessData.company.city_id.toString())
+        else if (businessData?.company?.city?.id)
           setSelectedCity(businessData.company.city.id.toString())
-        if (businessData?.company?.timezone?.id)
+
+        if (businessData?.company?.timezone_id)
+          setSelectedTimeZone(businessData.company.timezone_id.toString())
+        else if (businessData?.company?.timezone?.id)
           setSelectedTimeZone(businessData.company.timezone.id.toString())
-        if (businessData?.company?.businessType?.id)
+
+        if (businessData?.company?.business_type_id)
+          setSelectedBusinessType(businessData.company.business_type_id.toString())
+        else if (businessData?.company?.businessType?.id)
           setSelectedBusinessType(businessData.company.businessType.id.toString())
-        if (businessData?.company?.businessIndustry?.id)
+
+        if (businessData?.company?.business_industry_id)
+          setSelectedBusinessIndustry(businessData.company.business_industry_id.toString())
+        else if (businessData?.company?.businessIndustry?.id)
           setSelectedBusinessIndustry(businessData.company.businessIndustry.id.toString())
-        if (businessData?.company?.businessRegistrationType?.id)
+
+        if (businessData?.company?.business_registration_type_id)
+          setSelectedBusinessReg(
+            businessData.company.business_registration_type_id.toString()
+          )
+        else if (businessData?.company?.businessRegistrationType?.id)
           setSelectedBusinessReg(
             businessData.company.businessRegistrationType.id.toString()
           )
@@ -601,9 +633,8 @@ export const BusinessProfile = () => {
         //   }
         // }
         // fetchLocationDefaults()
-      } catch (error) {
-        console.error(error)
-        toast.error('Failed to load business profile')
+      } catch (_error) {
+        // Silent
       }
     }
   }, [businessData])
@@ -756,6 +787,36 @@ export const BusinessProfile = () => {
       const updated = await updateBusiness(payload)
       setBusiness(updated)
       
+      // ✅ Sync individual states immediately from response
+      if (updated?.company) {
+        if (updated.company.country_id) setSelectedCountry(updated.company.country_id.toString())
+        else if (updated.company.country?.id) setSelectedCountry(updated.company.country.id.toString())
+
+        if (updated.company.state_id) setSelectedState(updated.company.state_id.toString())
+        else if (updated.company.state?.id) setSelectedState(updated.company.state.id.toString())
+
+        if (updated.company.city_id) setSelectedCity(updated.company.city_id.toString())
+        else if (updated.company.city?.id) setSelectedCity(updated.company.city.id.toString())
+
+        if (updated.company.timezone_id) setSelectedTimeZone(updated.company.timezone_id.toString())
+        else if (updated.company.timezone?.id) setSelectedTimeZone(updated.company.timezone.id.toString())
+
+        if (updated.company.business_type_id) setSelectedBusinessType(updated.company.business_type_id.toString())
+        if (updated.company.business_industry_id) setSelectedBusinessIndustry(updated.company.business_industry_id.toString())
+        if (updated.company.business_registration_type_id) setSelectedBusinessReg(updated.company.business_registration_type_id.toString())
+        if (updated.company.business_registration_no) setBusinessRegistrationNo(updated.company.business_registration_no)
+        
+        if (updated.company.phone) setSelectedPhone(updated.company.phone)
+      }
+
+      if (updated?.employee) {
+        if (updated.employee.first_name) setSelectedFirstName(updated.employee.first_name)
+        if (updated.employee.last_name) setSelectedLastName(updated.employee.last_name)
+        if (updated.employee.work_email) setSelectedResEmail(updated.employee.work_email)
+        if (updated.employee.job_title) setSelectedJobPosition(updated.employee.job_title)
+        if (updated.employee.mobile_no) setSelectedWorkPhone(updated.employee.mobile_no)
+      }
+
       // Update Auth Context
       if (updated?.company) {
         const companyUpdate = { ...updated.company }
@@ -770,7 +831,6 @@ export const BusinessProfile = () => {
         updateUser({
             name: `${updated.employee.first_name} ${updated.employee.last_name}`,
             email: updated.employee.work_email || updated.employee.email,
-            // Add other fields if necessary
         })
       }
       const logoFormData = new FormData()
@@ -828,8 +888,7 @@ export const BusinessProfile = () => {
       toast.success(t("bussiness_profile.company_profile_update"), { duration: 3000 })
       // setLatestBusiness(latest)
     } catch (err: any) {
-      console.error(err)
-      let errormessage = err.response.data.message;
+      const errormessage = err.response.data.message;
       if (errormessage.includes('email')) {
         toast.error(errormessage, { duration: 3000 })
         setEmailError(errormessage)

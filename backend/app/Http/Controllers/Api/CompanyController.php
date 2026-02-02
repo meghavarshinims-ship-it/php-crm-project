@@ -42,6 +42,7 @@ class CompanyController extends Controller
             //     return response()->json(['message' => 'You can not register company'], 400);
             // }
  
+            $request->merge(['timezone_id' => null]);
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'category_id', 'crm_type']);
             $ip = $request->ip();
           //  \Log::error('Company creation failed: ' . $companyData);
@@ -69,6 +70,11 @@ class CompanyController extends Controller
             ];
             if ($locationDetails) {
                 $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
+                
+                if (!$timezone) {
+                    $timezone = Timezone::where('name', 'UTC')->first();
+                }
+
                 $companyData['timezone_id'] = $timezone->id  ?? NULL;
                 $employeeData['timezone_id'] = $timezone->id  ?? NULL;
             }
@@ -445,22 +451,41 @@ public function createCompany(Request $request): JsonResponse
         // Add favicon path (not URL) to validated data
         $validated['favicon'] = $faviconPath;
  
-        // 🌍 Get location details from IP (optional)
+        // 🌍 Get location details from IP
         $ip = $request->ip();
+        
+        // Handle localhost or LAN IPs
+        if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.')) {
+            try {
+                $ipResponse = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(5)->get('https://api.ipify.org?format=json');
+                if ($ipResponse->ok()) {
+                    $ip = $ipResponse->json()['ip'] ?? $ip;
+                } else {
+                    $ip = getHostByName(getHostName());
+                }
+            } catch (\Exception $e) {
+                $ip = getHostByName(getHostName());
+            }
+        }
+
         $locationDetails = function_exists('getLocationDetailsBasesOnIP')
             ? getLocationDetailsBasesOnIP($ip)
             : null;
- 
-        // ✅ Try setting timezone from IP if not provided
-        if (
-            (!isset($validated['timezone_id']) || empty($validated['timezone_id'])) &&
-            $locationDetails &&
-            isset($locationDetails['timezone'])
-        ) {
+
+        $timezone = null;
+        if ($locationDetails && isset($locationDetails['timezone'])) {
             $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
-            if ($timezone && isset($timezone->id)) {
-                $validated['timezone_id'] = $timezone->id;
-            }
+        }
+
+        if (!$timezone) {
+            $timezone = Timezone::where('name', 'UTC')->first();
+        }
+
+        if ($timezone) {
+            $validated['timezone_id'] = $timezone->id;
+        } else {
+            // Final fallback to first record if UTC missing
+            $validated['timezone_id'] = Timezone::value('id');
         }
  
         // ✅ Fallback if still missing or invalid

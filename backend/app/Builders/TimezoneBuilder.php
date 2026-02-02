@@ -32,6 +32,10 @@ class TimezoneBuilder extends Builder
             $this->whereName($filters->get('name'));
         }
 
+        if ($filters->has('id')) {
+            $this->where('id', $filters->get('id'));
+        }
+
         return $this;
     }
 }
