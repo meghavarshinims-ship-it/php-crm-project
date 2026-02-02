@@ -22,7 +22,8 @@ function DetailsParams() {
         'outlook_calendar': 'outlook_calendar_connected',
         'slack': 'slack_connected',
         'zoom': 'zoom_connected',
-        'gmail': 'gmail_connected'
+        'gmail': 'gmail_connected',
+        'shopify': 'shopify_connected'
       }
 
       const message = messageMap[integration || '']

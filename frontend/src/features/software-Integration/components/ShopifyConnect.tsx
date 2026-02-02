@@ -67,6 +67,18 @@ export function ShopifyConnect() {
 
     useEffect(() => {
         fetchShopifyDetails()
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'shopify_connected') {
+                fetchShopifyDetails()
+            }
+        }
+
+        window.addEventListener('message', handleMessage)
+
+        return () => {
+            window.removeEventListener('message', handleMessage)
+        }
     }, [])
 
     useEffect(() => {

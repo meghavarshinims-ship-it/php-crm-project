@@ -73,11 +73,11 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         setSavedConfig(values);
         setIsSubmitting(true);
         setConnecting(true);
-        
+
         let popupWindow: Window | null = null;
         let pollInterval: NodeJS.Timeout | null = null;
         let pollTimeout: NodeJS.Timeout | null = null;
-        
+
         const cleanup = () => {
             if (pollInterval) {
                 clearInterval(pollInterval);
@@ -90,7 +90,27 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
             if (popupWindow && !popupWindow.closed) {
                 popupWindow.close();
             }
+            window.removeEventListener('message', handleMessage);
             setIsSubmitting(false);
+        };
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'shopify_connected') {
+                cleanup();
+                setOpen(false);
+                setConnecting(false);
+                // Refresh details after successful connection
+                getShopifyDetails().then(statusResponse => {
+                    const updatedData = statusResponse?.data?.[0] || statusResponse?.data;
+                    useConnectionStatusStore.getState().setShopifyConfig(updatedData || {});
+                    useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
+                });
+                toast.success(
+                    t('software_integration.shopify.connected_successfully') ||
+                    "Shopify connected successfully",
+                    { duration: 3000 }
+                );
+            }
         };
 
         try {
@@ -112,7 +132,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
             const height = 700;
             const left = (window.screen.width - width) / 2;
             const top = (window.screen.height - height) / 2;
-            
+
             popupWindow = window.open(
                 installUrl,
                 'shopify-oauth',
@@ -138,21 +158,23 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                 // If URL parsing fails, try to extract from response
                 callbackUrl = installResponse?.callback_url || null;
             }
-            
+
             let pollCount = 0;
             const maxPolls = 120; // 2 minutes (120 * 1 second)
             const pollDelay = 1000; // 1 second
 
+            window.addEventListener('message', handleMessage);
+
             pollInterval = setInterval(async () => {
                 pollCount++;
-                
+
                 try {
                     // Method 1: Check connection status by fetching Shopify details
                     const statusResponse = await getShopifyDetails();
                     const details = statusResponse?.data?.[0] || statusResponse?.data;
-                    
+
                     // Check if OAuth was successful by looking for access token or success flag
-                    const isConnected = 
+                    const isConnected =
                         details?.access_token ||
                         details?.shopify_access_token ||
                         details?.oauth_access_token ||
@@ -167,7 +189,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                         useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
                         setConnecting(false);
                         toast.success(
-                            t('software_integration.shopify.connected_successfully') || 
+                            t('software_integration.shopify.connected_successfully') ||
                             "Shopify connected successfully",
                             { duration: 3000 }
                         );
@@ -178,11 +200,11 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                     // This is what the user mentioned - the callback URL can return success/error
                     if (callbackUrl) {
                         try {
-                            const callbackResponse = await axios.get(callbackUrl, { 
+                            const callbackResponse = await axios.get(callbackUrl, {
                                 timeout: 5000,
                                 validateStatus: (status) => status < 500 // Don't throw on 4xx
                             });
-                            
+
                             if (callbackResponse.data?.success === true) {
                                 cleanup();
                                 setOpen(false);
@@ -193,8 +215,8 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                                 useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
                                 setConnecting(false);
                                 toast.success(
-                                    callbackResponse.data?.message || 
-                                    t('software_integration.shopify.connected_successfully') || 
+                                    callbackResponse.data?.message ||
+                                    t('software_integration.shopify.connected_successfully') ||
                                     "Shopify connected successfully",
                                     { duration: 3000 }
                                 );
@@ -203,8 +225,8 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                                 cleanup();
                                 setConnecting(false);
                                 toast.error(
-                                    callbackResponse.data.error || 
-                                    t('software_integration.shopify.auth_failed') || 
+                                    callbackResponse.data.error ||
+                                    t('software_integration.shopify.auth_failed') ||
                                     "User authentication failed",
                                     { duration: 3000 }
                                 );
@@ -226,7 +248,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                         cleanup();
                         setConnecting(false);
                         toast.error(
-                            t('software_integration.shopify.auth_cancelled') || 
+                            t('software_integration.shopify.auth_cancelled') ||
                             "Authentication was cancelled",
                             { duration: 3000 }
                         );
@@ -238,7 +260,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                         cleanup();
                         setConnecting(false);
                         toast.error(
-                            t('software_integration.shopify.auth_timeout') || 
+                            t('software_integration.shopify.auth_timeout') ||
                             "Authentication timeout. Please try again.",
                             { duration: 3000 }
                         );
@@ -257,7 +279,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                     cleanup();
                     setConnecting(false);
                     toast.error(
-                        t('software_integration.shopify.auth_timeout') || 
+                        t('software_integration.shopify.auth_timeout') ||
                         "Authentication timeout. Please try again.",
                         { duration: 3000 }
                     );

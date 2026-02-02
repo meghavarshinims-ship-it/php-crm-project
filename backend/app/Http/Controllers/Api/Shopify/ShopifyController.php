@@ -172,7 +172,8 @@ class ShopifyController extends Controller
         Integration::setShopifyCredentials($updateData);
 
         $this->autoRegisterWebhooks($shops); // Pass array
-        return redirect()->to(env('FRONTEND_URL') . '/' . $company->identifier . '/integrations');
+        $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
+        return redirect("$frontendUrl/$tenantIdentifier/details/params?integration=shopify&status=success");
     }
     /**
      * Store initial Shopify credentials
