@@ -509,7 +509,7 @@ class CalendarAppointmentController extends Controller
                         'error' => $zoomException->getMessage()
                     ]);
                 }
-            } elseif ($meetingPlatform == 'outlook') {
+            } elseif ($meetingPlatform == 'teams') {
                  try {
                     $outlookMeetData = $this->createOutlookMeeting($appointment);
                     if ($outlookMeetData) {
@@ -754,7 +754,7 @@ class CalendarAppointmentController extends Controller
             try {
                 if ($appointment->outlook_meeting_id) {
                     $this->updateOutlookMeeting($appointment);
-                } elseif (($validated['meeting_platform'] ?? '') === 'outlook') {
+                } elseif (($validated['meeting_platform'] ?? '') === 'teams') {
                     // Convert to Outlook if platform changed
                     $outlookMeetData = $this->createOutlookMeeting($appointment);
                     if ($outlookMeetData) {
@@ -933,6 +933,40 @@ class CalendarAppointmentController extends Controller
                     }
                 }
             }
+
+            if ($meetingPlatform == 'teams') {
+                if ($appointment->outlook_meeting_id) {
+                    // Update existing Zoom meeting
+                    try {
+                        $test = $this->updateOutlookMeeting($appointment);
+                        // dd($test);
+                    } catch (\Exception $outlookException) {
+                        Log::warning('Failed to update Outlook meeting', [
+                            'appointment_id' => $appointment->id,
+                            'error' => $outlookException->getMessage()
+                        ]);
+                    }
+                } else {
+                    // Create new Outlook meeting
+                    try {
+                        $outlookMeetData = $this->createOutlookMeeting($appointment);
+                        
+                        if ($outlookMeetData) {
+                            $appointment->meeting_url = $outlookMeetData['join_url'];
+                            $appointment->outlook_meeting_id = $outlookMeetData['meeting_id'];
+                            $appointment->save();
+                        }
+                    } catch (\Exception $outlookException) {
+                        dd($outlookException,'error');
+                        Log::warning('Failed to create Outlook meeting', [
+                            'appointment_id' => $appointment->id,
+                            'error' => $outlookException->getMessage()
+                        ]);
+                    }
+                }
+            }
+
+           
 
             // Sync only contacts that exist
             $appointment->contacts()->sync($contactIdsToSync);
@@ -2245,19 +2279,26 @@ class CalendarAppointmentController extends Controller
                      }
                 }
             }
+            $timezone = $appointment->user_timezone ?? config('app.timezone');
+
+            // Determine reminder settings
+            $isReminderOn = $appointment->reminder_enabled ? true : false;
+            $reminderMinutes = $appointment->reminder_enabled ? ($appointment->reminder_before_minutes ?? 15) : 0;
             
             $payload = [
                 'subject' => $appointment->appointment_title ?? 'Meeting',
                 'start' => [
                     'dateTime' => Carbon::parse($appointment->start_time)->toIso8601String(),
-                    'timeZone' => 'UTC',
+                    'timeZone' => $timezone,
                 ],
                 'end' => [
                     'dateTime' => Carbon::parse($appointment->end_time)->toIso8601String(),
-                    'timeZone' => 'UTC',
+                    'timeZone' => $timezone,
                 ],
                 'isOnlineMeeting' => true,
                 'onlineMeetingProvider' => 'teamsForBusiness',
+                'isReminderOn' => $isReminderOn,
+                'reminderMinutesBeforeStart' => $reminderMinutes,
             ];
             
             if ($appointment->additional_info) {
