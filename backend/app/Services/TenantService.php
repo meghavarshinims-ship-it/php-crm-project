@@ -631,7 +631,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
                     'country_code' => $masterEmployee->country_code ?? null,
                     'language_id' => $masterEmployee->language_id ?? null,
                     'calendar_id' => $masterEmployee->calendar_id ?? null,
-                    'timezone_id' => $masterEmployee->timezone_id ?? null,
+                    'timezone_id' => $company->timezone_id ?? null,
                 ];
 
                 // Remove any null values that might cause issues

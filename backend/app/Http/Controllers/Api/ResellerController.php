@@ -59,6 +59,39 @@ public function register(Request $request)
             ], 422);
         }
 
+
+        $request->merge(['timezone_id' => null]);
+
+        // 🌍 Get location details from IP
+        $ip = $request->ip();
+        
+        // Handle localhost or LAN IPs
+        if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.')) {
+            // Get your public IP for accurate location
+            try {
+                $ipResponse = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(5)->get('https://api.ipify.org?format=json');
+                if ($ipResponse->ok()) {
+                    $ip = $ipResponse->json()['ip'] ?? $ip;
+                } else {
+                    $ip = getHostByName(getHostName());
+                }
+            } catch (\Exception $e) {
+                $ip = getHostByName(getHostName());
+            }
+        }
+
+        if ($locationDetails && isset($locationDetails['timezone'])) {
+            $timezone = \App\Models\Timezone::where('name', $locationDetails['timezone'])->first();
+            
+            if (!$timezone) {
+                $timezone = \App\Models\Timezone::where('name', 'UTC')->first();
+            }
+
+            if ($timezone) {
+                $request->merge(['timezone_id' => $timezone->id]);
+            }
+        }
+
         $result = $this->resellerService->registerReseller($request);
 
        // Pass the plain password from the request to the job
