@@ -13,7 +13,7 @@ use App\Http\Resources\ContactEditResource;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Role as TenantRole;
 use App\Models\Tenant\SystemCount;
-use App\Models\Tenant\calendarAppointment;
+use App\Models\Tenant\CalendarAppointment;
 use Illuminate\Http\Request;
 use App\Services\ContactService;
 use App\Services\EmailSequenceService;
@@ -466,7 +466,7 @@ class ContactsController extends Controller
 
     public function deleteContacts(DeleteContactsRequest $request)
     {
-        calendarAppointment::whereIn('contact_id', $request->ids)->delete();
+        CalendarAppointment::whereIn('contact_id', $request->ids)->delete();
 
         Contact::whereIn("id", $request->ids)->get()->each->delete();
 

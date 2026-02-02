@@ -2304,7 +2304,12 @@
       "inactive": "Inativo",
       "confirm_disconnect_title": "Desligar Shopify",
       "confirm_disconnect_desc": "Tem a certeza de que pretende desligar Shopify?",
-      "continue": "Continuar"
+      "continue": "Continuar",
+      "connected_successfully": "Shopify conectado com sucesso",
+      "auth_cancelled": "Autenticação cancelada",
+      "auth_timeout": "Tempo de autenticação esgotado. Por favor, tente novamente.",
+      "no_install_url": "Nenhum URL de instalação recebido do servidor.",
+      "popup_blocked": "Popup bloqueado. Por favor, permita popups para este site."
     },
     "common": {
       "something_went_wrong": "Algo correu mal",

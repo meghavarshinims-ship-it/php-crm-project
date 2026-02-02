@@ -193,22 +193,8 @@ class GoogleCalendarController extends Controller
                     ->update(['is_default' => true]);
             }
 
-            // Redirect to frontend success page
-            // Assuming the frontend app is listening on localhost:8000 or similar, or just a JSON success for now
-            // But usually this is a browser redirect. 
-            // We'll return a JSON response if this is an API-only flow, or a redirect.
-            // The prompt implies a "web application", so a redirect to the UI is standard.
-            // I'll grab the frontend URL from config or fallback.
-
-            if ($request->wantsJson()) {
-                return response()->json([
-                    'message' => 'Google Calendar connected successfully',
-                    'email' => $email
-                ]);
-            }
-
             $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            return redirect("$frontendUrl/$tenantIdentifier/integrations");
+            return redirect("$frontendUrl/$tenantIdentifier/details/params?integration=google_calendar&status=success");
         } catch (\Exception $e) {
             Log::error('Google Calendar Callback Exception: ' . $e->getMessage());
             return response()->json(['error' => 'Internal Server Error'], 500);

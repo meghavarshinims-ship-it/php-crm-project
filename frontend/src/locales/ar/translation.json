@@ -2301,7 +2301,12 @@
       "inactive": "غير نشط",
       "confirm_disconnect_title": "استقامة شوبيفاي",
       "confirm_disconnect_desc": "هل تريد استقامة شوبيفاي؟",
-      "continue": "متابعة"
+      "continue": "متابعة",
+      "connected_successfully": "تم الاتصال بشوبيفاي بنجاح",
+      "auth_cancelled": "تم إلغاء المصادقة",
+      "auth_timeout": "انتهت مهلة المصادقة. يرجى المحاولة مرة أخرى.",
+      "no_install_url": "لم يتم استلام رابط التثبيت من الخادم.",
+      "popup_blocked": "تم حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع."
     },
     "common": {
       "something_went_wrong": "حدث خطأ ما",

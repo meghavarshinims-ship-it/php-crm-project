@@ -356,7 +356,13 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [OutlookCalendarController::class, 'redirect']);
             Route::get('status', [OutlookCalendarController::class, 'status']);
             Route::post('disconnect', [OutlookCalendarController::class, 'disconnect']);
+            
+            Route::get('connected-accounts', [OutlookCalendarController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [OutlookCalendarController::class, 'setDefaultAccount']);
+
             Route::post('create-meeting', [OutlookCalendarController::class, 'createMeeting']);
+            Route::patch('update-meeting/{meetingId}', [OutlookCalendarController::class, 'updateMeeting']);
+            Route::delete('delete-meeting/{meetingId}', [OutlookCalendarController::class, 'deleteMeeting']);
         });
 
         Route::prefix('slack')->group(function () {

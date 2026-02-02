@@ -1,5 +1,15 @@
 import axios from 'axios'
 
+export interface OutlookCalendarAccount {
+    id: number
+    email: string
+    name: string | null
+    connected_at: string
+    last_sync_at: string
+    is_default: boolean
+    image?: string
+}
+
 export interface OutlookCalendarStatus {
     connected: boolean
     status: string
@@ -23,7 +33,22 @@ export const getOutlookCalendarStatus = async (): Promise<OutlookCalendarStatus>
     return data
 }
 
-export const disconnectOutlookCalendar = async () => {
+export const getOutlookCalendarAccounts = async (): Promise<OutlookCalendarAccount[]> => {
+    const { data } = await axios.get('/outlook-calendar/connected-accounts')
+    return data.accounts || []
+}
+
+export const setDefaultOutlookCalendarAccount = async (integrationId: number) => {
+    const { data } = await axios.post('/outlook-calendar/set-default-account', { integration_id: integrationId })
+    return data
+}
+
+export const disconnectOutlookCalendarAccount = async (id: number) => {
+    const { data } = await axios.post(`/outlook-calendar/disconnect?integration_id=${id}`)
+    return data
+}
+
+export const disconnectAllOutlookCalendarAccounts = async () => {
     const { data } = await axios.post('/outlook-calendar/disconnect')
     return data
 }
