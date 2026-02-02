@@ -41,7 +41,7 @@ import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
 import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
 import { getGoogleCalendarAccounts, GoogleCalendarAccount } from "@/api/googleCalendar"
-import { getOutlookCalendarStatus } from "@/api/outlookCalendar"
+import { getOutlookCalendarAccounts, OutlookCalendarAccount } from "@/api/outlookCalendar"
 import { getZoomAccounts, ZoomAccount } from "@/api/zoom"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
@@ -179,20 +179,19 @@ export default function AddScheduleModal({
   }, [open])
 
   // Outlook / Teams Integration Logic
-  const [outlookAccounts, setOutlookAccounts] = useState<any[]>([])
+  const [outlookAccounts, setOutlookAccounts] = useState<OutlookCalendarAccount[]>([])
   const [selectedOutlookAccountId, setSelectedOutlookAccountId] = useState<string>('')
   const [isOutlookAccountDropdownOpen, setIsOutlookAccountDropdownOpen] = useState(false)
 
   // Fetch Outlook Accounts
   useEffect(() => {
     if (open) {
-      getOutlookCalendarStatus().then((res: any) => {
-        if (res.status === 'success' && res.data?.accounts) {
-          setOutlookAccounts(res.data.accounts)
-          if (res.data.accounts.length > 0) {
-            const defaultAcc = res.data.accounts.find((a: any) => a.is_default)
-            setSelectedOutlookAccountId(defaultAcc ? defaultAcc.id.toString() : res.data.accounts[0].id.toString())
-          }
+      getOutlookCalendarAccounts().then((accounts) => {
+        setOutlookAccounts(accounts)
+        if (accounts.length > 0) {
+          // Prioritize default account, then first
+          const defaultAcc = accounts.find(a => a.is_default)
+          setSelectedOutlookAccountId(defaultAcc ? defaultAcc.id.toString() : accounts[0].id.toString())
         }
       }).catch(err => console.error("Failed to load outlook accounts", err))
     }

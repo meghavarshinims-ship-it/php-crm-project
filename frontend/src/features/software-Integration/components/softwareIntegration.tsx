@@ -38,7 +38,7 @@ import WhatsAppIcon from '@/assets/whatsapp.svg'
 import GmeetIcon from '@/assets/GMeet.svg'
 import TeamsIcon from '@/assets/teams.svg'
 import { GoogleMapsConnect } from "./GoogleMapsConnect"
-import { createOutlookCalendarIntegration, getOutlookCalendarStatus, disconnectOutlookCalendar } from "@/api/outlookCalendar"
+import { createOutlookCalendarIntegration, getOutlookCalendarAccounts, disconnectOutlookCalendarAccount, disconnectAllOutlookCalendarAccounts, OutlookCalendarAccount, setDefaultOutlookCalendarAccount } from "@/api/outlookCalendar"
 import SlackIcon from '@/assets/slack.svg'
 import ZoomIcon from '@/assets/zoomIcon.svg'
 import { createSlackIntegration, getSlackAccounts, disconnectSlackAccount, disconnectAllSlackAccounts, SlackAccount, setDefaultSlackAccount } from "@/api/slack"
@@ -921,32 +921,42 @@ export function GoogleMeetConnect() {
 
 export function TeamsConnect() {
     const { t } = useTranslation()
-    const [isConnected, setIsConnected] = useState(false)
+    const [accounts, setAccounts] = useState<Account[]>([])
     const [loading, setLoading] = useState(true)
     const [connecting, setConnecting] = useState(false)
-    const [disconnecting, setDisconnecting] = useState(false)
-    const [status, setStatus] = useState<any>(null)
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
+    const [disconnectLoading, setDisconnectLoading] = useState(false)
+    const [signOutAllOpen, setSignOutAllOpen] = useState(false)
+    const [signOutAllLoading, setSignOutAllLoading] = useState(false)
+    const [switching, _setSwitching] = useState(false)
 
-    const checkStatus = async () => {
+    const hasAccounts = accounts.length > 0
+    const activeAccount = accounts.find(acc => acc.isActive === 1)
+
+    const fetchAccounts = async () => {
         try {
-            setLoading(true)
-            const data = await getOutlookCalendarStatus()
-            setIsConnected(data.connected)
-            setStatus(data)
+            const data = await getOutlookCalendarAccounts()
+            const formatted: Account[] = data.map((acc: OutlookCalendarAccount) => ({
+                id: acc.id,
+                name: acc.name || acc.email,
+                email: acc.email,
+                isActive: acc.is_default ? 1 : 0,
+            }))
+            setAccounts(formatted)
         } catch (error) {
-            console.error("Error checking Teams status:", error)
-            setIsConnected(false)
+            console.error("Failed to fetch Teams accounts", error)
         } finally {
             setLoading(false)
         }
     }
 
     useEffect(() => {
-        checkStatus()
+        fetchAccounts()
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'outlook_calendar_connected') {
-                checkStatus()
+                fetchAccounts()
             }
         }
 
@@ -971,47 +981,148 @@ export function TeamsConnect() {
     }
 
     const handleDisconnect = async () => {
-        setDisconnecting(true)
+        if (!selectedAccount) return
+
         try {
-            await disconnectOutlookCalendar()
+            setDisconnectLoading(true)
+            await disconnectOutlookCalendarAccount(selectedAccount.id)
             toast.success(t('integrations.common.disconnected_successfully'))
-            await checkStatus()
+            setConfirmOpen(false)
+            setSelectedAccount(null)
+            await fetchAccounts()
         } catch (error) {
             console.error(error)
             toast.error(t('integrations.common.disconnection_failed'))
         } finally {
-            setDisconnecting(false)
+            setDisconnectLoading(false)
         }
     }
 
-    const formatConnectedDate = (dateString: string) => {
+    const handleSignOutAll = async () => {
         try {
-            return new Date(dateString).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric'
-            })
-        } catch {
-            return ''
+            setSignOutAllLoading(true)
+            await disconnectAllOutlookCalendarAccounts()
+            setAccounts([])
+            setSignOutAllOpen(false)
+            toast.success(t('integrations.common.disconnected_all_successfully'))
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.failed_sign_out_all'))
+        } finally {
+            setSignOutAllLoading(false)
         }
     }
 
     return (
-        <IntegrationCard
-            name={t('integrations.teams.name')}
-            icon={<img src={TeamsIcon} alt="Teams" className="w-10 h-10" />}
-            description={t('integrations.teams.description')}
-            isConnected={isConnected}
-            isLoading={loading}
-            credentials={{
-                account: status?.connected_account,
-            }}
-            onConnect={handleConnect}
-            onDisconnect={handleDisconnect}
-            isConnecting={connecting}
-            isDisconnecting={disconnecting}
-            expiryDate={status?.connected_at ? formatConnectedDate(status.connected_at) : ''}
-        />
+        <div className="flex items-left justify-left">
+            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
+                <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
+                    <div className="relative mb-4">
+                        <div className="text-blue-500 p-3 rounded-lg shadow-md w-16 h-16 flex items-center justify-center bg-white border border-blue-100">
+                            <img
+                                src={TeamsIcon}
+                                alt="Teams"
+                                className="w-10 h-10"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 className="text-xl font-semibold ">{t('integrations.teams.name')}</h2>
+                        <p className="text-gray-600 text-sm leading-relaxed mt-1">
+                            {activeAccount
+                                ? t('software_integration.connected_to_account', { account: activeAccount.email })
+                                : t('integrations.teams.description')}
+                        </p>
+                    </div>
+
+                    <hr />
+
+                    <div className="flex items-center justify-between gap-3">
+                        {!hasAccounts && (
+                            <Button
+                                onClick={handleConnect}
+                                disabled={loading || connecting}
+                                className="font-medium py-2 rounded-md bg-background hover:bg-blue-700 text-black hover:text-white"
+                            >
+                                <Link2 className="w-5 h-5 mr-2" />
+                                {loading
+                                    ? t("software_integration.checking")
+                                    : connecting
+                                        ? t("software_integration.connecting")
+                                        : t("software_integration.connect")}
+                            </Button>
+                        )}
+
+                        {hasAccounts && (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        disabled={switching}
+                                        className="flex items-center gap-2"
+                                    >
+                                        {switching
+                                            ? t("software_integration.gmail_outlook.switching")
+                                            : t("software_integration.gmail_outlook.manage_account") || "Manage Accounts"}
+                                        <ChevronDown className="w-4 h-4" />
+                                    </Button>
+                                </PopoverTrigger>
+
+                                <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                                    {loading ? (
+                                        <AccountListSkeleton />
+                                    ) : (
+                                        <AccountList
+                                            accounts={accounts}
+                                            onActivate={async (acc) => {
+                                                _setSwitching(true)
+                                                toast.loading(t('software_integration.gmail_outlook.switch_account'), { id: "switch" })
+                                                try {
+                                                    await setDefaultOutlookCalendarAccount(acc.id)
+                                                    await fetchAccounts()
+                                                    toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch" })
+                                                } catch (error) {
+                                                    console.error(error)
+                                                    toast.error(t('integrations.connection_failed'), { id: "switch" })
+                                                } finally {
+                                                    _setSwitching(false)
+                                                }
+                                            }}
+                                            onDisconnect={(acc) => {
+                                                setSelectedAccount(acc)
+                                                setConfirmOpen(true)
+                                            }}
+                                            onAddAccount={handleConnect}
+                                            onSignOutAll={() => setSignOutAllOpen(true)}
+                                        />
+                                    )}
+                                </PopoverContent>
+                            </Popover>
+                        )}
+                    </div>
+
+                    <DisconnectConfirmDialog
+                        open={confirmOpen}
+                        email={selectedAccount?.email ?? null}
+                        loading={disconnectLoading}
+                        onCancel={() => {
+                            setConfirmOpen(false)
+                            setSelectedAccount(null)
+                        }}
+                        onConfirm={handleDisconnect}
+                    />
+
+                    <SignOutAllConfirmDialog
+                        open={signOutAllOpen}
+                        loading={signOutAllLoading}
+                        onCancel={() => setSignOutAllOpen(false)}
+                        onConfirm={handleSignOutAll}
+                    />
+
+                </CardContent>
+            </Card>
+        </div>
     )
 }
 
