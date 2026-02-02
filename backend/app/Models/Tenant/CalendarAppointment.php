@@ -57,6 +57,7 @@ class CalendarAppointment extends Model implements AuditableContract
         'task_id',
         'google_event_id',
         'zoom_meeting_id',
+        'outlook_meeting_id',
     ];
     
 
