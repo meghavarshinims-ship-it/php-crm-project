@@ -1869,7 +1869,7 @@
     "all": "Todo"
   },
   "assets": {
-    "header_assets": "Activos",
+   "header_files": "Archivos",
     "connect_storage": "Conectar Tu Almacenamiento",
     "storage_desc": "Elige un proveedor de almacenamiento para comenzar con la gestión de archivos",
     "connect_google_drive": "Conectar Google Drive",

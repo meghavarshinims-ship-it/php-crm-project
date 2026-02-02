@@ -279,9 +279,19 @@ export default function ContactTable() {
 
     const handleSort = (
         field: string,
-        currentOrder: 'asc' | 'desc',
+        _currentOrder: 'asc' | 'desc',
     ) => {
-        const newOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+        let newOrder: 'asc' | 'desc' = 'asc';
+
+        if (field === sorting.sortBy) {
+            newOrder = sorting.sortOrder === 'asc' ? 'desc' : 'asc';
+        } else {
+            if (field === 'created_at' || field === 'last_contacted_at') {
+                newOrder = 'desc';
+            } else {
+                newOrder = 'asc';
+            }
+        }
 
         setSorting({ sortBy: field, sortOrder: newOrder });
         setCursor(null);

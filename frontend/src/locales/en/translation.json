@@ -2992,7 +2992,7 @@
     "maxEmailsPlaceHolder": "Enter maximum email value "
   },
   "assets": {
-    "header_assets": "Assets",
+    "header_files": "Files",
     "connect_storage": "Connect Your Storage",
     "storage_desc": "Choose a storage provider to get started with file management",
     "connect_google_drive": "Connect Google Drive",
