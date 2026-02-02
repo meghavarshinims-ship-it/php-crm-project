@@ -2324,7 +2324,12 @@
       "inactive": "Inactive",
       "confirm_disconnect_title": "Disconnect Shopify",
       "confirm_disconnect_desc": "Are you sure you want to disconnect Shopify?",
-      "continue": "Continue"
+      "continue": "Continue",
+      "connected_successfully": "Shopify connected successfully",
+      "auth_cancelled": "Authentication was cancelled",
+      "auth_timeout": "Authentication timeout. Please try again.",
+      "no_install_url": "No installation URL received from server.",
+      "popup_blocked": "Popup blocked. Please allow popups for this site."
     },
     "common": {
       "something_went_wrong": "Something went wrong",
