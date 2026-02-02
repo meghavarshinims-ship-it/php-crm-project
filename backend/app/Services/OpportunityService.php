@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\Tenant\Contact;
 use App\Helpers\DynamicTranslator;
+use Illuminate\Support\Facades\DB;
+
+
 
 class OpportunityService
 {
@@ -465,6 +468,21 @@ class OpportunityService
         $superAdminRole = $roleService->getRoleBySlug(RoleConstants::EMPLOYEEE_SUPER_ADMIN);
         $adminRole = $roleService->getRoleBySlug(RoleConstants::ADMINISTRATOR);
         $lang = $request->get('lang', 'en');
+        
+        $baseQuery = Opportunity::where('record_status', 1)
+        ->whereHas('opportunityStatus', function ($q) {
+            $q->whereNotIn(DB::raw('LOWER(status)'), ['lost', 'abandon']);
+        });
+
+         // role restriction (same logic, reused)
+            if (!in_array($user->role_id, [$superAdminRole->id, $adminRole->id])) {
+                $baseQuery->where(function ($q) use ($user) {
+                    $q->where('owner_id', $user->id)
+                    ->orWhereHas('followers', function ($f) use ($user) {
+                        $f->where('employees.id', $user->id);
+                    });
+                });
+            }
 
         if ($request->filled('pipeline_id')) {
             // Fetch all stages for the pipeline to ensure even empty stages are returned
@@ -522,6 +540,7 @@ class OpportunityService
                 'total_revenue' => number_format($results->sum('total_revenue')),
             ];
 
+
         } else {
             // Build aggregation query grouped by pipeline
             $query = Opportunity::query()
@@ -570,9 +589,12 @@ class OpportunityService
 
             // Calculate totals from aggregated data
             $totals = [
-                'total_leads' => $results->sum('total_leads'),
-                'total_revenue' => number_format($results->sum('total_revenue')),
-            ];
+    'total_leads' => (clone $baseQuery)->count(),
+    'total_revenue' => number_format(
+        (clone $baseQuery)->sum('opportunity_value')
+    ),
+];
+
         }
 
         return [

@@ -520,7 +520,11 @@ export function validateUploadFile(file: File): { valid: boolean; error?: string
   return { valid: true };
 }
 export const getCategories = async (): Promise<Category[]> => {
-  const { data } = await axios.get("/categories");
+   const { data } = await axios.get("/categories", {
+    params: {
+      sort_by: "asc",
+    },
+  });
   const payload = data?.data || data || [];
   return payload.map((c: any) => ({
     id: c.id,
@@ -531,7 +535,7 @@ export const getCategories = async (): Promise<Category[]> => {
 export const useCategories = () => {
   return useQuery({
     queryKey: ["categories"],
-    queryFn: async () => {
+    queryFn: async ( ) => {
       await new Promise((r) => setTimeout(r, 300));
       return getCategories();
     },

@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Services\TenantService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Config;
+use App\Models\Tenant\Company;
 
 
 class ShopifyController extends Controller
@@ -16,7 +18,7 @@ class ShopifyController extends Controller
     /**
      * Initiate Shopify OAuth Installation
      */
-    public function install()
+    public function install(Request $request)
     {
         $shop = Integration::getShopifyCredentials();
         if (!$shop) {
@@ -26,9 +28,14 @@ class ShopifyController extends Controller
             ], 404);
         }
         $scopes = "read_customers,write_customers,read_products,write_products,read_orders,write_orders";
-        $redirect_uri = env('APP_URL') . 'api/v1/shopify/callback';
+        $redirect_uri = rtrim(env('APP_URL'), '/')  . '/api/v1/shopify/callback';
 
-        $state = encrypt(auth()->id());
+        $state['tenant'] =  $request->attributes->get('requestIdentifier');
+
+        $state['employee_id'] = auth()->id();
+
+        $state = base64_encode(json_encode($state));
+
         $installUrl = "https://{$shop['shop_domain']}/admin/oauth/authorize?client_id={$shop['api_key']}&scope={$scopes}&state={$state}&redirect_uri=" . urlencode($redirect_uri);
 
         return response()->json([
@@ -45,21 +52,57 @@ class ShopifyController extends Controller
         if (!$shop || !$code || !$hmac) {
             abort(400, 'Missing parameters');
         }
+        $stateData = json_decode(base64_decode($request->state), true);
+
+        if (!$stateData || !isset($stateData['tenant']) || !isset($stateData['employee_id'])) {
+            Log::error('Invalid state data in Gmail OAuth callback', [
+                'state_data' => $stateData
+            ]);
+
+            return response()->json(['message' => 'Invalid state data'], 400);
+        }
+
+        $tenantIdentifier = $stateData['tenant'];
+        $employeeId = $stateData['employee_id'];
+
+        // Set tenant context
+        $company = Company::on('mysql')->where('identifier', $tenantIdentifier)->first();
+
+        if (!$company) {
+            Log::error('Tenant not found in Gmail OAuth callback', [
+                'tenant' => $tenantIdentifier
+            ]);
+
+            return response()->json(['message' => 'Tenant not found: ' . $tenantIdentifier], 404);
+        }
+
+        // Configure tenant connection
+        Config::set('database.connections.tenant.database', $company->database_name);
+        DB::purge('tenant');
+        DB::reconnect('tenant');
+
+        // Verify we can connect to tenant database
         try {
-            $userId = decrypt($request->state);
+            DB::connection('tenant')->getPdo();
         } catch (\Exception $e) {
-            return response()->json(["error" => "Invalid state token"], 400);
-        }
-        auth()->loginUsingId($userId);
+            Log::error('Failed to connect to tenant database in Gmail callback', [
+                'tenant' => $tenantIdentifier,
+                'error' => $e->getMessage()
+            ]);
 
-        if (!auth()->check()) {
-            return response()->json(["error" => "User authentication failed"], 401);
+            return response()->json(['message' => 'Failed to connect to tenant database'], 500);
         }
-        $tenantService = app(TenantService::class);
 
-        \DB::purge('tenant');
-        $tenantService->switchToTenantDatabase(auth()->user()->company);
-        \DB::reconnect('tenant');
+        // Verify employee exists
+        $employee = \App\Models\Tenant\Employee::on('tenant')->find($employeeId);
+        if (!$employee) {
+            Log::error('Employee not found in Gmail OAuth callback', [
+                'employee_id' => $employeeId,
+                'tenant' => $tenantIdentifier
+            ]);
+
+            return response()->json(['message' => 'Employee not found'], 404);
+        }
         $params = $request->query();
         unset($params['hmac']);
 
@@ -129,11 +172,8 @@ class ShopifyController extends Controller
         Integration::setShopifyCredentials($updateData);
 
         $this->autoRegisterWebhooks($shops); // Pass array
-        return redirect()->to(env('FRONTEND_URL') . '/' . auth()->user()->company->identifier . '/integrations');
+        return redirect()->to(env('FRONTEND_URL') . '/' . $company->identifier . '/integrations');
     }
-
-
-
     /**
      * Store initial Shopify credentials
      */

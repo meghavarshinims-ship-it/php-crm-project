@@ -190,8 +190,11 @@ class ContactBuilder extends Builder
     {
         $tagIds = is_array($tags) ? $tags : explode(',', $tags);
 
-        return $this->whereHas('tags', function ($query) use ($tagIds) {
-            $query->whereIn('tags.id', $tagIds);
+        return $this->whereIn('contacts.id', function ($query) use ($tagIds) {
+            $query->select('contact_id')
+                  ->from('contact_tag')
+                  ->whereIn('tag_id', $tagIds)
+                  ->whereNull('deleted_at');
         });
     }
 

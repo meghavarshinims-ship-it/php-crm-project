@@ -62,9 +62,17 @@ export const getCompanies = async (
   page = 1,
   searchQuery = '',
   reseller_id = 0,
-  lang?: string
+  lang?: string,
+  sortBy: string = 'created_at',
+  sortOrder: 'asc' | 'desc' = 'desc'
 ): Promise<CompanyListResponse> => {
-  const params: Record<string, any> = { page, search: searchQuery , lang}
+  const params: Record<string, any> = { 
+    page, 
+    search: searchQuery, 
+    lang,
+    sort_by: sortBy,
+    sort_order: sortOrder
+  }
   if (reseller_id > 0) params.reseller_id = reseller_id
   const { data } = await axios.get('/companies', { params })
   return data

@@ -42,6 +42,7 @@ class CompanyController extends Controller
             //     return response()->json(['message' => 'You can not register company'], 400);
             // }
  
+            $request->merge(['timezone_id' => null]);
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'category_id', 'crm_type']);
             $ip = $request->ip();
           //  \Log::error('Company creation failed: ' . $companyData);
@@ -69,6 +70,11 @@ class CompanyController extends Controller
             ];
             if ($locationDetails) {
                 $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
+                
+                if (!$timezone) {
+                    $timezone = Timezone::where('name', 'UTC')->first();
+                }
+
                 $companyData['timezone_id'] = $timezone->id  ?? NULL;
                 $employeeData['timezone_id'] = $timezone->id  ?? NULL;
             }
@@ -195,8 +201,23 @@ public function list(Request $request): JsonResponse
                 'c.status',
                 'c.logo',
                 'r.name'
-            )
-            ->orderBy('c.created_at', 'desc');
+            );
+
+        $sortMap = [
+            'company_name' => 'c.name',
+            'company_email' => 'c.email',
+            'contact_person' => 'c.contact_person',
+            'mobile_number' => 'c.phone',
+            'reseller_name' => 'r.name',
+            'user_count' => 'employee_count',
+            'status' => 'c.status',
+            'created_at' => 'c.created_at',
+        ];
+
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortColumn = $sortMap[$sortBy] ?? 'c.created_at'; // Default to c.created_at if invalid key
+
+        $companiesQuery->orderBy($sortColumn, $request->get('sort_order', 'desc'));
 
         // Handle "all" limit
         if ($limit === 'all') {
@@ -430,22 +451,41 @@ public function createCompany(Request $request): JsonResponse
         // Add favicon path (not URL) to validated data
         $validated['favicon'] = $faviconPath;
  
-        // 🌍 Get location details from IP (optional)
+        // 🌍 Get location details from IP
         $ip = $request->ip();
+        
+        // Handle localhost or LAN IPs
+        if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.')) {
+            try {
+                $ipResponse = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(5)->get('https://api.ipify.org?format=json');
+                if ($ipResponse->ok()) {
+                    $ip = $ipResponse->json()['ip'] ?? $ip;
+                } else {
+                    $ip = getHostByName(getHostName());
+                }
+            } catch (\Exception $e) {
+                $ip = getHostByName(getHostName());
+            }
+        }
+
         $locationDetails = function_exists('getLocationDetailsBasesOnIP')
             ? getLocationDetailsBasesOnIP($ip)
             : null;
- 
-        // ✅ Try setting timezone from IP if not provided
-        if (
-            (!isset($validated['timezone_id']) || empty($validated['timezone_id'])) &&
-            $locationDetails &&
-            isset($locationDetails['timezone'])
-        ) {
+
+        $timezone = null;
+        if ($locationDetails && isset($locationDetails['timezone'])) {
             $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
-            if ($timezone && isset($timezone->id)) {
-                $validated['timezone_id'] = $timezone->id;
-            }
+        }
+
+        if (!$timezone) {
+            $timezone = Timezone::where('name', 'UTC')->first();
+        }
+
+        if ($timezone) {
+            $validated['timezone_id'] = $timezone->id;
+        } else {
+            // Final fallback to first record if UTC missing
+            $validated['timezone_id'] = Timezone::value('id');
         }
  
         // ✅ Fallback if still missing or invalid
@@ -589,7 +629,7 @@ public function updateCompany(Request $request, $id): JsonResponse
 
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|string|max:255',
-            'email' => 'sometimes|email|unique:companies,email,' . $id,
+            // 'email' => 'sometimes|email|unique:companies,email,' . $id,
             'phone' => 'sometimes|string|max:20',
             'address' => 'nullable|string',
            // 'identifier' => 'sometimes|string|unique:companies,identifier,' . $id . '|alpha_dash|max:50',
@@ -621,7 +661,7 @@ public function updateCompany(Request $request, $id): JsonResponse
 
         $data = [
             'name' => $validated['name'] ?? $company->name,
-            'email' => $validated['email'] ?? $company->email,
+            // 'email' => $validated['email'] ?? $company->email,
             'phone' => $validated['phone'] ?? $company->phone,
             'address' => $validated['address'] ?? $company->address,
             'country_code' => $validated['country_code'] ?? $company->country_code,
