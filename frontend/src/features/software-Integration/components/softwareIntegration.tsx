@@ -44,6 +44,18 @@ import ZoomIcon from '@/assets/zoomIcon.svg'
 import { createSlackIntegration, getSlackAccounts, disconnectSlackAccount, disconnectAllSlackAccounts, SlackAccount, setDefaultSlackAccount } from "@/api/slack"
 import { createZoomIntegration, getZoomAccounts, disconnectZoomAccount, disconnectAllZoomAccounts, ZoomAccount, setDefaultZoomAccount } from "@/api/zoom"
 
+const openPopup = (url: string, title: string) => {
+    const width = 600
+    const height = 700
+    const left = window.screenX + (window.outerWidth - width) / 2
+    const top = window.screenY + (window.outerHeight - height) / 2
+    return window.open(
+        url,
+        title,
+        `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no,scrollbars=yes,status=yes`
+    )
+}
+
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
         case 'GREEN':
@@ -748,7 +760,7 @@ export function GoogleMeetConnect() {
             const response = await createGoogleCalendarIntegration()
             if (response) {
                 const url = response.url || response
-                window.open(url, '_blank')
+                openPopup(url, 'google_meet_auth')
             }
         } catch (error) {
             console.error(error)
@@ -948,7 +960,7 @@ export function TeamsConnect() {
             const response = await createOutlookCalendarIntegration()
             if (response) {
                 const url = response.url || response
-                window.open(url, '_blank')
+                openPopup(url, 'outlook_calendar_auth')
             }
         } catch (error) {
             console.error(error)
@@ -1063,7 +1075,7 @@ export function SlackConnect() {
             const response = await createSlackIntegration()
             if (response) {
                 const url = response.url || response
-                window.open(url, '_blank')
+                openPopup(url, 'slack_auth')
             }
         } catch (error) {
             console.error(error)
@@ -1274,7 +1286,7 @@ export function ZoomConnect() {
             const response = await createZoomIntegration()
             if (response) {
                 const url = response.url || response
-                window.open(url, '_blank')
+                openPopup(url, 'zoom_auth')
             }
         } catch (error) {
             console.error(error)

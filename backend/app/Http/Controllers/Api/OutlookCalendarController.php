@@ -217,19 +217,8 @@ class OutlookCalendarController extends Controller
                     ->update(['is_default' => true]);
             }
 
-            if ($request->wantsJson()) {
-                return response()->json([
-                    'message' => 'Outlook Calendar connected successfully',
-                    'email'   => $email,
-                ]);
-            }
-            return response()->json([
-                    'message' => 'Outlook Calendar connected successfully',
-                    'email'   => $email,
-                ]);
-
-            // $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            // return redirect("{$frontendUrl}/$tenantIdentifier/integrations");
+            $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
+            return redirect("{$frontendUrl}/$tenantIdentifier/details/params?integration=outlook_calendar&status=success");
 
         } catch (\Exception $e) {
             Log::error('Outlook Callback Exception', ['message' => $e->getMessage()]);
