@@ -387,6 +387,9 @@ class Integration extends Model
     public static function setShopifyCredentials(array $data)
     {
         foreach ($data as $key => $value) {
+            // Skip null values to avoid database integrity errors
+            if ($value === null) continue;
+
             self::updateOrCreate(
                 [
                     'provider' => self::PROVIDER_SHOPIFY,
