@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import IntegrationCard from "./IntegrationCard";
 import { ConnectShopify } from "../dialogs/ConnectShopify";
@@ -65,12 +65,34 @@ export function ShopifyConnect() {
         }
     }
 
+    const prevConnectingRef = useRef(isConnecting);
+    const prevDisconnectingRef = useRef(isDisconnecting);
+
     useEffect(() => {
         fetchShopifyDetails()
     }, [])
 
+    // Only fetch when connection/disconnection completes (changes from true to false)
+    // This prevents redundant API calls during the connection process
     useEffect(() => {
-        fetchShopifyDetails()
+        // Check if connection just completed (changed from true to false)
+        const connectionJustCompleted = prevConnectingRef.current === true && isConnecting === false;
+        // Check if disconnection just completed (changed from true to false)
+        const disconnectionJustCompleted = prevDisconnectingRef.current === true && isDisconnecting === false;
+
+        // Update refs for next comparison
+        prevConnectingRef.current = isConnecting;
+        prevDisconnectingRef.current = isDisconnecting;
+
+        // Only fetch when a process just completed
+        if (connectionJustCompleted || disconnectionJustCompleted) {
+            // Use a small delay to ensure backend has processed the change
+            const timeoutId = setTimeout(() => {
+                fetchShopifyDetails()
+            }, 500);
+            
+            return () => clearTimeout(timeoutId);
+        }
     }, [isConnecting, isDisconnecting])
 
     return (
