@@ -15,6 +15,7 @@ import { MapLegend } from './map-legend'
 import { MapBoundsUpdater } from './map-bounds-updater'
 import { useTranslation } from 'react-i18next'
 import { OpenStreetMapView } from './open-street-map-view'
+import axios from 'axios'
 
 interface MapViewProps {
   leads: Lead[]
@@ -147,7 +148,7 @@ export function MapView({
     // Fetch map configuration on load
     const fetchConfig = async () => {
       try {
-        const { data } = await import('@/lib/api').then(m => m.api.call('GET', '/integrations/maps/config'));
+        const { data } = await axios.get('/integrations/maps/config');
         setMapConfig(data);
       } catch (error) {
         console.error("Failed to fetch map config", error);
