@@ -3157,7 +3157,7 @@
     "all": "الكل"
   },
   "assets": {
-    "header_assets": "الأصول",
+    "header_files": "الملفات",
     "connect_storage": "اتصل بالتخزين الخاص بك",
     "storage_desc": "اختر مزود تخزين للبدء في إدارة الملفات",
     "connect_google_drive": "اتصل بـ جوجل درايف",

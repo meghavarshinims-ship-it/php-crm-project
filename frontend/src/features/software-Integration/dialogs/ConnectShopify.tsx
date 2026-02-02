@@ -73,21 +73,21 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         setSavedConfig(values);
         setIsSubmitting(true);
         setConnecting(true);
-        
+
         let popupWindow: Window | null = null;
         let locationCheckInterval: NodeJS.Timeout | null = null;
         let isHandled = false; // Flag to prevent multiple toast messages
-        
+
         const checkConnectionStatus = async () => {
             if (isHandled) return;
             isHandled = true; // Mark as handled immediately to prevent multiple calls
-            
+
             // Stop location checking
             if (locationCheckInterval) {
                 clearInterval(locationCheckInterval);
                 locationCheckInterval = null;
             }
-            
+
             // Close popup immediately before checking status - use multiple attempts
             if (popupWindow && !popupWindow.closed) {
                 try {
@@ -116,13 +116,13 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                     }
                 }, 100);
             }
-            
+
             try {
                 const statusResponse = await getShopifyDetails();
                 const details = statusResponse?.data?.[0] || statusResponse?.data;
-                
+
                 // Check if OAuth was successful by looking for access token or success flag
-                const isConnected = 
+                const isConnected =
                     details?.access_token ||
                     details?.shopify_access_token ||
                     details?.oauth_access_token ||
@@ -135,14 +135,14 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                     useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
                     setConnecting(false);
                     toast.success(
-                        t('software_integration.shopify.connected_successfully') || 
+                        t('software_integration.shopify.connected_successfully') ||
                         "Shopify connected successfully",
                         { duration: 3000 }
                     );
                 } else {
                     setConnecting(false);
                     toast.error(
-                        t('software_integration.shopify.auth_cancelled') || 
+                        t('software_integration.shopify.auth_cancelled') ||
                         "Authentication was cancelled",
                         { duration: 3000 }
                     );
@@ -151,7 +151,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                 console.error("Error checking connection status:", error);
                 setConnecting(false);
                 toast.error(
-                    t('software_integration.shopify.auth_cancelled') || 
+                    t('software_integration.shopify.auth_cancelled') ||
                     "Authentication was cancelled",
                     { duration: 3000 }
                 );
@@ -159,9 +159,9 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                 setIsSubmitting(false);
             }
         };
-        
+
         let messageHandler: ((event: MessageEvent) => void) | null = null;
-        
+
         const cleanup = () => {
             if (messageHandler) {
                 window.removeEventListener('message', messageHandler);
@@ -174,7 +174,27 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
             if (popupWindow && !popupWindow.closed) {
                 popupWindow.close();
             }
+            window.removeEventListener('message', handleMessage);
             setIsSubmitting(false);
+        };
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'shopify_connected') {
+                cleanup();
+                setOpen(false);
+                setConnecting(false);
+                // Refresh details after successful connection
+                getShopifyDetails().then(statusResponse => {
+                    const updatedData = statusResponse?.data?.[0] || statusResponse?.data;
+                    useConnectionStatusStore.getState().setShopifyConfig(updatedData || {});
+                    useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
+                });
+                toast.success(
+                    t('software_integration.shopify.connected_successfully') ||
+                    "Shopify connected successfully",
+                    { duration: 3000 }
+                );
+            }
         };
 
         try {
@@ -196,7 +216,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
             const height = 700;
             const left = (window.screen.width - width) / 2;
             const top = (window.screen.height - height) / 2;
-            
+
             popupWindow = window.open(
                 installUrl,
                 'shopify-oauth',
@@ -217,7 +237,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                     }
                     return;
                 }
-                
+
                 // Check if popup was closed manually
                 if (!popupWindow || popupWindow.closed) {
                     if (locationCheckInterval) {
@@ -228,27 +248,27 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                     checkConnectionStatus();
                     return;
                 }
-                
+
                 try {
                     // Try to access popup location - will work once redirected to our domain
                     const popupUrl = popupWindow.location.href;
-                    
+
                     // Skip if popup is still on about:blank (not loaded yet)
                     if (!popupUrl || popupUrl === 'about:blank' || popupUrl.startsWith('about:')) {
                         return; // Continue checking, popup hasn't loaded a real URL yet
                     }
-                    
+
                     // Check if popup is on our domain (same origin)
                     const currentOrigin = window.location.origin;
                     let popupOrigin: string;
-                    
+
                     try {
                         popupOrigin = new URL(popupUrl).origin;
                     } catch (urlError) {
                         // Invalid URL, continue checking
                         return;
                     }
-                    
+
                     // If popup is on our domain, close it immediately and check status
                     // Don't wait for specific URL - if it's on our domain, OAuth is done
                     if (popupOrigin === currentOrigin) {
@@ -257,13 +277,13 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                             clearInterval(locationCheckInterval);
                             locationCheckInterval = null;
                         }
-                        
+
                         // Close popup immediately - use multiple methods to ensure it closes
                         try {
                             if (popupWindow && !popupWindow.closed) {
                                 // Try to close it
                                 popupWindow.close();
-                                
+
                                 // Force close after a small delay if still open
                                 setTimeout(() => {
                                     if (popupWindow && !popupWindow.closed) {
@@ -278,7 +298,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                         } catch (closeError) {
                             console.log("Error closing popup:", closeError);
                         }
-                        
+
                         // Make single API call to check connection status
                         checkConnectionStatus();
                         return;
@@ -295,9 +315,9 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
             messageHandler = (event: MessageEvent) => {
                 // Only accept messages from same origin
                 if (event.origin !== window.location.origin) return;
-                
+
                 // Check if message indicates Shopify connection success
-                if (event.data === 'shopify_connected' || 
+                if (event.data === 'shopify_connected' ||
                     event.data?.type === 'shopify_connected' ||
                     (typeof event.data === 'string' && event.data.includes('shopify'))) {
                     if (locationCheckInterval) {
@@ -315,7 +335,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                     }
                 }
             };
-            
+
             window.addEventListener('message', messageHandler);
 
             // Wait a bit before starting location checks to let popup load

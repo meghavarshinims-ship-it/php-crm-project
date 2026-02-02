@@ -150,7 +150,18 @@ class ShopifyController extends Controller
             'X-Shopify-Access-Token' => $adminToken,
         ])->get("https://{$shops['shop_domain']}/admin/api/2024-01/shop.json");
 
-        $shopData = $shopResponse->json('shop');
+        if (!$shopResponse->ok()) {
+            Log::error('Failed to fetch shop details from Shopify', [
+                'shop' => $shops['shop_domain'],
+                'status' => $shopResponse->status(),
+                'response' => $shopResponse->json()
+            ]);
+            // We can still proceed if we have the access token, but email/name will be null
+            $shopData = [];
+        } else {
+            $shopData = $shopResponse->json('shop') ?? [];
+        }
+
         $email = $shopData['email'] ?? null;
         $name = $shopData['name'] ?? null;
         $shopOwner = $shopData['shop_owner'] ?? null;
@@ -172,7 +183,8 @@ class ShopifyController extends Controller
         Integration::setShopifyCredentials($updateData);
 
         $this->autoRegisterWebhooks($shops); // Pass array
-        return redirect()->to(env('FRONTEND_URL') . '/' . $company->identifier . '/integrations');
+        $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
+        return redirect("$frontendUrl/$tenantIdentifier/details/params?integration=shopify&status=success");
     }
     /**
      * Store initial Shopify credentials

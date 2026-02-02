@@ -169,9 +169,9 @@ export const ConnectIMAPSMTP = ({
         try {
             // Only pass the ID, backend will fetch details from DB
             const response = await testEmailConnection({ id: account.id! })
-            
+
             toast.dismiss(loadingToast)
-            
+
             if (response.success) {
                 toast.success(
                     response.message || t("email_account.test_email_success"),
@@ -302,7 +302,7 @@ export const ConnectIMAPSMTP = ({
                                         name="imap_username"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>{t("email_account.imap_username")}</FormLabel>
+                                                <FormLabel>{t("email_account.imap_username")}<span className="text-red-500">*</span></FormLabel>
                                                 <FormControl>
                                                     <Input placeholder="user@domain.com" {...field} />
                                                 </FormControl>
@@ -317,13 +317,13 @@ export const ConnectIMAPSMTP = ({
                                         name="imap_password"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>{t("email_account.imap_password")}</FormLabel>
+                                                <FormLabel>{t("email_account.imap_password")}<span className="text-red-500">*</span></FormLabel>
                                                 <FormControl>
                                                     <div className="relative">
-                                                        <Input 
-                                                            type={showImapPassword ? "text" : "password"} 
-                                                            placeholder="********" 
-                                                            {...field} 
+                                                        <Input
+                                                            type={showImapPassword ? "text" : "password"}
+                                                            placeholder="********"
+                                                            {...field}
                                                         />
                                                         <button
                                                             type="button"
@@ -390,10 +390,10 @@ export const ConnectIMAPSMTP = ({
                                                     <FormLabel>{t("email_account.smtp_password")}</FormLabel>
                                                     <FormControl>
                                                         <div className="relative">
-                                                            <Input 
-                                                                type={showSmtpPassword ? "text" : "password"} 
-                                                                placeholder="********" 
-                                                                {...field} 
+                                                            <Input
+                                                                type={showSmtpPassword ? "text" : "password"}
+                                                                placeholder="********"
+                                                                {...field}
                                                             />
                                                             <button
                                                                 type="button"
@@ -430,7 +430,7 @@ export const ConnectIMAPSMTP = ({
                                             name="mail_from_name_first"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.first_name")}</FormLabel>
+                                                    <FormLabel>{t("email_account.first_name")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input placeholder={t("email_account.first_name")} {...field} />
                                                     </FormControl>
@@ -445,7 +445,7 @@ export const ConnectIMAPSMTP = ({
                                             name="mail_from_name_last"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.last_name")}</FormLabel>
+                                                    <FormLabel>{t("email_account.last_name")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input placeholder={t("email_account.last_name")} {...field} />
                                                     </FormControl>
@@ -460,7 +460,7 @@ export const ConnectIMAPSMTP = ({
                                             name="email"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.sender_email")}</FormLabel>
+                                                    <FormLabel>{t("email_account.sender_email")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input type="email" placeholder="support@domain.com" {...field} />
                                                     </FormControl>
@@ -484,7 +484,7 @@ export const ConnectIMAPSMTP = ({
                                             name="imap_host"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.imap_host")}</FormLabel>
+                                                    <FormLabel>{t("email_account.imap_host")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input placeholder="imap.gmail.com" {...field} />
                                                     </FormControl>
@@ -535,7 +535,7 @@ export const ConnectIMAPSMTP = ({
                                             name="mail_host"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.smtp_host")}</FormLabel>
+                                                    <FormLabel>{t("email_account.smtp_host")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input placeholder="smtp.gmail.com" {...field} />
                                                     </FormControl>

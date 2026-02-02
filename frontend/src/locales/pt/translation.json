@@ -2960,7 +2960,7 @@
     "header_marketing": "Marketing"
   },
   "assets": {
-    "header_assets": "Recursos",
+    "header_files": "Arquivos",
     "connect_storage": "Ligar o seu Armazenamento",
     "storage_desc": "Escolha um fornecedor de armazenamento para começar a gerir ficheiros",
     "connect_google_drive": "Ligar o Google Drive",
