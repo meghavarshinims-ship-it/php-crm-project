@@ -121,10 +121,8 @@ export default function OpportunitiesTable() {
         if (pipelineData && pipelineData.length > 0 && !isLoadingPipelines) {
             setPipelineData(pipelineData);
 
-            // Check if currently selected pipeline exists in the new data
-            const isSelectedValid = pipelineData.some((p: any) => p.id.toString() === selectedPipeline?.toString());
-
-            if (!selectedPipeline || !isSelectedValid) {
+            // Only set a default if none is currently selected
+            if (!selectedPipeline) {
                 setSelectedPipeline(pipelineData[0]?.id?.toString() || "");
             }
         }
