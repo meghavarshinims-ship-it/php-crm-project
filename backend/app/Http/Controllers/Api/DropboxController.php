@@ -14,19 +14,38 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Helpers\DynamicTranslator;
+use App\Models\Reseller;
+use App\Models\Tenant\Integration;
+
 
 class DropboxController extends Controller
 {
     public function __construct(private TenantStorageResolver $resolver) {}
+
+    public function connect(Request $request)
+    {
+        $userId = auth()->id();
+        $integration = DropboxIntegration::on('tenant')
+            ->where('user_id', $userId)
+            ->first();
+
+        if ($integration) {
+            return response()->json(['status' => 'connected']);
+        }
+
+        return $this->getAuthUrl($request);
+    }
 
     public function getAuthUrl(Request $request)
     {
         $tenantId = $request->header('X-Tenant') ?: $request->input('tenant_id');
         $employeeId = auth()->id();
 
+        $from = $request->query('from', 'media-storage');
         $state = base64_encode(json_encode([
             'tenant_id' => $tenantId,
             'employee_id' => $employeeId,
+            'from' => $from,
         ]));
 
         $url = "https://www.dropbox.com/oauth2/authorize?" . http_build_query([
@@ -122,8 +141,23 @@ class DropboxController extends Controller
             ]
         );
 
-        $reseller_url = config('app.frontend_url');
-        return redirect($reseller_url . "/$tenantIdentifier/media-storage/dropbox/home");
+          $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
+            $reseller_url = config('app.frontend_url');
+            if(!empty($company->reseller_id)){
+                $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
+                if(!empty($is_reseller_chk->reseller_url)){ 
+                    $reseller_url=$is_reseller_chk->reseller_url;
+                }
+            }
+            $from = $stateData['from'] ?? 'media-storage';
+            if ($from === 'integrations') {
+                $url = $reseller_url . "/$tenantIdentifier/integrations";
+            } else {
+                $url = $reseller_url . "/$tenantIdentifier/media-storage/dropbox/home";
+            }
+            
+           return redirect($url);
+           
     }
 
     public function listFiles(Request $request)
@@ -1107,6 +1141,16 @@ class DropboxController extends Controller
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 403);
         }
+    }
+
+    public function disconnect()
+    {
+        Integration::where('provider', 'dropbox')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->delete();
+
+        return response()->json(['message' => 'Disconnected successfully']);
     }
 
     public function viewFile($id)
