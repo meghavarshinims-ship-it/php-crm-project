@@ -207,8 +207,12 @@ class GoogleCalendarController extends Controller
                 ]);
             }
 
-            $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            return redirect("$frontendUrl/$tenantIdentifier/integrations");
+            return response()->json([
+                    'message' => 'Google Calendar connected successfully',
+                    'email' => $email
+                ]);
+            // $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
+            // return redirect("$frontendUrl/$tenantIdentifier/integrations");
         } catch (\Exception $e) {
             Log::error('Google Calendar Callback Exception: ' . $e->getMessage());
             return response()->json(['error' => 'Internal Server Error'], 500);

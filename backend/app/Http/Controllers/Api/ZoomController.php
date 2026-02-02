@@ -226,9 +226,16 @@ class ZoomController extends Controller
                     'email'   => $email,
                 ]);
             }
+            return response()->json([
+                    'message' => 'Zoom connected successfully',
+                    'email'   => $email,
+                ]);
 
-            $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            return redirect("{$frontendUrl}/{$tenantIdentifier}/integrations");
+
+            
+
+            // $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
+            // return redirect("{$frontendUrl}/{$tenantIdentifier}/integrations");
 
         } catch (\Exception $e) {
             Log::error('Zoom Callback Exception', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);

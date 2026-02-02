@@ -503,9 +503,24 @@ class CalendarAppointmentController extends Controller
                         $appointment->save();
                     }
                 } catch (\Exception $zoomException) {
+
                     Log::warning('Failed to create Zoom meeting', [
                         'appointment_id' => $appointment->id,
                         'error' => $zoomException->getMessage()
+                    ]);
+                }
+            } elseif ($meetingPlatform == 'outlook') {
+                 try {
+                    $outlookMeetData = $this->createOutlookMeeting($appointment);
+                    if ($outlookMeetData) {
+                        $appointment->meeting_url = $outlookMeetData['meet_link'];
+                        $appointment->outlook_meeting_id = $outlookMeetData['event_id'];
+                        $appointment->save();
+                    }
+                } catch (\Exception $outlookException) {
+                     Log::warning('Failed to create Outlook meeting', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $outlookException->getMessage()
                     ]);
                 }
             }
@@ -732,6 +747,26 @@ class CalendarAppointmentController extends Controller
                 Log::warning('Failed to update Zoom meeting', [
                     'appointment_id' => $appointment->id,
                     'error' => $zoomException->getMessage()
+                ]);
+            }
+
+            // Update Outlook Meeting if exists
+            try {
+                if ($appointment->outlook_meeting_id) {
+                    $this->updateOutlookMeeting($appointment);
+                } elseif (($validated['meeting_platform'] ?? '') === 'outlook') {
+                    // Convert to Outlook if platform changed
+                    $outlookMeetData = $this->createOutlookMeeting($appointment);
+                    if ($outlookMeetData) {
+                        $appointment->meeting_url = $outlookMeetData['meet_link'];
+                        $appointment->outlook_meeting_id = $outlookMeetData['event_id'];
+                        $appointment->save();
+                    }
+                }
+            } catch (\Exception $outlookException) {
+                Log::warning('Failed to update Outlook meeting', [
+                    'appointment_id' => $appointment->id,
+                    'error' => $outlookException->getMessage()
                 ]);
             }
 
@@ -2133,6 +2168,207 @@ class CalendarAppointmentController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Delete Zoom Meeting Failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Create Outlook Meeting (Microsoft Teams)
+     */
+    private function createOutlookMeeting(CalendarAppointment $appointment)
+    {
+         // Get default Outlook account
+        $integration = Integration::where('provider', 'outlook_calendar')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->where('is_default', true)
+            ->first();
+
+        if (!$integration) {
+            $integration = Integration::where('provider', 'outlook_calendar')
+                ->where('master_id', auth()->id())
+                ->where('key', 'credentials')
+                ->first();
+        }
+
+        if (!$integration) {
+            return null;
+        }
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            
+            // Refresh Token Logic
+            $accessToken  = $data['access_token'];
+            $refreshToken = $data['refresh_token'] ?? null;
+            $created      = $data['created'];
+            $expiresIn    = $data['expires_in'];
+            
+            // Should check token expiration (mimic check in ZoomController)
+             if (time() >= ($created + $expiresIn - 60)) {
+                 if (!$refreshToken) {
+                      Log::error('Outlook Token expired and no refresh token');
+                      return null;
+                 }
+                 
+                 $refreshResponse = Http::asForm()->post(config('services.outlook_calendar.authority') . '/oauth2/v2.0/token', [
+                    'client_id'     => config('services.outlook_calendar.client_id'),
+                    'client_secret' => config('services.outlook_calendar.client_secret'),
+                    'scope'         => config('services.outlook_calendar.scope'),
+                    'refresh_token' => $refreshToken,
+                    'grant_type'    => 'refresh_token',
+                ]);
+                
+                 if ($refreshResponse->failed()) {
+                     Log::error('Outlook Token refresh failed');
+                     return null;
+                 }
+                 
+                 $newToken = $refreshResponse->json();
+                 $data['access_token'] = $newToken['access_token'];
+                 $data['expires_in']   = $newToken['expires_in'];
+                 $data['created']      = time();
+                 if(isset($newToken['refresh_token'])) {
+                     $data['refresh_token'] = $newToken['refresh_token'];
+                 }
+                 
+                 $integration->update(['value' => Crypt::encryptString(json_encode($data))]);
+                 $accessToken = $data['access_token'];
+            }
+            
+            // Construct Attendees
+            $attendees = [];
+            if ($appointment->guest_list && is_array($appointment->guest_list)) { 
+                foreach ($appointment->guest_list as $guest) {
+                     $email = is_array($guest) ? ($guest['email'] ?? null) : $guest;
+                     if ($email) {
+                         $attendees[] = ['emailAddress' => ['address' => $email], 'type' => 'required'];
+                     }
+                }
+            }
+            
+            $payload = [
+                'subject' => $appointment->appointment_title ?? 'Meeting',
+                'start' => [
+                    'dateTime' => Carbon::parse($appointment->start_time)->toIso8601String(),
+                    'timeZone' => 'UTC',
+                ],
+                'end' => [
+                    'dateTime' => Carbon::parse($appointment->end_time)->toIso8601String(),
+                    'timeZone' => 'UTC',
+                ],
+                'isOnlineMeeting' => true,
+                'onlineMeetingProvider' => 'teamsForBusiness',
+            ];
+            
+            if ($appointment->additional_info) {
+                 $payload['body'] = [
+                     'contentType' => 'HTML',
+                     'content' => $appointment->additional_info
+                 ];
+            }
+             if (!empty($attendees)) {
+                 $payload['attendees'] = $attendees;
+             }
+            
+            $eventResponse = Http::withToken($accessToken)->post(
+                'https://graph.microsoft.com/v1.0/me/events', 
+                $payload
+            );
+            
+            if ($eventResponse->failed()) {
+                Log::error('Outlook Create Event Error', ['body' => $eventResponse->body()]);
+                return null;
+            }
+            
+            $event = $eventResponse->json();
+            
+            return [
+                'meet_link' => $event['onlineMeeting']['joinUrl'] ?? null,
+                'event_id'  => $event['id'],
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Create Outlook Meeting Failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+    
+    /**
+     * Update Outlook Meeting
+     */
+    private function updateOutlookMeeting(CalendarAppointment $appointment)
+    {
+        if (!$appointment->outlook_meeting_id) {
+            return;
+        }
+        
+         // Get default Outlook account
+        $integration = Integration::where('provider', 'outlook_calendar')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->where('is_default', true)
+            ->first();
+
+        if (!$integration) $integration = Integration::where('provider', 'outlook_calendar')->where('master_id', auth()->id())->where('key', 'credentials')->first();
+        if (!$integration) return;
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $accessToken  = $data['access_token'];
+            
+             // Refresh Token Logic
+             if (time() >= ($data['created'] + $data['expires_in'] - 60)) {
+                 $refreshToken = $data['refresh_token'] ?? null;
+                 if ($refreshToken) {
+                       $refreshResponse = Http::asForm()->post(config('services.outlook_calendar.authority') . '/oauth2/v2.0/token', [
+                        'client_id'     => config('services.outlook_calendar.client_id'),
+                        'client_secret' => config('services.outlook_calendar.client_secret'),
+                        'scope'         => config('services.outlook_calendar.scope'),
+                        'refresh_token' => $refreshToken,
+                        'grant_type'    => 'refresh_token',
+                    ]);
+                    if ($refreshResponse->successful()) {
+                         $newToken = $refreshResponse->json();
+                         $data['access_token'] = $newToken['access_token'];
+                         $data['expires_in']   = $newToken['expires_in'];
+                         $data['created']      = time();
+                         if(isset($newToken['refresh_token'])) $data['refresh_token'] = $newToken['refresh_token'];
+                         $integration->update(['value' => Crypt::encryptString(json_encode($data))]);
+                         $accessToken = $data['access_token'];
+                    }
+                 }
+            }
+            
+            $payload = [
+                'subject' => $appointment->appointment_title,
+                'start' => [
+                    'dateTime' => Carbon::parse($appointment->start_time)->toIso8601String(),
+                    'timeZone' => 'UTC',
+                ],
+                'end' => [
+                    'dateTime' => Carbon::parse($appointment->end_time)->toIso8601String(),
+                    'timeZone' => 'UTC',
+                ],
+            ];
+            
+            if ($appointment->additional_info) {
+                 $payload['body'] = [
+                     'contentType' => 'HTML',
+                     'content' => $appointment->additional_info
+                 ];
+            }
+
+            $response = Http::withToken($accessToken)->patch(
+                "https://graph.microsoft.com/v1.0/me/events/{$appointment->outlook_meeting_id}", 
+                $payload
+            );
+            
+            if ($response->failed()) {
+                Log::error('Outlook Update Meeting Error', ['body' => $response->body()]);
+            }
+            
+        } catch (\Exception $e) {
+            Log::error('Update Outlook Meeting Failed: ' . $e->getMessage());
         }
     }
 }
