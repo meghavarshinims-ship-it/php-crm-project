@@ -220,15 +220,8 @@ class ZoomController extends Controller
                 Log::info('Zoom Callback: Set as default account');
             }
 
-            if ($request->wantsJson()) {
-                return response()->json([
-                    'message' => 'Zoom connected successfully',
-                    'email'   => $email,
-                ]);
-            }
-
             $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            return redirect("{$frontendUrl}/{$tenantIdentifier}/integrations");
+            return redirect("{$frontendUrl}/{$tenantIdentifier}/details/params?integration=zoom&status=success");
 
         } catch (\Exception $e) {
             Log::error('Zoom Callback Exception', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);

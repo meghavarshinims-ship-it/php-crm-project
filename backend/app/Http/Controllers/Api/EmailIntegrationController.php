@@ -299,7 +299,7 @@ class EmailIntegrationController extends Controller
             ]);*/
 
             // Redirect to frontend with success
-            return redirect($reseller_url . "/$tenantIdentifier/integrations?gmail=connected&email=" . urlencode($userProfile['email']) . '&provider=gmail');
+            return redirect($reseller_url . "/$tenantIdentifier/details/params?integration=gmail&status=success&email=" . urlencode($userProfile['email']));
 
         } catch (\Exception $e) {
             
@@ -333,7 +333,7 @@ class EmailIntegrationController extends Controller
             $frontendUrl = config('app.frontend_url');
             $tenantIdentifier = $stateData['tenant'] ?? 'unknown';
             
-            return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('callback_failed'));
+            return redirect($reseller_url . "/$tenantIdentifier/details/params?integration=gmail&status=error&message=" . urlencode('callback_failed'));
         }
     }
     /**
