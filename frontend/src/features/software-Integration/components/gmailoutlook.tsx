@@ -19,6 +19,18 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { AccountListSkeleton } from "@/features/email/AccountListSkeleton"
 import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
 
+const openPopup = (url: string, title: string) => {
+    const width = 600
+    const height = 700
+    const left = window.screenX + (window.outerWidth - width) / 2
+    const top = window.screenY + (window.outerHeight - height) / 2
+    return window.open(
+        url,
+        title,
+        `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no,scrollbars=yes,status=yes`
+    )
+}
+
 
 export default function EmailIntegration() {
     const { t, i18n } = useTranslation();
@@ -108,6 +120,10 @@ export default function EmailIntegration() {
         const workEmail = urlParams.get('work_email');
 
         if (gmailConnected === 'connected' && email && (!provider || provider === 'gmail')) {
+            if (window.opener) {
+                window.opener.postMessage('gmail_connected', window.location.origin);
+                window.close();
+            }
             toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 4000 });
             // Clean URL
             window.history.replaceState({}, document.title, window.location.pathname);
@@ -130,6 +146,18 @@ export default function EmailIntegration() {
         } else {
             refreshGmailData(true);
         }
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'gmail_connected') {
+                refreshGmailData(true);
+            }
+        };
+
+        window.addEventListener('message', handleMessage);
+
+        return () => {
+            window.removeEventListener('message', handleMessage);
+        };
     }, [i18n.language, refreshGmailData, t]);
 
     const confirmDisconnect = async () => {
@@ -167,13 +195,8 @@ export default function EmailIntegration() {
 
             const authData = await getGmailAuthUrl(currentEmployeeId);
 
-            // 🔥 OPEN IN NEW TAB
-            window.open(authData.url, "_blank", "noopener,noreferrer");
-
-            toast.success("Gmail login opened in new tab", {
-                id: "gmail-connect",
-                duration: 2000,
-            });
+            // 🔥 OPEN IN POPUP
+            openPopup(authData.url, "gmail_auth");
         } catch (error: any) {
             console.error("Gmail login failed:", error);
             const errorMessage =
