@@ -310,7 +310,8 @@
     "list_view": "Vista de lista",
     "grid_view": "Vista de cuadrícula",
     "address": "Dirección",
-    "placeholder_address": "ingrese una dirección válida"
+    "placeholder_address": "ingrese una dirección válida",
+    "continue": "Continuar"
   },
   "import_export": {
     "export": "Exportar",
@@ -1185,7 +1186,11 @@
       "will_generate_link": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada.",
       "will_generate_link_teams": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada.",
       "will_generate_link_zoom": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada."
-    }
+    },
+    "detach_success": "Reunión separada con éxito",
+    "detach_error": "Error al separar la reunión",
+    "confirm_detach_title": "¿Separar reunión?",
+    "confirm_detach_description": "Cambiar la plataforma eliminará el enlace de reunión existente. ¿Estás seguro?"
   },
   "days": {
     "mon": "lun",

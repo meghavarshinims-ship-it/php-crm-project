@@ -1,4 +1,14 @@
 "use client"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -851,6 +861,77 @@ export default function AddScheduleModal({
     }
   }, [contacts]);
 
+  // Detach Platform Logic
+  const [detachDialogOpen, setDetachDialogOpen] = useState(false);
+  const [pendingPlatform, setPendingPlatform] = useState<string | null>(null);
+  const [isDetaching, setIsDetaching] = useState(false);
+  const [hasDetached, setHasDetached] = useState(false);
+
+  const handlePlatformChange = async (newPlatform: string) => {
+    // If not editing, or no existing meeting URL, or already detached in this session, just switch
+    if (!isEditMode || !editData?.meeting_url || hasDetached) {
+      setSelectedPlatform(newPlatform);
+      return;
+    }
+
+    // Check current persisted platform
+    let currentPersistedPlatform = "custom";
+    const lowerUrl = (editData.meeting_url || "").toLowerCase();
+    if (lowerUrl.includes("meet.google.com")) currentPersistedPlatform = "google_meet";
+    else if (lowerUrl.includes("zoom.us")) currentPersistedPlatform = "zoom";
+    else if (lowerUrl.includes("teams.microsoft.com")) currentPersistedPlatform = "teams";
+
+    // If switching to the same platform as saved, just update UI
+    if (newPlatform === currentPersistedPlatform) {
+      setSelectedPlatform(newPlatform);
+      return;
+    }
+
+    // If persisted platform is integrated, confirm detach
+    if (["google_meet", "zoom", "teams"].includes(currentPersistedPlatform)) {
+      setPendingPlatform(newPlatform);
+      setDetachDialogOpen(true);
+    } else {
+      setSelectedPlatform(newPlatform);
+    }
+  };
+
+  const confirmDetach = async () => {
+    if (!appointmentId) return;
+
+    let currentPersistedPlatform = "";
+    const lowerUrl = (editData.meeting_url || "").toLowerCase();
+    if (lowerUrl.includes("meet.google.com")) currentPersistedPlatform = "google";
+    else if (lowerUrl.includes("zoom.us")) currentPersistedPlatform = "zoom";
+    else if (lowerUrl.includes("teams.microsoft.com")) currentPersistedPlatform = "teams";
+
+    if (!currentPersistedPlatform) {
+      setDetachDialogOpen(false);
+      if (pendingPlatform) setSelectedPlatform(pendingPlatform);
+      return;
+    }
+
+    setIsDetaching(true);
+    try {
+      await axios.post(`/calendar-appointment/${appointmentId}/detach-meeting-platform`, {
+        platform: currentPersistedPlatform
+      });
+
+      toast.success(t('calendar.detach_success', 'Meeting detached successfully'), { duration: 3000 });
+      setHasDetached(true); // Prevent asking again this session
+
+      if (pendingPlatform) setSelectedPlatform(pendingPlatform);
+    } catch (error) {
+      console.error(error);
+      toast.error(t('calendar.detach_error', 'Failed to detach meeting'), { duration: 3000 });
+    } finally {
+      setIsDetaching(false);
+      setDetachDialogOpen(false);
+      setPendingPlatform(null);
+    }
+  };
+
+
   /* const isValidEmail = (email: string) => {
      const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
      return regex.test(email);
@@ -1196,7 +1277,7 @@ export default function AddScheduleModal({
                     <button
                       key={p.id}
                       type="button"
-                      onClick={() => setSelectedPlatform(p.id)}
+                      onClick={() => handlePlatformChange(p.id)}
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${selectedPlatform === p.id
                         ? 'bg-blue-50 border-blue-500 text-blue-700 ring-1 ring-blue-500'
                         : 'bg-white border-gray-200 hover:bg-gray-50 text-gray-700'
@@ -1756,6 +1837,23 @@ export default function AddScheduleModal({
           </Button>
 
         </div>
+
+        <AlertDialog open={detachDialogOpen} onOpenChange={setDetachDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("calendar.confirm_detach_title", "Detach Meeting?")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("calendar.confirm_detach_description", "Changing the platform will remove the existing meeting link. Are you sure?")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isDetaching}>{t("common.cancel")}</AlertDialogCancel>
+              <AlertDialogAction onClick={(e) => { e.preventDefault(); confirmDetach(); }} disabled={isDetaching} className="bg-red-600 hover:bg-red-700">
+                {isDetaching ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.continue")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     );
   }
@@ -1923,7 +2021,7 @@ export default function AddScheduleModal({
                       <button
                         key={p.id}
                         type="button"
-                        onClick={() => setSelectedPlatform(p.id)}
+                        onClick={() => handlePlatformChange(p.id)}
                         className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${selectedPlatform === p.id
                           ? 'bg-blue-50 border-blue-500 text-blue-700 ring-1 ring-blue-500'
                           : 'bg-white border-gray-200 hover:bg-gray-50 text-gray-700'
@@ -2537,6 +2635,23 @@ export default function AddScheduleModal({
           </div>
         </div>
       </DialogContent>
+
+      <AlertDialog open={detachDialogOpen} onOpenChange={setDetachDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("calendar.confirm_detach_title", "Detach Meeting?")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("calendar.confirm_detach_description", "Changing the platform will remove the existing meeting link. Are you sure?")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDetaching}>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); confirmDetach(); }} disabled={isDetaching} className="bg-red-600 hover:bg-red-700">
+              {isDetaching ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.continue")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog >
   )
 } 

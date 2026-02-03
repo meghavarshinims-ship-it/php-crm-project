@@ -101,10 +101,10 @@ export default function ViewScheduleModal({
 
         navigator.clipboard.writeText(data.meeting_url)
             .then(() => {
-                toast.success(t('calendar.copy_success'), { duration: 2000 });
+                toast.success(t('calendar.copy_success'), { duration: 3000 });
             })
             .catch(() => {
-                toast.error(t('calendar.copy_error'), { duration: 2000 });
+                toast.error(t('calendar.copy_error'), { duration: 3000 });
             });
     };
 

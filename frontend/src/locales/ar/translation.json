@@ -310,7 +310,8 @@
     "list_view": "عرض القائمة",
     "grid_view": "عرض الشبكة",
     "address": "العنوان",
-    "placeholder_address": "أدخل عنوانًا صالحًا"
+    "placeholder_address": "أدخل عنوانًا صالحًا",
+    "continue": "Continue"
   },
   "month": {
     "short": {
@@ -1302,7 +1303,11 @@
       "will_generate_link": "سيتم إرسال دعوات الاجتماع من الحساب المتصل المحدد.",
       "will_generate_link_teams": "سيتم إرسال دعوات الاجتماع من الحساب المتصل المحدد.",
       "will_generate_link_zoom": "سيتم إرسال دعوات الاجتماع من الحساب المتصل المحدد."
-    }
+    },
+    "detach_success": "Meeting detached successfully",
+    "detach_error": "Failed to detach meeting",
+    "confirm_detach_title": "Detach Meeting?",
+    "confirm_detach_description": "Changing the platform will remove the existing meeting link. Are you sure?"
   },
   "days": {
     "mon": "الإثنين",
