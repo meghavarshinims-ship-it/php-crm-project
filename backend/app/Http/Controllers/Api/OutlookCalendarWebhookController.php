@@ -106,8 +106,10 @@ class OutlookCalendarWebhookController extends Controller
              $event = $response->json();
              
              $appointment->appointment_title = $event['subject'];
-             // $event['bodyPreview'] might be truncated, but 'body.content' has HTML
-             $appointment->additional_info = $event['bodyPreview'] ?? $appointment->additional_info;
+             
+             // Clean body preview to remove Teams footer
+             $rawBody = $event['bodyPreview'] ?? ($event['body']['content'] ?? '');
+             $appointment->additional_info = $this->cleanOutlookBody($rawBody);
              
              $startIdx = $event['start']['dateTime'];
              $endIdx = $event['end']['dateTime'];
@@ -120,6 +122,23 @@ class OutlookCalendarWebhookController extends Controller
          } else {
              Log::error("Outlook Webhook: Fetch failed", ['error' => $response->body()]);
          }
+    }
+    
+    /**
+     * Remove auto-generated Teams/Outlook footers
+     */
+    private function cleanOutlookBody($text)
+    {
+        if (empty($text)) return '';
+
+        // Remove "Microsoft Teams meeting" footer block
+        // Matches "Microsoft Teams meeting" followed by "Join" or "Meeting ID" until end of string
+        $text = preg_replace('/Microsoft Teams meeting\s+(?:Join|Click here to join|Meeting ID).*/s', '', $text);
+        
+        // Remove separator lines often added by Outlook
+        $text = preg_replace('/________________________________________________________________________________.*/s', '', $text);
+
+        return trim($text);
     }
     
     private function getAccessToken($integration) {
