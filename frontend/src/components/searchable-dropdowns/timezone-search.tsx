@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { cn } from '@/lib/utils'
-import { listTimezones } from '@/features/calendar/api/list-timezone'
+import { listTimezones, listTimezonesPaginated } from '@/features/calendar/api/list-timezone'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
@@ -17,10 +17,17 @@ type Props = {
   useId?: boolean // NEW: Flag to determine if we use ID or name
 }
 
-const useListTimezones = (params: any, lang: string, options?: { enabled: boolean }) => {
-  return useQuery({
+const useListTimezonesInfinite = (params: any, lang: string, options?: { enabled: boolean }) => {
+  return useInfiniteQuery({
     queryKey: ['timezones', params, lang],
-    queryFn: async () => listTimezones(params, lang),
+    queryFn: async ({ pageParam = 1 }) => listTimezonesPaginated({ ...params, page: pageParam }, lang),
+    getNextPageParam: (lastPage: any) => {
+      if (lastPage?.meta?.current_page < lastPage?.meta?.last_page) {
+        return lastPage.meta.current_page + 1
+      }
+      return undefined
+    },
+    initialPageParam: 1,
     enabled: options?.enabled
   })
 }
@@ -55,11 +62,18 @@ export const TimezoneSearch = ({
 
   const [isOpen, setIsOpen] = useState(false)
 
-  const { data: timezonesResponse, isLoading: timezoneLoading } =
-    useListTimezones({
-      name: debouncedSearchValue,
-      limit: 20,
-    }, i18n.language, { enabled: isOpen || !!debouncedSearchValue })
+  const {
+    data,
+    isLoading: timezoneLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage
+  } = useListTimezonesInfinite({
+    name: debouncedSearchValue,
+    limit: 20,
+  }, i18n.language, { enabled: isOpen || !!debouncedSearchValue })
+
+  const timezonesResponse = data?.pages.flatMap(page => page.data) || []
 
   const fetchingValueRef = useRef<string | null>(null)
 
@@ -149,6 +163,9 @@ export const TimezoneSearch = ({
         searchResults={mergedOptions()}
         isLoading={timezoneLoading}
         debounceMs={300}
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        onScrollEnd={() => fetchNextPage()}
       />
     </div>
   )
