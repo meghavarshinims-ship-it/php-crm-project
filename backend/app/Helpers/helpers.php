@@ -935,14 +935,29 @@ function generateICS(array $data)
 
     $uid = uniqid() . '@example.com';
 
+    $method = $data['method'] ?? 'PUBLISH';
+    
     $ics = "BEGIN:VCALENDAR\r\n";
     $ics .= "VERSION:2.0\r\n";
     $ics .= "PRODID:-//Your Company//Appointment Scheduler//EN\r\n";
     $ics .= "CALSCALE:GREGORIAN\r\n";
-    $ics .= "METHOD:PUBLISH\r\n";
+    $ics .= "METHOD:{$method}\r\n";
     $ics .= "BEGIN:VEVENT\r\n";
     $ics .= "UID:$uid\r\n";
     $ics .= "DTSTAMP:" . $dtStamp->format('Ymd\THis\Z') . "\r\n";
+    
+    // Organizer (Host)
+    if (!empty($data['organizer_email'])) {
+        $orgName = $data['organizer_name'] ?? 'Organizer';
+        $ics .= "ORGANIZER;CN=\"" . addcslashes($orgName, '"') . "\":mailto:{$data['organizer_email']}\r\n";
+    }
+    
+    // Attendee (Guest)
+    if (!empty($data['attendee_email'])) {
+        $attName = $data['attendee_name'] ?? 'Guest';
+        $ics .= "ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=\"" . addcslashes($attName, '"') . "\":mailto:{$data['attendee_email']}\r\n";
+    }
+
     $ics .= "DTSTART;TZID=$timezone:" . $dtStart->format('Ymd\THis') . "\r\n";
     $ics .= "DTEND;TZID=$timezone:" . $dtEnd->format('Ymd\THis') . "\r\n";
     $ics .= "SUMMARY:" . addcslashes($title, ",;") . "\r\n";

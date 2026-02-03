@@ -37,14 +37,25 @@ class CalendarAppointmentForContactMail extends Mailable
             : Carbon::parse($this->appointment->end_time, 'UTC')->setTimezone($userTimezone);
 
         // Generate ICS content
+        $organizerName = ($this->employee->first_name ?? '') . ' ' . ($this->employee->last_name ?? '');
+        $attendeeName = $this->contact ? (($this->contact->first_name ?? '') . ' ' . ($this->contact->last_name ?? '')) : 'Guest';
+        $attendeeEmail = $this->contact ? $this->contact->email : null; // Or guest list email if passed differently? No, this mail is usually per contact.
+
         $this->icsContent = generateICS([
             'title'       => $this->appointment->appointment_title ?? 'Appointment with ' . ($this->employee->first_name ?? 'our team'),
-            'description' =>  $this->appointment->additional_info ?? 'Appointment with ' . $this->employee->first_name . ' ' . ($this->employee->last_name ?? ''),
-            'location'    => $this->appointment->person_address ?? 'Online',
+            'description' =>  $this->appointment->additional_info ?? 'Appointment with ' . trim($organizerName),
+            'location'    => $this->appointment->meeting_url ?? $this->appointment->person_address ?? 'Online', // Use link as location for zoom!
             'start_time'  => $startTime,
             'end_time'    => $endTime,
             'timezone'    => $userTimezone,
-            'reminder_minutes' => $this->appointment->reminder_before_minutes
+            'reminder_minutes' => $this->appointment->reminder_before_minutes,
+            
+            // New ICS fields for true invitation
+            'method'           => 'REQUEST',
+            'organizer_name'   => trim($organizerName) ?: 'Host',
+            'organizer_email'  => $this->employee->work_email ?? 'noreply@example.com', // Fallback needed?
+            'attendee_name'    => trim($attendeeName),
+            'attendee_email'   => $attendeeEmail,
         ]);
     }
 
