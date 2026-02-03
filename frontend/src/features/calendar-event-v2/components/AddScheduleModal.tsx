@@ -8,7 +8,7 @@ import { useState, useEffect, ChangeEvent, useRef, useCallback } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, NotebookText, Map, Timer, Loader2, Search } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer, Loader2, Search, Info } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 // ❌ Removed: getAppointmentAvailability (no API-based time slots now)
 // import { getAppointmentAvailability } from "../api/get-calendar-availability"
@@ -1951,7 +1951,7 @@ export default function AddScheduleModal({
                               </div>
                             </PopoverContent>
                           </Popover>
-                          <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link', 'A Google Meet link will be generated automatically.')}</p>
+                          <p className="text-[10px] text-muted-foreground mt-1 ml-1 flex items-center gap-1"><Info className="w-[11px] h-[11px]" />{t('calendar.messages.will_generate_link', 'Meeting invitations will be sent from the selected connected account.')}</p>
                         </div>
                       ) : (
                         <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
@@ -2019,7 +2019,7 @@ export default function AddScheduleModal({
                               </div>
                             </PopoverContent>
                           </Popover>
-                          <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link_teams', 'A Teams meeting link will be generated automatically.')}</p>
+                          <p className="text-[10px] text-muted-foreground mt-1 ml-1 flex items-center gap-1"><Info className="w-[11px] h-[11px]" />{t('calendar.messages.will_generate_link_teams', 'Meeting invitations will be sent from the selected connected account.')}</p>
                         </div>
                       ) : (
                         <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
@@ -2083,7 +2083,7 @@ export default function AddScheduleModal({
                               </div>
                             </PopoverContent>
                           </Popover>
-                          <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link_zoom', 'A Zoom meeting link will be generated automatically.')}</p>
+                          <p className="text-[10px] text-muted-foreground mt-1 ml-1 flex items-center gap-1"><Info className="w-[11px] h-[11px]" />{t('calendar.messages.will_generate_link_zoom', 'Meeting invitations will be sent from the selected connected account.')}</p>
                         </div>
                       ) : (
                         <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">

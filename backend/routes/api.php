@@ -1190,7 +1190,6 @@ Route::prefix('v1')->group(function () {
 
         // Dropbox
         Route::get('dropbox-integration', [DropboxController::class, 'connect'])->name('dropbox.connect');
-        Route::post('dropbox-disconnect', [DropboxController::class, 'disconnect']);
         Route::get('dropbox/auth-url', [DropboxController::class, 'getAuthUrl']);
         Route::get('dropbox/list', [DropboxController::class, 'listFiles']);
         Route::get('dropbox/list-folder', [DropboxController::class, 'listFolders']);

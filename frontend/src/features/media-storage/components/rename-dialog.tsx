@@ -125,7 +125,7 @@ export function RenameDialog({
               htmlFor='fileName'
               className='text-muted-foreground text-sm font-medium mb-1'
             >
-             {t("assets.file_name")}
+             {t("assets.file_name")}<span className='text-red-500 ml-1'>*</span>
             </Label>
             <Input
               id='fileName'

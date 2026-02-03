@@ -40,7 +40,12 @@ export interface SearchableSelectProps {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   disabled?: boolean
+  // Pagination props
+  hasNextPage?: boolean
+  isFetchingNextPage?: boolean
+  onScrollEnd?: () => void
 }
+
 
 export function SearchableSelect({
   options = [],
@@ -60,6 +65,9 @@ export function SearchableSelect({
   open: controlledOpen,
   onOpenChange: setControlledOpen,
   disabled = false,
+  hasNextPage = false,
+  isFetchingNextPage = false,
+  onScrollEnd,
 }: SearchableSelectProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
 
@@ -239,6 +247,28 @@ export function SearchableSelect({
                   </CommandGroup>
                 )}
               </>
+            )}
+            {!showLoading && hasNextPage && (
+              <div
+                ref={(node) => {
+                  if (node && !isFetchingNextPage && onScrollEnd) {
+                    const observer = new IntersectionObserver((entries) => {
+                      if (entries[0].isIntersecting) {
+                        onScrollEnd()
+                      }
+                    })
+                    observer.observe(node)
+                    return () => observer.disconnect()
+                  }
+                }}
+                className='py-2 flex justify-center w-full'
+              >
+                {isFetchingNextPage ? (
+                  <Loader2 className='h-4 w-4 animate-spin text-muted-foreground' />
+                ) : (
+                  <div className='h-1' />
+                )}
+              </div>
             )}
           </CommandList>
         </Command>

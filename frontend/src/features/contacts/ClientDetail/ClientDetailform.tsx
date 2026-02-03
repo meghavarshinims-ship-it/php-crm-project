@@ -408,19 +408,26 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (contact.state_id) {
             setSelectedStateId(contact.state_id);
         }
-        // const obj = contact.custom_fields;
-        // for (const key in obj) {
-        //     form.setValue(`${key}`, obj[key]);
-        // }
 
-        // Set all custom fields at once
-        const obj = contact?.custom_fields;
-        form.setValue(`custom_fields`, customFieldsData);
+        // Merge contact.custom_fields into customFieldsData
+        const obj = contact?.custom_fields || {};
         for (const key in obj) {
-            form.setValue(`custom_fields.${key}`, obj[key] as any);
+            if (obj.hasOwnProperty(key)) {
+                customFieldsData[key] = obj[key];
+            }
         }
 
-    }, [contact]);
+        // Use reset to properly initialize form with all values
+        // This ensures all fields are populated correctly, especially on first load
+        // We wait for customFields.length to ensure metadata is loaded before setting values
+        form.reset({
+            custom_fields: customFieldsData
+        }, {
+            keepDefaultValues: false,
+            keepValues: false
+        });
+
+    }, [contact, customFields.length]);
 
     // Separate effect to ensure tags update when contact.tags changes
     const tagsKey = useMemo(() => {

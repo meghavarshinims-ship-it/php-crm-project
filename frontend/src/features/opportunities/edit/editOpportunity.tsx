@@ -2469,8 +2469,6 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       }
     }
     fetchFields()
-
-    fetchFields()
   }, [i18n.language])
 
 
@@ -2571,10 +2569,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
   const { formState } = form
   useEffect(() => {
-    if (data && !selectDataLoading && !formState.isDirty) {
+    // Wait for both data and custom fields metadata to be loaded before resetting form
+    // This ensures all custom field values are properly initialized on first load
+    if (data && !selectDataLoading && !isLoadingFields && !formState.isDirty) {
       reset(normalizeOpportunityData(data))
     }
-  }, [data, selectDataLoading])
+  }, [data, selectDataLoading, isLoadingFields, customFields.length])
 
   const handleInputTrim = (value: string): string => {
     return value.replace(/^\s+/, '').replace(/\s{2,}/g, ' ')

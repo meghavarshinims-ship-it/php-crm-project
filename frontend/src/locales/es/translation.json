@@ -1182,7 +1182,9 @@
     },
     "messages": {
       "meeting_link_generated": "Enlace de reunión generado exitosamente",
-      "will_generate_link_zoom": "Se generará automáticamente un enlace de reunión de Zoom."
+      "will_generate_link": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada.",
+      "will_generate_link_teams": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada.",
+      "will_generate_link_zoom": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada."
     }
   },
   "days": {
@@ -1869,7 +1871,7 @@
     "all": "Todo"
   },
   "assets": {
-   "header_files": "Archivos",
+    "header_files": "Archivos",
     "connect_storage": "Conectar Tu Almacenamiento",
     "storage_desc": "Elige un proveedor de almacenamiento para comenzar con la gestión de archivos",
     "connect_google_drive": "Conectar Google Drive",
@@ -3856,10 +3858,18 @@
     },
     "common": {
       "connection_failed": "Error de conexión",
+      "connected_successfully": "Cuenta conectada exitosamente",
       "disconnection_failed": "Error de desconexión",
       "disconnected_successfully": "Cuenta desconectada",
       "disconnected_all_successfully": "Se cerró la sesión de todas las cuentas",
-      "failed_sign_out_all": "Error al cerrar sesión de todas las cuentas"
+      "failed_sign_out_all": "Error al cerrar sesión de todas las cuentas",
+      "delete_confirmation": "Confirmación de eliminación",
+      "confirm_delete": "¿Está seguro de que desea eliminar esta configuración?",
+      "cancel": "Cancelar",
+      "something_went_wrong": "Algo salió mal",
+      "manage_integration": "Gestionar integración",
+      "account": "Cuenta",
+      "accounts": "Cuentas"
     },
     "whatsapp": {
       "name": "WhatsApp",
@@ -3921,6 +3931,44 @@
       "green": "VERDE",
       "yellow": "AMARILLO",
       "red": "ROJO"
+    },
+    "slack": {
+      "name": "Slack",
+      "description": "Manténgase actualizado con notificaciones en tiempo real y colaboraciones en equipo al integrar Slack."
+    },
+    "google_maps": {
+      "name": "Google Maps",
+      "description": "Conecte Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas."
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Sincronice los productos, clientes y pedidos de su tienda Shopify sin problemas con su CRM."
+    },
+    "stripe": {
+      "name": "Stripe",
+      "description": "Conecte Stripe para un procesamiento de pagos seguro y eficiente."
+    },
+    "gmail": {
+      "name": "Gmail",
+      "description": "Conecte su cuenta de Gmail para enviar y recibir correos electrónicos directamente dentro del CRM."
+    },
+    "outlook": {
+      "name": "Outlook",
+      "description": "Conecte su cuenta de Outlook para sincronizar correos electrónicos y mantenerse organizado."
+    },
+    "imap_smtp": {
+      "name": "IMAP y SMTP",
+      "description": "Conecte cualquier proveedor de correo electrónico utilizando los protocolos IMAP y SMTP para un control total."
+    },
+    "linqhive": {
+      "name": "Linqhive",
+      "description": "Conecte su cuenta de Linqhive para sincronizar perfiles y datos comerciales.",
+      "config_saved": "Configuración guardada exitosamente",
+      "config_deleted": "Configuración eliminada exitosamente",
+      "delete_failed": "Error al eliminar la configuración",
+      "personal_profile": "Perfil Personal",
+      "business_profile": "Perfil de Negocio",
+      "sync_profile": "Sincronizar Perfil"
     }
   },
   "upload": {

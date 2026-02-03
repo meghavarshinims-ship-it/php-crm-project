@@ -1283,7 +1283,9 @@
     },
     "messages": {
       "meeting_link_generated": "Link da reunião gerado com sucesso",
-      "will_generate_link_zoom": "Um link de reunião Zoom será gerado automaticamente."
+      "will_generate_link": "Os convites para a reunião serão enviados da conta conectada selecionada.",
+      "will_generate_link_teams": "Os convites para a reunião serão enviados da conta conectada selecionada.",
+      "will_generate_link_zoom": "Os convites para a reunião serão enviados da conta conectada selecionada."
     }
   },
   "days": {
@@ -2312,6 +2314,7 @@
       "popup_blocked": "Popup bloqueado. Por favor, permita popups para este site."
     },
     "common": {
+      "connected_successfully": "Conta conectada com sucesso",
       "something_went_wrong": "Algo correu mal",
       "invalid_date": "Data inválida",
       "saving": "A guardar...",
@@ -3902,7 +3905,14 @@
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
       "disconnected_all_successfully": "Signed out from all accounts",
-      "failed_sign_out_all": "Failed to sign out all"
+      "failed_sign_out_all": "Failed to sign out all",
+      "delete_confirmation": "Confirmação de exclusão",
+      "confirm_delete": "Tem certeza de que deseja excluir esta configuração?",
+      "cancel": "Cancelar",
+      "something_went_wrong": "Algo deu errado",
+      "manage_integration": "Gerenciar Integração",
+      "account": "Conta",
+      "accounts": "Contas"
     },
     "whatsapp": {
       "name": "WhatsApp",
@@ -3964,6 +3974,44 @@
       "green": "VERDE",
       "yellow": "AMARELO",
       "red": "VERMELHO"
+    },
+    "slack": {
+      "name": "Slack",
+      "description": "Mantenha-se atualizado com notificações em tempo real e colaborações de equipe integrando o Slack."
+    },
+    "google_maps": {
+      "name": "Google Maps",
+      "description": "Ligue o Google Maps para visualizar a localização de leads e otimizar as suas rotas."
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Sincronize os produtos, clientes e encomendas da sua loja Shopify de forma simples com o seu CRM."
+    },
+    "stripe": {
+      "name": "Stripe",
+      "description": "Ligue o Stripe para um processamento de pagamentos seguro e eficiente."
+    },
+    "gmail": {
+      "name": "Gmail",
+      "description": "Ligue a sua conta Gmail para enviar e receber e-mails diretamente no CRM."
+    },
+    "outlook": {
+      "name": "Outlook",
+      "description": "Ligue a sua conta Outlook para sincronizar e-mails e manter-se organizado."
+    },
+    "imap_smtp": {
+      "name": "IMAP e SMTP",
+      "description": "Ligue qualquer fornecedor de e-mail utilizando os protocolos IMAP e SMTP para controlo total."
+    },
+    "linqhive": {
+      "name": "Linqhive",
+      "description": "Conecte sua conta Linqhive para sincronizar perfis e dados comerciais.",
+      "config_saved": "Configuração salva com sucesso",
+      "config_deleted": "Configuração excluída com sucesso",
+      "delete_failed": "Falha ao excluir configuração",
+      "personal_profile": "Perfil Pessoal",
+      "business_profile": "Perfil Empresarial",
+      "sync_profile": "Sincronizar Perfil"
     }
   },
   "upload": {
