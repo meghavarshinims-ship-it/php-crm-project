@@ -2293,6 +2293,8 @@
       "api_key": "शॉपिफाई API कुंजी",
       "api_secret": "शॉपिफाई API सीक्रेट",
       "shop_domain": "स्टोर डोमेन (जैसे, your-store.myshopify.com)",
+      "access_token": "एक्सेस टोकन (वैकल्पिक)",
+      "enter_access_token": "शॉपिफाई एक्सेस टोकन दर्ज करें (वैकल्पिक)",
       "api_key_required": "API कुंजी आवश्यक है",
       "api_secret_required": "API सीक्रेट आवश्यक है",
       "shop_domain_required": "स्टोर डोमेन आवश्यक है",
