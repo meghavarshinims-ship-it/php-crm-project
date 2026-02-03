@@ -1445,10 +1445,7 @@ export function GoogleDriveConnect() {
             onDisconnect={handleDisconnect}
             isConnecting={isConnecting}
             isDisconnecting={isDisconnecting}
-            credentials={{
-                account: "Connected",
-            }}
-            expiryDate=""
+
         />
     )
 }
@@ -1520,10 +1517,7 @@ export function DropboxConnect() {
             onDisconnect={handleDisconnect}
             isConnecting={isConnecting}
             isDisconnecting={isDisconnecting}
-            credentials={{
-                account: "Connected",
-            }}
-            expiryDate=""
+
         />
     )
 }

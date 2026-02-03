@@ -1143,16 +1143,7 @@ class DropboxController extends Controller
         }
     }
 
-    public function disconnect()
-    {
-        Integration::where('provider', 'dropbox')
-            ->where('master_id', auth()->id())
-            ->where('key', 'credentials')
-            ->delete();
-
-        return response()->json(['message' => 'Disconnected successfully']);
-    }
-
+ 
     public function viewFile($id)
     {
         $status = $this->resolver->status();
