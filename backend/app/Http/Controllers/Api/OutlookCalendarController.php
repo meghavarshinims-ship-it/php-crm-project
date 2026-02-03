@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 class OutlookCalendarController extends Controller
@@ -205,6 +206,21 @@ class OutlookCalendarController extends Controller
                 ]
             );
 
+            // ENABLE TWO-WAY SYNC (Webhook Subscription)
+            try {
+                $savedIntegration = Integration::where('provider', 'outlook_calendar')
+                    ->where('master_id', $userId)
+                    ->where('key', 'credentials')
+                    ->where('connected_account', $email)
+                    ->first();
+
+                if ($savedIntegration) {
+                    $this->setupSubscription($savedIntegration, $tenantIdentifier);
+                }
+            } catch (\Exception $subEx) {
+                 Log::error("Outlook Subscription Setup Failed: " . $subEx->getMessage());
+            }
+
             // Set as default if no default account exists
             if (!Integration::where('provider', 'outlook_calendar')
                     ->where('master_id', $userId)
@@ -224,6 +240,65 @@ class OutlookCalendarController extends Controller
             Log::error('Outlook Callback Exception', ['message' => $e->getMessage()]);
             return response()->json(['error' => 'Internal Server Error'], 500);
         }
+    }
+
+    /**
+     * Setup Outlook Subscription (Webhook)
+     */
+    private function setupSubscription($integration, $tenantIdentifier = null)
+    {
+        $data = json_decode(Crypt::decryptString($integration->value), true);
+        $accessToken = $this->refreshTokenIfNeeded($integration, $data);
+
+        $webhookUrl = config('app.url') . '/api/v1/outlook-calendar/webhook';
+        if ($tenantIdentifier) {
+            $webhookUrl .= '?tenant=' . $tenantIdentifier;
+        }
+        
+        Log::info("Setting up Outlook Subscription at: $webhookUrl");
+
+        // Microsoft Subscription lasts max 4230 minutes (~3 days).
+        // A cron job is usually needed to renew it. 
+        // For now, we subscribe on connect.
+        $expiration = Carbon::now()->addMinutes(4200)->toIso8601String(); 
+
+        $response = Http::withToken($accessToken)->post('https://graph.microsoft.com/v1.0/subscriptions', [
+            'changeType' => 'created,updated,deleted',
+            'notificationUrl' => $webhookUrl,
+            'resource' => 'me/events',
+            'expirationDateTime' => $expiration,
+            'clientState' => 'secret_client_state', 
+        ]);
+
+        if ($response->failed()) {
+            Log::error("Outlook Subscription Failed: " . $response->body());
+            return;
+        }
+
+        $subData = $response->json();
+        $subscriptionId = $subData['id'];
+
+        // Store Subscription ID
+        Integration::updateOrCreate(
+            [
+                'provider' => 'outlook_calendar',
+                'key' => 'outlook_subscription_' . $subscriptionId
+            ],
+            [
+                'master_id' => $integration->master_id,
+                'connected_account' => $integration->connected_account,
+                'value' => Crypt::encryptString(json_encode([
+                    'subscriptionId' => $subscriptionId,
+                    'expirationDateTime' => $subData['expirationDateTime'],
+                    'resource' => 'me/events'
+                ])),
+                'status' => 'connected',
+                'last_sync_at' => now(),
+                'email_name' => 'Outlook Subscription'
+            ]
+        );
+        
+        Log::info("Outlook Subscription Registered: $subscriptionId");
     }
 
     /**
