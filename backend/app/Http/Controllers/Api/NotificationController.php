@@ -123,7 +123,7 @@ class NotificationController extends Controller
                 $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
 
                 return class_exists($modelClass)
-                    && $modelClass::whereKey($item->related_model_id)->exists();
+                    && $modelClass::on('tenant')->whereKey($item->related_model_id)->exists();
             })->values();
 
             /**
@@ -139,7 +139,7 @@ class NotificationController extends Controller
             /**
              * STEP 4: TRANSFORM (LIGHTWEIGHT)
              */
-            $transformed = $filtered->map(function ($item) use ($translate, $lang) {
+           $transformed = $filtered->map(function ($item) use ($translate, $lang) {
 
                 $description = $translate && $item->description
                     ? DynamicTranslator::auto_translate($item->description, $lang)
@@ -147,29 +147,84 @@ class NotificationController extends Controller
 
                 $relatedData = null;
 
-                if ($item->related_model && $item->related_model_id) {
-                    $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
+                if (!$item->related_model || !$item->related_model_id) {
+                    return [
+                        'id'           => $item->id,
+                        'description'  => $description,
+                        'created_at'   => refactorDateTimezoneHuman($item->created_at),
+                        'related_data' => null,
+                    ];
+                }
 
-                    if (class_exists($modelClass)) {
-                        $model = new $modelClass;
-                        $table = $model->getTable();
+                $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
 
-                        if (
-                            Schema::hasColumn($table, 'first_name') &&
-                            Schema::hasColumn($table, 'last_name')
-                        ) {
-                            $record = $modelClass::query()
-                                ->select('first_name', 'last_name')
-                                ->find($item->related_model_id);
+                if (!class_exists($modelClass)) {
+                    return [
+                        'id'           => $item->id,
+                        'description'  => $description,
+                        'created_at'   => refactorDateTimezoneHuman($item->created_at),
+                        'related_data' => null,
+                    ];
+                }
 
-                            if ($record) {
-                                $relatedData = [
-                                    'first_name' => $record->first_name,
-                                    'last_name'  => $record->last_name,
-                                ];
-                            }
-                        }
+                $model = new $modelClass;
+                $table = $model->getTable();
+
+                $schema = Schema::connection('tenant');
+
+                if (!$schema->hasColumn($table, 'first_name') || !$schema->hasColumn($table, 'last_name')) {
+                    return [
+                        'id'           => $item->id,
+                        'description'  => $description,
+                        'created_at'   => refactorDateTimezoneHuman($item->created_at),
+                        'related_data' => null,
+                    ];
+                }
+
+                $select = ['id', 'first_name', 'last_name'];
+
+                if ($schema->hasColumn($table, 'profile_picture')) {
+                    $select[] = 'profile_picture';
+                }
+
+                if ($schema->hasColumn($table, 'contact_id')) {
+                    $select[] = 'contact_id';
+                }
+
+                try {
+                    $record = $modelClass::on('tenant')->select($select)->find($item->related_model_id);
+
+                    if (!$record) {
+                        return [
+                            'id'           => $item->id,
+                            'description'  => $description,
+                            'created_at'   => refactorDateTimezoneHuman($item->created_at),
+                            'related_data' => null,
+                        ];
                     }
+
+                    $profile = null;
+
+                    if (!empty($record->profile_picture)) {
+                        $profile = $record->profile_picture;
+                    } elseif (!empty($record->contact_id)) {
+                        $contact = \App\Models\Tenant\Contact::on('tenant')->find($record->contact_id);
+                        $profile = $contact?->profile;
+                    }
+
+                    $relatedData = [
+                        'first_name' => $record->first_name,
+                        'last_name'  => $record->last_name,
+                        'profile'    => $profile,
+                    ];
+
+                } catch (\Throwable $e) {
+                    \Log::warning('Failed to fetch related_data for notification', [
+                        'notification_id' => $item->id,
+                        'related_model'   => $item->related_model,
+                        'related_model_id'=> $item->related_model_id,
+                        'error'           => $e->getMessage(),
+                    ]);
                 }
 
                 return [

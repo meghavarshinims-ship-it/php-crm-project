@@ -142,6 +142,16 @@ class ContactsController extends Controller
         $baseQuery->applyFilters($data);
 
         // 2. Prepare Data Query (Add Selects, Eager Loads, Sorting)
+        $sortMap = [
+            'first_name' => 'contacts.first_name',
+            'last_name' => 'contacts.last_name',
+            'email' => 'contacts.email',
+            'phone' => 'contacts.phone_no',
+            'created_at' => 'contacts.created_at',
+            'last_contacted_at' => 'contacts.last_contacted_at',
+            'id' => 'contacts.id',
+        ];
+
         $dataQuery = clone $baseQuery;
         $dataQuery->select([
             'contacts.id',
@@ -170,7 +180,7 @@ class ContactsController extends Controller
                         ->select('id', 'model_id', 'model_type', 'file_name', 'disk', 'collection_name');
                 }
             ])
-            ->orderBy('contacts.id', 'desc');
+            ->orderBy($sortMap[$request->get('order_by_field')] ?? 'contacts.created_at', $request->get('order_by', 'desc'));
 
         // 3. Execute Data Query
         if ($request->has('page')) {

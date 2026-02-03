@@ -1167,7 +1167,8 @@ Route::prefix('v1')->group(function () {
 
         // Google drive endpoints
         //----------------------------------
-        Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
+        Route::get('google-drive-integration', [GoogleConnectController::class, 'connect'])->name('google.drive.connect');
+        Route::get('google-connect', [GoogleConnectController::class, 'redirect']);
         Route::post('/drive-disconnect', [GoogleDriveController::class, 'disconnectProvider']);
 
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
@@ -1188,6 +1189,8 @@ Route::prefix('v1')->group(function () {
         Route::get('google-drive/breadcrumbs', [GoogleDriveController::class, 'breadcrumbs']);
 
         // Dropbox
+        Route::get('dropbox-integration', [DropboxController::class, 'connect'])->name('dropbox.connect');
+        Route::post('dropbox-disconnect', [DropboxController::class, 'disconnect']);
         Route::get('dropbox/auth-url', [DropboxController::class, 'getAuthUrl']);
         Route::get('dropbox/list', [DropboxController::class, 'listFiles']);
         Route::get('dropbox/list-folder', [DropboxController::class, 'listFolders']);
