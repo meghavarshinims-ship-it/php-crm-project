@@ -113,7 +113,7 @@ export default function ViewScheduleModal({
             const startDate = parse(start, "MMM dd, yyyy hh:mm a", new Date())
             const endDate = parse(end, "MMM dd, yyyy hh:mm a", new Date())
             return (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 flex-wrap">
                     <div className="font-sm text-gray-600 whitespace-nowrap">{format(startDate, "dd MMM")}</div>
                     <span className="min-w-1 min-h-1 w-1 h-1 rounded-2xl bg-gray-500"></span>
                     <div className="font-sm text-gray-600 whitespace-nowrap">
@@ -439,7 +439,7 @@ export default function ViewScheduleModal({
                                                 href={data.meeting_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="text-blue-600 text-sm underline truncate block"
+                                                className="text-blue-600 text-sm underline break-all"
                                             >
                                                 {data.meeting_url}
                                             </a>

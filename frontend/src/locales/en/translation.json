@@ -1309,9 +1309,9 @@
       "choose_location": "Choose Location"
     },
     "messages": {
-      "meeting_link_generated": "Meeting link generated successfully",
-      "will_generate_link_teams": "A Teams meeting link will be generated automatically.",
-      "will_generate_link_zoom": "A Zoom meeting link will be generated automatically."
+      "meeting_link_generated": "Meeting invitations will be sent from the selected connected account.",
+      "will_generate_link_teams": "Meeting invitations will be sent from the selected connected account.",
+      "will_generate_link_zoom": "Meeting invitations will be sent from the selected connected account."
     }
   },
   "days": {

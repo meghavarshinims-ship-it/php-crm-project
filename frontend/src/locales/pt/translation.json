@@ -1283,7 +1283,9 @@
     },
     "messages": {
       "meeting_link_generated": "Link da reunião gerado com sucesso",
-      "will_generate_link_zoom": "Um link de reunião Zoom será gerado automaticamente."
+      "will_generate_link": "Os convites para a reunião serão enviados da conta conectada selecionada.",
+      "will_generate_link_teams": "Os convites para a reunião serão enviados da conta conectada selecionada.",
+      "will_generate_link_zoom": "Os convites para a reunião serão enviados da conta conectada selecionada."
     }
   },
   "days": {
@@ -2312,6 +2314,7 @@
       "popup_blocked": "Popup bloqueado. Por favor, permita popups para este site."
     },
     "common": {
+      "connected_successfully": "Conta conectada com sucesso",
       "something_went_wrong": "Algo correu mal",
       "invalid_date": "Data inválida",
       "saving": "A guardar...",
