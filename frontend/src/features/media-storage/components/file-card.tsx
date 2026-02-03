@@ -28,17 +28,17 @@ export const FileCard = ({
 }) => {
   const [actionsOpen, setActionsOpen] = useState(false)
   const [isError, setError] = useState(false)
-    const [isLoading, setLoading] = useState(false)
-    const [isRenameOpen, setIsRenameOpen] = useState(false)
+  const [isLoading, setLoading] = useState(false)
+  const [isRenameOpen, setIsRenameOpen] = useState(false)
 
   const { handleDownloadFile, storageProvider } = useMediaStorage()
   const { mutateAsync: deleteFile } = useDeleteFile('file')
-    const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
+  const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
 
-    const { mutateAsync: restore, isPending: loadingRestore } = useRestoreFile()
-    const { mutateAsync: deletePermanent, isPending: loadingDelete } =
-      useDeletePermanent()
-    const { mutateAsync: rename } = useRenameFile()
+  const { mutateAsync: restore, isPending: loadingRestore } = useRestoreFile()
+  const { mutateAsync: deletePermanent, isPending: loadingDelete } =
+    useDeletePermanent()
+  const { mutateAsync: rename } = useRenameFile()
 
   const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
   const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
@@ -70,7 +70,7 @@ export const FileCard = ({
   }
 
 
-    const handleRename = async (newName: string) => {
+  const handleRename = async (newName: string) => {
     try {
       setLoading(true)
       await rename({ id: file.id, name: newName })
@@ -86,12 +86,12 @@ export const FileCard = ({
   }
 
   const handleDelete = async () => {
-      setLoading(true)
+    setLoading(true)
     try {
       await deleteFile(file.id)
       toast.success(t('common.file_move_to_trash'), { duration: 3000 })
     } catch (error) {
-      toast.error(handleApiError(error) ,{ duration: 3000 })
+      toast.error(handleApiError(error), { duration: 3000 })
     } finally {
       setActionsOpen(false)
       setLoading(false)
@@ -109,7 +109,7 @@ export const FileCard = ({
     }
   }
 
-  
+
   const handleDeletePermanent = async () => {
     try {
       await deletePermanent(file.id)
@@ -121,21 +121,21 @@ export const FileCard = ({
         duration: 3000,
       })
     } finally {
-       setActionsOpen(false)
+      setActionsOpen(false)
     }
   }
 
-    const { t } = useTranslation();
+  const { t } = useTranslation();
 
 
   return (
     <div
       className="cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md relative"
       onClick={() => {
-      if (ext !== 'unknown' && ext !== 'vnd.google-apps.folder') {
-        onSelect?.(file)
-      }
-    }}
+        if (ext !== 'unknown' && ext !== 'vnd.google-apps.folder') {
+          onSelect?.(file)
+        }
+      }}
     >
       <div>
         <div className="relative aspect-video flex items-center justify-center">
@@ -147,9 +147,8 @@ export const FileCard = ({
               alt={file.name}
               referrerPolicy="no-referrer"
               onError={() => setError(true)}
-              className={`${
-                isValidImage ? 'h-full w-full object-cover' : 'w-15 object-cover'
-              }`}
+              className={`${isValidImage ? 'h-full w-full object-cover' : 'w-15 object-cover'
+                }`}
             />
           )}
           {!isError && file.type === 'Video' && (
@@ -168,11 +167,11 @@ export const FileCard = ({
               </p>
               <p className="text-xs xl:text-sm text-gray-500">
                 {file.format} • {file.size}
-              </p> 
+              </p>
             </div>
-          <span className="ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block">
+            <span className="ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block">
               {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? t(`common.fileTypes.${file.type}`) : t('common.folder')}
-            </span> 
+            </span>
           </div>
         </div>
       </div>
@@ -196,12 +195,12 @@ export const FileCard = ({
           >
             {!isTrashEnabled ? (
               <>
-                <button 
+                <button
                   onClick={() => {
-            
+
                     setIsRenameOpen(true)
                   }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50">
+                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#252525] hover:bg-gray-100">
                   <PencilLine className="h-4 w-4" />{t("assets.rename")}
                 </button>
                 <button
@@ -209,7 +208,7 @@ export const FileCard = ({
                     onCopyLink?.(file.url ?? '')
                     setActionsOpen(false)
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[#64748B] hover:bg-gray-50"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[#252525] hover:bg-gray-100"
                 >
                   <Copy className="h-4 w-4" />
                   {t("assets.copy_url")}
@@ -219,28 +218,28 @@ export const FileCard = ({
                     setActionsOpen(false)
                     await handleDownloadFile(file.id, file.name)
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[#64748B] hover:bg-gray-50"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[#252525] hover:bg-gray-100"
                 >
                   <Download className="h-4 w-4" />
-                     {t("assets.download")}
+                  {t("assets.download")}
                 </button>
                 <button
                   onClick={handleDelete}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50"
-                      disabled={isLoading}
-                  >
-                    {isLoading ? (
-                      <LoaderCircle className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-4 w-4" />
-                    )}
-                 {t("assets.move_to_trash")}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#252525] hover:bg-gray-100"
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <LoaderCircle className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
+                  {t("assets.move_to_trash")}
                 </button>
               </>
             ) : (
               <>
-               <button
-                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                <button
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#252525] hover:bg-gray-100'
                   onClick={async () => {
                     await handleRestore?.().finally(() =>
                       setActionsOpen(false)
@@ -253,25 +252,25 @@ export const FileCard = ({
                   ) : (
                     <RotateCcw className='h-4 w-4 rotate-18' />
                   )}
-                   {t("assets.restore")}
+                  {t("assets.restore")}
                 </button>
 
                 {storageProvider?.provider !== 'DROPBOX' && (
-                <button
-                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
-                  onClick={() => {
-                  setConfirmDeleteDialog(true)
-                }}
-                  disabled={loadingDelete}
-                >
-                  {loadingDelete ? (
-                    <LoaderCircle className='h-4 w-4 animate-spin' />
-                  ) : (
-                     <Trash2 className='h-4 w-4' />
-                  )}
-                 
-                   {t("assets.delete")}
-                </button>
+                  <button
+                    className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#252525] text-red-400 hover:bg-gray-100'
+                    onClick={() => {
+                      setConfirmDeleteDialog(true)
+                    }}
+                    disabled={loadingDelete}
+                  >
+                    {loadingDelete ? (
+                      <LoaderCircle className='h-4 w-4 animate-spin' />
+                    ) : (
+                      <Trash2 className='h-4 w-4' />
+                    )}
+
+                    {t("assets.delete")}
+                  </button>
                 )}
               </>
             )}
@@ -280,21 +279,21 @@ export const FileCard = ({
       </div>
 
 
-        <RenameDialog
-          open={isRenameOpen}
-          onOpenChange={setIsRenameOpen}
-          currentFileName={file.name}
-          onRename={handleRename}
-          isLoading={isLoading}
-        />
+      <RenameDialog
+        open={isRenameOpen}
+        onOpenChange={setIsRenameOpen}
+        currentFileName={file.name}
+        onRename={handleRename}
+        isLoading={isLoading}
+      />
       {isTrashEnabled && (
-              <DeleteConfirmDialog
-                open={confirmDeleteDialog}
-                onOpenChange={setConfirmDeleteDialog}
-                itemName={file?.name}
-                onConfirm={handleDeletePermanent}
-                isLoading={loadingDelete}
-              />
+        <DeleteConfirmDialog
+          open={confirmDeleteDialog}
+          onOpenChange={setConfirmDeleteDialog}
+          itemName={file?.name}
+          onConfirm={handleDeletePermanent}
+          isLoading={loadingDelete}
+        />
       )}
 
     </div>

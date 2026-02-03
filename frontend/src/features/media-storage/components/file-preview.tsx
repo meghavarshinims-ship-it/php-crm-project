@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { useDownloadFile } from '../hooks/useDownload'
 //import useStorageParam from '../hooks/useStorageParam'
 import { fileIcons } from '../types'
-import { Video, File, FileAudio, FileImage} from 'lucide-react'
+import { Video, File, FileAudio, FileImage } from 'lucide-react'
 import { useState } from 'react'
 import { FileItem } from '../types'
 import { useTranslation } from "react-i18next";
@@ -48,42 +48,42 @@ export function FilePreviewModal({
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(file.url as string)
-      toast.success( t("assets.link_copied"), { duration: 2000 })
+      toast.success(t("assets.link_copied"), { duration: 2000 })
     } catch (_) {
       toast.error(t('common.failed_to_copy_link'), { duration: 2000 })
     }
   }
 
 
-  
-      const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
-      const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
-      const previewDropboxTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff']
-    
-      const ext = file.format?.toLowerCase() || ''
-    
-      // Default → icon or placeholder
-      let imageSrc =
-        fileIcons[ext] ||
-        'https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image'
-    
-      let isValidImage = false
-      if (file.fromType === 'FENTRY') {
-        if (previewFentryTypes.includes(ext) && file.url) {
-          imageSrc = file.url
-          isValidImage = true
-        }
-      } else if (file.fromType?.toUpperCase() === 'GDRIVE' || file.fromType?.toUpperCase() === 'GOOGLE_DRIVE') {
-        if ((previewGdriveTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
-          imageSrc = file.thumbnail
-          isValidImage = true
-        }
-      } else if (file.fromType?.toUpperCase() === 'DROPBOX') {
-        if ((previewDropboxTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
-          imageSrc = file.thumbnail
-          isValidImage = true
-        }
-      }
+
+  const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
+  const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
+  const previewDropboxTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff']
+
+  const ext = file.format?.toLowerCase() || ''
+
+  // Default → icon or placeholder
+  let imageSrc =
+    fileIcons[ext] ||
+    'https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image'
+
+  let isValidImage = false
+  if (file.fromType === 'FENTRY') {
+    if (previewFentryTypes.includes(ext) && file.url) {
+      imageSrc = file.url
+      isValidImage = true
+    }
+  } else if (file.fromType?.toUpperCase() === 'GDRIVE' || file.fromType?.toUpperCase() === 'GOOGLE_DRIVE') {
+    if ((previewGdriveTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
+      imageSrc = file.thumbnail
+      isValidImage = true
+    }
+  } else if (file.fromType?.toUpperCase() === 'DROPBOX') {
+    if ((previewDropboxTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
+      imageSrc = file.thumbnail
+      isValidImage = true
+    }
+  }
 
 
   const dateObj = file.timestamp ? new Date(file.timestamp) : null;
@@ -95,10 +95,17 @@ export function FilePreviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent hideClose className='w-full max-w-4xl gap-0 p-0 max-h-[calc(100vh-100px)] overflow-auto'>
+      <DialogContent hideClose className='w-full max-w-4xl gap-0 p-0 max-h-[calc(100vh-100px)] overflow-hidden'>
         {/* Header */}
-        <DialogHeader className='flex flex-row items-center justify-between space-y-0 p-6 pb-4'>
-          <h2 className='text-xl font-semibold text-gray-900'>{file.name}</h2>
+        <DialogHeader className='flex flex-row items-center justify-between space-y-0 p-6 pb-4 overflow-hidden'>
+          <div className='flex items-center min-w-0 text-xl font-semibold text-gray-900'>
+            <span className="truncate">
+              {file.name.lastIndexOf('.') !== -1 ? file.name.substring(0, file.name.lastIndexOf('.')) : file.name}
+            </span>
+            <span className="whitespace-nowrap">
+              {file.name.lastIndexOf('.') !== -1 ? file.name.substring(file.name.lastIndexOf('.')) : ''}
+            </span>
+          </div>
           <Button
             variant='ghost'
             size='sm'
@@ -110,40 +117,40 @@ export function FilePreviewModal({
         </DialogHeader>
 
         {/* Preview */}
-       <div className='px-3 sm:px-6 pb-4 h-full overflow-hidden'>
-  <div className='relative overflow-hidden rounded-lg bg-gray-50 h-full'>
+        <div className='px-3 sm:px-6 pb-4 h-full overflow-hidden'>
+          <div className='relative overflow-hidden rounded-lg bg-gray-50 h-full'>
 
-    {isError ? (
-      <div className="h-full w-full object-cover"><ErrorFallback type={file.type} /></div>
-    ) : (
+            {isError ? (
+              <div className="h-full w-full object-cover"><ErrorFallback type={file.type} /></div>
+            ) : (
 
-      isValidImage ? (
- 
-        <img
-          src={imageSrc}
-          alt={file.name}
-          referrerPolicy="no-referrer"
-          onError={() => setError(true)}
-          className="h-full w-auto m-auto object-cover"
-        />
-      ) : (
-       
-        <div className="h-50 w-50 p-2 flex items-center justify-center mx-auto">
-          <img
-            src={imageSrc}
-            alt={file.name}
-            referrerPolicy="no-referrer"
-            onError={() => setError(true)}
-            className="w-30 object-cover"
-          />
+              isValidImage ? (
+
+                <img
+                  src={imageSrc}
+                  alt={file.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => setError(true)}
+                  className="h-full w-auto m-auto object-cover"
+                />
+              ) : (
+
+                <div className="h-50 w-50 p-2 flex items-center justify-center mx-auto">
+                  <img
+                    src={imageSrc}
+                    alt={file.name}
+                    referrerPolicy="no-referrer"
+                    onError={() => setError(true)}
+                    className="w-30 object-cover"
+                  />
+                </div>
+              )
+
+            )}
+
+
+          </div>
         </div>
-      )
-
-    )}
-
-
-  </div>
-</div>
 
 
         {/* File Info */}
