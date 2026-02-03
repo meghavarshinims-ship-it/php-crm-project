@@ -110,9 +110,19 @@ export default function IntegrationCard({
                                     }`}
                             >
                                 {!isLoading && !isConnecting && !isDisconnecting && (
-                                    isConnected ? <Settings className="w-4 h-4 mr-2" /> : <Link2 className="w-4 h-4 mr-2 opacity-70" />
+                                    isConnected ? (
+                                        ["whatsapp", "google_maps", "stripe", "linqhive", "dropbox", "google_drive"].includes(integrationId || "")
+                                            ? <Link2 className="w-4 h-4 mr-2" />
+                                            : <Settings className="w-4 h-4 mr-2" />
+                                    ) : (
+                                        <Link2 className="w-4 h-4 mr-2 opacity-70" />
+                                    )
                                 )}
-                                {isConnected ? (t('integrations.common.manage_integration') || "Manage Integration") : getButtonText(name)}
+                                {isConnected ? (
+                                    ["whatsapp", "google_maps", "stripe", "linqhive", "dropbox", "google_drive"].includes(integrationId || "")
+                                        ? t('software_integration.disconnect')
+                                        : (t('integrations.common.manage_integration') || "Manage Integration")
+                                ) : getButtonText(name)}
                             </Button>
                         )
                     )}
