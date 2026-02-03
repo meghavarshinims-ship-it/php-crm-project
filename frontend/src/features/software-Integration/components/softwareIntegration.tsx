@@ -927,18 +927,18 @@ export function TeamsConnect() {
     return (
         <>
             <IntegrationCard
-                name={t('integrations.microsoft_teams.name')}
+                name={t('integrations.teams.name')}
                 icon={<img src={TeamsIcon} alt="Teams" className="w-10 h-10" />}
                 description={
                     activeAccount
                         ? t('software_integration.connected_to_account', { account: activeAccount.email })
-                        : t('integrations.microsoft_teams.description')
+                        : t('integrations.teams.description')
                 }
                 isConnected={hasAccounts}
                 isLoading={loading}
                 isConnecting={connecting}
                 onConnect={handleConnect}
-                integrationId="microsoft_teams"
+                integrationId="teams"
                 connectedCount={accounts.length}
                 customAction={hasAccounts ? (
                     <Popover>
@@ -1445,10 +1445,7 @@ export function GoogleDriveConnect() {
             onDisconnect={handleDisconnect}
             isConnecting={isConnecting}
             isDisconnecting={isDisconnecting}
-            credentials={{
-                account: "Connected",
-            }}
-            expiryDate=""
+
         />
     )
 }
@@ -1520,10 +1517,7 @@ export function DropboxConnect() {
             onDisconnect={handleDisconnect}
             isConnecting={isConnecting}
             isDisconnecting={isDisconnecting}
-            credentials={{
-                account: "Connected",
-            }}
-            expiryDate=""
+
         />
     )
 }
