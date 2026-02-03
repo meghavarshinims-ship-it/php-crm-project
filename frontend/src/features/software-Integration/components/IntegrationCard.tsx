@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ReactNode } from "react";
 import { usePermissionStore } from "@/stores/permissionStore";
-import { Link2 } from "lucide-react"
+import { Link2, User, Settings } from "lucide-react"
 import { useTranslation } from "react-i18next";
 
 type IntegrationCardProps = {
@@ -13,11 +13,11 @@ type IntegrationCardProps = {
     isLoading?: boolean;
     isConnecting?: boolean;
     isDisconnecting?: boolean;
-    credentials?: Record<string, string | ReactNode>;
-    onConnect: () => void;
-    onDisconnect: () => void;
-    expiryDate?: string;
+    onConnect?: () => void;
+    onDisconnect?: () => void;
     integrationId?: string;
+    customAction?: ReactNode;
+    connectedCount?: number;
 };
 
 
@@ -29,113 +29,95 @@ export default function IntegrationCard({
     isLoading = false,
     isConnecting = false,
     isDisconnecting = false,
-    //credentials,
     onConnect,
     onDisconnect,
-    // expiryDate
-    integrationId
+    integrationId,
+    customAction,
+    connectedCount
 }: IntegrationCardProps) {
     const { t } = useTranslation();
+    const permission = usePermissionStore((state) => state.permissions);
+
     const getButtonText = (moduleName: string) => {
         if (isLoading) return t('software_integration.checking');
         if (isConnecting) return t('software_integration.connecting');
         if (isDisconnecting) return t('software_integration.disconnecting');
-        if (isConnected && (moduleName === "Twilio" || moduleName === "SMTP & IMAP" || moduleName === "Shopify")) return t('software_integration.view_details');
+
+        // Special case for modules that open a dialog
+        const needsDetails = ["Twilio", "SMTP & IMAP", "Shopify"].includes(moduleName);
+        if (isConnected && needsDetails) return t('software_integration.view_details');
+
         return isConnected ? t('software_integration.disconnect') : t('software_integration.connect');
     };
 
-    // const getStatusColor = () => {
-    //     if (isLoading) return "text-gray-500";
-    //     return isConnected ? "text-green-600" : "text-gray-600";
-    // };
-    const permission = usePermissionStore((state) => state.permissions);
     return (
-        <div className="flex items-left justify-left">
-            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
-                <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
-                    {/* Icon with status indicator */}
-                    <div className="relative mb-4">
-                        <div className={`${integrationId === "whatsapp" ? "bg-green-500 text-white" : "bg-white text-blue-500 border border-blue-100"} p-3 rounded-lg shadow-md w-16 h-16 flex items-center justify-center`}>
+        <Card className="flex flex-col h-full shadow-sm hover:shadow-md transition-shadow duration-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <CardContent className="flex flex-col px-6 h-full">
+                {/* Header Section: Icon and Status Badge */}
+                <div className="flex justify-between items-start mb-4">
+                    <div className={`p-3 rounded-xl shadow-sm border ${integrationId === "whatsapp"
+                        ? "bg-[#fff] text-white border-transparent"
+                        : "bg-white text-slate-600 border-slate-100"
+                        }`}>
+                        <div className="w-8 h-8 flex items-center justify-center [&>img]:w-8 [&>img]:h-8 [&>svg]:w-8 [&>svg]:h-8">
                             {icon}
                         </div>
-                        {/* {!isLoading && (
-                            <div
-                                className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${isConnected ? "bg-green-500" : "bg-gray-400"
-                                    }`}
-                            />
-                        )} */}
                     </div>
 
-                    {/* Title + Status */}
-                    <div>
-                        <h2 className="text-xl font-semibold ">{name}</h2>
-                        {/* <p
-                            className={`text-sm mt-1  ${getStatusColor()}`}
-                        >
-                            {isLoading
-                                ? "Checking status..."
-                                : isConnected
-                                    ? "Connected"
-                                    : "Not Connected"}
-                        </p> */}
-                    </div>
-
-                    {/* Credentials Info */}
-                    {/* {isConnected && credentials && (
-                        <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
-                            {Object.entries(credentials).map(([key, value]) => (
-                                <div
-                                    key={key}
-                                    className="flex justify-between items-center"
-                                >
-                                    <span className="text-sm text-gray-600  capitalize">
-                                        {key}:
-                                    </span>
-                                    <span className="text-sm font-medium ">
-                                        {value}
-                                    </span>
-                                </div>
-                            ))}
+                    {!isLoading && (
+                        <div className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wide uppercase flex items-center gap-1.5 border ${isConnected
+                            ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                            : "bg-slate-50 text-slate-500 border-slate-200"
+                            }`}>
+                            <div className={`w-1.5 h-1.5 rounded-full ${isConnected ? "bg-emerald-500" : "bg-slate-400"}`} />
+                            {isConnected ? "CONNECTED" : "NOT CONNECTED"}
                         </div>
-                    )} */}
+                    )}
+                </div>
 
-                    {/* Description */}
-                    <p className="text-gray-600 text-sm leading-relaxed mb-3">
+                {/* Content Section */}
+                <div className="flex-grow flex flex-col">
+                    <h3 className="text-lg font-bold text-slate-900 mb-2">
+                        {name}
+                    </h3>
+                    <div className="text-slate-500 text-sm leading-relaxed mb-3">
                         {description}
-                    </p>
+                    </div>
 
-                    <hr />
-
-                    {/* Action Button */}
-                    {permission.includes('settings.software_integration.add') &&
-                        <Button
-                            className={`w-fit font-medium py-2 rounded-md ${(name === "Twilio" || name === "SMTP & IMAP" || name === "Shopify")
-                                ? "bg-background hover:bg-blue-700 text-black hover:text-white"
-                                : isConnected
-                                    ? "bg-red-600 hover:bg-red-700 text-white"
-                                    : "bg-background hover:bg-blue-700 text-black hover:text-white"
-                                }`}
-                            onClick={isConnected ? onDisconnect : onConnect}
-                            disabled={isLoading || isConnecting || isDisconnecting}
-                        >
-                            {isConnected ? (
-                                <Link2 className="w-5 h-5 mr-2" />
-                            ) : (
-                                <Link2 className="w-5 h-5 mr-2" />
-                            )}
-                            {getButtonText(name)}
-                        </Button>
-                    }
-
-                    {/* {isConnected && expiryDate && (
-                        <div className="w-full text-center">
-                            <p className="text-xs text-gray-500 ">
-                                Token expires: {expiryDate}
-                            </p>
+                    {/* Connected Accounts Badge - Only if connected and count > 0 */}
+                    {isConnected && (connectedCount !== undefined && connectedCount > 0) && (
+                        <div className="mt-auto pt-2 pb-1">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold border border-blue-100">
+                                <User className="w-3.5 h-3.5" />
+                                {connectedCount} {connectedCount === 1 ? (t('integrations.common.account') || 'Account') : (t('integrations.common.accounts') || 'Accounts')}
+                            </div>
                         </div>
-                    )} */}
-                </CardContent>
-            </Card>
-        </div>
+                    )}
+                </div>
+
+                <div className="mt-4 pt-5 border-t border-slate-100">
+                    {customAction ? (
+                        customAction
+                    ) : (
+                        permission.includes('settings.software_integration.add') && (
+                            <Button
+                                onClick={isConnected ? onDisconnect : onConnect}
+                                disabled={isLoading || isConnecting || isDisconnecting}
+                                variant={isConnected ? "secondary" : "default"}
+                                className={`w-full h-10 font-medium rounded-lg transition-all ${!isConnected
+                                    ? "bg-primary hover:bg-primary/90 text-white shadow-sm"
+                                    : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900"
+                                    }`}
+                            >
+                                {!isLoading && !isConnecting && !isDisconnecting && (
+                                    isConnected ? <Settings className="w-4 h-4 mr-2" /> : <Link2 className="w-4 h-4 mr-2 opacity-70" />
+                                )}
+                                {isConnected ? (t('integrations.common.manage_integration') || "Manage Integration") : getButtonText(name)}
+                            </Button>
+                        )
+                    )}
+                </div>
+            </CardContent>
+        </Card>
     );
 }

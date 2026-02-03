@@ -1,5 +1,3 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import OutlookIcon from '@/assets/softwareIntegration/OutlookIcon.svg';
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -8,8 +6,7 @@ import {
     getOutlookStatus,
     disconnectOutlook
 } from "@/api/gmailoutlook";
-import { usePermissionStore } from "@/stores/permissionStore";
-import { ChevronDown, Link2 } from "lucide-react"
+import { Settings } from "lucide-react"
 import { useTranslation } from "react-i18next";
 import { activateEmail, disconnectSelectedAccount, getConnectedAccountsByProvider } from "@/api/emailApi";
 import AccountList, { Account } from "@/features/email/AccountList";
@@ -17,6 +14,8 @@ import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { AccountListSkeleton } from "@/features/email/AccountListSkeleton";
 import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog";
+import IntegrationCard from "./IntegrationCard";
+import { Button } from "@/components/ui/button";
 
 
 export default function OutlookIntegration() {
@@ -25,7 +24,6 @@ export default function OutlookIntegration() {
 
     const [loading, setLoading] = useState(true);
     const [connecting, setConnecting] = useState(false);
-    const [disconnecting, setDisconnecting] = useState(false);
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
@@ -69,14 +67,10 @@ export default function OutlookIntegration() {
 
         try {
             setDisconnectLoading(true);
-
             await disconnectSelectedAccount(selectedAccount.email);
-
             toast.success("Account disconnected successfully", { duration: 3000 });
-
             setConfirmOpen(false);
             setSelectedAccount(null);
-
             await loadOutlookAccounts();
             await checkOutlookStatus();
         } catch (err) {
@@ -90,15 +84,9 @@ export default function OutlookIntegration() {
     const confirmSignOutAll = async () => {
         try {
             setSignOutAllLoading(true);
-
             await disconnectOutlook(); // backend signout-all for outlook
-
             setAccounts([]);
-
-            toast.success("Signed out from all accounts", {
-                duration: 2000,
-            });
-
+            toast.success("Signed out from all accounts", { duration: 2000 });
             setSignOutAllOpen(false);
         } catch (err) {
             console.error("Sign out all failed", err);
@@ -174,13 +162,8 @@ export default function OutlookIntegration() {
         try {
             setConnecting(true);
             const authData = await getOutlookAuthUrl();
-
             window.open(authData.url, "_blank", "noopener,noreferrer");
-
-            toast.success("Outlook login opened in new tab", {
-                id: "outlook-connect",
-                duration: 2000,
-            });
+            toast.success("Outlook login opened in new tab", { id: "outlook-connect", duration: 2000 });
         } catch (error: any) {
             toast.error("Outlook login failed");
         } finally {
@@ -188,269 +171,87 @@ export default function OutlookIntegration() {
         }
     };
 
-    // Disconnect Outlook
-    const handleOutlookDisconnect = async () => {
-        try {
-            setDisconnecting(true);
-            await disconnectOutlook();
-            toast.success(t('software_integration.gmail_outlook.disconnected'), { duration: 3000 });
-            await checkOutlookStatus();
-            await loadOutlookAccounts();
-        } catch (error: any) {
-            console.error('Failed to disconnect Outlook:', error);
-            const errorMessage = error.response?.data?.message || t('software_integration.gmail_outlook.disconnect_failed');
-            toast.error(errorMessage, { duration: 3000 });
-        } finally {
-            setDisconnecting(false);
-        }
-    };
-
-    /* const formatConnectedDate = (dateString: string) => {
-         try {
-             return new Date(dateString).toLocaleDateString('en-US', {
-                 year: 'numeric',
-                 month: 'short',
-                 day: 'numeric',
-                 hour: '2-digit',
-                 minute: '2-digit'
-             });
-         } catch {
-             return 'Invalid date';
-         }
-     };
-     */
-
-    const EmailCard = ({
-        title,
-        icon,
-        outlookStatus,
-        onConnect,
-        connecting,
-        description,
-    }: {
-        title: string;
-        icon: React.ReactNode;
-        outlookStatus: { id: number | null } | null,
-        // connected: boolean;
-
-        onConnect: () => void;
-        onDisconnect: () => void;
-        connecting: boolean;
-        disconnecting: boolean;
-        description: string;
-    }) => {
-        const permission = usePermissionStore((state) => state.permissions);
-
-        return (
-            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4">
-                <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
-                    <div className="relative mb-4">
-                        <div className="text-white p-3 rounded-lg shadow-md w-16 h-16 flex items-center">
-                            {icon}
-                        </div>
-                        {/* {!loading && (
-                            <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
-                                outlookStatus?.id ? 'bg-green-500' : 'bg-gray-400'
-                            }`}>
-                            </div>
-                        )} */}
-                    </div>
-
-                    <div>
-                        <h2 className="text-xl font-semibold ">{title}</h2>
-                        {/* <p className={`text-sm mt-1  ${outlookStatus?.id ? 'text-green-600' : 'text-gray-600'}`}>
-                            {loading ? 'Checking status...' :
-                                outlookStatus?.id ? 'Connected' : 'Not Connected'}
-                        </p> */}
-                        {/*employeeName && (
-                            <p className="text-xs text-gray-500  mt-1">
-                                Employee: {employeeName}
-                            </p>
-                        )*/}
-                    </div>
-
-                    {/*outlookStatus?.id  && (
-                        <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-600 ">Email:</span>
-                                <span className="text-sm font-medium  truncate ml-2">{email}</span>
-                            </div>
-                            {connectedAt && (
-                                <div className="flex justify-between items-center">
-                                    <span className="text-sm text-gray-600 ">Connected:</span>
-                                    <span className="text-sm font-medium ">{formatConnectedDate(connectedAt)}</span>
-                                </div>
-                            )}
-                            {webhookStatus && (
-                                <div className="flex justify-between items-center">
-                                    <span className="text-sm text-gray-600 ">Webhook:</span>
-                                    <span className={`text-sm font-medium  ${
-                                        webhookStatus === 'active' ? 'text-green-600' : 'text-red-600'
-                                    }`}>
-                                        {webhookStatus}
-                                    </span>
-                                </div>
-                            )}
-                        </div>
-                    )*/}
-
-                    <p className="text-gray-600 text-sm leading-relaxed text-left">
-                        {outlookStatus?.id
-                            ? t('software_integration.gmail_outlook.connected_description', { title })
-                            : description
-                        }
-                    </p>
-
-                    <hr />
-
-                    {/* {permission.includes('settings.software_integration.add') &&
-                        <Button
-                            className={`w-fit font-medium py-2 rounded-md ${outlookStatus?.id
-                                ? 'bg-red-600 hover:bg-red-700 text-white'
-                                : 'bg-background hover:bg-blue-700 text-black hover:text-white'
-                                }`}
-                            onClick={outlookStatus?.id ? onDisconnect : onConnect}
-                            disabled={loading || connecting || disconnecting}
-                        >
-                            {outlookStatus?.id ? (
-                                <Link2 className="w-5 h-5 mr-2" />
-                            ) : (
-                                <Link2 className="w-5 h-5 mr-2" />
-                            )}
-                            {loading ? t('software_integration.checking') :
-                                connecting ? t('software_integration.connecting') :
-                                    disconnecting ? t('software_integration.disconnecting') :
-                                        outlookStatus?.id ? t('software_integration.disconnect') : t('software_integration.connect')}
-                        </Button>
-                    } */}
-
-                    {permission.includes('settings.software_integration.add') && (
-                        <div className="flex items-center justify-between gap-3">
-                            {/* CONNECT / DISCONNECT BUTTON */}
-                            {!hasAccounts && (
-                                <Button
-                                    onClick={onConnect}
-                                    disabled={loading || connecting}
-                                    className="font-medium py-2 rounded-md
-      bg-background hover:bg-blue-700 text-black hover:text-white"
-                                >
-                                    <Link2 className="w-5 h-5 mr-2" />
-                                    {loading
-                                        ? t("software_integration.checking")
-                                        : connecting
-                                            ? t("software_integration.connecting")
-                                            : t("software_integration.connect")}
-                                </Button>
-                            )}
-
-                            {/* MANAGE ACCOUNTS BUTTON */}
-                            {hasAccounts && (
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                        <Button
-                                            variant="outline"
-                                            disabled={switching}
-                                            className="flex items-center gap-2"
-                                        >
-                                            {switching
-                                                ? t("software_integration.gmail_outlook.switching")
-                                                : `${t("software_integration.gmail_outlook.manage_account")}`}
-                                            <ChevronDown className="w-4 h-4" />
-                                        </Button>
-                                    </PopoverTrigger>
-
-                                    <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
-                                        {loading ? (
-                                            <AccountListSkeleton />
-                                        ) : (
-                                            <AccountList
-                                                accounts={accounts}
-                                                onActivate={async (acc) => {
-                                                    setSwitching(true);
-                                                    toast.loading(t("software_integration.gmail_outlook.switch_account"), { id: "switch" });
-
-                                                    try {
-                                                        await activateEmail(acc.email);
-                                                        await loadOutlookAccounts();
-                                                        toast.success(`Switched to ${acc.email}`, {
-                                                            id: "switch",
-                                                            duration: 2000,
-                                                        });
-                                                    } catch {
-                                                        toast.error("Failed to switch account", { id: "switch" });
-                                                    } finally {
-                                                        setSwitching(false);
-                                                    }
-                                                }}
-                                                onDisconnect={(acc) => {
-                                                    setSelectedAccount(acc);
-                                                    setConfirmOpen(true);
-                                                }}
-                                                onAddAccount={handleOutlookLogin}
-                                                onSignOutAll={() => setSignOutAllOpen(true)}
-                                            />
-                                        )}
-                                    </PopoverContent>
-                                </Popover>
-                            )}
-                        </div>
-                    )}
-
-                    {/* <AccountList
-                        accounts={accounts}
-                        title="Outlook Accounts"
-                        onActivate={async (acc) => {
-                            toast.loading("Redirecting to Gmail...", { id: "gmail-connect" });
-                            try {
-                                await activateEmail(acc.email);
-                                await loadOutlookAccounts();
-                                toast.success(`Switched to ${acc.email}`, { id: "gmail-connect", duration: 2000 });
-                            } catch {
-                                toast.error("Failed to activate account");
-                            }
-                        }}
-                        onDisconnect={(acc) => {
-                            setSelectedAccount(acc);
-                            setConfirmOpen(true);
-                        }}
-                    /> */}
-
-                    <DisconnectConfirmDialog
-                        open={confirmOpen}
-                        email={selectedAccount?.email ?? null}
-                        loading={disconnectLoading}
-                        onCancel={() => {
-                            setConfirmOpen(false);
-                            setSelectedAccount(null);
-                        }}
-                        onConfirm={confirmDisconnect}
-                    />
-
-                    <SignOutAllConfirmDialog
-                        open={signOutAllOpen}
-                        loading={signOutAllLoading}
-                        onCancel={() => setSignOutAllOpen(false)}
-                        onConfirm={confirmSignOutAll}
-                    />
-
-                </CardContent>
-            </Card>
-        );
-    };
-
     return (
         <div className="flex items-left justify-left">
-            <EmailCard
-                title={t('software_integration.gmail_outlook.outlook_title')}
-                icon={<img src={OutlookIcon} alt="Outlook" className="" />}
-                outlookStatus={outlookStatus}
-
+            <IntegrationCard
+                name={t('software_integration.gmail_outlook.outlook_title')}
+                icon={<img src={OutlookIcon} alt="Outlook" className="w-10 h-10" />}
+                description={
+                    outlookStatus?.id
+                        ? t('software_integration.gmail_outlook.connected_description', { title: t('software_integration.gmail_outlook.outlook_title') })
+                        : t('software_integration.gmail_outlook.description')
+                }
+                isConnected={hasAccounts}
+                isLoading={loading}
+                isConnecting={connecting}
                 onConnect={handleOutlookLogin}
-                onDisconnect={handleOutlookDisconnect}
-                connecting={connecting}
-                disconnecting={disconnecting}
-                description={t('software_integration.gmail_outlook.description')}
+                integrationId="outlook"
+                connectedCount={accounts.length}
+                customAction={hasAccounts ? (
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant="secondary"
+                                disabled={switching}
+                                className="w-full h-10 font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 flex items-center justify-center gap-2 shadow-none border-0"
+                            >
+                                <Settings className="w-4 h-4 mr-2" />
+                                {switching
+                                    ? t("software_integration.gmail_outlook.switching")
+                                    : t("integrations.common.manage_integration") || "Manage Integration"}
+                            </Button>
+                        </PopoverTrigger>
+
+                        <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                            {loading ? (
+                                <AccountListSkeleton />
+                            ) : (
+                                <AccountList
+                                    accounts={accounts}
+                                    onActivate={async (acc) => {
+                                        setSwitching(true);
+                                        toast.loading(t("software_integration.gmail_outlook.switch_account"), { id: "switch" });
+                                        try {
+                                            await activateEmail(acc.email);
+                                            await loadOutlookAccounts();
+                                            toast.success(`Switched to ${acc.email}`, { id: "switch", duration: 2000 });
+                                        } catch {
+                                            toast.error("Failed to switch account", { id: "switch" });
+                                        } finally {
+                                            setSwitching(false);
+                                        }
+                                    }}
+                                    onDisconnect={(acc) => {
+                                        setSelectedAccount(acc);
+                                        setConfirmOpen(true);
+                                    }}
+                                    onAddAccount={handleOutlookLogin}
+                                    onSignOutAll={() => setSignOutAllOpen(true)}
+                                />
+                            )}
+                        </PopoverContent>
+                    </Popover>
+                ) : null}
+            />
+
+            <DisconnectConfirmDialog
+                open={confirmOpen}
+                email={selectedAccount?.email ?? null}
+                loading={disconnectLoading}
+                onCancel={() => {
+                    setConfirmOpen(false);
+                    setSelectedAccount(null);
+                }}
+                onConfirm={confirmDisconnect}
+            />
+
+            <SignOutAllConfirmDialog
+                open={signOutAllOpen}
+                loading={signOutAllLoading}
+                onCancel={() => setSignOutAllOpen(false)}
+                onConfirm={confirmSignOutAll}
             />
         </div>
     );
 }
+

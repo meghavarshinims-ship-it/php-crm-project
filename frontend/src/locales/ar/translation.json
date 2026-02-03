@@ -4141,7 +4141,14 @@
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
       "disconnected_all_successfully": "Signed out from all accounts",
-      "failed_sign_out_all": "Failed to sign out all"
+      "failed_sign_out_all": "Failed to sign out all",
+      "delete_confirmation": "تأكيد الحذف",
+      "confirm_delete": "هل أنت متأكد أنك تريد حذف هذا التكوين؟",
+      "cancel": "إلغاء",
+      "something_went_wrong": "حدث خطأ ما",
+      "manage_integration": "إدارة التكامل",
+      "account": "حساب",
+      "accounts": "حسابات"
     },
     "whatsapp": {
       "name": "واتساب",
@@ -4203,6 +4210,44 @@
       "green": "أخضر",
       "yellow": "أصفر",
       "red": "أحمر"
+    },
+    "slack": {
+      "name": "سلاك",
+      "description": "ابق على اطلاع دائم بالإشعارات الفورية وتعاون الفريق من خلال دمج سلاك."
+    },
+    "google_maps": {
+      "name": "خرائط جوجل",
+      "description": "قم بربط خرائط جوجل لتحديد مواقع العملاء المحتملين وتحسين مساراتك."
+    },
+    "shopify": {
+      "name": "شوبيفاي",
+      "description": "قم بمزامنة منتجات وعملاء وطلبات متجر شوبيفاي الخاص بك بسلاسة مع نظام إدارة علاقات العملاء الخاص بك."
+    },
+    "stripe": {
+      "name": "سترايب",
+      "description": "قم بربط سترايب لمعالجة المدفوعات بشكل آمن وفعال."
+    },
+    "gmail": {
+      "name": "جي ميل",
+      "description": "قم بربط حساب جي ميل الخاص بك لإرسال واستقبال رسائل البريد الإلكتروني مباشرة داخل نظام إدارة علاقات العملاء."
+    },
+    "outlook": {
+      "name": "أوتلوك",
+      "description": "قم بربط حساب أوتلوك الخاص بك لمزامنة رسائل البريد الإلكتروني والبقاء منظمًا."
+    },
+    "imap_smtp": {
+      "name": "IMAP & SMTP",
+      "description": "قم بربط أي مزود بريد إلكتروني باستخدام بروتوكولات IMAP و SMTP للتحكم الكامل."
+    },
+    "linqhive": {
+      "name": "Linqhive",
+      "description": "قم بتوصيل حساب Linqhive الخاص بك لمزامنة الملف الشخصي وبيانات الأعمال.",
+      "config_saved": "تم حفظ التكوين بنجاح",
+      "config_deleted": "تم حذف التكوين بنجاح",
+      "delete_failed": "فشل في حذف التكوين",
+      "personal_profile": "الملف الشخصي",
+      "business_profile": "ملف الأعمال",
+      "sync_profile": "مزامنة الملف الشخصي"
     }
   },
   "upload": {

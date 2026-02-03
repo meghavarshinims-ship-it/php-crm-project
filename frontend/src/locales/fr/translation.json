@@ -3948,7 +3948,14 @@
       "disconnection_failed": "Échec de la déconnexion",
       "disconnected_successfully": "Compte déconnecté",
       "disconnected_all_successfully": "Déconnecté de tous les comptes",
-      "failed_sign_out_all": "Échec de la déconnexion de tous les comptes"
+      "failed_sign_out_all": "Échec de la déconnexion de tous les comptes",
+      "delete_confirmation": "Confirmation de suppression",
+      "confirm_delete": "Êtes-vous sûr de vouloir supprimer cette configuration ?",
+      "cancel": "Annuler",
+      "something_went_wrong": "Une erreur s'est produite",
+      "manage_integration": "Gérer l'intégration",
+      "account": "Compte",
+      "accounts": "Comptes"
     },
     "whatsapp": {
       "name": "WhatsApp",
@@ -4010,6 +4017,44 @@
       "green": "VERT",
       "yellow": "JAUNE",
       "red": "ROUGE"
+    },
+    "slack": {
+      "name": "Slack",
+      "description": "Restez informé grâce aux notifications en temps réel et aux collaborations d'équipe en intégrant Slack."
+    },
+    "google_maps": {
+      "name": "Google Maps",
+      "description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires."
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Synchronisez les produits, les clients et les commandes de votre boutique Shopify en toute transparence avec votre CRM."
+    },
+    "stripe": {
+      "name": "Stripe",
+      "description": "Connectez Stripe pour un traitement des paiements sécurisé et efficace."
+    },
+    "gmail": {
+      "name": "Gmail",
+      "description": "Connectez votre compte Gmail pour envoyer et recevoir des e-mails directement dans le CRM."
+    },
+    "outlook": {
+      "name": "Outlook",
+      "description": "Connectez votre compte Outlook pour synchroniser vos e-mails et rester organisé."
+    },
+    "imap_smtp": {
+      "name": "IMAP et SMTP",
+      "description": "Connectez n'importe quel fournisseur de messagerie à l'aide des protocoles IMAP et SMTP pour un contrôle total."
+    },
+    "linqhive": {
+      "name": "Linqhive",
+      "description": "Connectez votre compte Linqhive pour synchroniser les données de profil et d'entreprise.",
+      "config_saved": "Configuration enregistrée avec succès",
+      "config_deleted": "Configuration supprimée avec succès",
+      "delete_failed": "Échec de la suppression de la configuration",
+      "personal_profile": "Profil Personnel",
+      "business_profile": "Profil Entreprise",
+      "sync_profile": "Synchroniser le Profil"
     }
   },
   "upload": {
