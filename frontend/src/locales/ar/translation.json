@@ -2293,6 +2293,8 @@
       "api_key": "مفتاح واجهة برمجة تطبيقات شوبيفاي",
       "api_secret": "السر الخاص بـ شوبيفاي",
       "shop_domain": "نطاق المتجر (مثلا: your-store.myshopify.com)",
+      "access_token": "رمز الوصول (اختياري)",
+      "enter_access_token": "أدخل رمز الوصول الخاص بشوبيفاي (اختياري)",
       "api_key_required": "مفتاح واجهة البرمجة مطلوب",
       "api_secret_required": "السر مطلوب",
       "shop_domain_required": "نطاق المتجر مطلوب",
