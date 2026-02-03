@@ -101,7 +101,7 @@ export function CreateFolderDialog({
               htmlFor='folderName'
               className='text-muted-foreground text-sm font-medium mb-1'
             >
-                 {t("assets.folder_name")}<span className='text-red-500 -ml-2'>*</span>
+                 {t("assets.folder_name")}<span className='text-red-500 ml-1'>*</span>
             </Label>
             <Input
               id='folderName'
