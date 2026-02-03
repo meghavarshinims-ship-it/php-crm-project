@@ -461,7 +461,7 @@ class DropboxController extends Controller
                 } else {
                      $response = Http::withToken($token)->post('https://api.dropboxapi.com/2/files/list_folder', [
                          'path' => '', // root
-                         'recursive' => false, // STRICTLY NON-RECURSIVE
+                         'recursive' => true, // Include all subfolders
                          'include_deleted' => true,
                          'limit' => 1000
                      ]);
@@ -487,22 +487,34 @@ class DropboxController extends Controller
                 $cursor = $data['cursor'] ?? null;
             }
 
-            // Filter & Format
-            $formattedTrash = [];
+
+            // Format items for sorting (without fetching size from revisions yet)
+            $formattedForSort = [];
             foreach ($allItems as $entry) {
-                $formattedTrash[] = $this->formatTrashItem($entry, $lang);
+                $formattedForSort[] = [
+                    'name' => $entry['name'] ?? '',
+                    'timestamp' => $entry['server_modified'] ?? null,
+                    'size' => $entry['size'] ?? 0,
+                    '_raw' => $entry // Keep raw data for later
+                ];
             }
 
-            // Sort
-            $this->applySorting($formattedTrash, $sortBy, $sortDirection);
+            // Sort using the existing applySorting method
+            $this->applySorting($formattedForSort, $sortBy, $sortDirection);
 
-            // Paginate
+            // Paginate sorted items
             $page = $cursorPage;
             $offset = ($page - 1) * $perPage;
-            $result = array_slice($formattedTrash, $offset, $perPage);
-            $total = count($formattedTrash);
+            $resultRaw = array_slice($formattedForSort, $offset, $perPage);
+            $total = count($formattedForSort);
             $hasMorePages = ($offset + $perPage) < $total;
             $nextCursor = $hasMorePages ? base64_encode(json_encode(['page' => $page + 1])) : null;
+
+            // Format only the current page items with full details (including size from revisions)
+            $result = [];
+            foreach ($resultRaw as $item) {
+                $result[] = $this->formatTrashItem($item['_raw'], $lang, $token);
+            }
 
             return response()->json([
                 'data' => $result,
@@ -521,26 +533,60 @@ class DropboxController extends Controller
         }
     }
 
-    private function formatTrashItem($meta, $lang = 'en')
+    private function formatTrashItem($meta, $lang = 'en', $token = null)
     {
         $pathDisplay = $meta['path_display'] ?? $meta['path_lower'] ?? $meta['name'];
         // Dropbox deleted items metadata usually doesn't include size or timestamp
         
-        $isFolder = ($meta['.tag'] ?? '') === 'folder';
-        $size = $meta['size'] ?? 0;
-        $hasValidSize = isset($meta['size']) && $meta['size'] > 0;
+        $isFolder = ($meta['.tag'] ?? '') === 'folder'; // In trash, usually .tag is 'deleted'. Check if we can know it was a folder?
+        // Actually .tag 'deleted' doesn't tell if it was a folder or file.
+        // We might need to check revisions to know.
+        
+        $size = 0;
+        $timestamp = null;
+
+        // Try to fetch metadata from revisions if token is provided and it's a deleted item
+        if ($token && ($meta['.tag'] ?? '') === 'deleted') {
+             try {
+                $revResponse = Http::withToken($token)
+                    ->post('https://api.dropboxapi.com/2/files/list_revisions', [
+                        'path' => $meta['path_lower'] ?? $meta['path_display'],
+                        'limit' => 1
+                    ]);
+                
+                if ($revResponse->successful()) {
+                    $revData = $revResponse->json();
+                    if (!empty($revData['entries'])) {
+                        $latest = $revData['entries'][0];
+                        $size = $latest['size'] ?? 0;
+                        $timestamp = $latest['server_modified'] ?? null;
+                        // Also, if it has a size, it was a file. If list_revisions errors as "path/not_file", it was a folder.
+                        // But list_revisions usually returns empty entries for folders? No, it throws error.
+                    }
+                }
+             } catch (\Exception $e) {
+                // Ignore errors (might be folder or API limit)
+                // If it was a folder, size remains 0.
+             }
+        } else {
+             $size = $meta['size'] ?? 0;
+             $timestamp = $meta['server_modified'] ?? null;
+        }
+
+        $hasValidSize = $size > 0;
         
         return [
             'id' => $this->encodePath($pathDisplay), 
             'name' => DynamicTranslator::auto_translate($meta['name'], $lang),
             'mimetype' => isset($meta['name']) ? pathinfo($meta['name'], PATHINFO_EXTENSION) : 'unknown',
             'size' => $size,
-            'size_formatted' => $isFolder ? '-' : ($hasValidSize ? $this->formatFileSize($size) : '-'),
-            'timestamp' => $meta['server_modified'] ?? null,
-            'date_formatted' => isset($meta['server_modified']) ? $this->formatDate($meta['server_modified']) : '-',
+            'size_formatted' => $hasValidSize ? $this->formatFileSize($size) : '-',
+            'timestamp' => $timestamp,
+            // Use local date format if needed, but 'date_formatted' logic is here
+            'date_formatted' => $timestamp ? date('M j, Y h:i A', strtotime($timestamp)) : '-',
             'path' => $this->encodePath($pathDisplay),
-            'thumbnailLink' => $isFolder ? null : $this->generateSignedUrl('api.dropbox.thumbnail', $pathDisplay),
-            'webViewLink' => $isFolder ? null : $this->generateSignedUrl('api.dropbox.share', $pathDisplay),
+            'thumbnailLink' => $this->generateSignedUrl('api.dropbox.thumbnail', $pathDisplay),
+            'webViewLink' => $this->generateSignedUrl('api.dropbox.share', $pathDisplay),
             'fromType' => 'DROPBOX',
             'is_folder' => $isFolder, 
             'is_deleted' => true

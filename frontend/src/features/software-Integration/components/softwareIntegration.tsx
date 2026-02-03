@@ -329,10 +329,10 @@ export default function WhatsAppConnect() {
                         </a>
                         {selectedWaba && (
                             <div className="mt-2 text-sm text-muted-foreground">
-                                {t('integrations.whatsapp.connected_to')}: <span className="font-medium">{selectedWaba.business_name}</span>
+                                <span>{t('integrations.whatsapp.connected_to')}:</span> <span className="font-medium">{selectedWaba.business_name}</span>
                                 <button
                                     onClick={handleSwitchWaba}
-                                    className="ml-2 text-blue-600 hover:underline text-xs"
+                                    className="text-blue-600 hover:underline text-sm mt-2"
                                     disabled={connecting}
                                 >
                                     {t('integrations.whatsapp.switch_account')}

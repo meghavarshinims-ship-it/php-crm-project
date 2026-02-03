@@ -164,6 +164,8 @@ Route::prefix('v1')->group(function () {
     Route::get('outlook-calendar/callback', [OutlookCalendarController::class, 'callback']);
     Route::get('zoom/callback', [ZoomController::class, 'callback']);
     Route::post('zoom/webhook', [\App\Http\Controllers\Api\ZoomWebhookController::class, 'handle']);
+    Route::post('google-calendar/webhook', [\App\Http\Controllers\Api\GoogleCalendarWebhookController::class, 'handle']);
+    Route::post('outlook-calendar/webhook', [\App\Http\Controllers\Api\OutlookCalendarWebhookController::class, 'handle']);
     Route::get('slack/callback', [\App\Http\Controllers\Api\SlackMeetingController::class, 'callback']);
     Route::get('dropbox/callback', [DropboxController::class, 'callback']);
 
@@ -1012,6 +1014,7 @@ Route::prefix('v1')->group(function () {
         Route::put('calendar-appointment/{id}', [CalendarAppointmentController::class, 'update']); // Edit/Update
         Route::put('calendar-appointment/event/{id}', [CalendarAppointmentController::class, 'updateEventAppointment']);
         Route::delete('calendar-appointment/{id}', [CalendarAppointmentController::class, 'destroy']); // Delete
+        Route::post('calendar-appointment/{id}/detach-meeting-platform', [CalendarAppointmentController::class, 'detachMeetingPlatform']);
 
 
         // Languages
