@@ -1,4 +1,5 @@
-import { format, isValid } from 'date-fns'
+import { isValid } from 'date-fns'
+import { formatDate } from '@/lib/utils'
 import {
   Calendar,
   Download,
@@ -55,73 +56,6 @@ export function FilePreviewModal({
 
 
   
-
- /* const renderPreview = () => {
-    if (!file) return null
-
-    const type =
-      storage === STORAGE_PROVIDERS.FILESENTRY
-        ? (file?.mimetype as string) || ''
-        : file.type.toLowerCase()
-
-    if (type.startsWith('image')) {
-      return (
-        <img
-          src={
-            file.thumbnail ||
-            '/placeholder.svg?height=400&width=600&query=file preview'
-          }
-          alt={file.name}
-          className='h-auto max-h-96 w-full object-contain'
-        />
-      )
-    }
-
-    if (type.startsWith('video')) {
-      return (
-        <video
-          controls
-          src={file.thumbnail} // fallback to actual file url
-          className='max-h-96 w-full rounded-lg bg-black'
-        />
-      )
-    }
-
-    if (type === 'application/pdf') {
-      return (
-        <iframe
-          src={file.thumbnail}
-          className='h-96 w-full rounded-lg bg-gray-50'
-          title={file.name}
-        />
-      )
-    }
-
-    if (
-      type.includes('word') ||
-      type.includes('doc') ||
-      type.includes('officedocument')
-    ) {
-      return (
-        <div className='flex h-96 w-full flex-col items-center justify-center rounded-lg bg-gray-50'>
-          <FileText className='h-12 w-12 text-gray-500' />
-          <p className='mt-2 text-sm text-gray-600'>
-            {file.name} (DOCX preview not supported)
-          </p>
-        </div>
-      )
-    }
-
-    // Fallback for unknown formats
-    return (
-      <div className='flex h-96 w-full flex-col items-center justify-center rounded-lg bg-gray-50'>
-        <FileIcon className='h-12 w-12 text-gray-500' />
-        <p className='mt-2 text-sm text-gray-600'>{file.name}</p>
-      </div>
-    )
-  }*/
-
-    
       const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
       const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
       const previewDropboxTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff']
@@ -152,8 +86,11 @@ export function FilePreviewModal({
       }
 
 
-  const formattedDate = isValid(new Date(file.timestamp as string))
-    ? format(new Date(file.timestamp as string), 'MMM dd, yyyy hh:mm a').replace(/AM|PM/, (match) => match.toLowerCase())
+  const dateObj = file.timestamp ? new Date(file.timestamp) : null;
+  const isDateValid = dateObj && isValid(dateObj) && dateObj.getFullYear() > 1970;
+
+  const formattedDate = isDateValid
+    ? formatDate(file.timestamp as string)
     : 'N/A'
 
   return (
