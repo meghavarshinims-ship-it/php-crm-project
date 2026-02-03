@@ -102,7 +102,7 @@ export function ShopifyConnect() {
             const timeoutId = setTimeout(() => {
                 fetchShopifyDetails()
             }, 500);
-            
+
             return () => clearTimeout(timeoutId);
         }
     }, [isConnecting, isDisconnecting])
@@ -110,29 +110,16 @@ export function ShopifyConnect() {
     return (
         <>
             <IntegrationCard
-                name={t('software_integration.shopify.name') || "Shopify"}
-                icon={<img src={ShopifyIcon} alt="Shopify" />}
-                description={
-                    <>
-                        {t('software_integration.shopify.description') || "Connect your Shopify store to sync products from Shopify."}
-                    </>
-                }
+                name={t('integrations.shopify.name')}
+                icon={<img src={ShopifyIcon} alt="Shopify" className="w-10 h-10" />}
+                description={t('integrations.shopify.description')}
                 isConnected={isConnected}
                 isLoading={loading}
-                credentials={{
-                    account: "Shopify Store",
-                    quality: (
-                        <span className={`text-xs px-2 py-1 rounded-full ${isConnected ? "text-green-600 bg-green-100" : "text-gray-600 bg-gray-100"}`}>
-                            {isConnected ? t('software_integration.shopify.active') : t('software_integration.shopify.inactive')}
-                        </span>
-                    ),
-                    status: isConnected ? "active" : "inactive",
-                }}
                 onConnect={() => setOpen(true)}
                 onDisconnect={() => setViewOpen(true)}
                 isConnecting={isConnecting}
                 isDisconnecting={isDisconnecting}
-                expiryDate={''}
+                integrationId="shopify"
             />
             <ConnectShopify
                 configData={config}

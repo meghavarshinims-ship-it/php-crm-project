@@ -1,5 +1,6 @@
 import { Mail } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import IntegrationCard from "./IntegrationCard"
 import { ConnectIMAPSMTP } from "../dialogs/ConnectIMAPSMTP"
 import { EmailSettingsPayload, getEmailSettings } from "@/api/imapSmtp"
@@ -34,30 +35,21 @@ export function IMAPSMTPConnect() {
 
     const isConnected = accounts.length > 0;
 
+    const { t } = useTranslation()
+
     return (
         <>
             <IntegrationCard
-                name="SMTP & IMAP"
+                name={t('integrations.imap_smtp.name')}
                 icon={<Mail size={40} className="text-blue-500" />}
-                description={
-                    <>
-                        Connect your custom email server via <b>IMAP</b> and <b>SMTP</b>. 
-                        Useful for private email servers or providers not listed above.
-                    </>
-                }
+                description={t('integrations.imap_smtp.description')}
                 isConnected={isConnected}
                 isLoading={loading}
-                credentials={{
-                    account: isConnected 
-                        ? (accounts.length === 1 ? (accounts[0].email || accounts[0].mail_from_address) : `${accounts.length} Accounts Connected`)
-                        : "No Accounts",
-                    status: isConnected ? "active" : "inactive",
-                }}
                 onConnect={() => setOpen(true)}
                 onDisconnect={() => setViewOpen(true)}
                 isConnecting={isConnecting}
                 isDisconnecting={isDisconnecting}
-                expiryDate=""
+                integrationId="imap_smtp"
             />
 
             <ConnectIMAPSMTP

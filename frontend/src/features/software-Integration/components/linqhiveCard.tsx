@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import LinqhiveCover from "@/assets/sites/linqhivecover.svg";
+import IntegrationCard from "./IntegrationCard";
 import Linqhive from "@/assets/sites/linqhive.svg";
 import { createLinqhiveAccount, disconnectLinqhiveAccount, getLinqhiveStatus, syncLinqhiveProfile } from "@/api/sites";
 import { toast } from "sonner";
 import { Loader2, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
-import { usePermissionStore } from "@/stores/permissionStore";
-import { Link2 } from "lucide-react"
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 
 const LinqhiveCard = () => {
@@ -42,15 +39,11 @@ const LinqhiveCard = () => {
         setLoading(true);
         try {
             if (!status?.exists || status?.status === "disconnected") {
-                await createLinqhiveAccount();  // no need to assign to newStatus
-                toast.success(t('software_integration.linqhive.config_saved'));
+                await createLinqhiveAccount();
+                toast.success(t('integrations.linqhive.config_saved'));
                 handleSyncProfile();
                 const updatedStatus = await getLinqhiveStatus();
                 setStatus(updatedStatus);
-                // setProfileLinks({
-                //     personal_profile_link: updatedStatus.personal_profile_link || "",
-                //     business_profile_link: updatedStatus.business_profile_link || "",
-                // });
             } else if (status?.exists && status?.status !== "disconnected") {
                 const syncResult = await syncLinqhiveProfile();
                 setProfileLinks(syncResult);
@@ -58,7 +51,7 @@ const LinqhiveCard = () => {
                 if (status?.sso_url) window.open(status.sso_url, "_blank", "noopener,noreferrer");
             }
         } catch (error) {
-            toast.error(t('software_integration.common.something_went_wrong'));
+            toast.error(t('integrations.common.something_went_wrong'));
             console.error(error);
         } finally {
             setLoading(false);
@@ -69,12 +62,12 @@ const LinqhiveCard = () => {
         setDisconnectLoading(true);
         try {
             await disconnectLinqhiveAccount();
-            toast.success(t('software_integration.linqhive.config_deleted'));
+            toast.success(t('integrations.linqhive.config_deleted'));
             setStatus({ exists: false });
             setProfileLinks({});
             setDisconnectModalOpen(false);
         } catch (error) {
-            toast.error(t('software_integration.linqhive.delete_failed'));
+            toast.error(t('integrations.linqhive.delete_failed'));
             console.error(error);
         } finally {
             setDisconnectLoading(false);
@@ -87,72 +80,60 @@ const LinqhiveCard = () => {
             setProfileLinks(syncResult);
             toast.success(t('common.loading'));
         } catch (error) {
-            toast.error(t('software_integration.something_went_wrong'));
+            toast.error(t('integrations.common.something_went_wrong'));
             console.error(error);
         }
     };
-const permission = usePermissionStore((state) => state.permissions);
+
     return (
         <>
-            <Card className="flex-1 flex flex-col bg-white rounded-lg px-4">
-                <div className="flex-shrink-0 flex items-center justify-center md:w-48 m-auto">
-                    <img src={LinqhiveCover} alt="Linqhive Cover" />
-                </div>
-                <div className="flex flex-col">
-                    <CardHeader className="px-0">
-                        <img src={Linqhive} alt="Linqhive Logo" className="mb-4 md:mb-0" />
-                        <CardTitle className="text-md font-bold">{t('software_integration.linqhive.name')}</CardTitle>
-                        <CardDescription className="text-sm">
-                            {t('software_integration.linqhive.description')}
-                        </CardDescription>
-                    </CardHeader>
+            <IntegrationCard
+                name={t('integrations.linqhive.name')}
+                icon={<img src={Linqhive} alt="Linqhive" className="w-10 h-10" />}
+                description={
+                    <div className="space-y-3">
+                        <p>{t('integrations.linqhive.description')}</p>
 
-                    <CardContent className="mt-3 flex flex-row flex-wrap gap-3 px-0">
-                        {permission.includes('settings.software_integration.add') && 
-                        <Button
-                            className="w-fit bg-white hover:bg-black text-black hover:text-white border shadow-sm"
-                            onClick={handleCreateClick}
-                            disabled={loading}
-                        >
-                            {status === null ? t('common.loading') : !status.exists || status.status === "disconnected" ? t('software_integration.linqhive.create_website') : t('software_integration.linqhive.login')}
-                        </Button>
-                        }
+                        {(profileLinks.personal_profile_link || profileLinks.business_profile_link) && (
+                            <div className="flex flex-col gap-2 pt-2">
+                                {profileLinks.personal_profile_link && (
+                                    <a href={profileLinks.personal_profile_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
+                                        <ExternalLink size={14} /> {t('integrations.linqhive.personal_profile')}
+                                    </a>
+                                )}
+                                {profileLinks.business_profile_link && (
+                                    <a href={profileLinks.business_profile_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
+                                        <ExternalLink size={14} /> {t('integrations.linqhive.business_profile')}
+                                    </a>
+                                )}
+                            </div>
+                        )}
 
                         {status?.exists && status?.status === "created" && (
-                            <>
-                                <Button variant="outline" className="text-xs px-2 py-1 bg-red-600 text-white hover:bg-red-700 w-fit hover:text-white" onClick={() => setDisconnectModalOpen(true)}><Link2 className="w-5 h-5 mr-2" />{t('software_integration.disconnect')}</Button>
-                                <Button variant="outline" className="text-xs px-2 py-1" onClick={handleSyncProfile}>{t('software_integration.linqhive.sync_profile')}</Button>
-                            </>
+                            <Button variant="outline" size="sm" className="h-8 text-xs font-semibold px-3" onClick={handleSyncProfile}>
+                                {t('integrations.linqhive.sync_profile')}
+                            </Button>
                         )}
+                    </div>
+                }
+                isConnected={status?.exists && status?.status === "created"}
+                isLoading={status === null}
+                onConnect={handleCreateClick}
+                onDisconnect={() => setDisconnectModalOpen(true)}
+                isConnecting={loading}
+                integrationId="linqhive"
+            />
 
-                        {/* Profile Links */}
-                        {profileLinks.personal_profile_link && (
-                            <a href={profileLinks.personal_profile_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 underline w-fit">
-                                <ExternalLink size={14} /> {t('software_integration.linqhive.personal_profile')}
-                            </a>
-                        )}
-                        {profileLinks.business_profile_link && (
-                            <a href={profileLinks.business_profile_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 underline w-fit">
-                                <ExternalLink size={14} /> {t('software_integration.linqhive.business_profile')}
-                            </a>
-                        )}
-                    </CardContent>
-
-
-                </div>
-            </Card>
-
-            {/* Disconnect Dialog */}
             <Dialog open={disconnectModalOpen} onOpenChange={setDisconnectModalOpen}>
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                        <DialogTitle>{t('software_integration.common.delete_confirmation')}</DialogTitle>
-                        <DialogDescription>{t('software_integration.common.confirm_delete')}</DialogDescription>
+                        <DialogTitle>{t('integrations.common.delete_confirmation')}</DialogTitle>
+                        <DialogDescription>{t('integrations.common.confirm_delete')}</DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <DialogClose asChild><Button variant="outline" disabled={disconnectLoading}>{t('software_integration.common.cancel')}</Button></DialogClose>
+                        <DialogClose asChild><Button variant="outline" disabled={disconnectLoading}>{t('integrations.common.cancel')}</Button></DialogClose>
                         <Button variant="destructive" onClick={handleDisconnect} disabled={disconnectLoading}>
-                            {disconnectLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>{t('software_integration.disconnecting')}</> : t('software_integration.disconnect')}
+                            {disconnectLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('software_integration.disconnecting')}</> : t('software_integration.disconnect')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

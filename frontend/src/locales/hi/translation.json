@@ -3876,7 +3876,14 @@
         "disconnection_failed": "Disconnection failed",
         "disconnected_successfully": "Account disconnected",
         "disconnected_all_successfully": "Signed out from all accounts",
-        "failed_sign_out_all": "Failed to sign out all"
+        "failed_sign_out_all": "Failed to sign out all",
+        "delete_confirmation": "हटाने की पुष्टि",
+        "confirm_delete": "क्या आप वाकई इस कॉन्फ़िगरेशन को हटाना चाहते हैं?",
+        "cancel": "रद्द करें",
+        "something_went_wrong": "कुछ गलत हो गया",
+        "manage_integration": "एकीकरण प्रबंधित करें",
+        "account": "खाता",
+        "accounts": "खाते"
       },
       "whatsapp": {
         "name": "व्हाट्सऐप",
@@ -3938,6 +3945,44 @@
         "green": "हरा",
         "yellow": "पीला",
         "red": "लाल"
+      },
+      "slack": {
+        "name": "स्लैक",
+        "description": "स्लैक को एकीकृत करके रीयल-टाइम सूचनाओं और टीम सहयोग के साथ अपडेट रहें।"
+      },
+      "google_maps": {
+        "name": "गूगल मैप्स",
+        "description": "लीड स्थानों को देखने और अपने मार्गों को अनुकूलित करने के लिए गूगल मैप्स कनेक्ट करें।"
+      },
+      "shopify": {
+        "name": "शॉपिफाई",
+        "description": "अपने शॉपिफाई स्टोर के उत्पादों, ग्राहकों और ऑर्डरों को अपने सीआरएम के साथ सहजता से सिंक करें।"
+      },
+      "stripe": {
+        "name": "स्ट्राइप",
+        "description": "सुरक्षित और कुशल भुगतान प्रसंस्करण के लिए स्ट्राइप कनेक्ट करें।"
+      },
+      "gmail": {
+        "name": "जीमेल",
+        "description": "सीआरएम के भीतर सीधे ईमेल भेजने और प्राप्त करने के लिए अपना जीमेल खाता कनेक्ट करें।"
+      },
+      "outlook": {
+        "name": "आउटलुक",
+        "description": "ईमेल सिंक करने और व्यवस्थित रहने के लिए अपना आउटलुक खाता कनेक्ट करें।"
+      },
+      "imap_smtp": {
+        "name": "IMAP और SMTP",
+        "description": "पूर्ण नियंत्रण के लिए IMAP और SMTP प्रोटोकॉल का उपयोग करके किसी भी ईमेल प्रदाता को कनेक्ट करें।"
+      },
+      "linqhive": {
+        "name": "Linqhive",
+        "description": "प्रोफ़ाइल और व्यवसाय डेटा सिंक करने के लिए अपने Linqhive खाते को कनेक्ट करें।",
+        "config_saved": "कॉन्फ़िगरेशन सफलतापूर्वक सहेजा गया",
+        "config_deleted": "कॉन्फ़िगरेशन सफलतापूर्वक हटा दिया गया",
+        "delete_failed": "कॉन्फ़िगरेशन हटाने में विफल",
+        "personal_profile": "व्यक्तिगत प्रोफ़ाइल",
+        "business_profile": "व्यवसाय प्रोफ़ाइल",
+        "sync_profile": "प्रोफ़ाइल सिंक करें"
       }
     },
     "upload": {
