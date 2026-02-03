@@ -43,6 +43,10 @@ import SlackIcon from '@/assets/slack.svg'
 import ZoomIcon from '@/assets/zoomIcon.svg'
 import { createSlackIntegration, getSlackAccounts, disconnectSlackAccount, disconnectAllSlackAccounts, SlackAccount, setDefaultSlackAccount } from "@/api/slack"
 import { createZoomIntegration, getZoomAccounts, disconnectZoomAccount, disconnectAllZoomAccounts, ZoomAccount, setDefaultZoomAccount } from "@/api/zoom"
+import DriveIcon from '@/assets/google-drive.svg'
+import { getGoogleDriveStatus, disconnectGoogleDrive } from "@/api/googleDrive"
+import { getDropboxStatus, disconnectDropbox } from "@/api/dropbox"
+import DropboxIcon from '@/assets/dropbox.svg'
 
 const openPopup = (url: string, title: string) => {
     const width = 600
@@ -1373,5 +1377,153 @@ export function ZoomConnect() {
                 onConfirm={handleSignOutAll}
             />
         </>
+    )
+}
+
+
+export function GoogleDriveConnect() {
+    const { t } = useTranslation()
+    const [status, setStatus] = useState<any>(null)
+    const [loading, setLoading] = useState(true)
+    const [isConnecting, setConnecting] = useState(false)
+    const [isDisconnecting, setDisconnecting] = useState(false)
+
+    const fetchStatus = async () => {
+        try {
+            const data = await getGoogleDriveStatus()
+            setStatus(data)
+        } catch (error) {
+            console.error("Error fetching Google Drive status", error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        fetchStatus()
+    }, [])
+
+    const handleConnect = async () => {
+        setConnecting(true)
+        try {
+            const data = await getGoogleDriveStatus({ from: 'integrations' })
+            if (data.status === 'auth_url' || data.url) {
+                const url = new URL(data.url)
+                url.searchParams.set('from', 'integrations')
+                window.location.href = url.toString()
+            }
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.connection_failed'))
+        } finally {
+            setConnecting(false)
+        }
+    }
+
+    const handleDisconnect = async () => {
+        setDisconnecting(true)
+        try {
+            await disconnectGoogleDrive()
+            toast.success(t('integrations.common.disconnected_successfully'))
+            fetchStatus()
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.disconnection_failed'))
+        } finally {
+            setDisconnecting(false)
+        }
+    }
+
+    return (
+        <IntegrationCard
+            name="Google Drive"
+            icon={<img src={DriveIcon} alt="Google Drive" className="w-10 h-10" />}
+            description="Access and manage your Google Drive files directly from the CRM."
+            isConnected={status?.status === 'connected'}
+            isLoading={loading}
+            onConnect={handleConnect}
+            onDisconnect={handleDisconnect}
+            isConnecting={isConnecting}
+            isDisconnecting={isDisconnecting}
+            credentials={{
+                account: "Connected",
+            }}
+            expiryDate=""
+        />
+    )
+}
+
+export function DropboxConnect() {
+    const { t } = useTranslation()
+    const [status, setStatus] = useState<any>(null)
+    const [loading, setLoading] = useState(true)
+    const [isConnecting, setConnecting] = useState(false)
+    const [isDisconnecting, setDisconnecting] = useState(false)
+
+    const fetchStatus = async () => {
+        try {
+            const data = await getDropboxStatus()
+            setStatus(data)
+        } catch (error) {
+            console.error("Error fetching Dropbox status", error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        fetchStatus()
+    }, [])
+
+    const handleConnect = async () => {
+        setConnecting(true)
+        try {
+            const data = await getDropboxStatus({ from: 'integrations' })
+            console.log('Dropbox handleConnect data:', data)
+            if (data.status === 'auth_url' || data.url) {
+                const url = new URL(data.url)
+                url.searchParams.set('from', 'integrations')
+                window.location.href = url.toString()
+            } else {
+                console.warn('Unexpected Dropbox status:', data)
+            }
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.connection_failed'))
+        } finally {
+            setConnecting(false)
+        }
+    }
+
+    const handleDisconnect = async () => {
+        setDisconnecting(true)
+        try {
+            await disconnectDropbox()
+            toast.success(t('integrations.common.disconnected_successfully'))
+            fetchStatus()
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.disconnection_failed'))
+        } finally {
+            setDisconnecting(false)
+        }
+    }
+
+    return (
+        <IntegrationCard
+            name="Dropbox"
+            icon={<img src={DropboxIcon} alt="Dropbox" className="w-10 h-10" />}
+            description="Access and manage your Dropbox files directly from the CRM."
+            isConnected={status?.status === 'connected'}
+            isLoading={loading}
+            onConnect={handleConnect}
+            onDisconnect={handleDisconnect}
+            isConnecting={isConnecting}
+            isDisconnecting={isDisconnecting}
+            credentials={{
+                account: "Connected",
+            }}
+            expiryDate=""
+        />
     )
 }
