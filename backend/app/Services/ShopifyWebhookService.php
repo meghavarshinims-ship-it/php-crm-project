@@ -3,8 +3,9 @@
 namespace App\Services;
 
 use App\Models\Tenant\Contact;
-use App\Models\Tenant\Product;
-use App\Models\Tenant\ShopifyOrder;
+// use App\Models\Tenant\Product;
+// use App\Models\Tenant\ShopifyOrder;
+use App\Models\Tenant\LeadSource;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
@@ -17,55 +18,96 @@ class ShopifyWebhookService
     {
         try {
             $shopifyCustomerId = $customerData['id'];
-            $email = $customerData['email'] ?? null;
 
-            // Find existing contact or create new
+            $firstName = $customerData['first_name'] ?? 'Shopify';
+            $lastName  = $customerData['last_name'] ?? 'Customer';
+
+            // Find existing contact
             $contact = Contact::byShopifyId($shopifyCustomerId, $shopDomain)->first();
+
+            // Ensure lead source exists and get its id
+            $sourceId = $this->getOrCreateLeadSource('shopify');
 
             $contactData = [
                 'shopify_customer_id' => $shopifyCustomerId,
                 'shopify_shop_domain' => $shopDomain,
-                'first_name' => $customerData['first_name'] ?? 'Shopify',
-                'last_name' => $customerData['last_name'] ?? 'Customer',
-                'email' => $email,
-                'phone_no' => $customerData['phone'] ?? $customerData['default_address']['phone'] ?? null,
+
+                'first_name' => $firstName,
+                'last_name'  => $lastName,
+                'full_name'  => $firstName . ' ' . $lastName,
+                'source_id' => $sourceId,
+
+                'email'    => $customerData['email'] ?? null,
+                'phone_no' => str_replace('+', '', $customerData['phone'])
+                    ?? str_replace('+', '', $customerData['default_address']['phone']) ?? null,
+
                 'shopify_synced_at' => now(),
+                'geo_status'        => 'pending',
             ];
 
-            // Add address if available
-            if (isset($customerData['default_address'])) {
+            // Address mapping
+            if (!empty($customerData['default_address'])) {
                 $address = $customerData['default_address'];
-                $contactData['address'] = $address['address1'] ?? null;
+
+                $contactData['address']  = $address['address1'] ?? null;
                 $contactData['zip_code'] = $address['zip'] ?? null;
-                // You may want to map city, state, country IDs here
             }
 
             if ($contact) {
-                // Update existing contact
                 $contact->update($contactData);
-                Log::info("Shopify customer updated in CRM", [
+
+                Log::info('Shopify customer synced successfully', [
                     'shopify_customer_id' => $shopifyCustomerId,
-                    'contact_id' => $contact->id
+                    'contact_id'          => $contact->id,
+                    'shop'                => $shopDomain,
+                    'customerData'        => $customerData,
                 ]);
             } else {
-                // Create new contact
                 $contact = Contact::create($contactData);
-                Log::info("Shopify customer created in CRM", [
+
+                Log::info('Shopify customer created in CRM', [
                     'shopify_customer_id' => $shopifyCustomerId,
-                    'contact_id' => $contact->id
+                    'contact_id' => $contact->id,
                 ]);
             }
 
             return $contact;
         } catch (\Exception $e) {
-            Log::error("Failed to sync Shopify customer", [
-                'shop' => $shopDomain,
+            Log::error('Failed to sync Shopify customer', [
+                'shop'        => $shopDomain,
                 'customer_id' => $customerData['id'] ?? null,
-                'error' => $e->getMessage()
+                'error'       => $e->getMessage(),
             ]);
+
             throw $e;
         }
     }
+
+    /**
+     * Get or create a LeadSource by name and return its id
+     */
+    private function getOrCreateLeadSource(string $sourceName)
+    {
+        try {
+            $source = LeadSource::where('name', $sourceName)->first();
+
+            if (!$source) {
+                $source = LeadSource::create([
+                    'name' => $sourceName,
+                    'description' => 'Automatically created from Shopify integration',
+                    'is_active' => true,
+                ]);
+
+                Log::info('Created new lead source', ['source_id' => $source->id, 'name' => $sourceName]);
+            }
+
+            return $source->id;
+        } catch (\Exception $e) {
+            Log::error('Failed to get or create lead source', ['source' => $sourceName, 'error' => $e->getMessage()]);
+            return null;
+        }
+    }
+
 
     /**
      * Delete customer from CRM (soft delete)
