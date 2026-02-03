@@ -1182,7 +1182,9 @@
     },
     "messages": {
       "meeting_link_generated": "Enlace de reunión generado exitosamente",
-      "will_generate_link_zoom": "Se generará automáticamente un enlace de reunión de Zoom."
+      "will_generate_link": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada.",
+      "will_generate_link_teams": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada.",
+      "will_generate_link_zoom": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada."
     }
   },
   "days": {
@@ -1869,7 +1871,7 @@
     "all": "Todo"
   },
   "assets": {
-   "header_files": "Archivos",
+    "header_files": "Archivos",
     "connect_storage": "Conectar Tu Almacenamiento",
     "storage_desc": "Elige un proveedor de almacenamiento para comenzar con la gestión de archivos",
     "connect_google_drive": "Conectar Google Drive",
@@ -3856,6 +3858,7 @@
     },
     "common": {
       "connection_failed": "Error de conexión",
+      "connected_successfully": "Cuenta conectada exitosamente",
       "disconnection_failed": "Error de desconexión",
       "disconnected_successfully": "Cuenta desconectada",
       "disconnected_all_successfully": "Se cerró la sesión de todas las cuentas",

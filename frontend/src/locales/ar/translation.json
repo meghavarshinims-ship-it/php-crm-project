@@ -1299,7 +1299,9 @@
     },
     "messages": {
       "meeting_link_generated": "Meeting link generated successfully",
-      "will_generate_link_zoom": "سيتم إنشاء رابط اجتماع Zoom تلقائيًا."
+      "will_generate_link": "سيتم إرسال دعوات الاجتماع من الحساب المتصل المحدد.",
+      "will_generate_link_teams": "سيتم إرسال دعوات الاجتماع من الحساب المتصل المحدد.",
+      "will_generate_link_zoom": "سيتم إرسال دعوات الاجتماع من الحساب المتصل المحدد."
     }
   },
   "days": {
@@ -4137,7 +4139,8 @@
       "connected_to": "متصل بـ {{account}}"
     },
     "common": {
-      "connection_failed": "Connection failed",
+      "connection_failed": "فشل الاتصال",
+      "connected_successfully": "تم ربط الحساب بنجاح",
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
       "disconnected_all_successfully": "Signed out from all accounts",

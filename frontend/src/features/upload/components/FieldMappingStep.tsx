@@ -1,7 +1,7 @@
 // src/features/contacts/components/upload/FieldMappingStep.tsx
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { AlertCircle, ArrowRight, CheckCircle } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
 import { SearchableSingleSelect } from '@/components/SearchableSingleSelect';
 import { useTranslation } from 'react-i18next';
 import { useSaveFieldMapping } from '../hooks/useContactUpload';
@@ -284,7 +284,7 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
         >
           {saveMapping.isPending ? (
             <>
-              <span className="animate-spin mr-2">⏳</span>
+              <Loader2 className='h-6 w-6 animate-spin text-white' />
               {t('upload.mapping.actions.processing')}
             </>
           ) : (

@@ -1311,7 +1311,9 @@
     },
     "messages": {
       "meeting_link_generated": "Meeting link generated successfully",
-      "will_generate_link_zoom": "Zoom मीटिंग लिंक स्वचालित रूप से उत्पन्न किया जाएगा।"
+      "will_generate_link": "बैठक के निमंत्रण चयनित कनेक्ट किए गए खाते से भेजे जाएंगे।",
+      "will_generate_link_teams": "बैठक के निमंत्रण चयनित कनेक्ट किए गए खाते से भेजे जाएंगे।",
+      "will_generate_link_zoom": "बैठक के निमंत्रण चयनित कनेक्ट किए गए खाते से भेजे जाएंगे।"
     }
   },
   "days": {
@@ -2309,6 +2311,7 @@
       "popup_blocked": "पॉपअप अवरुद्ध। कृपया इस साइट के लिए पॉपअप की अनुमति दें।"
     },
     "common": {
+      "connected_successfully": "खाता सफलतापूर्वक कनेक्ट हो गया",
       "something_went_wrong": "कुछ गलत हो गया",
       "invalid_date": "अमान्य तिथि",
       "saving": "सहेजा जा रहा है...",

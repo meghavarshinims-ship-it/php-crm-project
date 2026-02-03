@@ -80,13 +80,13 @@ export default function IntegrationCard({
                     <h3 className="text-lg font-bold text-slate-900 mb-2">
                         {name}
                     </h3>
-                    <div className="text-slate-500 text-sm leading-relaxed mb-3">
+                    <div className="text-slate-500 text-sm leading-relaxed mb-0">
                         {description}
                     </div>
 
                     {/* Connected Accounts Badge - Only if connected and count > 0 */}
                     {isConnected && (connectedCount !== undefined && connectedCount > 0) && (
-                        <div className="mt-auto pt-2 pb-1">
+                        <div className="mt-0">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold border border-blue-100">
                                 <User className="w-3.5 h-3.5" />
                                 {connectedCount} {connectedCount === 1 ? (t('integrations.common.account') || 'Account') : (t('integrations.common.accounts') || 'Accounts')}
@@ -95,7 +95,7 @@ export default function IntegrationCard({
                     )}
                 </div>
 
-                <div className="mt-4 pt-5 border-t border-slate-100">
+                <div className="pt-4 mt-4 border-t border-slate-100">
                     {customAction ? (
                         customAction
                     ) : (
@@ -110,9 +110,19 @@ export default function IntegrationCard({
                                     }`}
                             >
                                 {!isLoading && !isConnecting && !isDisconnecting && (
-                                    isConnected ? <Settings className="w-4 h-4 mr-2" /> : <Link2 className="w-4 h-4 mr-2 opacity-70" />
+                                    isConnected ? (
+                                        ["whatsapp", "google_maps", "stripe", "linqhive", "dropbox", "google_drive"].includes(integrationId || "")
+                                            ? <Link2 className="w-4 h-4 mr-2" />
+                                            : <Settings className="w-4 h-4 mr-2" />
+                                    ) : (
+                                        <Link2 className="w-4 h-4 mr-2 opacity-70" />
+                                    )
                                 )}
-                                {isConnected ? (t('integrations.common.manage_integration') || "Manage Integration") : getButtonText(name)}
+                                {isConnected ? (
+                                    ["whatsapp", "google_maps", "stripe", "linqhive", "dropbox", "google_drive"].includes(integrationId || "")
+                                        ? t('software_integration.disconnect')
+                                        : (t('integrations.common.manage_integration') || "Manage Integration")
+                                ) : getButtonText(name)}
                             </Button>
                         )
                     )}

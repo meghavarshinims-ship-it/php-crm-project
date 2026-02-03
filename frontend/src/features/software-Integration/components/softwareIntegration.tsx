@@ -2,7 +2,7 @@ import TwilioIcon from '@/assets/softwareIntegration/TwilioIcon.svg'
 import OpenAIIcon from '@/assets/softwareIntegration/OpenAIIcon.svg'
 import GeminiIcon from '@/assets/softwareIntegration/GeminiIcon.svg'
 import SendGridIcon from '@/assets/softwareIntegration/SendGridIcon.svg'
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { toast } from "sonner"
 import {
     getWhatsAppStatus,
@@ -43,6 +43,10 @@ import SlackIcon from '@/assets/slack.svg'
 import ZoomIcon from '@/assets/zoomIcon.svg'
 import { createSlackIntegration, getSlackAccounts, disconnectSlackAccount, disconnectAllSlackAccounts, SlackAccount, setDefaultSlackAccount } from "@/api/slack"
 import { createZoomIntegration, getZoomAccounts, disconnectZoomAccount, disconnectAllZoomAccounts, ZoomAccount, setDefaultZoomAccount } from "@/api/zoom"
+import DriveIcon from '@/assets/google-drive.svg'
+import { getGoogleDriveStatus, disconnectGoogleDrive } from "@/api/googleDrive"
+import { getDropboxStatus, disconnectDropbox } from "@/api/dropbox"
+import DropboxIcon from '@/assets/dropbox.svg'
 
 const openPopup = (url: string, title: string) => {
     const width = 600
@@ -652,6 +656,7 @@ export function GoogleMeetConnect() {
     const [signOutAllOpen, setSignOutAllOpen] = useState(false)
     const [signOutAllLoading, setSignOutAllLoading] = useState(false)
     const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
     const hasAccounts = accounts.length > 0
     const activeAccount = accounts.find(acc => acc.isActive === 1)
@@ -680,8 +685,13 @@ export function GoogleMeetConnect() {
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'google_calendar_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
                 // Refresh accounts on success message
                 fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             }
         }
 
@@ -837,6 +847,7 @@ export function TeamsConnect() {
     const [signOutAllOpen, setSignOutAllOpen] = useState(false)
     const [signOutAllLoading, setSignOutAllLoading] = useState(false)
     const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
     const hasAccounts = accounts.length > 0
     const activeAccount = accounts.find(acc => acc.isActive === 1)
@@ -863,7 +874,12 @@ export function TeamsConnect() {
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'outlook_calendar_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
                 fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             }
         }
 
@@ -893,7 +909,7 @@ export function TeamsConnect() {
         try {
             setDisconnectLoading(true)
             await disconnectOutlookCalendarAccount(selectedAccount.id)
-            toast.success(t('integrations.common.disconnected_successfully'))
+            toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
             setConfirmOpen(false)
             setSelectedAccount(null)
             await fetchAccounts()
@@ -923,18 +939,18 @@ export function TeamsConnect() {
     return (
         <>
             <IntegrationCard
-                name={t('integrations.microsoft_teams.name')}
+                name={t('integrations.teams.name')}
                 icon={<img src={TeamsIcon} alt="Teams" className="w-10 h-10" />}
                 description={
                     activeAccount
                         ? t('software_integration.connected_to_account', { account: activeAccount.email })
-                        : t('integrations.microsoft_teams.description')
+                        : t('integrations.teams.description')
                 }
                 isConnected={hasAccounts}
                 isLoading={loading}
                 isConnecting={connecting}
                 onConnect={handleConnect}
-                integrationId="microsoft_teams"
+                integrationId="teams"
                 connectedCount={accounts.length}
                 customAction={hasAccounts ? (
                     <Popover>
@@ -1020,6 +1036,7 @@ export function SlackConnect() {
     const [signOutAllOpen, setSignOutAllOpen] = useState(false)
     const [signOutAllLoading, setSignOutAllLoading] = useState(false)
     const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
     const hasAccounts = accounts.length > 0
     const activeAccount = accounts.find(acc => acc.isActive === 1)
@@ -1048,7 +1065,12 @@ export function SlackConnect() {
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'slack_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
                 fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             }
         }
 
@@ -1204,6 +1226,7 @@ export function ZoomConnect() {
     const [signOutAllOpen, setSignOutAllOpen] = useState(false)
     const [signOutAllLoading, setSignOutAllLoading] = useState(false)
     const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
     const hasAccounts = accounts.length > 0
     const activeAccount = accounts.find(acc => acc.isActive === 1)
@@ -1231,7 +1254,12 @@ export function ZoomConnect() {
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'zoom_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
                 fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             }
         }
 
@@ -1373,5 +1401,147 @@ export function ZoomConnect() {
                 onConfirm={handleSignOutAll}
             />
         </>
+    )
+}
+
+
+export function GoogleDriveConnect() {
+    const { t } = useTranslation()
+    const [status, setStatus] = useState<any>(null)
+    const [loading, setLoading] = useState(true)
+    const [isConnecting, setConnecting] = useState(false)
+    const [isDisconnecting, setDisconnecting] = useState(false)
+
+    const fetchStatus = async () => {
+        try {
+            const data = await getGoogleDriveStatus()
+            setStatus(data)
+        } catch (error) {
+            console.error("Error fetching Google Drive status", error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        fetchStatus()
+    }, [])
+
+    const handleConnect = async () => {
+        setConnecting(true)
+        try {
+            const data = await getGoogleDriveStatus({ from: 'integrations' })
+            if (data.status === 'auth_url' || data.url) {
+                const url = new URL(data.url)
+                url.searchParams.set('from', 'integrations')
+                window.location.href = url.toString()
+            }
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.connection_failed'))
+        } finally {
+            setConnecting(false)
+        }
+    }
+
+    const handleDisconnect = async () => {
+        setDisconnecting(true)
+        try {
+            await disconnectGoogleDrive()
+            toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
+            fetchStatus()
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.disconnection_failed'))
+        } finally {
+            setDisconnecting(false)
+        }
+    }
+
+    return (
+        <IntegrationCard
+            name="Google Drive"
+            icon={<img src={DriveIcon} alt="Google Drive" className="w-10 h-10" />}
+            description="Access and manage your Google Drive files directly from the CRM."
+            isConnected={status?.status === 'connected'}
+            isLoading={loading}
+            onConnect={handleConnect}
+            onDisconnect={handleDisconnect}
+            isConnecting={isConnecting}
+            isDisconnecting={isDisconnecting}
+            integrationId="google_drive"
+        />
+    )
+}
+
+export function DropboxConnect() {
+    const { t } = useTranslation()
+    const [status, setStatus] = useState<any>(null)
+    const [loading, setLoading] = useState(true)
+    const [isConnecting, setConnecting] = useState(false)
+    const [isDisconnecting, setDisconnecting] = useState(false)
+
+    const fetchStatus = async () => {
+        try {
+            const data = await getDropboxStatus()
+            setStatus(data)
+        } catch (error) {
+            console.error("Error fetching Dropbox status", error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        fetchStatus()
+    }, [])
+
+    const handleConnect = async () => {
+        setConnecting(true)
+        try {
+            const data = await getDropboxStatus({ from: 'integrations' })
+            console.log('Dropbox handleConnect data:', data)
+            if (data.status === 'auth_url' || data.url) {
+                const url = new URL(data.url)
+                url.searchParams.set('from', 'integrations')
+                window.location.href = url.toString()
+            } else {
+                console.warn('Unexpected Dropbox status:', data)
+            }
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.connection_failed'))
+        } finally {
+            setConnecting(false)
+        }
+    }
+
+    const handleDisconnect = async () => {
+        setDisconnecting(true)
+        try {
+            await disconnectDropbox()
+            toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
+            fetchStatus()
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.disconnection_failed'))
+        } finally {
+            setDisconnecting(false)
+        }
+    }
+
+    return (
+        <IntegrationCard
+            name="Dropbox"
+            icon={<img src={DropboxIcon} alt="Dropbox" className="w-10 h-10" />}
+            description="Access and manage your Dropbox files directly from the CRM."
+            isConnected={status?.status === 'connected'}
+            isLoading={loading}
+            onConnect={handleConnect}
+            onDisconnect={handleDisconnect}
+            isConnecting={isConnecting}
+            isDisconnecting={isDisconnecting}
+            integrationId="dropbox"
+        />
     )
 }
