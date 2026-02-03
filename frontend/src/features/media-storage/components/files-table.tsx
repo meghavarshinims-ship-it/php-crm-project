@@ -385,6 +385,7 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
         file={previewFile as FileItem}
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
+        isTrashView={isTrashEnabled}
       />
       {!!selectedFile && (
         <RenameDialog
