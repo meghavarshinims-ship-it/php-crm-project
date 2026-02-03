@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 class GoogleCalendarController extends Controller
 {
@@ -181,6 +183,21 @@ class GoogleCalendarController extends Controller
                 ]
             );
 
+            // ENABLE TWO-WAY SYNC (Watch)
+            try {
+                $savedIntegration = Integration::where('provider', 'google_calendar')
+                    ->where('master_id', $userId)
+                    ->where('key', 'credentials')
+                    ->where('connected_account', $email)
+                    ->first();
+
+                if ($savedIntegration) {
+                    $this->setupWatch($savedIntegration, $tenantIdentifier);
+                }
+            } catch (\Exception $watchEx) {
+                Log::error("Google Watch Setup Failed: " . $watchEx->getMessage());
+            }
+
             // Set as default if no default account exists
             if (!Integration::where('provider', 'google_calendar')
                     ->where('master_id', $userId)
@@ -199,6 +216,69 @@ class GoogleCalendarController extends Controller
             Log::error('Google Calendar Callback Exception: ' . $e->getMessage());
             return response()->json(['error' => 'Internal Server Error'], 500);
         }
+    }
+
+    /**
+     * Setup Google Watch (Push Notifications)
+     */
+    private function setupWatch($integration, $tenantIdentifier = null)
+    {
+        $client = $this->getClient();
+        $data = json_decode(Crypt::decryptString($integration->value), true);
+        $client->setAccessToken($data['access_token']);
+
+        // Refresh if needed
+        if ($client->isAccessTokenExpired() && isset($data['refresh_token'])) {
+             $client->fetchAccessTokenWithRefreshToken($data['refresh_token']);
+             // We generally assume callback just got a fresh token, but explicit check is safe.
+        }
+
+        $service = new \Google\Service\Calendar($client);
+
+        // 1. Get Initial Sync Token (needed to process future webhooks)
+        $params = ['maxResults' => 1];
+        $events = $service->events->listEvents('primary', $params);
+        $syncToken = $events->getNextSyncToken();
+
+        // 2. Setup Watch Channel
+        $channelId = (string) Str::uuid();
+        $webhookUrl = config('app.url') . '/api/v1/google-calendar/webhook';
+        
+        if ($tenantIdentifier) {
+            $webhookUrl .= '?tenant=' . $tenantIdentifier;
+        }
+
+        Log::info("Setting up Google Watch at: $webhookUrl");
+
+        $channel = new \Google\Service\Calendar\Channel();
+        $channel->setId($channelId);
+        $channel->setType('web_hook');
+        $channel->setAddress($webhookUrl);
+        // $channel->setExpiration(Carbon::now()->addDays(7)->timestamp * 1000); // Optional: 7 days
+
+        $watchResponse = $service->events->watch('primary', $channel);
+
+        // 3. Store Watch Subscription
+        Integration::updateOrCreate(
+            [
+                'provider' => 'google_calendar',
+                'key' => 'watch_channel_' . $channelId
+            ],
+            [
+                'master_id' => $integration->master_id,
+                'connected_account' => $integration->connected_account,
+                'value' => Crypt::encryptString(json_encode([
+                    'resourceId' => $watchResponse->getResourceId(),
+                    'expiration' => $watchResponse->getExpiration(),
+                    'syncToken'  => $syncToken,
+                    'calendarId' => 'primary',
+                    'channelId'  => $channelId
+                ])),
+                'status' => 'connected',
+                'last_sync_at' => now(),
+                'email_name' => 'Watch Subscription'
+            ]
+        );
     }
 
     /**
