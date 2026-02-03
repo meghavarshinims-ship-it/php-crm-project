@@ -95,7 +95,7 @@ const LinqhiveCard = () => {
                         <p>{t('integrations.linqhive.description')}</p>
 
                         {(profileLinks.personal_profile_link || profileLinks.business_profile_link) && (
-                            <div className="flex flex-col gap-2 pt-2">
+                            <div className="flex gap-4 py-1">
                                 {profileLinks.personal_profile_link && (
                                     <a href={profileLinks.personal_profile_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
                                         <ExternalLink size={14} /> {t('integrations.linqhive.personal_profile')}
