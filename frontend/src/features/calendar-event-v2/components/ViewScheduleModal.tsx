@@ -405,12 +405,16 @@ export default function ViewScheduleModal({
                                                         className="w-5 h-5 rounded-full"
                                                     /> */}
                                                     <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
-                                                        {(guest.email || guest.name || "?").charAt(0).toUpperCase()}
+                                                        {((data.appointment_source === "Task Creation"
+                                                            ? guest?.name || guest?.email
+                                                            : guest?.email || guest?.name) || "?").charAt(0).toUpperCase()}
                                                     </div>
                                                     <span className="text-xs truncate ps-1 leading-normal">
                                                         {typeof guest === "string"
                                                             ? guest
-                                                            : guest?.email || guest?.name || "Unnamed Guest"}
+                                                            : (data.appointment_source === "Task Creation"
+                                                                ? guest?.name || guest?.email
+                                                                : guest?.email || guest?.name) || "Unnamed Guest"}
                                                     </span>
                                                 </div>
                                             ))}
