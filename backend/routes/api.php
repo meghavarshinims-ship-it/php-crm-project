@@ -330,7 +330,7 @@ Route::prefix('v1')->group(function () {
         Route::get('callback', [ShopifyController::class, 'callback']);
 
         // Webhook endpoint (must be public, no auth middleware)
-        Route::post('webhooks', [\App\Http\Controllers\Api\Shopify\ShopifyWebhookController::class, 'handle']);
+        Route::post('webhooks/{identifier?}', [\App\Http\Controllers\Api\Shopify\ShopifyWebhookController::class, 'handle']);
     });
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('workspace')->group(function () {
@@ -356,7 +356,7 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [OutlookCalendarController::class, 'redirect']);
             Route::get('status', [OutlookCalendarController::class, 'status']);
             Route::post('disconnect', [OutlookCalendarController::class, 'disconnect']);
-            
+
             Route::get('connected-accounts', [OutlookCalendarController::class, 'getConnectedAccounts']);
             Route::post('set-default-account', [OutlookCalendarController::class, 'setDefaultAccount']);
 

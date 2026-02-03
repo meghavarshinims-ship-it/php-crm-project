@@ -11,10 +11,16 @@ use App\Services\TenantService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Config;
 use App\Models\Tenant\Company;
+use App\Services\ShopifyWebhookService;
 
 
 class ShopifyController extends Controller
 {
+    protected $webhookService;
+    public function __construct(ShopifyWebhookService $webhookService)
+    {
+        $this->webhookService = $webhookService;
+    }
     /**
      * Initiate Shopify OAuth Installation
      */
@@ -263,21 +269,44 @@ class ShopifyController extends Controller
         $response = Http::withHeaders([
             'X-Shopify-Access-Token' => $shop['access_token'],
         ])->get("https://{$shop['shop_domain']}/admin/api/2024-01/customers.json");
-        // dd($response);
 
-        if ($response->ok()) {
+        if (!$response->ok()) {
             return response()->json([
-                'success' => true,
-                'data' => $response->json('customers')
-            ]);
+                'success' => false,
+                'message' => 'Failed to fetch customers from Shopify',
+                'error'   => $response->json()
+            ], $response->status());
+        }
+
+        $customers = $response->json('customers') ?? [];
+
+        $synced = 0;
+        $failed = 0;
+
+        foreach ($customers as $customer) {
+            try {
+                $this->webhookService->syncCustomer($shop['shop_domain'], $customer);
+                $synced++;
+            } catch (\Exception $e) {
+                $failed++;
+
+                Log::error('Shopify customer sync failed', [
+                    'shop'        => $shop['shop_domain'],
+                    'customer_id' => $customer['id'] ?? null,
+                    'error'       => $e->getMessage(),
+                ]);
+            }
         }
 
         return response()->json([
-            'success' => false,
-            'message' => 'Failed to fetch customers from Shopify',
-            'error' => $response->json()
-        ], $response->status());
+            'success' => true,
+            'message' => 'Customers synced successfully',
+            'total'   => count($customers),
+            'synced'  => $synced,
+            'failed'  => $failed,
+        ]);
     }
+
     public function storeCustomer(Request $request)
     {
         try {
