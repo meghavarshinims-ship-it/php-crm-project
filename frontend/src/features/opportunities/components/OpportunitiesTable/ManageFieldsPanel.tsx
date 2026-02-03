@@ -390,7 +390,7 @@ export function ManageFieldsPanel({
                 <div className="p-4 space-y-6 overflow-y-auto max-h-[calc(100vh-200px)]">
                     {/* Fields in Table */}
                     <div className="space-y-3">
-                        <h3 className="text-md font-semibold mb-3 pb-3 border-b">{t("report.header_lost_deals_report")} </h3>
+                        <h3 className="text-md font-semibold mb-3 pb-3 border-b">{t("opportunity.settings.fields_in_table")} </h3>
                         <SortableList
                             items={selectedFields}
                             onReorder={handleReorder}

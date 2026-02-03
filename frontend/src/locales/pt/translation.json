@@ -2301,6 +2301,8 @@
       "api_key": "Chave API do Shopify",
       "api_secret": "Segredo da API do Shopify",
       "shop_domain": "Domínio da Loja (ex: sua-loja.myshopify.com)",
+      "access_token": "Token de acesso (opcional)",
+      "enter_access_token": "Digite o token de acesso do Shopify (opcional)",
       "api_key_required": "A chave API é obrigatória",
       "api_secret_required": "O segredo da API é obrigatório",
       "shop_domain_required": "O domínio da loja é obrigatório",

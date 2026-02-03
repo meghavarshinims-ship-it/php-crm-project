@@ -1014,6 +1014,7 @@ Route::prefix('v1')->group(function () {
         Route::put('calendar-appointment/{id}', [CalendarAppointmentController::class, 'update']); // Edit/Update
         Route::put('calendar-appointment/event/{id}', [CalendarAppointmentController::class, 'updateEventAppointment']);
         Route::delete('calendar-appointment/{id}', [CalendarAppointmentController::class, 'destroy']); // Delete
+        Route::post('calendar-appointment/{id}/detach-meeting-platform', [CalendarAppointmentController::class, 'detachMeetingPlatform']);
 
 
         // Languages

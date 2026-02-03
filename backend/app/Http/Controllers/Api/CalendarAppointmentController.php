@@ -803,6 +803,60 @@ class CalendarAppointmentController extends Controller
         }
     }
 
+    /**
+     * Detach (Delete) External Meeting (Google/Zoom/Teams)
+     * Used when switching platforms in Frontend
+     */
+    public function detachMeetingPlatform(Request $request, $id)
+    {
+        try {
+            $appointment = CalendarAppointment::findOrFail($id);
+            $platform = strtolower($request->input('platform', '')); // 'google', 'zoom', 'teams'
+
+            if ($platform === 'google' && $appointment->google_event_id) {
+                try {
+                    $this->deleteGoogleCalendarEvent($appointment);
+                } catch (\Exception $e) {
+                    Log::error("Failed to delete Google Event: " . $e->getMessage());
+                }
+                $appointment->google_event_id = null;
+                // Only clear URL if it looks like a Google Meet URL
+                if (str_contains($appointment->meeting_url, 'meet.google.com')) {
+                    $appointment->meeting_url = null;
+                }
+            } 
+            elseif ($platform === 'zoom' && $appointment->zoom_meeting_id) {
+                try {
+                    $this->deleteZoomMeeting($appointment);
+                } catch (\Exception $e) {
+                    Log::error("Failed to delete Zoom Meeting: " . $e->getMessage());
+                }
+                $appointment->zoom_meeting_id = null;
+                if (str_contains($appointment->meeting_url, 'zoom.us')) {
+                    $appointment->meeting_url = null;
+                }
+            } 
+            elseif ($platform === 'teams' && $appointment->outlook_meeting_id) {
+                try {
+                    $this->deleteOutlookMeeting($appointment);
+                } catch (\Exception $e) {
+                    Log::error("Failed to delete Outlook Meeting: " . $e->getMessage());
+                }
+                $appointment->outlook_meeting_id = null;
+                if (str_contains($appointment->meeting_url, 'teams.microsoft.com')) {
+                    $appointment->meeting_url = null;
+                }
+            }
+
+            $appointment->save();
+
+            return apiResponse(200, "Meeting detatched successfully", new CalendarAppointmentResource($appointment));
+
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to detach meeting: " . $e->getMessage());
+        }
+    }
+
     public function updateEventAppointment(CalendarAppointmentRequest $request, $id)
     {
         try {

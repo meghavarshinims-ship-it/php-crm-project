@@ -450,28 +450,50 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
     const [attachedFileData, setAttachedFileData] = useState([]);
     const [removedFileData, setRemovedFileData] = useState<any>([]);
 
+    const [fetching, setFetching] = useState(false);
+    const initializedRef = useRef<number | null>(null);
+    const fetchedIdRef = useRef<number | null>(null);
+
     // 🔹 Load note data when editing
     useEffect(() => {
         if (noteId) {
-            getNoteById(noteId);
+            if (fetchedIdRef.current === noteId) return;
+
+            const loadNote = async () => {
+                fetchedIdRef.current = noteId;
+                setFetching(true);
+                try {
+                    const res = await axios.get(`/notes/${noteId}`);
+                    const noteData = res.data.data;
+                    setBodyText(noteData.note);
+                    setAttachedFileData(noteData.attachments);
+                } catch (err) {
+                    toast.error("Failed to load note");
+                    console.log(err);
+                    setBodyText("");
+                    setAttachedFileData([]);
+                    fetchedIdRef.current = null;
+                } finally {
+                    setFetching(false);
+                }
+            };
+            loadNote();
+        } else {
+            clearForm();
+            initializedRef.current = null;
+            fetchedIdRef.current = null;
         }
     }, [noteId]);
 
-    const getNoteById = async (id: number) => {
-        try {
-            const res = await axios.get(`/notes/${id}`);
-            const noteData = res.data.data;
-
-            if (textRef.current) {
-                textRef.current.innerHTML = noteData.note;
-            }
-            setBodyText(noteData.note);
-            setAttachedFileData(noteData.attachments);
-        } catch (err) {
-            toast.error("Failed to load note");
-            console.log(err);
+    // 🔹 Set innerHTML once fetching is done and ref is available
+    useEffect(() => {
+        if (!fetching && noteId && textRef.current && bodyText && initializedRef.current !== noteId) {
+            textRef.current.innerHTML = bodyText;
+            initializedRef.current = noteId;
         }
-    };
+    }, [fetching, bodyText, noteId]);
+
+
 
     const clearForm = () => {
         if (textRef.current) {
@@ -585,14 +607,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
         }
     };
 
-    const [fetching, setFetching] = useState(false);
 
-    useEffect(() => {
-        if (noteId) {
-            setFetching(true);
-            getNoteById(noteId).finally(() => setFetching(false));
-        }
-    }, [noteId]);
     const { t } = useTranslation();
     return (
         <div className="flex flex-col gap-4">

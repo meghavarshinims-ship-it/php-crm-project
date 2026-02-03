@@ -46,6 +46,8 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         api_key: z.string().min(1, t('software_integration.shopify.api_key_required') || "API Key is required"),
         api_secret: z.string().min(1, t('software_integration.shopify.api_secret_required') || "API Secret is required"),
         shop_domain: z.string().min(1, t('software_integration.shopify.shop_domain_required') || "Shop Domain is required"),
+        // Optional field – when provided, we will skip the OAuth popup flow
+        access_token: z.string().optional(),
     });
 
     type FormValues = z.infer<typeof formSchema>;
@@ -54,6 +56,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         api_key: t('software_integration.shopify.api_key') || "API Key",
         api_secret: t('software_integration.shopify.api_secret') || "API Secret",
         shop_domain: t('software_integration.shopify.shop_domain') || "Shop Domain",
+        access_token: t('software_integration.shopify.access_token') || "Access Token (optional)",
     };
     const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,6 +65,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         api_key: "",
         api_secret: "",
         shop_domain: "",
+        access_token: "",
     };
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
@@ -71,6 +75,56 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
 
     const onSubmit = async (values: FormValues) => {
         setSavedConfig(values);
+
+        const trimmedAccessToken = values.access_token?.trim() || "";
+
+        /**
+         * If access token is provided:
+         *  - Just save the configuration with the token
+         *  - Mark Shopify as connected
+         *  - DO NOT open the popup or call the install API
+         */
+        if (trimmedAccessToken) {
+            try {
+                setIsSubmitting(true);
+                setConnecting(true);
+
+                await saveShopifyDetails(values);
+
+                const statusResponse = await getShopifyDetails();
+                const details = statusResponse?.data?.[0] || statusResponse?.data;
+
+                useConnectionStatusStore.getState().setShopifyConfig(details || {});
+                useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
+
+                setOpen(false);
+                toast.success(
+                    t('software_integration.shopify.connected_successfully') ||
+                    "Shopify connected successfully",
+                    { duration: 3000 }
+                );
+            } catch (error: any) {
+                console.error("Shopify direct token connection error", error);
+                let realMessage = t('common.something_went_wrong') || "Something went wrong";
+
+                if (axios.isAxiosError(error)) {
+                    realMessage =
+                        error.response?.data?.message ||
+                        error.response?.data?.error ||
+                        error.message;
+                } else if (error instanceof Error) {
+                    realMessage = error.message;
+                }
+
+                toast.error(realMessage, { duration: 3000 });
+            } finally {
+                setIsSubmitting(false);
+                setConnecting(false);
+            }
+            return;
+        }
+
+        // Existing OAuth popup flow when access token is NOT provided
         setIsSubmitting(true);
         setConnecting(true);
 
@@ -387,18 +441,19 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
     // Normalize configData and update savedConfig whenever configData changes
     useEffect(() => {
         if (configData && typeof configData === "object") {
-            const normalized = {
+            const normalized: FormValues = {
                 api_key: (configData.api_key as string) || "",
                 api_secret: (configData.api_secret as string) || "",
                 shop_domain: (configData.shop_domain as string) || "",
+                access_token: (configData.access_token as string) || "",
             };
 
-            const hasAllValues =
+            const hasBaseValues =
                 normalized.api_key.trim() !== "" &&
                 normalized.api_secret.trim() !== "" &&
                 normalized.shop_domain.trim() !== "";
 
-            if (hasAllValues) {
+            if (hasBaseValues) {
                 setSavedConfig(normalized);
             } else {
                 setSavedConfig(null);
@@ -418,18 +473,19 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         if (savedConfig) {
             valuesToUse = savedConfig;
         } else if (configData && typeof configData === "object") {
-            const normalized = {
+            const normalized: FormValues = {
                 api_key: (configData.api_key as string) || "",
                 api_secret: (configData.api_secret as string) || "",
                 shop_domain: (configData.shop_domain as string) || "",
+                access_token: (configData.access_token as string) || "",
             };
 
-            const hasAllValues =
+            const hasBaseValues =
                 normalized.api_key.trim() !== "" &&
                 normalized.api_secret.trim() !== "" &&
                 normalized.shop_domain.trim() !== "";
 
-            if (hasAllValues) {
+            if (hasBaseValues) {
                 valuesToUse = normalized;
             }
         }

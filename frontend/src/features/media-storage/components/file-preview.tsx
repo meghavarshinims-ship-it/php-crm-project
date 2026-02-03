@@ -5,6 +5,7 @@ import {
   Download,
   FileText,
   Link,
+  ExternalLink,
   X,
 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
@@ -22,12 +23,14 @@ interface FilePreviewModalProps {
   isOpen: boolean
   onClose: () => void
   file: FileItem | null
+  isTrashView?: boolean
 }
 
 export function FilePreviewModal({
   isOpen,
   onClose,
   file,
+  isTrashView,
 }: FilePreviewModalProps) {
   const [isError, setError] = useState(false)
   const { mutateAsync: downloadFile } = useDownloadFile()
@@ -181,6 +184,17 @@ export function FilePreviewModal({
             <Download className='h-4 w-4' />
             {t('common.download')}
           </Button>
+
+          {(file.fromType === 'GOOGLE_DRIVE' || (file.fromType === 'DROPBOX' && !isTrashView)) && (file.url) && (
+            <Button
+              variant='outline'
+              onClick={() => window.open(file.url, '_blank')}
+              className='flex items-center gap-2 bg-transparent'
+            >
+              <ExternalLink className='h-4 w-4' />
+              {t('email_template.preview')}
+            </Button>
+          )}
           <Button
             onClick={handleCopyLink}
             className='flex items-center gap-2 bg-blue-600 hover:bg-blue-700'

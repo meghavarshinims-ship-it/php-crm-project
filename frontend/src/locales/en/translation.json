@@ -2319,6 +2319,8 @@
       "api_key": "Shopify API Key",
       "api_secret": "Shopify API Secret",
       "shop_domain": "Shop Domain (e.g., your-store.myshopify.com)",
+      "access_token": "Access Token (optional)",
+      "enter_access_token": "Enter Shopify access token (optional)",
       "api_key_required": "API Key is required",
       "api_secret_required": "API Secret is required",
       "shop_domain_required": "Shop Domain is required",
