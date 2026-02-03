@@ -277,6 +277,7 @@ export default function MediaStorage() {
               isOpen={!!previewFile}
               onClose={() => setPreviewFile(null)}
               file={previewFile as FileItem}
+              isTrashView={isTrashEnabled}
             />
           </>)}
       </div>

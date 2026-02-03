@@ -86,7 +86,7 @@ export default function IntegrationCard({
 
                     {/* Connected Accounts Badge - Only if connected and count > 0 */}
                     {isConnected && (connectedCount !== undefined && connectedCount > 0) && (
-                        <div className="mt-0">
+                        <div className="mt-3">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold border border-blue-100">
                                 <User className="w-3.5 h-3.5" />
                                 {connectedCount} {connectedCount === 1 ? (t('integrations.common.account') || 'Account') : (t('integrations.common.accounts') || 'Accounts')}
