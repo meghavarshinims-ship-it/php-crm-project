@@ -1049,6 +1049,16 @@ class CalendarAppointmentController extends Controller
                     'error' => $zoomException->getMessage()
                 ]);
             }
+
+            // Delete Outlook/Teams Meeting if exists
+            try {
+                $this->deleteOutlookMeeting($appointment);
+            } catch (\Exception $outlookException) {
+                Log::warning('Failed to delete Outlook meeting', [
+                    'appointment_id' => $appointment->id,
+                    'error' => $outlookException->getMessage()
+                ]);
+            }
             
             $appointment->delete(); // This is soft-delete. For hard delete, use forceDelete:
             // $appointment->forceDelete();
@@ -2437,6 +2447,47 @@ class CalendarAppointmentController extends Controller
             
         } catch (\Exception $e) {
             Log::error('Update Outlook Meeting Failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Delete Outlook Meeting
+     */
+    private function deleteOutlookMeeting(CalendarAppointment $appointment)
+    {
+        if (!$appointment->outlook_meeting_id) {
+            return;
+        }
+
+        $integration = Integration::where('provider', 'outlook_calendar')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->where('is_default', true)
+            ->first();
+
+        if (!$integration) {
+            $integration = Integration::where('provider', 'outlook_calendar')
+                ->where('master_id', auth()->id())
+                ->where('key', 'credentials')
+                ->first();
+        }
+
+        if (!$integration) return;
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $accessToken = $this->refreshTokenIfNeeded($integration, $data);
+
+            $response = Http::withToken($accessToken)->delete(
+                "https://graph.microsoft.com/v1.0/me/events/{$appointment->outlook_meeting_id}"
+            );
+
+            if ($response->failed()) {
+                Log::error('Outlook Delete Meeting Error', ['body' => $response->body()]);
+            }
+
+        } catch (\Exception $e) {
+            Log::error('Delete Outlook Meeting Failed: ' . $e->getMessage());
         }
     }
     /**
