@@ -1291,7 +1291,9 @@
     },
     "messages": {
       "meeting_link_generated": "Lien de réunion généré avec succès",
-      "will_generate_link_zoom": "Un lien de réunion Zoom sera généré automatiquement."
+      "will_generate_link": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné.",
+      "will_generate_link_teams": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné.",
+      "will_generate_link_zoom": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné."
     }
   },
   "days": {
@@ -3945,6 +3947,7 @@
     },
     "common": {
       "connection_failed": "Échec de la connexion",
+      "connected_successfully": "Compte connecté avec succès",
       "disconnection_failed": "Échec de la déconnexion",
       "disconnected_successfully": "Compte déconnecté",
       "disconnected_all_successfully": "Déconnecté de tous les comptes",

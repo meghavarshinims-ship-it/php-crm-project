@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import IntegrationCard from "./IntegrationCard";
 import { ConnectShopify } from "../dialogs/ConnectShopify";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
@@ -67,13 +68,19 @@ export function ShopifyConnect() {
 
     const prevConnectingRef = useRef(isConnecting);
     const prevDisconnectingRef = useRef(isDisconnecting);
+    const lastMessageTime = useRef<number>(0);
 
     useEffect(() => {
         fetchShopifyDetails()
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'shopify_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
                 fetchShopifyDetails()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             }
         }
 

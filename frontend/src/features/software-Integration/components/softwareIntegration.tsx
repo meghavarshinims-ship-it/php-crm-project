@@ -2,7 +2,7 @@ import TwilioIcon from '@/assets/softwareIntegration/TwilioIcon.svg'
 import OpenAIIcon from '@/assets/softwareIntegration/OpenAIIcon.svg'
 import GeminiIcon from '@/assets/softwareIntegration/GeminiIcon.svg'
 import SendGridIcon from '@/assets/softwareIntegration/SendGridIcon.svg'
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { toast } from "sonner"
 import {
     getWhatsAppStatus,
@@ -656,6 +656,7 @@ export function GoogleMeetConnect() {
     const [signOutAllOpen, setSignOutAllOpen] = useState(false)
     const [signOutAllLoading, setSignOutAllLoading] = useState(false)
     const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
     const hasAccounts = accounts.length > 0
     const activeAccount = accounts.find(acc => acc.isActive === 1)
@@ -684,8 +685,13 @@ export function GoogleMeetConnect() {
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'google_calendar_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
                 // Refresh accounts on success message
                 fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             }
         }
 
@@ -841,6 +847,7 @@ export function TeamsConnect() {
     const [signOutAllOpen, setSignOutAllOpen] = useState(false)
     const [signOutAllLoading, setSignOutAllLoading] = useState(false)
     const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
     const hasAccounts = accounts.length > 0
     const activeAccount = accounts.find(acc => acc.isActive === 1)
@@ -867,7 +874,12 @@ export function TeamsConnect() {
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'outlook_calendar_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
                 fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             }
         }
 
@@ -897,7 +909,7 @@ export function TeamsConnect() {
         try {
             setDisconnectLoading(true)
             await disconnectOutlookCalendarAccount(selectedAccount.id)
-            toast.success(t('integrations.common.disconnected_successfully'))
+            toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
             setConfirmOpen(false)
             setSelectedAccount(null)
             await fetchAccounts()
@@ -1024,6 +1036,7 @@ export function SlackConnect() {
     const [signOutAllOpen, setSignOutAllOpen] = useState(false)
     const [signOutAllLoading, setSignOutAllLoading] = useState(false)
     const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
     const hasAccounts = accounts.length > 0
     const activeAccount = accounts.find(acc => acc.isActive === 1)
@@ -1052,7 +1065,12 @@ export function SlackConnect() {
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'slack_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
                 fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             }
         }
 
@@ -1208,6 +1226,7 @@ export function ZoomConnect() {
     const [signOutAllOpen, setSignOutAllOpen] = useState(false)
     const [signOutAllLoading, setSignOutAllLoading] = useState(false)
     const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
     const hasAccounts = accounts.length > 0
     const activeAccount = accounts.find(acc => acc.isActive === 1)
@@ -1235,7 +1254,12 @@ export function ZoomConnect() {
 
         const handleMessage = (event: MessageEvent) => {
             if (event.data === 'zoom_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
                 fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             }
         }
 
@@ -1424,7 +1448,7 @@ export function GoogleDriveConnect() {
         setDisconnecting(true)
         try {
             await disconnectGoogleDrive()
-            toast.success(t('integrations.common.disconnected_successfully'))
+            toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
             fetchStatus()
         } catch (error) {
             console.error(error)
@@ -1499,7 +1523,7 @@ export function DropboxConnect() {
         setDisconnecting(true)
         try {
             await disconnectDropbox()
-            toast.success(t('integrations.common.disconnected_successfully'))
+            toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
             fetchStatus()
         } catch (error) {
             console.error(error)
