@@ -131,12 +131,14 @@ class OutlookCalendarWebhookController extends Controller
     {
         if (empty($text)) return '';
 
-        // Remove "Microsoft Teams meeting" footer block
-        // Matches "Microsoft Teams meeting" followed by "Join" or "Meeting ID" until end of string
-        $text = preg_replace('/Microsoft Teams meeting\s+(?:Join|Click here to join|Meeting ID).*/s', '', $text);
+        // 1. Remove "Microsoft Teams meeting" footer block
+        $text = preg_replace('/Microsoft Teams meeting\s+(?:Join|Click here to join|Meeting ID).*/si', '', $text);
         
-        // Remove separator lines often added by Outlook
-        $text = preg_replace('/________________________________________________________________________________.*/s', '', $text);
+        // 2. Remove "Meeting Link: https://..." lines (Case insensitive)
+        $text = preg_replace('/Meeting Link:\s*https?:\/\/teams\.microsoft\.com\/[^\s]*/i', '', $text);
+
+        // 3. Remove separator lines
+        $text = preg_replace('/_{10,}.*/s', '', $text);
 
         return trim($text);
     }
