@@ -201,22 +201,61 @@ class ShopifyController extends Controller
             'api_key' => 'required|string',
             'api_secret' => 'required|string',
             'shop_domain' => 'required|string',
+            'access_token' => 'nullable|string'
         ]);
 
-        $credentials = [
+        // 🔹 Validate shop domain exists
+        if (!$this->validateShopDomain($request->shop_domain)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid Shopify store domain'
+            ], 422);
+        }
+
+        // 🔹 Validate access token if provided
+        if ($request->access_token) {
+            if (!$this->validateAccessToken($request->shop_domain, $request->access_token)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid Shopify access token'
+                ], 401);
+            }
+        }
+
+        Integration::setShopifyCredentials([
             'api_key' => $request->api_key,
             'api_secret' => $request->api_secret,
             'shop_domain' => $request->shop_domain,
-            'is_active' => false // Not active until OAuth happens
-        ];
-
-        Integration::setShopifyCredentials($credentials);
+            'access_token' => $request->access_token,
+            'is_active' => (bool) $request->access_token
+        ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Shopify credentials saved successfully. Please proceed with installation.'
+            'message' => $request->access_token
+                ? 'Shopify credentials validated and saved.'
+                : 'Credentials saved. Please proceed with OAuth installation.'
         ]);
     }
+    private function validateShopDomain($shopDomain)
+    {
+        try {
+            $response = Http::timeout(5)->get("https://{$shopDomain}");
+            return $response->status() === 200;
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+    private function validateAccessToken($shopDomain, $accessToken)
+    {
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $accessToken,
+        ])->get("https://{$shopDomain}/admin/api/2024-01/shop.json");
+
+        return $response->successful();
+    }
+
+
 
     public function index()
     {
