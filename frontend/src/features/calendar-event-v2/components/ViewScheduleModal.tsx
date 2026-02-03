@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Link as Copy, NotebookText, Clock } from "lucide-react"
+import { NotebookText, Clock } from "lucide-react"
 import { format, parse } from "date-fns"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/tooltip"
 import CloseIcon from "@/assets/close.svg"
 import BellIcon from "@/assets/bell.svg"
+import CopyIcon from "@/assets/copy.svg"
 // import MeetingLinkIcon from "@/assets/link.svg"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
 import UsersIcon from "@/assets/users.svg"
@@ -100,10 +101,10 @@ export default function ViewScheduleModal({
 
         navigator.clipboard.writeText(data.meeting_url)
             .then(() => {
-                toast.success(t('calendar.copy_success'), { duration: 2000 });
+                toast.success(t('calendar.copy_success'), { duration: 3000 });
             })
             .catch(() => {
-                toast.error(t('calendar.copy_error'), { duration: 2000 });
+                toast.error(t('calendar.copy_error'), { duration: 3000 });
             });
     };
 
@@ -454,7 +455,7 @@ export default function ViewScheduleModal({
                                                             onClick={handleCopy}
                                                             className="ml-1 cursor-pointer"
                                                         >
-                                                            <Copy className="w-[13px] h-[13px]" />
+                                                            <img src={CopyIcon} className="w-[13px] h-[13px] min-w-[13px] min-h-[13px]" alt="Copy" />
                                                         </div>
                                                     </TooltipTrigger>
 

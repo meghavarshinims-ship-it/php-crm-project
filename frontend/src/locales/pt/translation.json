@@ -309,7 +309,8 @@
     "list_view": "Visualização de lista",
     "grid_view": "Visualização em grade",
     "address": "Endereço",
-    "placeholder_address": "insira um endereço válido"
+    "placeholder_address": "insira um endereço válido",
+    "continue": "Continuar"
   },
   "import_export": {
     "export": "Exportar",
@@ -1286,7 +1287,11 @@
       "will_generate_link": "Os convites para a reunião serão enviados da conta conectada selecionada.",
       "will_generate_link_teams": "Os convites para a reunião serão enviados da conta conectada selecionada.",
       "will_generate_link_zoom": "Os convites para a reunião serão enviados da conta conectada selecionada."
-    }
+    },
+    "detach_success": "Reunião separada com sucesso",
+    "detach_error": "Falha ao separar a reunião",
+    "confirm_detach_title": "Separar reunião?",
+    "confirm_detach_description": "Alterar a plataforma removerá o link da reunião existente. Tem a certeza?"
   },
   "days": {
     "mon": "seg",

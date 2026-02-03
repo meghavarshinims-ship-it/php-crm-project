@@ -794,10 +794,10 @@ export function GoogleMeetConnect() {
                                         try {
                                             await setDefaultGoogleCalendarAccount(acc.id)
                                             await fetchAccounts()
-                                            toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch" })
+                                            toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch", duration: 3000 })
                                         } catch (error) {
                                             console.error(error)
-                                            toast.error(t('integrations.connection_failed'), { id: "switch" })
+                                            toast.error(t('integrations.connection_failed'), { id: "switch", duration: 3000 })
                                         } finally {
                                             _setSwitching(false)
                                         }
@@ -897,7 +897,7 @@ export function TeamsConnect() {
             }
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.common.connection_failed'))
+            toast.error(t('integrations.common.connection_failed'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -915,7 +915,7 @@ export function TeamsConnect() {
             await fetchAccounts()
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.common.disconnection_failed'))
+            toast.error(t('integrations.common.disconnection_failed'), { duration: 3000 })
         } finally {
             setDisconnectLoading(false)
         }
@@ -927,10 +927,10 @@ export function TeamsConnect() {
             await disconnectAllOutlookCalendarAccounts()
             setAccounts([])
             setSignOutAllOpen(false)
-            toast.success(t('integrations.common.disconnected_all_successfully'))
+            toast.success(t('integrations.common.disconnected_all_successfully'), { duration: 3000 })
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.common.failed_sign_out_all'))
+            toast.error(t('integrations.common.failed_sign_out_all'), { duration: 3000 })
         } finally {
             setSignOutAllLoading(false)
         }
@@ -979,10 +979,10 @@ export function TeamsConnect() {
                                         try {
                                             await setDefaultOutlookCalendarAccount(acc.id)
                                             await fetchAccounts()
-                                            toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch" })
+                                            toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch", duration: 3000 })
                                         } catch (error) {
                                             console.error(error)
-                                            toast.error(t('integrations.connection_failed'), { id: "switch" })
+                                            toast.error(t('integrations.connection_failed'), { id: "switch", duration: 3000 })
                                         } finally {
                                             _setSwitching(false)
                                         }
@@ -1438,7 +1438,7 @@ export function GoogleDriveConnect() {
             }
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.common.connection_failed'))
+            toast.error(t('integrations.common.connection_failed'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -1452,7 +1452,7 @@ export function GoogleDriveConnect() {
             fetchStatus()
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.common.disconnection_failed'))
+            toast.error(t('integrations.common.disconnection_failed'), { duration: 3000 })
         } finally {
             setDisconnecting(false)
         }
@@ -1510,7 +1510,7 @@ export function DropboxConnect() {
             }
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.common.connection_failed'))
+            toast.error(t('integrations.common.connection_failed'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -1524,7 +1524,7 @@ export function DropboxConnect() {
             fetchStatus()
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.common.disconnection_failed'))
+            toast.error(t('integrations.common.disconnection_failed'), { duration: 3000 })
         } finally {
             setDisconnecting(false)
         }

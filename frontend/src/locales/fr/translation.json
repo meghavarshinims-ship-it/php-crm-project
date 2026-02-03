@@ -310,7 +310,8 @@
     "list_view": "Vue en liste",
     "grid_view": "Vue Grille",
     "address": "Adresse",
-    "placeholder_address": "entrer une adresse valide"
+    "placeholder_address": "entrer une adresse valide",
+    "continue": "Continuer"
   },
   "import_export": {
     "export": "Exporter",
@@ -1294,7 +1295,11 @@
       "will_generate_link": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné.",
       "will_generate_link_teams": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné.",
       "will_generate_link_zoom": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné."
-    }
+    },
+    "detach_success": "Réunion détachée avec succès",
+    "detach_error": "Échec du détachement de la réunion",
+    "confirm_detach_title": "Détacher la réunion?",
+    "confirm_detach_description": "Changer la plateforme supprimera le lien de réunion existant. Êtes-vous sûr?"
   },
   "days": {
     "mon": "lun",
