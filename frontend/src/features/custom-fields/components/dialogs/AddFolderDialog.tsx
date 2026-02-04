@@ -21,6 +21,7 @@ import {
 import { OBJECTS } from '../../constants/field-types.constants';
 import { CreateFolderDto } from '../../types/custom-fields.types';
 import { useFolderMutations } from '../../hooks/useFolders';
+import { AlertCircle } from 'lucide-react';
 
 interface AddFolderDialogProps {
   open: boolean;
@@ -145,7 +146,7 @@ export function AddFolderDialog({ open, onOpenChange, defaultType }: AddFolderDi
             </Label>
             <Input
               id="key"
-              placeholder="Enter unique key"
+              placeholder="Enter Unique Key"
               {...register('key', {
                 required: t('custom_fields.dialog.unique_key_required', { defaultValue: 'Unique key is required' }),
                 validate: (v) =>
@@ -156,9 +157,15 @@ export function AddFolderDialog({ open, onOpenChange, defaultType }: AddFolderDi
                   message: t('custom_fields.dialog.unique_key_pattern_error')
                 }
               })}
+              className={`
+                          ${errors.key ? "border-red-500 focus-visible:ring-red-200" : ""}
+                        `}
             />
             {errors.key && (
-              <p className="text-xs text-red-500">{errors.key.message}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.key.message}
+              </p>
             )}
           </div>
 
@@ -181,7 +188,10 @@ export function AddFolderDialog({ open, onOpenChange, defaultType }: AddFolderDi
               })}
             />
             {errors.label && (
-              <p className="text-xs text-red-500">{errors.label.message}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.label.message}
+              </p>
             )}
           </div>
 
@@ -204,7 +214,10 @@ export function AddFolderDialog({ open, onOpenChange, defaultType }: AddFolderDi
               </SelectContent>
             </Select>
             {errors.type && (
-              <p className="text-xs text-red-500">{t('custom_fields.dialog.object_required')}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {t('custom_fields.dialog.object_required')}
+              </p>
             )}
           </div>
 

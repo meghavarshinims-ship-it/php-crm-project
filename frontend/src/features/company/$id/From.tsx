@@ -827,9 +827,9 @@ const AddCompanyForm: React.FC = () => {
                                   ))}
                                 </SelectGroup>
                               ))}
-                            {!isLoadingCategories && categories.length === 0 && (
+                            {/* {!isLoadingCategories && categories.length === 0 && (
                               <SelectItem value="default" disabled>No categories available</SelectItem>
-                            )}
+                            )} */}
                           </SelectContent>
                         </Select>
                       </FormControl>

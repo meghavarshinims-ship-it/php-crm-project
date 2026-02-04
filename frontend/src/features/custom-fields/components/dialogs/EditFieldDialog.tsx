@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
 import { useEditFieldStore } from '../../store/edit-field.store';
-import { Plus, GripVertical, Trash2 } from 'lucide-react';
+import { Plus, GripVertical, Trash2, AlertCircle } from 'lucide-react';
 
 export function EditFieldDialog() {
     const { t } = useTranslation();
@@ -156,7 +156,10 @@ export function EditFieldDialog() {
                             })}
                         />
                         {errors.label && (
-                            <p className="text-xm text-red-500">{errors.label.message as string}</p>
+                            <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.label.message as string}
+                            </p>
                         )}
                     </div>
 

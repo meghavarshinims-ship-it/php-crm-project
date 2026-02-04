@@ -113,16 +113,21 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
         <FormField
           control={form.control}
           name="newPassword"
-          render={({ field }) => (
+          render={({ field, fieldState }) => (
             <FormItem className="space-y-1">
               <FormLabel>New Password</FormLabel>
               <FormControl>
                 <div className="relative">
                   <Input
                     type={showNewPassword ? "text" : "password"}
-                    placeholder="Enter new password"
+                    placeholder="Enter New Password"
                     {...field}
-                    className="h-[40px] w-full pr-10 border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
+                    className={cn(
+                      "h-[40px] w-full pr-10 border rounded-md transition-colors focus:outline-none",
+                      fieldState.error
+                        ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30"
+                        : "focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE]"
+                    )}
                   />
                   <button
                     type="button"
@@ -143,16 +148,21 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
         <FormField
           control={form.control}
           name="confirmPassword"
-          render={({ field }) => (
+          render={({ field, fieldState }) => (
             <FormItem className="space-y-1">
               <FormLabel>Confirm Password</FormLabel>
               <FormControl>
                 <div className="relative">
                   <Input
                     type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm password"
+                    placeholder="Enter Confirm Password"
                     {...field}
-                    className="h-[40px] w-full pr-10 border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
+                    className={cn(
+                      "h-[40px] w-full pr-10 border rounded-md transition-colors focus:outline-none",
+                      fieldState.error
+                        ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30"
+                        : "focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE]"
+                    )}
                   />
                   <button
                     type="button"
@@ -170,7 +180,7 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
         />
 
         {/* Submit Button */}
-        <Button type="submit" className="mt-4 bg-[#444CE7]" disabled={isLoading}>
+        <Button type="submit" className="mt-4 bg-[#444CE7] h-11" disabled={isLoading}>
           {isLoading ? "Resetting..." : "Reset Password"}
         </Button>
 

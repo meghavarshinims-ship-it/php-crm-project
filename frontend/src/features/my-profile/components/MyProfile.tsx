@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from '@/context/AuthContext';
 import { calender, language } from "@/types/profile";
 import { Separator } from "@radix-ui/react-separator";
-import { ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from '@/components/ui/card'
+// import { Card, CardContent } from '@/components/ui/card'
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -668,33 +668,27 @@ const MyProfile = () => {
         }
     };
 
-    function MyProfileSkeleton() {
-        return (
-          <Card className="w-full rounded-xl bg-white shadow-sm">
-            <CardContent className="grid grid-cols-12 gap-6 p-6">
-              {[...Array(12)].map((_, i) => (
-                <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
-                  <div className="h-4 w-28 bg-gray-300 rounded animate-pulse" />
-                  <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse" />
-                </div>
-              ))}
+    // function MyProfileSkeleton() {
+    //     return (
+    //       <Card className="w-full rounded-xl bg-white shadow-sm">
+    //         <CardContent className="grid grid-cols-12 gap-6 p-6">
+    //           {[...Array(12)].map((_, i) => (
+    //             <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
+    //               <div className="h-4 w-28 bg-gray-300 rounded animate-pulse" />
+    //               <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse" />
+    //             </div>
+    //           ))}
     
-              <div className="col-span-12 mt-6 flex justify-end gap-4">
-                <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse" />
-                <div className="h-10 w-32 bg-gray-200 rounded-md animate-pulse" />
-              </div>
-            </CardContent>
-          </Card>
-        )
-    }
+    //           <div className="col-span-12 mt-6 flex justify-end gap-4">
+    //             <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse" />
+    //             <div className="h-10 w-32 bg-gray-200 rounded-md animate-pulse" />
+    //           </div>
+    //         </CardContent>
+    //       </Card>
+    //     )
+    // }
 
     return (
-        <>
-        {!firstName ? (
-            <div className='mx-3 pt-3'>
-                <MyProfileSkeleton />
-            </div>
-        ) : (
         <>
             <div className="p-4 sm:p-6">
                 {/* Image Upload */}
@@ -795,7 +789,10 @@ const MyProfile = () => {
                         // onFocus={() => setIsFocusedFname(true)}
                         />
                         {errors.firstName && (
-                            <p className="text-red-500 text-xs mt-1 ">{errors.firstName}</p>
+                            <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.firstName}
+                            </p>
                         )}
                     </div>
 
@@ -826,7 +823,10 @@ const MyProfile = () => {
                             }}
                         />
                         {errors.lastName && (
-                            <p className="text-red-500 text-xs mt-1 ">{errors.lastName}</p>
+                            <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.lastName}
+                            </p>
                         )}
                     </div>
                 </div>
@@ -847,13 +847,18 @@ const MyProfile = () => {
                         </label>
                         <Input
                             type="email"
-                            placeholder={t("user_profile.placeholder_email")}
+                            placeholder={t("contact.placeholder_email_addr")}
                             value={email}
                             onChange={handleEmailChange}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                                         !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500 focus-visible:ring-red-200" : " "}`}
                         />
-                        {emailError && <p className="text-xs  text-red-500 mt-1">{emailError}</p>}
+                        {emailError && 
+                            <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                                <AlertCircle className='h-4 w-4' />
+                                {emailError}
+                            </p>
+                        }
                     </div>
 
                     {/* Phone */}
@@ -885,7 +890,10 @@ const MyProfile = () => {
                             />
                         </div>
                         {phoneError && (
-                            <p className="text-red-500  text-sm mt-1">{t("user_profile.placeholder_mobile_required")}</p>
+                            <p className="text-destructive mt-1.5 flex items-start gap-1 text-xs">
+                                <AlertCircle className='h-4 w-4' />
+                                {t("user_profile.placeholder_mobile_required")}
+                            </p>
                         )}
                     </div>
 
@@ -1307,7 +1315,10 @@ const MyProfile = () => {
 
                                 />
                                 {errors.currentPassword && (
-                                    <p className="text-red-500 text-xs mt-1 ">{errors.currentPassword}</p>
+                                    <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                                        <AlertCircle className='h-4 w-4' />
+                                        {errors.currentPassword}
+                                    </p>
                                 )}
                                 <button
                                     type="button"
@@ -1352,7 +1363,10 @@ const MyProfile = () => {
                                 </button>
                                 {/* Password strength indicator */}
                                 {errors.newPassword && (
-                                    <p className="text-red-500 text-xs mt-1 ">{errors.newPassword}</p>
+                                    <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                                        <AlertCircle className='h-4 w-4' />
+                                        {errors.newPassword}
+                                    </p>
                                 )}
                                 {newPassword.length > 0 && (
                                     <div className="absolute -bottom-1 left-0 right-0 h-1 bg-gray-200 rounded-full">
@@ -1384,8 +1398,8 @@ const MyProfile = () => {
                             )}
                             {/* Single Password Error Message */}
                             {passwordError && (
-                                <p className=' mt-2 flex items-start text-xs text-red-500'>
-                                    <span className='mr-1'>•</span>
+                                <p className=' mt-1 flex items-start text-xs text-red-500 gap-1'>
+                                    <AlertCircle className='h-4 w-4' />
                                     {passwordError}
                                 </p>
                             )}
@@ -1430,13 +1444,14 @@ const MyProfile = () => {
                             </div>
                             {/* Match status text */}
                             {confirmPassword.length > 0 && newPassword.length > 0 && (
-                                <p className={` mt-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
+                                <p className={`mt-1 flex items-center gap-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
                                     {/* {confirmPasswordError ? '✗ Passwords do not match' : '✓ Passwords match'} */}
                                 </p>
                             )}
                             {/* Confirm Password Error Message */}
                             {confirmPasswordError && newPassword.length > 0 && (
-                                <p className=' mt-2 text-xs text-red-500'>
+                                <p className=' text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                    <AlertCircle className='h-4 w-4' />
                                     {confirmPasswordError}
                                 </p>
                             )}
@@ -1598,9 +1613,6 @@ const MyProfile = () => {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </>
-        )}
-
         </>
     )}
 export default MyProfile;
