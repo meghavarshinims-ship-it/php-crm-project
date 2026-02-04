@@ -3991,7 +3991,10 @@
     },
     "google_maps": {
       "name": "Google Maps",
-      "description": "Ligue o Google Maps para visualizar a localização de leads e otimizar as suas rotas."
+      "description": "Ligue o Google Maps para visualizar a localização de leads e otimizar as suas rotas.",
+      "connect_title": "Ligar Google Maps",
+      "connect_description": "Ligue o Google Maps para visualizar a localização de leads e otimizar as suas rotas.",
+      "api_key": "Chave de API do Google Maps"
     },
     "shopify": {
       "name": "Shopify",

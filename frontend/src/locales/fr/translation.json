@@ -4037,7 +4037,10 @@
     },
     "google_maps": {
       "name": "Google Maps",
-      "description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires."
+      "description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires.",
+      "connect_title": "Connecter Google Maps",
+      "connect_description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires.",
+      "api_key": "Clé API Google Maps"
     },
     "shopify": {
       "name": "Shopify",
