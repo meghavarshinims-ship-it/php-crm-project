@@ -832,7 +832,7 @@ private function extractLogoPath($logoValue): string
                 ], 404);
             }
 
-            $data = $this->tenantService->executeOnTenantDatabase($company, function() {
+            $data = $this->tenantService->executeOnTenantDatabase($company, function() use ($company) {
                 // Temporarily switch default connection to tenant so Media model works
                 $default = config('database.default');
                 config(['database.default' => 'tenant']);
