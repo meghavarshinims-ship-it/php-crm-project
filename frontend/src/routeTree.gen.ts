@@ -102,7 +102,6 @@ import { Route as IdentifierWidgetBookingCalendarNameIndexRouteImport } from './
 import { Route as IdentifierAuthenticatedResellerIdIndexRouteImport } from './routes/$identifier/_authenticated/reseller/$id/index'
 import { Route as IdentifierAuthenticatedProductsAddIndexRouteImport } from './routes/$identifier/_authenticated/products/add/index'
 import { Route as IdentifierAuthenticatedHomeDesignsAddIndexRouteImport } from './routes/$identifier/_authenticated/home-designs/add/index'
-import { Route as IdentifierAuthenticatedDetailsParamsIndexRouteImport } from './routes/$identifier/_authenticated/details/params/index'
 import { Route as IdentifierAuthenticatedContactsUploadIndexRouteImport } from './routes/$identifier/_authenticated/contacts/upload/index'
 import { Route as IdentifierAuthenticatedContactsBulkActionsIndexRouteImport } from './routes/$identifier/_authenticated/contacts/bulk-actions/index'
 import { Route as IdentifierAuthenticatedCompanyIdIndexRouteImport } from './routes/$identifier/_authenticated/company/$id/index'
@@ -656,12 +655,6 @@ const IdentifierAuthenticatedHomeDesignsAddIndexRoute =
     path: '/home-designs/add/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
-const IdentifierAuthenticatedDetailsParamsIndexRoute =
-  IdentifierAuthenticatedDetailsParamsIndexRouteImport.update({
-    id: '/details/params/',
-    path: '/details/params/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
 const IdentifierAuthenticatedContactsUploadIndexRoute =
   IdentifierAuthenticatedContactsUploadIndexRouteImport.update({
     id: '/contacts/upload/',
@@ -901,7 +894,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/contacts/bulk-actions': typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
   '/$identifier/contacts/upload': typeof IdentifierAuthenticatedContactsUploadIndexRoute
-  '/$identifier/details/params': typeof IdentifierAuthenticatedDetailsParamsIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -1013,7 +1005,6 @@ export interface FileRoutesByTo {
   '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/contacts/bulk-actions': typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
   '/$identifier/contacts/upload': typeof IdentifierAuthenticatedContactsUploadIndexRoute
-  '/$identifier/details/params': typeof IdentifierAuthenticatedDetailsParamsIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -1131,7 +1122,6 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/company/$id/': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/_authenticated/contacts/bulk-actions/': typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
   '/$identifier/_authenticated/contacts/upload/': typeof IdentifierAuthenticatedContactsUploadIndexRoute
-  '/$identifier/_authenticated/details/params/': typeof IdentifierAuthenticatedDetailsParamsIndexRoute
   '/$identifier/_authenticated/home-designs/add/': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/_authenticated/products/add/': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/_authenticated/reseller/$id/': typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -1247,7 +1237,6 @@ export interface FileRouteTypes {
     | '/$identifier/company/$id'
     | '/$identifier/contacts/bulk-actions'
     | '/$identifier/contacts/upload'
-    | '/$identifier/details/params'
     | '/$identifier/home-designs/add'
     | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
@@ -1359,7 +1348,6 @@ export interface FileRouteTypes {
     | '/$identifier/company/$id'
     | '/$identifier/contacts/bulk-actions'
     | '/$identifier/contacts/upload'
-    | '/$identifier/details/params'
     | '/$identifier/home-designs/add'
     | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
@@ -1476,7 +1464,6 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/company/$id/'
     | '/$identifier/_authenticated/contacts/bulk-actions/'
     | '/$identifier/_authenticated/contacts/upload/'
-    | '/$identifier/_authenticated/details/params/'
     | '/$identifier/_authenticated/home-designs/add/'
     | '/$identifier/_authenticated/products/add/'
     | '/$identifier/_authenticated/reseller/$id/'
@@ -2145,13 +2132,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
-    '/$identifier/_authenticated/details/params/': {
-      id: '/$identifier/_authenticated/details/params/'
-      path: '/details/params'
-      fullPath: '/$identifier/details/params'
-      preLoaderRoute: typeof IdentifierAuthenticatedDetailsParamsIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
     '/$identifier/_authenticated/contacts/upload/': {
       id: '/$identifier/_authenticated/contacts/upload/'
       path: '/contacts/upload'
@@ -2411,7 +2391,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedCompanyIdIndexRoute: typeof IdentifierAuthenticatedCompanyIdIndexRoute
   IdentifierAuthenticatedContactsBulkActionsIndexRoute: typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
   IdentifierAuthenticatedContactsUploadIndexRoute: typeof IdentifierAuthenticatedContactsUploadIndexRoute
-  IdentifierAuthenticatedDetailsParamsIndexRoute: typeof IdentifierAuthenticatedDetailsParamsIndexRoute
   IdentifierAuthenticatedHomeDesignsAddIndexRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   IdentifierAuthenticatedProductsAddIndexRoute: typeof IdentifierAuthenticatedProductsAddIndexRoute
   IdentifierAuthenticatedResellerIdIndexRoute: typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -2565,8 +2544,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsBulkActionsIndexRoute,
     IdentifierAuthenticatedContactsUploadIndexRoute:
       IdentifierAuthenticatedContactsUploadIndexRoute,
-    IdentifierAuthenticatedDetailsParamsIndexRoute:
-      IdentifierAuthenticatedDetailsParamsIndexRoute,
     IdentifierAuthenticatedHomeDesignsAddIndexRoute:
       IdentifierAuthenticatedHomeDesignsAddIndexRoute,
     IdentifierAuthenticatedProductsAddIndexRoute:

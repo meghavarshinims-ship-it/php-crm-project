@@ -187,7 +187,7 @@ export function ProfileDropdown() {
 
   useEffect(() => {
     console.log('ProfileDropdown: Name Effect Running. Current companyName:', companyName);
-    if (!companyName) {
+    if (!companyName &&  company?.crm_type !== 'admin') {
       console.log('ProfileDropdown: fetching employee profile for name');
       getLoginEmployee()
         .then((data) => {

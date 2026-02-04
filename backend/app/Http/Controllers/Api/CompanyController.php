@@ -820,7 +820,71 @@ private function extractLogoPath($logoValue): string
 }
 
 
- 
+  public function getContacts($id): JsonResponse
+    {
+        try {
+            $company = MasterCompany::find($id);
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            $data = $this->tenantService->executeOnTenantDatabase($company, function() use ($company) {
+                // Temporarily switch default connection to tenant so Media model works
+                $default = config('database.default');
+                config(['database.default' => 'tenant']);
+
+                try {
+                    $contacts = \App\Models\Tenant\Contact::with('media')
+                        ->orderBy('created_at', 'desc')
+                        ->take(5)
+                        ->get();
+
+                    return $contacts->map(function($contact) use ($company) {
+                        $profileUrl = $contact->profile;
+                        
+                        // Fix for tenant profile picture URL path
+                        // Replace the tenant identifier in the path (whatever it currently is) with the correct target company identifier
+                        // Example: /storage/wrong-id/profile/ -> /storage/correct-id/profile/
+                        if ($profileUrl) {
+                             $profileUrl = preg_replace('/\/storage\/[^\/]+/', "/storage/{$company->identifier}", $profileUrl);
+                        }
+
+                        return [
+                            'id' => $contact->id,
+                            'name' => trim($contact->first_name . ' ' . ($contact->last_name ?? '')),
+                            'email' => $contact->email,
+                            'phone' =>  $contact->phone_no,
+                            'created_at' => $contact->created_at,
+                            'profile_picture' => $profileUrl
+                        ];
+                    });
+                } finally {
+                    config(['database.default' => $default]);
+                }
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Contacts retrieved successfully',
+                'data' => $data
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to fetch company contacts: ' . $e->getMessage(), ['company_id' => $id]);
+             return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch contacts',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+
 /**
  * ✅ Get company details by ID
  */
@@ -856,6 +920,7 @@ public function show($id): JsonResponse
                     'country_code' => $company->country_code,
                     'status' => $company->status,
                     'contact_person' => $company->contact_person,
+                    'reseller_id' => $company->reseller_id,
                     'timezone_id' => $company->timezone_id,
                     'database_name' => $company->database_name,
                     'gotincite_company_id' => $company->gotincite_company_id,

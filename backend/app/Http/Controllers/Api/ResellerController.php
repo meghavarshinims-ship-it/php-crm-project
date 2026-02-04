@@ -194,7 +194,7 @@ public function store(ResellerRequest $request)
 public function index(Request $request)
 {
     try {
-        $limit = $request->has('limit') ? $request->limit : config('crm.limit', 15);
+        $limit = $request->has('limit') ? strtolower(trim($request->limit)) : config('crm.limit', 15);
         $lang = $request->input('lang', 'en'); // Add this line
         $result = $this->resellerService->listResellers($request);
         

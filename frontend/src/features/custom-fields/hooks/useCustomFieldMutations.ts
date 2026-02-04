@@ -16,10 +16,27 @@ export const useCustomFieldMutations = () => {
     const queryClient = useQueryClient();
     const { t } = useTranslation();
 
+    const invalidateCustomFieldsUi = () => {
+        // Broad invalidation for all custom field related queries
+        // This covers: 
+        // 1. Hook-based queries: ['custom-fields', ...]
+        // 2. DataTableNewPagination module keys: ['custom-fields-all', ...], ['custom-fields-folders', ...], ['custom-fields-deleted', ...]
+        // 3. Dynamic folder-specific keys: ['custom-fields-folder-1', ...]
+        queryClient.invalidateQueries({
+            predicate: (query) => {
+                const firstKey = query.queryKey[0];
+                return typeof firstKey === 'string' && (
+                    firstKey === 'custom-fields' ||
+                    firstKey.startsWith('custom-fields-')
+                );
+            }
+        });
+    };
+
     const create = useMutation({
         mutationFn: (data: CreateFolderFieldDto) => createCustomField(data),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            invalidateCustomFieldsUi();
             toast.success(t('custom_fields.messages.field_created'), { duration: 3000 });
         },
         onError: (error: any) => {
@@ -30,7 +47,7 @@ export const useCustomFieldMutations = () => {
     const update = useMutation({
         mutationFn: (data: UpdateFieldDto) => updateCustomField(data),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            invalidateCustomFieldsUi();
             toast.success(t('custom_fields.messages.field_updated'), { duration: 3000 });
         },
         onError: (error: any) => {
@@ -41,7 +58,7 @@ export const useCustomFieldMutations = () => {
     const remove = useMutation({
         mutationFn: (id: string) => deleteCustomField(id),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            invalidateCustomFieldsUi();
             toast.success(t('custom_fields.messages.field_deleted'), { duration: 3000 });
         },
         onError: (error: any) => {
@@ -52,7 +69,7 @@ export const useCustomFieldMutations = () => {
     const restore = useMutation({
         mutationFn: (id: string) => restoreCustomField(id),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            invalidateCustomFieldsUi();
             toast.success(t('custom_fields.messages.field_restored'), { duration: 3000 });
         },
         onError: (error: any) => {
@@ -64,7 +81,7 @@ export const useCustomFieldMutations = () => {
     const bulkDelete = useMutation({
         mutationFn: (ids: string[]) => bulkDeleteCustomFields(ids),
         onSuccess: (_, ids) => {
-            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            invalidateCustomFieldsUi();
             toast.success(t('custom_fields.messages.bulk_delete_success', { count: ids.length }), { duration: 3000 });
         },
         onError: (error: any) => {
@@ -76,7 +93,7 @@ export const useCustomFieldMutations = () => {
     const bulkRestore = useMutation({
         mutationFn: (ids: string[]) => bulkRestoreCustomFields(ids),
         onSuccess: (_, ids) => {
-            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            invalidateCustomFieldsUi();
             toast.success(t('custom_fields.messages.bulk_restore_success', { count: ids.length }), { duration: 3000 });
         },
         onError: (error: any) => {
@@ -105,7 +122,7 @@ export const useCustomFieldMutations = () => {
             folderId: number
         }) => bulkMoveCustomFields(fields, folderId),
         onSuccess: (_, { fields }) => {
-            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            invalidateCustomFieldsUi();
             toast.success(t('custom_fields.messages.bulk_move_success', { count: fields.length }), { duration: 3000 });
         },
         onError: (error: any) => {
