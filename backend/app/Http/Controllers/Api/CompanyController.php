@@ -843,17 +843,21 @@ private function extractLogoPath($logoValue): string
                         ->take(5)
                         ->get();
 
-                    return $contacts->map(function($contact) {
-                        // Debug logging
-                        \Log::info("Contact {$contact->id} media collection: " . $contact->media->toJson());
+                    return $contacts->map(function($contact) use ($company) {
+                        $profileUrl = $contact->profile;
                         
+                        // Fix for tenant profile picture URL path
+                        if ($profileUrl && !str_contains($profileUrl, "/storage/{$company->identifier}/")) {
+                             $profileUrl = str_replace("/storage/", "/storage/{$company->identifier}/", $profileUrl);
+                        }
+
                         return [
                             'id' => $contact->id,
                             'name' => trim($contact->first_name . ' ' . ($contact->last_name ?? '')),
                             'email' => $contact->email,
                             'phone' =>  $contact->phone_no,
                             'created_at' => $contact->created_at,
-                            'profile_picture' => $contact->profile
+                            'profile_picture' => $profileUrl
                         ];
                     });
                 } finally {
