@@ -972,4 +972,64 @@ public function destroy($id): JsonResponse
     }
 }
  
+    public function getLoginUrl($id): JsonResponse
+    {
+        try {
+            $company = MasterCompany::find($id);
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            // Find the admin user in the tenant database
+            $userId = $this->tenantService->executeOnTenantDatabase($company, function() {
+                // Try to find a user with Super Admin role first
+                $admin = \App\Models\Tenant\Employee::whereHas('role', function($q) {
+                    $q->where('slug', 'super_admin');
+                })->where('is_active', true)->first();
+
+                // If no super admin, get the first active user
+                if (!$admin) {
+                     $admin = \App\Models\Tenant\Employee::where('is_active', true)->first();
+                }
+
+                return $admin ? $admin->id : null;
+            });
+
+            if (!$userId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No active user found for this company'
+                ], 404);
+            }
+
+            // Generate signed URL
+            // Point to the master API execution of magic-login
+            // The magic-login endpoint will handle the redirection
+            $url = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+                'magic.login',
+                now()->addMinutes(5),
+                [
+                    'user_id' => $userId, 
+                    'company_id' => $company->id
+                ]
+            );
+
+            return response()->json([
+                'success' => true,
+                'url' => $url
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to generate login URL: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to generate login URL',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
