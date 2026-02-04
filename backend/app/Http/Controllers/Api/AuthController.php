@@ -744,7 +744,7 @@ public function login(LoginRequest $request): JsonResponse
         // Append token to query (Frontend must handle ?token=... to set auth)
         // We use a specific route like /login/magic or just /login
         // Let's assume /login handles a token param to auto-login
-        $redirectUrl = rtrim($frontendUrl, '/') . '/login?magic_token=' . $token;
+        $redirectUrl = rtrim($frontendUrl, '/') . '/sign-in?magic_token=' . $token;
 
         return redirect()->away($redirectUrl);
     }
