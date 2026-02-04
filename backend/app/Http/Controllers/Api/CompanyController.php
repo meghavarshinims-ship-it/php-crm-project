@@ -856,6 +856,7 @@ public function show($id): JsonResponse
                     'country_code' => $company->country_code,
                     'status' => $company->status,
                     'contact_person' => $company->contact_person,
+                    'reseller_id' => $company->reseller_id,
                     'timezone_id' => $company->timezone_id,
                     'database_name' => $company->database_name,
                     'gotincite_company_id' => $company->gotincite_company_id,

@@ -358,7 +358,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         name: data.name,
         email: data.email,
         phone: data.phone,
-        crm_type: data.industry,
+        crm_type: data.industry || "default",
         address: data.address,
         identifier: data.identifier,
         password: data.password,
