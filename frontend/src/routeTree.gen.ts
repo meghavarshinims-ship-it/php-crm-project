@@ -95,6 +95,7 @@ import { Route as IdentifierAuthenticatedSettingsDisplayRouteImport } from './ro
 import { Route as IdentifierAuthenticatedSettingsAppearanceRouteImport } from './routes/$identifier/_authenticated/settings/appearance'
 import { Route as IdentifierAuthenticatedSettingsAccountRouteImport } from './routes/$identifier/_authenticated/settings/account'
 import { Route as IdentifierAuthenticatedSequenceSwitchTabsRouteImport } from './routes/$identifier/_authenticated/sequence/switchTabs'
+import { Route as IdentifierAuthenticatedSequenceCreateRouteImport } from './routes/$identifier/_authenticated/sequence/create'
 import { Route as IdentifierAuthenticatedLotEditLotRouteImport } from './routes/$identifier/_authenticated/lot/editLot'
 import { Route as IdentifierAuthenticatedContactsClientDetailRouteImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactRouteImport } from './routes/$identifier/_authenticated/contacts/addContact'
@@ -614,6 +615,12 @@ const IdentifierAuthenticatedSequenceSwitchTabsRoute =
     path: '/sequence/switchTabs',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedSequenceCreateRoute =
+  IdentifierAuthenticatedSequenceCreateRouteImport.update({
+    id: '/sequence/create',
+    path: '/sequence/create',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedLotEditLotRoute =
   IdentifierAuthenticatedLotEditLotRouteImport.update({
     id: '/lot/editLot',
@@ -825,6 +832,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
+  '/$identifier/sequence/create': typeof IdentifierAuthenticatedSequenceCreateRoute
   '/$identifier/sequence/switchTabs': typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
@@ -937,6 +945,7 @@ export interface FileRoutesByTo {
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
+  '/$identifier/sequence/create': typeof IdentifierAuthenticatedSequenceCreateRoute
   '/$identifier/sequence/switchTabs': typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
@@ -1055,6 +1064,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/_authenticated/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/_authenticated/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
+  '/$identifier/_authenticated/sequence/create': typeof IdentifierAuthenticatedSequenceCreateRoute
   '/$identifier/_authenticated/sequence/switchTabs': typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   '/$identifier/_authenticated/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/_authenticated/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
@@ -1171,6 +1181,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
     | '/$identifier/lot/editLot'
+    | '/$identifier/sequence/create'
     | '/$identifier/sequence/switchTabs'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
@@ -1283,6 +1294,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
     | '/$identifier/lot/editLot'
+    | '/$identifier/sequence/create'
     | '/$identifier/sequence/switchTabs'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
@@ -1400,6 +1412,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/contacts/addContact'
     | '/$identifier/_authenticated/contacts/clientDetail'
     | '/$identifier/_authenticated/lot/editLot'
+    | '/$identifier/_authenticated/sequence/create'
     | '/$identifier/_authenticated/sequence/switchTabs'
     | '/$identifier/_authenticated/settings/account'
     | '/$identifier/_authenticated/settings/appearance'
@@ -2096,6 +2109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedSequenceSwitchTabsRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/sequence/create': {
+      id: '/$identifier/_authenticated/sequence/create'
+      path: '/sequence/create'
+      fullPath: '/$identifier/sequence/create'
+      preLoaderRoute: typeof IdentifierAuthenticatedSequenceCreateRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/lot/editLot': {
       id: '/$identifier/_authenticated/lot/editLot'
       path: '/lot/editLot'
@@ -2343,6 +2363,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
+  IdentifierAuthenticatedSequenceCreateRoute: typeof IdentifierAuthenticatedSequenceCreateRoute
   IdentifierAuthenticatedSequenceSwitchTabsRoute: typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   IdentifierAuthenticatedStripeConnect_responseRoute: typeof IdentifierAuthenticatedStripeConnect_responseRoute
   IdentifierAuthenticatedDefaultTemplateIndexRoute: typeof IdentifierAuthenticatedDefaultTemplateIndexRoute
@@ -2431,6 +2452,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsClientDetailRoute,
     IdentifierAuthenticatedLotEditLotRoute:
       IdentifierAuthenticatedLotEditLotRoute,
+    IdentifierAuthenticatedSequenceCreateRoute:
+      IdentifierAuthenticatedSequenceCreateRoute,
     IdentifierAuthenticatedSequenceSwitchTabsRoute:
       IdentifierAuthenticatedSequenceSwitchTabsRoute,
     IdentifierAuthenticatedStripeConnect_responseRoute:
