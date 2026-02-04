@@ -820,7 +820,53 @@ private function extractLogoPath($logoValue): string
 }
 
 
- 
+  public function getContacts($id): JsonResponse
+    {
+        try {
+            $company = MasterCompany::find($id);
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            $contacts = $this->tenantService->executeOnTenantDatabase($company, function() {
+                return \App\Models\Tenant\Contact::orderBy('created_at', 'desc')
+                    ->take(5)
+                    ->get();
+            });
+
+            $data = $contacts->map(function($contact) {
+                return [
+                    'id' => $contact->id,
+                    'name' => trim($contact->first_name . ' ' . ($contact->last_name ?? '')),
+                    'email' => $contact->work_email,
+                    'phone' =>  $contact->work_phone_no,
+                    'created_at' => $contact->created_at,
+                    'profile_picture' => $contact->profile_picture
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Contacts retrieved successfully',
+                'data' => $data
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to fetch company contacts: ' . $e->getMessage(), ['company_id' => $id]);
+             return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch contacts',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+
 /**
  * ✅ Get company details by ID
  */
