@@ -186,7 +186,7 @@ export default function AddTrigger({
                                     }));
                                 }}
                             >
-                                <SelectTrigger className={`w-full bg-white ${error ? "border-red-500 focus-visible:ring-red-200" : ""}`}>
+                                <SelectTrigger className={`w-full bg-white ${errors.module || error ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                                     <SelectValue placeholder={t("sequence.placeholder_select_module")} />
                                 </SelectTrigger>
 
@@ -234,7 +234,7 @@ export default function AddTrigger({
                                 disabled={!selectedModule}
                             >
                                 <SelectTrigger
-                                    className={`w-full bg-white border ${error ? "border-red-500 focus-visible:ring-red-200" : ""
+                                    className={`w-full bg-white border ${errors.trigger ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""
                                         } ${!selectedModule ? "opacity-50 cursor-not-allowed" : ""}`}
                                 >
                                     <SelectValue placeholder={t("sequence.select_trigger")} />

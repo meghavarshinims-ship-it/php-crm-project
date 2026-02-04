@@ -307,7 +307,7 @@ const SequenceTitleComponent = ({
                 type="text"
                 id="seqTitle"
                 placeholder={t("sequence.placeholder_sequence_title")}
-                className={`w-full bg-white ${titleError ? "border-red-500" : ""}`}
+                className={`w-full bg-white ${titleError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                 value={sequenceTitle ?? ""}
                 onChange={(e) => {
                     setSequenceTitle(e.target.value);

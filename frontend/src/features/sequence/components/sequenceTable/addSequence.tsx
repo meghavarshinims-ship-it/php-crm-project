@@ -912,7 +912,7 @@ export default function AddSequence({
                     {t("sequence.step_type")} <span className="text-red-500">*</span>
                   </Label>
                   <Select value={formData.step_type || ""} onValueChange={(val) => handleChange("step_type", val)}>
-                    <SelectTrigger className="w-full bg-white">
+                    <SelectTrigger className={`w-full bg-white ${errors.step_type ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                       <SelectValue placeholder={t("sequence.placeholder_step_type")} />
                     </SelectTrigger>
                     <SelectContent className="z-111111">
@@ -943,7 +943,7 @@ export default function AddSequence({
                       placeholder={t("sequence.Limitplaceholder")}
                       value={formData.sent_limit ?? ""}
                       onChange={(e) => handleLimitChange(e.target.value)}
-                      className="w-full"
+                      className={`w-full ${errors.sent_limit ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                     />
 
                     {errors.sent_limit && (
@@ -966,7 +966,7 @@ export default function AddSequence({
                     placeholder={t("sequence.placeholder_action_name")}
                     value={formData.actionName}
                     onChange={(e) => handleChange("actionName", e.target.value)}
-                    className="w-full"
+                    className={`w-full ${errors.actionName ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                   />
                   {errors.actionName && 
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
@@ -1065,7 +1065,7 @@ export default function AddSequence({
                   <div className="flex flex-col">
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.wait_for")} <span className="text-red-500">*</span></Label>
                     <Select value={formData.wait_for || ""} onValueChange={(val) => handleChange("wait_for", val)}>
-                      <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
+                      <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 rounded-md px-2 py-1 ${errors.wait_for ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                         <SelectValue placeholder={t("sequence.placeholder_wait_for")} />
                       </SelectTrigger>
                       <SelectContent className="z-[111111]">
@@ -1102,7 +1102,7 @@ export default function AddSequence({
                           handleChange("wait_for_duration", val);
                         }
                       }}
-                      className="w-full"
+                      className={`w-full ${errors.wait_for_duration ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                     />
                     {errors.wait_for_duration && 
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
@@ -1117,7 +1117,7 @@ export default function AddSequence({
                     <div className="flex flex-col">
                       <label className="text-sm font-medium mb-1">{t("sequence.execution_time")} </label>
                       <Select value={formData.execution_time || ""} onValueChange={(val) => handleChange("execution_time", val)}>
-                        <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
+                        <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 focus:outline-none rounded-md px-2 py-1 ${errors.execution_time ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                           <SelectValue placeholder={t("sequence.placeholder_execution_timer")} />
                         </SelectTrigger>
                         <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
@@ -1160,7 +1160,7 @@ export default function AddSequence({
                     onValueChange={(val) => handleChange("template", val === "none" ? "" : val)}
                     value={formData.template ? String(formData.template) : "none"}
                   >
-                    <SelectTrigger className="w-full bg-white">
+                    <SelectTrigger className={`w-full bg-white ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                       <SelectValue
                         placeholder={
                           formData.step_type === "sendWhatApp"
@@ -1267,7 +1267,7 @@ export default function AddSequence({
                           setErrors((prev) => ({ ...prev, templates: "" }));
                         }
                       }}
-                      className="w-full bg-white"
+                      className={`w-full bg-white ${errors.templates ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                     />
 
 
