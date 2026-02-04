@@ -188,6 +188,7 @@ Route::prefix('v1')->group(function () {
         Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
         Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
         Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
+        Route::get('/{id}/contacts', [CompanyController::class, 'getContacts']);
     });
     // Company registration\
     Route::get('/companies', [CompanyController::class, 'list']);
