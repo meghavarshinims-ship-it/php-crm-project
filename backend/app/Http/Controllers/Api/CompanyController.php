@@ -846,7 +846,12 @@ private function extractLogoPath($logoValue): string
                     return $contacts->map(function($contact) use ($company) {
                         $profileUrl = $contact->profile;
                         
-                    
+                        // Fix for tenant profile picture URL path
+                        // Replace the tenant identifier in the path (whatever it currently is) with the correct target company identifier
+                        // Example: /storage/wrong-id/profile/ -> /storage/correct-id/profile/
+                        if ($profileUrl) {
+                             $profileUrl = preg_replace('/\/storage\/[^\/]+/', "/storage/{$company->identifier}", $profileUrl);
+                        }
 
                         return [
                             'id' => $contact->id,
