@@ -1761,6 +1761,7 @@ type EmailHistoryProps = {
   searchEmailLogs: any
   toEmail: any
   setShowCreationModel: any
+  setEmailLogsData: any
 }
 
 // ðŸ"¥ Helper function to normalize file URLs
@@ -1834,19 +1835,43 @@ function EmailHistory({
   refreshData,
   searchEmailLogs,
   toEmail,
+  setEmailLogsData,
   // setShowCreationModel,
 }: EmailHistoryProps) {
 
-  // ðŸ"¥ Star handler using common component's interface
+  // 🔥 Star handler using common component's interface
   const handleStar = async (id: any, isStarred: boolean | number) => {
+    // Store original state for rollback if needed (manual since we're using useState)
+    const originalLogs = { ...groupedEmails };
+
+    // Optimistic Update
+    setEmailLogsData((prev: any) => {
+      const newLogs = { ...prev };
+      let found = false;
+      for (const month in newLogs) {
+        newLogs[month] = newLogs[month].map((email: any) => {
+          if (Number(email.id) === Number(id)) {
+            found = true;
+            return { ...email, isStarred: !!isStarred };
+          }
+          return email;
+        });
+        if (found) break;
+      }
+      return newLogs;
+    });
+
     try {
       await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
+      // Even with optimistic update, we refresh to ensure all related data is synced
       refreshData()
       toast.success(
         `${t("common.email_marked_as")} ${isStarred ? t("common.favorite") : t("common.normal")}.`,
         { duration: 3000 }
       );
     } catch (error) {
+      // Rollback on failure
+      setEmailLogsData(originalLogs);
       toast.error(t("common.failed_to_mark_as_star"), { duration: 3000 })
     }
   }
@@ -2444,11 +2469,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       }
     }
     fetchFields()
-
-    fetchFields()
   }, [i18n.language])
 
- 
+
 
   // Fetch dynamic options from API
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
@@ -2546,10 +2569,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
   const { formState } = form
   useEffect(() => {
-    if (data && !selectDataLoading && !formState.isDirty) {
+    // Wait for both data and custom fields metadata to be loaded before resetting form
+    // This ensures all custom field values are properly initialized on first load
+    if (data && !selectDataLoading && !isLoadingFields && !formState.isDirty) {
       reset(normalizeOpportunityData(data))
     }
-  }, [data, selectDataLoading])
+  }, [data, selectDataLoading, isLoadingFields, customFields.length])
 
   const handleInputTrim = (value: string): string => {
     return value.replace(/^\s+/, '').replace(/\s{2,}/g, ' ')
@@ -3842,6 +3867,7 @@ const EditOpportunities = ({ }) => {
                     searchEmailLogs={searchEmailLogs}
                     toEmail={emails}
                     setShowCreationModel={setShowCreationModel}
+                    setEmailLogsData={setEmailLogsData}
                   />
                   <ConfirmDeleteMailLog
                     open={openConfirmDelete}

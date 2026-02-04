@@ -46,6 +46,8 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         api_key: z.string().min(1, t('software_integration.shopify.api_key_required') || "API Key is required"),
         api_secret: z.string().min(1, t('software_integration.shopify.api_secret_required') || "API Secret is required"),
         shop_domain: z.string().min(1, t('software_integration.shopify.shop_domain_required') || "Shop Domain is required"),
+        // Optional field – when provided, we will skip the OAuth popup flow
+        access_token: z.string().optional(),
     });
 
     type FormValues = z.infer<typeof formSchema>;
@@ -54,6 +56,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         api_key: t('software_integration.shopify.api_key') || "API Key",
         api_secret: t('software_integration.shopify.api_secret') || "API Secret",
         shop_domain: t('software_integration.shopify.shop_domain') || "Shop Domain",
+        access_token: t('software_integration.shopify.access_token') || "Access Token (optional)",
     };
     const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,6 +65,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         api_key: "",
         api_secret: "",
         shop_domain: "",
+        access_token: "",
     };
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
@@ -71,26 +75,180 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
 
     const onSubmit = async (values: FormValues) => {
         setSavedConfig(values);
+
+        const trimmedAccessToken = values.access_token?.trim() || "";
+
+        /**
+         * If access token is provided:
+         *  - Just save the configuration with the token
+         *  - Mark Shopify as connected
+         *  - DO NOT open the popup or call the install API
+         */
+        if (trimmedAccessToken) {
+            try {
+                setIsSubmitting(true);
+                setConnecting(true);
+
+                await saveShopifyDetails(values);
+
+                const statusResponse = await getShopifyDetails();
+                const details = statusResponse?.data?.[0] || statusResponse?.data;
+
+                useConnectionStatusStore.getState().setShopifyConfig(details || {});
+                useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
+
+                setOpen(false);
+                toast.success(
+                    t('software_integration.shopify.connected_successfully') ||
+                    "Shopify connected successfully",
+                    { duration: 3000 }
+                );
+            } catch (error: any) {
+                console.error("Shopify direct token connection error", error);
+                let realMessage = t('common.something_went_wrong') || "Something went wrong";
+
+                if (axios.isAxiosError(error)) {
+                    realMessage =
+                        error.response?.data?.message ||
+                        error.response?.data?.error ||
+                        error.message;
+                } else if (error instanceof Error) {
+                    realMessage = error.message;
+                }
+
+                toast.error(realMessage, { duration: 3000 });
+            } finally {
+                setIsSubmitting(false);
+                setConnecting(false);
+            }
+            return;
+        }
+
+        // Existing OAuth popup flow when access token is NOT provided
         setIsSubmitting(true);
         setConnecting(true);
-        
+
         let popupWindow: Window | null = null;
-        let pollInterval: NodeJS.Timeout | null = null;
-        let pollTimeout: NodeJS.Timeout | null = null;
-        
-        const cleanup = () => {
-            if (pollInterval) {
-                clearInterval(pollInterval);
-                pollInterval = null;
+        let locationCheckInterval: NodeJS.Timeout | null = null;
+        let isHandled = false; // Flag to prevent multiple toast messages
+
+        const checkConnectionStatus = async () => {
+            if (isHandled) return;
+            isHandled = true; // Mark as handled immediately to prevent multiple calls
+
+            // Stop location checking
+            if (locationCheckInterval) {
+                clearInterval(locationCheckInterval);
+                locationCheckInterval = null;
             }
-            if (pollTimeout) {
-                clearTimeout(pollTimeout);
-                pollTimeout = null;
+
+            // Close popup immediately before checking status - use multiple attempts
+            if (popupWindow && !popupWindow.closed) {
+                try {
+                    popupWindow.close();
+                } catch (e) {
+                    console.log("Error closing popup:", e);
+                }
+                // Force close after small delay if still open
+                setTimeout(() => {
+                    if (popupWindow && !popupWindow.closed) {
+                        try {
+                            popupWindow.close();
+                            // If still open, try one more time
+                            setTimeout(() => {
+                                if (popupWindow && !popupWindow.closed) {
+                                    try {
+                                        popupWindow.close();
+                                    } catch (e) {
+                                        console.log("Final close attempt error:", e);
+                                    }
+                                }
+                            }, 200);
+                        } catch (e) {
+                            console.log("Delayed close error:", e);
+                        }
+                    }
+                }, 100);
+            }
+
+            try {
+                const statusResponse = await getShopifyDetails();
+                const details = statusResponse?.data?.[0] || statusResponse?.data;
+
+                // Check if OAuth was successful by looking for access token or success flag
+                const isConnected =
+                    details?.access_token ||
+                    details?.shopify_access_token ||
+                    details?.oauth_access_token ||
+                    details?.oauth_success === true ||
+                    details?.is_connected === true;
+
+                if (isConnected) {
+                    setOpen(false);
+                    useConnectionStatusStore.getState().setShopifyConfig(details || {});
+                    useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
+                    setConnecting(false);
+                    toast.success(
+                        t('software_integration.shopify.connected_successfully') ||
+                        "Shopify connected successfully",
+                        { duration: 3000 }
+                    );
+                } else {
+                    setConnecting(false);
+                    toast.error(
+                        t('software_integration.shopify.auth_cancelled') ||
+                        "Authentication was cancelled",
+                        { duration: 3000 }
+                    );
+                }
+            } catch (error) {
+                console.error("Error checking connection status:", error);
+                setConnecting(false);
+                toast.error(
+                    t('software_integration.shopify.auth_cancelled') ||
+                    "Authentication was cancelled",
+                    { duration: 3000 }
+                );
+            } finally {
+                setIsSubmitting(false);
+            }
+        };
+
+        let messageHandler: ((event: MessageEvent) => void) | null = null;
+
+        const cleanup = () => {
+            if (messageHandler) {
+                window.removeEventListener('message', messageHandler);
+                messageHandler = null;
+            }
+            if (locationCheckInterval) {
+                clearInterval(locationCheckInterval);
+                locationCheckInterval = null;
             }
             if (popupWindow && !popupWindow.closed) {
                 popupWindow.close();
             }
+            window.removeEventListener('message', handleMessage);
             setIsSubmitting(false);
+        };
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'shopify_connected') {
+                cleanup();
+                setOpen(false);
+                setConnecting(false);
+                // Refresh details after successful connection
+                getShopifyDetails().then(statusResponse => {
+                    const updatedData = statusResponse?.data?.[0] || statusResponse?.data;
+                    useConnectionStatusStore.getState().setShopifyConfig(updatedData || {});
+                    useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
+                });
+                toast.success(
+                    t('software_integration.shopify.connected_successfully') ||
+                    "Shopify connected successfully",
+                    { duration: 3000 }
+                );
+            }
         };
 
         try {
@@ -112,7 +270,7 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
             const height = 700;
             const left = (window.screen.width - width) / 2;
             const top = (window.screen.height - height) / 2;
-            
+
             popupWindow = window.open(
                 installUrl,
                 'shopify-oauth',
@@ -123,146 +281,124 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
                 throw new Error(t('software_integration.shopify.popup_blocked') || "Popup blocked. Please allow popups for this site.");
             }
 
-            // 4. Extract callback URL from install URL for status checking
-            let callbackUrl: string | null = null;
-            try {
-                const urlObj = new URL(installUrl);
-                // URLSearchParams.get() automatically decodes URL-encoded values
-                callbackUrl = urlObj.searchParams.get('redirect_uri');
-                // If callback URL is relative, make it absolute (though it should already be absolute from Shopify)
-                if (callbackUrl && !callbackUrl.startsWith('http')) {
-                    // This shouldn't happen, but handle it just in case
-                    console.warn('Callback URL is relative, expected absolute URL');
+            // 4. Monitor popup for redirect to integrations page or manual close
+            // Once redirected or closed, make a single API call to check connection status
+            const checkPopupLocation = () => {
+                if (isHandled) {
+                    if (locationCheckInterval) {
+                        clearInterval(locationCheckInterval);
+                        locationCheckInterval = null;
+                    }
+                    return;
                 }
-            } catch (e) {
-                // If URL parsing fails, try to extract from response
-                callbackUrl = installResponse?.callback_url || null;
-            }
-            
-            let pollCount = 0;
-            const maxPolls = 120; // 2 minutes (120 * 1 second)
-            const pollDelay = 1000; // 1 second
 
-            pollInterval = setInterval(async () => {
-                pollCount++;
-                
+                // Check if popup was closed manually
+                if (!popupWindow || popupWindow.closed) {
+                    if (locationCheckInterval) {
+                        clearInterval(locationCheckInterval);
+                        locationCheckInterval = null;
+                    }
+                    // Make single API call to check connection status
+                    checkConnectionStatus();
+                    return;
+                }
+
                 try {
-                    // Method 1: Check connection status by fetching Shopify details
-                    const statusResponse = await getShopifyDetails();
-                    const details = statusResponse?.data?.[0] || statusResponse?.data;
-                    
-                    // Check if OAuth was successful by looking for access token or success flag
-                    const isConnected = 
-                        details?.access_token ||
-                        details?.shopify_access_token ||
-                        details?.oauth_access_token ||
-                        details?.oauth_success === true ||
-                        details?.is_connected === true;
+                    // Try to access popup location - will work once redirected to our domain
+                    const popupUrl = popupWindow.location.href;
 
-                    if (isConnected) {
-                        cleanup();
-                        setOpen(false);
-                        // Update connection status store
-                        useConnectionStatusStore.getState().setShopifyConfig(details || {});
-                        useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
-                        setConnecting(false);
-                        toast.success(
-                            t('software_integration.shopify.connected_successfully') || 
-                            "Shopify connected successfully",
-                            { duration: 3000 }
-                        );
+                    // Skip if popup is still on about:blank (not loaded yet)
+                    if (!popupUrl || popupUrl === 'about:blank' || popupUrl.startsWith('about:')) {
+                        return; // Continue checking, popup hasn't loaded a real URL yet
+                    }
+
+                    // Check if popup is on our domain (same origin)
+                    const currentOrigin = window.location.origin;
+                    let popupOrigin: string;
+
+                    try {
+                        popupOrigin = new URL(popupUrl).origin;
+                    } catch (urlError) {
+                        // Invalid URL, continue checking
                         return;
                     }
 
-                    // Method 2: Try to fetch the callback URL directly to check status
-                    // This is what the user mentioned - the callback URL can return success/error
-                    if (callbackUrl) {
-                        try {
-                            const callbackResponse = await axios.get(callbackUrl, { 
-                                timeout: 5000,
-                                validateStatus: (status) => status < 500 // Don't throw on 4xx
-                            });
-                            
-                            if (callbackResponse.data?.success === true) {
-                                cleanup();
-                                setOpen(false);
-                                // Refresh details after successful connection
-                                const updatedDetails = await getShopifyDetails();
-                                const updatedData = updatedDetails?.data?.[0] || updatedDetails?.data;
-                                useConnectionStatusStore.getState().setShopifyConfig(updatedData || {});
-                                useConnectionStatusStore.getState().setShopifyConnectionStatus(true);
-                                setConnecting(false);
-                                toast.success(
-                                    callbackResponse.data?.message || 
-                                    t('software_integration.shopify.connected_successfully') || 
-                                    "Shopify connected successfully",
-                                    { duration: 3000 }
-                                );
-                                return;
-                            } else if (callbackResponse.data?.error) {
-                                cleanup();
-                                setConnecting(false);
-                                toast.error(
-                                    callbackResponse.data.error || 
-                                    t('software_integration.shopify.auth_failed') || 
-                                    "User authentication failed",
-                                    { duration: 3000 }
-                                );
-                                return;
-                            }
-                        } catch (callbackError: any) {
-                            // Callback URL might not be accessible directly yet, continue polling
-                            // This is expected during OAuth flow - Shopify hasn't redirected yet
-                            if (callbackError.response?.status === 404 || callbackError.response?.status === 403) {
-                                // Expected - callback hasn't been hit yet
-                            } else {
-                                console.log("Callback check error (continuing):", callbackError.message);
-                            }
+                    // If popup is on our domain, close it immediately and check status
+                    // Don't wait for specific URL - if it's on our domain, OAuth is done
+                    if (popupOrigin === currentOrigin) {
+                        // Stop location checking immediately
+                        if (locationCheckInterval) {
+                            clearInterval(locationCheckInterval);
+                            locationCheckInterval = null;
                         }
-                    }
 
-                    // Check if popup was closed manually
-                    if (popupWindow?.closed) {
-                        cleanup();
-                        setConnecting(false);
-                        toast.error(
-                            t('software_integration.shopify.auth_cancelled') || 
-                            "Authentication was cancelled",
-                            { duration: 3000 }
-                        );
+                        // Close popup immediately - use multiple methods to ensure it closes
+                        try {
+                            if (popupWindow && !popupWindow.closed) {
+                                // Try to close it
+                                popupWindow.close();
+
+                                // Force close after a small delay if still open
+                                setTimeout(() => {
+                                    if (popupWindow && !popupWindow.closed) {
+                                        try {
+                                            popupWindow.close();
+                                        } catch (e) {
+                                            console.log("Force close error:", e);
+                                        }
+                                    }
+                                }, 100);
+                            }
+                        } catch (closeError) {
+                            console.log("Error closing popup:", closeError);
+                        }
+
+                        // Make single API call to check connection status
+                        checkConnectionStatus();
                         return;
                     }
+                } catch (e) {
+                    // Cross-origin - popup is still on Shopify or different domain
+                    // This is expected and normal during OAuth flow
+                    // Will be able to access once redirected to our domain
+                    // Continue checking...
+                }
+            };
 
-                    // Timeout after max polls
-                    if (pollCount >= maxPolls) {
-                        cleanup();
-                        setConnecting(false);
-                        toast.error(
-                            t('software_integration.shopify.auth_timeout') || 
-                            "Authentication timeout. Please try again.",
-                            { duration: 3000 }
-                        );
-                        return;
+            // Also listen for postMessage from popup (if backend supports it)
+            messageHandler = (event: MessageEvent) => {
+                // Only accept messages from same origin
+                if (event.origin !== window.location.origin) return;
+
+                // Check if message indicates Shopify connection success
+                if (event.data === 'shopify_connected' ||
+                    event.data?.type === 'shopify_connected' ||
+                    (typeof event.data === 'string' && event.data.includes('shopify'))) {
+                    if (locationCheckInterval) {
+                        clearInterval(locationCheckInterval);
+                        locationCheckInterval = null;
                     }
-
-                } catch (error: any) {
-                    // Continue polling on error, might be temporary
-                    console.log("Polling error (continuing):", error.message);
+                    // Close popup and check status
+                    if (popupWindow && !popupWindow.closed) {
+                        popupWindow.close();
+                    }
+                    checkConnectionStatus();
+                    if (messageHandler) {
+                        window.removeEventListener('message', messageHandler);
+                        messageHandler = null;
+                    }
                 }
-            }, pollDelay);
+            };
 
-            // Set overall timeout
-            pollTimeout = setTimeout(() => {
-                if (pollInterval) {
-                    cleanup();
-                    setConnecting(false);
-                    toast.error(
-                        t('software_integration.shopify.auth_timeout') || 
-                        "Authentication timeout. Please try again.",
-                        { duration: 3000 }
-                    );
-                }
-            }, maxPolls * pollDelay);
+            window.addEventListener('message', messageHandler);
+
+            // Wait a bit before starting location checks to let popup load
+            // Then check popup location periodically (every 300ms) to catch redirect quickly
+            setTimeout(() => {
+                locationCheckInterval = setInterval(() => {
+                    checkPopupLocation();
+                }, 300);
+            }, 500); // Wait 500ms before first check to let popup navigate away from about:blank
 
         } catch (error: any) {
             cleanup();
@@ -305,18 +441,19 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
     // Normalize configData and update savedConfig whenever configData changes
     useEffect(() => {
         if (configData && typeof configData === "object") {
-            const normalized = {
+            const normalized: FormValues = {
                 api_key: (configData.api_key as string) || "",
                 api_secret: (configData.api_secret as string) || "",
                 shop_domain: (configData.shop_domain as string) || "",
+                access_token: (configData.access_token as string) || "",
             };
 
-            const hasAllValues =
+            const hasBaseValues =
                 normalized.api_key.trim() !== "" &&
                 normalized.api_secret.trim() !== "" &&
                 normalized.shop_domain.trim() !== "";
 
-            if (hasAllValues) {
+            if (hasBaseValues) {
                 setSavedConfig(normalized);
             } else {
                 setSavedConfig(null);
@@ -336,18 +473,19 @@ export const ConnectShopify = ({ configData, open, setOpen, setViewOpen, openVie
         if (savedConfig) {
             valuesToUse = savedConfig;
         } else if (configData && typeof configData === "object") {
-            const normalized = {
+            const normalized: FormValues = {
                 api_key: (configData.api_key as string) || "",
                 api_secret: (configData.api_secret as string) || "",
                 shop_domain: (configData.shop_domain as string) || "",
+                access_token: (configData.access_token as string) || "",
             };
 
-            const hasAllValues =
+            const hasBaseValues =
                 normalized.api_key.trim() !== "" &&
                 normalized.api_secret.trim() !== "" &&
                 normalized.shop_domain.trim() !== "";
 
-            if (hasAllValues) {
+            if (hasBaseValues) {
                 valuesToUse = normalized;
             }
         }

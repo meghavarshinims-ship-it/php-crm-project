@@ -310,7 +310,8 @@
     "list_view": "Vue en liste",
     "grid_view": "Vue Grille",
     "address": "Adresse",
-    "placeholder_address": "entrer une adresse valide"
+    "placeholder_address": "entrer une adresse valide",
+    "continue": "Continuer"
   },
   "import_export": {
     "export": "Exporter",
@@ -544,6 +545,9 @@
     "remove_tags": "Supprimer des étiquettes",
     "import": "Importer des contacts",
     "export": "Exporter des contacts",
+    "sync_shopify": "Synchroniser depuis Shopify",
+    "shopify_sync_success": "Contacts synchronisés depuis Shopify avec succès",
+    "shopify_sync_failed": "Échec de la synchronisation des contacts depuis Shopify",
     "bulk_actions": "Actions en masse",
     "filters": "Filtres",
     "advanced_filters": "Filtre avancé",
@@ -1291,8 +1295,14 @@
     },
     "messages": {
       "meeting_link_generated": "Lien de réunion généré avec succès",
-      "will_generate_link_zoom": "Un lien de réunion Zoom sera généré automatiquement."
-    }
+      "will_generate_link": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné.",
+      "will_generate_link_teams": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné.",
+      "will_generate_link_zoom": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné."
+    },
+    "detach_success": "Réunion détachée avec succès",
+    "detach_error": "Échec du détachement de la réunion",
+    "confirm_detach_title": "Détacher la réunion?",
+    "confirm_detach_description": "Changer la plateforme supprimera le lien de réunion existant. Êtes-vous sûr?"
   },
   "days": {
     "mon": "lun",
@@ -2295,6 +2305,8 @@
       "api_key": "Clé API Shopify",
       "api_secret": "Secret API Shopify",
       "shop_domain": "Domaine de la boutique (ex: votre-boutique.myshopify.com)",
+      "access_token": "Jeton d'accès (optionnel)",
+      "enter_access_token": "Saisissez le jeton d'accès Shopify (optionnel)",
       "api_key_required": "La clé API est requise",
       "api_secret_required": "Le secret API est requis",
       "shop_domain_required": "Le domaine de la boutique est requis",
@@ -2305,7 +2317,12 @@
       "inactive": "Inactif",
       "confirm_disconnect_title": "Déconnecter Shopify",
       "confirm_disconnect_desc": "Êtes-vous sûr de vouloir vous déconnecter de Shopify ?",
-      "continue": "Continuer"
+      "continue": "Continuer",
+      "connected_successfully": "Shopify connecté avec succès",
+      "auth_cancelled": "Authentification annulée",
+      "auth_timeout": "Délai d'authentification expiré. Veuillez réessayer.",
+      "no_install_url": "Aucune URL d'installation reçue du serveur.",
+      "popup_blocked": "Popup bloqué. Veuillez autoriser les popups pour ce site."
     },
     "common": {
       "something_went_wrong": "Une erreur s'est produite",
@@ -2934,7 +2951,7 @@
     "all": "Tout"
   },
   "assets": {
-    "header_assets": "Actifs",
+    "header_files": "Fichiers",
     "connect_storage": "Connectez Votre Stockage",
     "storage_desc": "Choisissez un fournisseur de stockage pour commencer la gestion des fichiers",
     "connect_google_drive": "Connecter Google Drive",
@@ -3940,10 +3957,18 @@
     },
     "common": {
       "connection_failed": "Échec de la connexion",
+      "connected_successfully": "Compte connecté avec succès",
       "disconnection_failed": "Échec de la déconnexion",
       "disconnected_successfully": "Compte déconnecté",
       "disconnected_all_successfully": "Déconnecté de tous les comptes",
-      "failed_sign_out_all": "Échec de la déconnexion de tous les comptes"
+      "failed_sign_out_all": "Échec de la déconnexion de tous les comptes",
+      "delete_confirmation": "Confirmation de suppression",
+      "confirm_delete": "Êtes-vous sûr de vouloir supprimer cette configuration ?",
+      "cancel": "Annuler",
+      "something_went_wrong": "Une erreur s'est produite",
+      "manage_integration": "Gérer l'intégration",
+      "account": "Compte",
+      "accounts": "Comptes"
     },
     "whatsapp": {
       "name": "WhatsApp",
@@ -4005,6 +4030,44 @@
       "green": "VERT",
       "yellow": "JAUNE",
       "red": "ROUGE"
+    },
+    "slack": {
+      "name": "Slack",
+      "description": "Restez informé grâce aux notifications en temps réel et aux collaborations d'équipe en intégrant Slack."
+    },
+    "google_maps": {
+      "name": "Google Maps",
+      "description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires."
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Synchronisez les produits, les clients et les commandes de votre boutique Shopify en toute transparence avec votre CRM."
+    },
+    "stripe": {
+      "name": "Stripe",
+      "description": "Connectez Stripe pour un traitement des paiements sécurisé et efficace."
+    },
+    "gmail": {
+      "name": "Gmail",
+      "description": "Connectez votre compte Gmail pour envoyer et recevoir des e-mails directement dans le CRM."
+    },
+    "outlook": {
+      "name": "Outlook",
+      "description": "Connectez votre compte Outlook pour synchroniser vos e-mails et rester organisé."
+    },
+    "imap_smtp": {
+      "name": "IMAP et SMTP",
+      "description": "Connectez n'importe quel fournisseur de messagerie à l'aide des protocoles IMAP et SMTP pour un contrôle total."
+    },
+    "linqhive": {
+      "name": "Linqhive",
+      "description": "Connectez votre compte Linqhive pour synchroniser les données de profil et d'entreprise.",
+      "config_saved": "Configuration enregistrée avec succès",
+      "config_deleted": "Configuration supprimée avec succès",
+      "delete_failed": "Échec de la suppression de la configuration",
+      "personal_profile": "Profil Personnel",
+      "business_profile": "Profil Entreprise",
+      "sync_profile": "Synchroniser le Profil"
     }
   },
   "upload": {

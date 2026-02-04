@@ -310,7 +310,8 @@
     "list_view": "عرض القائمة",
     "grid_view": "عرض الشبكة",
     "address": "العنوان",
-    "placeholder_address": "أدخل عنوانًا صالحًا"
+    "placeholder_address": "أدخل عنوانًا صالحًا",
+    "continue": "Continue"
   },
   "month": {
     "short": {
@@ -557,6 +558,9 @@
     "remove_tags": "إزالة الوسوم",
     "import": "استيراد جهات الاتصال",
     "export": "تصدير جهات الاتصال",
+    "sync_shopify": "مزامنة من شوبيفاي",
+    "shopify_sync_success": "تمت مزامنة جهات الاتصال من شوبيفاي بنجاح",
+    "shopify_sync_failed": "فشلت مزامنة جهات الاتصال من شوبيفاي",
     "bulk_actions": "اجراءات جماعية",
     "filters": "الفلاتر",
     "advanced_filters": "الفلتر المتقدم",
@@ -1299,8 +1303,14 @@
     },
     "messages": {
       "meeting_link_generated": "Meeting link generated successfully",
-      "will_generate_link_zoom": "سيتم إنشاء رابط اجتماع Zoom تلقائيًا."
-    }
+      "will_generate_link": "سيتم إرسال دعوات الاجتماع من الحساب المتصل المحدد.",
+      "will_generate_link_teams": "سيتم إرسال دعوات الاجتماع من الحساب المتصل المحدد.",
+      "will_generate_link_zoom": "سيتم إرسال دعوات الاجتماع من الحساب المتصل المحدد."
+    },
+    "detach_success": "Meeting detached successfully",
+    "detach_error": "Failed to detach meeting",
+    "confirm_detach_title": "Detach Meeting?",
+    "confirm_detach_description": "Changing the platform will remove the existing meeting link. Are you sure?"
   },
   "days": {
     "mon": "الإثنين",
@@ -2291,6 +2301,8 @@
       "api_key": "مفتاح واجهة برمجة تطبيقات شوبيفاي",
       "api_secret": "السر الخاص بـ شوبيفاي",
       "shop_domain": "نطاق المتجر (مثلا: your-store.myshopify.com)",
+      "access_token": "رمز الوصول (اختياري)",
+      "enter_access_token": "أدخل رمز الوصول الخاص بشوبيفاي (اختياري)",
       "api_key_required": "مفتاح واجهة البرمجة مطلوب",
       "api_secret_required": "السر مطلوب",
       "shop_domain_required": "نطاق المتجر مطلوب",
@@ -2301,7 +2313,12 @@
       "inactive": "غير نشط",
       "confirm_disconnect_title": "استقامة شوبيفاي",
       "confirm_disconnect_desc": "هل تريد استقامة شوبيفاي؟",
-      "continue": "متابعة"
+      "continue": "متابعة",
+      "connected_successfully": "تم الاتصال بشوبيفاي بنجاح",
+      "auth_cancelled": "تم إلغاء المصادقة",
+      "auth_timeout": "انتهت مهلة المصادقة. يرجى المحاولة مرة أخرى.",
+      "no_install_url": "لم يتم استلام رابط التثبيت من الخادم.",
+      "popup_blocked": "تم حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة لهذا الموقع."
     },
     "common": {
       "something_went_wrong": "حدث خطأ ما",
@@ -3152,7 +3169,7 @@
     "all": "الكل"
   },
   "assets": {
-    "header_assets": "الأصول",
+    "header_files": "الملفات",
     "connect_storage": "اتصل بالتخزين الخاص بك",
     "storage_desc": "اختر مزود تخزين للبدء في إدارة الملفات",
     "connect_google_drive": "اتصل بـ جوجل درايف",
@@ -4132,11 +4149,19 @@
       "connected_to": "متصل بـ {{account}}"
     },
     "common": {
-      "connection_failed": "Connection failed",
+      "connection_failed": "فشل الاتصال",
+      "connected_successfully": "تم ربط الحساب بنجاح",
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
       "disconnected_all_successfully": "Signed out from all accounts",
-      "failed_sign_out_all": "Failed to sign out all"
+      "failed_sign_out_all": "Failed to sign out all",
+      "delete_confirmation": "تأكيد الحذف",
+      "confirm_delete": "هل أنت متأكد أنك تريد حذف هذا التكوين؟",
+      "cancel": "إلغاء",
+      "something_went_wrong": "حدث خطأ ما",
+      "manage_integration": "إدارة التكامل",
+      "account": "حساب",
+      "accounts": "حسابات"
     },
     "whatsapp": {
       "name": "واتساب",
@@ -4198,6 +4223,44 @@
       "green": "أخضر",
       "yellow": "أصفر",
       "red": "أحمر"
+    },
+    "slack": {
+      "name": "سلاك",
+      "description": "ابق على اطلاع دائم بالإشعارات الفورية وتعاون الفريق من خلال دمج سلاك."
+    },
+    "google_maps": {
+      "name": "خرائط جوجل",
+      "description": "قم بربط خرائط جوجل لتحديد مواقع العملاء المحتملين وتحسين مساراتك."
+    },
+    "shopify": {
+      "name": "شوبيفاي",
+      "description": "قم بمزامنة منتجات وعملاء وطلبات متجر شوبيفاي الخاص بك بسلاسة مع نظام إدارة علاقات العملاء الخاص بك."
+    },
+    "stripe": {
+      "name": "سترايب",
+      "description": "قم بربط سترايب لمعالجة المدفوعات بشكل آمن وفعال."
+    },
+    "gmail": {
+      "name": "جي ميل",
+      "description": "قم بربط حساب جي ميل الخاص بك لإرسال واستقبال رسائل البريد الإلكتروني مباشرة داخل نظام إدارة علاقات العملاء."
+    },
+    "outlook": {
+      "name": "أوتلوك",
+      "description": "قم بربط حساب أوتلوك الخاص بك لمزامنة رسائل البريد الإلكتروني والبقاء منظمًا."
+    },
+    "imap_smtp": {
+      "name": "IMAP & SMTP",
+      "description": "قم بربط أي مزود بريد إلكتروني باستخدام بروتوكولات IMAP و SMTP للتحكم الكامل."
+    },
+    "linqhive": {
+      "name": "Linqhive",
+      "description": "قم بتوصيل حساب Linqhive الخاص بك لمزامنة الملف الشخصي وبيانات الأعمال.",
+      "config_saved": "تم حفظ التكوين بنجاح",
+      "config_deleted": "تم حذف التكوين بنجاح",
+      "delete_failed": "فشل في حذف التكوين",
+      "personal_profile": "الملف الشخصي",
+      "business_profile": "ملف الأعمال",
+      "sync_profile": "مزامنة الملف الشخصي"
     }
   },
   "upload": {

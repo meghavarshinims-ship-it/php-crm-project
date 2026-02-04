@@ -343,7 +343,7 @@ export const useUpdateEmailLog = () => {
                 (old: any) => {
                     if (!old) return old;
                     return old.map((email: any) =>
-                        email.id === id ? { ...email, ...data } : email
+                        Number(email.id) === Number(id) ? { ...email, ...data } : email
                     );
                 }
             );

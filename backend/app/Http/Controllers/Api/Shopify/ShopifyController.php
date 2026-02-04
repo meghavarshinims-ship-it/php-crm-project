@@ -11,10 +11,16 @@ use App\Services\TenantService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Config;
 use App\Models\Tenant\Company;
+use App\Services\ShopifyWebhookService;
 
 
 class ShopifyController extends Controller
 {
+    protected $webhookService;
+    public function __construct(ShopifyWebhookService $webhookService)
+    {
+        $this->webhookService = $webhookService;
+    }
     /**
      * Initiate Shopify OAuth Installation
      */
@@ -150,7 +156,18 @@ class ShopifyController extends Controller
             'X-Shopify-Access-Token' => $adminToken,
         ])->get("https://{$shops['shop_domain']}/admin/api/2024-01/shop.json");
 
-        $shopData = $shopResponse->json('shop');
+        if (!$shopResponse->ok()) {
+            Log::error('Failed to fetch shop details from Shopify', [
+                'shop' => $shops['shop_domain'],
+                'status' => $shopResponse->status(),
+                'response' => $shopResponse->json()
+            ]);
+            // We can still proceed if we have the access token, but email/name will be null
+            $shopData = [];
+        } else {
+            $shopData = $shopResponse->json('shop') ?? [];
+        }
+
         $email = $shopData['email'] ?? null;
         $name = $shopData['name'] ?? null;
         $shopOwner = $shopData['shop_owner'] ?? null;
@@ -172,7 +189,8 @@ class ShopifyController extends Controller
         Integration::setShopifyCredentials($updateData);
 
         $this->autoRegisterWebhooks($shops); // Pass array
-        return redirect()->to(env('FRONTEND_URL') . '/' . $company->identifier . '/integrations');
+        $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
+        return redirect("$frontendUrl/$tenantIdentifier/details/params?integration=shopify&status=success");
     }
     /**
      * Store initial Shopify credentials
@@ -183,22 +201,61 @@ class ShopifyController extends Controller
             'api_key' => 'required|string',
             'api_secret' => 'required|string',
             'shop_domain' => 'required|string',
+            'access_token' => 'nullable|string'
         ]);
 
-        $credentials = [
+        // 🔹 Validate shop domain exists
+        if (!$this->validateShopDomain($request->shop_domain)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid Shopify store domain'
+            ], 422);
+        }
+
+        // 🔹 Validate access token if provided
+        if ($request->access_token) {
+            if (!$this->validateAccessToken($request->shop_domain, $request->access_token)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid Shopify access token'
+                ], 401);
+            }
+        }
+
+        Integration::setShopifyCredentials([
             'api_key' => $request->api_key,
             'api_secret' => $request->api_secret,
             'shop_domain' => $request->shop_domain,
-            'is_active' => false // Not active until OAuth happens
-        ];
-
-        Integration::setShopifyCredentials($credentials);
+            'access_token' => $request->access_token,
+            'is_active' => (bool) $request->access_token
+        ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Shopify credentials saved successfully. Please proceed with installation.'
+            'message' => $request->access_token
+                ? 'Shopify credentials validated and saved.'
+                : 'Credentials saved. Please proceed with OAuth installation.'
         ]);
     }
+    private function validateShopDomain($shopDomain)
+    {
+        try {
+            $response = Http::timeout(5)->get("https://{$shopDomain}");
+            return $response->status() === 200;
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+    private function validateAccessToken($shopDomain, $accessToken)
+    {
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $accessToken,
+        ])->get("https://{$shopDomain}/admin/api/2024-01/shop.json");
+
+        return $response->successful();
+    }
+
+
 
     public function index()
     {
@@ -251,21 +308,44 @@ class ShopifyController extends Controller
         $response = Http::withHeaders([
             'X-Shopify-Access-Token' => $shop['access_token'],
         ])->get("https://{$shop['shop_domain']}/admin/api/2024-01/customers.json");
-        // dd($response);
 
-        if ($response->ok()) {
+        if (!$response->ok()) {
             return response()->json([
-                'success' => true,
-                'data' => $response->json('customers')
-            ]);
+                'success' => false,
+                'message' => 'Failed to fetch customers from Shopify',
+                'error'   => $response->json()
+            ], $response->status());
+        }
+
+        $customers = $response->json('customers') ?? [];
+
+        $synced = 0;
+        $failed = 0;
+
+        foreach ($customers as $customer) {
+            try {
+                $this->webhookService->syncCustomer($shop['shop_domain'], $customer);
+                $synced++;
+            } catch (\Exception $e) {
+                $failed++;
+
+                Log::error('Shopify customer sync failed', [
+                    'shop'        => $shop['shop_domain'],
+                    'customer_id' => $customer['id'] ?? null,
+                    'error'       => $e->getMessage(),
+                ]);
+            }
         }
 
         return response()->json([
-            'success' => false,
-            'message' => 'Failed to fetch customers from Shopify',
-            'error' => $response->json()
-        ], $response->status());
+            'success' => true,
+            'message' => 'Customers synced successfully',
+            'total'   => count($customers),
+            'synced'  => $synced,
+            'failed'  => $failed,
+        ]);
     }
+
     public function storeCustomer(Request $request)
     {
         try {

@@ -164,6 +164,8 @@ Route::prefix('v1')->group(function () {
     Route::get('outlook-calendar/callback', [OutlookCalendarController::class, 'callback']);
     Route::get('zoom/callback', [ZoomController::class, 'callback']);
     Route::post('zoom/webhook', [\App\Http\Controllers\Api\ZoomWebhookController::class, 'handle']);
+    Route::post('google-calendar/webhook', [\App\Http\Controllers\Api\GoogleCalendarWebhookController::class, 'handle']);
+    Route::post('outlook-calendar/webhook', [\App\Http\Controllers\Api\OutlookCalendarWebhookController::class, 'handle']);
     Route::get('slack/callback', [\App\Http\Controllers\Api\SlackMeetingController::class, 'callback']);
     Route::get('dropbox/callback', [DropboxController::class, 'callback']);
 
@@ -330,7 +332,7 @@ Route::prefix('v1')->group(function () {
         Route::get('callback', [ShopifyController::class, 'callback']);
 
         // Webhook endpoint (must be public, no auth middleware)
-        Route::post('webhooks', [\App\Http\Controllers\Api\Shopify\ShopifyWebhookController::class, 'handle']);
+        Route::post('webhooks/{identifier?}', [\App\Http\Controllers\Api\Shopify\ShopifyWebhookController::class, 'handle']);
     });
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('workspace')->group(function () {
@@ -356,7 +358,13 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [OutlookCalendarController::class, 'redirect']);
             Route::get('status', [OutlookCalendarController::class, 'status']);
             Route::post('disconnect', [OutlookCalendarController::class, 'disconnect']);
+
+            Route::get('connected-accounts', [OutlookCalendarController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [OutlookCalendarController::class, 'setDefaultAccount']);
+
             Route::post('create-meeting', [OutlookCalendarController::class, 'createMeeting']);
+            Route::patch('update-meeting/{meetingId}', [OutlookCalendarController::class, 'updateMeeting']);
+            Route::delete('delete-meeting/{meetingId}', [OutlookCalendarController::class, 'deleteMeeting']);
         });
 
         Route::prefix('slack')->group(function () {
@@ -1006,6 +1014,7 @@ Route::prefix('v1')->group(function () {
         Route::put('calendar-appointment/{id}', [CalendarAppointmentController::class, 'update']); // Edit/Update
         Route::put('calendar-appointment/event/{id}', [CalendarAppointmentController::class, 'updateEventAppointment']);
         Route::delete('calendar-appointment/{id}', [CalendarAppointmentController::class, 'destroy']); // Delete
+        Route::post('calendar-appointment/{id}/detach-meeting-platform', [CalendarAppointmentController::class, 'detachMeetingPlatform']);
 
 
         // Languages
@@ -1161,7 +1170,8 @@ Route::prefix('v1')->group(function () {
 
         // Google drive endpoints
         //----------------------------------
-        Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
+        Route::get('google-drive-integration', [GoogleConnectController::class, 'connect'])->name('google.drive.connect');
+        Route::get('google-connect', [GoogleConnectController::class, 'redirect']);
         Route::post('/drive-disconnect', [GoogleDriveController::class, 'disconnectProvider']);
 
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
@@ -1182,6 +1192,7 @@ Route::prefix('v1')->group(function () {
         Route::get('google-drive/breadcrumbs', [GoogleDriveController::class, 'breadcrumbs']);
 
         // Dropbox
+        Route::get('dropbox-integration', [DropboxController::class, 'connect'])->name('dropbox.connect');
         Route::get('dropbox/auth-url', [DropboxController::class, 'getAuthUrl']);
         Route::get('dropbox/list', [DropboxController::class, 'listFiles']);
         Route::get('dropbox/list-folder', [DropboxController::class, 'listFolders']);

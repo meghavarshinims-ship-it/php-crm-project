@@ -7,6 +7,11 @@ use App\Services\ShopifyWebhookService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
+use App\Models\Company;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use App\Models\Tenant\Integration;
+
 class ShopifyWebhookController extends Controller
 {
     protected $webhookService;
@@ -19,9 +24,36 @@ class ShopifyWebhookController extends Controller
     /**
      * Handle incoming Shopify webhooks
      */
-    public function handle(Request $request)
+    public function handle(Request $request, $identifier = null)
     {
-        // Verify webhook authenticity
+        if ($identifier) {
+            $company = Company::on('mysql')->where('identifier', $identifier)->first();
+
+            if (!$company) {
+                Log::error('Tenant not found in Shopify Webhook', [
+                    'tenant' => $identifier
+                ]);
+
+                return response()->json(['message' => 'Tenant not found: ' . $identifier], 404);
+            }
+
+            // Configure tenant connection
+            Config::set('database.connections.tenant.database', $company->database_name);
+            DB::purge('tenant');
+            DB::reconnect('tenant');
+
+            try {
+                DB::connection('tenant')->getPdo();
+            } catch (\Exception $e) {
+                Log::error('Failed to connect to tenant database in Shopify Webhook', [
+                    'tenant' => $identifier,
+                    'error' => $e->getMessage()
+                ]);
+
+                return response()->json(['message' => 'Failed to connect to tenant database'], 500);
+            }
+        }
+        //Verify webhook authenticity
         if (!$this->verifyWebhook($request)) {
             Log::warning('Invalid Shopify webhook signature', [
                 'headers' => $request->headers->all(),
@@ -34,8 +66,11 @@ class ShopifyWebhookController extends Controller
         $shopDomain = $request->header('X-Shopify-Shop-Domain');
         $webhookData = $request->all();
 
+        // Tenant Context Logic
+
         Log::info("Shopify Webhook Received", [
             'topic' => $topic,
+            'identifier' => $identifier,
             'shop' => $shopDomain,
             'data_preview' => array_intersect_key($webhookData, array_flip(['id', 'email', 'name', 'title']))
         ]);
@@ -105,11 +140,33 @@ class ShopifyWebhookController extends Controller
         }
 
         $data = $request->getContent();
-        $secret = config('services.shopify.secret');
+        $shop = Integration::getShopifyCredentials();
+        $secret = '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';
+
+        if (!$secret) {
+            Log::error('Shopify API secret not found for signature verification.', [
+                'tenant' => $request->attributes->get('tenant'),
+                'identifier_param' => $request->route('identifier'),
+                'db_connection' => Config::get('database.connections.tenant.database')
+            ]);
+            return false;
+        }
 
         $calculatedHmac = base64_encode(hash_hmac('sha256', $data, $secret, true));
 
-        return hash_equals($hmacHeader, $calculatedHmac);
+        $isValid = hash_equals($hmacHeader, $calculatedHmac);
+
+        if (!$isValid) {
+            Log::warning('Shopify HMAC Mismatch Debug', [
+                'received_hmac' => $hmacHeader,
+                'calculated_hmac' => $calculatedHmac,
+                'secret_partial' => substr($secret, 0, 5) . '...',
+                'data_length' => strlen($data),
+                'tenant_db' => Config::get('database.connections.tenant.database')
+            ]);
+        }
+
+        return $isValid;
     }
 
     // ==================== Customer Handlers ====================

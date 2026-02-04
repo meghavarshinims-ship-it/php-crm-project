@@ -180,16 +180,8 @@ class SlackMeetingController extends Controller
                     ->update(['is_default' => true]);
             }
 
-            if ($request->wantsJson()) {
-                return response()->json([
-                    'message' => 'Slack connected successfully',
-                    'email' => $email
-                ]);
-            }
-
             $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            return redirect("$frontendUrl/$tenantIdentifier/integrations");
-
+            return redirect("$frontendUrl/$tenantIdentifier/details/params?integration=slack&status=success");
         } catch (\Exception $e) {
             Log::error('Slack Callback Exception: ' . $e->getMessage());
             return response()->json(['error' => 'Internal Server Error'], 500);

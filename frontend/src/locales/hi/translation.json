@@ -310,7 +310,8 @@
     "list_view": "लिस्ट व्यू",
     "grid_view": "जालक दृश्य",
     "address": "पता",
-    "placeholder_address": "मान्य पता दर्ज करें"
+    "placeholder_address": "मान्य पता दर्ज करें",
+    "continue": "जारी रखें"
   },
   "month": {
     "short": {
@@ -562,6 +563,9 @@
     "remove_tags": "टैग हटाएं",
     "import": "संपर्क आयात करें",
     "export": "संपर्क निर्यात करें",
+    "sync_shopify": "Shopify से सिंक करें",
+    "shopify_sync_success": "Shopify से संपर्क सफलतापूर्वक सिंक किए गए",
+    "shopify_sync_failed": "Shopify से संपर्क सिंक करने में विफल",
     "bulk_actions": "थोक कार्रवाई",
     "filters": "फ़िल्टर",
     "advanced_filters": "उन्नत फ़िल्टर",
@@ -1311,8 +1315,14 @@
     },
     "messages": {
       "meeting_link_generated": "Meeting link generated successfully",
-      "will_generate_link_zoom": "Zoom मीटिंग लिंक स्वचालित रूप से उत्पन्न किया जाएगा।"
-    }
+      "will_generate_link": "बैठक के निमंत्रण चयनित कनेक्ट किए गए खाते से भेजे जाएंगे।",
+      "will_generate_link_teams": "बैठक के निमंत्रण चयनित कनेक्ट किए गए खाते से भेजे जाएंगे।",
+      "will_generate_link_zoom": "बैठक के निमंत्रण चयनित कनेक्ट किए गए खाते से भेजे जाएंगे।"
+    },
+    "detach_success": "मीटिंग को सफलतापूर्वक अलग कर दिया गया",
+    "detach_error": "मीटिंग अलग करने में विफल",
+    "confirm_detach_title": "मीटिंग अलग करें?",
+    "confirm_detach_description": "प्लेटफ़ॉर्म बदलने से मौजूदा मीटिंग लिंक हटा दिया जाएगा। क्या आप निश्चित हैं?"
   },
   "days": {
     "mon": "सोम",
@@ -2291,6 +2301,8 @@
       "api_key": "शॉपिफाई API कुंजी",
       "api_secret": "शॉपिफाई API सीक्रेट",
       "shop_domain": "स्टोर डोमेन (जैसे, your-store.myshopify.com)",
+      "access_token": "एक्सेस टोकन (वैकल्पिक)",
+      "enter_access_token": "शॉपिफाई एक्सेस टोकन दर्ज करें (वैकल्पिक)",
       "api_key_required": "API कुंजी आवश्यक है",
       "api_secret_required": "API सीक्रेट आवश्यक है",
       "shop_domain_required": "स्टोर डोमेन आवश्यक है",
@@ -2301,9 +2313,15 @@
       "inactive": "निष्क्रिय",
       "confirm_disconnect_title": "शॉपिफाई डिसकनेक्ट करें",
       "confirm_disconnect_desc": "आप सुनिश्चित हैं कि आप शॉपिफाई डिसकनेक्ट करना चाहते हैं?",
-      "continue": "जारी रखें"
+      "continue": "जारी रखें",
+      "connected_successfully": "शॉपिफाई सफलतापूर्वक कनेक्ट हो गया",
+      "auth_cancelled": "प्रमाणीकरण रद्द कर दिया गया",
+      "auth_timeout": "प्रमाणीकरण समय समाप्त। कृपया पुनः प्रयास करें।",
+      "no_install_url": "सर्वर से कोई इंस्टॉलेशन URL प्राप्त नहीं हुआ।",
+      "popup_blocked": "पॉपअप अवरुद्ध। कृपया इस साइट के लिए पॉपअप की अनुमति दें।"
     },
     "common": {
+      "connected_successfully": "खाता सफलतापूर्वक कनेक्ट हो गया",
       "something_went_wrong": "कुछ गलत हो गया",
       "invalid_date": "अमान्य तिथि",
       "saving": "सहेजा जा रहा है...",
@@ -2925,7 +2943,7 @@
     "all": "सभी"
   },
   "assets": {
-    "header_assets": "संपत्तियाँ",
+    "header_files": "फ़ाइलें",
     "connect_storage": "अपना स्टोरेज कनेक्ट करें",
     "storage_desc": "फ़ाइल प्रबंधन शुरू करने के लिए एक स्टोरेज प्रदाता चुनें",
     "connect_google_drive": "गूगल ड्राइव कनेक्ट करें",
@@ -3871,7 +3889,14 @@
         "disconnection_failed": "Disconnection failed",
         "disconnected_successfully": "Account disconnected",
         "disconnected_all_successfully": "Signed out from all accounts",
-        "failed_sign_out_all": "Failed to sign out all"
+        "failed_sign_out_all": "Failed to sign out all",
+        "delete_confirmation": "हटाने की पुष्टि",
+        "confirm_delete": "क्या आप वाकई इस कॉन्फ़िगरेशन को हटाना चाहते हैं?",
+        "cancel": "रद्द करें",
+        "something_went_wrong": "कुछ गलत हो गया",
+        "manage_integration": "एकीकरण प्रबंधित करें",
+        "account": "खाता",
+        "accounts": "खाते"
       },
       "whatsapp": {
         "name": "व्हाट्सऐप",
@@ -3933,6 +3958,44 @@
         "green": "हरा",
         "yellow": "पीला",
         "red": "लाल"
+      },
+      "slack": {
+        "name": "स्लैक",
+        "description": "स्लैक को एकीकृत करके रीयल-टाइम सूचनाओं और टीम सहयोग के साथ अपडेट रहें।"
+      },
+      "google_maps": {
+        "name": "गूगल मैप्स",
+        "description": "लीड स्थानों को देखने और अपने मार्गों को अनुकूलित करने के लिए गूगल मैप्स कनेक्ट करें।"
+      },
+      "shopify": {
+        "name": "शॉपिफाई",
+        "description": "अपने शॉपिफाई स्टोर के उत्पादों, ग्राहकों और ऑर्डरों को अपने सीआरएम के साथ सहजता से सिंक करें।"
+      },
+      "stripe": {
+        "name": "स्ट्राइप",
+        "description": "सुरक्षित और कुशल भुगतान प्रसंस्करण के लिए स्ट्राइप कनेक्ट करें।"
+      },
+      "gmail": {
+        "name": "जीमेल",
+        "description": "सीआरएम के भीतर सीधे ईमेल भेजने और प्राप्त करने के लिए अपना जीमेल खाता कनेक्ट करें।"
+      },
+      "outlook": {
+        "name": "आउटलुक",
+        "description": "ईमेल सिंक करने और व्यवस्थित रहने के लिए अपना आउटलुक खाता कनेक्ट करें।"
+      },
+      "imap_smtp": {
+        "name": "IMAP और SMTP",
+        "description": "पूर्ण नियंत्रण के लिए IMAP और SMTP प्रोटोकॉल का उपयोग करके किसी भी ईमेल प्रदाता को कनेक्ट करें।"
+      },
+      "linqhive": {
+        "name": "Linqhive",
+        "description": "प्रोफ़ाइल और व्यवसाय डेटा सिंक करने के लिए अपने Linqhive खाते को कनेक्ट करें।",
+        "config_saved": "कॉन्फ़िगरेशन सफलतापूर्वक सहेजा गया",
+        "config_deleted": "कॉन्फ़िगरेशन सफलतापूर्वक हटा दिया गया",
+        "delete_failed": "कॉन्फ़िगरेशन हटाने में विफल",
+        "personal_profile": "व्यक्तिगत प्रोफ़ाइल",
+        "business_profile": "व्यवसाय प्रोफ़ाइल",
+        "sync_profile": "प्रोफ़ाइल सिंक करें"
       }
     },
     "upload": {

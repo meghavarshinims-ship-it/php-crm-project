@@ -39,8 +39,7 @@ const formSchema = z
     phone: z
       .string()
       .min(1, { message: 'Please enter phone number' }),
-    industry: z.string().min(1),
-    category_id: z.number().optional(), 
+    industry: z.string(),
     address: z
       .string()
       .min(1, { message: 'Please enter address' })
@@ -100,6 +99,15 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const router = useRouter()
+  const { data: categories = [], isLoading: isLoadingCategories, isError: isErrorCategories } = useCategories();
+
+  const groupedCategories: Record<string, Category[]> = useMemo(() => {
+    return categories.reduce((acc, cat) => {
+      if (!acc[cat.group]) acc[cat.group] = [];
+      acc[cat.group].push(cat);
+      return acc;
+    }, {} as Record<string, Category[]>);
+  }, [categories]);
 
   useEffect(() => {
     const detectUserCountry = async () => {
@@ -129,12 +137,12 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       name: '',
       email: '',
       phone: '',
-      industry: '0',
+      industry: '',
       address: '',
       identifier: '',
       password: '',
       password_confirmation: '',
-      category_id: undefined
+   
     },
   })
 
@@ -356,7 +364,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         password: data.password,
         password_confirmation: data.password_confirmation,
         country_code: phoneCountryCode,
-        category_id: data.category_id
       })
       if (response.data.success) {
         setSubmitStatus({
@@ -469,7 +476,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         )}
 
         <div className=''>
-          <div className="bg-card mb-4 2xl:mb-5">
+          <div className="bg-card ">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 2xl:gap-5">
               <FormField
                 control={form.control}
@@ -546,7 +553,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 )}
               />
 
-              <FormField
+                <FormField
                 control={form.control}
                 name="industry"
                 render={({ field }) => (
@@ -556,13 +563,27 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                       <FormControl>
                         <Select
                           onValueChange={field.onChange}
+                          disabled={isLoadingCategories || isErrorCategories}
+                          value={field.value}
                         >
                           <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
-                            <SelectValue placeholder="Select Industry" />
+                            <SelectValue placeholder={isLoadingCategories ? "Loading..." : "Select Industry"} />
                           </SelectTrigger>
-                          <SelectContent className='w-full'>
+                          <SelectContent className='w-full max-h-80 overflow-y-auto'>
                             <SelectItem value="general">General</SelectItem>
                             <SelectItem value="homeBuilder">Home Builder</SelectItem>
+                            
+                            {!isLoadingCategories &&
+                              Object.entries(groupedCategories).map(([groupName, items]) => (
+                                <SelectGroup key={groupName}>
+                                  <SelectLabel>{groupName}</SelectLabel>
+                                  {items.map((cat) => (
+                                    <SelectItem key={cat.id} value={cat.id.toString()}>
+                                      {cat.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              ))}
                           </SelectContent>
                         </Select>
                       </FormControl>
@@ -571,73 +592,11 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   </FormItem>
                 )}
               />
-              <FormField
-                  control={form.control}
-                  name="category_id"
-                  render={({ field }) => {
-                    const { data: categories = [], isLoading, isError } = useCategories();
-
-                    const groupedCategories: Record<string, Category[]> = useMemo(() => {
-                      return categories.reduce((acc, cat) => {
-                        if (!acc[cat.group]) acc[cat.group] = [];
-                        acc[cat.group].push(cat);
-                        return acc;
-                      }, {} as Record<string, Category[]>);
-                    }, [categories]);
-
-                    return (
-                      <FormItem className="block">
-                        <FormLabel className="mb-2">Category</FormLabel>
-                        <FormControl>
-                          <Select
-                            value={field.value !== undefined ? String(field.value) : ""}
-                            onValueChange={(val: string) => field.onChange(Number(val))}
-                            disabled={isLoading || isError}
-                          >
-                            <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors">
-                              <SelectValue
-                                placeholder={
-                                  isLoading
-                                    ? "Loading categories..."
-                                    : isError
-                                    ? "Error loading categories"
-                                    : "Select Category"
-                                }
-                              />
-                            </SelectTrigger>
-
-                            <SelectContent className="w-full max-h-80 overflow-y-auto">
-                              {isError && <SelectItem value="error" disabled>Error loading categories</SelectItem>}
-
-                              {!isLoading &&
-                                Object.entries(groupedCategories).map(([groupName, items]) => (
-                                  <SelectGroup key={groupName}>
-                                    <SelectLabel>{groupName}</SelectLabel>
-                                    {items.map((cat) => (
-                                      <SelectItem key={cat.id} value={cat.id.toString()}>
-                                        {cat.name} {/* Display name */}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectGroup>
-                                ))}
-
-                              {!isLoading && categories.length === 0 && (
-                                <SelectItem value="na" disabled>No categories available</SelectItem>
-                              )}
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
-
-                        <FormMessage />
-                      </FormItem>
-                    );
-                  }}
-                />
                <FormField
                   control={form.control}
                   name='address'
                   render={({ field }) => (
-                    <FormItem className='mb-4 2xl:mb-5 block'>
+                    <FormItem className='mb-4 2xl:mb-5 block lg:col-span-2'>
                       <div>
                         <FormLabel className='mb-2'>Company Address <span className="text-destructive">*</span></FormLabel>
                         <FormControl>

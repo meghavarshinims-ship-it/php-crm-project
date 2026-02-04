@@ -65,7 +65,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (userData.timezone) localStorage.setItem('user_timezone', userData.timezone)
     if (companyData.timezone) localStorage.setItem('company_timezone', companyData.timezone)
     if (userData.current_time_zone_name) localStorage.setItem('current_time_zone_name', userData.current_time_zone_name)
-    if (userData.country_code) localStorage.setItem('country_code', userData.country_code)
+    localStorage.setItem('country_code', (userData.country_code && userData.country_code !== 'Unknown') ? userData.country_code : 'in')
     setUser(userData)
     setCompany(companyData)
     setTenantIdentifier(identifier)
@@ -84,7 +84,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       localStorage.setItem('user_data', JSON.stringify(updated))
       if (updated.timezone) localStorage.setItem('user_timezone', updated.timezone)
       if (updated.current_time_zone_name) localStorage.setItem('current_time_zone_name', updated.current_time_zone_name)
-      if (updated.country_code) localStorage.setItem('country_code', updated.country_code)
+      localStorage.setItem('country_code', (updated.country_code && updated.country_code !== 'Unknown') ? updated.country_code : 'in')
       return updated
     })
   }

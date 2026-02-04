@@ -11,8 +11,11 @@ import {
   MoreVertical,
   PencilLine,
   RotateCcw,
+
   Trash2,
 } from 'lucide-react'
+import { isValid } from 'date-fns'
+import { formatDate } from '@/lib/utils'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -382,6 +385,7 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
         file={previewFile as FileItem}
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
+        isTrashView={isTrashEnabled}
       />
       {!!selectedFile && (
         <RenameDialog
@@ -479,7 +483,13 @@ export function FileRow({
           </button>
         </div>
       </TableCell>
-      <TableCell className='text-gray-600'>{file.updatedOn}</TableCell>
+      <TableCell className='text-gray-600'>
+        {( () => {
+             const dateObj = file.timestamp ? new Date(file.timestamp) : null;
+             const isDateValid = dateObj && isValid(dateObj) && dateObj.getFullYear() > 1970;
+             return isDateValid ? formatDate(file.timestamp) : 'N/A';
+        })()}
+      </TableCell>
       <TableCell className='text-gray-600'>{file.size}</TableCell>
       {/*<TableCell className='text-gray-600'>{file.dimensions || '-'}</TableCell>*/}
       <TableCell>

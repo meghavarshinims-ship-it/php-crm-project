@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import IntegrationCard from "./IntegrationCard";
 import { ConnectShopify } from "../dialogs/ConnectShopify";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
@@ -65,40 +66,67 @@ export function ShopifyConnect() {
         }
     }
 
-    useEffect(() => {
-        fetchShopifyDetails()
-    }, [])
+    const prevConnectingRef = useRef(isConnecting);
+    const prevDisconnectingRef = useRef(isDisconnecting);
+    const lastMessageTime = useRef<number>(0);
 
     useEffect(() => {
         fetchShopifyDetails()
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'shopify_connected') {
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
+                fetchShopifyDetails()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
+            }
+        }
+
+        window.addEventListener('message', handleMessage)
+
+        return () => {
+            window.removeEventListener('message', handleMessage)
+        }
+    }, [])
+
+    // Only fetch when connection/disconnection completes (changes from true to false)
+    // This prevents redundant API calls during the connection process
+    useEffect(() => {
+        // Check if connection just completed (changed from true to false)
+        const connectionJustCompleted = prevConnectingRef.current === true && isConnecting === false;
+        // Check if disconnection just completed (changed from true to false)
+        const disconnectionJustCompleted = prevDisconnectingRef.current === true && isDisconnecting === false;
+
+        // Update refs for next comparison
+        prevConnectingRef.current = isConnecting;
+        prevDisconnectingRef.current = isDisconnecting;
+
+        // Only fetch when a process just completed
+        if (connectionJustCompleted || disconnectionJustCompleted) {
+            // Use a small delay to ensure backend has processed the change
+            const timeoutId = setTimeout(() => {
+                fetchShopifyDetails()
+            }, 500);
+
+            return () => clearTimeout(timeoutId);
+        }
     }, [isConnecting, isDisconnecting])
 
     return (
         <>
             <IntegrationCard
-                name={t('software_integration.shopify.name') || "Shopify"}
-                icon={<img src={ShopifyIcon} alt="Shopify" />}
-                description={
-                    <>
-                        {t('software_integration.shopify.description') || "Connect your Shopify store to sync products from Shopify."}
-                    </>
-                }
+                name={t('integrations.shopify.name')}
+                icon={<img src={ShopifyIcon} alt="Shopify" className="w-10 h-10" />}
+                description={t('integrations.shopify.description')}
                 isConnected={isConnected}
                 isLoading={loading}
-                credentials={{
-                    account: "Shopify Store",
-                    quality: (
-                        <span className={`text-xs px-2 py-1 rounded-full ${isConnected ? "text-green-600 bg-green-100" : "text-gray-600 bg-gray-100"}`}>
-                            {isConnected ? t('software_integration.shopify.active') : t('software_integration.shopify.inactive')}
-                        </span>
-                    ),
-                    status: isConnected ? "active" : "inactive",
-                }}
                 onConnect={() => setOpen(true)}
                 onDisconnect={() => setViewOpen(true)}
                 isConnecting={isConnecting}
                 isDisconnecting={isDisconnecting}
-                expiryDate={''}
+                integrationId="shopify"
             />
             <ConnectShopify
                 configData={config}

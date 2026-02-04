@@ -314,7 +314,8 @@
     "list_view": "List View",
     "grid_view": "Grid View",
     "address": "Address",
-    "placeholder_address": "enter valid address"
+    "placeholder_address": "enter valid address",
+    "continue": "Continue"
   },
   "import_export": {
     "export": "Export",
@@ -551,6 +552,9 @@
     "remove_tags": "Remove Tags",
     "import": "Import Contacts",
     "export": "Export Contacts",
+    "sync_shopify": "Sync from Shopify",
+    "shopify_sync_success": "Contacts synced from Shopify successfully",
+    "shopify_sync_failed": "Failed to sync contacts from Shopify",
     "bulk_actions": "Bulk Actions",
     "filters": "Filters",
     "advanced_filters": "Advanced Filter",
@@ -1309,10 +1313,14 @@
       "choose_location": "Choose Location"
     },
     "messages": {
-      "meeting_link_generated": "Meeting link generated successfully",
-      "will_generate_link_teams": "A Teams meeting link will be generated automatically.",
-      "will_generate_link_zoom": "A Zoom meeting link will be generated automatically."
-    }
+      "meeting_link_generated": "Meeting invitations will be sent from the selected connected account.",
+      "will_generate_link_teams": "Meeting invitations will be sent from the selected connected account.",
+      "will_generate_link_zoom": "Meeting invitations will be sent from the selected connected account."
+    },
+    "detach_success": "Meeting detached successfully",
+    "detach_error": "Failed to detach meeting",
+    "confirm_detach_title": "Detach Meeting?",
+    "confirm_detach_description": "Changing the platform will remove the existing meeting link. Are you sure?"
   },
   "days": {
     "mon": "mon",
@@ -2314,6 +2322,8 @@
       "api_key": "Shopify API Key",
       "api_secret": "Shopify API Secret",
       "shop_domain": "Shop Domain (e.g., your-store.myshopify.com)",
+      "access_token": "Access Token (optional)",
+      "enter_access_token": "Enter Shopify access token (optional)",
       "api_key_required": "API Key is required",
       "api_secret_required": "API Secret is required",
       "shop_domain_required": "Shop Domain is required",
@@ -2324,7 +2334,12 @@
       "inactive": "Inactive",
       "confirm_disconnect_title": "Disconnect Shopify",
       "confirm_disconnect_desc": "Are you sure you want to disconnect Shopify?",
-      "continue": "Continue"
+      "continue": "Continue",
+      "connected_successfully": "Shopify connected successfully",
+      "auth_cancelled": "Authentication was cancelled",
+      "auth_timeout": "Authentication timeout. Please try again.",
+      "no_install_url": "No installation URL received from server.",
+      "popup_blocked": "Popup blocked. Please allow popups for this site."
     },
     "common": {
       "something_went_wrong": "Something went wrong",
@@ -2992,7 +3007,7 @@
     "maxEmailsPlaceHolder": "Enter maximum email value "
   },
   "assets": {
-    "header_assets": "Assets",
+    "header_files": "Files",
     "connect_storage": "Connect Your Storage",
     "storage_desc": "Choose a storage provider to get started with file management",
     "connect_google_drive": "Connect Google Drive",
@@ -3953,7 +3968,14 @@
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
       "disconnected_all_successfully": "Signed out from all accounts",
-      "failed_sign_out_all": "Failed to sign out all"
+      "failed_sign_out_all": "Failed to sign out all",
+      "delete_confirmation": "Delete Confirmation",
+      "confirm_delete": "Are you sure you want to delete this configuration?",
+      "cancel": "Cancel",
+      "something_went_wrong": "Something went wrong",
+      "manage_integration": "Manage Integration",
+      "account": "Account",
+      "accounts": "Accounts"
     },
     "whatsapp": {
       "name": "WhatsApp",
@@ -4015,6 +4037,44 @@
       "green": "GREEN",
       "yellow": "YELLOW",
       "red": "RED"
+    },
+    "slack": {
+      "name": "Slack",
+      "description": "Stay updated with real-time notifications and team collaborations by integrating Slack."
+    },
+    "google_maps": {
+      "name": "Google Maps",
+      "description": "Connect Google Maps to visualize lead locations and optimize your routes."
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Sync your Shopify store products, customers, and orders seamlessly with your CRM."
+    },
+    "stripe": {
+      "name": "Stripe",
+      "description": "Connect Stripe for secure and efficient payment processing."
+    },
+    "gmail": {
+      "name": "Gmail",
+      "description": "Connect your Gmail account to send and receive emails directly within the CRM."
+    },
+    "outlook": {
+      "name": "Outlook",
+      "description": "Connect your Outlook account to sync emails and stay organized."
+    },
+    "imap_smtp": {
+      "name": "IMAP & SMTP",
+      "description": "Connect any email provider using IMAP and SMTP protocols for full control."
+    },
+    "linqhive": {
+      "name": "Linqhive",
+      "description": "Connect your Linqhive account to sync profile and business data.",
+      "config_saved": "Configuration saved successfully",
+      "config_deleted": "Configuration deleted successfully",
+      "delete_failed": "Failed to delete configuration",
+      "personal_profile": "Personal Profile",
+      "business_profile": "Business Profile",
+      "sync_profile": "Sync Profile"
     }
   },
   "upload": {

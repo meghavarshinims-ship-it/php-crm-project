@@ -1288,7 +1288,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     contactId
 }) => {
     // Use TanStack Query mutation for email updates
-    const { mutate: updateEmailLogMutation } = useUpdateEmailLog();
+    const { mutateAsync: updateEmailLogMutation } = useUpdateEmailLog();
     const invalidateContactQueries = useInvalidateContactQueries();
 
     const resolveContactId = (emailContactId?: number) => {

@@ -65,7 +65,7 @@ export const FormInput: React.FC<FormInputProps> = ({
                             type={type}
                             placeholder={placeholder}
                             {...field}
-                            maxLength={50}
+                            // maxLength={50}
                             value={typeof field.value === "string" ? field.value : ""}
                             className={`w-full ${error ? "border-destructive focus:border-destructive" : ""}`}
                             // onChange={(e) => {
@@ -106,7 +106,6 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     label,
     placeholder,
     onCountryCodeChange,
-    defaultCountry = 'in'
 }) => {
     // Default country is set to 'in' by default
     useEffect(() => {
@@ -125,7 +124,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                         <FormLabel>{label}</FormLabel>
                         <FormControl>
                             <PhoneInput
-                                country={value ? undefined : defaultCountry}
+                                country={value}
                                 enableSearch
                                 inputProps={{
                                     name,
@@ -137,10 +136,18 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                                 containerClass="w-full"
                                 value={typeof value === "string" ? value : ""}
                                 onChange={(value, data) => {
-                                    onChange(value);
-                                    if (onCountryCodeChange && data && typeof data === "object") {
-                                        const dialCode = (data as any).dialCode || "";
-                                        onCountryCodeChange(dialCode);
+                                    // When clearing the phone number, also clear the country code
+                                    if (value === "") {
+                                        onChange("");
+                                        if (onCountryCodeChange) {
+                                            onCountryCodeChange("");
+                                        }
+                                    } else {
+                                        onChange(value);
+                                        if (onCountryCodeChange && data && typeof data === "object") {
+                                            const dialCode = (data as any).dialCode || "";
+                                            onCountryCodeChange(dialCode);
+                                        }
                                     }
                                 }}
                             />

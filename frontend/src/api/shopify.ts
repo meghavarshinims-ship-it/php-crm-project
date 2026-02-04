@@ -24,3 +24,8 @@ export const deleteShopifyDetails = async (id: string = '1') => {
     const { data } = await axios.delete(`/shopify/${id}`)
     return data
 }
+
+export const syncShopifyCustomers = async () => {
+    const { data } = await axios.get('/shopify/customers')
+    return data
+}
