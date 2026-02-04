@@ -1335,7 +1335,7 @@ export const BusinessProfile = () => {
                   <Label className=' text-sm'>{t("bussiness_profile.label_company_name")}<span className='text-red-500'>*</span></Label>
                   <Input
                     placeholder={t("bussiness_profile.placeholder_company_name")}
-                    className={`py-4.5 ${legalnameError ? "border-red-500 focus-visible:ring-red-200" : " "}`}
+                    className={`py-4.5 ${legalnameError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : " "}`}
                     value={business?.company?.name ?? ''}
                     onChange={(e) => {
                       const value = e.target.value
@@ -1380,7 +1380,7 @@ export const BusinessProfile = () => {
                   <Input
                     type='email'
                     placeholder={t("bussiness_profile.placeholder_company_email")}
-                    className={` ${emailError ? 'border-red-500 focus-visible:ring-red-200' : ''} py-4.5 `}
+                    className={` ${emailError ? 'border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : ''} py-4.5 `}
                     value={business?.company?.email ?? ''}
                     onChange={handleEmailChange}
                     disabled={!hasAccess}
@@ -1419,7 +1419,7 @@ export const BusinessProfile = () => {
                         setSelectedPhone(formattedValue)
                         setPhoneError('')
                       }}
-                      inputClass='flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                      inputClass={`flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${phoneError ? 'ring-1 ring-destructive border-red-500 focus-within:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       inputStyle={{ width: '100% !important' }}
@@ -1446,7 +1446,7 @@ export const BusinessProfile = () => {
                   <Label className=' text-sm'>{t("bussiness_profile.label_company_website")}</Label>
                   <Input
                     placeholder={t("bussiness_profile.placeholder_company_website")}
-                    className={` py-4.5 `}
+                    className={`py-4.5 ${websiteError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : " "}`}
                     value={business?.company?.business_website}
                     onChange={handleWebsiteChange}
                     disabled={!hasAccess}
@@ -1710,7 +1710,7 @@ export const BusinessProfile = () => {
                   <Input
                     id='postal'
                     placeholder={t("bussiness_profile.placeholder_postal/zip_code")}
-                    className=' py-4.5 '
+                    className={`py-4.5 ${zipCodeError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : " "}`}
                     value={business?.company?.zip_code ?? ''}
                     onChange={(e) => {
                       const value = e.target.value
@@ -1850,7 +1850,7 @@ export const BusinessProfile = () => {
                         //   onCountryCodeChange((data as any)?.dialCode || "");
                         // }
                       }}
-                      inputClass='flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                      inputClass={`flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${error ? 'ring-1 ring-destructive border-red-500 focus-within:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       inputStyle={{ width: '100% !important' }}

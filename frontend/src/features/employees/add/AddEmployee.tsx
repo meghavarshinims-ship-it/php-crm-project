@@ -1002,7 +1002,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                         autoFocus: false,
                       }}
                       containerClass='w-full'
-                      inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                      inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/20' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       enableSearch={true}
@@ -1364,7 +1364,9 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   onValueChange={(val) => handleChange('role_id', val)}
                 // required
                 >
-                  <SelectTrigger className='w-full'>
+                  <SelectTrigger className={`w-full ${
+                  errors.role_id ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+                }`}>
                     <SelectValue placeholder={t('employee.select_role')} />
                   </SelectTrigger>
                   <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto '>

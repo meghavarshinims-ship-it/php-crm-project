@@ -173,7 +173,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
                 <Input
                   placeholder='Enter Email or Username'
                   type='text'
-                  className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
+                  className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                   disabled={isLoading}
                   autoComplete="email"
                   {...field}
@@ -188,7 +188,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
         <FormField
           control={form.control}
           name='password'
-          render={({ field }) => (
+          render={({ field, fieldState }) => (
             <FormItem className='relative'>
               <FormLabel>Password</FormLabel>
               <FormControl>
@@ -197,6 +197,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
                   disabled={isLoading}
                   autoComplete="current-password"
                   {...field}
+                  error={!!fieldState.error}
                 />
               </FormControl>
               <FormMessage />

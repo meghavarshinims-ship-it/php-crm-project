@@ -617,13 +617,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               <FormField
                 control={form.control}
                 name='password'
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <FormItem className='block'>
                     <div>
                       <FormLabel className='mb-2'>Password <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <PasswordInput placeholder='Enter Password' className="h-[40px] w-full" {...field} />
+                          <PasswordInput placeholder='Enter Password' className="h-[40px] w-full" {...field} error={!!fieldState.error}/>
                         </div>
                       </FormControl>
                     </div>
@@ -635,13 +635,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               <FormField
                 control={form.control}
                 name='password_confirmation'
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <FormItem className='block'>
                     <div>
                       <FormLabel className='mb-2'>Confirm Password <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full pr-8" {...field} />
+                          <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full pr-8" {...field} error={!!fieldState.error}/>
                         </div>
                     </FormControl>
                     </div>

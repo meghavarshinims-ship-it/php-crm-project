@@ -696,7 +696,7 @@ export default function UserRole() {
                   }}
                   className={`
                     mt-1 w-full sm:w-[70%] md:w-[50%] lg:w-[40%]
-                    ${roleNameError ? "border-red-500 focus-visible:ring-red-200" : ""}
+                    ${roleNameError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
                   `}
                 />
                 {payload?.is_protected === 1 && (
