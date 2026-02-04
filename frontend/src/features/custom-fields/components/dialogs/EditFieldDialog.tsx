@@ -148,12 +148,16 @@ export function EditFieldDialog() {
                         <Label htmlFor="edit-label">{t('custom_fields.form.field_label')} <span className='text-destructive'>*</span></Label>
                         <Input
                             id="edit-label"
+                            placeholder={t('custom_fields.form.field_name_placeholder')}
                             {...register('label', {
                                 required: t('custom_fields.dialog.label_required'),
                                 validate: (v: any) =>
                                     (typeof v === 'string' && v.trim().length > 0) ||
                                     (t('custom_fields.dialog.label_required') as string),
                             })}
+                            className={`
+                                        ${errors.label ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                                    `}
                         />
                         {errors.label && (
                             <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
@@ -185,9 +189,16 @@ export function EditFieldDialog() {
                                     (typeof v === 'string' && v.trim().length > 0) ||
                                     (t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }) as string),
                             })}
+                            placeholder={t('custom_fields.form.placeholder_placeholder')}
+                            className={`
+                                        ${errors.placeholder ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                                    `}
                         />
                         {errors.placeholder && (
-                            <p className="text-xm text-red-500">{errors.placeholder.message as string}</p>
+                            <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.placeholder.message as string}
+                            </p>
                         )}
                     </div>
 

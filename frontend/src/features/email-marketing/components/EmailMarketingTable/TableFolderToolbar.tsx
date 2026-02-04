@@ -139,7 +139,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                                                 onChange={(e) =>
                                                     handleFieldChange("folderName", e.target.value)
                                                 }
-                                                className={errors.folderName ? "border-red-500 focus-visible:ring-red-200" : ""}
+                                                className={errors.folderName ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
                                                 placeholder={t("email_template.placeholder_folder")}
                                                 />
                                                 {errors.folderName && (

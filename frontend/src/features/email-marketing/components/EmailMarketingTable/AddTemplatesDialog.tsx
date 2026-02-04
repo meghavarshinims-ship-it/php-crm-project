@@ -418,7 +418,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                     onChange={(e) =>
                       handleFieldChange("templateName", e.target.value)
                     }
-                    className={cn(errors.templateName && "border-red-500 focus-visible:ring-red-200")}
+                    className={cn(errors.templateName && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}
                   />
                   {errors.templateName && (
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
@@ -438,7 +438,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                       handleFieldChange("folder", value)
                     }
                   >
-                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500 focus-visible:ring-red-200")}>
+                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}>
                       <SelectValue placeholder={t("email_template.placeholder_folder_select")}/>
                     </SelectTrigger>
                     <SelectContent>
@@ -486,7 +486,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                       onChange={(e) =>
                         handleFieldChange("subject", e.target.value)
                       }
-                      className={cn(errors.subject && "border-red-500 focus-visible:ring-red-200")}
+                      className={cn(errors.subject && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}
                     />
                     {/* Variable Selector Trigger */}
                     <div>

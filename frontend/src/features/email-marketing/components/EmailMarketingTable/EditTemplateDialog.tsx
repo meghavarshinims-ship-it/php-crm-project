@@ -236,7 +236,7 @@ export default function EditTemplateDialog({
                     placeholder={t("email_template.placeholder_template_name")}
                     value={templateName}
                     onChange={(e) => handleFieldChange("templateName", e.target.value)}
-                    className={cn(errors.templateName && "border-red-500 focus-visible:ring-red-200")}
+                    className={cn(errors.templateName && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}
                     autoComplete="off"
                   />
                   {errors.templateName && (
@@ -253,7 +253,7 @@ export default function EditTemplateDialog({
                     value={folder}
                     onValueChange={(value) => handleFieldChange("folder", value)}
                   >
-                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500 focus-visible:ring-red-200")}>
+                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}>
                       <SelectValue placeholder="Select Folder" />
                     </SelectTrigger>
                     <SelectContent>
@@ -291,7 +291,7 @@ export default function EditTemplateDialog({
                     value={subject}
                     autoComplete="off"
                     onChange={(e) => handleFieldChange("subject", e.target.value)}
-                    className={cn(errors.subject && "border-red-500 focus-visible:ring-red-200")}
+                    className={cn(errors.subject && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}
                   />
                   {errors.subject && 
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>

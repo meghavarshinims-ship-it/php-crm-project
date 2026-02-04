@@ -183,6 +183,9 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
                   (typeof v === 'string' && v.trim().length > 0) ||
                   (t('custom_fields.dialog.field_name_required') as string),
               })}
+              className={`
+                          ${errors.field_name ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                        `}
             />
             {errors.field_name && (
               <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
@@ -199,7 +202,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
               value={selectedType}
               onValueChange={(v) => setValue('field_type', v as FieldType, { shouldValidate: true, shouldDirty: true })}
             >
-              <SelectTrigger id="field_type" className='w-full'>
+              <SelectTrigger id="field_type" className={`w-full ${errors.field_type ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
                 <SelectValue placeholder={t('custom_fields.form.field_type_placeholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -219,7 +222,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
           <div className="space-y-2">
             <Label htmlFor="object">{t('custom_fields.form.object')} <span className='text-destructive'>*</span></Label>
             <Select value={selectedObject} onValueChange={(v) => setValue('object', v, { shouldValidate: true, shouldDirty: true })}>
-              <SelectTrigger id="object" className='w-full'>
+              <SelectTrigger id="object" className={`w-full ${errors.object ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -287,6 +290,9 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
                   (typeof v === 'string' && v.trim().length > 0) ||
                   (t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }) as string),
               })}
+              className={`
+                          ${errors.placeholder ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                        `}
             />
             {errors.placeholder && (
               <p className="text-xs text-red-500">{errors.placeholder.message as string}</p>

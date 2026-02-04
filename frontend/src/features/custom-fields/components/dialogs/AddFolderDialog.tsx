@@ -158,7 +158,7 @@ export function AddFolderDialog({ open, onOpenChange, defaultType }: AddFolderDi
                 }
               })}
               className={`
-                          ${errors.key ? "border-red-500 focus-visible:ring-red-200" : ""}
+                          ${errors.key ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
                         `}
             />
             {errors.key && (
@@ -186,6 +186,9 @@ export function AddFolderDialog({ open, onOpenChange, defaultType }: AddFolderDi
                   (typeof v === 'string' && v.trim().length > 0) ||
                   (t('custom_fields.dialog.folder_name_required') as string),
               })}
+              className={`
+                          ${errors.key ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                        `}
             />
             {errors.label && (
               <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
@@ -202,7 +205,9 @@ export function AddFolderDialog({ open, onOpenChange, defaultType }: AddFolderDi
               value={watch('type')}
               onValueChange={(v) => setValue('type', v, { shouldValidate: true, shouldDirty: true })}
             >
-              <SelectTrigger className='w-full'>
+              <SelectTrigger className={`w-full ${
+                errors.type ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+              }`}>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
               </SelectTrigger>
               <SelectContent>

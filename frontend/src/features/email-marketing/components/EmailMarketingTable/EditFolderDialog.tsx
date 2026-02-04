@@ -81,7 +81,7 @@ export default function EditFolderDialog({ open, onClose, folder }: EditFolderDi
             id="folderName"
             value={name}
             onChange={(e) => handleFieldChange(e.target.value)}
-            className={error ? "border-red-500 focus-visible:ring-red-200" : ""}
+            className={error ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
             placeholder= {t("email_template.placeholder_folder_name")}
             autoComplete="off"
           />
