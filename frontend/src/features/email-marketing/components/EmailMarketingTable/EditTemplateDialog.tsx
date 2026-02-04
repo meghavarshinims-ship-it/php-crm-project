@@ -20,7 +20,7 @@ import {
   SelectGroup,
 } from "@/components/ui/select"
 import { Separator } from "@radix-ui/react-separator"
-import { Braces } from "lucide-react"
+import { AlertCircle, Braces } from "lucide-react"
 import {
   Popover,
   PopoverContent,
@@ -230,28 +230,31 @@ export default function EditTemplateDialog({
             <div className="pt-4 pb-0 overflow-y-auto px-2 md:px-6">
               <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
                 <div className="pb-3">
-                  <Label htmlFor="templateName" className="pb-2">{t("email_template.template_name")}<span className="text-red-500 -ml-1.5">*</span></Label>
+                  <Label htmlFor="templateName" className="pb-2">{t("email_template.template_name")}<span className="text-red-500">*</span></Label>
                   <Input
                     id="templateName"
                     placeholder={t("email_template.placeholder_template_name")}
                     value={templateName}
                     onChange={(e) => handleFieldChange("templateName", e.target.value)}
-                    className={cn(errors.templateName && "border-red-500")}
+                    className={cn(errors.templateName && "border-red-500 focus-visible:ring-red-200")}
                     autoComplete="off"
                   />
                   {errors.templateName && (
-                    <p className="text-xs text-red-500 mt-1">{errors.templateName}</p>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.templateName}
+                    </p>
                   )}
                 </div>
 
                 <div className="pb-3">
-                  <Label htmlFor="folder" className="pb-2">{t("email_template.folder")}<span className="text-red-500 -ml-1.5">*</span></Label>
+                  <Label htmlFor="folder" className="pb-2">{t("email_template.folder")}<span className="text-red-500">*</span></Label>
                   <Select
                     value={folder}
                     onValueChange={(value) => handleFieldChange("folder", value)}
                   >
-                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500")}>
-                      <SelectValue placeholder="Select a folder" />
+                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500 focus-visible:ring-red-200")}>
+                      <SelectValue placeholder="Select Folder" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
@@ -269,22 +272,33 @@ export default function EditTemplateDialog({
                       </SelectGroup>
                     </SelectContent>
                   </Select>
-                  {errors.folder && <p className="text-xs text-red-500 mt-1">{errors.folder}</p>}
+                  {errors.folder && 
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.folder}
+                    </p>
+                  }
                 </div>
               </div>
 
               <div className="flex justify-between gap-2 pb-3 items-center">
                 <div className="w-full">
-                  <Label htmlFor="subject" className="pb-2">{t("email_template.subject")}<span className="text-red-500 -ml-1.5">*</span></Label>
+                  <Label htmlFor="subject" className="pb-2">{t("email_template.subject")}<span className="text-red-500">*</span></Label>
                   <Input
                     id="subject"
                     ref={subjectRef}
                     placeholder={t("email_template.placeholder_subject")}
                     value={subject}
+                    autoComplete="off"
                     onChange={(e) => handleFieldChange("subject", e.target.value)}
-                    className={cn(errors.subject && "border-red-500")}
+                    className={cn(errors.subject && "border-red-500 focus-visible:ring-red-200")}
                   />
-                  {errors.subject && <p className="text-xs text-red-500 mt-1">{errors.subject}</p>}
+                  {errors.subject && 
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.subject}
+                    </p>
+                  }
                 </div>
 
                 {/* Variable selector */}
@@ -343,7 +357,7 @@ export default function EditTemplateDialog({
               </div>
 
               <div>
-                <Label htmlFor="editor" className="pb-2">{t("email_template.main_content")}<span className="text-red-500 -ml-1.5">*</span></Label>
+                <Label htmlFor="editor" className="pb-2">{t("email_template.main_content")}<span className="text-red-500">*</span></Label>
                 {/* <FroalaEditorWrapper
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
@@ -358,7 +372,10 @@ export default function EditTemplateDialog({
                   error={!!errors.htmlCode}
                 />
                 {errors.htmlCode && (
-                  <p className="text-xs text-red-500 mt-1">{errors.htmlCode}</p>
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.htmlCode}
+                  </p>
                 )}
               </div>
             </div>

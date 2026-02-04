@@ -120,7 +120,7 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
                 <div className="relative">
                   <Input
                     type={showNewPassword ? "text" : "password"}
-                    placeholder="Enter new password"
+                    placeholder="Enter New Password"
                     {...field}
                     className="h-[40px] w-full pr-10 border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                   />
@@ -150,7 +150,7 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
                 <div className="relative">
                   <Input
                     type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm password"
+                    placeholder="Enter Confirm Password"
                     {...field}
                     className="h-[40px] w-full pr-10 border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                   />

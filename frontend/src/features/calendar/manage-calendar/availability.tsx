@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { z } from 'zod'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { AlertCircle, Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -343,7 +343,8 @@ export default function AvailabilityScheduler({
                             ] &&
                             form.formState.errors.weeklyAvailability[dayIndex]
                               .timeSlots?.root?.message && (
-                              <span className='text-sm text-red-500'>
+                              <span className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                <AlertCircle className='h-4 w-4' />
                                 {
                                   form.formState.errors.weeklyAvailability[
                                     dayIndex
@@ -396,7 +397,8 @@ export default function AvailabilityScheduler({
 
           {/* Error */}
           {form.formState.errors.weeklyAvailability && (
-            <p className='mt-2 text-sm text-red-500'>
+            <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+              <AlertCircle className='h-4 w-4' />
               {form.formState.errors.weeklyAvailability?.root?.message}
             </p>
           )}

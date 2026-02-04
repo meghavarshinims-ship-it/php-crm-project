@@ -20,6 +20,7 @@ import {
 import { OBJECTS } from '../../constants/field-types.constants';
 import { CreateFolderDto } from '../../types/custom-fields.types';
 import { useFolderMutations } from '../../hooks/useFolders';
+import { AlertCircle } from 'lucide-react';
 
 interface AddFolderDialogProps {
   open: boolean;
@@ -88,14 +89,14 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
           {/* Folder Key */}
           <div className="space-y-2">
             <Label htmlFor="key">
-              {t('custom_fields.table.unique_key')} <span className='text-destructive -ml-1.5'>*</span>
+              {t('custom_fields.table.unique_key')} <span className='text-destructive'>*</span>
               <span className="text-xs text-gray-500 ml-2">
                 (e.g., "general_information")
               </span>
             </Label>
             <Input
               id="key"
-              placeholder="Enter unique key"
+              placeholder="Enter Unique Key"
               {...register('key', {
                 required: t('custom_fields.dialog.unique_key_required', { defaultValue: 'Unique key is required' }),
                 pattern: {
@@ -103,16 +104,22 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
                   message: t('custom_fields.dialog.unique_key_pattern_error')
                 }
               })}
+              className={`
+                          ${errors.key ? "border-red-500 focus-visible:ring-red-200" : ""}
+                        `}
             />
             {errors.key && (
-              <p className="text-xs text-red-500">{errors.key.message}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.key.message}
+              </p>
             )}
           </div>
 
           {/* Folder Label */}
           <div className="space-y-2">
             <Label htmlFor="label">
-              {t('custom_fields.form.folder_name')} <span className='text-destructive -ml-1.5'>*</span>
+              {t('custom_fields.form.folder_name')} <span className='text-destructive'>*</span>
               {/* <span className="text-xs text-gray-500 ml-2">
                 ({t('custom_fields.form.folder_name_placeholder')})
               </span> */}
@@ -121,17 +128,23 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
               id="label"
               placeholder={t('custom_fields.form.folder_name_placeholder')}
               {...register('label', { required: t('custom_fields.dialog.folder_name_required') })}
+              className={`
+                          ${errors.label ? "border-red-500 focus-visible:ring-red-200" : ""}
+                        `}
             />
             {errors.label && (
-              <p className="text-xs text-red-500">{errors.label.message}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.label.message}
+              </p>
             )}
           </div>
 
           {/* Object Type Selection */}
           <div className="space-y-2">
-            <Label htmlFor="type">{t('custom_fields.form.object')} <span className='text-destructive -ml-1.5'>*</span></Label>
+            <Label htmlFor="type">{t('custom_fields.form.object')} <span className='text-destructive'>*</span></Label>
             <Select onValueChange={(v) => setValue('type', v)}>
-              <SelectTrigger className='w-full'>
+              <SelectTrigger className='w-full aria-invalid:border-destructive'>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -143,7 +156,10 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
               </SelectContent>
             </Select>
             {errors.type && (
-              <p className="text-xs text-red-500">{t('custom_fields.dialog.object_required')}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {t('custom_fields.dialog.object_required')}
+              </p>
             )}
           </div>
 

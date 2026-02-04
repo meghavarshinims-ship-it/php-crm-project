@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@radix-ui/react-dialog'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Trash2, Upload } from 'lucide-react'
+import { AlertCircle, Trash2, Upload } from 'lucide-react'
 import { ChevronDown, Loader2 } from 'lucide-react'
 import ReactCrop, { Crop, PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
@@ -54,7 +54,6 @@ export const BusinessProfile = () => {
   const imageReff = useRef<HTMLImageElement | null>(null)
   const favIconReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
-
   const [loading, setLoading] = useState(false)
 
   // dropdown data
@@ -457,7 +456,6 @@ export const BusinessProfile = () => {
     })
   }
 
-
   const handleCropComplete = async () => {
     if (!imageReff.current) return
 
@@ -696,7 +694,6 @@ export const BusinessProfile = () => {
     // Count ALL digits in the entire phone
     const totalDigits = phone.replace(/[^\d]/g, '').length
 
-
     let isValidPhone = false
 
     if (phone.startsWith('+')) {
@@ -899,6 +896,7 @@ export const BusinessProfile = () => {
       setLoading(false)
     }
   }
+
   // const formatPhone = (value: string) => {
   //   if (!value) return ''
   //   const digits = value.replace(/\D/g, '')
@@ -906,6 +904,7 @@ export const BusinessProfile = () => {
   //   if (digits.length <= 6) return `(${digits.slice(0, 3)})-${digits.slice(3)}`
   //   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 10)}`
   // }
+
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -922,6 +921,7 @@ export const BusinessProfile = () => {
       },
     }))
   }
+
   // const phoneRegex = /^\(\d{3}\) \d{3}-\d{4}$/
   // const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
   //   const rawValue = e.target.value
@@ -940,6 +940,7 @@ export const BusinessProfile = () => {
   //     setPhoneError('')
   //   }
   // }
+
   const websiteRegex = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/.*)?$/
   const handleWebsiteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
@@ -950,9 +951,9 @@ export const BusinessProfile = () => {
         business_website: value,
       },
     }))
-
     setWebsiteError(value.length > 0 && !websiteRegex.test(value))
   }
+
   // const phoneCoRegex = /^\(\d{3}\) \d{3}-\d{4}$/
   // const handlePhoneCoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
   //   const value = e.target.value
@@ -965,6 +966,7 @@ export const BusinessProfile = () => {
   //     setError('')
   //   }
   // }
+
   const permission = usePermissionStore((state) => state.permissions)
   const hasAccess =
     permission.includes('settings.business_profile.add') ||
@@ -978,7 +980,6 @@ export const BusinessProfile = () => {
 
   const [userTimezone, setUserTimezone] = useState('');
   console.log("userTimezone=======>><<<", userTimezone);
-
 
   useEffect(() => {
     getUserLocation().then((res) => {
@@ -1328,18 +1329,13 @@ export const BusinessProfile = () => {
                 </div>
               </div>
 
-
-
-
-
-
               {/* Right Column - Form Fields */}
               <div className='col-span-2 grid grid-cols-1 gap-4 gap-y-2 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 xl:pl-6 xl:grid-cols-2'>
                 <div className='space-y-2'>
-                  <Label className=' text-sm'>{t("bussiness_profile.label_company_name")}<span className='text-red-500 -ml-1.5'>*</span></Label>
+                  <Label className=' text-sm'>{t("bussiness_profile.label_company_name")}<span className='text-red-500'>*</span></Label>
                   <Input
                     placeholder={t("bussiness_profile.placeholder_company_name")}
-                    className=' py-4.5 '
+                    className={`py-4.5 ${legalnameError ? "border-red-500 focus-visible:ring-red-200" : " "}`}
                     value={business?.company?.name ?? ''}
                     onChange={(e) => {
                       const value = e.target.value
@@ -1370,7 +1366,8 @@ export const BusinessProfile = () => {
                     disabled={!hasAccess}
                   />
                   {legalnameError && (
-                    <p className=' text-xs text-red-500'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
                       {legalnameError}
                     </p>
                   )}
@@ -1378,18 +1375,21 @@ export const BusinessProfile = () => {
 
                 <div className='space-y-2'>
                   <Label className=' text-sm'>
-                    {t("bussiness_profile.label_company_email")}<span className='text-red-500 -ml-1.5'>*</span>
+                    {t("bussiness_profile.label_company_email")}<span className='text-red-500'>*</span>
                   </Label>
                   <Input
                     type='email'
                     placeholder={t("bussiness_profile.placeholder_company_email")}
-                    className={` ${emailError ? '' : ''} py-4.5 `}
+                    className={` ${emailError ? 'border-red-500 focus-visible:ring-red-200' : ''} py-4.5 `}
                     value={business?.company?.email ?? ''}
                     onChange={handleEmailChange}
                     disabled={!hasAccess}
                   />
                   {emailError && (
-                    <p className=' text-xs text-red-500'>{emailError}</p>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {emailError}
+                    </p>
                   )}
                 </div>
                 {/* <div className='space-y-2'>
@@ -1409,7 +1409,7 @@ export const BusinessProfile = () => {
 
                 <div className='space-y-2'>
                   <Label className=' text-sm text-nowrap'>
-                    {t("bussiness_profile.label_company_phone")} <span className='text-red-500 -ml-1.5'>*</span>
+                    {t("bussiness_profile.label_company_phone")} <span className='text-red-500'>*</span>
                   </Label>
                   <div>
                     <PhoneInput
@@ -1435,7 +1435,10 @@ export const BusinessProfile = () => {
                     />
                   </div>
                   {phoneError && (
-                    <p className=' text-xs text-red-500'>{phoneError}</p>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {phoneError}
+                    </p>
                   )}
                 </div>
 
@@ -1449,10 +1452,11 @@ export const BusinessProfile = () => {
                     disabled={!hasAccess}
                   />
                   {websiteError && (
-                    <p className='mt-1 text-sm text-red-500'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
                       {t("bussiness_profile.valid_website_url")}
                     </p>
-                  )}
+                   )}
                 </div>
                 <div className='space-y-2'>
                   <Label className=' text-sm'>{t("bussiness_profile.label_industry")}</Label>
@@ -1484,7 +1488,7 @@ export const BusinessProfile = () => {
           <div className='w-full py-6 px-3 md:px-6'>
             <Separator />
             <div className='space-y-6 py-6'>
-              <h3 className='text-md  text-[#111322]'>
+              <h3 className='text-md  text-[#111322] font-semibold'>
                 {t("bussiness_profile.label_company_physical_address")}
               </h3>
               {/* Row 1 */}
@@ -1603,7 +1607,7 @@ export const BusinessProfile = () => {
                       onBlur={() => setIsFocusedState(false)}
                       autoComplete='off'
                       disabled={!hasAccess}
-                      className='!placeholder:text-xs w-full rounded-md border py-4.5 pr-20 !text-sm text-xs placeholder:text-md  sm:text-sm'
+                      className='!placeholder:text-xs w-full rounded-md border py-4.5 pr-16 !text-sm text-xs placeholder:text-md  sm:text-sm'
                     />
 
                     <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
@@ -1732,7 +1736,8 @@ export const BusinessProfile = () => {
                     disabled={!hasAccess}
                   />
                   {zipCodeError && (
-                    <p className=' text-xs text-red-500'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
                       {zipCodeError}
                     </p>
                   )}
@@ -1780,7 +1785,7 @@ export const BusinessProfile = () => {
               <Separator />
             </div>
             <div className='space-y-6'>
-              <h3 className='text-md  text-[#111322]'>
+              <h3 className='text-md  text-[#111322] font-semibold'>
                 {t("bussiness_profile.label_authorized_representative")}
               </h3>
               {/* Row 1 */}
@@ -1812,7 +1817,7 @@ export const BusinessProfile = () => {
                   </Label>
                   <Input
                     className=' w-full py-4.5 '
-                    placeholder={t("bussiness_profile.placeholder_representative_email")}
+                    placeholder={`${t("common.enter")} ${t("bussiness_profile.placeholder_representative_email")}`}
                     value={selectedResEmail}
                     onChange={(e) => setSelectedResEmail(e.target.value)}
                     disabled={!hasAccess}
@@ -1822,7 +1827,7 @@ export const BusinessProfile = () => {
                   <Label className=' text-sm'>{t("bussiness_profile.label_job_position")} </Label>
                   <Input
                     className=' w-full py-4.5 '
-                    placeholder={t("bussiness_profile.placeholder_job_position")}
+                    placeholder={`${t("common.enter")} ${t("bussiness_profile.placeholder_job_position")}`}
                     value={selectedJobPosition}
                     onChange={(e) => setSelectedJobPosition(e.target.value)}
                     disabled={!hasAccess}
@@ -1883,7 +1888,10 @@ export const BusinessProfile = () => {
                   />
                 </div> */}
                   {error && (
-                    <p className=' text-xs text-red-500'>{error}</p>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {error}
+                    </p>
                   )}
                 </div>
               </div>
@@ -1895,7 +1903,7 @@ export const BusinessProfile = () => {
               <Separator />
             </div>
             <div className='space-y-6 py-6'>
-              <h3 className='text-md  text-[#111322]'>
+              <h3 className='text-md  text-[#111322] font-semibold'>
                 {t("bussiness_profile.label_company_information")}
               </h3>
 

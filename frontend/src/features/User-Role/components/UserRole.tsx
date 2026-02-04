@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Search,
   ChevronLeft,
@@ -9,6 +9,7 @@ import {
   PencilLine,
   Trash2,
   CirclePlus,
+  AlertCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -240,7 +241,9 @@ export default function UserRole() {
     permissions[key] && Object.values(permissions[key]).every(Boolean)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null)
-
+  const [roleNameError, setRoleNameError] = useState<string | null>(null);
+  const roleNameRef = useRef<HTMLInputElement>(null);
+  const [roleNameTouched, setRoleNameTouched] = useState(false)
 
   const fetchRolesData = async () => {
     try {
@@ -248,7 +251,7 @@ export default function UserRole() {
       const response = await addRoles(i18n.language)
       if (response && Array.isArray(response.data)) setRoles(response.data)
     } catch {
-      toast.error(t('user_role.failed_to_load_roles'))
+      toast.error(t('user_role.failed_to_load_roles'), {duration: 3000})
     } finally {
       setLoading(false)
     }
@@ -269,7 +272,7 @@ export default function UserRole() {
       const roles = await getSearchRoleValues(searchInput)
       setRoles(roles)
     } catch {
-      toast.error(t('user_role.search_failed'))
+      toast.error(t('user_role.search_failed'), {duration: 3000})
     } finally {
       setLoading(false)
     }
@@ -402,8 +405,11 @@ export default function UserRole() {
   }
 
   const handleSaveRole = async () => {
-    if (!selectedRole) {
-      return toast.error(t('user_role.role_name_validation'))
+    if (!selectedRole.trim()) {
+      setRoleNameTouched(true)
+      setRoleNameError(t('user_role.role_name_validation'))
+      roleNameRef.current?.focus()
+      return
     }
 
     const permissionsArray = Object.entries(permissions)
@@ -417,7 +423,7 @@ export default function UserRole() {
       .filter((id) => id !== null)
 
     if (permissionsArray.length === 0) {
-      return toast.error(t('user_role.permission_validation'))
+      return toast.error(t('user_role.permission_validation'), {duration: 3000})
     }
 
     const obj = { name: selectedRole, permissions: permissionsArray }
@@ -447,13 +453,16 @@ export default function UserRole() {
   const handleEdit = async (role: Role) => {
     try {
       setLoading(true)
+      // ✅ CLEAR VALIDATION STATE
+      setRoleNameError(null)
+      setRoleNameTouched(false)
       const data = await getRolePermissions(role.id)
       setPayload(data)
       setUpdate_id(role.id)
       setSelectedRole(role.name)
       setOpenDialog(true)
     } catch {
-      toast.error(t('user_role.failed_to_load_permissions'))
+      toast.error(t('user_role.failed_to_load_permissions'), {duration: 3000})
     } finally {
       setLoading(false)
     }
@@ -547,6 +556,9 @@ export default function UserRole() {
                 onClick={() => {
                   setSelectedRole("")
                   setUpdate_id(null)
+                  // ✅ CLEAR VALIDATION STATE
+                  setRoleNameError(null)
+                  setRoleNameTouched(false)
                   setPermissions((prev) =>
                     Object.fromEntries(
                       Object.keys(prev).map((key) => [
@@ -661,18 +673,42 @@ export default function UserRole() {
             <Separator className="bg-gray-300 h-[1px] mb-3" />
             <div className='space-y-4 overflow-y-auto pl-1'>
               <div>
-                <Label>{t('user_role.role_name')}</Label>
+                <Label>{t('user_role.role_name')}<span className="text-red-500">*</span></Label>
                 <Input
+                  ref={roleNameRef}
                   type='text'
                   placeholder={t('user_role.enter_role_name')}
                   readOnly={payload?.is_protected === 1}
                   value={selectedRole}
-                  onChange={(e) => setSelectedRole(e.target.value)}
-                  className='mt-1 w-full sm:w-[70%] md:w-[50%] lg:w-[40%]'
+                  onChange={(e) => {
+                    const value = e.target.value
+                    setSelectedRole(value)
+
+                    if (!roleNameTouched) {
+                      setRoleNameTouched(true)
+                    }
+
+                    if (value.trim() === "") {
+                      setRoleNameError(t('user_role.role_name_validation'))
+                    } else {
+                      setRoleNameError(null)
+                    }
+                  }}
+                  className={`
+                    mt-1 w-full sm:w-[70%] md:w-[50%] lg:w-[40%]
+                    ${roleNameError ? "border-red-500 focus-visible:ring-red-200" : ""}
+                  `}
                 />
                 {payload?.is_protected === 1 && (
-                  <p className='mt-1 text-sm text-gray-500'>
+                  <p className='text-destructive mt-1.5 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
                     {t('user_role.protected_role_renamed')}
+                  </p>
+                )}
+                {roleNameError && (
+                  <p className='text-destructive mt-1.5 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {roleNameError}
                   </p>
                 )}
               </div>

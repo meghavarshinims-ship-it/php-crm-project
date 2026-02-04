@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
 import { useEditFieldStore } from '../../store/edit-field.store';
-import { Plus, GripVertical, Trash2 } from 'lucide-react';
+import { Plus, GripVertical, Trash2, AlertCircle } from 'lucide-react';
 
 export function EditFieldDialog() {
     const { t } = useTranslation();
@@ -142,13 +142,17 @@ export function EditFieldDialog() {
 
                     {/* Field Label */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-label">{t('custom_fields.form.field_label')} <span className='text-destructive -ml-1.5'>*</span></Label>
+                        <Label htmlFor="edit-label">{t('custom_fields.form.field_label')} <span className='text-destructive'>*</span></Label>
                         <Input
                             id="edit-label"
+                            placeholder={t('custom_fields.form.field_name_placeholder')}
                             {...register('label', { required: t('custom_fields.dialog.label_required') })}
                         />
                         {errors.label && (
-                            <p className="text-xm text-red-500">{errors.label.message as string}</p>
+                            <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.label.message as string}
+                            </p>
                         )}
                     </div>
 
@@ -165,9 +169,10 @@ export function EditFieldDialog() {
 
                     {/* Placeholder */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-placeholder">{t('custom_fields.form.placeholder')}  <span className='text-destructive -ml-1.5'>*</span></Label>
+                        <Label htmlFor="edit-placeholder">{t('custom_fields.form.placeholder')}  <span className='text-destructive'>*</span></Label>
                         <Input
                             id="edit-placeholder"
+                            placeholder={t('custom_fields.form.placeholder_placeholder')}
                             {...register('placeholder')}
                         />
                     </div>

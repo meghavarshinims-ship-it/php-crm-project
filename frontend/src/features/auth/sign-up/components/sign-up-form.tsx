@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { toast } from '@/lib/toast-utils'
-import { Loader2 } from 'lucide-react'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import { api, Category, handleApiError, useCategories } from '@/lib/api'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
@@ -480,7 +480,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                       <FormLabel className='mb-2'>Company Name <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <Input
-                          placeholder='Arches Construction'
+                          placeholder='Enter Company Name'
                           className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                           {...field}
                           onFocus={handleCompanyNameFocus}
@@ -500,7 +500,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     <div>
                       <FormLabel className='mb-2'>Company Email <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='admin@company.com' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
+                        <Input placeholder='Enter Company Email' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
                       </FormControl>
                     </div>
                     <FormMessage />
@@ -518,6 +518,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     </FormLabel>
                     <FormControl>
                       <PhoneInput
+                        placeholder='Enter Phone Number'
                         country={defaultCountry}
                         value={phoneValue}
                         onChange={(value, data) => {
@@ -531,7 +532,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                           name: "phone",
                           required: true,
                           autoFocus: false,
-                          className: "w-full h-[40px] px-12 py-2 text-sm bg-white text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                          className: "w-full h-[40px] pl-12 py-2 pr-2 text-sm bg-white text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                         }}
                         containerClass="w-full"
                         inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
@@ -557,7 +558,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                           onValueChange={field.onChange}
                         >
                           <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
-                            <SelectValue placeholder="Select an industry" />
+                            <SelectValue placeholder="Select Industry" />
                           </SelectTrigger>
                           <SelectContent className='w-full'>
                             <SelectItem value="general">General</SelectItem>
@@ -600,7 +601,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                                     ? "Loading categories..."
                                     : isError
                                     ? "Error loading categories"
-                                    : "Select category"
+                                    : "Select Category"
                                 }
                               />
                             </SelectTrigger>
@@ -640,7 +641,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                       <div>
                         <FormLabel className='mb-2'>Company Address <span className="text-destructive">*</span></FormLabel>
                         <FormControl>
-                          <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
+                          <Input placeholder='Enter Company Address' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
                         </FormControl>
                       </div>
                         <FormMessage />
@@ -663,7 +664,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                       <FormLabel className='mb-2'>Password <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <PasswordInput placeholder='Enter secure password' className="h-[40px] w-full" {...field} />
+                          <PasswordInput placeholder='Enter Password' className="h-[40px] w-full" {...field} />
                         </div>
                       </FormControl>
                     </div>
@@ -681,7 +682,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                       <FormLabel className='mb-2'>Confirm Password <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <PasswordInput placeholder='Confirm your password' className="h-[40px] w-full" {...field} />
+                          <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full pr-8" {...field} />
                         </div>
                     </FormControl>
                     </div>
@@ -690,7 +691,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 )}
               />
             </div>
-            <p className="text-xs text-muted-foreground mt-2">
+            <p className="text-xs text-muted-foreground mt-2 flex gap-1">
+              <AlertCircle className='h-4 w-4 text-muted-foreground' />
               Password Must be at least 8 characters and contain at least one uppercase letter
             </p>
           </div>
