@@ -1308,9 +1308,9 @@ export default function AddScheduleModal({
                                         <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
                                           {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
                                         </div>
-                                        <span className="text-sm text-gray-900 truncate flex items-center gap-1">
+                                        <img src={GoogleMeetIcon} className="w-3.5 h-3.5" />
+                                        <span className="text-sm text-gray-900 truncate">
                                           {selectedAcc.email}
-                                          <img src={GoogleMeetIcon} className="w-3.5 h-3.5 ml-1" />
                                         </span>
                                       </div>
                                     )
@@ -1382,9 +1382,9 @@ export default function AddScheduleModal({
                                           <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
                                             {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
                                           </div>
-                                          <span className="text-sm text-gray-900 truncate flex items-center gap-1">
+                                          <img src={TeamsIcon} className="w-3.5 h-3.5" />
+                                          <span className="text-sm text-gray-900 truncate">
                                             {selectedAcc.email}
-                                            <img src={TeamsIcon} className="w-3.5 h-3.5 ml-[2px]" />
                                           </span>
                                         </div>
                                       )
@@ -1456,9 +1456,9 @@ export default function AddScheduleModal({
                                             <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
                                               {(selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
                                             </div>
-                                            <span className="text-sm text-gray-900 truncate flex items-center gap-1">
+                                            <img src={ZoomIconScheduleIcon} className="w-3.5 h-3.5" />
+                                            <span className="text-sm text-gray-900 truncate">
                                               {selectedAcc.email}
-                                              <img src={ZoomIconScheduleIcon} className="w-3.5 h-3.5 ml-1" />
                                             </span>
                                           </div>
                                         )
@@ -2052,9 +2052,9 @@ export default function AddScheduleModal({
                                           <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
                                             {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
                                           </div>
-                                          <span className="text-sm text-gray-900 truncate flex items-center gap-1">
+                                          <img src={GoogleMeetIcon} className="w-3.5 h-3.5" />
+                                          <span className="text-sm text-gray-900 truncate">
                                             {selectedAcc.email}
-                                            <img src={GoogleMeetIcon} className="w-3.5 h-3.5 ml-1" />
                                           </span>
                                         </div>
                                       )
@@ -2126,9 +2126,9 @@ export default function AddScheduleModal({
                                             <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
                                               {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
                                             </div>
-                                            <span className="text-sm text-gray-900 truncate flex items-center gap-1">
+                                            <img src={TeamsIcon} className="w-3.5 h-3.5" />
+                                            <span className="text-sm text-gray-900 truncate">
                                               {selectedAcc.email}
-                                              <img src={TeamsIcon} className="w-3.5 h-3.5 ml-[2px]" />
                                             </span>
                                           </div>
                                         )
@@ -2200,9 +2200,9 @@ export default function AddScheduleModal({
                                               <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
                                                 {(selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
                                               </div>
-                                              <span className="text-sm text-gray-900 truncate flex items-center gap-1">
+                                              <img src={ZoomIconScheduleIcon} className="w-3.5 h-3.5" />
+                                              <span className="text-sm text-gray-900 truncate">
                                                 {selectedAcc.email}
-                                                <img src={ZoomIconScheduleIcon} className="w-3.5 h-3.5 ml-1" />
                                               </span>
                                             </div>
                                           )
