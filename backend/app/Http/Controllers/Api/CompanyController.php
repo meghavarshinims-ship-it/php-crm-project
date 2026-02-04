@@ -832,21 +832,33 @@ private function extractLogoPath($logoValue): string
                 ], 404);
             }
 
-            $contacts = $this->tenantService->executeOnTenantDatabase($company, function() {
-                return \App\Models\Tenant\Contact::orderBy('created_at', 'desc')
-                    ->take(5)
-                    ->get();
-            });
+            $data = $this->tenantService->executeOnTenantDatabase($company, function() {
+                // Temporarily switch default connection to tenant so Media model works
+                $default = config('database.default');
+                config(['database.default' => 'tenant']);
 
-            $data = $contacts->map(function($contact) {
-                return [
-                    'id' => $contact->id,
-                    'name' => trim($contact->first_name . ' ' . ($contact->last_name ?? '')),
-                    'email' => $contact->email,
-                    'phone' =>  $contact->phone_no,
-                    'created_at' => $contact->created_at,
-                    'profile_picture' => $contact->profile
-                ];
+                try {
+                    $contacts = \App\Models\Tenant\Contact::with('media')
+                        ->orderBy('created_at', 'desc')
+                        ->take(5)
+                        ->get();
+
+                    return $contacts->map(function($contact) {
+                        // Debug logging
+                        \Log::info("Contact {$contact->id} media collection: " . $contact->media->toJson());
+                        
+                        return [
+                            'id' => $contact->id,
+                            'name' => trim($contact->first_name . ' ' . ($contact->last_name ?? '')),
+                            'email' => $contact->email,
+                            'phone' =>  $contact->phone_no,
+                            'created_at' => $contact->created_at,
+                            'profile_picture' => $contact->profile
+                        ];
+                    });
+                } finally {
+                    config(['database.default' => $default]);
+                }
             });
 
             return response()->json([
