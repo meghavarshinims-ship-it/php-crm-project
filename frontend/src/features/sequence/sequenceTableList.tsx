@@ -84,9 +84,9 @@ export default function SequenceTableList() {
     try {
       await axios.delete(`/email-sequences/${id}/force`);
       setData((prev) => prev.filter((seq) => seq.id !== id));
-      toast.success("Sequence deleted successfully");
+      toast.success(("Sequence deleted successfully"), {duration: 3000});
     } catch {
-      toast.error("Failed to delete sequence");
+      toast.error(("Failed to delete sequence"), {duration: 3000});
     } finally {
       setDeleteTarget(null);
     }
@@ -344,6 +344,16 @@ export default function SequenceTableList() {
 
           <tbody>
             {loading && <SpinnerRow colSpan={columns.length} />}
+            {!loading && table.getRowModel().rows.length === 0 && (
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className="py-10 text-center text-gray-500 font-medium"
+                >
+                  {t("common.no_data_found")}
+                </td>
+              </tr>
+            )}
             {!loading &&
               table.getRowModel().rows.map((row) => (
                 <tr

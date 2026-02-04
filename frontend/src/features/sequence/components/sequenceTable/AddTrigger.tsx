@@ -2,7 +2,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { AlertCircle, X } from "lucide-react";
 import { useTranslation } from "react-i18next"
 
 import {
@@ -179,10 +179,14 @@ export default function AddTrigger({
                                     setSelectedModule(val);
                                     setSelectedTrigger("");
                                     setTriggers([]);
-                                    setError("");
+                                    setErrors((prev) => ({
+                                        ...prev,
+                                        module: "",
+                                        //trigger: "", // reset trigger error when module changes
+                                    }));
                                 }}
                             >
-                                <SelectTrigger className={`w-full bg-white border ${error ? "border-red-500" : ""}`}>
+                                <SelectTrigger className={`w-full bg-white ${error ? "border-red-500 focus-visible:ring-red-200" : ""}`}>
                                     <SelectValue placeholder={t("sequence.placeholder_select_module")} />
                                 </SelectTrigger>
 
@@ -202,7 +206,10 @@ export default function AddTrigger({
                                 </SelectContent>
                             </Select>
                             {errors.module && (
-                                <p className="text-red-500 text-sm mt-1">{errors.module}</p>
+                                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                    <AlertCircle className='h-4 w-4' />
+                                    {errors.module}
+                                </p>
                             )}
 
                         </div>
@@ -218,12 +225,16 @@ export default function AddTrigger({
                                 value={selectedTrigger || undefined}
                                 onValueChange={(val) => {
                                     setSelectedTrigger(val);
-                                    setError("");
+                                    // clear trigger error
+                                    setErrors((prev) => ({
+                                        ...prev,
+                                        trigger: "",
+                                    }));
                                 }}
                                 disabled={!selectedModule}
                             >
                                 <SelectTrigger
-                                    className={`w-full bg-white border ${error ? "border-red-500" : ""
+                                    className={`w-full bg-white border ${error ? "border-red-500 focus-visible:ring-red-200" : ""
                                         } ${!selectedModule ? "opacity-50 cursor-not-allowed" : ""}`}
                                 >
                                     <SelectValue placeholder={t("sequence.select_trigger")} />
@@ -248,7 +259,10 @@ export default function AddTrigger({
                             </Select>
 
                             {errors.trigger && (
-                                <p className="text-red-500 text-sm mt-1">{errors.trigger}</p>
+                                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                    <AlertCircle className='h-4 w-4' />
+                                    {errors.trigger}
+                                </p>
                             )}
 
                         </div>

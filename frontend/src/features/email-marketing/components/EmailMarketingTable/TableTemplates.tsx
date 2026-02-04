@@ -127,7 +127,7 @@ const DocumentListView: React.FC = () => {
       <PageHeader className="border-b" showBackButton>{t("email_template.email_marketing")}</PageHeader>
       <Main className='pt-3 pl-2 pr-2 lg:pl-0 lg:pr-1 h-screen bg-white'>
           <div className="space-y-6 rounded-md bg-white">
-              <div className="space-y-1 rounded-md bg-white">
+              <div className="space-y-1 rounded-md bg-white pb-10">
                   {/* <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                       <TabsList className="grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 shadow-none py-0 rounded-none px-0">
                           <TabsTrigger value="Templates" className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6">

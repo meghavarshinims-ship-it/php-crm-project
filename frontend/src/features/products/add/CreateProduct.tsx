@@ -377,7 +377,7 @@ export default function CreateProduct() {
                     className=""
                   />
                   {errors.product_owner && (
-                    <div className="flex items-center gap-1 text-red-500">
+                    <div className="flex items-start gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
                       <span className="text-xs">{t(errors.product_owner)}</span>
                     </div>
@@ -414,7 +414,7 @@ export default function CreateProduct() {
                   }}
                 />
                 {errors.product_code && (
-                 <div className="flex items-center gap-1 text-red-500">
+                 <div className="flex items-start gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
                     <span className="text-xs">{t(errors.product_code)}</span>
                   </div>
@@ -447,7 +447,7 @@ export default function CreateProduct() {
                   </SelectContent>
                 </Select>
                   {errors.product_active && (
-                    <div className="flex items-center gap-1 text-red-500">
+                    <div className="flex items-start gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
                       <span className="text-xs">{t(errors.product_active)}</span>
                     </div>
@@ -468,7 +468,7 @@ export default function CreateProduct() {
                   className=""
                 />
                 {errors.product_name && (
-                  <div className="flex items-center gap-1 text-red-500">
+                  <div className="flex items-start gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
                     <span className="text-xs">{t(errors.product_name)}</span>
                   </div>

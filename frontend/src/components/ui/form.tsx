@@ -12,6 +12,7 @@ import * as LabelPrimitive from '@radix-ui/react-label'
 import { Slot } from '@radix-ui/react-slot'
 import { cn } from '@/lib/utils'
 import { Label } from '@/components/ui/label'
+import { AlertCircle } from 'lucide-react'
 
 const Form = FormProvider
 
@@ -144,9 +145,10 @@ function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
     <p
       data-slot='form-message'
       id={formMessageId}
-      className={cn('text-destructive text-sm', className)}
+      className={cn('text-destructive text-xs mt-1 flex items-start gap-1 ', className)}
       {...props}
     >
+      <AlertCircle className='h-4 w-4' />
       {body}
     </p>
   )

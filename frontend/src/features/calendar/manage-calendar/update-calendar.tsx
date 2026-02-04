@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from '@tanstack/react-router'
 import clsx from 'clsx'
-import { CircleX, Loader2, UploadCloudIcon } from 'lucide-react'
+import { AlertCircle, CircleX, Loader2, UploadCloudIcon } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -214,17 +214,22 @@ export default function UpdateCalendar() {
                           disabled={isUploading}
                         >
                           {isUploading ? (
-                            <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                            <Loader2 className='h-4 w-4 animate-spin' />
                           ) : logo ? (
-                            <CircleX className='mr-2 h-4 w-4' />
+                            <CircleX className='h-4 w-4' />
                           ) : (
-                            <UploadCloudIcon className='mr-2 h-4 w-4' />
+                            <UploadCloudIcon className='h-4 w-4' />
                           )}
                           {logo ? t('calendar.remove') : t('calendar.upload')}
                         </Button>
                       </div>
                     </div>
-                    <span className='text-destructive'>{fileError}</span>
+                    {fileError && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {fileError}
+                      </p>
+                    )}
                   </div>
                   <div className='relative space-y-2'>
                     <div className='space-y-2'>
@@ -233,7 +238,7 @@ export default function UpdateCalendar() {
                         name='calendarName'
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t('calendar.calendar_name')}</FormLabel>
+                            <FormLabel>{t('calendar.calendar_name')}<span className='text-destructive'>*</span></FormLabel>
                             <FormControl>
                               <Input
                                 placeholder={t('calendar.enter_calendar_name')}
@@ -333,7 +338,7 @@ export default function UpdateCalendar() {
                       name='meeting_colour'
                       render={({ field }) => (
                         <FormItem className='col-span-2'>
-                          <FormLabel>{t('calendar.meeting_color')}</FormLabel>
+                          <FormLabel>{t('calendar.meeting_color')}<span className='text-destructive'>*</span></FormLabel>
                           <FormControl>
                             <div className='flex items-center gap-3'>
                               {[

@@ -23,7 +23,7 @@ import { AddFolderDialog } from './AddFolderDialog';
 import { CreateFieldDto, FieldType, FieldOption, CreateFolderFieldDto, Folder } from '../../types/custom-fields.types';
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
 import { useFolders } from '../../hooks/useFolders';
-import { Plus, GripVertical, Trash2 } from 'lucide-react';
+import { Plus, GripVertical, Trash2, AlertCircle } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 
 interface AddFieldDialogProps {
@@ -185,7 +185,10 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
               })}
             />
             {errors.field_name && (
-              <p className="text-xs text-red-500">{errors.field_name.message}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.field_name.message}
+              </p>
             )}
           </div>
 
@@ -228,7 +231,10 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
               </SelectContent>
             </Select>
             {errors.object && (
-              <p className="text-xs text-red-500">{t('custom_fields.dialog.object_required')}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {t('custom_fields.dialog.object_required')}
+              </p>
             )}
           </div>
 
@@ -262,7 +268,10 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
               </SelectContent>
             </Select>
             {errors.folder_id && (
-              <p className="text-xs text-red-500">{t('custom_fields.dialog.folder_name_required')}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {t('custom_fields.dialog.folder_name_required')}
+              </p>
             )}
           </div>
 
