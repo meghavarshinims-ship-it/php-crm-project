@@ -118,7 +118,7 @@ export function GoogleMapsConnect() {
                         <Button variant="outline" onClick={() => setOpen(false)}>{t('common.cancel')}</Button>
                         <Button onClick={handleConnect} disabled={isConnecting}>
                             {isConnecting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            {t('common.connect')}
+                            {t('software_integration.connect')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

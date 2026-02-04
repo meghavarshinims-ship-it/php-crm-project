@@ -3948,7 +3948,10 @@
     },
     "google_maps": {
       "name": "Google Maps",
-      "description": "Conecte Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas."
+      "description": "Conecte Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas.",
+      "connect_title": "Conectar Google Maps",
+      "connect_description": "Integrate Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas.",
+      "api_key": "Clave API de Google Maps"
     },
     "shopify": {
       "name": "Shopify",

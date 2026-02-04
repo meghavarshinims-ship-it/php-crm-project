@@ -4044,7 +4044,10 @@
     },
     "google_maps": {
       "name": "Google Maps",
-      "description": "Connect Google Maps to visualize lead locations and optimize your routes."
+      "description": "Connect Google Maps to visualize lead locations and optimize your routes.",
+      "connect_title": "Connect Google Maps",
+      "connect_description": "Connect Google Maps to visualize lead locations and optimize your routes.",
+      "api_key": "Google Maps API Key"
     },
     "shopify": {
       "name": "Shopify",
