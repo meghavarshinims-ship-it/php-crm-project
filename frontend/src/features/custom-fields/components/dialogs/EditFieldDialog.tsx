@@ -96,17 +96,20 @@ export function EditFieldDialog() {
     const onSubmit = async (data: any) => {
         if (!editingField) return;
 
+        const trimmedLabel = (data.label ?? '').toString().trim();
+        const trimmedPlaceholder = (data.placeholder ?? '').toString().trim();
+
         const inputType = editingField.fields?.input_type || 'text';
         const needsOptions = ['select', 'radio', 'checkbox'].includes(inputType);
 
         // Construct update payload with deletable property
         const payload = {
             id: editingField.id, // Using string or number ID
-            label: data.label,
+            label: trimmedLabel,
             fields: {
                 ...editingField.fields,
-                label: data.label,
-                placeholder: data.placeholder,
+                label: trimmedLabel,
+                placeholder: trimmedPlaceholder,
                 required: data.required,
                 options: needsOptions ? options.filter(opt => opt.trim()) : undefined
             },
@@ -142,10 +145,15 @@ export function EditFieldDialog() {
 
                     {/* Field Label */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-label">{t('custom_fields.form.field_label')} <span className='text-destructive -ml-1.5'>*</span></Label>
+                        <Label htmlFor="edit-label">{t('custom_fields.form.field_label')} <span className='text-destructive'>*</span></Label>
                         <Input
                             id="edit-label"
-                            {...register('label', { required: t('custom_fields.dialog.label_required') })}
+                            {...register('label', {
+                                required: t('custom_fields.dialog.label_required'),
+                                validate: (v: any) =>
+                                    (typeof v === 'string' && v.trim().length > 0) ||
+                                    (t('custom_fields.dialog.label_required') as string),
+                            })}
                         />
                         {errors.label && (
                             <p className="text-xm text-red-500">{errors.label.message as string}</p>
@@ -165,11 +173,19 @@ export function EditFieldDialog() {
 
                     {/* Placeholder */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-placeholder">{t('custom_fields.form.placeholder')}  <span className='text-destructive -ml-1.5'>*</span></Label>
+                        <Label htmlFor="edit-placeholder">{t('custom_fields.form.placeholder')}  <span className='text-destructive'>*</span></Label>
                         <Input
                             id="edit-placeholder"
-                            {...register('placeholder')}
+                            {...register('placeholder', {
+                                required: t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }),
+                                validate: (v: any) =>
+                                    (typeof v === 'string' && v.trim().length > 0) ||
+                                    (t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }) as string),
+                            })}
                         />
+                        {errors.placeholder && (
+                            <p className="text-xm text-red-500">{errors.placeholder.message as string}</p>
+                        )}
                     </div>
 
                     {/* Options */}

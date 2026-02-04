@@ -54,7 +54,16 @@ export const useFolderMutations = () => {
     const { t } = useTranslation();
 
     const invalidateFolders = () => {
-        queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+        // Broad invalidation for all custom field related queries
+        queryClient.invalidateQueries({
+            predicate: (query) => {
+                const firstKey = query.queryKey[0];
+                return typeof firstKey === 'string' && (
+                    firstKey === 'custom-fields' ||
+                    firstKey.startsWith('custom-fields-')
+                );
+            }
+        });
     };
 
     const create = useMutation({
