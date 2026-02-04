@@ -27,7 +27,7 @@ import { getSequenceById, gettimezones, PushToLive, sendSequence, sequenceSteps,
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
-import { Check, ChevronDown, Clock, Edit } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Clock, Edit } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import React from "react";
@@ -307,7 +307,7 @@ const SequenceTitleComponent = ({
                 type="text"
                 id="seqTitle"
                 placeholder={t("sequence.placeholder_sequence_title")}
-                className={`w-full bg-white ${titleError ? "border-red-500" : ""}`}
+                className={`w-full bg-white ${titleError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                 value={sequenceTitle ?? ""}
                 onChange={(e) => {
                     setSequenceTitle(e.target.value);
@@ -316,7 +316,10 @@ const SequenceTitleComponent = ({
             />
 
             {titleError && (
-                <p className="text-red-500 text-xs mt-1 absolute">{titleError}</p>
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs absolute'>
+                    <AlertCircle className='h-4 w-4' />
+                    {titleError}
+                </p>
             )}
         </div>
     );

@@ -129,79 +129,8 @@ public function login(LoginRequest $request): JsonResponse
         }
         // 6. Generate token for tenant user
         $remember = $request->boolean('remember_me');
-        
-        \Log::info('Login Attempt', [
-            'email' => $request->email, 
-            'remember_me_input' => $request->all()['remember_me'] ?? 'null',
-            'remember_param_boolean' => $remember,
-            'expires_at_prediction' => $remember ? 'null (infinite)' : now()->addDay()
-        ]);
 
-        $expiresAt = $remember ? null : now()->addDay();
-        
-        $token = $tenantUser->createToken('auth-token', ['*'], $expiresAt)->plainTextToken;
-        // Load role with permissions and timezone
-        $tenantUser->load(['role.permissions', 'timezone']);
-        // 7. Set the tenant database connection dynamically
-        Config::set('database.connections.tenant.database', $company->database_name);
-        DB::purge('tenant');
-        DB::reconnect('tenant');
-        $tenantCompany = TenantCompany::with('timezone')->first();
-        
-        $ipDetails = getLocationDetailsBasesOnIP($request->ip());
-        $detectedTimezone = $ipDetails['timezone'] ?? 'UTC';
-        $detectedCountryCode = $ipDetails['country_code'] ?? '';
-
-        $response = response()->json([
-            'success' => true,
-            'message' => 'Login successful',
-            'message' => 'Login successful',
-            'data' => [
-                'is_master_admin'=>false,
-                'user' => [
-                    'id' => $tenantUser->id,
-                    'name' => $tenantUser->name,
-                    'email' => $tenantUser->email,
-                    'role' => $tenantUser->role ? [
-                        'id' => $tenantUser->role->id,
-                        'name' => $tenantUser->role->name,
-                        'slug' => $tenantUser->role->slug,
-                        //'permissions' => $tenantUser->role->permissions->pluck('name')->toArray()
-                    ] : null,
-                    'permissions' => $tenantUser->getPermissions(),
-                    'preferred_language' => $tenantUser->preferred_language,
-                    'timezone' => $tenantUser->timezonename ?? '',
-                    'current_time' => \Carbon\Carbon::now($detectedTimezone)->format('Y-m-d H:i:s'),
-                    'current_time_zone_name' => $detectedTimezone,
-                    'country_code' => $detectedCountryCode,
-                    // 'menu_access' => $this->getMenuAccess($user),
-                    // 'feature_access' => $this->getFeatureAccess($user)
-                ],
-                'company' => [
-                    'id' => $company->id,
-                    'name' => $company->name,
-                    'identifier' => $company->identifier,
-                    'company_url' => $company->identifier_url,
-                    "crm_type" => $company->crm_type,
-                    "logo" => $tenantCompany->logo,
-                    "fav_icon" => $tenantCompany->favicon,
-                    'reseller_id'=>$company->reseller_id ? $company->reseller_id : false,
-                    'is_reseller'=>$chk_reseller,
-                    'survey_url'=>$this->tenantService->getSurveyUrl($company,$tenantUser),
-                    'tickets_url'=>$this->tenantService->getTicketsUrl($company),
-                    'timezone' => $tenantCompany->timezone?->name ?? '',
-                ],
-                'token' => $token
-            ]
-        ]);
-
-        if ($remember) {
-             $cookie = cookie('auth_token', $token, 60 * 24 * 365, null, null, true, true); // 1 year, httpOnly
-             return $response->withCookie($cookie);
-        }
-
-
-        return $response;
+        return $this->buildAuthResponse($tenantUser, $company, $remember);
     }
  
     public function check_masterAdminLogin(array $credentials): ?JsonResponse
@@ -766,5 +695,176 @@ public function login(LoginRequest $request): JsonResponse
                 'edit' => $user->canAccess('master_data', 'edit')
             ]
         ];
+    }
+
+    /**
+     * Magic Login via Signed URL
+     */
+    public function magicLogin(Request $request)
+    {
+        // 1. Validate signature is handled by middleware, but we double check params
+        if (!$request->hasValidSignature()) {
+            abort(403, 'Invalid or expired login link.');
+        }
+
+        $userId = $request->query('user_id');
+        $companyId = $request->query('company_id');
+
+        if (!$userId || !$companyId) {
+            abort(400, 'Missing user or company information.');
+        }
+
+        // 2. Find Company & Switch DB
+        $company = Company::find($companyId);
+        if (!$company) {
+            abort(404, 'Company not found.');
+        }
+
+        $this->tenantService->switchToTenantDatabase($company);
+
+        // 3. Find Tenant User
+        $tenantUser = \App\Models\Tenant\Employee::find($userId);
+        if (!$tenantUser) {
+             abort(404, 'User not found.');
+        }
+
+        // 4. Generate Token
+        $token = $tenantUser->createToken('magic-login-token')->plainTextToken;
+
+        // 5. Build Redirect URL to Frontend
+        // Assuming frontend is on the company URL or a standard domain
+        // If company has a specific URL (e.g. subdomain), use that.
+        $frontendUrl = $company->company_url; // e.g. https://tenant.crm.com
+        
+        // Ensure strictly https/http protocol
+        if (!str_starts_with($frontendUrl, 'http')) {
+            $frontendUrl = 'https://' . $frontendUrl;
+        }
+
+        // Append token to query (Frontend must handle ?token=... to set auth)
+        // We use a specific route like /login/magic or just /login
+        // Let's assume /login handles a token param to auto-login
+        $redirectUrl = rtrim($frontendUrl, '/') . '/sign-in?magic_token=' . $token;
+
+        return redirect()->away($redirectUrl);
+    }
+
+    /**
+     * Build standard auth response (reusable)
+     */
+    private function buildAuthResponse($tenantUser, $company, $remember = false): JsonResponse
+    {
+        // 1. Generate Token
+        $expiresAt = $remember ? null : now()->addDay();
+        $token = $tenantUser->createToken('auth-token', ['*'], $expiresAt)->plainTextToken;
+
+        // 2. Load Relations
+        $tenantUser->load(['role.permissions', 'timezone']);
+
+        // 3. Ensure Tenant Connection & Get Tenant Company Info
+        // Note: For 'login', this might already be set, but setting it ensures consistency across methods
+        Config::set('database.connections.tenant.database', $company->database_name);
+        DB::purge('tenant');
+        DB::reconnect('tenant');
+        
+        $tenantCompany = TenantCompany::with('timezone')->first();
+
+        // 4. IP & Timezone Details
+        $ipDetails = getLocationDetailsBasesOnIP(request()->ip());
+        $detectedTimezone = $ipDetails['timezone'] ?? 'UTC';
+        $detectedCountryCode = $ipDetails['country_code'] ?? '';
+
+        // 5. Check Reseller (Master DB Logic)
+        $chk_reseller = false;
+        if ($company->reseller_id) {
+            // We temporarily switch back or use master connection if Reseller is in master. 
+            // Assuming Reseller is in master check cached or re-query if possible without breaking tenant context.
+            // In original code, this was done BEFORE DB switch. 
+            // Ideally we pass this in. For now, let's re-query using 'mysql' connection or existing object if relation loaded.
+             $is_reseller_chk = Reseller::on('mysql')->where('id', $company->reseller_id)->first();
+             // Note: $tenantUser->email corresponds to $request->email in login flow
+             if ($is_reseller_chk && $tenantUser->email == $is_reseller_chk->email) {
+                 $chk_reseller = true;
+             }
+        }
+
+        $response = response()->json([
+            'success' => true,
+            'message' => 'Login successful',
+            'data' => [
+                'is_master_admin' => false,
+                'user' => [
+                    'id' => $tenantUser->id,
+                    'name' => $tenantUser->name,
+                    'email' => $tenantUser->email,
+                    'role' => $tenantUser->role ? [
+                        'id' => $tenantUser->role->id,
+                        'name' => $tenantUser->role->name,
+                        'slug' => $tenantUser->role->slug,
+                    ] : null,
+                    'permissions' => $tenantUser->getPermissions(),
+                    'preferred_language' => $tenantUser->preferred_language,
+                    'timezone' => $tenantUser->timezonename ?? '',
+                    'current_time' => \Carbon\Carbon::now($detectedTimezone)->format('Y-m-d H:i:s'),
+                    'current_time_zone_name' => $detectedTimezone,
+                    'country_code' => $detectedCountryCode,
+                ],
+                'company' => [
+                    'id' => $company->id,
+                    'name' => $company->name,
+                    'identifier' => $company->identifier,
+                    'company_url' => $company->identifier_url,
+                    "crm_type" => $company->crm_type,
+                    "logo" => $tenantCompany->logo,
+                    "fav_icon" => $tenantCompany->favicon,
+                    'reseller_id' => $company->reseller_id ? $company->reseller_id : false,
+                    'is_reseller' => $chk_reseller,
+                    'survey_url' => $this->tenantService->getSurveyUrl($company, $tenantUser),
+                    'tickets_url' => $this->tenantService->getTicketsUrl($company),
+                    'timezone' => $tenantCompany->timezone?->name ?? '',
+                ],
+                'token' => $token
+            ]
+        ]);
+
+        if ($remember) {
+             $cookie = cookie('auth_token', $token, 60 * 24 * 365, null, null, true, true);
+             return $response->withCookie($cookie);
+        }
+
+        return $response;
+    }
+
+    /**
+     * Get Magic Session Data (Frontend calls this after redirect)
+     */
+    public function getMagicSessionData(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        
+        // Resolve company from request (middleware should have identified it, or we rely on user link)
+        // Since we are authenticated as a tenant user, we can find the tenant company.
+        $tenantCompany = TenantCompany::first();
+        if (!$tenantCompany) {
+            return response()->json(['success' => false, 'message' => 'Tenant context missing'], 500);
+        }
+
+        // Get Master Company
+        $company = Company::find($tenantCompany->company_id);
+        
+        // reuse the builder, but token is already current
+        // We can just return the data structure. helper generates NEW token.
+        // If we want to keep current token, we might need to adjust or just pass a flag.
+        // Actually, generating a fresh token for the "session" is fine, or we can refrain from regenerating.
+        
+        // Let's make the helper flexible or just assume new token is OK (refresh).
+        // For 'getMagicSessionData', we technically already HAVE a token (the one from URL).
+        // The user might want to keep using that one.
+        
+        // HACK: Pass 'false' for remember to generate standard token, OR
+        // Refactor helper to accept token? 
+        // Let's refactor helper slightly to accept optional token.
+        
+        return $this->buildAuthResponse($user, $company, false);
     }
 }

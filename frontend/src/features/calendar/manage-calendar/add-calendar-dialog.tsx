@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from '@tanstack/react-router'
-import { CirclePlus, Loader, X } from 'lucide-react'
+import { AlertCircle, CirclePlus, Loader, X } from 'lucide-react'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { cn } from '@/lib/utils'
@@ -263,7 +263,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   // const weekDays = [t('days.Sun'), t('days.Mon'), t('days.Tue'), t('days.Wed'), t('days.Thu'), t('days.Fri'), t('days.Sat')] // ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const MandatoryLabel = ({ text }: { text: string }) => (
     <FormLabel>
-      {text} <span className='text-destructive -ml-1.5'>*</span>
+      {text} <span className='text-destructive'>*</span>
     </FormLabel>
   )
   return (
@@ -318,7 +318,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                       <FormControl>
                         <Input placeholder={t('calendar.enter_calendar_name')} {...field} />
                       </FormControl>
-                      <FormMessage className='mt-1 text-sm text-destructive' />
+                      <FormMessage className='text-xs text-destructive' />
                     </FormItem>
                   )}
                 />
@@ -355,7 +355,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           debounceMs={300}
                         />
                       </FormControl>
-                      <FormMessage className='mt-1 text-sm text-destructive' />
+                      <FormMessage className='text-xs text-destructive' />
                     </FormItem>
                   )}
                 />
@@ -380,7 +380,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           <SelectItem value='Event'>{t('calendar.event')}</SelectItem>
                         </SelectContent>
                       </Select>
-                      <FormMessage className='mt-1 text-sm text-destructive' />
+                      <FormMessage className='text-xs text-destructive' />
                     </FormItem>
                   )}
                 />
@@ -514,7 +514,8 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   {/* Unified error message */}
                   {(form.formState.errors.meetingDuration ||
                     form.formState.errors.durationType) && (
-                      <p className='text-destructive text-sm'>
+                      <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
                         {form.formState.errors.meetingDuration?.message ||
                           form.formState.errors.durationType?.message}
                       </p>
@@ -602,7 +603,8 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                     form.formState.errors.endTime) && (
                       <div className='space-y-1'>
                         {form.formState.errors.selectedDays && (
-                          <p className='text-destructive text-sm'>
+                          <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                            <AlertCircle className='h-4 w-4' />
                             {form.formState.errors.selectedDays.message}
                           </p>
                         )}

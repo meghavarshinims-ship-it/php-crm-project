@@ -155,6 +155,8 @@ Route::prefix('v1')->group(function () {
 
 
 
+    Route::get('/magic-login', [AuthController::class, 'magicLogin'])->name('magic.login');
+
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
 
@@ -188,6 +190,8 @@ Route::prefix('v1')->group(function () {
         Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
         Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
         Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
+        Route::get('/{id}/contacts', [CompanyController::class, 'getContacts']);
+        Route::get('/{id}/login-url', [CompanyController::class, 'getLoginUrl']);
     });
     // Company registration\
     Route::get('/companies', [CompanyController::class, 'list']);
@@ -335,6 +339,7 @@ Route::prefix('v1')->group(function () {
         Route::post('webhooks/{identifier?}', [\App\Http\Controllers\Api\Shopify\ShopifyWebhookController::class, 'handle']);
     });
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/magic-session', [AuthController::class, 'getMagicSessionData']);
         Route::prefix('workspace')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
         });

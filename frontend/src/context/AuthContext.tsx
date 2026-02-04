@@ -18,6 +18,7 @@ interface AuthContextType {
   updateCompany: (companyData: Partial<Company>) => void
   updateUserPermissions: (newPermissions: any, newRole?: any) => void
   updateUserLanguage: (newLang: string) => void
+  verifyMagicSession: (token: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -170,6 +171,33 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
+  // Verify magic session
+  const verifyMagicSession = async (token: string) => {
+    try {
+      setLoading(true)
+      const response = await api.auth.getMagicSessionData(token)
+       if (!response.data.success) {
+        throw new Error(response.data.message || 'Magic login failed')
+      }
+      const { user: userData, company: companyData } = response.data.data
+      
+      // Use the token returned by the API (which might be fresh or the same)
+      const validToken = response.data.data.token || token
+      
+      if (!companyData.identifier) {
+        throw new Error('Company identifier not found in response')
+      }
+
+      setAuthData(validToken, userData, companyData)
+      toast.success('Login successful') 
+    } catch (error: any) {
+      clearAuthData()
+      throw error
+    } finally {
+        setLoading(false)
+    }
+  }
+
   // Register without requiring identifier parameter
   const register = async (data: RegisterData) => {
     try {
@@ -246,7 +274,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     updateUser,
     updateCompany,
     updateUserPermissions,
-    updateUserLanguage
+    updateUserLanguage,
+    verifyMagicSession
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -280,6 +280,12 @@ export const api = {
       password_confirmation: string;
     }): Promise<AxiosResponse> => axios.post('/reset-password', data),
 
+    // Get session data for magic login
+    getMagicSessionData: (token: string): Promise<AxiosResponse<LoginResponse>> =>
+      axios.post('/magic-session', {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      }),
+
   },
 
   // Company endpoints
@@ -523,6 +529,7 @@ export const getCategories = async (): Promise<Category[]> => {
    const { data } = await axios.get("/categories", {
     params: {
       sort_by: "asc",
+      limit: 'all'
     },
   });
   const payload = data?.data || data || [];

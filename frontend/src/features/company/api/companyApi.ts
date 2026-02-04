@@ -111,8 +111,8 @@ export const deleteCompany = async (id: number): Promise<void> => {
   await axios.delete(`/companies/delete/${id}`)
 }
 
-export const getResellers = async (lang: string): Promise<{ id: number; name: string }[]> => {
- const { data } = await axios.get("/resellers/list", { params: { lang } })
+ export const getResellers = async (lang: string): Promise<{ id: number; name: string }[]> => {
+ const { data } = await axios.get("/resellers/list", { params: { lang, limit: 'all' } })
   // Make sure we extract and normalize properly
   const payload = data?.data || []
   return payload.map((r: any) => ({
@@ -121,3 +121,24 @@ export const getResellers = async (lang: string): Promise<{ id: number; name: st
   }))
 }
 
+// 🧩 Contact interface
+export interface Contact {
+  id: number
+  name: string
+  email: string
+  phone: string
+  created_at?: string
+  profile_picture?: string
+}
+
+// ✅ Get company contacts
+export const getCompanyContacts = async (id: number): Promise<Contact[]> => {
+  const { data } = await axios.get(`/companies/${id}/contacts`)
+  return data.data || []
+}
+
+// ✅ Get company login URL
+export const getCompanyLoginUrl = async (id: number): Promise<string> => {
+  const { data } = await axios.get(`/companies/${id}/login-url`)
+  return data.url
+}
