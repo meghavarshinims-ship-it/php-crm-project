@@ -842,10 +842,12 @@ private function extractLogoPath($logoValue): string
                 return [
                     'id' => $contact->id,
                     'name' => trim($contact->first_name . ' ' . ($contact->last_name ?? '')),
-                    'email' => $contact->work_email,
-                    'phone' =>  $contact->work_phone_no,
+                    'email' => $contact->email,
+                    'phone' =>  $contact->phone_no,
                     'created_at' => $contact->created_at,
-                    'profile_picture' => $contact->profile_picture
+                    'profile_picture' =>$contact->profile_picture 
+                        ? url($contact->profile_picture)
+                        : null
                 ];
             });
 
