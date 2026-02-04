@@ -8,12 +8,31 @@ import {
 } from '@/components/ui/card'
 import AuthLayout from '../auth-layout'
 import { UserAuthForm } from './components/user-auth-form'
-import { Link,useParams } from '@tanstack/react-router'
+import { Link,useParams, useNavigate } from '@tanstack/react-router'
+import { useAuth } from '@/context/AuthContext'
+import { useEffect } from 'react'
 import { isSubdomain } from "@/utils/isSubdomain"
 
 export default function SignIn() {
  const { identifier } = useParams({ strict: false })
  const signUpLink = identifier ? `/${identifier}/sign-up` : '/sign-up'
+ const { verifyMagicSession, isAuthenticated } = useAuth()
+ const navigate = useNavigate()
+
+ useEffect(() => {
+   const params = new URLSearchParams(window.location.search)
+   const magicToken = params.get('magic_token')
+   
+   if (magicToken && !isAuthenticated) {
+      verifyMagicSession(magicToken)
+        .then(() => {
+            navigate({ to: '/' })
+        })
+        .catch((err) => {
+            console.error("Magic login failed", err)
+        })
+   }
+ }, [verifyMagicSession, isAuthenticated, navigate])
   return (
     <AuthLayout>
       <div className="w-full max-w-[400px] 2xl:max-w-[500px] mx-auto my-auto pt-7">
