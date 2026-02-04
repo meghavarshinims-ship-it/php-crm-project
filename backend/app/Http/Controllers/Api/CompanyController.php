@@ -845,9 +845,7 @@ private function extractLogoPath($logoValue): string
                     'email' => $contact->email,
                     'phone' =>  $contact->phone_no,
                     'created_at' => $contact->created_at,
-                    'profile_picture' =>$contact->profile_picture 
-                        ? url($contact->profile_picture)
-                        : null
+                    'profile_picture' => $contact->profile
                 ];
             });
 
