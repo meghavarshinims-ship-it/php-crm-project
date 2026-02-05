@@ -73,6 +73,12 @@ export interface ContactList {
     profile_picture: string | null;
   } | null;
   tags: any[];
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  utm_term?: string | null;
+  utm_content?: string | null;
+  page_url?: string | null;
 }
 export interface FormattedContact {
   id: number
@@ -88,6 +94,13 @@ export interface FormattedContact {
   privateProfile: boolean
   priority: string
   profile: string
+  lastContacted: string
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  utm_term?: string | null;
+  utm_content?: string | null;
+  page_url?: string | null;
 }
 
 export interface RawContact {

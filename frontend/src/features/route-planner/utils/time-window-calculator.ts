@@ -60,7 +60,7 @@ export function calculateEstimatedArrival(
   // Travel through route up to this lead
   for (let i = 0; i <= leadIndex; i++) {
     const currentLeadId = route.order[i]
-    const currentLead = route.leads.find((l) => l.id === currentLeadId)
+    const currentLead: any = route.leads.find((l) => l.id === currentLeadId)
     if (currentLead) {
       const distance = calculateEuclideanDistance(
         currentLat,
