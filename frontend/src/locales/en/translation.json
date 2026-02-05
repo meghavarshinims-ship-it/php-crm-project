@@ -3970,6 +3970,7 @@
       "connected_to": "Connected to {{account}}"
     },
     "common": {
+      "connected_successfully": "Integration connected successfully!",
       "connection_failed": "Connection failed",
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
