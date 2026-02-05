@@ -67,6 +67,43 @@ class CalendarAppointmentResource extends JsonResource
                 'start_time'        => $formattedStart,
                 'end_time'          => $formattedEnd,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
+                'contact'           => $this->whenLoaded('contact', function() use ($lang, $translate) {
+                    return [
+                        'id'         => $this->contact->id,
+                        'first_name' => $translate && $this->contact->first_name
+                            ? DynamicTranslator::auto_translate($this->contact->first_name, $lang)
+                            : $this->contact->first_name,
+                        'last_name'  => $translate && $this->contact->last_name
+                            ? DynamicTranslator::auto_translate($this->contact->last_name, $lang)
+                            : $this->contact->last_name,
+                        'full_name'  => $translate && $this->contact->full_name
+                            ? DynamicTranslator::auto_translate($this->contact->full_name, $lang)
+                            : $this->contact->full_name,
+                        'profile'    => $this->contact->profile ? url($this->contact->profile) : null,
+                        'address'    => $translate && $this->contact->address
+                            ? DynamicTranslator::auto_translate($this->contact->address, $lang)
+                            : $this->contact->address,
+                        'latitude'   => $this->contact->latitude,
+                        'longitude'  => $this->contact->longitude,
+                        'geo_status' => $this->contact->geo_status,
+                        'city'       => $this->whenLoaded('contact.city', function() use ($lang, $translate) {
+                            return [
+                                'id'   => $this->contact->city->id ?? null,
+                                'name' => ($translate && isset($this->contact->city->name))
+                                    ? DynamicTranslator::auto_translate($this->contact->city->name, $lang)
+                                    : ($this->contact->city->name ?? null),
+                            ];
+                        }),
+                        'state'      => $this->whenLoaded('contact.state', function() use ($lang, $translate) {
+                            return [
+                                'id'   => $this->contact->state->id ?? null,
+                                'name' => ($translate && isset($this->contact->state->name))
+                                    ? DynamicTranslator::auto_translate($this->contact->state->name, $lang)
+                                    : ($this->contact->state->name ?? null),
+                            ];
+                        }),
+                    ];
+                }),
             ];
         }
 
