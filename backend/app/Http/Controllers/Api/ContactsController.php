@@ -167,6 +167,11 @@ class ContactsController extends Controller
             'contacts.created_at',
             'contacts.updated_at',
             'contacts.last_contacted_at',
+            'contacts.utm_source',
+            'contacts.utm_medium',
+            'contacts.utm_campaign',
+            'contacts.utm_term',
+            'contacts.utm_content',
         ])
             ->with([
                 'agent' => function ($query) {
@@ -255,6 +260,11 @@ class ContactsController extends Controller
                     "last_name" => ($translate && $contact->agent->last_name) ? DynamicTranslator::auto_translate($contact->agent->last_name, $lang) : $contact->agent->last_name,
                     "profile_picture" => $contact->agent->profile_picture,
                 ] : null,
+                "utm_source" => $contact->utm_source,
+                "utm_medium" => $contact->utm_medium,
+                "utm_campaign" => $contact->utm_campaign,
+                "utm_term" => $contact->utm_term,
+                "utm_content" => $contact->utm_content,
                 "tags" => $contact->tags->map(function ($tag) use ($translate, $lang) {
                     return [
                         "id" => $tag->id,
