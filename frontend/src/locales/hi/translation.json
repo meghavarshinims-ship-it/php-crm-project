@@ -310,7 +310,8 @@
     "list_view": "लिस्ट व्यू",
     "grid_view": "जालक दृश्य",
     "address": "पता",
-    "placeholder_address": "मान्य पता दर्ज करें"
+    "placeholder_address": "मान्य पता दर्ज करें",
+    "continue": "जारी रखें"
   },
   "month": {
     "short": {
@@ -459,7 +460,7 @@
     "newLeads": "नए लीड्स",
     "totalRevenue": "कुल राजस्व",
     "salesPipeline": "सेल्स पाइपलाइन",
-    "openTasks": "ओपन टास्क्स",
+    "openTasks": "टास्क्स",
     "leadSource": "जीत प्रतिशत",
     "lead_Source": "लीड स्रोत - जीता गया",
     "recentActivity": "हाल की गतिविधि",
@@ -486,7 +487,10 @@
       "lost": "खोया",
       "abandoned": "छोड़ दिया",
       "winPercentage": "जीत प्रतिशत"
-    }
+    },
+    "today": "आज",
+    "overdue": "अतिदेय",
+    "upcoming": "आगामी"
   },
   "menu": {
     "main_menu": "मुख्य मेनू",
@@ -533,7 +537,9 @@
     "reseller_invoice": "इनवॉइस",
     "beta": "बीटा",
     "campaign": "अभियान",
-    "customFields": "कस्टम फ़ील्ड"
+    "customFields": "कस्टम फ़ील्ड",
+    "archestimely": "आर्कएस्टिमेली",
+    "spendio": "स्पेंडियो"
   },
   "contact": {
     "change_status": "स्थिति बदलें",
@@ -557,6 +563,9 @@
     "remove_tags": "टैग हटाएं",
     "import": "संपर्क आयात करें",
     "export": "संपर्क निर्यात करें",
+    "sync_shopify": "Shopify से सिंक करें",
+    "shopify_sync_success": "Shopify से संपर्क सफलतापूर्वक सिंक किए गए",
+    "shopify_sync_failed": "Shopify से संपर्क सिंक करने में विफल",
     "bulk_actions": "थोक कार्रवाई",
     "filters": "फ़िल्टर",
     "advanced_filters": "उन्नत फ़िल्टर",
@@ -729,7 +738,7 @@
       "city_title": "शहर चुनें",
       "zip": "पिन कोड",
       "zip_title": "पिन कोड दर्ज करें",
-     "dnd_all": "परेशान न करें",
+      "dnd_all": "परेशान न करें",
       "call_voice": "कॉल और वॉयसमेल",
       "email": "ईमेल",
       "text_msg": "टेक्स्ट संदेश",
@@ -1099,6 +1108,7 @@
     "edit_schedule": "शेड्यूल संपादित करें",
     "choose_calendar": "कैलेंडर चुनें",
     "select_calendar": "कैलेंडर चुनें",
+    "select_zoom_account": "Zoom खाता चुनें",
     "calendar": "कैलेंडर",
     "title_label": "शीर्षक",
     "enter_title": "शीर्षक दर्ज करें",
@@ -1171,7 +1181,9 @@
       "meetingUrl": "Meeting URL is required",
       "person_address": "Address is required",
       "description": "Description is required",
-      "teamMember": "Team member is required"
+      "teamMember": "Team member is required",
+      "no_zoom_accounts": "कोई Zoom खाता कनेक्ट नहीं है।",
+      "no_meeting_link_zoom": "Zoom से कोई मीटिंग लिंक प्राप्त नहीं हुआ"
     },
     "failed_to_fetch_appointment_details": "अपॉइंटमेंट विवरण प्राप्त करने में विफल",
     "copy_link": "लिंक कॉपी करें",
@@ -1302,8 +1314,15 @@
       "choose_location": "Choose Location"
     },
     "messages": {
-      "meeting_link_generated": "Meeting link generated successfully"
-    }
+      "meeting_link_generated": "Meeting link generated successfully",
+      "will_generate_link": "बैठक के निमंत्रण चयनित कनेक्ट किए गए खाते से भेजे जाएंगे।",
+      "will_generate_link_teams": "बैठक के निमंत्रण चयनित कनेक्ट किए गए खाते से भेजे जाएंगे।",
+      "will_generate_link_zoom": "बैठक के निमंत्रण चयनित कनेक्ट किए गए खाते से भेजे जाएंगे।"
+    },
+    "detach_success": "मीटिंग को सफलतापूर्वक अलग कर दिया गया",
+    "detach_error": "मीटिंग अलग करने में विफल",
+    "confirm_detach_title": "मीटिंग अलग करें?",
+    "confirm_detach_description": "प्लेटफ़ॉर्म बदलने से मौजूदा मीटिंग लिंक हटा दिया जाएगा। क्या आप निश्चित हैं?"
   },
   "days": {
     "mon": "सोम",
@@ -1639,6 +1658,7 @@
     "label_replied": "जवाब दिया गया",
     "label_bounced": "बाउंस हुआ",
     "label_owner": "स्वामी",
+    "label_created_by": "द्वारा बनाया गया",
     "label_created_on": "निर्मित तिथि",
     "label_status": "स्थिति",
     "label_enabled/disabled": "सक्रिय / निष्क्रिय",
@@ -2051,7 +2071,7 @@
     "select_a_template": "एक टेम्पलेट चुनें"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "{{account}} से कनेक्टेड",
     "title": "इंटीग्रेशन",
     "connect": "कनेक्ट करें",
     "disconnect": "डिसकनेक्ट करें",
@@ -2128,7 +2148,26 @@
       "enter_twilio_from": "ट्विलियो भेजने वाला नंबर दर्ज करें",
       "enter_twilio_api_key": "ट्विलियो API कुंजी दर्ज करें",
       "enter_twilio_api_secret": "ट्विलियो API सीक्रेट दर्ज करें",
-      "enter_twilio_app_sid": "ट्विलियो ऐप SID दर्ज करें"
+      "enter_twilio_app_sid": "ट्विलियो ऐप SID दर्ज करें",
+      "connect_modal_title": "अपना Twilio खाता कनेक्ट करें",
+      "connect_modal_desc": "Twilio को हमारे CRM के साथ एकीकृत करने और एसएमएस और कॉल के माध्यम से अपने ग्राहकों से जुड़ना शुरू करने के लिए इन चरणों का पालन करें।",
+      "step_label_1": "चरण 1",
+      "step_label_2": "चरण 2",
+      "step_label_3": "चरण 3",
+      "step_1": "ट्विलियो को कैसे कनेक्ट करें?",
+      "step_1_detail": "अपने CRM सेटिंग्स में इन सरल चरणों का पालन करें:",
+      "step_1_sub_1": "1. नीचे दिए गए बटन का उपयोग करके इंटीग्रेशन पेज पर जाएं।",
+      "step_1_sub_2": "2. सॉफ्टवेयर सूची में 'Twilio' कार्ड खोजें।",
+      "step_1_sub_3": "3. कॉन्फ़िगरेशन खोलने के लिए 'Connect' बटन पर क्लिक करें।",
+      "step_1_sub_4": "4. अपने ट्विलियो कंसोल से आवश्यक फ़ील्ड भरें।",
+      "fields_to_fill_title": "आवश्यक फ़ील्ड:",
+      "fields_list": "Account SID, Auth Token, From Number, API Key, API Secret, और App SID.",
+      "step_2": "ट्विलियो कंसोल में क्रेडेंशियल्स खोजें",
+      "step_2_sub": "अपनी चाबियाँ प्राप्त करने के लिए अपने Twilio खाते में लॉग इन करें।",
+      "step_3": "इंटीग्रेशन का परीक्षण और सत्यापन करें",
+      "need_help": "मदद चाहिए? देखें",
+      "integration_guide": "आधिकारिक ट्विलियो API गाइड।",
+      "open_integration_btn": "इंटीग्रेशन पेज पर जाएं"
     },
     "openai": {
       "name": "ओपन एआई",
@@ -2250,7 +2289,39 @@
       "personal_profile": "व्यक्तिगत प्रोफ़ाइल",
       "business_profile": "व्यावसायिक प्रोफ़ाइल"
     },
+    "shopify": {
+      "name": "शॉपिफाई",
+      "description": "उत्पादों, ग्राहकों और ऑर्डर को निर्बाध रूप से सिंक करने के लिए अपने शॉपिफाई स्टोर को Arches CRM से जोड़ें।",
+      "connect_title": "शॉपिफाई कनेक्ट करें",
+      "save_configuration": "सेटिंग्स सहेजें",
+      "configuration_title": "शॉपिफाई सेटिंग्स",
+      "config_saved": "शॉपिफाई सेटिंग्स सहेजी गईं!",
+      "config_deleted": "शॉपिफाई सेटिंग्स हटाई गईं!",
+      "delete_failed": "शॉपिफाई सेटिंग्स हटाने में विफल",
+      "api_key": "शॉपिफाई API कुंजी",
+      "api_secret": "शॉपिफाई API सीक्रेट",
+      "shop_domain": "स्टोर डोमेन (जैसे, your-store.myshopify.com)",
+      "access_token": "एक्सेस टोकन (वैकल्पिक)",
+      "enter_access_token": "शॉपिफाई एक्सेस टोकन दर्ज करें (वैकल्पिक)",
+      "api_key_required": "API कुंजी आवश्यक है",
+      "api_secret_required": "API सीक्रेट आवश्यक है",
+      "shop_domain_required": "स्टोर डोमेन आवश्यक है",
+      "enter_api_key": "शॉपिफाई API कुंजी दर्ज करें",
+      "enter_api_secret": "शॉपिफाई API सीक्रेट दर्ज करें",
+      "enter_shop_domain": "स्टोर डोमेन दर्ज करें",
+      "active": "सक्रिय",
+      "inactive": "निष्क्रिय",
+      "confirm_disconnect_title": "शॉपिफाई डिसकनेक्ट करें",
+      "confirm_disconnect_desc": "आप सुनिश्चित हैं कि आप शॉपिफाई डिसकनेक्ट करना चाहते हैं?",
+      "continue": "जारी रखें",
+      "connected_successfully": "शॉपिफाई सफलतापूर्वक कनेक्ट हो गया",
+      "auth_cancelled": "प्रमाणीकरण रद्द कर दिया गया",
+      "auth_timeout": "प्रमाणीकरण समय समाप्त। कृपया पुनः प्रयास करें।",
+      "no_install_url": "सर्वर से कोई इंस्टॉलेशन URL प्राप्त नहीं हुआ।",
+      "popup_blocked": "पॉपअप अवरुद्ध। कृपया इस साइट के लिए पॉपअप की अनुमति दें।"
+    },
     "common": {
+      "connected_successfully": "खाता सफलतापूर्वक कनेक्ट हो गया",
       "something_went_wrong": "कुछ गलत हो गया",
       "invalid_date": "अमान्य तिथि",
       "saving": "सहेजा जा रहा है...",
@@ -2733,7 +2804,9 @@
     "ready": "तैयार",
     "title": "शीर्षक",
     "updated_on": "अपडेट किया गया",
-    "updated_by": "द्वारा अपडेट किया गया"
+    "updated_by": "द्वारा अपडेट किया गया",
+    "failed_to_load": "ईमेल फ़ोल्डर लोड करने में विफल। कृपया पुनः प्रयास करें।",
+    "no_folder_found": "कोई ईमेल फ़ोल्डर नहीं मिला"
   },
   "inbox": {
     "label_inbox": "इनबॉक्स",
@@ -2870,7 +2943,7 @@
     "all": "सभी"
   },
   "assets": {
-    "header_assets": "संपत्तियाँ",
+    "header_files": "फ़ाइलें",
     "connect_storage": "अपना स्टोरेज कनेक्ट करें",
     "storage_desc": "फ़ाइल प्रबंधन शुरू करने के लिए एक स्टोरेज प्रदाता चुनें",
     "connect_google_drive": "गूगल ड्राइव कनेक्ट करें",
@@ -3803,15 +3876,27 @@
     "integrations": {
       "google_meet": {
         "name": "Google Meet",
-        "description": "Connect your Google Meet account to schedule meetings seamlessly.",
-        "connected_to": "Connected to {{account}}"
+        "description": "सहज रूप से मीटिंग शेड्यूल करने के लिए अपने Google Meet खाते को कनेक्ट करें।",
+        "connected_to": "{{account}} से कनेक्टेड"
+      },
+      "zoom": {
+        "name": "Zoom",
+        "description": "CRM से सीधे वीडियो मीटिंग शेड्यूल करने और प्रबंधित करने के लिए अपना Zoom खाता कनेक्ट करें।",
+        "connected_to": "{{account}} से कनेक्टेड"
       },
       "common": {
         "connection_failed": "Connection failed",
         "disconnection_failed": "Disconnection failed",
         "disconnected_successfully": "Account disconnected",
         "disconnected_all_successfully": "Signed out from all accounts",
-        "failed_sign_out_all": "Failed to sign out all"
+        "failed_sign_out_all": "Failed to sign out all",
+        "delete_confirmation": "हटाने की पुष्टि",
+        "confirm_delete": "क्या आप वाकई इस कॉन्फ़िगरेशन को हटाना चाहते हैं?",
+        "cancel": "रद्द करें",
+        "something_went_wrong": "कुछ गलत हो गया",
+        "manage_integration": "एकीकरण प्रबंधित करें",
+        "account": "खाता",
+        "accounts": "खाते"
       },
       "whatsapp": {
         "name": "व्हाट्सऐप",
@@ -3873,6 +3958,47 @@
         "green": "हरा",
         "yellow": "पीला",
         "red": "लाल"
+      },
+      "slack": {
+        "name": "स्लैक",
+        "description": "स्लैक को एकीकृत करके रीयल-टाइम सूचनाओं और टीम सहयोग के साथ अपडेट रहें।"
+      },
+      "google_maps": {
+        "name": "गूगल मैप्स",
+        "description": "लीड स्थानों को देखने और अपने मार्गों को अनुकूलित करने के लिए गूगल मैप्स कनेक्ट करें।",
+        "connect_title": "Google मानचित्र कनेक्ट करें",
+        "connect_description": "अपने सीआरएम के साथ Google मानचित्र कनेक्ट करें।",
+        "api_key": "गूगल मैप्स API कुंजी"
+      },
+      "shopify": {
+        "name": "शॉपिफाई",
+        "description": "अपने शॉपिफाई स्टोर के उत्पादों, ग्राहकों और ऑर्डरों को अपने सीआरएम के साथ सहजता से सिंक करें।"
+      },
+      "stripe": {
+        "name": "स्ट्राइप",
+        "description": "सुरक्षित और कुशल भुगतान प्रसंस्करण के लिए स्ट्राइप कनेक्ट करें।"
+      },
+      "gmail": {
+        "name": "जीमेल",
+        "description": "सीआरएम के भीतर सीधे ईमेल भेजने और प्राप्त करने के लिए अपना जीमेल खाता कनेक्ट करें।"
+      },
+      "outlook": {
+        "name": "आउटलुक",
+        "description": "ईमेल सिंक करने और व्यवस्थित रहने के लिए अपना आउटलुक खाता कनेक्ट करें।"
+      },
+      "imap_smtp": {
+        "name": "IMAP और SMTP",
+        "description": "पूर्ण नियंत्रण के लिए IMAP और SMTP प्रोटोकॉल का उपयोग करके किसी भी ईमेल प्रदाता को कनेक्ट करें।"
+      },
+      "linqhive": {
+        "name": "Linqhive",
+        "description": "प्रोफ़ाइल और व्यवसाय डेटा सिंक करने के लिए अपने Linqhive खाते को कनेक्ट करें।",
+        "config_saved": "कॉन्फ़िगरेशन सफलतापूर्वक सहेजा गया",
+        "config_deleted": "कॉन्फ़िगरेशन सफलतापूर्वक हटा दिया गया",
+        "delete_failed": "कॉन्फ़िगरेशन हटाने में विफल",
+        "personal_profile": "व्यक्तिगत प्रोफ़ाइल",
+        "business_profile": "व्यवसाय प्रोफ़ाइल",
+        "sync_profile": "प्रोफ़ाइल सिंक करें"
       }
     },
     "upload": {

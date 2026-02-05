@@ -14,7 +14,9 @@ import ExportImportDialog, { handleExport } from './dialogs/ExportImportDialog'
 import { createTag, /*getContacts, getPriorities, getRealtors,*/ getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
-import { Search } from 'lucide-react'
+import { Search, RefreshCw } from 'lucide-react'
+import { syncShopifyCustomers } from '@/api/shopify'
+import { useQueryClient } from '@tanstack/react-query'
 
 import { useTranslation } from "react-i18next";
 import {
@@ -46,6 +48,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
     const tag = useContactStore((state) => state.tag)
     const setSearchedValue = useContactStore((state) => state.setSearchedValue)
     const [lastCreatedTag, setLastCreatedTag] = useState<string>('')
+    const [isSyncing, setIsSyncing] = useState(false)
+    const queryClient = useQueryClient()
 
     const handleAddContact = () => {
         navigate({ to: `/${identifier}/contacts/addContact` })
@@ -89,6 +93,22 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
             // setOpenImportExport(true)
             setMode(mode)
             navigate({ to: `/${identifier}/contacts/upload` })
+        }
+    }
+
+    const handleSyncShopify = async () => {
+        setIsSyncing(true)
+        try {
+            const response = await syncShopifyCustomers()
+            const message = response?.message || response?.data?.message || t('contact.shopify_sync_success') || 'Contacts synced from Shopify successfully'
+            toast.success(message, { duration: 3000 })
+            // Invalidate contacts query to refresh the list
+            queryClient.invalidateQueries({ queryKey: ["contacts"] })
+        } catch (error: any) {
+            const errorMessage = error?.response?.data?.message || error?.message || t('contact.shopify_sync_failed') || 'Failed to sync contacts from Shopify'
+            toast.error(errorMessage, { duration: 3000 })
+        } finally {
+            setIsSyncing(false)
         }
     }
     const clearAllFiltersObj = {
@@ -349,6 +369,24 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>{t("contact.export")}</p>
+                                </TooltipContent>
+                            </Tooltip>
+
+                            {/* Sync Shopify */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button 
+                                        variant="secondary" 
+                                        size="icon" 
+                                        className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' 
+                                        onClick={handleSyncShopify}
+                                        disabled={isSyncing}
+                                    >
+                                        <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{t("contact.sync_shopify") || "Sync from Shopify"}</p>
                                 </TooltipContent>
                             </Tooltip>
 

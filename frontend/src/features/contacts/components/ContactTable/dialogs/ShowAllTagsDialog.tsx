@@ -26,14 +26,14 @@ const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
         ]
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[425px] bg-white">
                 <DialogHeader>
                      <DialogTitle>{t('common.tags')}</DialogTitle>
                     <DialogDescription>
                          {t('contact.all_tags_listed_below')}
                     </DialogDescription>
                 </DialogHeader>
-                <div className="flex items-center flex-wrap gap-4 max-h-[250px] min-h-[55px] overflow-y-auto">
+                <div className="flex items-center flex-wrap gap-2 sm:gap-3 max-h-[250px] min-h-[80px] overflow-y-auto">
                     {tagsData.map((tag, i) => (
                         <span
                             key={i}

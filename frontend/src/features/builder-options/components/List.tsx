@@ -281,7 +281,7 @@ export default function List({ tab, label }: ListProps) {
           <DialogTrigger asChild>
             <Button><CirclePlus className='h-4 w-4' />{label}</Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="sm:max-w-[425px] bg-white">
             <DialogHeader>
               <DialogTitle>{t('builderOptions.addDialogTitle', { label })}</DialogTitle>
             </DialogHeader>
@@ -292,6 +292,7 @@ export default function List({ tab, label }: ListProps) {
                   id="name"
                   name="name"
                   value={name}
+                  placeholder={`${t('common.enter')} ${label}`}
                   aria-invalid={!!nameError}
                   autoComplete="off"
                   onChange={(e) => {
@@ -440,7 +441,7 @@ export default function List({ tab, label }: ListProps) {
 
       {/* --- EDIT DIALOG --- */}
       <Dialog open={openEdit} onOpenChange={setOpenEdit}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[425px] bg-white">
           <DialogHeader>
             <DialogTitle>{t('builderOptions.editDialogTitle', { label })}</DialogTitle>
           </DialogHeader>
@@ -451,6 +452,7 @@ export default function List({ tab, label }: ListProps) {
                 id="name"
                 name="name"
                 value={editName}
+                placeholder={`${t('common.enter')} ${label}`}
                 aria-invalid={!!editNameError}
                 autoComplete="off"
                 onChange={(e) => {

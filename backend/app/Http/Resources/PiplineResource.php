@@ -83,8 +83,8 @@ class PiplineResource extends JsonResource
                     : null,
                 "created_at" => $this->created_at,
                 "updated_at" => $this->updated_at,
-                "formatted_created_at" => $this->created_at ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') : null,
-                "formatted_updated_at" => $this->updated_at ? refactorDateTimezone($this->updated_at, 'M d, Y h:i a') : null,
+                "formatted_created_at" => $this->created_at ? $this->created_at : null,
+                "formatted_updated_at" => $this->updated_at ? $this->updated_at : null,
             ];
         }
     }

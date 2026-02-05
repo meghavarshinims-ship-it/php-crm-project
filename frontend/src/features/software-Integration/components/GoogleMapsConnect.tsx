@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
-import { FaMapMarkedAlt } from "react-icons/fa"
 import { connectGoogleMaps, disconnectGoogleMaps, getMapConfig } from "@/api/maps"
+import GoogleMapsIcon from "@/assets/google-maps.svg"
 //import { useConnectionStatusStore } from "@/stores/connectionStatus"
 import { Loader2 } from "lucide-react"
 
@@ -81,44 +81,30 @@ export function GoogleMapsConnect() {
     return (
         <>
             <IntegrationCard
-                name="Google Maps"
-                icon={<FaMapMarkedAlt size={40} className="text-blue-500" />}
-                description={
-                    <>
-                        Integrate <b>Google Maps</b> for route planning and geocoding.
-                        If not connected, the system will use OpenFreeMap.
-                    </>
-                }
+                name={t('integrations.google_maps.name')}
+                icon={<img src={GoogleMapsIcon} alt="Google Maps" className="w-10 h-10" />}
+                description={t('integrations.google_maps.description')}
                 isConnected={isConnected}
                 isLoading={loading}
-                credentials={{
-                    account: "Google Maps API",
-                    quality: (
-                        <span className="text-xs px-2 py-1 rounded-full text-green-600 bg-green-100">
-                            {t('integrations.status.active')}
-                        </span>
-                    ),
-                    status: "active",
-                }}
                 onConnect={() => setOpen(true)}
                 onDisconnect={() => setViewOpen(true)}
                 isConnecting={isConnecting}
                 isDisconnecting={isDisconnecting}
-                expiryDate=""
+                integrationId="google_maps"
             />
 
             {/* Connect Dialog */}
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Connect Google Maps</DialogTitle>
+                        <DialogTitle>{t('integrations.google_maps.connect_title')}</DialogTitle>
                         <DialogDescription>
-                            Enter your Google Maps API Key. You can generate one in the Google Cloud Console.
+                            {t('integrations.google_maps.connect_description')}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                         <div className="space-y-2">
-                            <Label htmlFor="api-key">API Key</Label>
+                            <Label htmlFor="api-key">{t('integrations.google_maps.api_key')}</Label>
                             <Input
                                 id="api-key"
                                 placeholder="AIza..."
@@ -129,10 +115,10 @@ export function GoogleMapsConnect() {
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                        <Button variant="outline" onClick={() => setOpen(false)}>{t('common.cancel')}</Button>
                         <Button onClick={handleConnect} disabled={isConnecting}>
                             {isConnecting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Connect
+                            {t('software_integration.connect')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -142,21 +128,21 @@ export function GoogleMapsConnect() {
             <Dialog open={viewOpen} onOpenChange={setViewOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Google Maps Integration</DialogTitle>
+                        <DialogTitle>{t('integrations.google_maps.name')}</DialogTitle>
                         <DialogDescription>
-                            Your Google Maps integration is active.
+                            {t('integrations.google_maps.active_description')}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="py-4">
                         <p className="text-sm text-muted-foreground">
-                            Disconnecting will revert the Route Planner to use OpenFreeMap.
+                            {t('integrations.google_maps.disconnect_warning')}
                         </p>
                     </div>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setViewOpen(false)}>Close</Button>
+                        <Button variant="outline" onClick={() => setViewOpen(false)}>{t('common.close')}</Button>
                         <Button variant="destructive" onClick={handleDisconnect} disabled={isDisconnecting}>
                             {isDisconnecting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Disconnect
+                            {t('common.disconnect')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

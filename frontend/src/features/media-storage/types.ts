@@ -77,6 +77,9 @@ export enum STORAGE_PROVIDERS {
 export type DriveStatusResponse = {
   connected: boolean
   provider: STORAGE_PROVIDERS
+  is_google_connected?: boolean
+  is_dropbox_connected?: boolean
+  is_filesentry_connected?: boolean
 }
 
 export interface DriveItem {

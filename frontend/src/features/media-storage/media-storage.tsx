@@ -199,7 +199,7 @@ export default function MediaStorage() {
       format: file.mimetype || 'unknown',
       size: formatFileSize(file.size ?? 0),
       thumbnail: file.thumbnailLink || '',
-      updatedOn: new Date(file.timestamp).toLocaleDateString(),
+      updatedOn: file.timestamp ? new Date(file.timestamp).toLocaleDateString() : '-',
       url: file.webViewLink || '',
       timestamp: file.timestamp,
       fromType: file?.fromType || '',
@@ -277,6 +277,7 @@ export default function MediaStorage() {
               isOpen={!!previewFile}
               onClose={() => setPreviewFile(null)}
               file={previewFile as FileItem}
+              isTrashView={isTrashEnabled}
             />
           </>)}
       </div>

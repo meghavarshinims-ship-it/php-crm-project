@@ -41,8 +41,8 @@ export function AddBillingSkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
       <CardContent className="grid grid-cols-12 gap-6 p-6">
-        {[...Array(9)].map((_, i) => (
-          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+        {[...Array(12)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
             {/* Label Skeleton */}
             <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
             {/* Input Skeleton */}
@@ -326,7 +326,7 @@ const AddBillingForm: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton backTo={`/${identifier}/billing`}>
+      <PageHeader className="border-b" showBackButton backTo={`/${identifier}/billing`}>
         <p className="text-lg font-semibold">
           {billingId ? t('reseller_billing.edit_billing') : t('reseller_billing.add_billing')}
         </p>

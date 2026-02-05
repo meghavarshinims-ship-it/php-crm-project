@@ -65,10 +65,10 @@ export const getDefaultTemplateColumns = (
               </DropdownMenuItem>
 
               <DropdownMenuItem
-                className="cursor-pointer text-red-600 data-[highlighted]:bg-[#FCEAEA]"
+                className="cursor-pointer data-[highlighted]:bg-[#F3F4F8]"
                 onClick={() => onDelete(template.id)}
               >
-                <Trash2 className="mr-1 h-4 w-4 text-red-600" /> Delete
+                <Trash2 className="mr-1 h-4 w-4 text-gray-700" /> Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

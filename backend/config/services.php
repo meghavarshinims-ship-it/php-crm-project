@@ -29,6 +29,9 @@ return [
     ],
 
     'slack' => [
+        'client_id' => env('SLACK_CLIENT_ID'),
+        'client_secret' => env('SLACK_CLIENT_SECRET'),
+        'redirect_uri' => env('SLACK_REDIRECT_URI', 'http://localhost:8000/api/v1/slack/callback'),
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
@@ -142,6 +145,7 @@ return [
         'client_secret' => env('ZOOM_CLIENT_SECRET'),
         'redirect_uri' => env('ZOOM_REDIRECT_URI', 'http://localhost:8000/api/v1/zoom/callback'),
         'account_id' => env('ZOOM_ACCOUNT_ID'), // For Server-to-Server OAuth
+        'webhook_secret' => env('ZOOM_WEBHOOK_SECRET'),
     ],
     'dropbox' => [
         'client_id'     => env('DROPBOX_CLIENT_ID'),

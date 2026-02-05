@@ -300,14 +300,12 @@ export default function CreateProduct() {
   }
 
   return (
-    <div className="space-y-6 py-4 px-2 w-full">
+    <div className="space-y-6 px-2 w-full">
       {/* Enhanced Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-2 pb-0 mb-4 border-b border-gray-200">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-2 pb-0 mb-1 border-gray-200">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <div>
               <h1 className="p-2 text-xl sm:text-2xl font-bold text-gray-900">{t("product_list.product_create_header")}</h1>
-            </div>
           </div>
         </div>
       </div>
@@ -376,10 +374,10 @@ export default function CreateProduct() {
                     placeholder={t("contact.details.select_owner") || "Select Owner"}
                     searchPlaceholder={t("common.search") || "Search"}
                     emptyMessage={t("contact.no_match_found") || "No employees found."}
-                    className=""
+                    className={` ${errors.product_owner ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                   />
                   {errors.product_owner && (
-                    <div className="flex items-center gap-1 text-red-500">
+                    <div className="flex items-start gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
                       <span className="text-xs">{t(errors.product_owner)}</span>
                     </div>
@@ -397,7 +395,7 @@ export default function CreateProduct() {
                   onChange={() =>
                     setErrors(prev => ({ ...prev, product_code: "" }))
                   }
-                  className=""
+                  className={` ${errors.product_code ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                   onKeyDown={(e) => {
                     const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"]
                     const alphaNumericRegex = /^[a-zA-Z0-9]$/
@@ -416,7 +414,7 @@ export default function CreateProduct() {
                   }}
                 />
                 {errors.product_code && (
-                 <div className="flex items-center gap-1 text-red-500">
+                 <div className="flex items-start gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
                     <span className="text-xs">{t(errors.product_code)}</span>
                   </div>
@@ -449,7 +447,7 @@ export default function CreateProduct() {
                   </SelectContent>
                 </Select>
                   {errors.product_active && (
-                    <div className="flex items-center gap-1 text-red-500">
+                    <div className="flex items-start gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
                       <span className="text-xs">{t(errors.product_active)}</span>
                     </div>
@@ -467,10 +465,10 @@ export default function CreateProduct() {
                     setErrors(prev => ({ ...prev, product_name: "" }))
                   }
                   maxLength={50}
-                  className=""
+                  className={` ${errors.product_code ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                 />
                 {errors.product_name && (
-                  <div className="flex items-center gap-1 text-red-500">
+                  <div className="flex items-start gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
                     <span className="text-xs">{t(errors.product_name)}</span>
                   </div>
@@ -759,8 +757,9 @@ export default function CreateProduct() {
           <Button
             type="button"
             onClick={handleCancel}
+            variant='outline'
             disabled={loading}
-            className="flex-1 sm:flex-none bg-white text-black border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
+            className="flex-1 sm:flex-none border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
           >
             {t("product_list.button_cancel")}
           </Button>
@@ -768,7 +767,7 @@ export default function CreateProduct() {
             type="button"
             onClick={() => handleSave(true)}
             disabled={loading}
-            className="flex-1 sm:flex-none bg-gray-100 text-black border border-gray-400 hover:bg-gray-200 rounded-md shadow-none h-9 px-4 font-medium"
+            className="flex-1 sm:flex-none border border-gray-400 rounded-md shadow-none h-9 px-4 font-medium bg-green-600 hover:bg-green-700 text-white"
           >
             {t("product_list.button_save_new")}
           </Button>

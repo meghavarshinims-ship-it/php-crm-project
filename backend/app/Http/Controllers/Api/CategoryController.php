@@ -13,11 +13,15 @@ use Illuminate\Support\Facades\Storage;
 
 class CategoryController extends Controller
 {
-    public function index()
-    {
-        $categories = Category::select('id', 'group', 'name')->orderBy('group')->orderBy('name')->get();
-        return apiResponse(200, "Categories fetched successfully", $categories);
-    }
+public function index(Request $request)
+{
+    $categories = Category::select('id', 'group', 'name')
+        ->applyFilters($request->only('sort_by'))
+        ->get();
+
+    return apiResponse(200, "Categories fetched successfully", $categories);
+}
+
 
     public function store(Request $request)
     {

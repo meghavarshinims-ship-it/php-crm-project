@@ -366,7 +366,6 @@ private function fetchFolders($token, $parentId = "root",$request)
         if ($response->successful()) {
             $data = $response->json();
 
-
             return response()->json([
                 'message'   => 'Folder created',
                 'folder_id' => $data["folder_id"] ?? null,
@@ -374,11 +373,7 @@ private function fetchFolders($token, $parentId = "root",$request)
             ]);
         }
 
-        return response()->json([
-            'error'   => true,
-            'status'  => $response->status(),
-            'message' => $response->body() ?? 'Folder not created',
-        ]);
+        return $this->handleFentryError($response, 'Folder creation');
     }
 
     public function renameFolder(Request $request, $path)
@@ -431,11 +426,7 @@ private function fetchFolders($token, $parentId = "root",$request)
             ]);
         }
 
-        return response()->json([
-            'error'   => true,
-            'status'  => $response->status(),
-            'message' => $response->body() ?? 'Folder not renamed',
-        ]);
+        return $this->handleFentryError($response, 'Folder rename');
     }
 
     public function delete(Request $request, $path)
@@ -450,11 +441,7 @@ private function fetchFolders($token, $parentId = "root",$request)
             return response()->json(['message' => 'Moved to trash']);
         }
 
-        return response()->json([
-            'error'   => true,
-            'status'  => $response->status(),
-            'message' => $response->body() ?? 'Not deleted',
-        ]);
+        return $this->handleFentryError($response, 'Delete');
     }
 
     public function deleteHard(Request $request, $path)
@@ -469,11 +456,7 @@ private function fetchFolders($token, $parentId = "root",$request)
             return response()->json(['message' => 'File Deleted']);
         }
 
-        return response()->json([
-            'error'   => true,
-            'status'  => $response->status(),
-            'message' => $response->body() ?? 'Not deleted',
-        ]);
+        return $this->handleFentryError($response, 'Permanent delete');
     }
 
  public function chunkUpload(Request $request)
@@ -1143,5 +1126,23 @@ public function upload(Request $request)
             $candidate = $base . " ({$i})" . $ext;
             $i++;
         }
+    }
+
+    /**
+     * Handle Filesentry API errors and return translated message.
+     */
+    private function handleFentryError($response, $context = 'Operation')
+    {
+        $status = $response->status();
+        $body = $response->json();
+        
+        $message = $body['message'] ?? $response->body() ?? "$context failed";
+        $lang = request()->input('lang', 'en');
+
+        return response()->json([
+            'error'   => true,
+            'status'  => $status,
+            'message' => DynamicTranslator::auto_translate($message, $lang),
+        ], $status >= 400 ? $status : 400);
     }
 }

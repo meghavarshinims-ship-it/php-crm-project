@@ -64,7 +64,7 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => {
                 )}
               </div>
               <span
-                className={`ml-2 font-medium transition-colors duration-300 ${isCompleted || isCurrent ? 'text-blue-600' : 'text-gray-400'
+                className={`ml-2 font-medium transition-colors text-sm sm:text-lg duration-300 ${isCompleted || isCurrent ? 'text-blue-600' : 'text-gray-400'
                   }`}
               >
                 {step.label}
@@ -122,9 +122,9 @@ const ContactUploadWizard: React.FC = () => {
 
   return (
     <div className="bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6 mb-6">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
             {t('upload.wizard_title')}
           </h1>
@@ -137,7 +137,7 @@ const ContactUploadWizard: React.FC = () => {
         </div>
 
         {/* Content */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        <div className="bg-white rounded-lg shadow-sm p-4 sm:p-6">
           {currentStep === 'upload' && (
             <FileUploadStep
               setCurrentStep={setCurrentStep}

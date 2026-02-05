@@ -7,30 +7,48 @@ export const getMatrix = async (lang?: string) => {
   return data.data;
 };
 
+export const getFilteredMetrics = async (
+  filter: 'weekly' | 'monthly' | 'custom',
+  type: 'pipeline' | 'conversion' | 'revenue' | 'contact',
+  fromDate?: string,
+  toDate?: string,
+  lang?: string
+) => {
+  const params: any = { filter, type, lang };
 
-export const getRevenueTask = async (fromDate ='', toDate ='', lang?: string) => {
+  if (filter === 'custom' && fromDate && toDate) {
+    params.start_date = fromDate;
+    params.end_date = toDate;
+  }
+
+  const { data } = await axios.get(`/dashboard_metrics`, { params });
+  return data.data;
+};
+
+
+export const getRevenueTask = async (fromDate = '', toDate = '', lang?: string) => {
   const { data } = await axios.get(`/dashboard-revenue-task?start_date=${fromDate}&end_date=${toDate}&lang=${lang}`);
   return data.data;
 };
 
 
-export const getTasks = async (lang?: string) => {
+export const getTasks = async (lang?: string, filter?: string) => {
   const { data } = await axios.get(`/dashboard-tasks`, {
-    params: { lang },
+    params: { lang, task_filter: filter },
   });
   return data.data;
 };
 
 
-export const getLeadReports= async (filterType: string = "", lang?: string, page: number = 1, limit: number = 10) => {
+export const getLeadReports = async (filterType: string = "", lang?: string, page: number = 1, limit: number = 10) => {
 
- const params = filterType && filterType !== "all" ? `?pipeline_id=${filterType}&lang=${lang}&page=${page}&limit=${limit}` : `?lang=${lang}&page=${page}&limit=${limit}`
-    const { data } = await axios.get(`/dashboard-lead-report${params}`);
+  const params = filterType && filterType !== "all" ? `?pipeline_id=${filterType}&lang=${lang}&page=${page}&limit=${limit}` : `?lang=${lang}&page=${page}&limit=${limit}`
+  const { data } = await axios.get(`/dashboard-lead-report${params}`);
   return data.data;
 };
 
 
-export const getRecentActivity= async (lang?: string) => {
+export const getRecentActivity = async (lang?: string) => {
   const { data } = await axios.get("/activities", {
     params: {
       limit: 5,
@@ -42,7 +60,7 @@ export const getRecentActivity= async (lang?: string) => {
 
 export const getSalesPipeline = async (fromDate = '', toDate = '', pipeline = '', lang?: string) => {
   try {
-   
+
     const pipeline_id = pipeline === 'all' ? '' : pipeline;
     const { data } = await axios.get(
       `/dashboard-sales-pipeline?start_date=${fromDate}&end_date=${toDate}&pipeline_id=${pipeline_id}&lang=${lang}`
@@ -53,7 +71,7 @@ export const getSalesPipeline = async (fromDate = '', toDate = '', pipeline = ''
     console.error("Failed to fetch sales pipeline:", error);
     throw error;
   } finally {
-   
+
   }
 };
 
@@ -62,7 +80,7 @@ export const getSalesPipeline = async (fromDate = '', toDate = '', pipeline = ''
 export const getDomainLogoBySubdomain = async (subdomain: string) => {
   try {
     const { data } = await axios.get(`/company-domain-logo/${subdomain}`);
- 
+
     if (data.success) {
       return data.data;
     } else {

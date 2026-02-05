@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { toast } from '@/lib/toast-utils'
-import { Loader2 } from 'lucide-react'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import { api, Category, handleApiError, useCategories } from '@/lib/api'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
@@ -39,8 +39,7 @@ const formSchema = z
     phone: z
       .string()
       .min(1, { message: 'Please enter phone number' }),
-    industry: z.string().min(1),
-    category_id: z.number().optional(), 
+    industry: z.string(),
     address: z
       .string()
       .min(1, { message: 'Please enter address' })
@@ -100,6 +99,15 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const router = useRouter()
+  const { data: categories = [], isLoading: isLoadingCategories, isError: isErrorCategories } = useCategories();
+
+  const groupedCategories: Record<string, Category[]> = useMemo(() => {
+    return categories.reduce((acc, cat) => {
+      if (!acc[cat.group]) acc[cat.group] = [];
+      acc[cat.group].push(cat);
+      return acc;
+    }, {} as Record<string, Category[]>);
+  }, [categories]);
 
   useEffect(() => {
     const detectUserCountry = async () => {
@@ -129,12 +137,12 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       name: '',
       email: '',
       phone: '',
-      industry: '0',
+      industry: '',
       address: '',
       identifier: '',
       password: '',
       password_confirmation: '',
-      category_id: undefined
+   
     },
   })
 
@@ -350,13 +358,12 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         name: data.name,
         email: data.email,
         phone: data.phone,
-        crm_type: data.industry,
+        crm_type: data.industry || "default",
         address: data.address,
         identifier: data.identifier,
         password: data.password,
         password_confirmation: data.password_confirmation,
         country_code: phoneCountryCode,
-        category_id: data.category_id
       })
       if (response.data.success) {
         setSubmitStatus({
@@ -469,7 +476,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         )}
 
         <div className=''>
-          <div className="bg-card mb-4 2xl:mb-5">
+          <div className="bg-card ">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 2xl:gap-5">
               <FormField
                 control={form.control}
@@ -480,7 +487,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                       <FormLabel className='mb-2'>Company Name <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <Input
-                          placeholder='Arches Construction'
+                          placeholder='Enter Company Name'
                           className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                           {...field}
                           onFocus={handleCompanyNameFocus}
@@ -500,7 +507,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     <div>
                       <FormLabel className='mb-2'>Company Email <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='admin@company.com' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
+                        <Input placeholder='Enter Company Email' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
                       </FormControl>
                     </div>
                     <FormMessage />
@@ -518,6 +525,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     </FormLabel>
                     <FormControl>
                       <PhoneInput
+                        placeholder='Enter Phone Number'
                         country={defaultCountry}
                         value={phoneValue}
                         onChange={(value, data) => {
@@ -531,7 +539,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                           name: "phone",
                           required: true,
                           autoFocus: false,
-                          className: "w-full h-[40px] px-12 py-2 text-sm bg-white text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                          className: "w-full h-[40px] pl-12 py-2 pr-2 text-sm bg-white text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                         }}
                         containerClass="w-full"
                         inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
@@ -545,7 +553,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 )}
               />
 
-              <FormField
+                <FormField
                 control={form.control}
                 name="industry"
                 render={({ field }) => (
@@ -555,13 +563,27 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                       <FormControl>
                         <Select
                           onValueChange={field.onChange}
+                          disabled={isLoadingCategories || isErrorCategories}
+                          value={field.value}
                         >
                           <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
-                            <SelectValue placeholder="Select an industry" />
+                            <SelectValue placeholder={isLoadingCategories ? "Loading..." : "Select Industry"} />
                           </SelectTrigger>
-                          <SelectContent className='w-full'>
+                          <SelectContent className='w-full max-h-80 overflow-y-auto'>
                             <SelectItem value="general">General</SelectItem>
                             <SelectItem value="homeBuilder">Home Builder</SelectItem>
+                            
+                            {!isLoadingCategories &&
+                              Object.entries(groupedCategories).map(([groupName, items]) => (
+                                <SelectGroup key={groupName}>
+                                  <SelectLabel>{groupName}</SelectLabel>
+                                  {items.map((cat) => (
+                                    <SelectItem key={cat.id} value={cat.id.toString()}>
+                                      {cat.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              ))}
                           </SelectContent>
                         </Select>
                       </FormControl>
@@ -570,77 +592,15 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   </FormItem>
                 )}
               />
-              <FormField
-                  control={form.control}
-                  name="category_id"
-                  render={({ field }) => {
-                    const { data: categories = [], isLoading, isError } = useCategories();
-
-                    const groupedCategories: Record<string, Category[]> = useMemo(() => {
-                      return categories.reduce((acc, cat) => {
-                        if (!acc[cat.group]) acc[cat.group] = [];
-                        acc[cat.group].push(cat);
-                        return acc;
-                      }, {} as Record<string, Category[]>);
-                    }, [categories]);
-
-                    return (
-                      <FormItem className="block">
-                        <FormLabel className="mb-2">Category</FormLabel>
-                        <FormControl>
-                          <Select
-                            value={field.value !== undefined ? String(field.value) : ""}
-                            onValueChange={(val: string) => field.onChange(Number(val))}
-                            disabled={isLoading || isError}
-                          >
-                            <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors">
-                              <SelectValue
-                                placeholder={
-                                  isLoading
-                                    ? "Loading categories..."
-                                    : isError
-                                    ? "Error loading categories"
-                                    : "Select category"
-                                }
-                              />
-                            </SelectTrigger>
-
-                            <SelectContent className="w-full max-h-80 overflow-y-auto">
-                              {isError && <SelectItem value="error" disabled>Error loading categories</SelectItem>}
-
-                              {!isLoading &&
-                                Object.entries(groupedCategories).map(([groupName, items]) => (
-                                  <SelectGroup key={groupName}>
-                                    <SelectLabel>{groupName}</SelectLabel>
-                                    {items.map((cat) => (
-                                      <SelectItem key={cat.id} value={cat.id.toString()}>
-                                        {cat.name} {/* Display name */}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectGroup>
-                                ))}
-
-                              {!isLoading && categories.length === 0 && (
-                                <SelectItem value="na" disabled>No categories available</SelectItem>
-                              )}
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
-
-                        <FormMessage />
-                      </FormItem>
-                    );
-                  }}
-                />
                <FormField
                   control={form.control}
                   name='address'
                   render={({ field }) => (
-                    <FormItem className='mb-4 2xl:mb-5 block'>
+                    <FormItem className='mb-4 2xl:mb-5 block lg:col-span-2'>
                       <div>
                         <FormLabel className='mb-2'>Company Address <span className="text-destructive">*</span></FormLabel>
                         <FormControl>
-                          <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
+                          <Input placeholder='Enter Company Address' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
                         </FormControl>
                       </div>
                         <FormMessage />
@@ -657,13 +617,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               <FormField
                 control={form.control}
                 name='password'
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <FormItem className='block'>
                     <div>
                       <FormLabel className='mb-2'>Password <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <PasswordInput placeholder='Enter secure password' className="h-[40px] w-full" {...field} />
+                          <PasswordInput placeholder='Enter Password' className="h-[40px] w-full" {...field} error={!!fieldState.error}/>
                         </div>
                       </FormControl>
                     </div>
@@ -675,13 +635,13 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               <FormField
                 control={form.control}
                 name='password_confirmation'
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <FormItem className='block'>
                     <div>
                       <FormLabel className='mb-2'>Confirm Password <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <PasswordInput placeholder='Confirm your password' className="h-[40px] w-full" {...field} />
+                          <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full pr-8" {...field} error={!!fieldState.error}/>
                         </div>
                     </FormControl>
                     </div>
@@ -690,7 +650,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 )}
               />
             </div>
-            <p className="text-xs text-muted-foreground mt-2">
+            <p className="text-xs text-muted-foreground mt-2 flex gap-1">
+              <AlertCircle className='h-4 w-4 text-muted-foreground' />
               Password Must be at least 8 characters and contain at least one uppercase letter
             </p>
           </div>

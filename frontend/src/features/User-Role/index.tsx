@@ -8,7 +8,7 @@ export default function userRole() {
     const { t } = useTranslation();
     return (
         <EmployeesProvider>
-            <PageHeader>
+            <PageHeader className='border-b'>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h2 className="text-sm  lg:text-xl tracking-tight mt-1">
@@ -18,7 +18,7 @@ export default function userRole() {
                 </div>
             </PageHeader>
 
-            <Main className="pt-5 bg-white pl-4 pr-3 h-screen">
+            <Main className="pt-5 bg-white pl-4 pr-3 min-h-screen">
                 <div className='px-0 pr-4 pb-2 block sm:hidden'>
                     <h1 className="text-lg md:text-lg lg:text-xl font-bold">{t('user_role.title')} </h1>
                 </div>

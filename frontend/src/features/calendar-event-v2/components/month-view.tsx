@@ -167,6 +167,7 @@ export default function MonthView({ date }: MonthViewProps) {
                             <MeetingIcon
                               type={meetingType}
                               color={event.appointment_color ?? "#4DB251"}
+                              source={event.meta?.appointment_source}
                             />
 
                             <TooltipProvider>

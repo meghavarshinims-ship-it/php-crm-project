@@ -521,8 +521,8 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                 // </div>
                 <Card className="w-full rounded-xl bg-white shadow-sm">
                     <CardContent className="grid grid-cols-12 gap-6 p-6">
-                        {[...Array(9)].map((_, i) => (
-                            <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+                        {[...Array(12)].map((_, i) => (
+                            <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
                                 <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
                                 <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
                             </div>
@@ -538,12 +538,12 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     <div className="space-y-6 overflow-y-auto max-h-[75vh] p-0 sm:p-2">
                         {/* Pipeline Name */}
                         <div className="space-y-2">
-                            <Label className="text-sm font-medium"> {t("opportunity.add_opportunity.label_pipeline")}<span className="text-red-600 ml-[-6px]">*</span></Label>
+                            <Label className="text-sm font-medium"> {t("opportunity.add_opportunity.label_pipeline")}<span className="text-red-600">*</span></Label>
                             <Input
                                 placeholder={t("dashboard.pipelineValue")}
                                 value={pipelineName}
                                 maxLength={50}
-                                className={`break-words h-11 ${nameError || duplicateNameError ? "border-destructive" : "border-gray-200"}`}
+                                className={`break-words h-[36px] ${nameError || duplicateNameError ? "border-destructive" : "border-gray-200"}`}
                                 onChange={(e) => {
                                     setPipelineName(e.target.value);
                                     setNameError(null);
@@ -654,7 +654,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                                     placeholder={t("opportunity.add_opportunity.placeholder_stage_name")}
                                                     value={stage.name}
                                                     className={cn(
-                                                        "h-10 text-sm shadow-none focus-visible:ring-1",
+                                                        "h-[36px] text-sm shadow-none focus-visible:ring-1",
                                                         stageErrors[stage.id] && "border-destructive focus-visible:ring-destructive"
                                                     )}
                                                     onChange={(e) => {
@@ -774,7 +774,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                 resetForm();
                                 navigate({ to: `/${identifier}/opportunities` });
                             }}
-                            className="px-6 h-11"
+                            className=""
                         >
                             {t("common.cancel")}
                         </Button>
@@ -782,7 +782,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                         <Button
                             onClick={handleSubmit}
                             disabled={loading}
-                            className="bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color) px-8 h-11"
+                            className="bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)"
                         >
                             {loading ? (
                                 <span className="flex items-center gap-2">

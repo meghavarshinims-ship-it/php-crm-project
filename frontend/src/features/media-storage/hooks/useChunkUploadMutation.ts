@@ -3,6 +3,7 @@ import { uploadMultipleFilesInChunks } from "../api/chunk-upload";
 import { toast } from "@/lib/toast-utils";
 import { STORAGE_PROVIDERS } from '../types'
 import { useParams } from '@tanstack/react-router'
+import { handleApiError } from "@/lib/api";
 
 export const useChunkUploadMutation = (setUploadProgress: any) => {
       const queryClient = useQueryClient()
@@ -40,9 +41,10 @@ export const useChunkUploadMutation = (setUploadProgress: any) => {
         onSettled: () => {
     queryClient.invalidateQueries({ queryKey: ["list-files"] });
     },
-    onError: (_, variables) => {
+    onError: (error, variables) => {
+      const errorMessage = handleApiError(error);
       variables.files.forEach((file) => {
-        toast.error(`Upload failed for ${file.name}`, { duration: 3000 });
+        toast.error(`${errorMessage} (${file.name})`, { duration: 4000 });
       });
     },
   });

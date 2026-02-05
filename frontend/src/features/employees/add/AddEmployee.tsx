@@ -57,8 +57,8 @@ function AddEmployeeSkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
       <CardContent className="grid grid-cols-12 gap-6 p-6">
-        {[...Array(9)].map((_, i) => (
-          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+        {[...Array(12)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
             <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
             <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
           </div>
@@ -607,6 +607,19 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           }))
         )
 
+        // Set default timezone if adding new employee
+        if (!employeeId) {
+          const storedTimezoneName = localStorage.getItem('current_time_zone_name');
+          
+          if (storedTimezoneName) {
+            const matchingTimezone = timezonesRes.find((tz: any) => tz.name === storedTimezoneName);
+            if (matchingTimezone) {
+              setFormData((prev: any) => ({ ...prev, timezone_id: String(matchingTimezone.id) }));
+            }
+          }
+        }
+
+
         await fetchRoles() // ✅ roles load here
       } catch {
         toast.error('Failed to load static data')
@@ -787,7 +800,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             <div className='grid gap-6 lg:gap-6 md:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>
-                  {t('employee.username')}<span className='text-destructive -ml-1.5'>*</span>
+                  {t('employee.username')}<span className='text-destructive'>*</span>
                 </Label>
                 <Input
                   placeholder={t('employee.enter_username')}
@@ -802,7 +815,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.username && (
                     <p
                       id='username-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.username}
@@ -815,7 +828,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 <div className='flex items-center gap-1'>
                   <Label>
                     {t('employee.password')}
-                    {type !== 'edit' && <span className='text-destructive -ml-1.5'>*</span>}
+                    {type !== 'edit' && <span className='text-destructive'>*</span>}
                   </Label>
                 </div>
 
@@ -858,7 +871,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {((type !== 'edit') || passwordTouched) && errors.password && (
                     <p
                       id='password-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.password}
@@ -940,7 +953,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 <div key={field} className={`space-y-2`}>
                   <Label>
                     {label}
-                    {required && <span className='text-destructive -ml-1.5'>*</span>}
+                    {required && <span className='text-destructive'>*</span>}
                   </Label>
                   {field === 'mobile_no' || field === 'work_phone_no' ? (
                     <PhoneInput
@@ -989,7 +1002,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                         autoFocus: false,
                       }}
                       containerClass='w-full'
-                      inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                      inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/20' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       enableSearch={true}
@@ -1010,7 +1023,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     {errors[field] && (
                       <p
                         id={`${field}-error`}
-                        className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                        className='text-destructive mt-1 flex items-start gap-1 text-xs'
                       >
                         <AlertCircle className='h-4 w-4' />
                         {errors[field]}
@@ -1073,7 +1086,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </Select>
                 <div className="h-[24px]">
                   {errors.country && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.country}
                     </p>
@@ -1129,7 +1142,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </Select>
                 <div className="h-[24px]">
                   {errors.state && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.state}
                     </p>
@@ -1185,7 +1198,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </Select>
                 <div className="h-[24px]">
                   {errors.city && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.city}
                     </p>
@@ -1210,7 +1223,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.address && (
                     <p
                       id='address-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.address}
@@ -1285,7 +1298,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.timezone && (
                     <p
                       id='timezone-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.timezone}
@@ -1329,7 +1342,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.job_title && (
                     <p
                       id='job_title-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.job_title}
@@ -1339,7 +1352,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               </div>
               <div className='space-y-2'>
                 <div className='flex justify-between mb-1'>
-                  <Label>{t('employee.role')}<span className='text-destructive -ml-1.5'>*</span></Label>
+                  <Label>{t('employee.role')}<span className='text-destructive'>*</span></Label>
                   <PlusCircle
                     className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
                     onClick={() => setOpenDialog(true)}
@@ -1351,7 +1364,9 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   onValueChange={(val) => handleChange('role_id', val)}
                 // required
                 >
-                  <SelectTrigger className='w-full'>
+                  <SelectTrigger className={`w-full ${
+                  errors.role_id ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+                }`}>
                     <SelectValue placeholder={t('employee.select_role')} />
                   </SelectTrigger>
                   <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto '>
@@ -1366,7 +1381,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.role_id && (
                     <p
                       id='job_title-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.role_id}
@@ -1442,7 +1457,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </Select>
                 <div className="h-[24px]">
                   {errors.phone_no && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.phone_no}
                     </p>

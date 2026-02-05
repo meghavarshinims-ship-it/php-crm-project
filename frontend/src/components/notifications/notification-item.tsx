@@ -182,7 +182,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
   return (
     <div
       className={cn(
-        'flex items-start gap-4 px-5 py-3 cursor-pointer hover:bg-muted/50 transition-colors border-b last:border-b-0',
+        'flex items-start gap-3 sm:gap-4 px-3 sm:px-5 py-3 cursor-pointer hover:bg-muted/50 transition-colors border-b last:border-b-0',
         !notification.is_read && 'bg-[#f3f3ff]'
       )}
       onClick={onClick}
@@ -201,7 +201,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
             {getTimeAgo()}
           </span>
         </div>
-        <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
+        <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mt-1">
           {stripHtml(notification.description)}
         </p>
       </div>

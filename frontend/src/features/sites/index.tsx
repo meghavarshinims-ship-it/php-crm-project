@@ -8,7 +8,7 @@ export default function Sites() {
     const { t } = useTranslation();
     return (
         <EmployeesProvider>
-            <PageHeader>
+            <PageHeader className='border-b'>
                { t('sites.title') }
                <p className='text-xs font-normal text-[#64748B]'>{t('sites.description')}</p>
             </PageHeader>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { LoaderCircle, Plus, X } from 'lucide-react'
+import { AlertCircle, LoaderCircle, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -101,14 +101,14 @@ export function CreateFolderDialog({
               htmlFor='folderName'
               className='text-muted-foreground text-sm font-medium mb-1'
             >
-                 {t("assets.folder_name")}<span className='text-red-500 -ml-2'>*</span>
+                 {t("assets.folder_name")}<span className='text-red-500 ml-1'>*</span>
             </Label>
             <Input
               id='folderName'
               value={folderName}
               onChange={(e) => handleFolderNameChange(e.target.value)}
               placeholder={t("assets.placeholder_folder_name")}
-              className={`border-gray-200 ${error ? 'border-red-500' : ''}`}
+              className={`bg-white border-gray-200 ${error ? 'border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleCreate()
@@ -116,7 +116,10 @@ export function CreateFolderDialog({
               }}
             />
             {error && (
-              <p className='text-red-500 text-xs mt-1'>{error}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {error}
+              </p>
             )}
           </div>
 

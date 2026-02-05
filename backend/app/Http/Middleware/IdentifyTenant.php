@@ -35,7 +35,7 @@ class IdentifyTenant
         }
         
         // First check for tenant in query parameter // hack for email tracking
-        $requestIdentifier = $request->query('tenantname') ?? $request->header('x-tenant');
+        $requestIdentifier = $request->query('tenantname') ?? $request->query('tenant_id') ?? $request->header('x-tenant');
         
         // Log identification attempt
         \Illuminate\Support\Facades\Log::info('IdentifyTenant: Checking tenant', [

@@ -62,6 +62,8 @@ export interface ContactList {
   status: string | null;
   priority: string;
   profile: string | null;
+  created_at: string;
+  last_contacted_at: string | null;
   formatted_created_at: string;
   formatted_last_contacted_at: string | null;
   agent: {
@@ -206,6 +208,8 @@ export interface RawContact {
   homeDesigns: any[]
   formatted_created_at: string
   formatted_last_contacted_at: string
+  created_at: string
+  last_contacted_at: string
 }
 
 export type PaginationMeta = {

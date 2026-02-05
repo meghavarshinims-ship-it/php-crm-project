@@ -1,4 +1,14 @@
 "use client"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -8,10 +18,8 @@ import { useState, useEffect, ChangeEvent, useRef, useCallback } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, NotebookText, Map, Timer, Loader2, Search } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer, Loader2, Search, Info, AlertCircle } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
-// ❌ Removed: getAppointmentAvailability (no API-based time slots now)
-// import { getAppointmentAvailability } from "../api/get-calendar-availability"
 import { createAppointment } from "../api/create-appointment"
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce"
 import MiniCalendar from "./mini-calendar"
@@ -40,7 +48,9 @@ import { useAuth } from "@/context/AuthContext"
 import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
 import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
-import { getGoogleCalendarAccounts, GoogleCalendarAccount, createGoogleCalendarMeeting } from "@/api/googleCalendar"
+import { getGoogleCalendarAccounts, GoogleCalendarAccount } from "@/api/googleCalendar"
+import { getOutlookCalendarAccounts, OutlookCalendarAccount } from "@/api/outlookCalendar"
+import { getZoomAccounts, ZoomAccount } from "@/api/zoom"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
@@ -57,7 +67,19 @@ import { useNavigate, useParams } from "@tanstack/react-router"
 // import LoactionIcon from "@/assets/location.svg"
 // import CalendarIcon from "@/assets/date.svg"
 // import MeetingTypeIcon from "@/assets/meeting.svg"
-// import CalendarTitleIcon from "@/assets/calendarTitle.svg"
+// import// CalendarTitleIcon from "@/assets/calendarTitle.svg"
+
+const SelectSkeleton = () => {
+  return (
+    <div className="w-full">
+      <div className="relative">
+        {/* Skeleton input */}
+        <div className="h-[36px] w-full rounded-md bg-gray-200 animate-pulse"></div>
+      </div>
+    </div>
+
+  )
+}
 
 interface AddScheduleModalProps {
   open: boolean
@@ -160,10 +182,12 @@ export default function AddScheduleModal({
   const [googleAccounts, setGoogleAccounts] = useState<GoogleCalendarAccount[]>([])
   const [selectedGoogleAccountId, setSelectedGoogleAccountId] = useState<string>('')
   // const [isGeneratingLink, setIsGeneratingLink] = useState(false)
+  const [isLoadingGoogleAccounts, setIsLoadingGoogleAccounts] = useState(false)
 
   // Fetch Google Accounts
   useEffect(() => {
     if (open) {
+      setIsLoadingGoogleAccounts(true)
       getGoogleCalendarAccounts().then(accounts => {
         setGoogleAccounts(accounts)
         if (accounts.length > 0) {
@@ -173,6 +197,50 @@ export default function AddScheduleModal({
           setSelectedGoogleAccountId(defaultAcc ? defaultAcc.id.toString() : (active ? active.id.toString() : accounts[0].id.toString()))
         }
       }).catch(err => console.error("Failed to load google accounts", err))
+        .finally(() => setIsLoadingGoogleAccounts(false))
+    }
+  }, [open])
+
+  // Outlook / Teams Integration Logic
+  const [outlookAccounts, setOutlookAccounts] = useState<OutlookCalendarAccount[]>([])
+  const [selectedOutlookAccountId, setSelectedOutlookAccountId] = useState<string>('')
+  const [isOutlookAccountDropdownOpen, setIsOutlookAccountDropdownOpen] = useState(false)
+  const [isLoadingOutlookAccounts, setIsLoadingOutlookAccounts] = useState(false)
+
+  // Fetch Outlook Accounts
+  useEffect(() => {
+    if (open) {
+      setIsLoadingOutlookAccounts(true)
+      getOutlookCalendarAccounts().then((accounts) => {
+        setOutlookAccounts(accounts)
+        if (accounts.length > 0) {
+          // Prioritize default account, then first
+          const defaultAcc = accounts.find(a => a.is_default)
+          setSelectedOutlookAccountId(defaultAcc ? defaultAcc.id.toString() : accounts[0].id.toString())
+        }
+      }).catch(err => console.error("Failed to load outlook accounts", err))
+        .finally(() => setIsLoadingOutlookAccounts(false))
+    }
+  }, [open])
+
+  // Zoom Integration Logic
+  const [zoomAccounts, setZoomAccounts] = useState<ZoomAccount[]>([])
+  const [selectedZoomAccountId, setSelectedZoomAccountId] = useState<string>('')
+  const [isZoomAccountDropdownOpen, setIsZoomAccountDropdownOpen] = useState(false)
+  const [isLoadingZoomAccounts, setIsLoadingZoomAccounts] = useState(false)
+
+  // Fetch Zoom Accounts
+  useEffect(() => {
+    if (open) {
+      setIsLoadingZoomAccounts(true)
+      getZoomAccounts().then((accounts) => {
+        setZoomAccounts(accounts)
+        if (accounts.length > 0) {
+          const defaultAcc = accounts.find(a => a.is_default)
+          setSelectedZoomAccountId(defaultAcc ? defaultAcc.id.toString() : accounts[0].id.toString())
+        }
+      }).catch(err => console.error("Failed to load zoom accounts", err))
+        .finally(() => setIsLoadingZoomAccounts(false))
     }
   }, [open])
 
@@ -205,6 +273,7 @@ export default function AddScheduleModal({
   const [calendarPage, setCalendarPage] = useState(1);
   const [hasMoreCalendars, setHasMoreCalendars] = useState(true);
   const [isFetchingMoreCalendars, setIsFetchingMoreCalendars] = useState(false);
+  const [isLoadingCalendars, setIsLoadingCalendars] = useState(false);
 
   // Calendar Search State
   const [calendarSearch, setCalendarSearch] = useState("");
@@ -470,6 +539,7 @@ export default function AddScheduleModal({
 
     try {
       if (page > 1) setIsFetchingMoreCalendars(true);
+      else setIsLoadingCalendars(true);
       console.log(`Fetching calendars page ${page}, search: ${debouncedCalendarSearch}`);
 
       const items: any = await getAllCalendarsList(i18n.language, "asc", page, 10, debouncedCalendarSearch);
@@ -515,6 +585,7 @@ export default function AddScheduleModal({
       if (page === 1) setCalendars([]);
     } finally {
       setIsFetchingMoreCalendars(false);
+      setIsLoadingCalendars(false);
     }
   }
 
@@ -553,6 +624,7 @@ export default function AddScheduleModal({
     setExternalGuests([]);
     // setExternalInput("");
     //  setExternalError("");
+    setSelectedPlatform("google_meet");
 
     const now = new Date();
     const minutes = now.getMinutes();
@@ -614,59 +686,6 @@ export default function AddScheduleModal({
 
     setIsSaving(true)
 
-    // --- INTEGRATED GOOGLE MEET GENERATION ---
-    let finalMeetingLink = meetingLink;
-
-    if (locationType === 'Online' && selectedPlatform === 'google_meet' && googleAccounts.length > 0 && !meetingLink && selectedGoogleAccountId) {
-      // setIsGeneratingLink(true); // Ensure you have this state or remove usage if not present. Wait, isGeneratingLink is commented out in line 161. I need to uncomment it too?
-      // Check lines 161: // const [isGeneratingLink, setIsGeneratingLink] = useState(false)
-      // I should uncomment state definition first if I use it.
-      // Or just use local variable/logic?
-      // The user code has it commented out.
-
-      // Let's assume I need to uncomment the state at line 161 too.
-      // But I can't do that easily in this chunk because it is far away.
-      // I will assume I can just remove setIsGeneratingLink calls if it's not critical or I will fix it in another chunk.
-      // Line 1474 uses isSaving so loader is shown on button.
-
-      try {
-        const meetPayload = {
-          summary: title,
-          start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
-          end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
-          description: description || "",
-          timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-          color: selectedColor || "#4DB251",
-          attendees: [
-            ...externalGuests,
-            ...contacts.map((c: any) => c.email)
-          ],
-          reminders: [
-            { method: 'popup', minutes: reminderTime || 10 },
-            { method: 'email', minutes: 30 }
-          ]
-        }
-
-        const res = await createGoogleCalendarMeeting(meetPayload, Number(selectedGoogleAccountId))
-
-        if (res && (res.meet_link || res.html_link)) {
-          finalMeetingLink = res.meet_link || res.html_link
-          setMeetingLink(finalMeetingLink)
-          toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
-        } else {
-          toast.error(t('calendar.errors.no_meeting_link'), { duration: 3000 })
-          setIsSaving(false);
-          return;
-        }
-      } catch (error) {
-        console.error("Generate Meet Error:", error)
-        toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
-        setIsSaving(false);
-        return;
-      }
-    }
-    // -----------------------------------------
-
     // ✅ No API slots now — just trust startDate & endDate
     const manualStart = new Date(startDate);
     const manualEnd = new Date(endDate);
@@ -694,7 +713,7 @@ export default function AddScheduleModal({
       start_time: formattedStart,
       end_time: formattedEnd,
       meeting_location: locationType,
-      meeting_url: locationType === "Online" ? finalMeetingLink?.trim() || null : null,
+      meeting_url: locationType === "Online" ? meetingLink?.trim() || null : null,
       person_address: locationType === "In Person" ? location : null,
       additional_info: description || "",
       user_timezone: popTimezone || "UTC",
@@ -706,7 +725,10 @@ export default function AddScheduleModal({
       appointment_color: selectedColor,
       meeting_platform: locationType === "Online"
         ? (selectedPlatform === "google_meet" ? "google" : selectedPlatform)
-        : null
+        : null,
+      google_account_id: (locationType === 'Online' && selectedPlatform === 'google_meet') ? Number(selectedGoogleAccountId) : null,
+      outlook_account_id: (locationType === 'Online' && selectedPlatform === 'teams') ? Number(selectedOutlookAccountId) : null,
+      zoom_account_id: (locationType === 'Online' && selectedPlatform === 'zoom') ? Number(selectedZoomAccountId) : null,
     };
 
     try {
@@ -734,6 +756,7 @@ export default function AddScheduleModal({
       invalidateContactAppointments();
       queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
+      queryClient.invalidateQueries({ queryKey: ["teamMembers"] })
       clearForm()
       onClose()
       onReset?.()
@@ -838,6 +861,77 @@ export default function AddScheduleModal({
     }
   }, [contacts]);
 
+  // Detach Platform Logic
+  const [detachDialogOpen, setDetachDialogOpen] = useState(false);
+  const [pendingPlatform, setPendingPlatform] = useState<string | null>(null);
+  const [isDetaching, setIsDetaching] = useState(false);
+  const [hasDetached, setHasDetached] = useState(false);
+
+  const handlePlatformChange = async (newPlatform: string) => {
+    // If not editing, or no existing meeting URL, or already detached in this session, just switch
+    if (!isEditMode || !editData?.meeting_url || hasDetached) {
+      setSelectedPlatform(newPlatform);
+      return;
+    }
+
+    // Check current persisted platform
+    let currentPersistedPlatform = "custom";
+    const lowerUrl = (editData.meeting_url || "").toLowerCase();
+    if (lowerUrl.includes("meet.google.com")) currentPersistedPlatform = "google_meet";
+    else if (lowerUrl.includes("zoom.us")) currentPersistedPlatform = "zoom";
+    else if (lowerUrl.includes("teams.microsoft.com")) currentPersistedPlatform = "teams";
+
+    // If switching to the same platform as saved, just update UI
+    if (newPlatform === currentPersistedPlatform) {
+      setSelectedPlatform(newPlatform);
+      return;
+    }
+
+    // If persisted platform is integrated, confirm detach
+    if (["google_meet", "zoom", "teams"].includes(currentPersistedPlatform)) {
+      setPendingPlatform(newPlatform);
+      setDetachDialogOpen(true);
+    } else {
+      setSelectedPlatform(newPlatform);
+    }
+  };
+
+  const confirmDetach = async () => {
+    if (!appointmentId) return;
+
+    let currentPersistedPlatform = "";
+    const lowerUrl = (editData.meeting_url || "").toLowerCase();
+    if (lowerUrl.includes("meet.google.com")) currentPersistedPlatform = "google";
+    else if (lowerUrl.includes("zoom.us")) currentPersistedPlatform = "zoom";
+    else if (lowerUrl.includes("teams.microsoft.com")) currentPersistedPlatform = "teams";
+
+    if (!currentPersistedPlatform) {
+      setDetachDialogOpen(false);
+      if (pendingPlatform) setSelectedPlatform(pendingPlatform);
+      return;
+    }
+
+    setIsDetaching(true);
+    try {
+      await axios.post(`/calendar-appointment/${appointmentId}/detach-meeting-platform`, {
+        platform: currentPersistedPlatform
+      });
+
+      toast.success(t('calendar.detach_success', 'Meeting detached successfully'), { duration: 3000 });
+      setHasDetached(true); // Prevent asking again this session
+
+      if (pendingPlatform) setSelectedPlatform(pendingPlatform);
+    } catch (error) {
+      console.error(error);
+      toast.error(t('calendar.detach_error', 'Failed to detach meeting'), { duration: 3000 });
+    } finally {
+      setIsDetaching(false);
+      setDetachDialogOpen(false);
+      setPendingPlatform(null);
+    }
+  };
+
+
   /* const isValidEmail = (email: string) => {
      const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
      return regex.test(email);
@@ -923,7 +1017,7 @@ export default function AddScheduleModal({
                 <SelectTrigger className="h-10 w-full">
                   <SelectValue placeholder={t("calendar.choose_calendar")} />
                 </SelectTrigger>
-                <SelectContent className="max-h-[250px] overflow-y-auto">
+                <SelectContent className="max-h-[250px] overflow-y-auto [&_[data-slot='select-scroll-up-button']]:hidden [&_[data-slot='select-scroll-down-button']]:hidden">
                   <div className="sticky top-0 z-10 bg-white p-2 border-b">
                     <div className="relative">
                       <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -960,13 +1054,18 @@ export default function AddScheduleModal({
             </div>
             <div className="min-w-0 w-full">
               <Input
-                className="h-10 w-full"
                 placeholder={t("calendar.enter_title")}
                 value={title}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
                 disabled={!selectedCalendarId}
+                className={`w-full ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
               />
-              {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
+              {errors.title && 
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                  <AlertCircle className='h-4 w-4' />
+                  {errors.title}
+                </p>
+              }
             </div>
           </div>
 
@@ -1113,51 +1212,61 @@ export default function AddScheduleModal({
             </div>
           </div>
 */}
-          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-            <div className="flex items-center gap-2 pt-0">
-              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+          {/* Guests Section */}
+          {appointmentSource !== "Task Creation" && (
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2 pt-0">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">
+                  {t('calendar.guests')} <span className="text-red-600">*</span>
+                </label>
               </div>
-              <label className="text-sm font-medium">
-                {t('calendar.guests')} <span className="text-red-600">*</span>
-              </label>
-            </div>
 
-            <div className="flex items-start gap-2 w-full">
-              <GuestSelect
-                contacts={contacts}
-                setContacts={setContacts}
-                error={errors.contact}
-              />
+              <div className="flex items-start gap-2 w-full">
+                <GuestSelect
+                  contacts={contacts}
+                  setContacts={setContacts}
+                  error={errors.contact}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Location Type */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+          {appointmentSource !== "Task Creation" && (
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">{t("calendar.location")}</label>
               </div>
-              <label className="text-sm font-medium">{t("calendar.location")}</label>
+              <div className="min-w-0 w-full">
+                <Select
+                  value={locationType}
+                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Online">{t("calendar.online")}</SelectItem>
+                    <SelectItem value="In Person">{t("calendar.in_person")}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.location && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.location}
+                  </p>
+                }
+              </div>
             </div>
-            <div className="min-w-0 w-full">
-              <Select
-                value={locationType}
-                onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
-                <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Online">{t("calendar.online")}</SelectItem>
-                  <SelectItem value="In Person">{t("calendar.in_person")}</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
-            </div>
-          </div>
+          )}
 
           {/* Meeting Platform Selection for Online - Layout 1 */}
-          {locationType === 'Online' && (
+          {locationType === 'Online' && appointmentSource !== "Task Creation" && (
             <div className="flex flex-col items-start md:items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2 pt-1">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -1169,16 +1278,16 @@ export default function AddScheduleModal({
                 {/* Platform Buttons */}
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { id: 'google_meet', icon: GoogleMeetIcon, label: 'GMeet' },
-                    { id: 'teams', icon: TeamsIcon, label: 'Teams' },
-                    { id: 'zoom', icon: ZoomIconScheduleIcon, label: 'Zoom' },
+                    { id: 'google_meet', icon: GoogleMeetIcon, label: t('integrations.google_meet.name', 'GMeet') },
+                    { id: 'teams', icon: TeamsIcon, label: t('integrations.teams.name', 'Teams') },
+                    { id: 'zoom', icon: ZoomIconScheduleIcon, label: t('integrations.zoom.name', 'Zoom') },
                     { id: 'slack', icon: SlackIcon, label: 'Slack' },
                     { id: 'custom', icon: MeetingLinkVideoIcon, label: 'Custom' },
                   ].map(p => (
                     <button
                       key={p.id}
                       type="button"
-                      onClick={() => setSelectedPlatform(p.id)}
+                      onClick={() => handlePlatformChange(p.id)}
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${selectedPlatform === p.id
                         ? 'bg-blue-50 border-blue-500 text-blue-700 ring-1 ring-blue-500'
                         : 'bg-white border-gray-200 hover:bg-gray-50 text-gray-700'
@@ -1192,74 +1301,224 @@ export default function AddScheduleModal({
 
                 {/* GMeet Specific UI */}
                 {selectedPlatform === 'google_meet' ? (
-                  <div className="w-full">
-                    {googleAccounts.length > 0 ? (
-                      <div className="relative w-full">
-                        <Popover open={isAccountDropdownOpen} onOpenChange={setIsAccountDropdownOpen}>
-                          <PopoverTrigger asChild>
-                            <div className="flex items-center justify-between w-full border border-gray-300 rounded-md bg-white px-3 py-2 cursor-pointer hover:bg-gray-50 h-10">
-                              {(() => {
-                                const selectedAcc = googleAccounts.find(a => a.id.toString() === selectedGoogleAccountId);
-                                if (selectedAcc) {
-                                  return (
-                                    <div className="flex items-center gap-2">
-                                      <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
-                                        {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
-                                      </div>
-                                      <span className="text-sm text-gray-900 truncate">{selectedAcc.email}</span>
-                                    </div>
-                                  )
-                                }
-                                return <span className="text-sm text-gray-500">{t('calendar.select_google_account', 'Select Google Account')}</span>
-                              })()}
-                            </div>
-                          </PopoverTrigger>
-                          <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
-                            <div className="p-3 border-b">
-                              <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
-                            </div>
-                            <div className="max-h-[200px] overflow-y-auto">
-                              {googleAccounts.map(acc => (
-                                <div
-                                  key={acc.id}
-                                  className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedGoogleAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
-                                  onClick={() => {
-                                    setSelectedGoogleAccountId(acc.id.toString())
-                                    setIsAccountDropdownOpen(false)
-                                  }}
-                                >
-                                  <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
-                                    {acc.image ? (
-                                      <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
-                                    ) : (
-                                      (acc.name || acc.email).charAt(0).toUpperCase()
-                                    )}
-                                  </div>
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
-                                      {acc.is_default && (
-                                        <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
-                                          Default
+                  isLoadingGoogleAccounts ? (
+                    <SelectSkeleton />
+                  ) : (
+                    <div className="w-full">
+                      {googleAccounts.length > 0 ? (
+                        <div className="relative w-full">
+                          <Popover open={isAccountDropdownOpen} onOpenChange={setIsAccountDropdownOpen}>
+                            <PopoverTrigger asChild>
+                              <div className="flex items-center justify-between w-full border border-gray-300 rounded-md bg-white px-3 py-2 cursor-pointer hover:bg-gray-50 h-10">
+                                {(() => {
+                                  const selectedAcc = googleAccounts.find(a => a.id.toString() === selectedGoogleAccountId);
+                                  if (selectedAcc) {
+                                    return (
+                                      <div className="flex items-center gap-2">
+                                        <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                          {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
+                                        </div>
+                                        <img src={GoogleMeetIcon} className="w-3.5 h-3.5" />
+                                        <span className="text-sm text-gray-900 truncate">
+                                          {selectedAcc.email}
                                         </span>
+                                      </div>
+                                    )
+                                  }
+                                  return <span className="text-sm text-gray-500">{t('calendar.select_google_account', 'Select Google Account')}</span>
+                                })()}
+                              </div>
+                            </PopoverTrigger>
+                            <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                              <div className="p-3 border-b">
+                                <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                              </div>
+                              <div className="max-h-[200px] overflow-y-auto">
+                                {googleAccounts.map(acc => (
+                                  <div
+                                    key={acc.id}
+                                    className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedGoogleAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                    onClick={() => {
+                                      setSelectedGoogleAccountId(acc.id.toString())
+                                      setIsAccountDropdownOpen(false)
+                                    }}
+                                  >
+                                    <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                      {acc.image ? (
+                                        <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
+                                      ) : (
+                                        (acc.name || acc.email).charAt(0).toUpperCase()
                                       )}
                                     </div>
-                                    {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-2">
+                                        <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                        {acc.is_default && (
+                                          <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                            Default
+                                          </span>
+                                        )}
+                                      </div>
+                                      {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                    </div>
                                   </div>
-                                </div>
-                              ))}
-                            </div>
-                          </PopoverContent>
-                        </Popover>
-                        <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link', 'A Google Meet link will be generated automatically.')}</p>
-                      </div>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                          <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link', 'A Google Meet link will be generated automatically.')}</p>
+                        </div>
+                      ) : (
+                        <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                          {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
+                        </div>
+                      )}
+                    </div>
+                  )) : selectedPlatform === 'teams' ? (
+                    isLoadingOutlookAccounts ? (
+                      <SelectSkeleton />
                     ) : (
-                      <div className="text-sm text-gray-500 border border-dashed rounded-md p-3 bg-gray-50">
-                        {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
+                      <div className="w-full">
+                        {outlookAccounts.length > 0 ? (
+                          <div className="relative w-full">
+                            <Popover open={isOutlookAccountDropdownOpen} onOpenChange={setIsOutlookAccountDropdownOpen}>
+                              <PopoverTrigger asChild>
+                                <div className="flex items-center justify-between w-full border border-gray-300 rounded-md bg-white px-3 py-2 cursor-pointer hover:bg-gray-50 h-10">
+                                  {(() => {
+                                    const selectedAcc = outlookAccounts.find(a => a.id.toString() === selectedOutlookAccountId);
+                                    if (selectedAcc) {
+                                      return (
+                                        <div className="flex items-center gap-2">
+                                          <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                            {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
+                                          </div>
+                                          <img src={TeamsIcon} className="w-3.5 h-3.5" />
+                                          <span className="text-sm text-gray-900 truncate">
+                                            {selectedAcc.email}
+                                          </span>
+                                        </div>
+                                      )
+                                    }
+                                    return <span className="text-sm text-gray-500">{t('calendar.select_outlook_account', 'Select Outlook Account')}</span>
+                                  })()}
+                                </div>
+                              </PopoverTrigger>
+                              <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                                <div className="p-3 border-b">
+                                  <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                                </div>
+                                <div className="max-h-[200px] overflow-y-auto">
+                                  {outlookAccounts.map(acc => (
+                                    <div
+                                      key={acc.id}
+                                      className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedOutlookAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                      onClick={() => {
+                                        setSelectedOutlookAccountId(acc.id.toString())
+                                        setIsOutlookAccountDropdownOpen(false)
+                                      }}
+                                    >
+                                      <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                        {acc.image ? (
+                                          <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
+                                        ) : (
+                                          (acc.name || acc.email).charAt(0).toUpperCase()
+                                        )}
+                                      </div>
+                                      <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                          <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                          {acc.is_default && (
+                                            <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                              Default
+                                            </span>
+                                          )}
+                                        </div>
+                                        {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </PopoverContent>
+                            </Popover>
+                            <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link_teams', 'A Teams meeting link will be generated automatically.')}</p>
+                          </div>
+                        ) : (
+                          <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                            {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                ) : (
+                    )) : selectedPlatform === 'zoom' ? (
+                      isLoadingZoomAccounts ? (
+                        <SelectSkeleton />
+                      ) : (
+                        <div className="w-full">
+                          {zoomAccounts.length > 0 ? (
+                            <div className="relative w-full">
+                              <Popover open={isZoomAccountDropdownOpen} onOpenChange={setIsZoomAccountDropdownOpen}>
+                                <PopoverTrigger asChild>
+                                  <div className="flex items-center justify-between w-full border border-gray-300 rounded-md bg-white px-3 py-2 cursor-pointer hover:bg-gray-50 h-10">
+                                    {(() => {
+                                      const selectedAcc = zoomAccounts.find(a => a.id.toString() === selectedZoomAccountId);
+                                      if (selectedAcc) {
+                                        return (
+                                          <div className="flex items-center gap-2">
+                                            <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                              {(selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
+                                            </div>
+                                            <img src={ZoomIconScheduleIcon} className="w-3.5 h-3.5" />
+                                            <span className="text-sm text-gray-900 truncate">
+                                              {selectedAcc.email}
+                                            </span>
+                                          </div>
+                                        )
+                                      }
+                                      return <span className="text-sm text-gray-500">{t('calendar.select_zoom_account', 'Select Zoom Account')}</span>
+                                    })()}
+                                  </div>
+                                </PopoverTrigger>
+                                <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                                  <div className="p-3 border-b">
+                                    <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                                  </div>
+                                  <div className="max-h-[200px] overflow-y-auto">
+                                    {zoomAccounts.map(acc => (
+                                      <div
+                                        key={acc.id}
+                                        className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedZoomAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                        onClick={() => {
+                                          setSelectedZoomAccountId(acc.id.toString())
+                                          setIsZoomAccountDropdownOpen(false)
+                                        }}
+                                      >
+                                        <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                          {(acc.name || acc.email).charAt(0).toUpperCase()}
+                                        </div>
+                                        <div className="min-w-0">
+                                          <div className="flex items-center gap-2">
+                                            <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                            {acc.is_default && (
+                                              <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                                Default
+                                              </span>
+                                            )}
+                                          </div>
+                                          {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </PopoverContent>
+                              </Popover>
+                              <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link_zoom', 'A Zoom meeting link will be generated automatically.')}</p>
+                            </div>
+                          ) : (
+                            <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                              {t('calendar.errors.no_zoom_accounts', 'No Zoom accounts connected.')}
+                            </div>
+                          )}
+                        </div>
+                      )) : (
                   <div className="min-w-0 w-full">
                     <div className="flex items-center gap-2">
                       <div className="rounded px-2 py-2 bg-white border border-gray-300 flex items-center gap-2 w-full min-w-0">
@@ -1272,7 +1531,12 @@ export default function AddScheduleModal({
                         />
                       </div>
                     </div>
-                    {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
+                    {errors.meetingUrl && 
+                      <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.meetingUrl}
+                      </p>
+                    }
                   </div>
                 )}
               </div>
@@ -1280,7 +1544,7 @@ export default function AddScheduleModal({
           )}
 
           {/* Address for In Person */}
-          {locationType === 'In Person' && (
+          {locationType === 'In Person' && appointmentSource !== "Task Creation" && (
             <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2 pt-0">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -1300,7 +1564,12 @@ export default function AddScheduleModal({
                     />
                   </div>
                 </div>
-                {errors.person_address && <p className="text-xs text-red-600 mt-1">{errors.person_address}</p>}
+                {errors.person_address && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.person_address}
+                  </p>
+                }
               </div>
             </div>
           )}
@@ -1321,7 +1590,12 @@ export default function AddScheduleModal({
                 aria-disabled={!selectedCalendarId}
                 className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
               />
-              {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
+              {errors.description && 
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                  <AlertCircle className='h-4 w-4' />
+                  {errors.description}
+                </p>
+              }
             </div>
           </div>
 
@@ -1515,7 +1789,12 @@ export default function AddScheduleModal({
                   </>
                 ) : null}
               </div>
-              {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
+              {errors.date && 
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                  <AlertCircle className='h-4 w-4' />
+                  {errors.date}
+                </p>
+              }
             </div>
           </div>
 
@@ -1588,6 +1867,23 @@ export default function AddScheduleModal({
           </Button>
 
         </div>
+
+        <AlertDialog open={detachDialogOpen} onOpenChange={setDetachDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("calendar.confirm_detach_title", "Detach Meeting?")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("calendar.confirm_detach_description", "Changing the platform will remove the existing meeting link. Are you sure?")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isDetaching}>{t("common.cancel")}</AlertDialogCancel>
+              <AlertDialogAction onClick={(e) => { e.preventDefault(); confirmDetach(); }} disabled={isDetaching} className="bg-red-600 hover:bg-red-700">
+                {isDetaching ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.continue")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     );
   }
@@ -1625,39 +1921,48 @@ export default function AddScheduleModal({
                 <label className="text-sm font-medium">{t('calendar.choose_calendar')}</label>
               </div>
               <div className="min-w-0 w-full">
-                <Select
-                  value={selectedCalendarId}
-                  onValueChange={(v) => {
-                    setSelectedCalendarId(v)
-                  }}
-                >
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder={t('calendar.select_calendar')} />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[250px] overflow-y-auto">
-                    <div className="sticky top-0 z-10 bg-white p-2 border-b">
-                      <div className="relative">
-                        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                          placeholder={t('calendar.search_placeholder')}
-                          className="pl-8 h-9"
-                          value={calendarSearch}
-                          onChange={(e) => setCalendarSearch(e.target.value)}
-                          onKeyDown={(e) => e.stopPropagation()}
-                        />
+                {isLoadingCalendars ? (
+                  <SelectSkeleton />
+                ) : (
+                  <Select
+                    value={selectedCalendarId}
+                    onValueChange={(v) => {
+                      setSelectedCalendarId(v)
+                    }}
+                  >
+                    <SelectTrigger className="h-10 w-full">
+                      <SelectValue placeholder={t('calendar.select_calendar')} />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[250px] overflow-y-auto [&_[data-slot='select-scroll-up-button']]:hidden [&_[data-slot='select-scroll-down-button']]:hidden">
+                      <div className="sticky top-0 z-10 bg-white p-2 border-b">
+                        <div className="relative">
+                          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Input
+                            placeholder={t('calendar.search_placeholder')}
+                            className="pl-8 h-9"
+                            value={calendarSearch}
+                            onChange={(e) => setCalendarSearch(e.target.value)}
+                            onKeyDown={(e) => e.stopPropagation()}
+                          />
+                        </div>
                       </div>
-                    </div>
-                    {calendars.map((c) => (
-                      <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
-                    ))}
-                    {hasMoreCalendars && (
-                      <div ref={lastCalendarElementRef} className="p-2 flex justify-center">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      </div>
-                    )}
-                  </SelectContent>
-                </Select>
-                {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
+                      {calendars.map((c) => (
+                        <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
+                      ))}
+                      {hasMoreCalendars && (
+                        <div ref={lastCalendarElementRef} className="p-2 flex justify-center">
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        </div>
+                      )}
+                    </SelectContent>
+                  </Select>
+                )}
+                {errors.calendarId && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.calendarId}
+                  </p>
+                }
               </div>
             </div>
 
@@ -1671,62 +1976,76 @@ export default function AddScheduleModal({
               </div>
               <div className="min-w-0 w-full">
                 <Input
-                  className="h-[36px] w-full"
+                  className={`w-full ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                   placeholder={t('calendar.enter_title')}
                   value={title}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
                   disabled={!selectedCalendarId}
                 />
-                {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
+                {errors.title && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.title}
+                  </p>
+                }
               </div>
             </div>
 
             {/* Guests Section */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-              <div className="flex items-center gap-2 pt-0">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+            {appointmentSource !== "Task Creation" && (
+              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+                <div className="flex items-center gap-2 pt-0">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+                  </div>
+                  <label className="text-sm font-medium">
+                    {t('calendar.guests')} <span className="text-red-600">*</span>
+                  </label>
                 </div>
-                <label className="text-sm font-medium">
-                  {t('calendar.guests')} <span className="text-red-600">*</span>
-                </label>
-              </div>
 
-              <div className="flex items-start gap-2 w-full">
-                <GuestSelect
-                  contacts={contacts}
-                  setContacts={setContacts}
-                  error={errors.contact}
-                />
+                <div className="flex items-start gap-2 w-full">
+                  <GuestSelect
+                    contacts={contacts}
+                    setContacts={setContacts}
+                    error={errors.contact}
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Location Type */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+            {appointmentSource !== "Task Creation" && (
+              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+                  </div>
+                  <label className="text-sm font-medium">{t('calendar.location')}</label>
                 </div>
-                <label className="text-sm font-medium">{t('calendar.location')}</label>
+                <div className="min-w-0 w-full space-y-2">
+                  <Select
+                    value={locationType}
+                    onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
+                    <SelectTrigger className="h-10 w-full">
+                      <SelectValue placeholder={t('calendar.choose_location')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Online">{t('calendar.online')}</SelectItem>
+                      <SelectItem value="In Person">{t('calendar.in_person')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.location && 
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.location}
+                    </p>
+                  }
+                </div>
               </div>
-              <div className="min-w-0 w-full space-y-2">
-                <Select
-                  value={locationType}
-                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder={t('calendar.choose_location')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Online">{t('calendar.online')}</SelectItem>
-                    <SelectItem value="In Person">{t('calendar.in_person')}</SelectItem>
-                  </SelectContent>
-                </Select>
-                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
-              </div>
-            </div>
+            )}
 
             {/* Meeting Platform Selection for Online - Layout 2 */}
-            {locationType === 'Online' && (
+            {locationType === 'Online' && appointmentSource !== "Task Creation" && (
               <div className="flex flex-col items-start md:items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
                 <div className="flex items-center gap-2 pt-1">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -1738,16 +2057,16 @@ export default function AddScheduleModal({
                   {/* Platform Buttons */}
                   <div className="flex flex-wrap gap-2">
                     {[
-                      { id: 'google_meet', icon: GoogleMeetIcon, label: 'GMeet' },
-                      { id: 'teams', icon: TeamsIcon, label: 'Teams' },
-                      { id: 'zoom', icon: ZoomIconScheduleIcon, label: 'Zoom' },
+                      { id: 'google_meet', icon: GoogleMeetIcon, label: t('integrations.google_meet.name', 'GMeet') },
+                      { id: 'teams', icon: TeamsIcon, label: t('integrations.teams.name', 'Teams') },
+                      { id: 'zoom', icon: ZoomIconScheduleIcon, label: t('integrations.zoom.name', 'Zoom') },
                       { id: 'slack', icon: SlackIcon, label: 'Slack' },
                       { id: 'custom', icon: MeetingLinkVideoIcon, label: 'Custom' },
                     ].map(p => (
                       <button
                         key={p.id}
                         type="button"
-                        onClick={() => setSelectedPlatform(p.id)}
+                        onClick={() => handlePlatformChange(p.id)}
                         className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${selectedPlatform === p.id
                           ? 'bg-blue-50 border-blue-500 text-blue-700 ring-1 ring-blue-500'
                           : 'bg-white border-gray-200 hover:bg-gray-50 text-gray-700'
@@ -1761,77 +2080,224 @@ export default function AddScheduleModal({
 
                   {/* GMeet Specific UI */}
                   {selectedPlatform === 'google_meet' ? (
-                    <div className="w-full">
-                      {googleAccounts.length > 0 ? (
-                        <div className="relative w-full">
-                          <Popover open={isAccountDropdownOpen} onOpenChange={setIsAccountDropdownOpen}>
-                            <PopoverTrigger asChild>
-                              <div className="flex items-center gap-2 w-full border border-gray-300 rounded-md bg-white px-3 py-2 cursor-pointer hover:bg-gray-50 h-10">
-                                {(() => {
-                                  const selectedAcc = googleAccounts.find(a => a.id.toString() === selectedGoogleAccountId);
-                                  if (selectedAcc) {
-                                    return (
-                                      <div className="flex items-center gap-2">
-                                        <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
-                                          {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
-                                        </div>
-                                        <span className="text-sm text-gray-900 truncate">{selectedAcc.email}</span>
-                                      </div>
-                                    )
-                                  }
-                                  return <span className="text-sm text-gray-500">{t('calendar.select_google_account', 'Select Google Account')}</span>
-                                })()}
-                                <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
-                                  Primary
-                                </span>
-                              </div>
-                            </PopoverTrigger>
-                            <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
-                              <div className="p-3 border-b">
-                                <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
-                              </div>
-                              <div className="max-h-[200px] overflow-y-auto">
-                                {googleAccounts.map(acc => (
-                                  <div
-                                    key={acc.id}
-                                    className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedGoogleAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
-                                    onClick={() => {
-                                      setSelectedGoogleAccountId(acc.id.toString())
-                                      setIsAccountDropdownOpen(false)
-                                    }}
-                                  >
-                                    <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
-                                      {acc.image ? (
-                                        <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
-                                      ) : (
-                                        (acc.name || acc.email).charAt(0).toUpperCase()
-                                      )}
-                                    </div>
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-2">
-                                        <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
-                                        {acc.is_default && (
-                                          <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
-                                            Primary
+                    isLoadingGoogleAccounts ? (
+                      <SelectSkeleton />
+                    ) : (
+                      <div className="w-full">
+                        {googleAccounts.length > 0 ? (
+                          <div className="relative w-full">
+                            <Popover open={isAccountDropdownOpen} onOpenChange={setIsAccountDropdownOpen}>
+                              <PopoverTrigger asChild>
+                                <div className="flex items-center gap-2 w-full border border-gray-300 rounded-md bg-white px-3 py-2 cursor-pointer hover:bg-gray-50 h-10">
+                                  {(() => {
+                                    const selectedAcc = googleAccounts.find(a => a.id.toString() === selectedGoogleAccountId);
+                                    if (selectedAcc) {
+                                      return (
+                                        <div className="flex items-center gap-2">
+                                          <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                            {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
+                                          </div>
+                                          <img src={GoogleMeetIcon} className="w-3.5 h-3.5" />
+                                          <span className="text-sm text-gray-900 truncate">
+                                            {selectedAcc.email}
                                           </span>
+                                        </div>
+                                      )
+                                    }
+                                    return <span className="text-sm text-gray-500">{t('calendar.select_google_account', 'Select Google Account')}</span>
+                                  })()}
+                                </div>
+                              </PopoverTrigger>
+                              <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                                <div className="p-3 border-b">
+                                  <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                                </div>
+                                <div className="max-h-[200px] overflow-y-auto">
+                                  {googleAccounts.map(acc => (
+                                    <div
+                                      key={acc.id}
+                                      className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedGoogleAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                      onClick={() => {
+                                        setSelectedGoogleAccountId(acc.id.toString())
+                                        setIsAccountDropdownOpen(false)
+                                      }}
+                                    >
+                                      <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                        {acc.image ? (
+                                          <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
+                                        ) : (
+                                          (acc.name || acc.email).charAt(0).toUpperCase()
                                         )}
                                       </div>
-                                      {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                      <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                          <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                          {acc.is_default && (
+                                            <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                              {t('common.default', 'Default')}
+                                            </span>
+                                          )}
+                                        </div>
+                                        {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                      </div>
                                     </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </PopoverContent>
-                          </Popover>
-                          <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link', 'A Google Meet link will be generated automatically.')}</p>
-                        </div>
+                                  ))}
+                                </div>
+                              </PopoverContent>
+                            </Popover>
+                            <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1"><Info className="w-[11px] h-[11px]" />{t('calendar.messages.will_generate_link', 'Meeting invitations will be sent from the selected connected account.')}</p>
+                          </div>
+                        ) : (
+                          <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                            {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
+                          </div>
+                        )}
+                      </div>
+                    )) : selectedPlatform === 'teams' ? (
+                      isLoadingOutlookAccounts ? (
+                        <SelectSkeleton />
                       ) : (
-                        <div className="text-sm text-gray-500 border border-dashed rounded-md p-3 bg-gray-50">
-                          {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
+                        <div className="w-full">
+                          {outlookAccounts.length > 0 ? (
+                            <div className="relative w-full">
+                              <Popover open={isOutlookAccountDropdownOpen} onOpenChange={setIsOutlookAccountDropdownOpen}>
+                                <PopoverTrigger asChild>
+                                  <div className="flex items-center justify-between w-full border border-gray-300 rounded-md bg-white px-3 py-2 cursor-pointer hover:bg-gray-50 h-10">
+                                    {(() => {
+                                      const selectedAcc = outlookAccounts.find(a => a.id.toString() === selectedOutlookAccountId);
+                                      if (selectedAcc) {
+                                        return (
+                                          <div className="flex items-center gap-2">
+                                            <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                              {selectedAcc.image ? <img src={selectedAcc.image} className="w-full h-full rounded-[4px] object-cover" /> : (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
+                                            </div>
+                                            <img src={TeamsIcon} className="w-3.5 h-3.5" />
+                                            <span className="text-sm text-gray-900 truncate">
+                                              {selectedAcc.email}
+                                            </span>
+                                          </div>
+                                        )
+                                      }
+                                      return <span className="text-sm text-gray-500">{t('calendar.select_outlook_account', 'Select Outlook Account')}</span>
+                                    })()}
+                                  </div>
+                                </PopoverTrigger>
+                                <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                                  <div className="p-3 border-b">
+                                    <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                                  </div>
+                                  <div className="max-h-[200px] overflow-y-auto">
+                                    {outlookAccounts.map(acc => (
+                                      <div
+                                        key={acc.id}
+                                        className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedOutlookAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                        onClick={() => {
+                                          setSelectedOutlookAccountId(acc.id.toString())
+                                          setIsOutlookAccountDropdownOpen(false)
+                                        }}
+                                      >
+                                        <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                          {acc.image ? (
+                                            <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
+                                          ) : (
+                                            (acc.name || acc.email).charAt(0).toUpperCase()
+                                          )}
+                                        </div>
+                                        <div className="min-w-0">
+                                          <div className="flex items-center gap-2">
+                                            <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                            {acc.is_default && (
+                                              <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                                Default
+                                              </span>
+                                            )}
+                                          </div>
+                                          {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </PopoverContent>
+                              </Popover>
+                              <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1"><Info className="w-[11px] h-[11px]" />{t('calendar.messages.will_generate_link_teams', 'Meeting invitations will be sent from the selected connected account.')}</p>
+                            </div>
+                          ) : (
+                            <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                              {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  ) : (
+                      )) : selectedPlatform === 'zoom' ? (
+                        isLoadingZoomAccounts ? (
+                          <SelectSkeleton />
+                        ) : (
+                          <div className="w-full">
+                            {zoomAccounts.length > 0 ? (
+                              <div className="relative w-full">
+                                <Popover open={isZoomAccountDropdownOpen} onOpenChange={setIsZoomAccountDropdownOpen}>
+                                  <PopoverTrigger asChild>
+                                    <div className="flex items-center justify-between w-full border border-gray-300 rounded-md bg-white px-3 py-2 cursor-pointer hover:bg-gray-50 h-10">
+                                      {(() => {
+                                        const selectedAcc = zoomAccounts.find(a => a.id.toString() === selectedZoomAccountId);
+                                        if (selectedAcc) {
+                                          return (
+                                            <div className="flex items-center gap-2">
+                                              <div className={`w-5 h-5 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                                {(selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()}
+                                              </div>
+                                              <img src={ZoomIconScheduleIcon} className="w-3.5 h-3.5" />
+                                              <span className="text-sm text-gray-900 truncate">
+                                                {selectedAcc.email}
+                                              </span>
+                                            </div>
+                                          )
+                                        }
+                                        return <span className="text-sm text-gray-500">{t('calendar.select_zoom_account', 'Select Zoom Account')}</span>
+                                      })()}
+                                    </div>
+                                  </PopoverTrigger>
+                                  <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                                    <div className="p-3 border-b">
+                                      <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                                    </div>
+                                    <div className="max-h-[200px] overflow-y-auto">
+                                      {zoomAccounts.map(acc => (
+                                        <div
+                                          key={acc.id}
+                                          className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedZoomAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                          onClick={() => {
+                                            setSelectedZoomAccountId(acc.id.toString())
+                                            setIsZoomAccountDropdownOpen(false)
+                                          }}
+                                        >
+                                          <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                            {(acc.name || acc.email).charAt(0).toUpperCase()}
+                                          </div>
+                                          <div className="min-w-0">
+                                            <div className="flex items-center gap-2">
+                                              <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                              {acc.is_default && (
+                                                <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                                  Default
+                                                </span>
+                                              )}
+                                            </div>
+                                            {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </PopoverContent>
+                                </Popover>
+                                <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1"><Info className="w-[11px] h-[11px]" />{t('calendar.messages.will_generate_link_zoom', 'Meeting invitations will be sent from the selected connected account.')}</p>
+                              </div>
+                            ) : (
+                              <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                                {t('calendar.errors.no_zoom_accounts', 'No Zoom accounts connected.')}
+                              </div>
+                            )}
+                          </div>
+                        )) : (
                     <div className="min-w-0 w-full">
                       <div className="flex items-center gap-2">
                         <div className="rounded px-2 py-2 bg-white border border-gray-300 flex items-center gap-2 w-full min-w-0">
@@ -1844,7 +2310,12 @@ export default function AddScheduleModal({
                           />
                         </div>
                       </div>
-                      {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
+                      {errors.meetingUrl && 
+                        <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                          <AlertCircle className='h-4 w-4' />
+                          {errors.meetingUrl}
+                        </p>
+                      }
                     </div>
                   )}
                 </div>
@@ -1852,7 +2323,7 @@ export default function AddScheduleModal({
             )}
 
             {/* Address for In Person */}
-            {locationType === 'In Person' && (
+            {locationType === 'In Person' && appointmentSource !== "Task Creation" && (
               <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
                 <div className="flex items-center gap-2 pt-0">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -1872,7 +2343,12 @@ export default function AddScheduleModal({
                       />
                     </div>
                   </div>
-                  {errors.person_address && <p className="text-xs text-red-600 mt-1">{errors.person_address}</p>}
+                  {errors.person_address && 
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.person_address}
+                    </p>
+                  }
                 </div>
               </div>
             )}
@@ -1893,7 +2369,12 @@ export default function AddScheduleModal({
                   aria-disabled={!selectedCalendarId}
                   className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
                 />
-                {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
+                {errors.description && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.description}
+                  </p>
+                }
               </div>
             </div>
 
@@ -2107,7 +2588,12 @@ export default function AddScheduleModal({
                     </div>
                   </div>
                 </div> */}
-                {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
+                {errors.date && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.date}
+                  </p>
+                }
               </div>
             </div>
 
@@ -2214,6 +2700,23 @@ export default function AddScheduleModal({
           </div>
         </div>
       </DialogContent>
-    </Dialog>
+
+      <AlertDialog open={detachDialogOpen} onOpenChange={setDetachDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("calendar.confirm_detach_title", "Detach Meeting?")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("calendar.confirm_detach_description", "Changing the platform will remove the existing meeting link. Are you sure?")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDetaching}>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); confirmDetach(); }} disabled={isDetaching} className="bg-red-600 hover:bg-red-700">
+              {isDetaching ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.continue")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Dialog >
   )
-}
+} 
