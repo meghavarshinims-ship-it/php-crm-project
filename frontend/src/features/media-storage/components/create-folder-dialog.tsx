@@ -108,7 +108,7 @@ export function CreateFolderDialog({
               value={folderName}
               onChange={(e) => handleFolderNameChange(e.target.value)}
               placeholder={t("assets.placeholder_folder_name")}
-              className={`border-gray-200 ${error ? 'border-red-500 focus-visible:ring-red-500/20' : ''}`}
+              className={`bg-white border-gray-200 ${error ? 'border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleCreate()

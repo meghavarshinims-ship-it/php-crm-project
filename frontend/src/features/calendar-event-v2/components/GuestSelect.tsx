@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Input } from "@/components/ui/input";
-import { X, Loader2 } from "lucide-react";
+import { X, Loader2, AlertCircle } from "lucide-react";
 // import { getContacts } from "@/api/contact"; // Using direct axios for cancellation now
 import { useTranslation } from "react-i18next";
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
@@ -113,6 +113,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                         if (!isOpen) setIsOpen(true);
                     }}
                     onFocus={() => setIsOpen(true)}
+                    className={` ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                 />
             </div>
 
@@ -194,7 +195,12 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                 ))}
             </div>
 
-            {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+            {error && 
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {error}
+                </p>
+            }
         </div>
     );
 }

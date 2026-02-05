@@ -141,7 +141,7 @@ export function RenameDialog({
                   ? t("assets.placeholder_folder_name")
                   : `${t("common.enter")} ${t("assets.file_name")}`
               }
-              className={`text-primary-700 ${error ? 'border-red-500 focus-visible:ring-red-500/20' : ''}`}
+              className={`text-primary-700 bg-white ${error ? 'border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleSave()
