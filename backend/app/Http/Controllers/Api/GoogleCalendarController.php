@@ -198,12 +198,19 @@ class GoogleCalendarController extends Controller
                 Log::error("Google Watch Setup Failed: " . $watchEx->getMessage());
             }
 
-            // Set as default if no default account exists
-            if (!Integration::where('provider', 'google_calendar')
-                    ->where('master_id', $userId)
-                    ->where('is_default', true)
-                    ->exists()
-            ) {
+            // Set as default if:
+            // 1. No default account exists
+            // 2. OR this is the first account being connected (count == 1)
+            $existingAccountsCount = Integration::where('provider', 'google_calendar')
+                ->where('master_id', $userId)
+                ->count();
+
+            $noDefaultExists = !Integration::where('provider', 'google_calendar')
+                ->where('master_id', $userId)
+                ->where('is_default', true)
+                ->exists();
+
+            if ($noDefaultExists || $existingAccountsCount == 1) {
                 Integration::where('provider', 'google_calendar')
                     ->where('master_id', $userId)
                     ->where('connected_account', $email)
