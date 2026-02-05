@@ -310,7 +310,8 @@
     "list_view": "Vue en liste",
     "grid_view": "Vue Grille",
     "address": "Adresse",
-    "placeholder_address": "entrer une adresse valide"
+    "placeholder_address": "entrer une adresse valide",
+    "continue": "Continuer"
   },
   "import_export": {
     "export": "Exporter",
@@ -366,6 +367,7 @@
     "failed_to_load_roles": "Échec du chargement des rôles",
     "search_failed": "Échec de la recherche",
     "error_loading_permission": "Erreur lors du chargement des permissions",
+    "failed_to_load_permissions": "Échec du chargement des permissions",
     "role_name_validation": "Veuillez entrer un nom de rôle",
     "permission_validation": "Veuillez sélectionner au moins une permission",
     "role_updated": "Rôle mis à jour",
@@ -443,8 +445,9 @@
     "newLeads": "Nouveaux Prospects",
     "totalRevenue": "Revenu Total",
     "salesPipeline": "Pipeline de Ventes",
-    "openTasks": "Tâches Ouvertes",
-    "leadSource": "Source du prospect gagné",
+    "openTasks": "Tâches",
+    "leadSource": "Pourcentage de victoires",
+    "lead_Source": "Source du prospect gagné",
     "recentActivity": "Activité Récente",
     "noTasksFound": "Aucune tâche trouvée",
     "noDataFound": "Aucune donnée trouvée",
@@ -469,7 +472,10 @@
       "lost": "Perdu",
       "abandoned": "Abandonné",
       "winPercentage": "Taux de Réussite"
-    }
+    },
+    "today": "Aujourd'hui",
+    "overdue": "En retard",
+    "upcoming": "À venir"
   },
   "menu": {
     "main_menu": "Menu Principal",
@@ -517,8 +523,8 @@
     "beta": "Bêta",
     "campaign": "Campagne",
     "customFields": "Champs Personnalisés",
-    "spendio": "Spendio",
-    "archestimely": "Arqueos de Tiempo"
+    "archestimely": "Arches Timely",
+    "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Changer le statut",
@@ -529,6 +535,12 @@
     "tags": "Tags",
     "date": "Date",
     "action": "Action",
+    "utm_source": "UTM Source",
+    "utm_medium": "UTM Medium",
+    "utm_campaign": "UTM Campaign",
+    "utm_term": "UTM Term",
+    "utm_content": "UTM Content",
+    "page_url": "Page URL",
     "delete": "Supprimer",
     "email": "Email",
     "clear_filter": "Effacer le filtre",
@@ -539,6 +551,9 @@
     "remove_tags": "Supprimer des étiquettes",
     "import": "Importer des contacts",
     "export": "Exporter des contacts",
+    "sync_shopify": "Synchroniser depuis Shopify",
+    "shopify_sync_success": "Contacts synchronisés depuis Shopify avec succès",
+    "shopify_sync_failed": "Échec de la synchronisation des contacts depuis Shopify",
     "bulk_actions": "Actions en masse",
     "filters": "Filtres",
     "advanced_filters": "Filtre avancé",
@@ -708,7 +723,7 @@
       "city_title": "Sélectionnez une ville",
       "zip": "Code Postal",
       "zip_title": "Entrez le code postal",
-      "dnd_all": "DND Tous les Canaux",
+      "dnd_all": "Ne pas déranger",
       "call_voice": "Appels & Messages Vocaux",
       "email": "Email",
       "text_msg": "Messages Textes",
@@ -1079,6 +1094,7 @@
     "edit_schedule": "Modifier l’horaire",
     "choose_calendar": "Choisir un calendrier",
     "select_calendar": "Sélectionner un calendrier",
+    "select_zoom_account": "Sélectionner un compte Zoom",
     "calendar": "Calendrier",
     "title_label": "Titre",
     "enter_title": "Entrez le titre",
@@ -1151,7 +1167,9 @@
       "meetingUrl": "L'URL de la réunion est obligatoire",
       "person_address": "L'adresse est obligatoire",
       "description": "La description est obligatoire",
-      "teamMember": "Le membre de l'équipe est obligatoire"
+      "teamMember": "Le membre de l'équipe est obligatoire",
+      "no_zoom_accounts": "Aucun compte Zoom connecté.",
+      "no_meeting_link_zoom": "Aucun lien de réunion renvoyé par Zoom"
     },
     "failed_to_fetch_appointment_details": "Échec de la récupération des détails du rendez-vous",
     "copy_link": "Copier le lien",
@@ -1282,8 +1300,15 @@
       "choose_location": "Choisir le lieu"
     },
     "messages": {
-      "meeting_link_generated": "Lien de réunion généré avec succès"
-    }
+      "meeting_link_generated": "Lien de réunion généré avec succès",
+      "will_generate_link": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné.",
+      "will_generate_link_teams": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné.",
+      "will_generate_link_zoom": "Les invitations à la réunion seront envoyées depuis le compte connecté sélectionné."
+    },
+    "detach_success": "Réunion détachée avec succès",
+    "detach_error": "Échec du détachement de la réunion",
+    "confirm_detach_title": "Détacher la réunion?",
+    "confirm_detach_description": "Changer la plateforme supprimera le lien de réunion existant. Êtes-vous sûr?"
   },
   "days": {
     "mon": "lun",
@@ -1671,6 +1696,7 @@
     "label_replied": "Répondu",
     "label_bounced": "Rejeté",
     "label_owner": "Propriétaire",
+    "label_created_by": "Créé par",
     "label_created_on": "Créé le",
     "label_updated_on": "Mis à jour le",
     "label_status": "Statut",
@@ -2055,7 +2081,7 @@
     "select_a_template": "Sélectionnez un modèle"
   },
   "software_integration": {
-    "connected_to_account": "Connected to {{account}}",
+    "connected_to_account": "Connecté à {{account}}",
     "title": "Intégration",
     "connect": "Connecter",
     "disconnect": "Déconnecter",
@@ -2132,7 +2158,26 @@
       "enter_twilio_from": "Entrez le numéro d’envoi Twilio",
       "enter_twilio_api_key": "Entrez la clé API Twilio",
       "enter_twilio_api_secret": "Entrez le secret API Twilio",
-      "enter_twilio_app_sid": "Entrez l’App SID Twilio"
+      "enter_twilio_app_sid": "Entrez l’App SID Twilio",
+      "connect_modal_title": "Connectez votre compte Twilio",
+      "connect_modal_desc": "Suivez ces étapes pour intégrer Twilio à notre CRM et commencer à communiquer avec vos clients via SMS et appels.",
+      "step_label_1": "Étape 1",
+      "step_label_2": "Étape 2",
+      "step_label_3": "Étape 3",
+      "step_1": "Comment connecter Twilio ?",
+      "step_1_detail": "Suivez ces étapes simples dans les paramètres de votre CRM :",
+      "step_1_sub_1": "1. Accédez à la page des Intégrations via le bouton ci-dessous.",
+      "step_1_sub_2": "2. Localisez la carte 'Twilio' dans la liste.",
+      "step_1_sub_3": "3. Cliquez sur 'Connecter' pour ouvrir la configuration.",
+      "step_1_sub_4": "4. Remplissez les champs requis depuis votre console Twilio.",
+      "fields_to_fill_title": "Champs Requis :",
+      "fields_list": "Account SID, Auth Token, From Number, API Key, API Secret et App SID.",
+      "step_2": "Trouvez vos identifiants Twilio",
+      "step_2_sub": "Connectez-vous à Twilio pour obtenir vos clés.",
+      "step_3": "Testez et vérifiez l'intégration",
+      "need_help": "Besoin d'aide ? Consultez le",
+      "integration_guide": "guide officiel de l'API Twilio.",
+      "open_integration_btn": "Aller à la page d'intégration"
     },
     "openai": {
       "name": "OpenAI",
@@ -2253,6 +2298,37 @@
       "sync_profile": "Synchroniser les liens du profil",
       "personal_profile": "Profil personnel",
       "business_profile": "Profil professionnel"
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Connectez votre boutique Shopify à Arches CRM pour synchroniser produits, clients et commandes de manière fluide.",
+      "connect_title": "Connecter Shopify",
+      "save_configuration": "Enregistrer la configuration",
+      "configuration_title": "Configuration Shopify",
+      "config_saved": "Configuration Shopify enregistrée !",
+      "config_deleted": "Configuration Shopify supprimée !",
+      "delete_failed": "Échec de la suppression de la configuration Shopify",
+      "api_key": "Clé API Shopify",
+      "api_secret": "Secret API Shopify",
+      "shop_domain": "Domaine de la boutique (ex: votre-boutique.myshopify.com)",
+      "access_token": "Jeton d'accès (optionnel)",
+      "enter_access_token": "Saisissez le jeton d'accès Shopify (optionnel)",
+      "api_key_required": "La clé API est requise",
+      "api_secret_required": "Le secret API est requis",
+      "shop_domain_required": "Le domaine de la boutique est requis",
+      "enter_api_key": "Entrer la clé API Shopify",
+      "enter_api_secret": "Entrer le secret API Shopify",
+      "enter_shop_domain": "Entrer le domaine de la boutique",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "confirm_disconnect_title": "Déconnecter Shopify",
+      "confirm_disconnect_desc": "Êtes-vous sûr de vouloir vous déconnecter de Shopify ?",
+      "continue": "Continuer",
+      "connected_successfully": "Shopify connecté avec succès",
+      "auth_cancelled": "Authentification annulée",
+      "auth_timeout": "Délai d'authentification expiré. Veuillez réessayer.",
+      "no_install_url": "Aucune URL d'installation reçue du serveur.",
+      "popup_blocked": "Popup bloqué. Veuillez autoriser les popups pour ce site."
     },
     "common": {
       "something_went_wrong": "Une erreur s'est produite",
@@ -2737,7 +2813,9 @@
     "ready": "Prêt",
     "title": "Titre",
     "updated_on": "Mis à jour le",
-    "updated_by": "Mis à jour par"
+    "updated_by": "Mis à jour par",
+    "failed_to_load": "Impossible de charger les dossiers de messagerie. Veuillez réessayer.",
+    "no_folder_found": "Aucun dossier de messagerie trouvé"
   },
   "inbox": {
     "emails_not_configured": "Compte de messagerie non configuré",
@@ -2879,7 +2957,7 @@
     "all": "Tout"
   },
   "assets": {
-    "header_assets": "Actifs",
+    "header_files": "Fichiers",
     "connect_storage": "Connectez Votre Stockage",
     "storage_desc": "Choisissez un fournisseur de stockage pour commencer la gestion des fichiers",
     "connect_google_drive": "Connecter Google Drive",
@@ -2917,6 +2995,8 @@
     "link_copied": "Lien copié dans le presse-papiers",
     "updated": "Fournisseur de stockage mis à jour vers: ",
     "downloading": "Téléchargement...",
+    "download_completed": "Téléchargement terminé",
+    "download_failed": "Échec du téléchargement",
     "folder_name_required": "Le nom du dossier est requis",
     "folder_name_exceeds": "Le nom du dossier ne peut pas dépasser 50 caractères",
     "capital_folder_name": "Le nom du dossier ne peut contenir que des lettres, des chiffres et des espaces"
@@ -3020,7 +3100,18 @@
       "opportunity_added_successfully": "Opportunité ajoutée avec succès",
       "label_stages": "Nombre d'Étapes",
       "no_contact_found": "Aucun contact trouvé",
-      "opportunity_add_error": "Echec de l'ajout de l'opportunité"
+      "opportunity_add_error": "Echec de l'ajout de l'opportunité",
+      "pipeline_setup_mode": "Mode de configuration des étapes",
+      "setup_mode_description": "Comment voulez-vous configurer les étapes ?",
+      "create_new_stages": "Créer de nouvelles étapes",
+      "copy_stages_from_existing": "Copier les étapes d'un pipeline existant",
+      "reuse_stages_help": "Vous pouvez réutiliser les étapes d'un pipeline existant pour gagner du temps et maintenir la cohérence.",
+      "select_pipeline_to_copy": "Sélectionnez un pipeline pour copier les étapes",
+      "select_existing_pipeline": "Sélectionner un pipeline existant",
+      "copy_warning": "Les étapes seront copiées. Les modifications n'affecteront pas le pipeline d'origine.",
+      "allow_editing_after_copy": "Autoriser l'édition des étapes après la copie",
+      "stages_imported_successfully": "{{count}} étapes importées de {{name}}",
+      "select_at_least_one_stage": "Veuillez sélectionner au moins une étape à copier"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",
@@ -3857,15 +3948,33 @@
   "integrations": {
     "google_meet": {
       "name": "Google Meet",
-      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
-      "connected_to": "Connected to {{account}}"
+      "description": "Connectez votre compte Google Meet pour planifier des réunions de manière transparente.",
+      "connected_to": "Connecté à {{account}}"
+    },
+    "teams": {
+      "name": "Microsoft Teams",
+      "description": "Connectez votre compte Microsoft pour planifier et gérer vos réunions Teams directement depuis le CRM.",
+      "connected_to": "Connecté à {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "Connectez votre compte Zoom pour programmer et gérer des réunions vidéo directement depuis le CRM.",
+      "connected_to": "Connecté à {{account}}"
     },
     "common": {
-      "connection_failed": "Connection failed",
-      "disconnection_failed": "Disconnection failed",
-      "disconnected_successfully": "Account disconnected",
-      "disconnected_all_successfully": "Signed out from all accounts",
-      "failed_sign_out_all": "Failed to sign out all"
+      "connection_failed": "Échec de la connexion",
+      "connected_successfully": "Compte connecté avec succès",
+      "disconnection_failed": "Échec de la déconnexion",
+      "disconnected_successfully": "Compte déconnecté",
+      "disconnected_all_successfully": "Déconnecté de tous les comptes",
+      "failed_sign_out_all": "Échec de la déconnexion de tous les comptes",
+      "delete_confirmation": "Confirmation de suppression",
+      "confirm_delete": "Êtes-vous sûr de vouloir supprimer cette configuration ?",
+      "cancel": "Annuler",
+      "something_went_wrong": "Une erreur s'est produite",
+      "manage_integration": "Gérer l'intégration",
+      "account": "Compte",
+      "accounts": "Comptes"
     },
     "whatsapp": {
       "name": "WhatsApp",
@@ -3927,6 +4036,47 @@
       "green": "VERT",
       "yellow": "JAUNE",
       "red": "ROUGE"
+    },
+    "slack": {
+      "name": "Slack",
+      "description": "Restez informé grâce aux notifications en temps réel et aux collaborations d'équipe en intégrant Slack."
+    },
+    "google_maps": {
+      "name": "Google Maps",
+      "description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires.",
+      "connect_title": "Connecter Google Maps",
+      "connect_description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires.",
+      "api_key": "Clé API Google Maps"
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Synchronisez les produits, les clients et les commandes de votre boutique Shopify en toute transparence avec votre CRM."
+    },
+    "stripe": {
+      "name": "Stripe",
+      "description": "Connectez Stripe pour un traitement des paiements sécurisé et efficace."
+    },
+    "gmail": {
+      "name": "Gmail",
+      "description": "Connectez votre compte Gmail pour envoyer et recevoir des e-mails directement dans le CRM."
+    },
+    "outlook": {
+      "name": "Outlook",
+      "description": "Connectez votre compte Outlook pour synchroniser vos e-mails et rester organisé."
+    },
+    "imap_smtp": {
+      "name": "IMAP et SMTP",
+      "description": "Connectez n'importe quel fournisseur de messagerie à l'aide des protocoles IMAP et SMTP pour un contrôle total."
+    },
+    "linqhive": {
+      "name": "Linqhive",
+      "description": "Connectez votre compte Linqhive pour synchroniser les données de profil et d'entreprise.",
+      "config_saved": "Configuration enregistrée avec succès",
+      "config_deleted": "Configuration supprimée avec succès",
+      "delete_failed": "Échec de la suppression de la configuration",
+      "personal_profile": "Profil Personnel",
+      "business_profile": "Profil Entreprise",
+      "sync_profile": "Synchroniser le Profil"
     }
   },
   "upload": {
