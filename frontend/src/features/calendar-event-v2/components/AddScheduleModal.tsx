@@ -18,7 +18,7 @@ import { useState, useEffect, ChangeEvent, useRef, useCallback } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, NotebookText, Map, Timer, Loader2, Search, Info } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer, Loader2, Search, Info, AlertCircle } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 import { createAppointment } from "../api/create-appointment"
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce"
@@ -1054,13 +1054,18 @@ export default function AddScheduleModal({
             </div>
             <div className="min-w-0 w-full">
               <Input
-                className="h-10 w-full"
                 placeholder={t("calendar.enter_title")}
                 value={title}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
                 disabled={!selectedCalendarId}
+                className={`w-full ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
               />
-              {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
+              {errors.title && 
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                  <AlertCircle className='h-4 w-4' />
+                  {errors.title}
+                </p>
+              }
             </div>
           </div>
 
@@ -1250,7 +1255,12 @@ export default function AddScheduleModal({
                     <SelectItem value="In Person">{t("calendar.in_person")}</SelectItem>
                   </SelectContent>
                 </Select>
-                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
+                {errors.location && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.location}
+                  </p>
+                }
               </div>
             </div>
           )}
@@ -1521,7 +1531,12 @@ export default function AddScheduleModal({
                         />
                       </div>
                     </div>
-                    {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
+                    {errors.meetingUrl && 
+                      <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.meetingUrl}
+                      </p>
+                    }
                   </div>
                 )}
               </div>
@@ -1549,7 +1564,12 @@ export default function AddScheduleModal({
                     />
                   </div>
                 </div>
-                {errors.person_address && <p className="text-xs text-red-600 mt-1">{errors.person_address}</p>}
+                {errors.person_address && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.person_address}
+                  </p>
+                }
               </div>
             </div>
           )}
@@ -1570,7 +1590,12 @@ export default function AddScheduleModal({
                 aria-disabled={!selectedCalendarId}
                 className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
               />
-              {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
+              {errors.description && 
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                  <AlertCircle className='h-4 w-4' />
+                  {errors.description}
+                </p>
+              }
             </div>
           </div>
 
@@ -1764,7 +1789,12 @@ export default function AddScheduleModal({
                   </>
                 ) : null}
               </div>
-              {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
+              {errors.date && 
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                  <AlertCircle className='h-4 w-4' />
+                  {errors.date}
+                </p>
+              }
             </div>
           </div>
 
@@ -1927,7 +1957,12 @@ export default function AddScheduleModal({
                     </SelectContent>
                   </Select>
                 )}
-                {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
+                {errors.calendarId && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.calendarId}
+                  </p>
+                }
               </div>
             </div>
 
@@ -1941,13 +1976,18 @@ export default function AddScheduleModal({
               </div>
               <div className="min-w-0 w-full">
                 <Input
-                  className="h-[36px] w-full"
+                  className={`w-full ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                   placeholder={t('calendar.enter_title')}
                   value={title}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
                   disabled={!selectedCalendarId}
                 />
-                {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
+                {errors.title && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.title}
+                  </p>
+                }
               </div>
             </div>
 
@@ -1994,7 +2034,12 @@ export default function AddScheduleModal({
                       <SelectItem value="In Person">{t('calendar.in_person')}</SelectItem>
                     </SelectContent>
                   </Select>
-                  {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
+                  {errors.location && 
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.location}
+                    </p>
+                  }
                 </div>
               </div>
             )}
@@ -2265,7 +2310,12 @@ export default function AddScheduleModal({
                           />
                         </div>
                       </div>
-                      {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
+                      {errors.meetingUrl && 
+                        <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                          <AlertCircle className='h-4 w-4' />
+                          {errors.meetingUrl}
+                        </p>
+                      }
                     </div>
                   )}
                 </div>
@@ -2293,7 +2343,12 @@ export default function AddScheduleModal({
                       />
                     </div>
                   </div>
-                  {errors.person_address && <p className="text-xs text-red-600 mt-1">{errors.person_address}</p>}
+                  {errors.person_address && 
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.person_address}
+                    </p>
+                  }
                 </div>
               </div>
             )}
@@ -2314,7 +2369,12 @@ export default function AddScheduleModal({
                   aria-disabled={!selectedCalendarId}
                   className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
                 />
-                {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
+                {errors.description && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.description}
+                  </p>
+                }
               </div>
             </div>
 
@@ -2528,7 +2588,12 @@ export default function AddScheduleModal({
                     </div>
                   </div>
                 </div> */}
-                {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
+                {errors.date && 
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.date}
+                  </p>
+                }
               </div>
             </div>
 

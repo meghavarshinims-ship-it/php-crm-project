@@ -128,7 +128,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                                 enableSearch
                                 inputProps={{
                                     name,
-                                    required: true,
+                                    //required: true,
                                     placeholder,
                                     autoFocus: false,
                                 }}
