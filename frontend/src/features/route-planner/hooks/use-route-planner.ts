@@ -50,6 +50,9 @@ export function useRoutePlanner() {
         const contact = meta.contact || {}
         const appId = app.id || meta.id
       
+        const latitude = contact.latitude ? parseFloat(contact.latitude) : 0;
+        const longitude = contact.longitude ? parseFloat(contact.longitude) : 0;
+        
         return {
           id: appId.toString(),
           name: contact.full_name || app.title || 'Unknown Contact',
@@ -57,8 +60,8 @@ export function useRoutePlanner() {
           address: meta.person_address || contact.address || 'No location provided',
           city: meta.city || (typeof contact.city === 'object' ? contact.city?.name : contact.city) || '',
           state: meta.state || (typeof contact.state === 'object' ? contact.state?.name : contact.state) || '',
-          lat: parseFloat(contact.latitude || '0'),
-          lng: parseFloat(contact.longitude || '0'),
+          lat: (latitude !== 0 && !isNaN(latitude)) ? latitude : null,
+          lng: (longitude !== 0 && !isNaN(longitude)) ? longitude : null,
           timeAvailability: {
             start: app.start_time || '09:00',
             end: app.end_time || '10:00',
@@ -204,13 +207,16 @@ export function useRoutePlanner() {
         const app = stop.appointment || {}
         const contact = stop.contact || {}
 
+        const latitude = contact.latitude ? parseFloat(contact.latitude) : 0;
+        const longitude = contact.longitude ? parseFloat(contact.longitude) : 0;
+
         return {
           id: stop.appointment_id?.toString() || `stop-${stop.id}`,
           name: contact.full_name || app.title || stop.meta?.name || 'Unknown',
           company: contact.company_name || 'N/A',
           address: contact.address || stop.meta?.address || 'N/A',
-          lat: parseFloat(contact.latitude || '0'),
-          lng: parseFloat(contact.longitude || '0'),
+          lat: (latitude !== 0 && !isNaN(latitude)) ? latitude : null,
+          lng: (longitude !== 0 && !isNaN(longitude)) ? longitude : null,
           timeAvailability: {
             start: app.start_time || '09:00',
             end: app.end_time || '10:00',
