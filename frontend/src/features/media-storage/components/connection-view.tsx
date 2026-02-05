@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LoaderCircle, Cloud } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { GoogleDriveIcon } from '@/components/icons/custom-icons'
@@ -81,7 +81,7 @@ export function ConnectionView() {
                 </Button>
                  )}
 
-                 {(parsedStorage === STORAGE_PROVIDERS.DROPBOX || parsedStorage === STORAGE_PROVIDERS.NONE || !parsedStorage) && (
+                 {/* {(parsedStorage === STORAGE_PROVIDERS.DROPBOX || parsedStorage === STORAGE_PROVIDERS.NONE || !parsedStorage) && (
                 <Button
                   onClick={() => storageProvider?.is_dropbox_connected 
                     ? handleSwitch(STORAGE_PROVIDERS.DROPBOX) 
@@ -99,7 +99,7 @@ export function ConnectionView() {
                   )}
                    {storageProvider?.is_dropbox_connected ? t("assets.switch_to_dropbox", "Switch to Dropbox") : t("assets.connect_dropbox", "Connect Dropbox")}
                 </Button>
-                 )}
+                 )} */}
               </>
             )}
           </div>

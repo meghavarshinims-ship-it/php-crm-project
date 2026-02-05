@@ -39,7 +39,7 @@ export default function StorageToggle({ loading, value, handleChange }: Props) {
         {t("assets.google_drive")}
       </ToggleGroupItem>
 
-      <ToggleGroupItem
+      {/*<ToggleGroupItem
         value={STORAGE_PROVIDERS.DROPBOX}
         aria-label='Dropbox'
         className='data-[state=on]:bg-primary data-[state=on]:text-primary-foreground flex items-center gap-2 px-4 py-2 transition shadow-md bg-muted text-[13px] sm:text-sm'
@@ -48,7 +48,7 @@ export default function StorageToggle({ loading, value, handleChange }: Props) {
           <Loader2 className='h-4 w-4 animate-spin' />
         ) : null}
         {t("assets.dropbox", "Dropbox")}
-      </ToggleGroupItem>
+      </ToggleGroupItem>*/}
     </ToggleGroup>
   )
 }

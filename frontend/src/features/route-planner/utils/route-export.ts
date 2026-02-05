@@ -145,8 +145,8 @@ const drawLabelValueWrapped = (
   yPosition += 10
 
   // Track previous location for distance calculation
-  let prevLat = userLocation.lat
-  let prevLng = userLocation.lng
+  let prevLat: any = userLocation.lat
+  let prevLng: any = userLocation.lng
 
   // Calculate average speed (km/min)
   // Default 40km/h (0.66 km/min) if validation fails
@@ -157,7 +157,7 @@ const drawLabelValueWrapped = (
 
   // Route stops
   route.order.forEach((leadId, index) => {
-    const lead = route.leads.find((l) => l.id === leadId)
+    const lead: any = route.leads.find((l) => l.id === leadId)
     if (!lead) return
 
     // Check if we need a new page
