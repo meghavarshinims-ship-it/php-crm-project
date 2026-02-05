@@ -335,11 +335,15 @@ Route::prefix('v1')->group(function () {
 
         Route::get('callback', [ShopifyController::class, 'callback']);
 
+
         // Webhook endpoint (must be public, no auth middleware)
         Route::post('webhooks/{identifier?}', [\App\Http\Controllers\Api\Shopify\ShopifyWebhookController::class, 'handle']);
     });
+    
+    // Magic session endpoint - must be outside auth:sanctum because the token is used to CREATE the session
+    Route::post('/magic-session', [AuthController::class, 'getMagicSessionData']);
+    
     Route::middleware('auth:sanctum')->group(function () {
-        Route::post('/magic-session', [AuthController::class, 'getMagicSessionData']);
         Route::prefix('workspace')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
         });
