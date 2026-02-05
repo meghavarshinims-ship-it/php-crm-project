@@ -5,8 +5,8 @@ export interface Lead {
   address: string
   city?: string
   state?: string
-  lat: number
-  lng: number
+  lat: number | null
+  lng: number | null
   timeAvailability: {
     start: string // HH:mm format
     end: string
