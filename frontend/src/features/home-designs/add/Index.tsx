@@ -23,8 +23,8 @@ function Index(): React.ReactElement {
   return (
     <EmployeesProvider>
       <PageHeader
+        className='border-b'
         showBackButton
-        hideSidebar
         backTo={`/${identifier}/home-designs/`}
       >
         <p className='text-lg font-semibold'>
@@ -32,6 +32,9 @@ function Index(): React.ReactElement {
         </p>
       </PageHeader>
       <Main className='px-4 py-4 bg-white'>
+        <div className='px-2 md:px-2 pr-4 lg:pr-0 lg:px-4 pb-0 block sm:hidden mb-4'>
+            <h1 className="text-lg md:text-lg lg:text-xl font-bold ">{isEditMode ? t('homeDesign.edit_home_design') : t('homeDesign.add_home_design')}</h1>
+        </div>
         {isEditMode ? (
           <Tabs defaultValue='homeDesign'>
             <div className='w-full'>
@@ -69,7 +72,7 @@ function Index(): React.ReactElement {
             </TabsContent>
           </Tabs>
         ) : (
-          <div className='py-6'>
+          <div className='py-0'>
             <HomeDesignsForm
               isEditMode={isEditMode}
               homeDesignId={homeDesignId}

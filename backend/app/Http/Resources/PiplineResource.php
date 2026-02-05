@@ -23,8 +23,8 @@ class PiplineResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $lang = auth()->user()->preferred_language ?? 'en';
-       
+        $lang = $request->get('lang', 'en');
+        $translate = $request->get('translation', false);       
         if ($this->view == 'list') {
             // List view with translation
             return [
@@ -83,8 +83,8 @@ class PiplineResource extends JsonResource
                     : null,
                 "created_at" => $this->created_at,
                 "updated_at" => $this->updated_at,
-                "formatted_created_at" => $this->created_at ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') : null,
-                "formatted_updated_at" => $this->updated_at ? refactorDateTimezone($this->updated_at, 'M d, Y h:i a') : null,
+                "formatted_created_at" => $this->created_at ? $this->created_at : null,
+                "formatted_updated_at" => $this->updated_at ? $this->updated_at : null,
             ];
         }
     }

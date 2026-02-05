@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { Contact } from '@/components/common-table/types/tableTypes'
 import { getContactColumns } from '@/components/common-table/columns/contactColumns'
 import { CommonTable } from '@/components/common-table/CommonTable'
@@ -23,7 +23,7 @@ import { ContactsApiResponse } from '@/api/contact';
 
 export function ContactTableSkeleton() {
     return (
-        <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
+        <Card className="w-full rounded-none shadow-none border-none ">
             <CardContent className="pl-1 md:pl-3 pr-0">
                 <div className="space-y-4 animate-pulse">
                     <div className="flex justify-between items-center">
@@ -33,14 +33,12 @@ export function ContactTableSkeleton() {
                             <div className="h-8 w-20 bg-gray-200 rounded" />
                         </div>
                     </div>
-
                     <div className="border rounded-lg overflow-hidden">
                         <div className="flex justify-between bg-gray-50 p-3">
                             {Array.from({ length: 5 }).map((_, i) => (
                                 <div key={i} className="h-4 w-28 bg-gray-200 rounded" />
                             ))}
                         </div>
-
                         {Array.from({ length: 6 }).map((_, rowIdx) => (
                             <div
                                 key={rowIdx}
@@ -55,7 +53,6 @@ export function ContactTableSkeleton() {
                             </div>
                         ))}
                     </div>
-
                     <div className="flex justify-between items-center mt-3">
                         <div className="h-4 w-32 bg-gray-200 rounded" />
                         <div className="flex gap-2">
@@ -76,7 +73,7 @@ export function ContactTableSkeleton() {
 function ContactTableContentSkeleton() {
     return (
         <div className="divide-y">
-            {[...Array(11)].map((_, row) => (
+            {[...Array(6)].map((_, row) => (
                 <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
                     {[...Array(6)].map((_, col) => (
                         <Skeleton key={col} className="h-4 w-24 bg-gray-200 rounded" />
@@ -103,16 +100,21 @@ export default function ContactTable() {
     const allSelected = contactData.length > 0 && contactData.every(d => selectedRows[d.id])
     const [sorting, setSorting] = useState({
         sortBy: 'created_at',
-        sortOrder: 'asc',
+        sortOrder: 'desc',
     });
     const searchedValue = useContactStore(state => state.searchedValue)
     const industryType = usePermissionStore((state) => state.industryType)
-    const [cursor, setCursor] = useState<string | null>(null);
-    const [offset, setOffset] = useState(0);
-    const [searchInput, setSearchInput] = useState('')
+    const cursor = useContactStore((state) => state.cursor)
+    const setCursor = useContactStore((state) => state.setCursor)
+    const offset = useContactStore((state) => state.offset)
+    const setOffset = useContactStore((state) => state.setOffset)
+    const [searchInput, setSearchInput] = useState(searchedValue)
+    const isFirstRender = useRef(true)
+    const lastFiltersRef = useRef<string | null>(null)
     const advancedFilter = useContactStore((state) => state.advancedFilters)
     const queryClient = useQueryClient();
-    const [limit, setLimit] = useState<number>(10);
+    const limit = useContactStore((state) => state.limit)
+    const setLimit = useContactStore((state) => state.setLimit)
 
     // ✅ Create a stable serialized version of advanced filters
     const advancedFiltersKey = useMemo(() =>
@@ -138,7 +140,7 @@ export default function ContactTable() {
     ]);
 
     // ✅ Memoize buildParams
-    const buildParams = useCallback((currentFilters: any, cursorValue?: string | null) => {
+    const buildParams = useCallback((currentFilters: any, cursorValue?: string | null, pageValue?: number) => {
         let params: any = {};
 
         if (currentFilters?.search) {
@@ -163,6 +165,8 @@ export default function ContactTable() {
 
         if (cursorValue) {
             params.cursor = cursorValue;
+        } else if (pageValue && pageValue > 1) {
+            params.page = pageValue;
         }
 
         if (currentFilters?.limit) {
@@ -172,14 +176,18 @@ export default function ContactTable() {
         return params;
     }, []);
 
+    // Calculate page from offset
+    const currentPage = Math.floor(offset / limit) + 1;
+
     const {
         data,
         isLoading,
         isFetching,
     } = useQuery<ContactsApiResponse>({
-        queryKey: ["contacts", cursor, filters, sorting, i18n.language],
+        // Include currentPage in queryKey so it refetches when offset changes even if cursor is null
+        queryKey: ["contacts", cursor, filters, sorting, i18n.language, currentPage],
         queryFn: async () => {
-            const params = buildParams(filters, cursor);
+            const params = buildParams(filters, cursor, currentPage);
             params.lang = i18n.language;
             params.order_by_field = sorting.sortBy;
             params.order_by = sorting.sortOrder;
@@ -201,16 +209,36 @@ export default function ContactTable() {
         }
     }, [contactRows]);
 
-    // ✅ Reset pagination when filters change
+    // ✅ Robust Reset pagination when filters change
     useEffect(() => {
-        setCursor(null);
-        setOffset(0);
+        const currentFiltersKey = JSON.stringify({
+            search: searchedValue,
+            selectedFilters: selectedFilters?.value,
+            selectedStatus: selectedStatus,
+            filterLabel: selectedFilters?.label,
+            advancedFilters: advancedFiltersKey,
+        });
+
+        // Skip first render and initialize ref
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            lastFiltersRef.current = currentFiltersKey;
+            return;
+        }
+
+        // Only reset if filters actually changed
+        if (lastFiltersRef.current !== currentFiltersKey) {
+            setCursor(null);
+            setOffset(0);
+            lastFiltersRef.current = currentFiltersKey;
+        }
     }, [
         searchedValue,
-        selectedFilters?.value,
+        selectedFilters,
         selectedStatus,
-        selectedFilters?.label,
         advancedFiltersKey,
+        setCursor,
+        setOffset
     ]);
 
     // ✅ Invalidate when contact details change
@@ -219,6 +247,19 @@ export default function ContactTable() {
             queryClient.invalidateQueries({ queryKey: ["contacts"] });
         }
     }, [isAnyThingChangedInContactDetails, queryClient]);
+
+    // ✅ Reset store when navigating away from contacts module
+    const resetState = useContactStore(state => state.resetState)
+    useEffect(() => {
+        return () => {
+            // Check if we are navigating COMPLETELY away from the contacts module
+            // We ignore sub-pages like /contacts/edit/ or /contacts/clientDetail
+            const isLeavingModule = !window.location.pathname.includes('/contacts');
+            if (isLeavingModule) {
+                resetState();
+            }
+        };
+    }, [resetState]);
 
     const toggleSelectAll = () => {
         const newState = allSelected
@@ -238,9 +279,19 @@ export default function ContactTable() {
 
     const handleSort = (
         field: string,
-        currentOrder: 'asc' | 'desc',
+        _currentOrder: 'asc' | 'desc',
     ) => {
-        const newOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+        let newOrder: 'asc' | 'desc' = 'asc';
+
+        if (field === sorting.sortBy) {
+            newOrder = sorting.sortOrder === 'asc' ? 'desc' : 'asc';
+        } else {
+            if (field === 'created_at' || field === 'last_contacted_at') {
+                newOrder = 'desc';
+            } else {
+                newOrder = 'asc';
+            }
+        }
 
         setSorting({ sortBy: field, sortOrder: newOrder });
         setCursor(null);

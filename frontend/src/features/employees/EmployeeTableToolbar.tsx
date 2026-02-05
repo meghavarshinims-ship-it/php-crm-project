@@ -49,10 +49,10 @@ const EmployeeTableToolbar = React.memo(() => {
     }, [searchInput]);
 
     return (
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between w-full pb-3 bg-white">
+        <div className="flex flex-col gap-4 md:flex-row lg:items-center lg:justify-between w-full pb-3 bg-white">
             <div className="flex flex-col sm:flex-row gap-2 sm:items-center w-full lg:w-auto">
                 {/* Search Field */}
-                <div className="relative w-full sm:w-72">
+                <div className="relative w-full sm:w-60">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
                     <input
                         type="text"

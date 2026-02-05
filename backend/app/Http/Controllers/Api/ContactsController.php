@@ -13,7 +13,7 @@ use App\Http\Resources\ContactEditResource;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Role as TenantRole;
 use App\Models\Tenant\SystemCount;
-use App\Models\Tenant\calendarAppointment;
+use App\Models\Tenant\CalendarAppointment;
 use Illuminate\Http\Request;
 use App\Services\ContactService;
 use App\Services\EmailSequenceService;
@@ -38,41 +38,42 @@ class ContactsController extends Controller
      */
     public function index(Request $request)
     {
+        
         $user = $request->user();
         $data = $request->all();
         $data['view'] = 'list';
-        
+
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $lang = $request->get('lang', 'en');
 
         $request->merge([
-                'translation' => true,
-                'lang' => $lang,
-            ]);
+            'translation' => true,
+            'lang' => $lang,
+        ]);
         $roleSlug = $user?->role?->slug;
         $s_data = Contact::with(['tags'])->applyFilters($data)
-        ->when($roleSlug == "general_user", function ($query) use ($user) {
-            //$query->where("agent_id", $user->id);
-        })
-        ->where('record_status', 1)
-        ->cursorPaginate($limit);
-       
+            ->when($roleSlug == "general_user", function ($query) use ($user) {
+                //$query->where("agent_id", $user->id);
+            })
+            ->where('record_status', 1)
+            ->cursorPaginate($limit);
+
         $take = 4; // limit of how many previous pages we want
         $pages = [];
         $currentCursor = $request->cursor;
         $lastId = Contact::where('record_status', 1)
-        ->orderBy('id', 'desc')
-        ->value('id');
-        
+            ->orderBy('id', 'desc')
+            ->value('id');
+
         while ($currentCursor && count($pages) < $take) {
             // Add cursor for this previous page
-            if(optional($s_data->previousCursor())->encode()!=$currentCursor){
+            if (optional($s_data->previousCursor())->encode() != $currentCursor) {
                 $decoded = json_decode(base64_decode($currentCursor), true);
-                $pages[((int)($lastId/$limit))-(int)($decoded['id']/$limit)] = $currentCursor;
+                $pages[((int)($lastId / $limit)) - (int)($decoded['id'] / $limit)] = $currentCursor;
             }
-           
+
             // Load previous page using the cursor
-             $prevPage = Contact::applyFilters($data)
+            $prevPage = Contact::applyFilters($data)
                 ->when($roleSlug == "general_user", function ($query) use ($user) {
                     //$query->where("agent_id", $user->id);
                 })
@@ -83,12 +84,12 @@ class ContactsController extends Controller
                     cursorName: 'cursor',
                     cursor: $currentCursor
                 );
-               
+
             // Navigate to previous pages iteratively
-            
+
             $currentCursor = $prevPage->previousCursor()?->encode();
         }
-        
+
         // Reverse the order → 1, 2 (ascending)
         //$pages = array_reverse($pages);
         return response()->json([
@@ -101,17 +102,16 @@ class ContactsController extends Controller
                 'per_page' => $s_data->perPage(),
                 'next_cursor' => optional($s_data->nextCursor())->encode(),
                 'prev_cursor' => optional($s_data->previousCursor())->encode(),
-                'paging' => $pages  
+                'paging' => $pages
             ],
             'links' => $this->buildCursorLinks($s_data, $request),
         ]);
-
     }
     public function listContacts(Request $request)
     {
         $user  = $request->user();
         $data  = $request->all();
-        $limit = min((int) $request->input('limit', config('crm.limit', 10)), 100); 
+        $limit = (int) $request->input('limit', config('crm.limit', 10));
         $lang  = $request->get('lang', 'en');
         $translate = $lang !== 'en';
 
@@ -124,43 +124,53 @@ class ContactsController extends Controller
         $roleSlug = $user?->role?->slug;
 
         // 🟢 Optimized Query Execution Strategy
-        
+
         // 1. Prepare Base Query (Filters only, NO sorting/eager loading yet)
         // We clone this BASE query for counting to avoid overhead of sorts/joins/selects
         $baseQuery = Contact::query()
-             // Base Conditions
+            // Base Conditions
             ->where('contacts.record_status', 1)
-             // Role Scoping
+            // Role Scoping
             ->when(
                 $roleSlug === 'general_user',
-                fn ($q) => $q->where('contacts.agent_id', $user->id)
+                fn($q) => $q->where('contacts.agent_id', $user->id)
             )->when($request->has('has_email') && $request->has_email == 'true', function ($query) {
-                 $query->whereNotNull('email')->where('email', '!=', '');
+                $query->whereNotNull('email')->where('email', '!=', '');
             });
-         
+
         // Apply Filters to Base Query
         $baseQuery->applyFilters($data);
-        
+
         // 2. Prepare Data Query (Add Selects, Eager Loads, Sorting)
+        $sortMap = [
+            'first_name' => 'contacts.first_name',
+            'last_name' => 'contacts.last_name',
+            'email' => 'contacts.email',
+            'phone' => 'contacts.phone_no',
+            'created_at' => 'contacts.created_at',
+            'last_contacted_at' => 'contacts.last_contacted_at',
+            'id' => 'contacts.id',
+        ];
+
         $dataQuery = clone $baseQuery;
         $dataQuery->select([
-                'contacts.id',
-                'contacts.first_name',
-                'contacts.last_name',
-                'contacts.email',
-                'contacts.phone_no',
-                'contacts.home_phone_no',
-                'contacts.office_no',
-                'contacts.status',
-                'contacts.priority',
-                'contacts.agent_id',
-                'contacts.created_at',
-                'contacts.updated_at',
-                'contacts.last_contacted_at',
-            ])
+            'contacts.id',
+            'contacts.first_name',
+            'contacts.last_name',
+            'contacts.email',
+            'contacts.phone_no',
+            'contacts.home_phone_no',
+            'contacts.office_no',
+            'contacts.status',
+            'contacts.priority',
+            'contacts.owner_id',
+            'contacts.created_at',
+            'contacts.updated_at',
+            'contacts.last_contacted_at',
+        ])
             ->with([
                 'agent' => function ($query) {
-                    $query->select('id', 'first_name', 'last_name', 'profile_picture')->withOnly([]); 
+                    $query->select('id', 'first_name', 'last_name', 'profile_picture')->withOnly([]);
                 },
                 'tags' => function ($query) {
                     $query->select('tags.id', 'tags.name')->wherePivot('deleted_at', null);
@@ -170,33 +180,40 @@ class ContactsController extends Controller
                         ->select('id', 'model_id', 'model_type', 'file_name', 'disk', 'collection_name');
                 }
             ])
-            ->orderBy('contacts.id', 'desc');
+            ->orderBy($sortMap[$request->get('order_by_field')] ?? 'contacts.created_at', $request->get('order_by', 'desc'));
 
         // 3. Execute Data Query
-        $contacts = $dataQuery->cursorPaginate($limit);
-
-        // 4. Execute Count Strategy
-        // Define trigger keys
-        $filterKeys = ['search', 'name', 'sell_through', 'lease_through', 'priorites', 'realtor', 'first_name', 'last_name', 'email', 'phone_no', 'tags'];
-        $hasFilters = collect($data)->only($filterKeys)->filter()->isNotEmpty();
-        $isRestrictedUser = ($roleSlug === 'general_user');
-        
-        $totalContacts = 0;
-
-        if ($hasFilters || $isRestrictedUser) {
-             // Smart Counting
-             $isFirstPage = empty($request->cursor);
-             
-             if ($isFirstPage && !$contacts->hasMorePages()) {
-                 // Optimization: If results fit on one page, just count the array
-                 $totalContacts = $contacts->count();
-             } else {
-                 // Optimization: Use the BASE query (no eager loads/sorts) for pure counting
-                 $totalContacts = $baseQuery->toBase()->count();
-             }
+        if ($request->has('page')) {
+            // Standard Pagination for random page access
+            $contacts = $dataQuery->paginate($limit);
+            $totalContacts = $contacts->total();
         } else {
-             // FAST PATH: Global cached count
-             $totalContacts = SystemCount::where('type', 'contact')->value('count') ?? 0;
+            // Cursor Pagination for sequential navigation (Default/Performance)
+            $contacts = $dataQuery->cursorPaginate($limit);
+
+            // 4. Execute Count Strategy (Only needed for cursor pagination)
+            // Define trigger keys
+            $filterKeys = ['search', 'name', 'sell_through', 'lease_through', 'priorites', 'realtor', 'first_name', 'last_name', 'email', 'phone_no', 'tags'];
+            $hasFilters = collect($data)->only($filterKeys)->filter()->isNotEmpty();
+            $isRestrictedUser = ($roleSlug === 'general_user');
+
+            $totalContacts = 0;
+
+            if ($hasFilters || $isRestrictedUser) {
+                // Smart Counting
+                $isFirstPage = empty($request->cursor);
+
+                if ($isFirstPage && !$contacts->hasMorePages()) {
+                    // Optimization: If results fit on one page, just count the array
+                    $totalContacts = $contacts->count();
+                } else {
+                    // Optimization: Use the BASE query (no eager loads/sorts) for pure counting
+                    $totalContacts = $baseQuery->toBase()->count();
+                }
+            } else {
+                // FAST PATH: Global cached count
+                $totalContacts = SystemCount::where('type', 'contact')->value('count') ?? 0;
+            }
         }
 
         // Transform response manually to avoid Resource overhead
@@ -204,7 +221,7 @@ class ContactsController extends Controller
         $items = collect($contacts->items())->map(function ($contact) use ($translate, $lang) {
             $firstName = $contact->first_name;
             $lastName = $contact->last_name;
-            
+
             if ($translate) {
                 if ($firstName) {
                     $firstName = DynamicTranslator::auto_translate($firstName, $lang);
@@ -226,11 +243,11 @@ class ContactsController extends Controller
                 "priority" => $contact->priority,
                 "profile" => $contact->profile,
                 // optimized formatting - only format if value exists
-                "formatted_created_at" => $contact->created_at ? 
-                    ($translate ? DynamicTranslator::auto_translate(refactorDateTimezone($contact->created_at, 'M d, Y h:i a'), $lang) : refactorDateTimezone($contact->created_at, 'M d, Y h:i a')) 
+                "created_at" => $contact->created_at ?
+                    ($translate ? DynamicTranslator::auto_translate($contact->created_at, $lang) : $contact->created_at)
                     : null,
-                "formatted_last_contacted_at" => $contact->last_contacted_at ? 
-                    ($translate ? DynamicTranslator::auto_translate(refactorDateTimezone($contact->last_contacted_at, 'M d, Y h:i a'), $lang) : refactorDateTimezone($contact->last_contacted_at, 'M d, Y h:i a')) 
+                "last_contacted_at" => $contact->last_contacted_at ?
+                    ($translate ? DynamicTranslator::auto_translate($contact->last_contacted_at, $lang) : $contact->last_contacted_at)
                     : null,
                 "agent" => $contact->agent ? [
                     "id" => $contact->agent->id,
@@ -253,10 +270,13 @@ class ContactsController extends Controller
             'data'    => $items,
             'meta'    => [
                 'per_page'    => $contacts->perPage(),
-                'next_cursor' => $contacts->nextCursor()?->encode(),
-                'prev_cursor' => $contacts->previousCursor()?->encode(),
-                'has_more'    => $contacts->hasMorePages(),
+                'next_cursor' => method_exists($contacts, 'nextCursor') ? $contacts->nextCursor()?->encode() : null,
+                'prev_cursor' => method_exists($contacts, 'previousCursor') ? $contacts->previousCursor()?->encode() : null,
+                'has_more'    => method_exists($contacts, 'hasMorePages') ? $contacts->hasMorePages() : ($contacts->currentPage() < $contacts->lastPage()),
                 'total_contacts' => (int) $totalContacts,
+                'total' => (int) $totalContacts,
+                'current_page' => method_exists($contacts, 'currentPage') ? $contacts->currentPage() : null,
+                'last_page' => method_exists($contacts, 'lastPage') ? $contacts->lastPage() : null,
             ],
             'links'   => [
                 'next' => $contacts->nextPageUrl(),
@@ -294,11 +314,11 @@ class ContactsController extends Controller
             );
         } catch (\Exception $e) {
             // Log the exception or handle it as needed
-            
-        }    
+
+        }
 
         // If tags exist, fire Add Contact Tag email
-        try {         
+        try {
             if ($request->tags && count($request->tags)) {
                 $this->emailSequenceService->triggerWelcomeEmails(
                     'Add Contact Tag',
@@ -308,9 +328,9 @@ class ContactsController extends Controller
             }
         } catch (\Exception $e) {
             // Log the exception or handle it as needed
-            
+
         }
-        
+
 
         return apiResponse(200, "Contact saved successfully", $contact);
     }
@@ -323,9 +343,9 @@ class ContactsController extends Controller
         $lang = $request->get('lang', 'en');
 
         $request->merge([
-                'translation' => true,
-                'lang' => $lang,
-            ]);
+            'translation' => true,
+            'lang' => $lang,
+        ]);
         $contact = new ContactResource($contact);
 
         return apiResponse(200, "Contact retrived successfully", $contact);
@@ -356,30 +376,29 @@ class ContactsController extends Controller
      */
     public function update(ContactRequest $request, Contact $contact)
     {
-        
-        if($request->dnd_mail == 1){
-            if($contact->dnd_mail == 0){
+
+        if ($request->dnd_mail == 1) {
+            if ($contact->dnd_mail == 0) {
                 try {
                     $this->emailSequenceService->triggerWelcomeEmails('Contact DND Mail', 'Contact', $contact->id);
                 } catch (\Exception $e) {
                     // Log the exception or handle it as needed
-                    
+
                 }
-               
-            }            
+            }
         }
         $contact = $contact->updateFromRequest($request);
-       
-        
+
+
 
         $contact = new ContactResource($contact);
         try {
             $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
         } catch (\Exception $e) {
             // Log the exception or handle it as needed
-            
+
         }
-       
+
 
         return apiResponse(200, "Contact updated successfully", $contact);
     }
@@ -447,7 +466,7 @@ class ContactsController extends Controller
 
     public function deleteContacts(DeleteContactsRequest $request)
     {
-        calendarAppointment::whereIn('contact_id', $request->ids)->delete();
+        CalendarAppointment::whereIn('contact_id', $request->ids)->delete();
 
         Contact::whereIn("id", $request->ids)->get()->each->delete();
 
@@ -502,6 +521,45 @@ class ContactsController extends Controller
             'current_page' => $request->get('page', 1),
             'limit' => $request->get('limit', 20)
         ];
+    }
+    public function getContactsForEmailCampaign(Request $request)
+    {
+        $perPage = (int) ($request->per_page ?? 100);
 
+        $query = Contact::where('record_status', 1);
+
+        if ($request->filled('daycount')) {
+            $daycount = (int) $request->daycount;
+            $query->where('created_at', '>=', now()->subDays($daycount)->startOfDay());
+        }
+
+        if ($request->filled('tag_ids')) {
+            $tagIds = is_array($request->tag_ids) ? $request->tag_ids : explode(',', $request->tag_ids);
+            $query->whereHas('tags', function ($q) use ($tagIds) {
+                $q->whereIn('tag_id', $tagIds);
+            });
+        }
+
+        $totalCount = (clone $query)->count();
+        $contacts = $query->orderBy('id', 'asc')->cursorPaginate($perPage);
+
+        // Setting the view to 'contact_list' for a lightweight response
+        $request->merge(['view' => 'contact_list']);
+
+        $data = [
+            'contacts' => ContactResource::collection($contacts),
+            'meta' => [
+                'total' => $totalCount,
+                'last_page' => ceil($totalCount / $perPage),
+                'next_cursor' => $contacts->nextCursor() ? $contacts->nextCursor()->encode() : null,
+                'prev_cursor' => $contacts->previousCursor() ? $contacts->previousCursor()->encode() : null,
+            ],
+            'links' => [
+                'next' => $contacts->nextPageUrl(),
+                'prev' => $contacts->previousPageUrl(),
+            ]
+        ];
+
+        return apiResponse(200, "Contacts for campaign retrieved successfully", $data);
     }
 }

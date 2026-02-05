@@ -75,7 +75,7 @@ const SalesMonthTable: React.FC = () => {
 
     return (
         <div className="w-full space-y-4">
-            <Card className="p-3 gap-0">
+            <Card className="p-3 gap-0 mb-0">
                 <SalesMonthToolbar
                     onDataFetched={handleDataFetched}
                     tableData={data}
@@ -140,7 +140,7 @@ const SalesMonthTable: React.FC = () => {
 
             {/* PAGINATION BELOW TABLE */}
             {total >= 0 && (
-                <div className="pb-4 pt-4">
+                <div className="pb-4 pt-0">
                     <Pagination
                         page={page}
                         total={total}

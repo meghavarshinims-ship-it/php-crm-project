@@ -58,11 +58,18 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\TimezoneController;
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
+use App\Http\Controllers\Api\EmailMarketingSequenceController;
+use App\Http\Controllers\Api\EmailMarketingSettingController;
 // use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
+use App\Http\Controllers\Api\MapsIntegrationController;
+use App\Http\Controllers\Api\GoogleCalendarController;
+use App\Http\Controllers\Api\OutlookCalendarController;
+use App\Http\Controllers\Api\ZoomController;
 use App\Http\Controllers\Api\GoogleDriveController;
+use App\Http\Controllers\Api\DropboxController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
 use App\Http\Controllers\Api\CalendarAppointmentController;
@@ -103,6 +110,7 @@ use App\Http\Controllers\Api\InvoiceController;
 
 use App\Http\Controllers\Api\EmailTemplateFolderController;
 use App\Http\Controllers\Api\FacebookController;
+use App\Http\Controllers\Api\Shopify\ShopifyController;
 use App\Http\Controllers\Api\Report\ReportController;
 use App\Http\Controllers\Api\DefaultEmailTemplateController;
 
@@ -138,7 +146,7 @@ Route::get('/fetch-leads', function () {
 
 Route::prefix('v1')->group(function () {
 
-    
+
 
     Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
     //----------------------------------
@@ -147,10 +155,21 @@ Route::prefix('v1')->group(function () {
 
 
 
+    Route::get('/magic-login', [AuthController::class, 'magicLogin'])->name('magic.login');
+
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
 
     Route::post("employee-set-password", [EmployeePasswordController::class, 'reset']);
+
+    Route::get('google-calendar/callback', [GoogleCalendarController::class, 'callback']);
+    Route::get('outlook-calendar/callback', [OutlookCalendarController::class, 'callback']);
+    Route::get('zoom/callback', [ZoomController::class, 'callback']);
+    Route::post('zoom/webhook', [\App\Http\Controllers\Api\ZoomWebhookController::class, 'handle']);
+    Route::post('google-calendar/webhook', [\App\Http\Controllers\Api\GoogleCalendarWebhookController::class, 'handle']);
+    Route::post('outlook-calendar/webhook', [\App\Http\Controllers\Api\OutlookCalendarWebhookController::class, 'handle']);
+    Route::get('slack/callback', [\App\Http\Controllers\Api\SlackMeetingController::class, 'callback']);
+    Route::get('dropbox/callback', [DropboxController::class, 'callback']);
 
     Route::prefix('dropdown')->group(function () {
         Route::get('/communities', [DropdownController::class, 'communities']);
@@ -171,6 +190,8 @@ Route::prefix('v1')->group(function () {
         Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
         Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
         Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
+        Route::get('/{id}/contacts', [CompanyController::class, 'getContacts']);
+        Route::get('/{id}/login-url', [CompanyController::class, 'getLoginUrl']);
     });
     // Company registration\
     Route::get('/companies', [CompanyController::class, 'list']);
@@ -193,7 +214,7 @@ Route::prefix('v1')->group(function () {
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     Route::post('/it-matrix/login', [\App\Http\Controllers\Api\ItMatrixController::class, 'login']);
-     Route::post('/it-matrix/import-matrix', [\App\Http\Controllers\Api\ItMatrixController::class, 'importMatrix']);
+    Route::post('/it-matrix/import-matrix', [\App\Http\Controllers\Api\ItMatrixController::class, 'importMatrix']);
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
 
@@ -205,6 +226,8 @@ Route::prefix('v1')->group(function () {
     Route::get('calendars/details', [CalendarController::class, 'getCalendarsDetails']);
 
     Route::get('/invoice/list', [InvoiceController::class, 'index']);
+    Route::get('/invoice/getlist', [InvoiceController::class, 'getlist']);
+
     Route::post('/invoice/create', [InvoiceController::class, 'store']);
     Route::get('/invoice/{id}', [InvoiceController::class, 'show']);
     Route::put('/invoice/update/{id}', [InvoiceController::class, 'update']);
@@ -305,29 +328,102 @@ Route::prefix('v1')->group(function () {
 
     // after login
     Route::prefix('workspace')->group(function () {
-            Route::get('/callback/{type}', [MailController::class, 'callback']);
+        Route::get('/callback/{type}', [MailController::class, 'callback']);
     });
+    // Shopify OAuth Routes (Public - No Authentication Required)
+    Route::prefix('shopify')->group(function () {
+
+        Route::get('callback', [ShopifyController::class, 'callback']);
+
+
+        // Webhook endpoint (must be public, no auth middleware)
+        Route::post('webhooks/{identifier?}', [\App\Http\Controllers\Api\Shopify\ShopifyWebhookController::class, 'handle']);
+    });
+    
+    // Magic session endpoint - must be outside auth:sanctum because the token is used to CREATE the session
+    Route::post('/magic-session', [AuthController::class, 'getMagicSessionData']);
+    
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('workspace')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
-            
         });
-       
+
+        Route::prefix('google-calendar')->group(function () {
+            Route::get('redirect', [GoogleCalendarController::class, 'redirect']);
+            Route::get('status', [GoogleCalendarController::class, 'status']);
+            Route::post('disconnect', [GoogleCalendarController::class, 'disconnect']);
+
+            Route::get('connected-accounts', [GoogleCalendarController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [GoogleCalendarController::class, 'setDefaultAccount']);
+
+            Route::post('create-meeting', [GoogleCalendarController::class, 'createMeeting']);
+            Route::post('create-meeting-advanced', [GoogleCalendarController::class, 'createMeetingAdvanced']);
+
+            Route::get('calendars', [GoogleCalendarController::class, 'listCalendars']);
+            Route::get('events', [GoogleCalendarController::class, 'listEvents']);
+        });
+
+        Route::prefix('outlook-calendar')->group(function () {
+            Route::get('redirect', [OutlookCalendarController::class, 'redirect']);
+            Route::get('status', [OutlookCalendarController::class, 'status']);
+            Route::post('disconnect', [OutlookCalendarController::class, 'disconnect']);
+
+            Route::get('connected-accounts', [OutlookCalendarController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [OutlookCalendarController::class, 'setDefaultAccount']);
+
+            Route::post('create-meeting', [OutlookCalendarController::class, 'createMeeting']);
+            Route::patch('update-meeting/{meetingId}', [OutlookCalendarController::class, 'updateMeeting']);
+            Route::delete('delete-meeting/{meetingId}', [OutlookCalendarController::class, 'deleteMeeting']);
+        });
+
+        Route::prefix('slack')->group(function () {
+            Route::get('redirect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'redirect']);
+            Route::get('status', [\App\Http\Controllers\Api\SlackMeetingController::class, 'status']);
+            Route::post('disconnect', [\App\Http\Controllers\Api\SlackMeetingController::class, 'disconnect']);
+
+            Route::get('connected-accounts', [\App\Http\Controllers\Api\SlackMeetingController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [\App\Http\Controllers\Api\SlackMeetingController::class, 'setDefaultAccount']);
+
+            Route::post('create-meeting', [\App\Http\Controllers\Api\SlackMeetingController::class, 'createMeeting']);
+        });
+
+        Route::prefix('zoom')->group(function () {
+            Route::get('redirect', [ZoomController::class, 'redirect']);
+            Route::get('status', [ZoomController::class, 'status']);
+            Route::post('disconnect', [ZoomController::class, 'disconnect']);
+
+            Route::get('connected-accounts', [ZoomController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [ZoomController::class, 'setDefaultAccount']);
+
+            Route::post('create-meeting', [ZoomController::class, 'createMeeting']);
+            Route::patch('update-meeting/{meetingId}', [ZoomController::class, 'updateMeeting']);
+            Route::delete('delete-meeting/{meetingId}', [ZoomController::class, 'deleteMeeting']);
+        });
+
 
         Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
-         Route::prefix('whatapp-sequences')->group(function () {
-            Route::post('/{id}', [EmailSequenceController::class, 'whatapp']); 
+        Route::prefix('whatapp-sequences')->group(function () {
+            Route::post('/{id}', [EmailSequenceController::class, 'whatapp']);
         });
         Route::prefix('custom-folders')->group(function () {
+            Route::get('/all', [CustomFolderController::class, 'indexByType']);
             Route::get('/types', [CustomFolderController::class, 'getTypes']);
             Route::post('/restore/{id}', [CustomFolderController::class, 'restore']);
+            Route::put('/bulk-update', [CustomFolderController::class, 'bulkUpdate']);
+            Route::delete('/bulk-delete', [CustomFolderController::class, 'bulkDelete']);
+            Route::patch('/bulk-restore', [CustomFolderController::class, 'bulkRestore']);
             Route::get('/trashed', [CustomFolderController::class, 'onlyDeleted']);
+            Route::get('/home-types', [CustomFolderController::class, 'getHomeTypes']);
         });
         Route::apiResource('custom-folders', CustomFolderController::class);
 
         Route::prefix('custom-folder-fields')->group(function () {
             Route::post('/restore/{id}', [CustomFolderFieldController::class, 'restore']);
+            Route::put('/bulk-update', [CustomFolderFieldController::class, 'bulkUpdate']);
+            Route::delete('/bulk-delete', [CustomFolderFieldController::class, 'bulkDelete']);
+            Route::patch('/bulk-restore', [CustomFolderFieldController::class, 'bulkRestore']);
             Route::get('/trashed', [CustomFolderFieldController::class, 'onlyDeleted']);
+            Route::post('/bulk-update-custom-folder', [CustomFolderFieldController::class, 'bulkUpdateCustomFolder']);
         });
         Route::apiResource('custom-folder-fields', CustomFolderFieldController::class);
 
@@ -397,6 +493,12 @@ Route::prefix('v1')->group(function () {
             Route::delete('/{id}', [WorkspaceIntegrationController::class, 'deleteIntegration']);
         });
 
+        Route::prefix('integrations/maps')->group(function () {
+            Route::get('config', [MapsIntegrationController::class, 'getConfig']);
+            Route::post('google', [MapsIntegrationController::class, 'connectGoogle']);
+            Route::post('google/disconnect', [MapsIntegrationController::class, 'disconnectGoogle']);
+        });
+
         Route::prefix('email-settings')->group(function () {
             Route::post('/save', [EmailCampaignSettingController::class, 'saveEmailSettings']);
             Route::put('/update/{id}', [EmailCampaignSettingController::class, 'updateEmailSettings']);
@@ -410,6 +512,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/save', [ImapSmtpIntegrationController::class, 'store']);
             Route::put('/update/{id}', [ImapSmtpIntegrationController::class, 'update']);
             Route::delete('/delete/{id}', [ImapSmtpIntegrationController::class, 'destroy']);
+            Route::post('/test-connection', [ImapSmtpIntegrationController::class, 'testConnection']);
         });
 
         Route::post("share-pipeline", [PiplineController::class, "share"]);
@@ -469,9 +572,9 @@ Route::prefix('v1')->group(function () {
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
         Route::get('/employee-list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
-        
+
         Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeDropdown']);
-        
+
         Route::get('/employees/sales_agents', [\App\Http\Controllers\Api\EmployeeController::class, 'listSalesAgents']);
         Route::get('/employees/supervisors', [\App\Http\Controllers\Api\EmployeeController::class, 'listSupervisors']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
@@ -558,7 +661,7 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::get("notification-count", [NotificationController::class, "notificationCount"]);
-        
+
         //Notifications Routes
         Route::prefix('notifications')->group(function () {
             // List all notifications with filters + pagination
@@ -637,7 +740,7 @@ Route::prefix('v1')->group(function () {
         Route::apiResource("home-designs-status", HomeDesignStatusController::class);
 
 
-                // Products
+        // Products
         //----------------------------------
         Route::get("products/list", [ProductController::class, "list"]);
         Route::post("delete-products", [\App\Http\Controllers\Api\ProductController::class, "deleteProducts"]);
@@ -651,7 +754,7 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get("contacts/geocoded", [\App\Http\Controllers\Api\GeocodedContactsController::class, "index"]);
 
-        
+
         // Model Homes
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
@@ -791,21 +894,23 @@ Route::prefix('v1')->group(function () {
 
         // Contacts Routes
         //----------------------------------
+        Route::get('/contacts/email-campaign', [ContactsController::class, 'getContactsForEmailCampaign']);
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
         Route::get('/contacts_list', [ContactsController::class, 'listContacts']);
         Route::get('/edit_contact_details/{contact}', [ContactsController::class, 'showForEdit']);
         Route::get('/contacts_dropdown', [ContactsController::class, 'contactsDropdown']);
         Route::get('/appointment_list', [CalendarAppointmentController::class, 'appointment_list']);
 
-         Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
+        Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
         Route::post('/contacts-upload-file', [ContactUploadController::class, 'store']);
-       // Route::get('/contacts-upload-mapping/{upload_id}', [ContactUploadController::class, 'getMappingArray']);
+        // Route::get('/contacts-upload-mapping/{upload_id}', [ContactUploadController::class, 'getMappingArray']);
         Route::post('/contacts-upload-mapping-save/{upload_id}', [ContactUploadController::class, 'savemapping']);
         Route::get('/contact-uploads/{upload_id}/logs', [ContactUploadController::class, 'getUploadLogs']);
         Route::get('/contact-download-logs/{upload_id}', [ContactUploadController::class, 'downloadCsv']);
 
         // contact list api
         Route::get('/contacts-emails', [ContactsController::class, 'getContactEmailsForDropdown']);
+
 
         // Add Contact Documents
         //----------------------------------
@@ -909,7 +1014,7 @@ Route::prefix('v1')->group(function () {
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
         Route::get('calendar-appointment-list', [CalendarAppointmentController::class, 'list']);
         Route::get('calendar-appointment/{id}/details', [CalendarAppointmentController::class, 'showDetail']);
-              // Get single appointment
+        // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
@@ -918,6 +1023,7 @@ Route::prefix('v1')->group(function () {
         Route::put('calendar-appointment/{id}', [CalendarAppointmentController::class, 'update']); // Edit/Update
         Route::put('calendar-appointment/event/{id}', [CalendarAppointmentController::class, 'updateEventAppointment']);
         Route::delete('calendar-appointment/{id}', [CalendarAppointmentController::class, 'destroy']); // Delete
+        Route::post('calendar-appointment/{id}/detach-meeting-platform', [CalendarAppointmentController::class, 'detachMeetingPlatform']);
 
 
         // Languages
@@ -963,6 +1069,8 @@ Route::prefix('v1')->group(function () {
         // Get Business Profile
         //----------------------------------
         Route::get("business-profile", [BusinessProfileController::class, "getBusinessProfile"]);
+        Route::get("business-profile-list", [BusinessProfileController::class, "getBusinessProfileList"]);
+
         Route::get("get-company-name/{lang}", [BusinessProfileController::class, "getCompanyName"]);
 
         // Get Business Logo
@@ -1005,8 +1113,22 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::delete("opportunity-attachments/{opportunity}", [OpportunityAttachmentsController::class, "removeAttachments"]);
 
-        // Email Marketing Statistics
-        Route::get('/email-marketing/statistics', [EmailMarketingController::class, 'getStatistics']);
+        // Email Marketing
+        Route::get('email-marketing/statistics', [EmailMarketingController::class, 'getStatistics']);
+        Route::post('email-marketing/{email_marketing}/toggle-status', [EmailMarketingController::class, 'toggleStatus']);
+        Route::post('email-marketing/{email_marketing}/update-schedule', [EmailMarketingController::class, 'updateSchedule']);
+        Route::post('email-marketing/{email_marketing}/update-settings', [EmailMarketingController::class, 'updateSettings']);
+        Route::get('email-marketing/report', [EmailMarketingController::class, 'getreport']);
+        Route::apiResource('email-marketing', EmailMarketingController::class);
+
+        // Email Marketing Sequences
+        Route::prefix('email-marketing-sequences')->group(function () {
+            Route::get('/', [EmailMarketingSequenceController::class, 'index']);
+            Route::post('bulk-sync', [EmailMarketingSequenceController::class, 'bulkSync']);
+        });
+
+        // Email Marketing Settings
+        Route::apiResource('email-marketing-settings', EmailMarketingSettingController::class);
 
         // Email Campaigns
         Route::apiResource('email-campaigns', EmailCampaignController::class);
@@ -1057,7 +1179,8 @@ Route::prefix('v1')->group(function () {
 
         // Google drive endpoints
         //----------------------------------
-        Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
+        Route::get('google-drive-integration', [GoogleConnectController::class, 'connect'])->name('google.drive.connect');
+        Route::get('google-connect', [GoogleConnectController::class, 'redirect']);
         Route::post('/drive-disconnect', [GoogleDriveController::class, 'disconnectProvider']);
 
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
@@ -1076,6 +1199,24 @@ Route::prefix('v1')->group(function () {
         Route::get('google-drive/account-email', [GoogleDriveController::class, 'getConnectedAccountEmail']);
         Route::put('google-drive/rename/{id}', [GoogleDriveController::class, 'rename']);
         Route::get('google-drive/breadcrumbs', [GoogleDriveController::class, 'breadcrumbs']);
+
+        // Dropbox
+        Route::get('dropbox-integration', [DropboxController::class, 'connect'])->name('dropbox.connect');
+        Route::get('dropbox/auth-url', [DropboxController::class, 'getAuthUrl']);
+        Route::get('dropbox/list', [DropboxController::class, 'listFiles']);
+        Route::get('dropbox/list-folder', [DropboxController::class, 'listFolders']);
+        Route::get('dropbox/trash', [DropboxController::class, 'listTrash']);
+        Route::post('dropbox/restore/{id}', [DropboxController::class, 'restore'])->where('id', '.*');
+        Route::delete('dropbox/delete/{id}', [DropboxController::class, 'delete'])->where('id', '.*');
+        Route::delete('dropbox/hard-delete/{id}', [DropboxController::class, 'hardDelete'])->where('id', '.*');
+
+        // New routes for Dropbox
+        Route::post('dropbox/folder', [DropboxController::class, 'createFolder']);
+        Route::post('dropbox/upload', [DropboxController::class, 'upload']);
+        Route::post('dropbox/chunk-upload', [DropboxController::class, 'chunkUpload']);
+        Route::match(['post', 'put'], 'dropbox/rename/{id}', [DropboxController::class, 'rename'])->where('id', '.*');
+        Route::get('dropbox/view/{id}', [DropboxController::class, 'viewFile'])->where('id', '.*');
+        Route::get('dropbox/download/{id}', [DropboxController::class, 'downloadFile'])->where('id', '.*'); // Use wildcard for path
 
 
         Route::post('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'store']);
@@ -1199,9 +1340,9 @@ Route::prefix('v1')->group(function () {
         // Outlook endpoints
         //----------------------------------
         Route::get('/connected-account', [EmailLogController::class, 'getConnectedAccount']);
-        Route::post('/sign-out-all-account', [EmailLogController::class,'signOutAllAccount']);
-        Route::post('/disconnect-selected-account', [EmailLogController::class,'disconnectSelectedAcc']);
-        Route::post('/activate-email', [EmailLogController::class,'activateEmail']);
+        Route::post('/sign-out-all-account', [EmailLogController::class, 'signOutAllAccount']);
+        Route::post('/disconnect-selected-account', [EmailLogController::class, 'disconnectSelectedAcc']);
+        Route::post('/activate-email', [EmailLogController::class, 'activateEmail']);
         Route::get('/outlook/auth-url', [OutlookController::class, 'getAuthUrl']);
         Route::get('/outlook/integration', [OutlookController::class, 'getOutlookIntegration']);
         Route::delete('/outlook/integration', [OutlookController::class, 'deleteOutlookIntegration']);
@@ -1228,11 +1369,13 @@ Route::prefix('v1')->group(function () {
         Route::patch('gallery-categories/{id}/mark-non-default', [GalleryCategoryController::class, 'markAsNonDefault']);
 
         // Stripe Connect routes
-        Route::prefix('stripe')->group(function () {
-            Route::get('/connect', [StripeConnectController::class, 'connect']);
-            Route::get('/connect/status', [StripeConnectController::class, 'status']);
-            Route::post('/connect/disconnect', [StripeConnectController::class, 'disconnect']);
-        });
+        Route::prefix('stripe')
+            ->group(function () {
+                Route::get('/connect', [StripeConnectController::class, 'connect']);
+                Route::get('/connect/status', [StripeConnectController::class, 'status']);
+                Route::post('/connect/disconnect', [StripeConnectController::class, 'disconnect']);
+                Route::get('/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+            });
 
         // Ninja Support URL
         //----------------------------------
@@ -1254,8 +1397,56 @@ Route::prefix('v1')->group(function () {
 
         Route::get('facebookconnect/integration', [FacebookController::class, 'getFacebookIntegration']);
         Route::delete('facebookconnect/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+
+        // Shopify Integration (Authenticated Routes)
+        Route::prefix('shopify')->group(function () {
+            //install 
+            Route::get('install', [ShopifyController::class, 'install']);
+
+
+            // Customers
+            Route::get('customers', [ShopifyController::class, 'getCustomers']);
+            Route::post('customers', [ShopifyController::class, 'storeCustomer']);
+            Route::put('customers/{customerId}', [ShopifyController::class, 'updateCustomer']);
+            Route::delete('customers/{customerId}', [ShopifyController::class, 'deleteCustomer']);
+
+            // Products
+            Route::get('products', [ShopifyController::class, 'getProducts']);
+            Route::post('products', [ShopifyController::class, 'storeProduct']);
+            Route::put('products/{productId}', [ShopifyController::class, 'updateProduct']);
+            Route::delete('products/{productId}', [ShopifyController::class, 'deleteProduct']);
+
+            // Orders
+            Route::get('orders', [ShopifyController::class, 'getOrders']);
+            Route::post('orders', [ShopifyController::class, 'storeOrder']);
+            Route::put('orders/{orderId}', [ShopifyController::class, 'updateOrder']);
+            Route::delete('orders/{orderId}', [ShopifyController::class, 'deleteOrder']);
+
+            // Payments & Transactions
+            Route::get('orders/{orderId}/transactions', [ShopifyController::class, 'getTransactions']);
+            Route::post('orders/{orderId}/transactions', [ShopifyController::class, 'createTransaction']);
+            Route::post('orders/{orderId}/capture', [ShopifyController::class, 'capturePayment']);
+            Route::post('orders/{orderId}/refund', [ShopifyController::class, 'refundPayment']);
+            Route::post('orders/{orderId}/void', [ShopifyController::class, 'voidPayment']);
+
+            // Webhook Management
+            Route::post('webhooks/register', [ShopifyController::class, 'registerWebhooks']);
+            Route::get('{id}/webhooks', [ShopifyController::class, 'listWebhooks']);
+            Route::delete('{id}/webhooks/{webhookId}', [ShopifyController::class, 'deleteWebhook']);
+
+            // Shop Management
+            Route::post('/', [ShopifyController::class, 'store']);
+            Route::get('/', [ShopifyController::class, 'index']);
+            Route::get('{id}', [ShopifyController::class, 'show']);
+            Route::delete('{id}', [ShopifyController::class, 'destroy']);
+        });
     });
+
+    Route::get('dropbox/thumbnail', [DropboxController::class, 'thumbnail'])->name('api.dropbox.thumbnail');
+    Route::get('dropbox/share/{id}', [DropboxController::class, 'share'])->name('api.dropbox.share')->where('id', '.*');
 });
+
+
 
 Route::get('google-callback', [GoogleConnectController::class, 'callback'])->name('google.drive.callback');
 Route::get('/gmail-callback', [App\Http\Controllers\Api\EmailIntegrationController::class, 'gmailCallback'])->name('gmail.callback');
@@ -1271,8 +1462,7 @@ Route::post('/webhooks/gmail/{tenantId}/{employeeId}', [App\Http\Controllers\Api
 Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'verify']);
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
 
-// Stripe Connect OAuth callback (no auth required)
-Route::get('/stripe/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+
 // Stripe webhook (no auth required, signature verification in controller)
 Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
 
@@ -1290,8 +1480,7 @@ Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
 
-// Stripe Connect OAuth callback (no auth required)
-Route::get('/stripe/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+
 
 // Stripe webhook (no auth required, signature verification in controller)
 Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
@@ -1316,13 +1505,17 @@ Route::prefix('facebook')->group(function () {
     // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
     // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 });
-Route::post('lead-webhooks/{source}', [LeadWebhookController::class, 'handle']);
+
+// Handle preflight requests
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
 Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
 Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
 Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
 Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
+
+// Handle preflight requests
+
 // Handle preflight requests
 Route::options('{any}', function () {
     return response()->json([], 200);

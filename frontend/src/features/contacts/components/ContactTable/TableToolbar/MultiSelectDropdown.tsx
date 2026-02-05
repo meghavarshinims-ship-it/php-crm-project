@@ -16,6 +16,7 @@ import { useContactStore } from '@/stores/contactStore'
 // import { toast } from '@/lib/toast-utils'
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Input } from '@/components/ui/input'
 
 interface Option {
   label: string
@@ -28,6 +29,7 @@ interface MultiSelectDropdownProps {
   placeholder?: string
   widthClass?: string
   selectedRows?: boolean
+  filterKey?: string
   clearAllFiltersObj?: {
     clearAllFilters: undefined | boolean
     setClearAllFilters: React.Dispatch<React.SetStateAction<undefined | boolean>>
@@ -42,14 +44,23 @@ export function MultiSelectDropdown({
   widthClass,
   selectedRows,
   clearAllFiltersObj,
-  setSelectedRows
+  setSelectedRows,
+  filterKey
 }: MultiSelectDropdownProps) {
   const { t } = useTranslation()
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(() => {
+    const store = useContactStore.getState()
+    const activeKey = filterKey || label
+    if (store.selectedFilters?.label === activeKey) {
+      return store.selectedFilters?.value || []
+    }
+    return []
+  });
   const [search, setSearch] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
   const clearAll = clearAllFiltersObj?.clearAllFilters;
   const setClearAll = clearAllFiltersObj?.setClearAllFilters;
+  const selectedFilters = useContactStore((state) => state.selectedFilters)
   const setSelectedFilters = useContactStore((state) => state.setSelectedFilters)
   const setSelectedStatus = useContactStore((state) => state.setSelectedStatus)
 
@@ -77,14 +88,22 @@ export function MultiSelectDropdown({
     //   setSelectedFilters({ 'label': label || '', 'value': selected })
     //   toast.success(`Filtered by ${label}: ${selected.join(', ')}`);
     // }
-    if (!selectedRows && selected.length > 0) {
-      setSelectedFilters({ label: label || '', value: selected })
+    const activeKey = filterKey || label;
+
+    // Check if what we have in store is already what we have locally
+    // This prevents triggering effects in ContactTable on every mount
+    const isSameAsStore = selectedFilters?.label === activeKey &&
+      JSON.stringify(selectedFilters?.value) === JSON.stringify(selected);
+
+    if (!selectedRows && selected.length > 0 && !isSameAsStore) {
+      setSelectedFilters({ label: activeKey || '', value: selected })
       // toast.success(`Filtered by ${label}: ${selected.join(', ')}`, { duration: 3000 });
     }
-    if (selected.length === 0) {
+    // Only clear if THIS dropdown was the one holding the filters and it's actually empty now
+    if (selected.length === 0 && selectedFilters?.label === activeKey && !isSameAsStore) {
       setSelectedFilters(null);
     }
-  }, [clearAll, selected, label])
+  }, [clearAll, selected, label, filterKey, selectedFilters])
 
 
   let generalToggle: ((value: string) => void) | null = null;
@@ -116,7 +135,7 @@ export function MultiSelectDropdown({
     selected.length === 0
       ? placeholder
       : selected.length === 1
-        ? options.find((o) => o.value === selected[0])?.label
+        ? options.find((o) => String(o.value) === selected[0])?.label
         : t("form.multiSelect.selected", { count: selected.length })
   const disableBtn = selectedRows !== undefined && !selectedRows
   const hideInput = selectedRows !== undefined && selectedRows
@@ -166,12 +185,12 @@ export function MultiSelectDropdown({
         {!hideInput && (
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
-            <input
+            <Input
               type="text"
               placeholder={t("common.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-auto"
+              className="pl-9 pr-4 py-2 border border-gray-300 rounded-md w-auto h-[36px]"
             />
           </div>
         )}

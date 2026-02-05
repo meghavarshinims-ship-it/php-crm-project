@@ -44,6 +44,7 @@ import { CheckboxField } from '../form/CheckboxField'
 import { MultiSelectField } from '../form/Multiselect'
 import { Checkbox } from '@/components/ui/checkbox'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
 interface PhoneInputFieldProps {
   name: string
@@ -51,6 +52,7 @@ interface PhoneInputFieldProps {
   placeholder?: string
   onCountryCodeChange?: (countryCode: string) => void
   required?: boolean
+  defaultCountry?: string
 }
 
 export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -59,9 +61,9 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   placeholder,
   onCountryCodeChange,
   required = false,
+  defaultCountry = 'in'
 }) => {
-  const { control } = useFormContext()
-  const defaultCountry = 'in'
+  const { control, getValues } = useFormContext()
   const { t } = useTranslation()
 
   // Default country is set to 'in' by default
@@ -71,22 +73,34 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 
   return (
     <div className='relative w-full gap-2'>
-      <div className='flex items-center'>
-        <label className='mb-2 text-sm font-semibold text-black'>{label}</label>
-        {required && <span className='text-destructive'> *</span>}
+      <div className='flex items-center gap-0.5 mb-2'>
+        <label className='text-sm font-semibold text-black'>
+          {label.replace(/\*/g, "").trim()}
+          {required && <span className='text-destructive whitespace-nowrap ml-0.5'>*</span>}
+        </label>
       </div>
       <Controller
         control={control}
         name={name}
         rules={{
-          required: required ? t('common.phone_no_required') : false,
           validate: (value) => {
-            if (!value) return true
-            const phoneRegex = /^[0-9]{7,15}$/
+            // Handle conditional requirement (required_without)
+            if (typeof required === 'object' && (required as any).required_without) {
+              const otherFieldKey = (required as any).required_without;
+              const otherValue = getValues(`custom_fields.${otherFieldKey}` as any);
+              if (!value && !otherValue) {
+                return t('common.phone_no_required');
+              }
+            } else if (required === true && !value) {
+              return t('common.phone_no_required');
+            }
+
+            if (!value) return true;
+            const phoneRegex = /^[0-9]{7,15}$/;
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
               t('common.invalid_phone_number')
-            )
+            );
           },
         }}
         render={({ field, fieldState }) => (
@@ -193,11 +207,16 @@ function AddContact(): React.ReactElement {
     mode: 'onChange',
   })
 
+  // Detect user's country from IP first
+  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+
+  // Effect removed: Default country is now initialized synchronously from localStorage
+
   useEffect(() => {
     const fetchCustomFields = async () => {
       setIsLoadingFields(true)
       try {
-        const response: any = await getCustomFieldsMeta({ type: 'contact', lang: i18n.language })
+        const response: any = await getCustomFieldsMeta({ type: 'contact', lang: i18n.language, limit: 'all' })
         if (response?.data) {
           setCustomFields(response.data)
         }
@@ -217,7 +236,7 @@ function AddContact(): React.ReactElement {
         if (data && data.length > 0 && !form.getValues('custom_fields.owner_id')) {
           form.setValue(
             'custom_fields.owner_id',
-            permission !== 'homeBuilder' ? String(user?.id) : data[0].id.toString(),
+            permission !== 'homeBuilder' ? String(user?.id) : '00',
             { shouldValidate: true }
           )
         }
@@ -448,6 +467,16 @@ function AddContact(): React.ReactElement {
     }
   }, [i18n.language, form])
 
+  // Trigger re-validation for phone/email when either changes
+  useEffect(() => {
+    const subscription = form.watch((_value, { name }) => {
+      if (name === 'custom_fields.phone_no' || name === 'custom_fields.email') {
+        form.trigger(['custom_fields.phone_no', 'custom_fields.email']);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
+
   const CustomFormMessage = ({ error, isFileUpload = false }: { error: FieldError | undefined, isFileUpload?: boolean }) => {
     if (!error) return null
     return (
@@ -499,11 +528,11 @@ function AddContact(): React.ReactElement {
           key={field.id}
           control={form.control}
           name={fieldName as any}
-          rules={{ required: isRequired ? t("contact.add_contact_form.owner_required") : false }}
+          rules={{ required: t("contact.owner_requried") }}
           render={({ field: controllerField, fieldState }) => (
             <div className="space-y-2">
               <TeamMemberSearch
-                label={<Label className='font-semibold'>{fieldLabel}</Label>}
+                label={<Label className='font-semibold'>{fieldLabel} <span className="text-destructive">*</span></Label>}
                 value={controllerField.value}
                 onValueChange={(val) => controllerField.onChange(val)}
                 placeholder={fieldPlaceholder}
@@ -688,7 +717,8 @@ function AddContact(): React.ReactElement {
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={isRequired ? fieldLabel + ' *' : fieldLabel}
+          label={fieldLabel}
+          showAsterisk={isRequired as any}
           placeholder={fieldPlaceholder}
           type="text"
           form={form}
@@ -714,17 +744,32 @@ function AddContact(): React.ReactElement {
     }
 
     if (inputType === 'email') {
+      const emailRules: any = {};
+      if (typeof isRequired === 'object' && (isRequired as any).required_without) {
+        emailRules.validate = {
+          requiredWithout: (value: string) => {
+            const otherFieldKey = (isRequired as any).required_without;
+            const otherValue = form.getValues(`custom_fields.${otherFieldKey}` as any);
+            if (!value && !otherValue) {
+              return t('contact.email_required') || t('common.something_went_wrong_submit');
+            }
+            return true;
+          }
+        };
+      } else if (isRequired === true) {
+        emailRules.required = { value: true, message: t('contact.email_required') };
+      }
+
       return (
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={isRequired ? fieldLabel + ' *' : fieldLabel}
+          label={fieldLabel}
+          showAsterisk={!!(isRequired === true || (typeof isRequired === 'object' && (isRequired as any).required_without))}
           placeholder={fieldPlaceholder}
           type="email"
           form={form}
-          rules={isRequired ? {
-            required: { value: true, message: `${fieldLabel} is required` },
-          } : {}}
+          rules={emailRules}
           handleInputTrim={handleInputTrim}
         />
       )
@@ -737,7 +782,8 @@ function AddContact(): React.ReactElement {
           name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
-          required={true}
+          required={isRequired as any}
+          defaultCountry={defaultCountry}
           onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
         />
       )
@@ -758,7 +804,7 @@ function AddContact(): React.ReactElement {
       )
     }
 
-    if (inputType === 'date') {
+    if (inputType === 'date' || inputType === 'date_picker') {
       return (
         <DatePickerDOBForm
           key={field.id}
@@ -803,7 +849,7 @@ function AddContact(): React.ReactElement {
       }
     }
 
-    if (inputType === 'checkbox') {
+    if (inputType === 'checkbox' && !(field.key.startsWith('dnd'))) {
       return (
         <div key={field.id} className="flex items-center pt-8">
           <CheckboxField
@@ -816,13 +862,44 @@ function AddContact(): React.ReactElement {
       )
     }
 
+    if (inputType === 'radio') {
+      const options = getFieldOptions(field)
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          render={({ field: controllerField }) => (
+            <div className="space-y-2">
+              <Label className='font-semibold mb-2'>{fieldLabel}</Label>
+              <RadioGroup
+                onValueChange={controllerField.onChange}
+                value={controllerField.value}
+                className="flex flex-col space-y-1"
+              >
+                {options.map((option) => (
+                  <div key={option.value} className="flex items-center space-x-2">
+                    <RadioGroupItem value={option.value} id={`radio-${field.id}-${option.value}`} />
+                    <Label htmlFor={`radio-${field.id}-${option.value}`}>
+                      {option.label}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+          )}
+        />
+      )
+    }
+
     return null
   }
 
   const ContactFormSkeleton = () => (
     <div className="space-y-8">
       {/* Profile Picture Skeleton */}
-      <Card className="p-6">
+      <Card className="p-4 sm:p-6">
         <div className="space-y-4">
           <Skeleton className="h-7 w-48 mb-2" />
           <Separator className="mb-4" />
@@ -840,7 +917,7 @@ function AddContact(): React.ReactElement {
               <Skeleton className="h-7 w-48 mb-2" />
               <Separator className="mb-4" />
             </div>
-            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
+            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-3 items-start'>
               {[1, 2, 3, 4, 5, 6].map((j) => (
                 <div key={j} className="space-y-2">
                   <Skeleton className="h-4 w-24" />
@@ -862,13 +939,13 @@ function AddContact(): React.ReactElement {
           <p className='mt-2 text-sm text-gray-600'>{t("contact.add_contact_form.submitting")}</p>
         </div>
       )}
-      <section className='mt-8 mb-20'>
+      <section className='mt-0 mb-8'>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4' autoComplete='off'>
-            <div className="space-y-8">
+            <div className="space-y-6">
               {/* Profile Picture Upload Section at the top */}
               {!isLoadingFields && (
-                <Card className="p-6">
+                <Card className="p-4 sm:p-6">
                   <div className="space-y-4">
                     <h2 className="text-lg font-semibold mb-2">
                       {t("contact.add_contact_form.profile_picture")}
@@ -937,7 +1014,7 @@ function AddContact(): React.ReactElement {
                   const nonDNDFieldsInFolder = filteredFields.filter(f => !dndKeys.includes(f.key) && f.key !== 'dnd_all');
 
                   return (
-                    <Card key={folderId} className="p-6">
+                    <Card key={folderId} className="p-4 sm:p-6">
                       <div className="space-y-4">
                         {folder && (
                           <div>
@@ -951,7 +1028,7 @@ function AddContact(): React.ReactElement {
                         <div className="space-y-6">
                           {/* Regular fields rendering */}
                           {nonDNDFieldsInFolder.length > 0 && (
-                            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
+                            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-3 items-start'>
                               {nonDNDFieldsInFolder
                                 .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
                                 .map((field) => renderDynamicField(field))}

@@ -63,8 +63,10 @@ export const InputField = <T extends FieldValues>({
   as = "input",
   className = "",
   disabled = false,
-}: Props<T>) => {
+  showAsterisk = false,
+}: Props<T> & { showAsterisk?: boolean }) => {
   const isPassword = (name as string) === "password"
+  const isRequired = showAsterisk || !!rules.required || label.includes("*")
 
   const isPhoneField = ["cellPhone", "homePhone", "realtorPhone", "secondaryPhone"].includes(name as string)
   const { t } = useTranslation()
@@ -101,8 +103,8 @@ export const InputField = <T extends FieldValues>({
       render={({ field, fieldState: { error } }) => (
         <FormItem className={`relative ${className}`}>
           <FormLabel className="font-semibold gap-0 mb-0">
-            <span className="text-black">{label.replace("*", "")}</span>
-            {label.includes("*") && <span className="text-destructive">*</span>}
+            <span className="text-black">{label.replace(/\*/g, "").trim()}</span>
+            {isRequired && <span className="text-destructive">*</span>}
           </FormLabel>
           <FormControl>
             <div className="relative">
@@ -145,7 +147,7 @@ export const InputField = <T extends FieldValues>({
                     let value = e.target.value;
 
                     // === LIVE VALIDATION: if more than 50 chars ===
-                    if (value.length > 50) {
+                    if (value.length > 50 && label !== "Address") {
                       form.setError(name, {
                         type: "maxLength",
                         message: t("contact.add_contact_form.validation_reached_50")

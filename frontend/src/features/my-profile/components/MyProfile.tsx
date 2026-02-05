@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from '@/context/AuthContext';
 import { calender, language } from "@/types/profile";
 import { Separator } from "@radix-ui/react-separator";
-import { ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
@@ -13,7 +13,7 @@ import { Upload, Trash2 } from "lucide-react"
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css';
 import fallbackLogo from '@/assets/user.png'
-import { getUserLocation } from '@/api/Employee';
+// import { getUserLocation } from '@/api/Employee';
 import {
     AlertDialog, AlertDialogTrigger, AlertDialogContent,
     AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
@@ -29,15 +29,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+// import { Card, CardContent } from '@/components/ui/card'
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
-
     const [selectedImage, setSelectedImage] = useState<{ file: File | null; preview: string | null } | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState("");
-
     const [phoneError, setPhoneError] = useState(false);
     // const [telephoneError, setTelePhoneError] = useState(false);
     const [toggleSignatureEnabled, setToggleSignatureEnabled] = useState<boolean>(false);
@@ -53,7 +52,7 @@ const MyProfile = () => {
     const [attachements, setAttachements] = useState<{ file: File | null; preview: string | null } | null>(null);
     console.log(attachements);
     const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string }>({});
-    const { user } = useAuth()
+    const { user, updateUser } = useAuth()
     const [loading, setLoading] = useState(false)
     // const [isFocusedFname, setIsFocusedFname] = useState(false);
     // const [isFocusedLname, setIsFocusedLname] = useState(false);
@@ -67,7 +66,7 @@ const MyProfile = () => {
     // const [isFocusedPassword, setIsFocusedPassword] = useState(false);
     // const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
-    const [time , setTime] = useState('');
+    const [time ] = useState(localStorage.getItem('current_time_zone_name') || '');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
@@ -89,33 +88,27 @@ const MyProfile = () => {
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
     const [confirmDialog, setConfirmDialog] = useState(false);
     const { t } = useTranslation();
-    const [defaultCountry, setDefaultCountry] = useState<string>('in')
+    const [defaultMobileCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+    const [defaultTelephoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
     const [calendarSelectOpen, setCalendarSelectOpen] = useState(false);
     const [calendarSearchTerm, setCalendarSearchTerm] = useState('');
     const calendarSearchRef = useRef<HTMLInputElement>(null);
-
     const filteredCalendars = calendars.filter((c) =>
         c.name.toLowerCase().includes(calendarSearchTerm.toLowerCase())
     );
-
     const [languageSelectOpen, setLanguageSelectOpen] = useState(false);
     const [languageSearchTerm, setLanguageSearchTerm] = useState('');
     const languageSearchRef = useRef<HTMLInputElement>(null);
-
     const filteredLanguages = languages.filter((l) =>
         l.name.toLowerCase().includes(languageSearchTerm.toLowerCase())
     );
-
     const [timezoneSelectOpen, setTimezoneSelectOpen] = useState(false);
     const [timezoneSearchTerm, setTimezoneSearchTerm] = useState('');
     const timezoneSearchRef = useRef<HTMLInputElement>(null);
-
     const filteredTimeZones = timeZones.filter((tz) =>
         tz.name.toLowerCase().includes(timezoneSearchTerm.toLowerCase())
     );
-
-
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -139,29 +132,11 @@ const MyProfile = () => {
                 setIsCalendarDropdownOpen(false)
             }
         };
-
         document.addEventListener('mousedown', handleClickOutside);
-
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, [isTimezoneDropdownOpen, isLanguageDropdownOpen, isCalendarDropdownOpen]);
-
-    useEffect(() => {
-        const detectUserCountry = async () => {
-            try {
-                const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-                const data = await resp.json()
-                if (data?.country) {
-                    const detected = String(data.country).toLowerCase()
-                    setDefaultCountry(detected || 'in')
-                }
-            } catch {
-                console.warn('IP-based detection failed, falling back to server location')
-            }
-        }
-        detectUserCountry()
-    }, [])
 
     // const handleTimezoneSearch = (value: any) => {
     //     setSelectedTimeZoneName(value);
@@ -245,7 +220,6 @@ const MyProfile = () => {
         setFilteredCalendars(calendars);
     };
 
-
     useEffect(() => {
         getLoginApi();
     }, []);
@@ -277,6 +251,28 @@ const MyProfile = () => {
             id: user_details?.language_id ? Number(user_details?.language_id) : 0,
             name: user_details?.language_id,
         })
+        
+        // Detect location defaults if needed
+        // const fetchLocationDefaults = async () => {
+        //     try {
+        //         const res = await getUserLocation()
+        //         if (res?.timezone?.name) {
+        //             setTime(res.timezone.name)
+        //         }
+        //         // Only set default country if no phone numbers exist
+        //         const detectedCountry = res?.country?.iso_code ? String(res.country.iso_code).toLowerCase() : 'in'
+        //         
+        //         if (!formattedPhone) {
+        //             setDefaultMobileCountry(detectedCountry)
+        //         }
+        //         if (!formattedTelephone) {
+        //             setDefaultTelephoneCountry(detectedCountry)
+        //         }
+        //     } catch (error) {
+        //         console.warn('Failed to detect user location', error)
+        //     }
+        // }
+        // fetchLocationDefaults()
     }
 
     const getLoginApi = async () => {
@@ -301,7 +297,6 @@ const MyProfile = () => {
     }
 
     const getAllApis = async (calendarSort?: any) => {
-
         getAllLanguages().then((langs) => {
             setLanguages(langs);
         });
@@ -311,13 +306,10 @@ const MyProfile = () => {
         });
 
         getAllTime().then(setTimeZones);
-
     }
-
 
     useEffect(() => {
         getAllApis({sort_by: "asc"});
-
     }, []);
 
     // Password validation function - returns only ONE error at a time
@@ -343,6 +335,7 @@ const MyProfile = () => {
         }
         return '' // No errors - all requirements met
     }
+
     // Handle password change
     const handlePasswordChange = (password: string) => {
         setNewPassword(password)
@@ -359,6 +352,7 @@ const MyProfile = () => {
             setConfirmPasswordError('')
         }
     }
+    
     // Handle confirm password change
     const handleConfirmPasswordChange = (password: string) => {
         setConfirmPassword(password)
@@ -368,8 +362,8 @@ const MyProfile = () => {
             setConfirmPasswordError('')
         }
     }
-    const handleUpdateProfile = async () => {
 
+    const handleUpdateProfile = async () => {
         setLoading(true)
         if (!profileData) {
             setLoading(false)
@@ -399,8 +393,6 @@ const MyProfile = () => {
         //     return;
         // }
 
-
-
         // const phoneDigits = phone.replace(/\D/g, '');
         // if (phoneDigits.length > 0 && phoneDigits.length !== 15) {
         //     setPhoneError(true);
@@ -415,7 +407,6 @@ const MyProfile = () => {
         // }
 
         const phoneRegex = /^\+?[0-9\s\-()]{7,15}$/
-
 
         if (phone?.trim()) {
             setPhoneError(false)
@@ -465,8 +456,6 @@ const MyProfile = () => {
             formData.append("calendar_id", selectedCalendar?.id ? String(selectedCalendar.id) : "");
         }
 
-
-
         if (currentPassword) formData.append("current_password", String(currentPassword));
         if (newPassword) {
             formData.append("password", String(newPassword));
@@ -493,7 +482,6 @@ const MyProfile = () => {
         //     formData.append("remove_signature", "0");
         // }
 
-
         try {
             const updated = await updateProfile(formData);
             setProfileData(updated);
@@ -502,13 +490,19 @@ const MyProfile = () => {
                     ...prev,
                     ...updated,
                 }));
+                
+                updateUser({
+                    name: `${firstName} ${lastName}`,
+                    email: email,
+                    timezone: selectedTimeZoneName,
+                    // Add other fields matching User interface if needed
+                });
+
                 toast.success("User Profile Updated", {
                     duration: 3000,
                 });
                 getLoginApi();
-
             }
-
         } catch (err: any) {
             const message = err?.response?.data?.message;
             toast.error(message, { duration: 3000 });
@@ -526,11 +520,9 @@ const MyProfile = () => {
         }
     };
 
-
     const handleButtonClick = () => {
         fileInputRef.current?.click();
     };
-
 
     // const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     //     const file = event.target.files?.[0];
@@ -570,7 +562,6 @@ const MyProfile = () => {
         });
     };
 
-
     const validateEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
     const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
@@ -578,12 +569,9 @@ const MyProfile = () => {
         setEmailError(validateEmail(value) ? "" : t("user_profile.email_required"));
     };
 
-
     // const formatPhoneValue = (value: any) => {
     //     value = value?.replace(/\D/g, '');
-
     //     if (value?.length > 10) value = value?.slice(0, 10);
-
     //     let formatted = value;
     //     if (value?.length > 6) {
     //         formatted = `(${value?.slice(0, 3)}) ${value?.slice(3, 6)}-${value.slice(6)}`;
@@ -597,12 +585,10 @@ const MyProfile = () => {
 
     // const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     //     let value = e.target.value.replace(/\D/g, "");
-
     //     if (value.length > 10) {
     //         value = value.slice(0, 10);
     //     }
     //     setPhoneError(value.length > 0 && value.length !== 10);
-
     //     setPhone(formatPhoneValue(value));
     // };
     // const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -611,9 +597,7 @@ const MyProfile = () => {
     //         value = value.slice(0, 10);
     //     }
     //     setTelePhoneError(value.length > 0 && value.length !== 10);
-
     //     settelePhone((value));
-
     // };
 
     const validateField = (field: "firstName" | "lastName", value: string) => {
@@ -632,7 +616,6 @@ const MyProfile = () => {
     const [currentPassword, setIsChangingPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-
     const validateFieldName = (fieldNameValidate: any, value: any) => {
         const newErrors = { ...errors };
 
@@ -660,25 +643,16 @@ const MyProfile = () => {
                     delete newErrors.lastName;
                 }
                 break;
-
             // ... other validations
         }
-
         setErrors(newErrors);
     };
-
-    useEffect(() => {
-        getUserLocation().then((res) => {
-            setTime(res.timezone.name)
-        })
-    },[])
 
     useEffect(() => {
         if (textRef.current && textRef.current.innerHTML !== signature) {
             textRef.current.innerHTML = signature || "";
         }
     }, [signature]);
-
 
     const deleteProfilePicture = async (employeeId?: number) => {
         try {
@@ -689,12 +663,30 @@ const MyProfile = () => {
                 fileInputRef.current.value = ""
             }
             toast.success("Profile removed successfully", { duration: 3000 });
-
         } catch (error: any) {
             toast.error(error?.response?.data?.message || "Failed to delete profile picture", { duration: 3000 });
         }
     };
 
+    // function MyProfileSkeleton() {
+    //     return (
+    //       <Card className="w-full rounded-xl bg-white shadow-sm">
+    //         <CardContent className="grid grid-cols-12 gap-6 p-6">
+    //           {[...Array(12)].map((_, i) => (
+    //             <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
+    //               <div className="h-4 w-28 bg-gray-300 rounded animate-pulse" />
+    //               <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse" />
+    //             </div>
+    //           ))}
+    
+    //           <div className="col-span-12 mt-6 flex justify-end gap-4">
+    //             <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse" />
+    //             <div className="h-10 w-32 bg-gray-200 rounded-md animate-pulse" />
+    //           </div>
+    //         </CardContent>
+    //       </Card>
+    //     )
+    // }
 
     return (
         <>
@@ -716,7 +708,6 @@ const MyProfile = () => {
                                     className="object-cover"
                                 />
                             ) : null}
-
                             {showFallback && !selectedImage?.preview && (
                                 <AvatarFallback>
                                     {profileData?.first_name?.[0]?.toUpperCase() || profileData?.name?.[0]?.toUpperCase() || ''}
@@ -726,14 +717,13 @@ const MyProfile = () => {
                         </Avatar>
                     </div>
 
-                    <div className="flex flex-col space-y-3 ms-5 mt-3">
+                    <div className="flex flex-col space-y-3 ms-0 sm:ms-5 mt-3">
                         <div className="flex flex-col sm:flex-row gap-3">
                             <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white  hover:bg-[#455DE4]">
-                                {t("user_profile.upload")} <Upload className="h-4 w-4" />
+                                <Upload className="h-4 w-4" />
+                                {t("user_profile.upload")} 
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
-
-
                             <AlertDialog>  <AlertDialogTrigger asChild>
                                 <Button
                                     disabled={
@@ -741,10 +731,10 @@ const MyProfile = () => {
                                     }
                                     className="bg-light hover:bg-[#CBD5E1] text-dark border border-2px-dark"
                                 >
-                                    {t("user_profile.remove")}<Trash2 className="h-4 w-4 ml-1" />
+                                    <Trash2 className="h-4 w-4" />
+                                    {t("user_profile.remove")}
                                 </Button>
                             </AlertDialogTrigger>
-
                                 <AlertDialogContent>
                                     <AlertDialogHeader>
                                         <AlertDialogTitle>Remove Profile Picture?</AlertDialogTitle>
@@ -753,7 +743,6 @@ const MyProfile = () => {
                                             Are you sure you want to continue?
                                         </AlertDialogDescription>
                                     </AlertDialogHeader>
-
                                     <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                                         <AlertDialogAction
@@ -765,7 +754,6 @@ const MyProfile = () => {
                                     </AlertDialogFooter>
                                 </AlertDialogContent>
                             </AlertDialog>
-
                         </div>
                         <p className="text-xs text-[#64748B] ">{t("user_profile.image_support")}</p>
                     </div>
@@ -800,9 +788,11 @@ const MyProfile = () => {
                             }}
                         // onFocus={() => setIsFocusedFname(true)}
                         />
-
                         {errors.firstName && (
-                            <p className="text-red-500 text-xs mt-1 ">{errors.firstName}</p>
+                            <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.firstName}
+                            </p>
                         )}
                     </div>
 
@@ -831,11 +821,12 @@ const MyProfile = () => {
                                 validateFieldName("lastName", lastName);
 
                             }}
-
-
                         />
                         {errors.lastName && (
-                            <p className="text-red-500 text-xs mt-1 ">{errors.lastName}</p>
+                            <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.lastName}
+                            </p>
                         )}
                     </div>
                 </div>
@@ -847,7 +838,6 @@ const MyProfile = () => {
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-8 md:gap-4 lg:gap-6 mb-8">
                     {/* Email */}
-
                     <div className="mt-0">
                         {/* <label className="block text-xs font-medium text-[#030712] mb-1">Email</label> */}
                         <label
@@ -857,14 +847,18 @@ const MyProfile = () => {
                         </label>
                         <Input
                             type="email"
-                            placeholder={t("user_profile.placeholder_email")}
+                            placeholder={t("contact.placeholder_email_addr")}
                             value={email}
                             onChange={handleEmailChange}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                                         !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500 focus-visible:ring-red-200" : " "}`}
-
                         />
-                        {emailError && <p className="text-xs  text-red-500 mt-1">{emailError}</p>}
+                        {emailError && 
+                            <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                                <AlertCircle className='h-4 w-4' />
+                                {emailError}
+                            </p>
+                        }
                     </div>
 
                     {/* Phone */}
@@ -876,7 +870,7 @@ const MyProfile = () => {
                         </label>
                         <div>
                             <PhoneInput
-                                country={defaultCountry}
+                                country={defaultMobileCountry}
                                 value={phone}
                                 onChange={(_, __, ___, formattedValue) => {
                                     setPhone(formattedValue)
@@ -896,7 +890,10 @@ const MyProfile = () => {
                             />
                         </div>
                         {phoneError && (
-                            <p className="text-red-500  text-sm mt-1">{t("user_profile.placeholder_mobile_required")}</p>
+                            <p className="text-destructive mt-1.5 flex items-start gap-1 text-xs">
+                                <AlertCircle className='h-4 w-4' />
+                                {t("user_profile.placeholder_mobile_required")}
+                            </p>
                         )}
                     </div>
 
@@ -921,9 +918,8 @@ const MyProfile = () => {
                             }}
                             onFocus={() => setIsFocusedPhone(true)}
                         /> */}
-
                         <PhoneInput
-                            country={defaultCountry}
+                            country={defaultTelephoneCountry}
                             value={telephone}
                             onChange={(_, __, ___, formattedValue) => {
                                 settelePhone(formattedValue)
@@ -1026,7 +1022,6 @@ const MyProfile = () => {
                                 className="w-full pr-20 text-xs sm:text-sm rounded-md border py-4.5
                                              !text-sm placeholder:text-xs !placeholder:text-xs"
                             />
-
                             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
                                 <button
                                     type="button"
@@ -1131,7 +1126,6 @@ const MyProfile = () => {
                         >
                             {t("user_profile.label_platform")}
                         </label>
-
                         <div className="relative">
                             <Input
                                 placeholder={t("user_profile.placeholder_language")}
@@ -1142,7 +1136,6 @@ const MyProfile = () => {
                                 className="w-full pr-20 text-xs sm:text-sm rounded-md border py-4.5
                                             !text-sm placeholder:text-xs !placeholder:text-xs"
                             />
-
                             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
                                 <button
                                     type="button"
@@ -1155,7 +1148,6 @@ const MyProfile = () => {
                                     />
                                 </button>
                             </div>
-
                             {isLanguageDropdownOpen && (
                                 <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredLanguages.length > 0 ? (
@@ -1262,7 +1254,6 @@ const MyProfile = () => {
                                             !text-sm placeholder:text-xs 
                                             ${time ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
                             />
-
                             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
                                 <button
                                     type="button"
@@ -1275,7 +1266,6 @@ const MyProfile = () => {
                                     />
                                 </button>
                             </div>
-
                             {isTimezoneDropdownOpen && (
                                 <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredTimeZones.length > 0 ? (
@@ -1325,7 +1315,10 @@ const MyProfile = () => {
 
                                 />
                                 {errors.currentPassword && (
-                                    <p className="text-red-500 text-xs mt-1 ">{errors.currentPassword}</p>
+                                    <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                                        <AlertCircle className='h-4 w-4' />
+                                        {errors.currentPassword}
+                                    </p>
                                 )}
                                 <button
                                     type="button"
@@ -1356,7 +1349,6 @@ const MyProfile = () => {
                                     value={newPassword}
                                     onChange={(e) => handlePasswordChange(e.target.value)}
                                     className={`pr-10  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
-
                                 />
                                 <button
                                     type='button'
@@ -1371,7 +1363,10 @@ const MyProfile = () => {
                                 </button>
                                 {/* Password strength indicator */}
                                 {errors.newPassword && (
-                                    <p className="text-red-500 text-xs mt-1 ">{errors.newPassword}</p>
+                                    <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                                        <AlertCircle className='h-4 w-4' />
+                                        {errors.newPassword}
+                                    </p>
                                 )}
                                 {newPassword.length > 0 && (
                                     <div className="absolute -bottom-1 left-0 right-0 h-1 bg-gray-200 rounded-full">
@@ -1388,7 +1383,6 @@ const MyProfile = () => {
                                     </div>
                                 )}
                             </div>
-
                             {/* Password requirements checklist */}
                             {newPassword.length > 0 && (
                                 <div className="mt-2 space-y-1">
@@ -1402,11 +1396,10 @@ const MyProfile = () => {
                                     </div> */}
                                 </div>
                             )}
-
                             {/* Single Password Error Message */}
                             {passwordError && (
-                                <p className=' mt-2 flex items-start text-xs text-red-500'>
-                                    <span className='mr-1'>•</span>
+                                <p className=' mt-1 flex items-start text-xs text-red-500 gap-1'>
+                                    <AlertCircle className='h-4 w-4' />
                                     {passwordError}
                                 </p>
                             )}
@@ -1426,7 +1419,6 @@ const MyProfile = () => {
                                     value={confirmPassword}
                                     onChange={(e) => handleConfirmPasswordChange(e.target.value)}
                                     className={`pr-12  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
-
                                 />
                                 <button
                                     type='button'
@@ -1439,7 +1431,6 @@ const MyProfile = () => {
                                         <EyeOff className='h-4 w-4 text-[#64748B]' />
                                     )}
                                 </button>
-
                                 {/* Match indicator */}
                                 {confirmPassword.length > 0 && newPassword.length > 0 && (
                                     <div className="absolute -bottom-1 left-0 right-0 h-1 bg-gray-200 rounded-full">
@@ -1451,17 +1442,16 @@ const MyProfile = () => {
                                     </div>
                                 )}
                             </div>
-
                             {/* Match status text */}
                             {confirmPassword.length > 0 && newPassword.length > 0 && (
-                                <p className={` mt-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
+                                <p className={`mt-1 flex items-center gap-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
                                     {/* {confirmPasswordError ? '✗ Passwords do not match' : '✓ Passwords match'} */}
                                 </p>
                             )}
-
                             {/* Confirm Password Error Message */}
                             {confirmPasswordError && newPassword.length > 0 && (
-                                <p className=' mt-2 text-xs text-red-500'>
+                                <p className=' text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                    <AlertCircle className='h-4 w-4' />
                                     {confirmPasswordError}
                                 </p>
                             )}
@@ -1496,9 +1486,7 @@ const MyProfile = () => {
                             className="w-full min-h-[8rem] p-2  outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400"
                             data-placeholder="Enter Description"
                         />
-
                         <TextEditorToolbar targetRef={textRef} /> */}
-
                         {/* Attachments Preview */}
                         <div
                             ref={textRef}
@@ -1571,7 +1559,6 @@ const MyProfile = () => {
                             />
                         )}
                     </div>
-
                     <div className="flex items-center space-x-3">
                         <button
                             onClick={() => setToggleIncludeSignatureEnabled(!toggleIncludeSignatureEnabled)}
@@ -1627,8 +1614,5 @@ const MyProfile = () => {
                 </DialogContent>
             </Dialog>
         </>
-    );
-};
-
-
+    )}
 export default MyProfile;

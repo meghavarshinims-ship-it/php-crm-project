@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button"
 import { CirclePlus, Search } from "lucide-react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, useMemo } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { getPipelines } from "@/api/Opportunity"
+import { getPipelines, getByIdPipelines } from "@/api/Opportunity"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { usePermissionStore } from "@/stores/permissionStore"
 import SwitchView from "./SwitchView"
@@ -41,7 +41,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
     const permission = usePermissionStore((state) => state.permissions);
     const viewValue = useOpportunitiesStore((state) => state.viewValue);
-    const {i18n} = useTranslation();
+    const { i18n } = useTranslation();
     const [searchPipelines, setSearchPipelines] = useState(searchedValue.name || '');
     const timeoutRefPipeline = useRef<NodeJS.Timeout | null>(null);
 
@@ -51,19 +51,48 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
     // Async pipeline search state
     const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
     const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+    const [selectedPipelineDetails, setSelectedPipelineDetails] = useState<{ id: string; name: string } | null>(null);
 
-    // Initialize search results with initial data
+    // Fetch details for the selected pipeline if not found in current lists
     useEffect(() => {
-        if (pipelineData) {
-            setPipelineSearchResults(pipelineData.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+        if (!selectedPipeline) {
+            setSelectedPipelineDetails(null);
+            return;
         }
-    }, [pipelineData]);
+
+        const selectedId = selectedPipeline.toString();
+
+        // If we already have the correct details, don't do anything
+        if (selectedPipelineDetails?.id === selectedId) {
+            return;
+        }
+
+        const inInitial = (pipelineData || []).find((p: any) => p.id.toString() === selectedId);
+        const inSearch = (pipelineSearchResults || []).find((p: any) => p.value === selectedId);
+
+        if (inInitial) {
+            setSelectedPipelineDetails({ id: inInitial.id.toString(), name: inInitial.name });
+        } else if (inSearch) {
+            setSelectedPipelineDetails({ id: inSearch.value, name: inSearch.label });
+        } else {
+            // Fetch from API if not in current view
+            const fetchDetails = async () => {
+                try {
+                    const res = await getByIdPipelines(selectedId, i18n.language);
+                    if (res) {
+                        setSelectedPipelineDetails({ id: res.id.toString(), name: res.name });
+                    }
+                } catch (error) {
+                    console.error("Failed to fetch selected pipeline details", error);
+                }
+            };
+            fetchDetails();
+        }
+    }, [selectedPipeline, pipelineData, pipelineSearchResults, i18n.language, selectedPipelineDetails]);
 
     const handlePipelineSearch = useCallback(async (query: string) => {
         setIsSearchingPipelines(true);
         try {
-            // If query is empty, we might want to reset to initial pipelineData or fetch default 10
-            // But getPipelines with limit 10 handles specific search or default list.
             const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
             setPipelineSearchResults(res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
         } catch (error) {
@@ -76,6 +105,47 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
 
 
 
+
+    const mergedPipelineOptions = useMemo(() => {
+        const optionsMap = new Map<string, { label: string; value: string }>();
+
+        // 1. Add current search results (or default pipelines if no search)
+        const baseOptions = (pipelineSearchResults.length === 0 && !isSearchingPipelines)
+            ? (pipelineData || []).map((p: any) => ({ label: truncate(p.name), value: p.id.toString() }))
+            : pipelineSearchResults;
+
+        baseOptions.forEach((opt) => {
+            optionsMap.set(opt.value, opt);
+        });
+
+        // 2. Ensure currently selected pipeline is in the list with a proper label
+        if (selectedPipeline) {
+            const selectedId = selectedPipeline.toString();
+
+            // If it's not in the current view of options, try to add it from details
+            if (!optionsMap.has(selectedId)) {
+                if (selectedPipelineDetails && selectedPipelineDetails.id === selectedId) {
+                    optionsMap.set(selectedId, {
+                        label: truncate(selectedPipelineDetails.name),
+                        value: selectedId
+                    });
+                } else {
+                    // Check if it's hiding in pipelineSearchResults (e.g. search clear pending)
+                    const inSearch = pipelineSearchResults.find(opt => opt.value === selectedId);
+                    if (inSearch) {
+                        optionsMap.set(selectedId, inSearch);
+                    } else {
+                        optionsMap.set(selectedId, {
+                            label: t("common.loading"),
+                            value: selectedId
+                        });
+                    }
+                }
+            }
+        }
+
+        return Array.from(optionsMap.values());
+    }, [selectedPipeline, pipelineData, pipelineSearchResults, isSearchingPipelines, selectedPipelineDetails, t]);
 
     const handlePipelineChange = (value: string, setSelectedPipeline: (value: number) => void) => {
         setSelectedPipeline(Number(value));
@@ -110,14 +180,14 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
     };
 
     const handlePipeline = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setSearchPipelines(value);
+        const value = e.target.value;
+        setSearchPipelines(value);
 
-    if (timeoutRefPipeline.current) clearTimeout(timeoutRefPipeline.current);
+        if (timeoutRefPipeline.current) clearTimeout(timeoutRefPipeline.current);
 
-    timeoutRefPipeline.current = setTimeout(() => {
-        setSearchedValue({ name: value });
-    }, 1000); // 1 second debounce
+        timeoutRefPipeline.current = setTimeout(() => {
+            setSearchedValue({ name: value });
+        }, 1000); // 1 second debounce
     };
 
     if (!hasData) {
@@ -137,23 +207,23 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
 
     if (type === 'pipeline') {
         return (
-            <div className="flex justify-between items-center w-full p-3 flex-col lg:flex-row gap-3 lg:gap-0">
+            <div className="flex justify-between items-start w-full p-3 flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2">
                         <div className="relative">
                             <Search
-                            className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
+                                className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
                                 ${searchPipelines ? "text-blue-500" : "text-gray-500"}`}
                             />
                             <Input
-                            type="text"
-                            placeholder={t('common.search_pipeline')}
-                            value={searchPipelines}
-                            onChange={handlePipeline}
-                            className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-88 outline-none transition-all
+                                type="text"
+                                placeholder={t('common.search_pipeline')}
+                                value={searchPipelines}
+                                onChange={handlePipeline}
+                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-72 xl:w-88 outline-none transition-all
                                 ${searchPipelines
-                                ? "border-blue-400 text-dark font-normal"
-                                : "border-gray-300 text-gray-900 font-normal"}`}
+                                        ? "border-blue-400 text-dark font-normal"
+                                        : "border-gray-300 text-gray-900 font-normal"}`}
                             />
                         </div>
                     </div>
@@ -193,7 +263,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
+                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] xl:w-[280px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}
@@ -206,8 +276,8 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
     } else {
         return (
             <div className="flex justify-between items-center w-full flex-col lg:flex-row lg:gap-0">
-                <div className="flex items-center justify-between w-full gap-3">
-                    <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row items-end sm:items-center justify-end sm:justify-between w-full gap-3">
+                    <div className="flex items-center gap-2 w-full">
                         <div className="relative">
                             <Search
                                 className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
@@ -218,14 +288,14 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
+                                className={`pl-9 pr-4 py-2 border rounded-md w-full sm:w-[220px] xl:w-[280px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}
                             />
                         </div>
                     </div>
-                    
+
                     {(viewValue === "grid" || viewValue === "list") && (
                         <SearchableSelect
                             value={selectedPipeline?.toString() || ""}
@@ -233,15 +303,11 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 handlePipelineChange(value, setSelectedPipeline);
                             }}
                             onSearch={handlePipelineSearch}
-                            searchResults={pipelineSearchResults}
+                            searchResults={mergedPipelineOptions}
                             isLoading={isSearchingPipelines}
-                            options={(pipelineData || []).map((p:any) => ({
-                                label: truncate(p.name),
-                                value: p.id.toString(),
-                            }))}
                             placeholder={t("opportunity.switch_tab.select_a_pipeline")}
                             searchPlaceholder={t("common.search_pipeline")}
-                            className="w-[180px]"
+                            className="w-full sm:w-[180px]"
                         />
                     )}
 

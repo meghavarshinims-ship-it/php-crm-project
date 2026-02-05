@@ -2,20 +2,28 @@ import * as React from 'react'
 import { IconEye, IconEyeOff } from '@tabler/icons-react'
 import { cn } from '@/lib/utils'
 import { Button } from './ui/button'
+import { Input } from './ui/input'
 
 type PasswordInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   'type'
->
+> & {
+  error?: boolean
+}
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, disabled, ...props }, ref) => {
+  ({ className, disabled, error, ...props }, ref) => {
     const [showPassword, setShowPassword] = React.useState(false)
     return (
       <div className={cn('relative rounded-md', className)}>
-        <input
+        <Input
           type={showPassword ? 'text' : 'password'}
-          className='border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground flex h-[40px] w-full rounded-md bg-transparent pl-3 pr-10 py-1 text-sm shadow-xs file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50'
+          className={cn(
+            'flex h-[40px] w-full rounded-md bg-transparent pl-3 pr-10 py-1 text-sm transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+            error
+              ? 'border border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30'
+              : 'border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE]'
+          )}
           ref={ref}
           disabled={disabled}
           {...props}

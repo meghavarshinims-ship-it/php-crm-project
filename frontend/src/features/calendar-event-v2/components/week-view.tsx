@@ -203,7 +203,8 @@ export default function WeekView({ date }: WeekViewProps) {
                               startTime: event.start_time,
                               endTime: event.end_time,
                               color: event.appointment_color || '#4DB251',
-                              category: '',
+                              category: event.meta?.meeting_location || '',
+                              appointment_source: event.meta?.appointment_source,
                             }}
                             onClick={(id, e) => {
                               e.stopPropagation();
@@ -241,6 +242,10 @@ export default function WeekView({ date }: WeekViewProps) {
                 onClose={() => setOpenAddDialog(false)}
                 selectedDate={selectedDateForAdd}
                 onReset={() => { }}
+                onSaveSuccess={(id) => {
+                  setSelectedEventId(String(id))
+                  setOpenViewDialog(true)
+                }}
               />
             </div>
           </div>

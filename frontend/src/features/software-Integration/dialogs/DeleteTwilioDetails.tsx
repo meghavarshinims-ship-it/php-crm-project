@@ -26,7 +26,6 @@ export function DeleteTwilioDetails({
 
     const handleDelete = () => {
         onConfirm()
-        onOpenChange(false)
     }
 
     return (
@@ -51,7 +50,7 @@ export function DeleteTwilioDetails({
                         onClick={handleDelete}
                         disabled={loading}
                     >
-                        {loading ? t('software_integration.common.deleting') : t('software_integration.common.delete')}
+                        {loading ? t('common.deleting') : t('software_integration.common.delete')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

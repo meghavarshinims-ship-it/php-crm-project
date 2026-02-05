@@ -65,6 +65,17 @@ class ContactBuilder extends Builder
             }
         });
     }
+     public function orderByLatestWithName($sort_by)
+    {
+        return $this->orderBy('first_name', $sort_by);
+    } 
+    
+    
+    public function orderByLatestOnly()
+    {
+        // Just latest without alphabetical sorting
+        return $this->latest();
+    }
     private function hasSpecialCharacters($search)
     {
         // Check for email and other special characters
@@ -179,8 +190,11 @@ class ContactBuilder extends Builder
     {
         $tagIds = is_array($tags) ? $tags : explode(',', $tags);
 
-        return $this->whereHas('tags', function ($query) use ($tagIds) {
-            $query->whereIn('tags.id', $tagIds);
+        return $this->whereIn('contacts.id', function ($query) use ($tagIds) {
+            $query->select('contact_id')
+                  ->from('contact_tag')
+                  ->whereIn('tag_id', $tagIds)
+                  ->whereNull('deleted_at');
         });
     }
 
@@ -199,14 +213,16 @@ class ContactBuilder extends Builder
         if ($filters->has('name')) {
             $this->whereSearchName($filters->get('name'));
         }
-        
-
-        if ($filters->get('order_by_field')) {
-            $orderBy = $filters->get('order_by') ?? 'desc';
-            $this->whereOrder($filters->get('order_by_field'), $orderBy);
-        } else {
-             $this->whereOrder('id', 'desc');
+          if ($filters->has('sort_by') && $filters->get('sort_by')) {
+            $this->orderByLatestWithName($filters->get('sort_by','asc'));
         }
+
+        // if ($filters->get('order_by_field')) {
+        //     $orderBy = $filters->get('order_by') ?? 'desc';
+        //     $this->whereOrder($filters->get('order_by_field'), $orderBy);
+        // } else {
+        //      $this->whereOrder('id', 'desc');
+        // }
 
         if ($filters->has('sell_through')) {
             $this->whereSellThrough($filters->get('sell_through'));
@@ -245,4 +261,5 @@ class ContactBuilder extends Builder
         }
         return $this;
     }
+    
 }

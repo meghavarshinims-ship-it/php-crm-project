@@ -27,7 +27,7 @@ import { getSequenceById, gettimezones, PushToLive, sendSequence, sequenceSteps,
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
-import { Check, ChevronDown, Clock, Edit } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Clock, Edit } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import React from "react";
@@ -73,7 +73,9 @@ interface Sequence {
     content_tags?: string | null;
     test_email?: string | null;
     step_order?: number;
-    whatsapp_template_id?:any
+    whatsapp_template_id?: any
+    tag_id?: string[]
+    sent_limit?: number
 
 
 }
@@ -118,7 +120,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
     const selectedHour = selectedTime.getHours();
     const selectedMinute = selectedTime.getMinutes();
 
-  const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="flex flex-col gap-1">
@@ -217,7 +219,7 @@ const AddTrigar = ({ setTriggerModalOpen }: any) => {
         <div className="text-left w-full text-[#155dfc] z-1 relative border border-dashed border-[#155dfc] bg-[#558aff14] rounded-[10px]">
             <Button
                 onClick={() => setTriggerModalOpen(true)}
-                className="flex items-center justify-start gap-2 w-full pr-36 bg-[#e7f0ff] text-[#1a73e8] shadow-none hover:bg-[#e4efff] font-medium rounded-lg py-8 transition-all"
+                className="flex items-center justify-start gap-2 w-full pr-12 sm:pr-36 bg-[#e7f0ff] text-[#1a73e8] shadow-none hover:bg-[#e4efff] font-medium rounded-lg py-8 transition-all"
             >
                 <span className="text-xl leading-none bg-[#d5e6ff] p-2 rounded-[6px]">＋</span>
                 {t("sequence.add_new_trigger")}
@@ -231,7 +233,7 @@ const AddTrigar = ({ setTriggerModalOpen }: any) => {
 const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) => {
     const [actionMenuOpen, setActionMenuOpen] = useState(false);
     const menuRef = useRef(null)
-        const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
@@ -305,7 +307,7 @@ const SequenceTitleComponent = ({
                 type="text"
                 id="seqTitle"
                 placeholder={t("sequence.placeholder_sequence_title")}
-                className={`w-full bg-white ${titleError ? "border-red-500" : ""}`}
+                className={`w-full bg-white ${titleError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                 value={sequenceTitle ?? ""}
                 onChange={(e) => {
                     setSequenceTitle(e.target.value);
@@ -314,7 +316,10 @@ const SequenceTitleComponent = ({
             />
 
             {titleError && (
-                <p className="text-red-500 text-xs mt-1 absolute">{titleError}</p>
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs absolute'>
+                    <AlertCircle className='h-4 w-4' />
+                    {titleError}
+                </p>
             )}
         </div>
     );
@@ -326,7 +331,7 @@ const WaitDurationSelector = ({
     seq,
     handleSequenceWaitChange,
 }: any) => {
-        const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="flex items-center gap-2">
@@ -404,7 +409,7 @@ const WorkflowSettings = ({
     setSequenceData,
     timezone
 }: any) => {
-    console.log("sequenceData===",sequenceData)
+    console.log("sequenceData===", sequenceData)
 
     const validateTimes = (start: Date, end: Date) => {
         if (start && end && end < start) {
@@ -518,12 +523,12 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="allow-reentry" className="text-sm font-medium text-gray-800">
-                          {t("sequence.allow_reentry")}
+                            {t("sequence.allow_reentry")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                        {t("sequence.allow_reentry_description")}{" "}
+                            {t("sequence.allow_reentry_description")}{" "}
                             <a href="#" className="text-blue-600 hover:underline">
-                               {t("sequence.learn_more")}
+                                {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -539,10 +544,10 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="allow-multiple" className="text-sm font-medium text-gray-800">
-{t("sequence.label_multiple_opportunities")}                        </Label>
+                            {t("sequence.label_multiple_opportunities")}                        </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-{t("sequence.multiple_opportunities_description")}                              <a href="#" className="text-blue-600 hover:underline">
-                              {t("sequence.learn_more")}
+                            {t("sequence.multiple_opportunities_description")}                              <a href="#" className="text-blue-600 hover:underline">
+                                {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -558,11 +563,11 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="stop-response" className="text-sm font-medium text-gray-800">
-                             {t("sequence.label_stop_on_response")}
+                            {t("sequence.label_stop_on_response")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
- {t("sequence.stop_on_response_description")}                            <a href="#" className="text-blue-600 hover:underline">
-                              {t("sequence.learn_more")}
+                            {t("sequence.stop_on_response_description")}                            <a href="#" className="text-blue-600 hover:underline">
+                                {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -602,7 +607,7 @@ const WorkflowSettings = ({
                     </Select>
 
                     <p className="text-sm text-gray-600 mt-1">
-                       {t("sequence.timezone_description")}{" "}
+                        {t("sequence.timezone_description")}{" "}
                         <a className="text-blue-600 hover:underline">  {t("sequence.learn_more")}</a>
                     </p>
                 </div>
@@ -620,11 +625,11 @@ const WorkflowSettings = ({
                         />
                         <div>
                             <Label htmlFor="specific-time" className="text-sm text-gray-700">
-                               {t("sequence.label_specific_time")}
+                                {t("sequence.label_specific_time")}
                             </Label>
                             <p className="text-sm text-gray-600 mt-1">
- {t("sequence.specific_time_description")}                                <a href="#" className="text-blue-600 hover:underline">
-                                 {t("sequence.learn_more")}    
+                                {t("sequence.specific_time_description")}                                <a href="#" className="text-blue-600 hover:underline">
+                                    {t("sequence.learn_more")}
                                 </a>
                             </p>
                         </div>
@@ -708,7 +713,7 @@ const WorkflowSettings = ({
                                             {isSelected && <Check className="h-3 w-3 text-blue-500" />}
                                         </span>
                                         {/*day*/}
-                                       {t(`sequence.queue.${day.toLowerCase()}`)}
+                                        {t(`sequence.queue.${day.toLowerCase()}`)}
 
                                     </Toggle>
                                 );
@@ -783,9 +788,9 @@ const WorkflowSettings = ({
                             {t("sequence.label_mark_as_read")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                             {t("sequence.mark_as_read_description")}{" "}
+                            {t("sequence.mark_as_read_description")}{" "}
                             <a href="#" className="text-blue-600 hover:underline">
-                            {t("sequence.learn_more")}
+                                {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -808,7 +813,7 @@ const WorkflowSettings = ({
                             onClick={handleApply}
                             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
                         >
-                             {t("common.apply")}
+                            {t("common.apply")}
                         </Button>
 
                     </div>
@@ -827,7 +832,7 @@ const WorkflowSettings = ({
 
 
 const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
-      const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="flex items-center gap-2">
@@ -890,9 +895,7 @@ export default function SwitchTabs() {
     const [timezones, settimezones] = useState([])
 
     const navigate = useNavigate();
-    const { identifier } = useParams({
-        from: "/$identifier/_authenticated/sequence/switchTabs",
-    });
+    const { identifier } = useParams({ strict: false } as any) as any;
 
     const handleCancel = () => {
         navigate({
@@ -906,9 +909,7 @@ export default function SwitchTabs() {
 
 
 
-    const searchParams = useSearch<any>({
-        from: "/$identifier/_authenticated/sequence/switchTabs",
-    });
+    const searchParams = useSearch<any>({ strict: false } as any);
     useEffect(() => {
         if (searchParams?.id) {
             setSequenceId(searchParams.id);
@@ -972,7 +973,7 @@ export default function SwitchTabs() {
                 toast.success(t("sequence.workflow_push_sucess"), { duration: 1000 });
                 handleCancel()
             } else {
-                toast.error(t("sequence.retrieve_failed"), { duration: 1000 });
+                toast.error(t("sequence.sequence_title_valid"), { duration: 1000 });
             }
 
         } catch (error: any) {
@@ -1040,7 +1041,9 @@ export default function SwitchTabs() {
                 mark_as_read: sequenceData?.mark_as_read ?? false,
                 publish_at: sequenceData?.publish_at ?? publish_at,
                 record_status: sequenceData?.record_status ?? record_status,
-                trigger_model: sequenceData?.trigger_model ?? "Contacts"
+                trigger_model: sequenceData?.trigger_model ?? "Contacts",
+
+
             };
 
             const finalData = {
@@ -1083,7 +1086,9 @@ export default function SwitchTabs() {
                 customContent: seq.customContent || "",
                 step_order: seq.step_order || null,
                 templates: seq?.template,
-                whatsapp_template_id:seq?.whatsapp_template_id
+                whatsapp_template_id: seq?.whatsapp_template_id,
+                tag_id: seq?.tag_id,
+                sent_limit: seq?.sent_limit
             }));
 
             // ✅ Enrich sequences with templates
@@ -1216,9 +1221,9 @@ export default function SwitchTabs() {
                     const mappedTriggers = [
                         {
                             id: response.id,
-                            name: response.trigger_event || "Default Trigger",
+                            name: response.title || "Default Trigger",
                             trigger_model: response.trigger_model,
-                            sequences: (response.sequencesstep || []).map((step: any, index: number) => {
+                            sequences: (response.sequences || []).map((step: any, index: number) => {
                                 const formattedExecutionTime = step.execution_time
                                     ? step.execution_time.slice(0, 5)
                                     : "";
@@ -1235,7 +1240,6 @@ export default function SwitchTabs() {
                                     bcc: step.bcc || "",
                                     template: step.template_type || "",
                                     customContent: step.customContent || null,
-                                    testEmail: "",
                                     wait_for: step.wait_for || "",
                                     wait_for_duration: step.wait_for_duration || "",
                                     execution_time: formattedExecutionTime,
@@ -1248,10 +1252,14 @@ export default function SwitchTabs() {
                                     content_tags: step.content_tags || "",
                                     step_order: step.step_order || null,
                                     publish_at: step.publish_at || false,
-                                    whatsapp_template_id:step.whatsapp_template_id||null
-
+                                    whatsapp_template_id: step.whatsapp_template_id || null,
+                                    tag_id: Array.isArray(step.tags)
+                                        ? step.tags.map((tag: any) => String(tag.id))
+                                        : [],
+                                    sent_limit: step.sent_limit
                                 };
                             }),
+
                         },
                     ];
 
@@ -1426,9 +1434,12 @@ export default function SwitchTabs() {
 
 
 
-        <div className="space-y-6 rounded-md bg-white">
+        <div className="space-y-3 rounded-md bg-white">
+            <div className='px-0 pb-0 block sm:hidden'>
+                <h1 className="text-lg md:text-lg lg:text-xl font-bold">{t("sequence.sequence_header")} </h1>
+            </div>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full gap-3">
-                <TabsList className="grid w-full h-[49px] grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-12 shadow-none py-0 rounded-none px-0">
+                <TabsList className="grid w-full h-[49px] grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-5 shadow-none py-0 rounded-none px-0">
                     <TabsTrigger
                         value="overview"
                         className="relative pb-2 h-[40px] text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
@@ -1445,7 +1456,7 @@ export default function SwitchTabs() {
                 </TabsList>
 
                 {/* -------- OVERVIEW TAB -------- */}
-                <TabsContent value="overview" className="bg-image min-h-[calc(100vh-200px)] rounded-xl pt-3 p-5 sm:p-0">
+                <TabsContent value="overview" className="bg-image min-h-[calc(100vh-200px)] rounded-xl pt-3 p-3 sm:p-5">
                     <div>
 
 
@@ -1462,7 +1473,7 @@ export default function SwitchTabs() {
 
                     {/* -------- TRIGGER AND SEQUENCES -------- */}
                     <div className="flex justify-center mt-5 mb-10">
-                        <div className="w-[575px] relative flex flex-col items-center">
+                        <div className="w-full sm:w-[575px] relative flex flex-col items-center">
                             <SequenceTitleComponent
                                 titleError={titleError}
                                 sequenceTitle={sequenceTitle}
@@ -1475,7 +1486,7 @@ export default function SwitchTabs() {
                                 triggers.map((trigger, index) => (
                                     <div key={trigger.id} className="w-full mb-10">
                                         {/* Trigger header */}
-                                        <div className="border rounded-lg px-5 py-4 bg-white shadow-sm flex justify-between">
+                                        <div className="border rounded-lg px-3 sm:px-5 py-4 bg-white shadow-sm flex justify-between">
                                             <h3 className="w-[90%] flex items-center justify-center text-center font-semibold text-blue-600 mb-0 leading-none">
                                                 {trigger.name}
                                             </h3>
@@ -1518,7 +1529,7 @@ export default function SwitchTabs() {
                                             {trigger.sequences.map((seq, index) => (
                                                 <div key={seq.id} className="flex flex-col items-center w-full">
                                                     {/* WAIT STEP (below each sequence) */}
-                                                    <div className="bg-[#eee] shadow-sm border rounded-md px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10 gap-4">
+                                                    <div className="bg-[#eee] shadow-sm border rounded-md px-2 sm:px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10 gap-4">
                                                         {/* LEFT SIDE — Wait for X Days/Hours/etc */}
                                                         <WaitDurationSelector
                                                             triggerId={trigger.id}
@@ -1661,6 +1672,7 @@ export default function SwitchTabs() {
                             open={drawerOpen}
                             onClose={setDrawerOpen}
                             index={insertPosition ?? activeIndex}
+                            selectedTrigger={triggers}
                             onSave={(data) =>
                                 handleSaveSequence(
                                     activeTriggerId,

@@ -431,8 +431,8 @@ const AddHomeDesignSkeleton = () => {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
       <CardContent className="grid grid-cols-12 gap-6 p-6">
-        {[...Array(9)].map((_, i) => (
-          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+        {[...Array(12)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
             <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
             <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
           </div>
@@ -686,7 +686,7 @@ export function HomeDesignsFormInternal({
       </h3>
       <Separator className='mb-5' />
 
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         <InputWithLabel
           label={`${I18N_NAMESPACE}.labels.home_design_name`}
           name='name'
@@ -720,7 +720,7 @@ export function HomeDesignsFormInternal({
       </h3>
       <Separator className='mb-5' />
 
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         <InputWithLabel
           label={`${I18N_NAMESPACE}.labels.square_footage`}
           name='square_footage'
@@ -768,7 +768,7 @@ export function HomeDesignsFormInternal({
       </h3>
       <Separator className='mb-5' />
 
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         <Controller
           control={form.control}
           name='communities'

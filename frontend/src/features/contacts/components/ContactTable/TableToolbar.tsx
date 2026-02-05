@@ -2,7 +2,7 @@ import { MultiSelectDropdown } from './TableToolbar/MultiSelectDropdown'
 // import { SingleSelectDropdown } from './TableToolbar/SingleSelectDropdown'
 import { Button } from '@/components/ui/button'
 // import MultiSelect from './TableToolbar/HomeFilter'
-import { FilterBlock } from './TableToolbar/ContactFilter'
+import { FilterBlock, handleResetFilter } from './TableToolbar/ContactFilter'
 import clearSvg from '@/assets/clearFilter.svg'
 import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
@@ -11,12 +11,13 @@ import TagsDialog from './dialogs/TagsDialog'
 import { useEffect, useState } from 'react'
 import DeleteConfirmDialog from './dialogs/DeleteConfirmDialog'
 import ExportImportDialog, { handleExport } from './dialogs/ExportImportDialog'
-import { createTag, getContacts, /*getPriorities, getRealtors,*/ getTags } from '@/api/contact'
+import { createTag, /*getContacts, getPriorities, getRealtors,*/ getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
-import { Search } from 'lucide-react'
-import { transformContactData } from './table'
-import { FormattedContact } from '@/types/contact'
+import { Search, RefreshCw } from 'lucide-react'
+import { syncShopifyCustomers } from '@/api/shopify'
+import { useQueryClient } from '@tanstack/react-query'
+
 import { useTranslation } from "react-i18next";
 import {
     Tooltip,
@@ -27,24 +28,12 @@ import {
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Input } from "@/components/ui/input"
 
-export const handleSearchContact = async (value: any) => {
-    const { i18n } = useTranslation();
-    const params = new URLSearchParams()
-    params.append("search", value)
-    params.append("lang", i18n.language);
 
-    try {
-        const response = await getContacts(params)
-        const data: FormattedContact[] = transformContactData(response.data);
-        useContactStore.setState({ contacts: data })
-    } catch (error) {
-
-    }
-
-}
-export default function TableToolbar({ selectedRowsData, setSelectedRows , searchValue, setSearchValue }: TableToolbarProps) {
+export default function TableToolbar({ selectedRowsData, setSelectedRows, searchValue, setSearchValue }: TableToolbarProps) {
     const permission = usePermissionStore((state) => state.permissions);
     const industryType = usePermissionStore((state) => state.industryType)
+    const advancedFilter = useContactStore((state) => state.advancedFilters)
+    const setAdvancedFilters = useContactStore((state) => state.setAdvancedFilters)
     const [openTags, setOpenTags] = useState(false)
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
@@ -59,6 +48,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
     const tag = useContactStore((state) => state.tag)
     const setSearchedValue = useContactStore((state) => state.setSearchedValue)
     const [lastCreatedTag, setLastCreatedTag] = useState<string>('')
+    const [isSyncing, setIsSyncing] = useState(false)
+    const queryClient = useQueryClient()
 
     const handleAddContact = () => {
         navigate({ to: `/${identifier}/contacts/addContact` })
@@ -70,7 +61,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
     // }
     // type Priority = string
 
-     const { t, i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const changeStatusOptions = [
         { label: t("contact.protect"), value: 'protect' },
         { label: t("contact.unprotect"), value: 'unprotect' },
@@ -102,6 +93,22 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
             // setOpenImportExport(true)
             setMode(mode)
             navigate({ to: `/${identifier}/contacts/upload` })
+        }
+    }
+
+    const handleSyncShopify = async () => {
+        setIsSyncing(true)
+        try {
+            const response = await syncShopifyCustomers()
+            const message = response?.message || response?.data?.message || t('contact.shopify_sync_success') || 'Contacts synced from Shopify successfully'
+            toast.success(message, { duration: 3000 })
+            // Invalidate contacts query to refresh the list
+            queryClient.invalidateQueries({ queryKey: ["contacts"] })
+        } catch (error: any) {
+            const errorMessage = error?.response?.data?.message || error?.message || t('contact.shopify_sync_failed') || 'Failed to sync contacts from Shopify'
+            toast.error(errorMessage, { duration: 3000 })
+        } finally {
+            setIsSyncing(false)
         }
     }
     const clearAllFiltersObj = {
@@ -196,11 +203,14 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
     }, [tag, lastCreatedTag, t])
 
     useEffect(() => {
-        setSearchValue('')
-        handleSearchContact('')
-    }, [clearAllFilters])
+        if (clearAllFilters === true) {
+            setSearchValue('')
+            // handleSearchContact('') // Removed redundant/illegal call
+            handleResetFilter(setAdvancedFilters)
+        }
+    }, [clearAllFilters, setSearchValue, setAdvancedFilters])
 
-   
+
     return (
         <div className='pt-1'>
 
@@ -226,18 +236,21 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                         <div className="flex justify-start items-center w-full xl:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
 
                             {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                            {industryType === 'homeBuilder' && <MultiSelectDropdown label={t("contact.change_status")} placeholder = {t("common.all")} options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
-                            <MultiSelectDropdown label={t("contact.tags")} placeholder = {t("common.all")} options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
+                            {industryType === 'homeBuilder' && <MultiSelectDropdown label={t("contact.change_status")} placeholder={t("common.all")} options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} filterKey="Change Status" />}
+                            <MultiSelectDropdown label={t("contact.tags")} placeholder={t("common.all")} options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} filterKey="Tags" />
                             {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                             {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                            <Button
-                                variant="ghost"
-                                className={`text-sm text-black flex items-center gap-0`}
-                                onClick={() => { setClearAllFilters(true) }}
-                            >
-                                <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
-                                {t("contact.clear_filter")}
-                            </Button>
+
+                            {(searchValue.length > 0 || Object.values(advancedFilter).some(value => value.length > 0)) && (
+                                <Button
+                                    variant="ghost"
+                                    className="text-sm text-black flex items-center gap-1"
+                                    onClick={() => setClearAllFilters(true)}
+                                >
+                                    <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
+                                    {t("contact.clear_filter")}
+                                </Button>
+                            )}
 
                         </div>
                     </div>
@@ -272,7 +285,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>{t("contact.add_contact")}</p>
+                                        <p>{industryType === 'homeBuilder' ? t("contact.add_buyer", "Add Buyer") : t("contact.add_contact")}</p>
                                     </TooltipContent>
                                 </Tooltip>
                             }
@@ -359,6 +372,24 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                                 </TooltipContent>
                             </Tooltip>
 
+                            {/* Sync Shopify */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button 
+                                        variant="secondary" 
+                                        size="icon" 
+                                        className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' 
+                                        onClick={handleSyncShopify}
+                                        disabled={isSyncing}
+                                    >
+                                        <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{t("contact.sync_shopify") || "Sync from Shopify"}</p>
+                                </TooltipContent>
+                            </Tooltip>
+
                             {/* Bulk Actions */}
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -373,7 +404,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                                     <p>{t("contact.bulk_actions")}</p>
                                 </TooltipContent>
                             </Tooltip>
-                          <FilterBlock />
+                            <FilterBlock />
                         </div>
                     </TooltipProvider>
 

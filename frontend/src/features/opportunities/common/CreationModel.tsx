@@ -76,12 +76,12 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 });
             }
             await addNotes(formData)
+            await refreshData();
             toast.success(t("common.note_added_successfully"), { duration: 3000 })
             if (textRef.current) {
                 textRef.current.innerHTML = "";
                 setAttachedFileData([])
             }
-            refreshData();
         } catch (error) {
             toast.error(t("common.failed_to_add_note"), { duration: 3000 })
             console.log(error)
@@ -139,7 +139,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
 
 
             await axios.post(`/notes/${noteId}`, formData);
-            refreshData();
+            await refreshData();
             toast.success(t("common.notes_updated_successfully"), { duration: 3000 });
 
             clearForm();
@@ -186,10 +186,10 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
 
                         // Normalize invisible content produced by contentEditable
                         const cleaned = html
-                        .replace(/<br>/g, "")
-                        .replace(/&nbsp;/g, "")
-                        .replace(/<div><\/div>/g, "")
-                        .trim();
+                            .replace(/<br>/g, "")
+                            .replace(/&nbsp;/g, "")
+                            .replace(/<div><\/div>/g, "")
+                            .trim();
 
                         if (!cleaned) {
                             el.innerHTML = "";
@@ -330,11 +330,11 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
         setLoading(true)
 
         const assignedMember = teamMembersResponse?.data?.find(
-        (member) => String(member.id) === taskReq.assigned_to
+            (member) => String(member.id) === taskReq.assigned_to
         );
         const assignedName = assignedMember
-        ? `${assignedMember.first_name ?? ""} ${assignedMember.last_name ?? ""}`.trim()
-        : "";
+            ? `${assignedMember.first_name ?? ""} ${assignedMember.last_name ?? ""}`.trim()
+            : "";
 
         try {
             const formData = new FormData()
@@ -574,7 +574,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label={t("opportunity.tasks.start_time")}
                     value={taskReq.slot.start_time}
-                         onChange={(time) => {
+                    onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
                         start.setHours(h, m);
@@ -592,13 +592,13 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                     label={t("opportunity.tasks.end_time")}
                     value={taskReq.slot.end_time}                   // <─ ADD
                     disabled={true}                      // 🔥 disable until start time is chosen
-                    // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
-                    // onChange={(e) => {
-                    //     setTaskReq((prev) => ({
-                    //         ...prev,
-                    //         slot: { ...prev.slot, end_time: e }
-                    //     }))
-                    // }}
+                // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
+                // onChange={(e) => {
+                //     setTaskReq((prev) => ({
+                //         ...prev,
+                //         slot: { ...prev.slot, end_time: e }
+                //     }))
+                // }}
                 />
             </div>
             {/* <div>
@@ -693,10 +693,10 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
                         // Normalize invisible content produced by contentEditable
                         const cleaned = html
-                        .replace(/<br>/g, "")
-                        .replace(/&nbsp;/g, "")
-                        .replace(/<div><\/div>/g, "")
-                        .trim();
+                            .replace(/<br>/g, "")
+                            .replace(/&nbsp;/g, "")
+                            .replace(/<div><\/div>/g, "")
+                            .trim();
 
                         if (!cleaned) {
                             el.innerHTML = "";
@@ -1029,7 +1029,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                                     >
                                         <div className="flex items-center gap-2">
                                             <span className="text-[#62748e]">{acc.connected_account}</span>
-            
+
                                             {/* {acc.isActive === 1 && (
                                                 <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
                                                     (Active)
@@ -1038,7 +1038,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                                         </div>
                                     </SelectItem>
                                 )
-                            )) : (
+                                )) : (
                                 <div className="px-4 py-2 text-sm text-gray-500">
                                     {t("contact.details.sms.emails_not_configured")}
                                 </div>
@@ -1057,27 +1057,25 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                         <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
                     ) : (
                         <Button
-                                disabled
-                                variant="outline"
-                                size="sm"
-                                className="w-full flex justify-start text-muted-foreground bg-gray-100 opacity-50 cursor-not-allowed"
-                            >
-                                {t("contact.details.email_box.no_email")}
+                            disabled
+                            variant="outline"
+                            size="sm"
+                            className="w-full flex justify-start text-muted-foreground bg-gray-100 opacity-50 cursor-not-allowed"
+                        >
+                            {t("contact.details.email_box.no_email")}
                         </Button>
                     )}
                     <div className="flex items-start gap-5">
-                       <p 
-                            className={`text-muted-foreground cursor-pointer ${
-                                !hasEmails ? "opacity-50 cursor-not-allowed" : "hover:text-gray-800"
-                            }`} 
+                        <p
+                            className={`text-muted-foreground cursor-pointer ${!hasEmails ? "opacity-50 cursor-not-allowed" : "hover:text-gray-800"
+                                }`}
                             onClick={hasEmails ? () => setCcToggle(!ccToggle) : undefined}
                         >
                             {t("opportunity.email.cc")}
                         </p>
-                        <p 
-                            className={`text-muted-foreground cursor-pointer ${
-                                !hasEmails ? "opacity-50 cursor-not-allowed" : "hover:text-gray-800"
-                            }`}
+                        <p
+                            className={`text-muted-foreground cursor-pointer ${!hasEmails ? "opacity-50 cursor-not-allowed" : "hover:text-gray-800"
+                                }`}
                             onClick={hasEmails ? () => setBccToggle(!bccToggle) : undefined}
                         >
                             {t("opportunity.email.bcc")}

@@ -199,8 +199,9 @@ export default function DayView({ date }: DayViewProps) {
                             title: event.title,
                             startTime: event.start_time,
                             endTime: event.end_time,
-                            category: '',
+                            category: event.meta?.meeting_location || '',
                             color: event.appointment_color || event.color,
+                            appointment_source: event.meta?.appointment_source,
                           }}
                           top={startPixels}
                           height={height}
@@ -245,6 +246,10 @@ export default function DayView({ date }: DayViewProps) {
         onClose={() => setOpenAddDialog(false)}
         selectedDate={selectedDateForAdd}
         onReset={() => { }}
+        onSaveSuccess={(id) => {
+          setSelectedEventId(String(id))
+          setOpenViewDialog(true)
+        }}
       />
     </div>
   )

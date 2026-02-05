@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Edit, Trash2, CheckCircle2 } from "lucide-react"
+import { Edit, Trash2, CheckCircle2, Mail, Eye, EyeOff } from "lucide-react"
 import { toast } from "sonner"
 
 import {
@@ -23,7 +23,7 @@ import {
     DialogFooter,
 } from "@/components/ui/dialog"
 import { Checkbox } from "@/components/ui/checkbox"
-import { deleteEmailSettings, saveEmailSettings, updateEmailSettings, EmailSettingsPayload } from "@/api/imapSmtp"
+import { deleteEmailSettings, saveEmailSettings, updateEmailSettings, EmailSettingsPayload, testEmailConnection } from "@/api/imapSmtp"
 import { DeleteTwilioDetails as DeleteConfirmDialog } from "./DeleteTwilioDetails"
 import { useTranslation } from "react-i18next"
 
@@ -81,7 +81,10 @@ export const ConnectIMAPSMTP = ({
     const [selectedAccount, setSelectedAccount] = useState<EmailSettingsPayload | null>(null)
     const [openDelete, setOpenDelete] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
+    const [isTesting, setIsTesting] = useState(false)
     const [isDeleting, setIsDeleting] = useState(false)
+    const [showImapPassword, setShowImapPassword] = useState(false)
+    const [showSmtpPassword, setShowSmtpPassword] = useState(false)
 
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema) as any,
@@ -151,14 +154,43 @@ export const ConnectIMAPSMTP = ({
 
             setOpen(false)
             refreshData()
-        } catch (_error) {
-            toast.error(
-                t("email_account.toast_save_failed"),
-                { duration: 3000 }
-            )
+        } catch (error: any) {
+            const errorMessage = error?.response?.data?.message || t("email_account.toast_save_failed")
+            toast.error(errorMessage, { duration: 5000 })
         } finally {
             setConnecting(false)
             setIsSaving(false)
+        }
+    }
+
+    const handleTestMailById = async (account: EmailSettingsPayload) => {
+        setIsTesting(true)
+        const loadingToast = toast.loading(t("email_account.sending_test_email") || "Sending test email...")
+        try {
+            // Only pass the ID, backend will fetch details from DB
+            const response = await testEmailConnection({ id: account.id! })
+
+            toast.dismiss(loadingToast)
+
+            if (response.success) {
+                toast.success(
+                    response.message || t("email_account.test_email_success"),
+                    { duration: 5000 }
+                )
+            } else {
+                toast.error(
+                    response.message || t("email_account.test_email_failed"),
+                    { duration: 5000 }
+                )
+            }
+        } catch (error: any) {
+            toast.dismiss(loadingToast)
+            toast.error(
+                error?.response?.data?.message || t("email_account.test_email_failed"),
+                { duration: 5000 }
+            )
+        } finally {
+            setIsTesting(false)
         }
     }
 
@@ -270,7 +302,7 @@ export const ConnectIMAPSMTP = ({
                                         name="imap_username"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>{t("email_account.imap_username")}</FormLabel>
+                                                <FormLabel>{t("email_account.imap_username")}<span className="text-red-500">*</span></FormLabel>
                                                 <FormControl>
                                                     <Input placeholder="user@domain.com" {...field} />
                                                 </FormControl>
@@ -285,9 +317,22 @@ export const ConnectIMAPSMTP = ({
                                         name="imap_password"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>{t("email_account.imap_password")}</FormLabel>
+                                                <FormLabel>{t("email_account.imap_password")}<span className="text-red-500">*</span></FormLabel>
                                                 <FormControl>
-                                                    <Input type="password" placeholder="********" {...field} />
+                                                    <div className="relative">
+                                                        <Input
+                                                            type={showImapPassword ? "text" : "password"}
+                                                            placeholder="********"
+                                                            {...field}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowImapPassword(!showImapPassword)}
+                                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                                                        >
+                                                            {showImapPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                        </button>
+                                                    </div>
                                                 </FormControl>
                                                 <TranslatedFormMessage
                                                     message={form.formState.errors.imap_password?.message}
@@ -344,7 +389,20 @@ export const ConnectIMAPSMTP = ({
                                                 <FormItem>
                                                     <FormLabel>{t("email_account.smtp_password")}</FormLabel>
                                                     <FormControl>
-                                                        <Input type="password" placeholder="********" {...field} />
+                                                        <div className="relative">
+                                                            <Input
+                                                                type={showSmtpPassword ? "text" : "password"}
+                                                                placeholder="********"
+                                                                {...field}
+                                                            />
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setShowSmtpPassword(!showSmtpPassword)}
+                                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                                                            >
+                                                                {showSmtpPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                            </button>
+                                                        </div>
                                                     </FormControl>
                                                     <TranslatedFormMessage
                                                         message={form.formState.errors.mail_password?.message}
@@ -372,7 +430,7 @@ export const ConnectIMAPSMTP = ({
                                             name="mail_from_name_first"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.first_name")}</FormLabel>
+                                                    <FormLabel>{t("email_account.first_name")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input placeholder={t("email_account.first_name")} {...field} />
                                                     </FormControl>
@@ -387,7 +445,7 @@ export const ConnectIMAPSMTP = ({
                                             name="mail_from_name_last"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.last_name")}</FormLabel>
+                                                    <FormLabel>{t("email_account.last_name")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input placeholder={t("email_account.last_name")} {...field} />
                                                     </FormControl>
@@ -402,7 +460,7 @@ export const ConnectIMAPSMTP = ({
                                             name="email"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.sender_email")}</FormLabel>
+                                                    <FormLabel>{t("email_account.sender_email")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input type="email" placeholder="support@domain.com" {...field} />
                                                     </FormControl>
@@ -426,7 +484,7 @@ export const ConnectIMAPSMTP = ({
                                             name="imap_host"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.imap_host")}</FormLabel>
+                                                    <FormLabel>{t("email_account.imap_host")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input placeholder="imap.gmail.com" {...field} />
                                                     </FormControl>
@@ -477,7 +535,7 @@ export const ConnectIMAPSMTP = ({
                                             name="mail_host"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.smtp_host")}</FormLabel>
+                                                    <FormLabel>{t("email_account.smtp_host")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input placeholder="smtp.gmail.com" {...field} />
                                                     </FormControl>
@@ -617,12 +675,23 @@ export const ConnectIMAPSMTP = ({
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center space-x-2">
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => handleTestMailById(account)}
+                                            disabled={isSaving || isDeleting || isTesting}
+                                            className="text-blue-600 hover:text-blue-700 border-blue-600 hover:bg-blue-50 text-xs"
+                                        >
+                                            <Mail className="h-4 w-4 mr-2" />
+                                            Send Test Mail
+                                        </Button>
+
                                         <Button
                                             variant="ghost"
                                             size="icon"
                                             onClick={() => openEditAccount(account)}
-                                            disabled={isSaving || isDeleting}
+                                            disabled={isSaving || isDeleting || isTesting}
                                             className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                                         >
                                             <Edit className="h-4 w-4" />
@@ -635,6 +704,7 @@ export const ConnectIMAPSMTP = ({
                                                 setSelectedAccount(account)
                                                 setOpenDelete(true)
                                             }}
+                                            disabled={isSaving || isDeleting || isTesting}
                                             className="text-red-600 hover:text-red-700 hover:bg-red-50"
                                         >
                                             <Trash2 className="h-4 w-4" />

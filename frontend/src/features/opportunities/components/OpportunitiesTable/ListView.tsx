@@ -9,8 +9,8 @@ import { getCurrentEmployee, getOpportunityByPage, getPipelineByPage } from '@/a
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
-import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
-import showEmptyIconPipeline from "@/assets/Opportunity/tableListEmptyPipeline.svg"
+// import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+// import showEmptyIconPipeline from "@/assets/Opportunity/tableListEmptyPipeline.svg"
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next'
 import { apiKeyMap } from './FiltersPanel'
@@ -37,7 +37,7 @@ export function ListViewSkeleton() {
                 </div>
 
                 {/* Table Rows */}
-                {Array.from({ length: 12 }).map((_, rowIdx) => (
+                {Array.from({ length: 8 }).map((_, rowIdx) => (
                     <div
                         key={rowIdx}
                         className="flex justify-between items-center p-4 border-t"
@@ -332,12 +332,16 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         <CardContent className="p-0">
                             {isPaginationLoading ? (
                                 <ListViewSkeleton />
-                            ) : opportunitiesData.length === 0 ? (
-                                <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                                    <p className="text-sm mt-2">{t("opportunity.add_opportunity.no_opportunities_found")}</p>
-                                </div>
                             ) : (
-                                <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />
+                                <CommonTable<Opportunity> 
+                                    columns={opportunitiesColumns} 
+                                    data={opportunitiesData} 
+                                    emptyState={
+                                        <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
+                                            <p className="text-[16px]">{t("opportunity.add_opportunity.no_opportunities_found")}</p>
+                                        </div>
+                                    }
+                                />
                             )}
                         </CardContent>
                     </Card>
@@ -351,7 +355,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             try {
                                 const params = buildOpportunityParams(currentFilters);
                                 const res: any = await getOpportunityByPage(p, params, i18n.language);
-                                setOpportunities(res.data);
+                                setOpportunities(res);
                                 return res;
                             } catch (error) {
                                 console.error('Error fetching opportunities page:', error);
@@ -367,25 +371,27 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                     <Card className="w-full rounded-xl shadow-sm py-[-1px] mr-[30px]">
                         <CardContent className="p-0">
                             <TableToolbar type="pipeline" setViewValue={setViewValue} />
-                            {pipelineData.length === 0 ? (
-                                <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
-                                    <EmptyCardState
-                                        imageSrc={showEmptyIconPipeline}
-                                        title={t("common.no_data_found")}
-                                    />
-                                </div>
+                            {isPaginationLoading ? (
+                                <ListViewSkeleton />
                             ) : (
                                 <>
                                     <div className="common-table-row-cursor-removed">
-                                        <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />
+                                        <CommonTable<Pipeline> 
+                                            columns={pipelineColumns} 
+                                            data={pipelineData} 
+                                            emptyState={
+                                                <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
+                                                    <p className="text-[16px]">{t("opportunity.switch_tab.no_pipelines_found")}</p>
+                                                </div>
+                                            }
+                                        />
                                     </div>
-
                                     <style>
                                         {`
-                                    .common-table-row-cursor-removed tr {
-                                        cursor: default !important;
-                                    }
-                                `}
+                                            .common-table-row-cursor-removed tr {
+                                                cursor: default !important;
+                                            }
+                                        `}
                                     </style>
                                 </>
                             )}
@@ -401,7 +407,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             try {
                                 const params = buildPipelineParams(currentFilters);
                                 const res: any = await getPipelineByPage(p, params);
-                                setPipelineData(res.data);
+                                setPipelineData(res);
                                 return res;
                             } catch (error) {
                                 console.error('Error fetching pipeline page:', error);

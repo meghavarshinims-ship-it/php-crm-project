@@ -101,10 +101,11 @@ export default function OpportunitiesTable() {
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
     // Fetch pipelines using TanStack Query
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
-        queryKey: ['pipelines', i18n.language],
+        queryKey: ['pipelines', i18n.language, isAnyThingChangedInOpportunities],
         queryFn: async () => {
             const pipes = await getPipelines({}, i18n.language);
             return pipes;
@@ -117,13 +118,15 @@ export default function OpportunitiesTable() {
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities);
 
     useEffect(() => {
-        if (pipelineData && pipelineData.length > 0) {
+        if (pipelineData && pipelineData.length > 0 && !isLoadingPipelines) {
             setPipelineData(pipelineData);
-            if (!selectedPipeline || pipelineData.find((ele: any) => ele.id === Number(selectedPipeline || 0)) === undefined) {
+
+            // Only set a default if none is currently selected
+            if (!selectedPipeline) {
                 setSelectedPipeline(pipelineData[0]?.id?.toString() || "");
             }
         }
-    }, [pipelineData, setPipelineData, selectedPipeline, setSelectedPipeline]);
+    }, [pipelineData, isLoadingPipelines, setPipelineData, selectedPipeline, setSelectedPipeline]);
 
     const loading = isLoadingPipelines;
 
@@ -174,14 +177,14 @@ export default function OpportunitiesTable() {
 
     return (
         <>
-            <div className='flex flex-col lg:flex-row justify-between items-end border-b border-gray-200 mb-4 pb-3 lg:pb-0 pl-3 pr-3 sticky top-[63px] z-30 bg-white gap-2 sm:gap-0'>
+            <div className='flex flex-col xl:flex-row justify-between items-end border-b border-gray-200 mb-4 pb-3 lg:pb-0 pl-3 pr-3 sticky top-[63px] z-30 bg-white gap-2 sm:gap-2 xl:gap-0'>
                 <SwitchTabs setTabsValue={setTabsValue} setViewValue={setViewValue} />
 
                 {
                     tabsValue === "opportunities" && (
                         viewValue === "grid" ? (
                             <>
-                                <div className='sm:flex hidden items-center gap-3 h-[-webkit-fill-available]'>
+                                <div className='sm:flex flex-row lg:flex-row flex-wrap lg:flex-nowrap justify-end hidden items-center gap-2 lg:gap-3 h-[-webkit-fill-available] pb-0 lg:pb-2 xl:pb-0'>
                                     <TableToolbar type={viewValue} setViewValue={setViewValue} />
                                     <Tooltip>
                                         <TooltipTrigger asChild>
@@ -253,7 +256,7 @@ export default function OpportunitiesTable() {
                                 </div>
                             </>
                         ) : (
-                            <div className="flex items-center gap-1.5 sm:gap-3 h-[-webkit-fill-available]">
+                            <div className="flex flex-row lg:flex-row flex-wrap lg:flex-nowrap justify-end items-center gap-2 lg:gap-2 2xl:gap-3 h-[-webkit-fill-available] pb-0 lg:pb-2 xl:pb-0">
                                 <TableToolbar type={viewValue} setViewValue={setViewValue} />
                                 <Tooltip>
                                     <TooltipTrigger asChild>

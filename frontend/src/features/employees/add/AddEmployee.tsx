@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { AxiosError } from 'axios'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { AlertCircle, EyeIcon, EyeOffIcon, Pencil, X } from 'lucide-react'
+import { AlertCircle, EyeIcon, EyeOffIcon, Pencil, PlusCircle, X } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
@@ -17,13 +17,48 @@ import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useEmployeeFormValidator } from './validators'
 import { useTranslation } from "react-i18next"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { Separator } from "@radix-ui/react-separator"
+import { Switch } from '@/components/ui/switch'
+import {
+  CalendarIcon,
+  ContactNewIcon,
+  DashboardIcon,
+  HomeSvgIcon,
+  MediaStorageIcon,
+  EmployeeSideBarIcon,
+  OpportunityNewIcon,
+  TicketIcon,
+  SurveyLinkIcon,
+  EmailMarketingsidebaricon,
+  ProductHubIcon,
+  SitesNewsidebarIcon,
+  SequencesidebarIcon,
+  Emailsidebaricon,
+  LeadConversionsidebarIcon,
+  SalesmonthreportsidebarIcon,
+  LostDealsReportsidebarIcon,
+  DollorIcon,
+  BusinessProfileIcon,
+  PhonesidebarIcon,
+  SoftwareIcon,
+  UserRoleIcon,
+  WhatsAppBusinessIcon,
+} from '@/components/icons/custom-icons'
+import { addNewRoles, addRole, addRolesPermission } from '@/api/userRole'
 
 function AddEmployeeSkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
       <CardContent className="grid grid-cols-12 gap-6 p-6">
-        {[...Array(9)].map((_, i) => (
-          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+        {[...Array(12)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
             <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
             <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
           </div>
@@ -35,6 +70,25 @@ function AddEmployeeSkeleton() {
       </CardContent>
     </Card>
   )
+}
+interface PermissionActionMap {
+  add: boolean
+  edit: boolean
+  view: boolean
+  delete: boolean
+  access: boolean
+}
+
+interface PermissionGroup {
+  groupName: string
+  modules: PermissionModule[]
+}
+
+interface PermissionModule {
+  key: string
+  label: string
+  icon: React.ElementType
+  actions: Record<string, number>
 }
 
 export default function AddEmployee({ type = 'add' }: { type?: string }) {
@@ -51,8 +105,6 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const citySearchRef = useRef<HTMLInputElement | null>(null)
   const { t, i18n } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-
-
 
   // Form data
   const [formData, setFormData] = useState<any>({
@@ -101,7 +153,6 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const [allocatedphone, setAllocatePhone] = useState<{ label: string; value: string }[]>([])
   const [selectedCountryId, setSelectedCountryId] = useState<string>('')
   const [selectedStateId, setSelectedStateId] = useState<string>('')
-  const [, setSelectedCitiesId] = useState<string>('')
   const [profileFile, setProfileFile] = useState<File | null>(null)
   const [removeProfile, setRemoveProfile] = useState(false)
 
@@ -141,6 +192,171 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const [lastCountry, setLastCountry] = useState<string | null>(null);
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
+  //User Role 
+  const [permissionList, setPermissionList] = useState<PermissionGroup[]>([])
+  const [permissions, setPermissions] = useState<Record<string, PermissionActionMap>>({})
+  const [openDialog, setOpenDialog] = useState(false)
+  const [selectedRole, setSelectedRole] = useState("")
+  const [update_id, setUpdate_id] = useState<number | null>(null)
+  const isAllChecked = (key: string) =>
+    permissions[key] && Object.values(permissions[key]).every(Boolean)
+
+  const handleTogglePermission = (key: string, action: keyof PermissionActionMap) => {
+    setPermissions((prev) => {
+      const newPerms = {
+        ...prev,
+        [key]: {
+          ...prev[key],
+          [action]: !prev[key]?.[action],
+        },
+      }
+
+      if (action === "access") {
+        const newValue = newPerms[key][action]
+        newPerms[key] = {
+          add: newValue,
+          edit: newValue,
+          view: newValue,
+          delete: newValue,
+          access: newValue,
+        }
+      } else {
+        const allChecked = ["add", "edit", "view", "delete"].every(
+          (a) => newPerms[key][a as keyof PermissionActionMap]
+        )
+        newPerms[key].access = allChecked
+      }
+
+      return newPerms
+    })
+  }
+
+  // ✅ FIXED: Fetch grouped permissions with cleanup
+  useEffect(() => {
+    let isMounted = true
+
+    const loadPermissions = async () => {
+      try {
+        const data = await addRolesPermission(i18n.language)
+
+        if (!isMounted) return
+
+        const iconMapping: Record<string, React.ElementType> = {
+          dashboard: DashboardIcon,
+          calendar: CalendarIcon,
+          media_storage: MediaStorageIcon,
+          contacts: ContactNewIcon,
+          employees: EmployeeSideBarIcon,
+          sites: SitesNewsidebarIcon,
+          opportunities: OpportunityNewIcon,
+          "model-homes": HomeSvgIcon,
+          "settings.billing": DollorIcon,
+          "settings.business_profile": BusinessProfileIcon,
+          "settings.calendar_master": CalendarIcon,
+          "settings.phone": PhonesidebarIcon,
+          "settings.software_integration": SoftwareIcon,
+          "settings.user_role": UserRoleIcon,
+          "settings.whatsapp_setup": WhatsAppBusinessIcon,
+          "help.bug_reporting": TicketIcon,
+          survey: SurveyLinkIcon,
+          email: EmailMarketingsidebaricon,
+          products: ProductHubIcon,
+          "automation.sequence": SequencesidebarIcon,
+          "automation.email_templates": Emailsidebaricon,
+          "reports.lead_conversion": LeadConversionsidebarIcon,
+          "reports.lost_deals": SalesmonthreportsidebarIcon,
+          "reports.opportunity_conversion": LostDealsReportsidebarIcon,
+          "reports.sales_month": SalesmonthreportsidebarIcon
+        }
+
+        const groups: Record<string, PermissionModule[]> = {}
+
+        Object.entries(data).forEach(([groupName, modules]: any) => {
+          groups[groupName] = modules.map((mod: any) => {
+            const actions = mod.permissions.reduce((acc: any, perm: any) => {
+              acc[perm.action] = perm.id
+              return acc
+            }, {})
+
+            return {
+              key: mod.module,
+              label: mod.display_name,
+              icon: iconMapping[mod.module] || DashboardIcon,
+              actions,
+            }
+          })
+        })
+
+        const groupedList = Object.entries(groups).map(([groupName, modules]) => ({
+          groupName,
+          modules,
+        }))
+
+        setPermissionList(groupedList)
+
+        const initialPermissions = Object.fromEntries(
+          groupedList.flatMap((g) =>
+            g.modules.map((p) => [
+              p.key,
+              { add: false, edit: false, view: false, delete: false, access: false },
+            ])
+          )
+        )
+        setPermissions(initialPermissions)
+      } catch (err) {
+        console.error(t('user_role.error_loading_permission'), err)
+      }
+    }
+
+    loadPermissions()
+
+    return () => {
+      isMounted = false
+    }
+  }, [i18n.language])
+
+  const fetchRoles = async () => {
+    try {
+      const rolesRes = await getAllRoleId(i18n.language)
+      setSelectedRoleId(rolesRes)
+    } catch {
+      toast.error(t('common.failed_to_load_roles'))
+    }
+  }
+
+  const handleSaveRole = async () => {
+    if (!selectedRole) return toast.error(t('user_role.role_name_validation'))
+    
+    const permissionsArray = Object.entries(permissions)
+      .flatMap(([key, actions]) =>
+        Object.entries(actions)
+          .filter(([_, value]) => value)
+          .map(([action]) => permissionList
+            .flatMap((g) => g.modules)
+            .find((p) => p.key === key)?.actions[action] || null)
+      )
+      .filter((id) => id !== null)
+
+    if (permissionsArray.length === 0)
+      return toast.error(t('user_role.permission_validation'))
+
+    const obj = { name: selectedRole, permissions: permissionsArray }
+    const editObj = { role_name: selectedRole, permissions: permissionsArray }
+
+    try {
+      if (update_id) await addNewRoles(update_id, editObj)
+      else await addRole(obj)
+
+      toast.success(update_id ? t('user_role.role_updated') : t('user_role.role_added'), {duration: 3000})
+
+      await fetchRoles() // 🔥 THIS re-maps your Select
+      setOpenDialog(false)
+      setSelectedRole('')
+      setUpdate_id(null)
+    } catch {
+      toast.error(update_id ? t('user_role.update_failed') : t('user_role.add_failed'), {duration: 3000})
+    }
+  }
 
   // Validator hook (returns errors, validateForm, handleChange)
   const { errors, validateForm, handleChange, clearError } =
@@ -172,149 +388,141 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   )
 
   const { data: employee, isLoading, } = useEmployee(employeeId!);
-
+  const isEditPrefillRef = useRef(false)
+ 
   useEffect(() => {
-    if (!employee) return;
-
-    const empObj = {
-      username: employee.username || "",
-      first_name: employee.first_name || "",
-      last_name: employee.last_name || "",
-      work_email: employee.work_email || "",
-      personal_email: employee.personal_email || "",
-      mobile_no: employee.mobile_no || "",
-      work_phone_no: employee.work_phone_no || "",
-      employee_id: employee.employee_id || "",
-      country: employee.country_id ? String(employee.country_id) : "",
-      state: employee.state_id ? String(employee.state_id) : "",
-      city: employee.city_id ? String(employee.city_id) : "",
-      address: employee.address || "",
-      timezone_id: employee.timezone_id || "",
-      role_id: employee.role_id ? String(employee.role_id) : "",
-      dob: employee.date_of_birth ? employee.date_of_birth.split("T")[0] : "",
-      job_title: employee.job_title || "",
-      employee_role: employee.employee_role || "",
-      salary_type: employee.salary_type || "",
-      current_pay: employee.current_pay || "",
-      salary_effective_date: employee.salary_effective_date
-        ? employee.salary_effective_date.split("T")[0]
-        : "",
-      emergency_first_name: employee.emergency_first_name || "",
-      emergency_last_name: employee.emergency_last_name || "",
-      emergency_email: employee.emergency_email || "",
-      emergency_mobile_no: employee.emergency_mobile_no || "",
-      emergency_relationship: employee.emergency_relationship || "",
-      profile_picture: employee.profile_picture || "",
-      language_id: employee.language_id || "",
-      signature_description: employee.signature_description || "",
-      is_sales_agent: employee.is_sales_agent === 1 ? "1" : "0",
-      phone_no: employee.phone_no || "",
-    };
-
-    setFormData(empObj);
-    setSelectedStateId(empObj.state || "");
-    setSelectedCitiesId(empObj.city || "");
-
-    // Load cascading selects
-    const loadCascade = async () => {
-      try {
-        if (empObj.country) {
-          const st = await getStatesByCountry(Number(empObj.country), i18n.language);
-          setStates(st.map((s: any) => ({ label: s.name, value: String(s.id) })));
-        }
-        if (empObj.state) {
-          const ct = await getCitiesByState(Number(empObj.state), i18n.language);
-          setCities(ct.map((c: any) => ({ label: c.name, value: String(c.id) })));
-        }
-      } catch (err) {
-        toast.error(t('common.failed_to_load_countries'), { duration: 3000 });
-      }
-    };
-    loadCascade();
-  }, [employee]);
+    if (!employee) return
+  
+    isEditPrefillRef.current = true
+  
+    setFormData({
+      username: employee.username || '',
+      first_name: employee.first_name || '',
+      last_name: employee.last_name || '',
+      work_email: employee.work_email || '',
+      personal_email: employee.personal_email || '',
+      mobile_no: employee.mobile_no || '',
+      work_phone_no: employee.work_phone_no || '',
+      employee_id: employee.employee_id || '',
+      country: employee.country_id ? String(employee.country_id) : '',
+      state: employee.state_id ? String(employee.state_id) : '',
+      city: employee.city_id ? String(employee.city_id) : '',
+      address: employee.address || '',
+      timezone_id: employee.timezone_id ? employee.timezone_id.toString() : '',
+      role_id: employee.role_id ? String(employee.role_id) : '',
+      dob: employee.date_of_birth?.split('T')[0] || '',
+      job_title: employee.job_title || '',
+      employee_role: employee.employee_role || '',
+      salary_type: employee.salary_type || '',
+      current_pay: employee.current_pay || '',
+      salary_effective_date: employee.salary_effective_date?.split('T')[0] || '',
+      emergency_first_name: employee.emergency_first_name || '',
+      emergency_last_name: employee.emergency_last_name || '',
+      emergency_email: employee.emergency_email || '',
+      emergency_mobile_no: employee.emergency_mobile_no || '',
+      emergency_relationship: employee.emergency_relationship || '',
+      profile_picture: employee.profile_picture || '',
+      language_id: employee.language_id || '',
+      signature_description: employee.signature_description || '',
+      is_sales_agent: employee.is_sales_agent === 1 ? '1' : '0',
+      phone_no: employee.phone_no || '',
+    })
+  
+    setSelectedCountryId(employee.country_id ? String(employee.country_id) : '')
+    setSelectedStateId(employee.state_id ? String(employee.state_id) : '')
+  }, [employee])
 
   // When selectedCountryId changes (user or auto set), fetch states
-  useEffect(() => {
+   useEffect(() => {
     if (!selectedCountryId) {
       setStates([])
       setCities([])
       return
-    };
-
-    (async () => {
+    }
+  
+    ;(async () => {
       try {
-        const st = await getStatesByCountry(Number(selectedCountryId), i18n.language)
-        setStates(st.map((s: any) => ({ label: s.name, value: String(s.id) })))
-        // If formData.country differs (manual selection vs auto) keep formData in sync:
-        if (formData.country !== selectedCountryId) {
-          setFormData((prev: any) => ({ ...prev, country: selectedCountryId, state: '', city: '' }))
+        const st = await getStatesByCountry(
+          Number(selectedCountryId),
+          i18n.language
+        )
+  
+        setStates(st.map((s: any) => ({
+          label: s.name,
+          value: String(s.id),
+        })))
+  
+        // ❗ clear only if NOT edit preload
+        if (!isEditPrefillRef.current) {
+          setFormData((prev: any) => ({
+            ...prev,
+            country: selectedCountryId,
+            state: '',
+            city: '',
+          }))
         }
-      } catch (err) {
-        toast.error(t('common.failed_to_load_states'), { duration: 3000 })
+      } catch {
+        toast.error(t('common.failed_to_load_states'))
       }
     })()
-  }, [selectedCountryId])
+  }, [selectedCountryId, i18n.language])
 
   // When selectedStateId changes, fetch cities
   useEffect(() => {
     if (!selectedStateId) {
       setCities([])
       return
-    };
-
-    (async () => {
+    }
+  
+    ;(async () => {
       try {
-        const ct = await getCitiesByState(Number(selectedStateId))
-        setCities(ct.map((c: any) => ({ label: c.name, value: String(c.id) })))
-        if (formData.state !== selectedStateId) {
-          setFormData((prev: any) => ({ ...prev, state: selectedStateId, city: '' }))
+        const ct = await getCitiesByState(
+          Number(selectedStateId),
+          i18n.language
+        )
+  
+        setCities(ct.map((c: any) => ({
+          label: c.name,
+          value: String(c.id),
+        })))
+  
+        // ❗ clear only if NOT edit preload
+        if (!isEditPrefillRef.current) {
+          setFormData((prev: any) => ({
+            ...prev,
+            state: selectedStateId,
+            city: '',
+          }))
         }
       } catch {
-        toast.error(t('common.failed_to_load_cities'), { duration: 3000 })
+        toast.error(t('common.failed_to_load_cities'))
       }
     })()
-  }, [selectedStateId])
+  }, [selectedStateId, i18n.language])
 
   useEffect(() => {
-    if (cities.length && formData.city) {
-      const exists = cities.some((c) => c.value === formData.city)
-      if (!exists) setFormData((prev: any) => ({ ...prev, city: '' }))
+    if (cities.length && isEditPrefillRef.current) {
+      // Edit preload finished
+      isEditPrefillRef.current = false
     }
-  }, [cities, formData.city])
+  }, [cities])
 
-  // ---------- Handlers ----------
   const handleCountrySelect = (val: string) => {
-    // update formData + selectedCountryId
-    setFormData((prev: any) => ({ ...prev, country: val, state: '', city: '' }))
+    isEditPrefillRef.current = false
     setSelectedCountryId(val)
     setSelectedStateId('')
-    // clear searches
-    setCountrySearchTerm('')
+    setFormData((prev: any) => ({ ...prev, country: val, state: '', city: '' }))
   }
-
+  
   const handleStateSelect = (val: string) => {
-    setFormData((prev: any) => ({ ...prev, state: val, city: '' }))
+    isEditPrefillRef.current = false
     setSelectedStateId(val)
-    setCitySearchTerm('')
+    setFormData((prev: any) => ({ ...prev, state: val, city: '' }))
   }
-
+  
   const handleCitySelect = (val: string) => {
     setFormData((prev: any) => ({ ...prev, city: val }))
-    setCitySearchTerm('')
   }
-
-  // const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const file = e.target.files?.[0]
-  //   if (!file) return
-  //   if (!['image/jpeg', 'image/png'].includes(file.type)) {
-  //     toast.error(t('common:invalid_image'), { duration: 3000 })
-  //     return
-  //   }
-  //   setRemoveProfile(false)
-  //   setProfileFile(file)
-  //   const previewUrl = URL.createObjectURL(file)
-  //   setFormData((prev: any) => ({ ...prev, profile_picture: previewUrl }))
-  // }
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -366,66 +574,91 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     }
   }
 
-  // ---------- Data fetchers ----------
+  const staticLoadedRef = useRef(false)
+ 
   useEffect(() => {
-    // Countries
-    const fetchCountries = async () => {
+    if (staticLoadedRef.current) return
+    staticLoadedRef.current = true
+  
+    const loadStaticData = async () => {
       try {
-        const res = await getCountries(i18n.language)
-        setCountries(res.map((c: any) => ({ label: c.name ?? c.label ?? c.country_name, value: String(c.id ?? c.value) })))
-      } catch (e) {
-        toast.error('Failed to load countries.', { duration: 3000 })
+        setLoadingStatic(true)
+  
+        const [countriesRes, timezonesRes, phonesRes] =
+          await Promise.all([
+            getCountries(i18n.language),
+            getAllTime(),
+            //getAllRoleId(i18n.language),
+            getAllocatedPhones(), // ✅ SINGLE CALL
+          ])
+  
+        setCountries(countriesRes.map((c: any) => ({
+          label: c.name ?? c.country_name,
+          value: String(c.id),
+        })))
+  
+        setSelectedTimeZone(timezonesRes)
+        //setSelectedRoleId(rolesRes)
+  
+        setAllocatePhone(
+          phonesRes.map((p: any) => ({
+            label: p.friendly_name,
+            value: String(p.friendly_name),
+          }))
+        )
+
+        // Set default timezone if adding new employee
+        if (!employeeId) {
+          const storedTimezoneName = localStorage.getItem('current_time_zone_name');
+          
+          if (storedTimezoneName) {
+            const matchingTimezone = timezonesRes.find((tz: any) => tz.name === storedTimezoneName);
+            if (matchingTimezone) {
+              setFormData((prev: any) => ({ ...prev, timezone_id: String(matchingTimezone.id) }));
+            }
+          }
+        }
+
+
+        await fetchRoles() // ✅ roles load here
+      } catch {
+        toast.error('Failed to load static data')
       } finally {
         setLoadingStatic(false)
       }
     }
-    fetchCountries()
-
-    // timezones + roles
-    getAllTime().then((tz: any) => setSelectedTimeZone(tz)).catch(() => {/* ignore */ })
-    getAllRoleId(i18n.language).then((r: any) => setSelectedRoleId(r)).catch(() => {/* ignore */ });
-
-    // allocated phones
-    (async () => {
-      try {
-        const phones = await getAllocatedPhones()
-        setAllocatePhone(phones.map((p: any) => ({ label: p.friendly_name, value: String(p.friendly_name) })))
-      } catch {
-        toast.error('Failed to load phone numbers.', { duration: 3000 })
-      }
-    })()
+  
+    loadStaticData()
   }, [i18n.language])
 
-  // Detect user's country from IP first
+  const isEditMode = Boolean(employeeId)
+
+  // Detect user's country using getUserLocation
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await resp.json()
-        if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
+        const res = await getUserLocation();
+        // Always set default country for phone numbers (works for both Add & Edit modes when phone is empty)
+        if (res?.country?.iso_code) {
+          setDefaultCountry(String(res.country.iso_code).toLowerCase());
         }
-      } catch {
-        console.warn('IP-based detection failed, falling back to server location')
+        
+        // Only pre-fill address/location fields in ADD mode
+        if (res && !isEditMode) {
+          setUserCountry(res?.country?.name || '')
+          if (res?.country?.id) setSelectedCountryId(String(res.country.id))
+          if (res?.country?.phone_code) {
+            setPhoneCountryCodeMobile(String(res.country.phone_code))
+            setPhoneCountryCodeWork(String(res.country.phone_code))
+            setPhoneCountryCodeEmergency(String(res.country.phone_code))
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to detect user location', error);
       }
-    }
-    detectUserCountry()
-  }, [])
-
-  // Fallback: getUserLocation from backend if available
-  useEffect(() => {
-    getUserLocation().then((res: any) => {
-      if (!res) return
-      setUserCountry(res?.country?.name || '')
-      if (res?.country?.id) setSelectedCountryId(String(res.country.id))
-      if (res?.country?.phone_code) {
-        setPhoneCountryCodeMobile(String(res.country.phone_code))
-        setPhoneCountryCodeWork(String(res.country.phone_code))
-        setPhoneCountryCodeEmergency(String(res.country.phone_code))
-      }
-    }).catch(() => { })
-  }, [])
+    };
+    detectUserCountry();
+  }, [isEditMode])
 
   const resetForm = () => {
     navigate({ to: `/${identifier}/employees` })
@@ -545,6 +778,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
       {(!employeeId && isLoading) ? (
         <AddEmployeeSkeleton />
       ) : (
+        <>
         <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate autoComplete='off'>
           {/* ---- Autofill Trap Fields (Chrome will autofill these instead) ---- */}
           <input
@@ -566,7 +800,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             <div className='grid gap-6 lg:gap-6 md:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>
-                  {t('employee.username')}<span className='text-destructive -ml-1.5'>*</span>
+                  {t('employee.username')}<span className='text-destructive'>*</span>
                 </Label>
                 <Input
                   placeholder={t('employee.enter_username')}
@@ -581,7 +815,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.username && (
                     <p
                       id='username-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.username}
@@ -594,7 +828,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 <div className='flex items-center gap-1'>
                   <Label>
                     {t('employee.password')}
-                    {type !== 'edit' && <span className='text-destructive -ml-1.5'>*</span>}
+                    {type !== 'edit' && <span className='text-destructive'>*</span>}
                   </Label>
                 </div>
 
@@ -637,7 +871,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {((type !== 'edit') || passwordTouched) && errors.password && (
                     <p
                       id='password-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.password}
@@ -653,7 +887,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
               {t('employee.personal_details')}
             </h2>
-            <div className='grid gap-0 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid gap-0 md:gap-6 lg:gap-x-6 lg:gap-y-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
               <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
                 <div className='relative h-16 w-16'>
                   <Avatar
@@ -667,27 +901,30 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                       className='object-contain'
                     />
                   </Avatar>
-                  <button
-                    type='button'
-                    onClick={() => fileInputRef.current?.click()}
-                    className='absolute right-0 bottom-0 rounded-full bg-white p-1 shadow'
-                  >
-                    <Pencil className='h-4 w-4 text-gray-600' />
+                  <div className="absolute right-0 bottom-0">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="rounded-full bg-white p-1 shadow"
+                    >
+                      <Pencil className="h-4 w-4 text-gray-600" />
+                    </button>
+
                     {formData.profile_picture && !removeProfile && (
                       <button
-                        type='button'
+                        type="button"
                         onClick={() => {
                           setRemoveProfile(true)
                           setProfileFile(null)
                           setFormData((prev: any) => ({ ...prev, profile_picture: '' }))
                           if (fileInputRef.current) fileInputRef.current.value = ''
                         }}
-                        className='absolute top-0 right-0 rounded-full bg-white p-1 shadow'
+                        className="absolute top-0 right-0 rounded-full bg-white p-1 shadow"
                       >
-                        <X className='h-4 w-4 text-red-600' />
+                        <X className="h-4 w-4 text-red-600" />
                       </button>
                     )}
-                  </button>
+                  </div>
                 </div>
 
                 <div className='text-center md:text-left overflow-hidden'>
@@ -716,11 +953,11 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 <div key={field} className={`space-y-2`}>
                   <Label>
                     {label}
-                    {required && <span className='text-destructive -ml-1.5'>*</span>}
+                    {required && <span className='text-destructive'>*</span>}
                   </Label>
                   {field === 'mobile_no' || field === 'work_phone_no' ? (
                     <PhoneInput
-                      country={!employeeId && formData[field as keyof typeof formData] ? undefined : defaultCountry}
+                      country={formData[field as keyof typeof formData] ? undefined : defaultCountry}
                       value={formData[field] || ''}
                       onChange={(phone: string, data: any) => {
                         const newCountry = data?.countryCode;
@@ -765,7 +1002,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                         autoFocus: false,
                       }}
                       containerClass='w-full'
-                      inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                      inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/20' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       enableSearch={true}
@@ -786,7 +1023,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     {errors[field] && (
                       <p
                         id={`${field}-error`}
-                        className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                        className='text-destructive mt-1 flex items-start gap-1 text-xs'
                       >
                         <AlertCircle className='h-4 w-4' />
                         {errors[field]}
@@ -849,7 +1086,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </Select>
                 <div className="h-[24px]">
                   {errors.country && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.country}
                     </p>
@@ -905,7 +1142,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </Select>
                 <div className="h-[24px]">
                   {errors.state && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.state}
                     </p>
@@ -961,7 +1198,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </Select>
                 <div className="h-[24px]">
                   {errors.city && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.city}
                     </p>
@@ -986,7 +1223,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.address && (
                     <p
                       id='address-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.address}
@@ -1061,7 +1298,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.timezone && (
                     <p
                       id='timezone-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.timezone}
@@ -1070,7 +1307,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </div>
               </div>
               {companyData?.crm_type === "homeBuilder" &&
-                <div className='space-y-2'>
+                <div className='space-y-2 hidden'>
                   <Label htmlFor="salesAgentCheckbox" className='cursor-pointer'>{t('employee.sales_agent')}</Label>
                   <Checkbox
                     id="salesAgentCheckbox"
@@ -1089,7 +1326,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
               {t('employee.work_details')}
             </h2>
-            <div className='grid gap-0 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid gap-0 md:gap-6 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
               <div className='space-y-2'>
                 <Label>
                   {t('employee.job_title')}<span className='text-destructive'></span>
@@ -1105,7 +1342,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.job_title && (
                     <p
                       id='job_title-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.job_title}
@@ -1114,13 +1351,22 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </div>
               </div>
               <div className='space-y-2'>
-                <Label>{t('employee.role')}<span className='text-destructive -ml-1.5'>*</span></Label>
+                <div className='flex justify-between mb-1'>
+                  <Label>{t('employee.role')}<span className='text-destructive'>*</span></Label>
+                  <PlusCircle
+                    className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
+                    onClick={() => setOpenDialog(true)}
+                  />
+                </div>
+                
                 <Select
                   value={formData.role_id}
                   onValueChange={(val) => handleChange('role_id', val)}
                 // required
                 >
-                  <SelectTrigger className='w-full'>
+                  <SelectTrigger className={`w-full ${
+                  errors.role_id ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+                }`}>
                     <SelectValue placeholder={t('employee.select_role')} />
                   </SelectTrigger>
                   <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto '>
@@ -1135,7 +1381,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   {errors.role_id && (
                     <p
                       id='job_title-error'
-                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      className='text-destructive mt-1 flex items-start gap-1 text-xs'
                     >
                       <AlertCircle className='h-4 w-4' />
                       {errors.role_id}
@@ -1210,10 +1456,10 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   </SelectContent>
                 </Select>
                 <div className="h-[24px]">
-                  {errors.phoneNo && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                  {errors.phone_no && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
-                      {errors.phoneNo}
+                      {errors.phone_no}
                     </p>
                   )}
                 </div>
@@ -1240,6 +1486,110 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             </Button>
           </div>
         </form>
+
+        <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+          <DialogContent className='w-[95vw] max-w-xl sm:max-w-6xl overflow-hidden'>
+            <div className='max-h-[80vh] max-w-xl sm:max-w-6xl grid grid-rows-[auto,1fr,auto]'>
+                <DialogHeader className='mb-3'>
+                  <DialogTitle>
+                    {t('user_role.add_user_role')}
+                  </DialogTitle>
+                </DialogHeader>
+
+                <Separator className="bg-gray-300 h-[1px] mb-3" />
+                <div className='space-y-4 overflow-y-auto'>
+                  <div className='pl-1'>
+                    <Label>{t('user_role.role_name')}</Label>
+                    <Input
+                      type='text'
+                      placeholder={t('user_role.enter_role_name')}
+                      value={selectedRole}
+                      onChange={(e) => setSelectedRole(e.target.value)}
+                      className='mt-1 w-full sm:w-[70%] md:w-[50%] lg:w-[40%]'
+                    />
+                  </div>
+
+                  {/* Permissions Table */}
+                  <div className='mt-6 space-y-3'>
+                    <div className='grid grid-cols-[220px_repeat(5,100px)] sm:grid-cols-[auto_repeat(5,100px)] border-b pb-2 text-sm font-medium text-gray-600'>
+                      <span>{t('user_role.module_permission')}</span>
+                      <span className='text-center'>{t('user_role.add')}</span>
+                      <span className='text-center'>{t('user_role.edit')}</span>
+                      <span className='text-center'>{t('user_role.view')}</span>
+                      <span className='text-center'>{t('user_role.delete')}</span>
+                      <span className='text-center'>{t('user_role.all')}</span>
+                    </div>
+
+                    {permissionList.map(({ groupName, modules }) => (
+                      <div key={groupName} className="space-y-2">
+                        {modules.length > 1 && (
+                          <div className="bg-gray-100 font-medium px-4 py-2 rounded flex items-center justify-between">
+                            <span>{groupName}</span>
+                          </div>
+                        )}
+
+                        {modules.map((module) => {
+                          const perms = permissions[module.key] || {}
+
+                          return (
+                            <div
+                              key={module.key}
+                              className={`grid grid-cols-[220px_repeat(5,100px)] sm:grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm ${
+                                modules.length > 1 ? "pl-2 md:pl-5" : ""
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <module.icon className="w-5 h-5 text-gray-500" />
+                                <span className="font-medium">{module.label}</span>
+                              </div>
+
+                              {(["add", "edit", "view", "delete", "access"] as (
+                                keyof PermissionActionMap
+                              )[]).map((action) => (
+                                <div key={action} className="flex justify-center">
+                                  <Switch
+                                      checked={
+                                        action === "access"
+                                          ? isAllChecked(module.key)
+                                          : perms[action] || false
+                                      }
+                                      onCheckedChange={() => handleTogglePermission(module.key, action)}
+                                      disabled={
+                                        action !== "access" && !module.actions?.[action]
+                                      }
+                                      className="
+                                        data-[state=checked]:bg-primary
+                                        data-[state=unchecked]:bg-gray-300
+                                      "
+                                    />
+                                </div>
+                              ))}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <DialogFooter className="flex justify-end space-x-2 mt-3">
+                  <Button
+                    className='mr-0'
+                    variant="outline"
+                    onClick={() => {
+                      setOpenDialog(false)
+                      setUpdate_id(null)
+                      setSelectedRole("")
+                    }}
+                  >
+                    {t('user_role.cancel')}
+                  </Button>
+                  <Button onClick={handleSaveRole}>{t('user_role.add')}</Button>
+                </DialogFooter>
+              </div>
+          </DialogContent>
+        </Dialog>
+        </>
       )}
     </>
   )

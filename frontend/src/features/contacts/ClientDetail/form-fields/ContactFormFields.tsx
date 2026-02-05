@@ -14,7 +14,7 @@ import { ChevronDown } from 'lucide-react';
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
-import { getUserLocation } from '@/api/Employee';
+import { Label } from '@radix-ui/react-label';
 
 export const FormInput: React.FC<FormInputProps> = ({
     control,
@@ -22,48 +22,50 @@ export const FormInput: React.FC<FormInputProps> = ({
     label,
     placeholder,
     type = "text",
-    rules = {},
     onChangeFn,
     externalError,
 }) => {
     const { t } = useTranslation();
-    
+
     return (
         <FormField
             control={control}
             name={name}
             rules={{
                 required:
-                    ["first_name", "last_name"].includes(name)
+                    ["first_name", "phone_no", "email"].includes(name)
                         ? t('form.validation.required', { field: label || t('form.validation.thisField') })
                         : false,
                 pattern:
-                    (name === "home_budget")
+                    (name === "custom_fields.home_budget")
                         ? {
                             value: /^\d+(\.\d+)?$/,
                             message: t('form.validation.numbersOnly'),
                         }
-                        : (name === "email" || name === "business_email")
+                        : (name === "custom_fields.email" || name === "custom_fields.business_email")
                             ? {
                                 value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                                 message: t('form.validation.invalidEmail'),
                             }
-                            : undefined,
-                ...rules
+                            : undefined
             }}
             render={({ field, fieldState: { error } }) => (
-                <FormItem className="space-y-1 mb-4">
-                    {label && (
-                        <FormLabel className="text-sm font-medium text-gray-700">
-                            {label} {rules?.required && <span className="text-red-500">*</span>}
-                        </FormLabel>
-                    )}
+                <FormItem className="relative">
+                    <Label className="text-sm font-medium mb-1 block">
+                        <span className="inline-flex items-center gap-[2px]">
+                            {label}
+                            {label === "First Name" && (
+                                <span className="text-red-500">*</span>
+                            )}
+                        </span>
+                    </Label>
+
                     <FormControl>
                         <Input
                             type={type}
                             placeholder={placeholder}
                             {...field}
-                            maxLength={50}
+                            // maxLength={50}
                             value={typeof field.value === "string" ? field.value : ""}
                             className={`w-full ${error ? "border-destructive focus:border-destructive" : ""}`}
                             // onChange={(e) => {
@@ -74,7 +76,7 @@ export const FormInput: React.FC<FormInputProps> = ({
                                 let value = e.target.value;
 
                                 // ✅ Allow only numbers (and optional decimal) for home_budget
-                                if (name === "home_budget") {
+                                if (name === "custom_fields.home_budget") {
                                     value = value.replace(/[^0-9.]/g, "");
 
                                     if ((value.match(/\./g) || []).length > 1) {
@@ -103,65 +105,30 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     name,
     label,
     placeholder,
-    rules = {},
     onCountryCodeChange,
 }) => {
-    const { t } = useTranslation();
-    const [defaultCountry, setDefaultCountry] = useState<string>('in');
-
-    // Detect user's country from IP first
+    // Default country is set to 'in' by default
     useEffect(() => {
-        const detectUserCountry = async () => {
-            try {
-                const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56');
-                const data = await resp.json();
-                if (data?.country) {
-                    const detected = String(data.country).toLowerCase();
-                    setDefaultCountry(detected || 'in');
-                    if (data?.country_calling_code) {
-                        const dial = String(data.country_calling_code).replace('+', '');
-                        onCountryCodeChange?.(dial);
-                    }
-                }
-            } catch {
-                console.warn(t('form.console.ipDetectionFailed'));
-            }
-        };
-        detectUserCountry();
-    }, [onCountryCodeChange, t]);
-
-    // Fallback: getUserLocation from backend if available
-    useEffect(() => {
-        getUserLocation().then((res) => {
-            if (res?.country?.phone_code) {
-                onCountryCodeChange?.(String(res.country.phone_code));
-            }
-            if (res?.country?.iso2) {
-                setDefaultCountry(res.country.iso2.toLowerCase());
-            }
-        });
+        // onCountryCodeChange can still be used if needed, but we remove the automatic detection
     }, [onCountryCodeChange]);
 
     return (
         <FormField
             control={control}
             name={name}
-            rules={rules}
-            render={({ field, fieldState: { error } }) => {
+            render={({ field }) => {
                 const { value, onChange } = field;
 
                 return (
                     <FormItem>
-                        <FormLabel>
-                            {label} {rules?.required && <span className="text-red-500">*</span>}
-                        </FormLabel>
+                        <FormLabel>{label}</FormLabel>
                         <FormControl>
                             <PhoneInput
-                                country={defaultCountry}
+                                country={value}
                                 enableSearch
                                 inputProps={{
                                     name,
-                                    required: false,
+                                    //required: true,
                                     placeholder,
                                     autoFocus: false,
                                 }}
@@ -169,19 +136,22 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                                 containerClass="w-full"
                                 value={typeof value === "string" ? value : ""}
                                 onChange={(value, data) => {
-                                    onChange(value);
-                                    if (onCountryCodeChange && data && typeof data === "object") {
-                                        const dialCode = (data as any).dialCode || "";
-                                        onCountryCodeChange(dialCode);
+                                    // When clearing the phone number, also clear the country code
+                                    if (value === "") {
+                                        onChange("");
+                                        if (onCountryCodeChange) {
+                                            onCountryCodeChange("");
+                                        }
+                                    } else {
+                                        onChange(value);
+                                        if (onCountryCodeChange && data && typeof data === "object") {
+                                            const dialCode = (data as any).dialCode || "";
+                                            onCountryCodeChange(dialCode);
+                                        }
                                     }
                                 }}
                             />
                         </FormControl>
-                        {error && (
-                            <div className="text-destructive text-xs">
-                                {error.message}
-                            </div>
-                        )}
                     </FormItem>
                 );
             }}
@@ -248,12 +218,12 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     );
 };
 
-export const FormSelect: React.FC<FormSelectProps> = ({ 
-    control, 
-    name, 
-    label, 
-    placeholder, 
-    options 
+export const FormSelect: React.FC<FormSelectProps> = ({
+    control,
+    name,
+    label,
+    placeholder,
+    options
 }) => {
     const { t } = useTranslation();
 
@@ -375,11 +345,11 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
     );
 };
 
-export const FormTextarea: React.FC<FormTextareaProps> = ({ 
-    control, 
-    name, 
-    label, 
-    placeholder 
+export const FormTextarea: React.FC<FormTextareaProps> = ({
+    control,
+    name,
+    label,
+    placeholder
 }) => (
     <FormField
         control={control}

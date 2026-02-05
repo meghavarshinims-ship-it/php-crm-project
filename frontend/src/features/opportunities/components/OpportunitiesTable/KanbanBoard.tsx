@@ -137,7 +137,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
             });
         }
     };
-     const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div
@@ -176,7 +176,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                     </TooltipContent>
                                 </Tooltip>
                             </TooltipProvider>
-                            
+
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessSource} alt="" />
                             <p className="text-xs text-gray-500">
-                               {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold">{deal.source || t("common.na")}</span>
+                                {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold">{deal.source || t("common.na")}</span>
                             </p>
                         </div>
 
@@ -383,7 +383,7 @@ function Column({
             }
         };
     }, [column.hasMore, column.isLoadingMore, throttledLoadMore]);
-     const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <Card
@@ -429,7 +429,7 @@ function Column({
             <div className="flex flex-col gap-3 mt-3 justify-center items-center">
                 {column.deals.length === 0 && !column.isLoadingMore ? (
                     <div className="text-sm text-gray-400 text-center py-8">
-                      {t("opportunity.list_opportunity.drop_here")}
+                        {t("opportunity.list_opportunity.drop_here")}
                     </div>
                 ) : (
                     <>
@@ -535,8 +535,8 @@ export default function KanbanBoard() {
                 i18n.language
             );
 
-             // Add search value
-             if (searchedValue) {
+            // Add search value
+            if (searchedValue) {
                 if (typeof searchedValue === 'string') {
                     params.opportunity_name = searchedValue;
                 } else {
@@ -547,7 +547,7 @@ export default function KanbanBoard() {
                         params.name = searchedValue.name;
                     }
                 }
-             }
+            }
 
             const response = await getOpportunitiesByStage(params as any);
             return response;
@@ -634,10 +634,10 @@ export default function KanbanBoard() {
                 nextPage,
                 i18n.language
             );
-            params.stage_id = column.id; // Pass stage_id to trigger specific stage pagination
+            params.stage_id = Number(column.id); // Pass stage_id to trigger specific stage pagination
 
             // Add search value
-             if (searchedValue) {
+            if (searchedValue) {
                 if (typeof searchedValue === 'string') {
                     params.opportunity_name = searchedValue;
                 } else {
@@ -648,7 +648,7 @@ export default function KanbanBoard() {
                         params.name = searchedValue.name;
                     }
                 }
-             }
+            }
 
             const response = await getOpportunitiesByStage(params as any);
             const newStageData = response[stageName];
@@ -663,9 +663,9 @@ export default function KanbanBoard() {
 
                 setColumns(prev => prev.map(col => {
                     if (col.title === stageName) {
-                         // Deduplicate
-                         const existingIds = new Set(col.deals.map(d => d.id));
-                         const uniqueNewDeals = newDeals.filter(d => !existingIds.has(d.id));
+                        // Deduplicate
+                        const existingIds = new Set(col.deals.map(d => d.id));
+                        const uniqueNewDeals = newDeals.filter(d => !existingIds.has(d.id));
 
                         const updatedDeals = [...col.deals, ...uniqueNewDeals];
                         return {
@@ -744,105 +744,6 @@ export default function KanbanBoard() {
         }
     });
 
-    // const handleDrop = async (e: React.DragEvent, targetStageName: string) => {
-    //     e.preventDefault();
-
-    //     if (dragInProgress === false) return;
-
-    //     const dealId = e.dataTransfer.getData("dealId");
-    //     if (!dealId) return;
-
-    //     let sourceStageName: string | null = null;
-    //     let draggedDeal: Deal | null = null;
-
-    //     const previousColumns = [...columns];
-
-    //     // Find the source column and deal
-    //     for (const col of previousColumns) {
-    //         const dealIndex = col.deals.findIndex((d) => String(d.id) === String(dealId));
-    //         if (dealIndex !== -1) {
-    //             draggedDeal = col.deals[dealIndex];
-    //             sourceStageName = col.title;
-    //             break;
-    //         }
-    //     }
-
-    //     if (!draggedDeal || !sourceStageName) {
-    //         console.error("Invalid drag operation");
-    //         return;
-    //     }
-
-    //     // If dropped in the same column, just reorder
-    //     if (sourceStageName === targetStageName) {
-    //         const targetColumn = previousColumns.find(col => col.title === targetStageName);
-    //         if (targetColumn) {
-    //             const orderData = targetColumn.deals.map((d, i) => ({
-    //                 id: Number(d.id),
-    //                 order: i + 1,
-    //             }));
-
-    //             reorderMutation.mutate({
-    //                 stageId: targetColumn.id,
-    //                 order: orderData
-    //             });
-    //         }
-    //         return;
-    //     }
-
-    //     // Optimistic UI update: Move deal to new column
-    //     const newColumns = previousColumns.map((col) => {
-    //         if (col.title === sourceStageName) {
-    //             return {
-    //                 ...col,
-    //                 deals: col.deals.filter((d) => String(d.id) !== String(dealId)),
-    //                 count: col.count - 1,
-    //                 totalAmount: col.totalAmount - parseFloat(draggedDeal!.value.replace('$', ''))
-    //             };
-    //         } else if (col.title === targetStageName) {
-    //             return {
-    //                 ...col,
-    //                 deals: [...col.deals, draggedDeal!],
-    //                 count: col.count + 1,
-    //                 totalAmount: col.totalAmount + parseFloat(draggedDeal!.value.replace('$', ''))
-    //             };
-    //         }
-    //         return col;
-    //     });
-
-    //     setColumns(newColumns);
-
-    //     try {
-    //         // Get target stage ID
-    //         const targetColumn = newColumns.find(col => col.title === targetStageName);
-
-    //         if (targetColumn) {
-    //             // First update the stage
-    //             await updateStageMutation.mutateAsync({
-    //                 dealId: Number(dealId),
-    //                 stageId: targetColumn.id,
-    //                 contact_id: draggedDeal?.contact_id,
-    //                 opportunity_name: draggedDeal?.opp_name
-    //             });
-
-    //             // Then reorder
-    //             const orderData = targetColumn.deals.map((d, i) => ({
-    //                 id: Number(d.id),
-    //                 order: i + 1,
-    //             }));
-
-    //             await reorderMutation.mutateAsync({
-    //                 stageId: targetColumn.id,
-    //                 order: orderData
-    //             });
-    //         }
-
-    //     } catch (error) {
-    //         console.error("Error during drag and drop:", error);
-    //         // Revert to previous state on error
-    //         setColumns(previousColumns);
-    //         // toast.error("Failed to move deal. Changes reverted.", { duration: 3000 });
-    //     }
-    // };
     const handleDrop = async (e: React.DragEvent, targetStageName: string, dropIndex?: number) => {
         e.preventDefault();
         e.stopPropagation();
@@ -1001,7 +902,7 @@ export default function KanbanBoard() {
                     />
                 </div>
             ) : (
-                <div className="flex gap-4 p-6 pl-3 overflow-x-auto">
+                <div className="flex gap-4 pt-1 px-3 pb-4 overflow-x-auto">
                     {columns.map((col, index) => (
                         <Column
                             key={col.id}
@@ -1026,7 +927,6 @@ export default function KanbanBoard() {
                     stageId={columnData.stageId}
                     open={openAddDialog}
                     onOpenChange={setOpenAddDialog}
-                    onClose={() => setOpenAddDialog(false)}
                 />
             )}
 

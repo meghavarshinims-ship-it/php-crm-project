@@ -110,7 +110,9 @@ export const useEmailLogs = (contactId: number, lang?: string, enabled = true) =
     return useQuery({
         queryKey: contactKeys.emailLogs(contactId, lang),
         queryFn: () => getMailLogs(contactId, lang),
-        staleTime: 2 * 60 * 1000,
+        staleTime: 0, // Always stale to ensure interval triggers
+        refetchInterval: 30 * 1000, // Auto-refresh every 30 seconds
+        refetchIntervalInBackground: false, // Only poll when window is active
         enabled: !!contactId && enabled,
     });
 };
@@ -124,8 +126,8 @@ export const useMessageLogs = (
     return useQuery({
         queryKey: contactKeys.messageLogs(contactId, type, lang),
         queryFn: () => getMessagesLogs(contactId, type, lang),
-        staleTime: 30 * 1000, // 30 seconds (for real-time messaging)
-        refetchInterval: 30 * 1000, // Poll every 30 seconds
+        staleTime: 20 * 1000, 
+        refetchInterval: 20 * 1000, // Poll every 20 seconds
         enabled: !!contactId && enabled,
     });
 };
@@ -148,7 +150,8 @@ export const useInfiniteMessageLogs = (
             return undefined;
         },
         initialPageParam: 1,
-        staleTime: 30 * 1000,
+        staleTime: 0,
+        refetchInterval: 20 * 1000, // Poll every 20 seconds
         enabled: !!contactId && enabled,
     });
 };
@@ -193,7 +196,7 @@ export const useCanSendCustomMessage = (contactId: number, enabled = true) => {
     return useQuery({
         queryKey: contactKeys.canSendCustom(contactId),
         queryFn: () => checkCanSendCustomMessage(contactId),
-        staleTime: 5 * 60 * 1000,
+        staleTime: 0, // Always check fresh status
         enabled: !!contactId && enabled,
     });
 };
@@ -274,6 +277,7 @@ export const useSendMessage = () => {
 
     return useMutation({
         mutationFn: (payload: FormData | any) => sendMessage(payload),
+        onError: () => null, // Suppress global error handler
         onSuccess: (_, variables) => {
             const contactId = variables instanceof FormData
                 ? Number(variables.get('contact_id'))
@@ -339,7 +343,7 @@ export const useUpdateEmailLog = () => {
                 (old: any) => {
                     if (!old) return old;
                     return old.map((email: any) =>
-                        email.id === id ? { ...email, ...data } : email
+                        Number(email.id) === Number(id) ? { ...email, ...data } : email
                     );
                 }
             );

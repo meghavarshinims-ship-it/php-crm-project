@@ -17,6 +17,10 @@ export interface User {
   role: any
   is_master_admin?: boolean
   permissions: string[]
+  preferred_language?: string
+  timezone?: string
+  current_time_zone_name?: string
+  country_code?: string
 }
 
 export interface Company {
@@ -30,6 +34,7 @@ export interface Company {
   is_reseller?: boolean
   survey_url?: string | null
   tickets_url?: string | null
+  timezone?: string
 }
 
 export interface LoginResponse {
@@ -197,15 +202,17 @@ function getCsrfToken(): string | null {
 axios.interceptors.request.use(
   (config) => {
 
-    // add subdomain as header
-    const path = window.location.pathname // e.g. "/first/dashboard"
-    const segments = path.split('/').filter(Boolean) // removes empty strings
-    const identifier = segments[0] // "first"
-    config.headers['X-Tenant'] = identifier
+    // add subdomain as header if not already present
+    if (!config.headers['X-Tenant']) {
+        const path = window.location.pathname // e.g. "/first/dashboard"
+        const segments = path.split('/').filter(Boolean) // removes empty strings
+        const identifier = segments[0] // "first"
+        config.headers['X-Tenant'] = identifier
+    }
 
-    // Add auth token if available
+    // Add auth token if available and not already set (e.g., for magic login)
     const token = localStorage.getItem('auth_token')
-    if (token) {
+    if (token && !config.headers['Authorization']) {
       config.headers['Authorization'] = `Bearer ${token}`
     }
 
@@ -237,6 +244,7 @@ axios.interceptors.response.use(
       localStorage.removeItem('auth_token')
       localStorage.removeItem('user_data')
       localStorage.removeItem('company_data')
+      localStorage.removeItem('tenant_identifier')
     }
 
     return Promise.reject(error)
@@ -252,7 +260,7 @@ export const api = {
       axios.get('/sanctum/csrf-cookie'),
 
     // Login user
-    login: (credentials: { email: string; password: string }): Promise<AxiosResponse<LoginResponse>> =>
+    login: (credentials: { email: string; password: string; remember_me?: boolean }): Promise<AxiosResponse<LoginResponse>> =>
       axios.post('/auth/login', credentials),
 
     // Logout user
@@ -274,6 +282,15 @@ export const api = {
       password: string;
       password_confirmation: string;
     }): Promise<AxiosResponse> => axios.post('/reset-password', data),
+
+    // Get session data for magic login
+    getMagicSessionData: (token: string, tenantId?: string): Promise<AxiosResponse<LoginResponse>> =>
+      axios.post('/magic-session', {}, {
+        headers: { 
+            Authorization: `Bearer ${token}`
+        },
+        params: tenantId ? { tenant_id: tenantId } : {}
+      }),
 
   },
 
@@ -427,7 +444,7 @@ export function handleApiError(error: any): string {
       return 'Service temporarily unavailable. Please try again later.'
 
     default:
-      return data?.message || `An error occurred (${status}). Please try again.`
+      return data?.message || data?.error || `An error occurred (${status}). Please try again.`
   }
 }
 
@@ -484,7 +501,7 @@ export function downloadFile(response: AxiosResponse<Blob>, filename: string): v
  * Format file size for display
  */
 export function formatFileSize(bytes: number): string {
-  if (bytes === 0) return '0 Bytes';
+  if (bytes === 0) return '-';
   const k = 1024;
   const sizes = ['Bytes', 'KB', 'MB', 'GB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -515,7 +532,12 @@ export function validateUploadFile(file: File): { valid: boolean; error?: string
   return { valid: true };
 }
 export const getCategories = async (): Promise<Category[]> => {
-  const { data } = await axios.get("/categories");
+   const { data } = await axios.get("/categories", {
+    params: {
+      sort_by: "asc",
+      limit: 'all'
+    },
+  });
   const payload = data?.data || data || [];
   return payload.map((c: any) => ({
     id: c.id,
@@ -526,7 +548,7 @@ export const getCategories = async (): Promise<Category[]> => {
 export const useCategories = () => {
   return useQuery({
     queryKey: ["categories"],
-    queryFn: async () => {
+    queryFn: async ( ) => {
       await new Promise((r) => setTimeout(r, 300));
       return getCategories();
     },

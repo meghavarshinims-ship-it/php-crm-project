@@ -9,12 +9,15 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Models\Tenant\EmailMarketing;
+use App\Http\Requests\EmailMarketingRequest;
+use App\Http\Resources\EmailMarketingResource;
 
 class EmailMarketingController extends Controller
 {
     public function getStatistics(Request $request): JsonResponse
     {
-       
+
         $request->validate([
             'campaign_id' => 'nullable|exists:email_campaigns,id',
             'template_id' => 'nullable|exists:email_templates,id',
@@ -122,7 +125,7 @@ class EmailMarketingController extends Controller
             });
 
             // Template performance statistics
-           $templateStats = $this->getTemplateStatistics($campaigns);
+            $templateStats = $this->getTemplateStatistics($campaigns);
 
             // Get engagement summary data
             $engagementSummary = $this->getEngagementSummaryData($campaigns);
@@ -138,28 +141,130 @@ class EmailMarketingController extends Controller
                 'campaign_stats' => $campaignStats,
                 'template_stats' => $templateStats,
             ]);
-
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to fetch statistics", null, $e->getMessage());
+        }
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $limit = $request->get('limit', 20);
+        $campaigns = EmailMarketing::with(['timezone'])
+            ->where('record_status', 1)
+            ->when($request->search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%");
+            })
+            ->when($request->status, function ($query, $status) {
+                $query->where('status', $status);
+            })
+            ->orderBy('id', 'desc')
+            ->paginate($limit);
+
+        // Transform results using the Resource with 'list' view
+        $campaigns->getCollection()->transform(function ($campaign) {
+            return new EmailMarketingResource($campaign, 'list');
+        });
+
+        return apiResponse(200, "Campaign schedules retrieved successfully", $campaigns);
+    }
+
+    public function store(EmailMarketingRequest $request): JsonResponse
+    {
+        try {
+            $campaign = EmailMarketing::create($request->validated());
+            return apiResponse(200, "Campaign schedule created successfully", new EmailMarketingResource($campaign->load('timezone')));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to create campaign schedule", null, $e->getMessage());
+        }
+    }
+
+    public function show(Request $request, EmailMarketing $email_marketing): JsonResponse
+    {
+        if ($request->type == 'settings') {
+            return apiResponse(200, "Campaign schedule retrieved successfully", [
+                'campaign' => new EmailMarketingResource($email_marketing->load('timezone', 'settings')),
+                'email_marketing_data' => [
+                    'id' => $email_marketing->id,
+                    'name' => $email_marketing->name,
+                    'created_at' => $email_marketing->created_at,
+                    'updated_at' => $email_marketing->updated_at,
+                ]
+            ]);
+        }
+        return apiResponse(200, "Campaign schedule retrieved successfully", new EmailMarketingResource($email_marketing->load('timezone')));
+    }
+
+    public function update(EmailMarketingRequest $request, EmailMarketing $email_marketing): JsonResponse
+    {
+        try {
+            $email_marketing->update($request->validated());
+            return apiResponse(200, "Campaign schedule updated successfully", new EmailMarketingResource($email_marketing->load('timezone')));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to update campaign schedule", null, $e->getMessage());
+        }
+    }
+
+    public function destroy(EmailMarketing $email_marketing): JsonResponse
+    {
+        try {
+            // Delete related email marketing settings
+            $email_marketing->settings()->delete();
+
+            // Soft delete the campaign
+            $email_marketing->update(['record_status' => 0]);
+
+            return apiResponse(200, "Campaign schedule and associated settings deleted successfully");
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to delete campaign schedule", null, $e->getMessage());
+        }
+    }
+
+    public function toggleStatus(Request $request, EmailMarketing $email_marketing): JsonResponse
+    {
+        $email_marketing->update(['is_active' => $request->get('is_active', !$email_marketing->is_active)]);
+
+        $status = $email_marketing->is_active ? 'activated' : 'deactivated';
+        return apiResponse(200, "Campaign schedule {$status} successfully", $email_marketing);
+    }
+    public function getreport(Request $request): JsonResponse
+    {
+        try {
+            $totals = EmailMarketing::where('record_status', 1)
+                ->selectRaw('
+                COALESCE(SUM(leads_count), 0) as leads_count,
+                COALESCE(SUM(contacts_count), 0) as contacts_count,
+                COALESCE(SUM(track_count), 0) as track_count,
+                COALESCE(SUM(replies_count), 0) as replies_count,
+                COALESCE(SUM(positive_count), 0) as positive_count,
+                COALESCE(SUM(emails_count), 0) as emails_count,
+                COALESCE(SUM(progress), 0) as progress
+            ')
+                ->first();
+
+            return apiResponse(200, "Global statistics retrieved successfully", [
+                'totals' => $totals,
+            ]);
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to fetch report", null, $e->getMessage());
         }
     }
     protected function getTemplateStatistics($campaigns): array
     {
         // Group campaigns by template
         $templateGroups = $campaigns->groupBy('template_id');
-        
+
         $templateStats = [];
-        
+
         foreach ($templateGroups as $templateId => $templateCampaigns) {
             $template = $templateCampaigns->first()->template;
-            
+
             $totalSent = $templateCampaigns->sum('sent_count');
             $totalDelivered = $templateCampaigns->sum('delivered_count');
             $totalOpened = $templateCampaigns->sum('opened_count');
             $totalClicked = $templateCampaigns->sum('clicked_count');
             $totalBounced = $templateCampaigns->sum('bounced_count');
-            $totalUnsubscribed = $templateCampaigns->sum('unsubscribed_count'); 
-            
+            $totalUnsubscribed = $templateCampaigns->sum('unsubscribed_count');
+
             $templateStats[] = [
                 'template_id' => $templateId,
                 'template_name' => $template->name ?? 'Unknown Template',
@@ -196,12 +301,12 @@ class EmailMarketingController extends Controller
                 })->values(),
             ];
         }
-        
+
         // Sort by performance (open rate descending)
         usort($templateStats, function ($a, $b) {
             return $b['open_rate'] <=> $a['open_rate'];
         });
-        
+
         return $templateStats;
     }
 
@@ -235,7 +340,6 @@ class EmailMarketingController extends Controller
             $engagementData['delivery'][$type] += $campaign->delivered_count;
             $engagementData['opened'][$type] += $campaign->opened_count;
             $engagementData['clicked'][$type] += $campaign->clicked_count;
-           
         }
 
         // Calculate percentages for cumulative data
@@ -283,7 +387,7 @@ class EmailMarketingController extends Controller
         // Calculate percentage for email delivered
         if ($metrics['email_delivered']['total_opened'] > 0) {
             $metrics['email_delivered']['percentage'] = round(
-                ($metrics['email_delivered']['total_delivery'] / $metrics['email_delivered']['total_opened']) * 100, 
+                ($metrics['email_delivered']['total_delivery'] / $metrics['email_delivered']['total_opened']) * 100,
                 2
             );
         }

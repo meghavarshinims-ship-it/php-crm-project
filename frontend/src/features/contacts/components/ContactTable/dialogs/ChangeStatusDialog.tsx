@@ -1,4 +1,4 @@
-import { changeStatus, getContacts } from "@/api/contact"
+import { changeStatus } from "@/api/contact"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -9,12 +9,10 @@ import {
   DialogClose,
 } from "@/components/ui/dialog"
 import { useContactStore } from "@/stores/contactStore"
-import { useEffect } from "react"
-import { transformContactData } from "../table"
-import { FormattedContact, RawContact } from "@/types/contact"
 import { toast } from "sonner"
 import clearSvg from '@/assets/clearFilter.svg'
 import { useTranslation } from "react-i18next"
+import { useQueryClient } from "@tanstack/react-query"
 
 type Props = {
   openDialog: boolean
@@ -29,16 +27,11 @@ const createChangeStatus = async (
   id: number[],
   setSelected: React.Dispatch<React.SetStateAction<string[]>>,
   onSuccess: () => void,
-  t: (key: string, params?: Record<string, any>) => string,
-  i18n: any
+  t: (key: string, params?: Record<string, any>) => string
 ) => {
   try {
     const res = await changeStatus({ status, ids: id });
     if (res.length === 0) {
-      const response = await getContacts({ lang: i18n.language });
-
-      const data: FormattedContact[] = transformContactData(response.data as unknown as RawContact[]);
-      useContactStore.setState({ contacts: data })
       setSelected([])
       onSuccess();
     }
@@ -50,28 +43,15 @@ const createChangeStatus = async (
 
 export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSelected, setSelectedRows }: Props) {
   const setSelectedStatus = useContactStore((state) => state.setSelectedStatus)
-  const selectedStatus = useContactStore((state) => state.selectedStatus)
   const selectedRows = useContactStore((state) => state.selectedRows)
-  const { t, i18n } = useTranslation()
-
-  useEffect(() => {
-    if (selected.length === 0) return
-    const ids = selectedRows.map((r) => r.id)
-    if (Array.isArray(ids) && ids.length > 0) {
-      const status = selected[0].toUpperCase()
-      createChangeStatus(status, ids, setSelected, () => {
-        // toast.success(`Status changed to "${status}" for ${ids.length} contact${ids.length > 1 ? 's' : ''}`);
-      }, t, i18n)
-      setSelectedStatus(status)
-    }
-  }, [selectedStatus])
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   return (
     <Dialog open={openDialog} onOpenChange={() => {
       setSelected([])
       setOpenDialog(!openDialog)
       setSelectedStatus(null)
-
     }}>
       <DialogContent className="sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden">
         <DialogClose asChild>
@@ -103,12 +83,6 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
           }}>
             {t("contact.cancel")}
           </Button>
-          {/* <Button onClick={() => {
-            setSelectedStatus(selected[0])
-            setOpenDialog(false)
-          }}>
-            Confirm
-          </Button> */}
           <Button
             onClick={() => {
               const status = selected[0].toUpperCase();
@@ -126,9 +100,9 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
                     { duration: 3000 }
                   );
                   setSelectedRows({});
+                  queryClient.invalidateQueries({ queryKey: ["contacts"] });
                 },
-                t,
-                i18n
+                t
               );
 
               setSelectedStatus(status);
@@ -140,6 +114,5 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
         </div>
       </DialogContent>
     </Dialog>
-
   )
 }

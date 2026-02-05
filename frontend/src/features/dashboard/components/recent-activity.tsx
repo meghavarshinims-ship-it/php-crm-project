@@ -117,7 +117,7 @@ export function RecentActivity() {
         <div className="col-span-10">
                 <div className='flex flex-1 flex-wrap items-start justify-between'>
                   <div className="space-y-1">
-                    <p className='text-[15px] font-medium'>{activity.title}</p>
+                    <p className='text-[14px] xl:text-[15px] font-medium'>{activity.title}</p>
                   
                   </div>
                   

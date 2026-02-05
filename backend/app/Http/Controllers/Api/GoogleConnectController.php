@@ -29,6 +29,20 @@ class GoogleConnectController extends Controller
         return $client;
     }
 
+    public function connect(Request $request)
+    {
+        $userId = auth()->id();
+        $integration = GoogleDriveIntegration::on('tenant')
+            ->where('user_id', $userId)
+            ->first();
+
+        if ($integration) {
+            return response()->json(['status' => 'connected']);
+        }
+
+        return $this->redirect($request);
+    }
+
     public function redirect(Request $request)
     {
         $tenantIdentifier = $request->header('x-tenant') ?? $request->query('tenantname');
@@ -37,7 +51,8 @@ class GoogleConnectController extends Controller
             return response()->json(['message' => 'Tenant identifier required'], 400);
         }
         
-        $state = ['tenant' => $tenantIdentifier,'user_id'=>auth()->id()];
+        $from = $request->query('from', 'media-storage');
+        $state = ['tenant' => $tenantIdentifier,'user_id'=>auth()->id(), 'from' => $from];
         $client = $this->client();
         $client->setState(base64_encode(json_encode($state)));
         
@@ -47,19 +62,23 @@ class GoogleConnectController extends Controller
     public function callback(Request $request)
     {
         try {
-            $uri = $_SERVER['REQUEST_URI'] ?? '';
-
-            // Parse query string manually
-            $parts = parse_url($uri);
-            $params = [];
-            if (!empty($parts['query'])) {
-                parse_str($parts['query'], $params);
+            $state = $request->input('state');
+            $code = $request->input('code');
+            $scope = $request->input('scope');
+            
+            if (!$state) {
+                // Fallback to manual parsing only if request->input fails (e.g. unusual encoding)
+                $uri = $_SERVER['REQUEST_URI'] ?? '';
+                $parts = parse_url($uri);
+                $params = [];
+                if (!empty($parts['query'])) {
+                    parse_str($parts['query'], $params);
+                    $state = $params['state'] ?? null;
+                    $code = $params['code'] ?? null;
+                    $scope = $params['scope'] ?? null;
+                }
             }
-    
-            $state = $params['state'] ?? null;
-            $code  = $params['code'] ?? null;
-            $scope = $params['scope'] ?? null;
-    
+            
             // Debug output to verify
             // dd($uri, $parts, $params, $state, $code, $scope);
             
@@ -162,7 +181,12 @@ class GoogleConnectController extends Controller
                 }
             }
             
-            $url =$reseller_url . "/$tenantIdentifier/media-storage/google-drive/home";
+            $from = $stateData['from'] ?? 'media-storage';
+            if ($from === 'integrations') {
+                $url = $reseller_url . "/$tenantIdentifier/integrations";
+            } else {
+                $url = $reseller_url . "/$tenantIdentifier/media-storage/google-drive/home";
+            }
             
             return redirect($url);
         } catch (\Exception $e) {

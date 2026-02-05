@@ -46,7 +46,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
     const [phoneNumber, setPhoneNumber] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-    const [defaultCountry, setDefaultCountry] = useState<string>('in')
+    const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
     // const formatPhoneNumber = (value: string): string => {
     //     const cleaned = value.replace(/\D/g, '');
@@ -144,19 +144,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
     };
 
     useEffect(() => {
-        const detectUserCountry = async () => {
-            try {
-                const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-                const data = await resp.json()
-                if (data?.country) {
-                    const detected = String(data.country).toLowerCase()
-                    setDefaultCountry(detected || 'in')
-                }
-            } catch {
-                console.warn('IP-based detection failed, falling back to server location')
-            }
-        }
-        detectUserCountry()
+       // Effect removed; country code is now synchronous
     }, [])
 
 

@@ -631,7 +631,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
                     'country_code' => $masterEmployee->country_code ?? null,
                     'language_id' => $masterEmployee->language_id ?? null,
                     'calendar_id' => $masterEmployee->calendar_id ?? null,
-                    'timezone_id' => $masterEmployee->timezone_id ?? null,
+                    'timezone_id' => $company->timezone_id ?? null,
                 ];
 
                 // Remove any null values that might cause issues
@@ -1490,6 +1490,25 @@ public function updateCompany(Company $company, array $companyData): array
              . "&user_name={$company->ninja_support_name}";
 
         return $url;
+    }
+
+    /**
+     * Execute a callback on the company's tenant database
+     */
+    public function executeOnTenantDatabase(Company $company, callable $callback)
+    {
+        // Configure the tenant connection
+        $this->configureTenantConnection($company);
+
+        // Purge any existing tenant connection to ensure we use the new config
+        DB::purge('tenant');
+
+        try {
+            return $callback();
+        } finally {
+            // Optional: cleanup or purge again if needed
+            // DB::purge('tenant');
+        }
     }
     
 

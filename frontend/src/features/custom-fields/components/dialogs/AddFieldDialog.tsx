@@ -1,13 +1,13 @@
 // src/features/custom-fields/components/dialogs/AddFieldDialog.tsx
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,23 +18,28 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FIELD_TYPES, OBJECTS } from '../../constants/field-types.constants';
-import { CreateFieldDto, FieldType, FieldOption } from '../../types/custom-fields.types';
+import { AddFolderDialog } from './AddFolderDialog';
+import { CreateFieldDto, FieldType, FieldOption, CreateFolderFieldDto, Folder } from '../../types/custom-fields.types';
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
-import { Plus, GripVertical, Trash2 } from 'lucide-react';
+import { useFolders } from '../../hooks/useFolders';
+import { Plus, GripVertical, Trash2, AlertCircle } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
-import { FieldPreview } from '../field-types/FieldPreview';
 
 interface AddFieldDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  selectedFolder?: Folder;
 }
 
-export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
-  const [step, setStep] = useState<'type' | 'config'>('type');
-  const [selectedType, setSelectedType] = useState<FieldType | null>(null);
+interface ExtendedCreateFieldDto extends CreateFieldDto {
+  deletable?: boolean;
+}
+
+export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldDialogProps) {
+  const { t } = useTranslation();
   const { create } = useCustomFieldMutations();
+  const [isAddFolderOpen, setAddFolderOpen] = useState(false);
 
   const {
     register,
@@ -43,22 +48,39 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
     setValue,
     reset,
     formState: { errors },
-  } = useForm<CreateFieldDto>();
+  } = useForm<ExtendedCreateFieldDto>({
+    defaultValues: {
+      deletable: true,
+      field_type: 'single_line'
+    }
+  });
+
+  useEffect(() => {
+    if (open && selectedFolder) {
+      setValue('object', selectedFolder.type);
+      setValue('folder_id', String(selectedFolder.id));
+    }
+  }, [open, selectedFolder, setValue]);
+
+  const selectedType = watch('field_type');
+  const selectedObject = watch('object');
+  const { data: foldersData } = useFolders(1, { type: selectedObject }, { enabled: !!selectedObject });
+  const folders = foldersData as Folder[] | undefined;
+
+  // Reset folder selection when object (module) changes
+  useEffect(() => {
+    // If object changes and it's not the one from the selectedFolder prop, reset folder_id
+    if (selectedObject && (!selectedFolder || selectedObject !== selectedFolder.type)) {
+      setValue('folder_id', '', { shouldValidate: true });
+    }
+  }, [selectedObject, setValue, selectedFolder]);
 
   const [options, setOptions] = useState<FieldOption[]>([]);
 
   const handleClose = () => {
-    setStep('type');
-    setSelectedType(null);
     setOptions([]);
     reset();
     onOpenChange(false);
-  };
-
-  const handleTypeSelect = (type: FieldType) => {
-    setSelectedType(type);
-    setValue('field_type', type);
-    setStep('config');
   };
 
   const handleAddOption = () => {
@@ -76,11 +98,45 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
   };
 
   const onSubmit = async (data: CreateFieldDto) => {
+    const trimmedFieldName = data.field_name?.trim();
+    const trimmedPlaceholder = data.placeholder?.trim();
+
+    const folderId = data.folder_id ? Number(data.folder_id) : folders?.[0]?.id;
+
+    if (!folderId) {
+      return;
+    }
+
     const needsOptions = ['dropdown_single', 'dropdown_multiple', 'radio_select'].includes(data.field_type);
 
-    const payload: CreateFieldDto = {
-      ...data,
-      options: needsOptions ? options.filter(opt => opt.name.trim()) : undefined,
+    const mapInputType = (type: FieldType): string => {
+      switch (type) {
+        case 'single_line': return 'text';
+        case 'multi_line': return 'textarea';
+        case 'dropdown_single':
+        case 'dropdown_multiple':
+          return 'select';
+        case 'radio_select': return 'radio';
+        default: return type;
+      }
+    };
+
+    const payload: CreateFolderFieldDto = {
+      custom_folder_id: folderId,
+      key: trimmedFieldName.toLowerCase().replace(/\s+/g, '_'),
+      label: trimmedFieldName,
+      fields: {
+        label: trimmedFieldName,
+        input_type: mapInputType(data.field_type),
+        placeholder: trimmedPlaceholder,
+        required: data.is_required || false,
+        value: "",
+        industry_type: ["homeBuilder"],
+        selection_type: data.field_type === 'dropdown_multiple' ? 'multiple' : 'single',
+        options: needsOptions ? options.filter(opt => opt.name.trim()).map(o => o.name) : undefined
+      },
+      sort_order: 0,
+      deletable: watch('deletable') !== false
     };
 
     try {
@@ -91,210 +147,228 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
     }
   };
 
-  const renderFieldTypeSelector = () => {
-    const categories = [
-      { key: 'text_input', label: 'Text Input' },
-      { key: 'values', label: 'Values' },
-      { key: 'choosing_options', label: 'Choosing Options' },
-      { key: 'others', label: 'Others' },
-    ];
-
-    return (
-      <Tabs defaultValue="text_input" className="w-full">
-        <TabsList className="flex gap-6 bg-transparent p-0 rounded-r-none rounded-l-none">
-          {categories.map((cat) => (
-            <TabsTrigger key={cat.key} value={cat.key}
-              className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
-              after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
-              data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
-            >
-              {cat.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-
-        {categories.map((cat) => (
-          <TabsContent key={cat.key} value={cat.key} className="space-y-3 mt-4 min-h-[200px]">
-            <div className="grid grid-cols-3 gap-3">
-              {FIELD_TYPES.filter(ft => ft.category === cat.key).map((fieldType) => (
-                <Button
-                  key={fieldType.value}
-                  variant="outline"
-                  className="h-20 flex flex-col items-center justify-center hover:bg-[var(--crm-btn-color)] hover:text-white transition-all"
-                  onClick={() => handleTypeSelect(fieldType.value)}
-                >
-                  <span className="text-sm font-medium">{fieldType.label}</span>
-                </Button>
-              ))}
-            </div>
-          </TabsContent>
-        ))}
-      </Tabs>
-    );
-  };
-
-  const renderConfigForm = () => {
-    const needsOptions = selectedType && ['dropdown_single', 'dropdown_multiple', 'radio_select'].includes(selectedType);
-
-    return (
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-4">
-            {/* Field Type Badge */}
-            <div className="bg-gray-600 text-white px-4 py-2 rounded-md text-center">
-              {FIELD_TYPES.find(ft => ft.value === selectedType)?.label}
-            </div>
-
-            {/* Field Name */}
-            <div className="space-y-2">
-              <Label htmlFor="field_name">Field Name *</Label>
-              <Input
-                id="field_name"
-                placeholder="Enter field name"
-                {...register('field_name', { required: 'Field name is required' })}
-              />
-              {errors.field_name && (
-                <p className="text-sm text-red-500">{errors.field_name.message}</p>
-              )}
-            </div>
-
-            {/* Object Selection */}
-            <div className="space-y-2">
-              <Label htmlFor="object">Object *</Label>
-              <Select onValueChange={(v) => setValue('object', v)}>
-                <SelectTrigger className='w-full'>
-                  <SelectValue placeholder="Select object" />
-                </SelectTrigger>
-                <SelectContent>
-                  {OBJECTS.map((obj) => (
-                    <SelectItem key={obj.value} value={obj.value}>
-                      {obj.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.object && (
-                <p className="text-sm text-red-500">{errors.object.message}</p>
-              )}
-            </div>
-
-            {/* Placeholder */}
-            <div className="space-y-2">
-              <Label htmlFor="placeholder">Placeholder</Label>
-              <Input
-                id="placeholder"
-                placeholder="Enter placeholder text"
-                {...register('placeholder')}
-              />
-            </div>
-
-            {/* Options (for dropdown, radio, etc.) */}
-            {needsOptions && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>Options</Label>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleAddOption}
-                  >
-                    <Plus className="h-4 w-4 mr-1" />
-                    Add Option
-                  </Button>
-                </div>
-                <div className="space-y-2 max-h-48 overflow-y-auto">
-                  {options.map((option, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <GripVertical className="h-4 w-4 text-gray-400" />
-                      <Input
-                        placeholder="Option name"
-                        value={option.name}
-                        onChange={(e) => handleOptionChange(index, e.target.value)}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleRemoveOption(index)}
-                      >
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Allow Custom Values */}
-                <div className="flex items-center space-x-2 pt-2">
-                  <Checkbox
-                    id="allow_custom"
-                    checked={watch('allow_custom_values')}
-                    onCheckedChange={(checked) => setValue('allow_custom_values', checked as boolean)}
-                  />
-                  <Label htmlFor="allow_custom" className="text-sm font-normal">
-                    Allow custom values
-                  </Label>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Preview Section */}
-          <div className="space-y-4">
-            <div className="bg-gray-50/50 rounded-lg p-6 border border-gray-100 h-full">
-              <h3 className="text-sm font-medium text-gray-500 mb-4 uppercase tracking-wider">Preview</h3>
-              <div className="bg-white p-4 rounded-md border shadow-sm">
-                <FieldPreview
-                  fieldType={selectedType as FieldType}
-                  placeholder={watch('placeholder')}
-                  options={options}
-                  label={watch('field_name') || 'Field Label'}
-                />
-              </div>
-              <p className="text-xs text-gray-400 mt-4 text-center">
-                This is how the field will appear in forms
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex justify-end gap-2 pt-4 border-t">
-          <Button type="button" variant="outline" onClick={() => setStep('type')}>
-            Back
-          </Button>
-          <Button type="submit" disabled={create.isPending}>
-            {create.isPending ? 'Saving...' : 'Save'}
-          </Button>
-        </div>
-      </form>
-    );
-  };
+  const needsOptions = selectedType && ['dropdown_single', 'dropdown_multiple', 'radio_select'].includes(selectedType);
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className={cn(
-        "max-h-[90vh] overflow-y-auto transition-all duration-300 bg-white",
-        step === 'config' ? "sm:max-w-4xl" : "sm:max-w-xl"
-      )}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto transition-all duration-300 bg-white sm:max-w-lg p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle>
-            {step === 'type' ? 'New Custom Field' : 'Field Configuration'}
-          </DialogTitle>
-          {/* <Button
-            variant="ghost"
-            size="sm"
-            className="absolute right-4 top-4"
-            onClick={handleClose}
-          >
-            <X className="h-4 w-4" />
-          </Button> */}
+          <DialogTitle>{t('custom_fields.dialog.new_field')}</DialogTitle>
         </DialogHeader>
 
-        <div className="py-4">
-          {step === 'type' ? renderFieldTypeSelector() : renderConfigForm()}
-        </div>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
+          {/* Hidden fields to validate Select values */}
+          <input
+            type="hidden"
+            {...register('field_type', { required: t('custom_fields.dialog.field_type_required') as string })}
+          />
+          <input
+            type="hidden"
+            {...register('object', { required: t('custom_fields.dialog.object_required') as string })}
+          />
+          <input
+            type="hidden"
+            {...register('folder_id', { required: t('custom_fields.dialog.folder_name_required') as string })}
+          />
+
+          {/* Field Name */}
+          <div className="space-y-2">
+            <Label htmlFor="field_name">{t('custom_fields.form.field_name')} <span className='text-destructive'>*</span></Label>
+            <Input
+              id="field_name"
+              placeholder={t('custom_fields.form.field_name_placeholder')}
+              {...register('field_name', {
+                required: t('custom_fields.dialog.field_name_required'),
+                validate: (v) =>
+                  (typeof v === 'string' && v.trim().length > 0) ||
+                  (t('custom_fields.dialog.field_name_required') as string),
+              })}
+              className={`
+                          ${errors.field_name ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                        `}
+            />
+            {errors.field_name && (
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.field_name.message}
+              </p>
+            )}
+          </div>
+
+          {/* Input Type Dropdown */}
+          <div className="space-y-2">
+            <Label htmlFor="field_type">{t('custom_fields.form.field_type')} <span className='text-destructive'>*</span></Label>
+            <Select
+              value={selectedType}
+              onValueChange={(v) => setValue('field_type', v as FieldType, { shouldValidate: true, shouldDirty: true })}
+            >
+              <SelectTrigger id="field_type" className={`w-full ${errors.field_type ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
+                <SelectValue placeholder={t('custom_fields.form.field_type_placeholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                {FIELD_TYPES.map((type) => (
+                  <SelectItem key={type.value} value={type.value}>
+                    {t(`custom_fields.field_types.${type.value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.field_type && (
+              <p className="text-xs text-red-500">{errors.field_type.message as string}</p>
+            )}
+          </div>
+
+          {/* Object Selection */}
+          <div className="space-y-2">
+            <Label htmlFor="object">{t('custom_fields.form.object')} <span className='text-destructive'>*</span></Label>
+            <Select value={selectedObject} onValueChange={(v) => setValue('object', v, { shouldValidate: true, shouldDirty: true })}>
+              <SelectTrigger id="object" className={`w-full ${errors.object ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
+                <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                {OBJECTS.map((obj) => (
+                  <SelectItem key={obj.value} value={obj.value}>
+                    {t(`custom_fields.objects.${obj.value}`, { defaultValue: obj.label })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.object && (
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {t('custom_fields.dialog.object_required')}
+              </p>
+            )}
+          </div>
+
+          {/* Folder Selection */}
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+              <Label htmlFor="folder_id">{t('custom_fields.table.folder')} <span className='text-destructive'>*</span></Label>
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto p-0 text-xs text-blue-600"
+                onClick={() => setAddFolderOpen(true)}
+              >
+                {t('custom_fields.add_folder')}
+              </Button>
+            </div>
+            <Select
+              value={watch('folder_id')}
+              disabled={!selectedObject}
+              onValueChange={(v) => setValue('folder_id', v, { shouldValidate: true, shouldDirty: true })}
+            >
+              <SelectTrigger id="folder_id" className='w-full'>
+                <SelectValue placeholder={t('custom_fields.form.target_folder_placeholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                {folders?.map((folder) => (
+                  <SelectItem key={folder.id} value={String(folder.id)}>
+                    {folder.fields.label || folder.key}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.folder_id && (
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {t('custom_fields.dialog.folder_name_required')}
+              </p>
+            )}
+          </div>
+
+          {/* Placeholder */}
+          <div className="space-y-2">
+            <Label htmlFor="placeholder">{t('custom_fields.form.placeholder')} <span className='text-destructive'>*</span></Label>
+            <Input
+              id="placeholder"
+              placeholder={t('custom_fields.form.placeholder_placeholder')}
+              {...register('placeholder', {
+                required: t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }),
+                validate: (v) =>
+                  (typeof v === 'string' && v.trim().length > 0) ||
+                  (t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }) as string),
+              })}
+              className={`
+                          ${errors.placeholder ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                        `}
+            />
+            {errors.placeholder && (
+              <p className="text-xs text-red-500">{errors.placeholder.message as string}</p>
+            )}
+          </div>
+
+          {/* Mandatory Checkbox */}
+          <div className="flex items-center space-x-2 py-2">
+            <Checkbox
+              id="is_required"
+              checked={watch('is_required')}
+              onCheckedChange={(checked) => setValue('is_required', !!checked)}
+            />
+            <Label
+              htmlFor="is_required"
+              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+            >
+              {t('custom_fields.form.is_required', { defaultValue: 'Mandatory Field' })}
+            </Label>
+          </div>
+
+          {/* Options (for dropdown, radio, etc.) */}
+          {needsOptions && (
+            <div className="space-y-2 pt-2">
+              <div className="flex items-center justify-between">
+                <Label>{t('custom_fields.form.options')}</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleAddOption}
+                >
+                  <Plus className="h-4 w-4 mr-1" />
+                  {t('custom_fields.form.add_option')}
+                </Button>
+              </div>
+              <div className="space-y-2 max-h-48 overflow-y-auto border rounded-md p-2">
+                {options.map((option, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <GripVertical className="h-4 w-4 text-gray-400" />
+                    <Input
+                      placeholder={t('custom_fields.form.option_name')}
+                      value={option.name}
+                      onChange={(e) => handleOptionChange(index, e.target.value)}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleRemoveOption(index)}
+                    >
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex justify-end gap-2 pt-6 border-t">
+            <Button type="button" variant="outline" onClick={handleClose}>
+              {t('custom_fields.dialog.cancel')}
+            </Button>
+            <Button type="submit" disabled={create.isPending}>
+              {create.isPending ? t('custom_fields.dialog.saving') : t('custom_fields.dialog.save')}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
+
+      <AddFolderDialog
+        open={isAddFolderOpen}
+        onOpenChange={setAddFolderOpen}
+        defaultType={selectedObject}
+      />
     </Dialog>
   );
 }

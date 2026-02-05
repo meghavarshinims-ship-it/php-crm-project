@@ -72,15 +72,13 @@ class ContactRequest extends FormRequest
                 "gender" => ["nullable", Rule::in([Contact::GENDER_FEMALE, Contact::GENDER_MALE, Contact::GENDER_OTHER])],
                 "nick_name" => ["nullable", "string", "max:100"],
                 "email" => [
-                    "nullable",
-                    "required_without:phone_no",
+                    // "required_without:phone_no",
                     "nullable",
                     "email:rfc,dns",
                     Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
                 ],
                 "phone_no" => [
-                    "nullable",
-                    "required_without:email",
+                    // "required_without:email",
                     "nullable",
                     "min:5",
                     // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
@@ -107,6 +105,9 @@ class ContactRequest extends FormRequest
                 "state_id" => ["nullable", Rule::exists("states", "id")],
                 "timezone_id" => ["nullable", Rule::exists("timezones", "id")],
                 "zip_code" => ["nullable", "string", "max:30"],
+                "latitude" => ["nullable", "numeric", "between:-90,90"],
+                "longitude" => ["nullable", "numeric", "between:-180,180"],
+                "geo_status" => ["nullable", "string", "in:pending,success,failed"],
                 "price_range_id" => ["nullable", Rule::exists("tenant.price_ranges", "id")->whereNull("deleted_at")],
                 "financial_fit" => ["nullable", "boolean"],
                 "description" => ["nullable"],
@@ -248,16 +249,12 @@ class ContactRequest extends FormRequest
                 "gender" => ["nullable", Rule::in([Contact::GENDER_FEMALE, Contact::GENDER_MALE, Contact::GENDER_OTHER])],
                 "nick_name" => ["nullable", "string", "max:100"],
                 "email" => [
-                    "nullable",
-                    "required_without:phone_no",
-                    "email:rfc,dns",
-                    Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
+                    // "required_without:phone_no",
+                    "nullable"
                 ],
                 "phone_no" => [
-                    "nullable",
-                    "required_without:email",
-                    "min:5",
-                    Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
+                    // "required_without:email",
+                    "nullable"
                 ],
                 "phone_number_country_code" => [
                     "nullable"
@@ -279,6 +276,8 @@ class ContactRequest extends FormRequest
                 "state_id" => ["nullable", Rule::exists("states", "id")],
                 "timezone_id" => ["nullable", Rule::exists("timezones", "id")],
                 "zip_code" => ["nullable", "string", "max:30"],
+                "latitude" => ["nullable", "numeric", "between:-90,90"],
+                "longitude" => ["nullable", "numeric", "between:-180,180"],
                 "price_range_id" => ["nullable", Rule::exists("tenant.price_ranges", "id")->whereNull("deleted_at")],
                 "financial_fit" => ["nullable", "boolean"],
                 "description" => ["nullable"],
@@ -433,7 +432,6 @@ class ContactRequest extends FormRequest
         if ($this->isMethod('PUT')) {
             $rules['email'] = [
                 'nullable',
-                'required_without:phone_no',
                 'email:rfc,dns',
                 Rule::unique('tenant.contacts')
                     ->ignore($this->route('contact')->id),
@@ -441,7 +439,6 @@ class ContactRequest extends FormRequest
 
             $rules['phone_no'] = [
                 "nullable",
-                'required_without:email',
                 // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];
@@ -449,8 +446,6 @@ class ContactRequest extends FormRequest
             $rules["is_email_verified"] = ["nullable", "boolean"];
             $rules["is_business_email_verified"] = ["nullable", "boolean"];
         }
-         return $rules;
-    }
 
         // Dynamic Custom Fields Validation
         $customFields = CustomFolderField::whereHas('customFolder', function($q) {
@@ -503,7 +498,7 @@ class ContactRequest extends FormRequest
             "no_of_children", "pipline_id", "dnd_whatsapp", "dnd_sms", "dnd_call", "dnd_mail",
             "priority", "home_budget", "intend_to_buy", "employer_name", "special_instruction",
             "phone_number_country_code", "home_phone_number_country_code", "is_email_verified",
-            "is_business_email_verified", "source", "source_id", "dob", "owner_id"
+            "is_business_email_verified", "source", "source_id", "dob", "owner_id", "latitude", "longitude", "geo_status"
         ];
 
         $payload = $validated->only($nativeFields)->toArray();

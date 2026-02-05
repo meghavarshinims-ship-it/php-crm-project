@@ -80,7 +80,7 @@ export function AddSourceDialog({ setLeadData }: any) {
                         setError(""); // clear the input when dialog closes
                     }
                     }}>
-               <DialogContent className="!w-full !max-w-full p-4 md:!max-w-[425px] md:p-6 md:my-auto">
+               <DialogContent className="!w-full !max-w-full p-4 md:!max-w-[425px] md:p-6 md:my-auto bg-white">
 
 
                     <DialogHeader>
@@ -94,6 +94,7 @@ export function AddSourceDialog({ setLeadData }: any) {
                             id="newSource"
                             placeholder={t("dashboard.enterSource")}
                             value={newSource}
+                            autoComplete="off"
                             onChange={(e) => {
                                 setNewSource(e.target.value);
                                 setError("");
@@ -101,7 +102,7 @@ export function AddSourceDialog({ setLeadData }: any) {
                             className={error ? "border-red-500 focus-visible:ring-red-500" : ""}
                         />
                         {error && (
-                            <p className="text-red-500 text-sm mt-1">{error}</p>
+                            <p className="text-red-500 text-xs mt-1">{error}</p>
                         )}
                     </div>
 

@@ -582,7 +582,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
         case 'Task':
             if ($audit->event === "created") {
                 $title = $newValues['title'] ?? 'Task';
-                return "Task {$title} was created" . ($contact ? " for {$contact->first_name}" : '');
+                return "Task {$title} added for " . ($contact ? " for {$contact->first_name}" : '');
             }
             if ($audit->event === "updated") {
                 $title = $newValues['title'] ?? $oldValues['title'] ?? 'Task';
@@ -729,25 +729,33 @@ function isMediaMessage($message, $audit)
     
     return false;
 }
-function refactorDateTimezone($date, $format,$translation = true)
+function refactorDateTimezone($date, $format, $translation = true, $timezone = null)
 {
     $request = request();
     $lang = $request->get('lang', 'en');
     $translate = $request->get('translation', false);
-    $timezone = getUserOrCompanyTimezone();
+    
+    // Use provided timezone, or getUserOrCompanyTimezone() as fallback
+    $timezone = $timezone ?? getUserOrCompanyTimezone();
+    
     if(!$translation){
         $translate = false;
     }
+    
     // If already Carbon instance, clone to avoid mutating original
     if ($date instanceof Carbon) {
         $carbon = $date->copy();
+
+        if ($timezone && $carbon->getTimezone() != $timezone) {
+            $carbon->setTimezone($timezone);
+        }
     } elseif ($date instanceof \DateTimeInterface) {
         $carbon = Carbon::instance($date);
+        $carbon->setTimezone($timezone);
     } else {
-        $carbon = Carbon::parse($date);
+        $carbon = Carbon::parse($date, 'UTC');
+        $carbon->setTimezone($timezone);
     }
-
-    $carbon->setTimezone($timezone);
     
     if (!$translate || $lang === 'en') {
         return $carbon->format($format);
@@ -765,14 +773,15 @@ function refactorDateTimezone($date, $format,$translation = true)
         }
     }
     
-    // Translate AM/PM
-    if (strpos($formatted, 'AM') !== false) {
-        $formatted = str_replace('AM', DynamicTranslator::auto_translate('am', $lang), $formatted);
+    
+    if (strpos($formatted, 'am') !== false) {
+        $formatted = str_replace('am', DynamicTranslator::auto_translate('am', $lang), $formatted);
     }
-    if (strpos($formatted, 'PM') !== false) {
-        $formatted = str_replace('PM', DynamicTranslator::auto_translate('pm', $lang), $formatted);
+    if (strpos($formatted, 'pm') !== false) {
+        $formatted = str_replace('pm', DynamicTranslator::auto_translate('pm', $lang), $formatted);
     }
-  return $formatted;
+    
+    return $formatted;
 }
 function refactorDateTimezoneHuman($date, $format = 'human', $lang = null)
 {
@@ -875,12 +884,13 @@ function getLocationDetailsBasesOnIP($ip)
         'region' => 'Unknown',
         'timezone' => 'UTC',
         'country' => 'Unknown',
+        'country_code' => 'Unknown',
         'latitude' => null,
         'longitude' => null,
     ];
 
     try {
-        $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}?fields=status,message,country,regionName,city,lat,lon,timezone");
+        $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}?fields=status,message,country,countryCode,regionName,city,lat,lon,timezone");
 
         if ($response->successful()) {
             $data = $response->json();
@@ -890,6 +900,7 @@ function getLocationDetailsBasesOnIP($ip)
                     'city' => $data['city'] ?? 'Unknown',
                     'region' => $data['regionName'] ?? 'Unknown',
                     'country' => $data['country'] ?? 'Unknown',
+                    'country_code' => $data['countryCode'] ?? 'Unknown',
                     'latitude' => $data['lat'] ?? null,
                     'longitude' => $data['lon'] ?? null,
                     'timezone' => $data['timezone'] ?? 'UTC',
@@ -924,14 +935,29 @@ function generateICS(array $data)
 
     $uid = uniqid() . '@example.com';
 
+    $method = $data['method'] ?? 'PUBLISH';
+    
     $ics = "BEGIN:VCALENDAR\r\n";
     $ics .= "VERSION:2.0\r\n";
     $ics .= "PRODID:-//Your Company//Appointment Scheduler//EN\r\n";
     $ics .= "CALSCALE:GREGORIAN\r\n";
-    $ics .= "METHOD:PUBLISH\r\n";
+    $ics .= "METHOD:{$method}\r\n";
     $ics .= "BEGIN:VEVENT\r\n";
     $ics .= "UID:$uid\r\n";
     $ics .= "DTSTAMP:" . $dtStamp->format('Ymd\THis\Z') . "\r\n";
+    
+    // Organizer (Host)
+    if (!empty($data['organizer_email'])) {
+        $orgName = $data['organizer_name'] ?? 'Organizer';
+        $ics .= "ORGANIZER;CN=\"" . addcslashes($orgName, '"') . "\":mailto:{$data['organizer_email']}\r\n";
+    }
+    
+    // Attendee (Guest)
+    if (!empty($data['attendee_email'])) {
+        $attName = $data['attendee_name'] ?? 'Guest';
+        $ics .= "ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=\"" . addcslashes($attName, '"') . "\":mailto:{$data['attendee_email']}\r\n";
+    }
+
     $ics .= "DTSTART;TZID=$timezone:" . $dtStart->format('Ymd\THis') . "\r\n";
     $ics .= "DTEND;TZID=$timezone:" . $dtEnd->format('Ymd\THis') . "\r\n";
     $ics .= "SUMMARY:" . addcslashes($title, ",;") . "\r\n";

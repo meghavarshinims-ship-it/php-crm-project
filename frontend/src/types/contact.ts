@@ -51,6 +51,29 @@ export interface Contact {
   source_url: string
   custom_fields?: Record<string, any>
 }
+export interface ContactList {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  phone_no: string | null;
+  home_phone_no: string | null;
+  office_no: string | null;
+  status: string | null;
+  priority: string;
+  profile: string | null;
+  created_at: string;
+  last_contacted_at: string | null;
+  formatted_created_at: string;
+  formatted_last_contacted_at: string | null;
+  agent: {
+    id: number;
+    first_name: string;
+    last_name: string | null;
+    profile_picture: string | null;
+  } | null;
+  tags: any[];
+}
 export interface FormattedContact {
   id: number
   name: string
@@ -185,6 +208,8 @@ export interface RawContact {
   homeDesigns: any[]
   formatted_created_at: string
   formatted_last_contacted_at: string
+  created_at: string
+  last_contacted_at: string
 }
 
 export type PaginationMeta = {

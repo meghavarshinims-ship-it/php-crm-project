@@ -29,6 +29,9 @@ return [
     ],
 
     'slack' => [
+        'client_id' => env('SLACK_CLIENT_ID'),
+        'client_secret' => env('SLACK_CLIENT_SECRET'),
+        'redirect_uri' => env('SLACK_REDIRECT_URI', 'http://localhost:8000/api/v1/slack/callback'),
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
@@ -121,5 +124,32 @@ return [
         'verify_token' => env('FACEBOOK_VERIFY_TOKEN'),
         'scope' => env('FACEBOOK_SCOPE', 'email,pages_manage_metadata,pages_messaging,pages_read_engagement,leads_retrieval,pages_show_list'),
         'webhook_url' => env('FACEBOOK_WEBHOOK_URL'),
+    ],
+    
+    'google_calendar' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
+    'outlook_calendar' => [
+        'client_id' => env('OUTLOOK_CLIENT_ID'),
+        'client_secret' => env('OUTLOOK_CLIENT_SECRET'),
+        'redirect_uri' => env('OUTLOOK_REDIRECT_URI', 'http://localhost:8000/api/v1/outlook-calendar/callback'),
+        'authority' => 'https://login.microsoftonline.com/' . env('OUTLOOK_TENANT_ID', 'common'),
+        'scope' => 'openid profile offline_access User.Read Calendars.ReadWrite OnlineMeetings.ReadWrite',
+    ],
+
+    'zoom' => [
+        'client_id' => env('ZOOM_CLIENT_ID'),
+        'client_secret' => env('ZOOM_CLIENT_SECRET'),
+        'redirect_uri' => env('ZOOM_REDIRECT_URI', 'http://localhost:8000/api/v1/zoom/callback'),
+        'account_id' => env('ZOOM_ACCOUNT_ID'), // For Server-to-Server OAuth
+        'webhook_secret' => env('ZOOM_WEBHOOK_SECRET'),
+    ],
+    'dropbox' => [
+        'client_id'     => env('DROPBOX_CLIENT_ID'),
+        'client_secret' => env('DROPBOX_CLIENT_SECRET'),
+        'redirect_uri'  => env('DROPBOX_REDIRECT_URI'),
     ],
 ];

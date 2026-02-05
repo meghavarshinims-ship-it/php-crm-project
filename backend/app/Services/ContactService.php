@@ -21,9 +21,11 @@ class ContactService
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $query = Contact::with(['tags', 'employees', 'secondaryContacts', 'notes'])
+            ->applyFilters($request->all()) // Ensure filters are applied
             ->orderBy('id', 'desc');
 
-        return $query->paginateData($limit);
+        // Always use standard pagination to support random page jumps (page=X) as well as sequential nav
+        return $query->paginate($limit);
     }
 
     /**
@@ -33,7 +35,7 @@ class ContactService
     {
         return DB::transaction(function () use ($request) {
 
-            $data = $request->only((new Contact)->getFillable());
+            $data = $request instanceof \App\Http\Requests\ContactRequest ? $request->getContactPayload() : $request->all();
 
             // Handle profile picture upload
             if ($request->hasFile('profile_picture')) {
@@ -48,13 +50,7 @@ class ContactService
 
             $this->syncRelations($contact, $request);
 
-            // Dispatch Geocode Job
-            $tenantIdentifier = request()->attributes->get('requestIdentifier') ?? request()->header('x-tenant');
-            $company = \App\Models\Company::where('identifier', $tenantIdentifier)->first();
-            
-            if ($company) {
-                 \App\Jobs\GeocodeTenantContactJob::dispatch($company->id, $contact->id);
-            }
+
 
             return $contact->load(['tags', 'employees', 'secondaryContacts', 'notes']);
         });
@@ -68,7 +64,7 @@ class ContactService
         return DB::transaction(function () use ($request, $id) {
             $contact = Contact::findOrFail($id);
 
-            $data = $request->only((new Contact)->getFillable());
+            $data = $request instanceof \App\Http\Requests\ContactRequest ? $request->getContactPayload() : $request->all();
 
             // Handle profile picture upload
             if ($request->hasFile('profile_picture')) {
@@ -83,13 +79,7 @@ class ContactService
 
             $this->syncRelations($contact, $request);
 
-            // Dispatch Geocode Job
-            $tenantIdentifier = request()->attributes->get('requestIdentifier') ?? request()->header('x-tenant');
-            $company = \App\Models\Company::where('identifier', $tenantIdentifier)->first();
-            
-            if ($company) {
-                 \App\Jobs\GeocodeTenantContactJob::dispatch($company->id, $contact->id);
-            }
+
 
             return $contact->load(['tags', 'employees', 'secondaryContacts', 'notes']);
         });
@@ -194,68 +184,110 @@ class ContactService
     protected function syncRelations(Contact $contact, Request $request)
     {
         // Tags
-        if ($request->filled('tags')) {
-            $contact->tags()->sync($request->tags);
+        if ($request->has('tags')) {
+            $contact->tags()->sync($request->tags ?? []);
         }
 
         // Employees
-        if ($request->filled('employees')) {
-            $contact->employees()->sync($request->employees);
+        if ($request->has('employees') || $request->has('followers')) {
+            $employees = $request->employees ?? $request->followers ?? [];
+            $contact->employees()->sync($employees);
         }
 
         // Secondary Contacts
-        if ($request->filled('secondary_contacts')) {
+        if ($request->has('secondary_contacts')) {
             $contact->secondaryContacts()->delete();
-            $contact->secondaryContacts()->createMany($request->secondary_contacts);
+            if (!empty($request->secondary_contacts)) {
+                $contact->secondaryContacts()->createMany($request->secondary_contacts);
+            }
         }
 
         // Notes
-        if ($request->filled('notes')) {
+        if ($request->has('notes')) {
             $contact->notes()->delete();
-            $contact->notes()->createMany($request->notes);
+            if (!empty($request->notes)) {
+                $contact->notes()->createMany($request->notes);
+            }
         }
     }
     /**
      * Get contact emails for dropdown with search and pagination
      */
-    public function getContactEmailsForDropdown(Request $request)
-    {
-        $limit = $request->get('limit', 20); // Default 20 contacts
-        $search = $request->get('search');
-        $page = $request->get('page', 1);
-        
-        $query = Contact::query()
-            ->whereNotNull('email')
-            ->where('email', '!=', '')
-            ->orderBy('first_name', 'asc')
-            ->orderBy('last_name', 'asc');
-        
-        // Apply search filters if search query is provided
-        if (!empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('email', 'like', '%' . $search . '%')
-                ->orWhere('first_name', 'like', '%' . $search . '%')
-                ->orWhere('last_name', 'like', '%' . $search . '%')
-                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%']);
-            });
-        }
-        
-        // Get paginated results
-        $contacts = $query->cursorPaginate($limit, ['id', 'first_name', 'last_name', 'email'], 'page', $page);
-        // Transform the data for dropdown
-        $contacts->getCollection()->transform(function ($contact) {
-            $displayName = trim($contact->first_name . ' ' . $contact->last_name);
-            
-            return [
-                'id' => $contact->id,
-                'email' => $contact->email,
-                'name' => $displayName ?: 'Unknown',
-                'display_text' => $displayName ? "{$displayName} ({$contact->email})" : $contact->email,
-                'first_name' => $contact->first_name,
-                'last_name' => $contact->last_name,
-            ];
+public function getContactEmailsForDropdown(Request $request)
+{
+    $limit  = $request->get('limit', 20);
+    $search = $request->get('search');
+
+    $query = Contact::query()
+        ->whereNotNull('email')
+        ->where('email', '!=', '')
+        ->orderBy('id', 'asc'); // ✅ UNIQUE & REQUIRED for cursor pagination
+
+    if (!empty($search)) {
+        $query->where(function ($q) use ($search) {
+            $q->where('email', 'like', "%{$search}%")
+              ->orWhere('first_name', 'like', "%{$search}%")
+              ->orWhere('last_name', 'like', "%{$search}%")
+              ->orWhereRaw(
+                  "CONCAT(first_name, ' ', last_name) LIKE ?",
+                  ["%{$search}%"]
+              );
         });
-        
-        return $contacts;
+    }
+
+    $contacts = $query->cursorPaginate(
+        $limit,
+        ['id', 'first_name', 'last_name', 'email'],
+        'cursor'
+    );
+
+    $data = collect($contacts->items())->map(function ($contact) {
+        $displayName = trim($contact->first_name . ' ' . $contact->last_name);
+
+        return [
+            'id'           => $contact->id,
+            'email'        => $contact->email,
+            'name'         => $displayName ?: 'Unknown',
+            'display_text' => $displayName
+                ? "{$displayName} ({$contact->email})"
+                : $contact->email,
+            'first_name'   => $contact->first_name,
+            'last_name'    => $contact->last_name,
+        ];
+    });
+
+    // ✅ Total should respect search filters
+    $totalContacts = (clone $query)->count();
+
+    return response()->json([
+        'data' => $data,
+        'meta' => [
+            'per_page'    => $contacts->perPage(),
+            'next_cursor' => optional($contacts->nextCursor())->encode(),
+            'prev_cursor' => optional($contacts->previousCursor())->encode(),
+            'has_more'    => $contacts->hasMorePages(),
+            'total'       => $totalContacts,
+
+            // Cursor pagination does NOT support these
+            'current_page' => null,
+            'last_page'    => null,
+        ],
+    ]);
+}
+
+
+
+    /**
+     * Get contacts for email campaign with last 7 days statistics.
+     */
+    public function getContactsForEmailCampaign(Request $request)
+    {
+        $limit = $request->get('limit', 20);
+        $query = Contact::query()->orderBy('id', 'desc');
+
+        // Apply filters
+        $query->applyFilters($request->all());
+
+        return $query->paginate($limit);
     }
 }

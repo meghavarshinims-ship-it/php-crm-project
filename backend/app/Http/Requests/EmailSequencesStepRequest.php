@@ -9,6 +9,7 @@ use App\Models\Tenant\EmailSequence;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use App\Models\Tenant\WhatsAppTemplate;
+use App\Models\Tenant\Tag; 
 
 class EmailSequencesStepRequest extends FormRequest
 {
@@ -29,6 +30,10 @@ class EmailSequencesStepRequest extends FormRequest
             'template_id' => ['nullable', Rule::exists(EmailTemplate::class, 'id')],
             'whatsapp_template_id' => ['nullable', Rule::exists(WhatsAppTemplate::class, 'id')],
 
+            // Tag validation - Allow Array
+            'tag_id'   => ['nullable', 'array'],
+            'tag_id.*' => ['integer', Rule::exists(Tag::class, 'id')],
+
             // ✅ Sequence must exist and be required
             'sequences_id' => ['required', Rule::exists(EmailSequence::class, 'id')],
 
@@ -44,6 +49,7 @@ class EmailSequencesStepRequest extends FormRequest
             'wait_for_duration' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'execution_time' => 'nullable|date_format:H:i',
             'step_order' => 'nullable|integer|min:1',
+            'sent_limit' => 'nullable|integer|min:0',
         ];
 
         // ✅ If updating, make required fields optional

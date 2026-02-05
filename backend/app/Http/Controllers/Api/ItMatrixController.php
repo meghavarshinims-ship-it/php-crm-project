@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\JsonResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Tag;
 use Carbon\Carbon;
 
 class ItMatrixController extends Controller
@@ -191,7 +192,7 @@ class ItMatrixController extends Controller
             foreach ($items as $index => $item) {
                 // Extract contact fields
                 $contactData = collect($item)->only([
-                    'first_name', 'last_name', 'email', 'phone_no', 'phone_number_country_code', 'address', 'dob', 'owner_id'
+                    'first_name', 'last_name', 'email', 'phone_no', 'phone_number_country_code', 'address', 'dob', 'owner_id', 'tags'
                 ])->toArray();
 
                 // Validate Item
@@ -282,6 +283,8 @@ class ItMatrixController extends Controller
                         $status = 'Created';
                     }
 
+                    $this->processTags($contactData['tags'] ?? [], $contact);
+
                     $processed[] = [
                         'index' => $index,
                         'contact_id' => $contact->id,
@@ -326,6 +329,48 @@ class ItMatrixController extends Controller
                 'message' => 'Operation failed',
                 'error' => $e->getMessage()
             ], 500);
+        }
+    }
+    /**
+     * Process and attach tags to contact.
+     *
+     * @param mixed $tagsInput String (comma-separated) or Array
+     * @param Contact $contact
+     */
+    private function processTags($tagsInput, Contact $contact)
+    {
+        if (empty($tagsInput)) return;
+
+        $tagNames = [];
+        if (is_array($tagsInput)) {
+            $tagNames = $tagsInput;
+        } elseif (is_string($tagsInput)) {
+            $tagNames = array_filter(array_map('trim', explode(',', $tagsInput)));
+        }
+
+        $tagNames = array_unique($tagNames);
+
+        if (!empty($tagNames)) {
+             $tagIds = [];
+             foreach ($tagNames as $tagName) {
+                 if (is_string($tagName)) {
+                     $tagName = trim($tagName);
+                     if (empty($tagName)) continue;
+                     if (str_starts_with(strtolower($tagName), 'http')) continue;
+                     if (strlen($tagName) > 50) $tagName = mb_substr($tagName, 0, 50);
+
+                     // Find or Create Tag (Case-insensitive check)
+                     $tag = Tag::whereRaw('LOWER(name) = ?', [strtolower($tagName)])->first();
+                     if (!$tag) {
+                         $tag = Tag::create(['name' => $tagName]);
+                     }
+                     $tagIds[] = $tag->id;
+                 }
+             }
+
+             if (!empty($tagIds) && method_exists($contact, 'tags')) {
+                 $contact->tags()->syncWithoutDetaching($tagIds);
+             }
         }
     }
 }

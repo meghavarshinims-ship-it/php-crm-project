@@ -7,9 +7,12 @@ export default function InvoiceList() {
   const { t } = useTranslation();
   return (
     <>
-      <PageHeader>{t('invoice.title')}</PageHeader>
+      <PageHeader className='border-b'>{t('invoice.title')}</PageHeader>
       <Main className='px-4 bg-white pt-3'>
-        <div className='flex-1 pl-2 pr-0 lg:pl-0 lg:pr-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
+        <div className='pb-3 block sm:hidden'>
+            <h1 className="text-lg md:text-lg lg:text-xl font-bold ">{t('invoice.title')} </h1>
+        </div>
+        <div className='flex-1 pl-0 pr-0 lg:pl-0 lg:pr-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
           <InvoiceListView />
         </div>
       </Main>

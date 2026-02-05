@@ -28,11 +28,12 @@ import { InputField } from '@/features/contacts/form/InputField'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import { CheckboxField } from '@/features/contacts/form/CheckboxField'
 import { Separator } from '@/components/ui/separator'
-import { Card } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Card, CardContent } from '@/components/ui/card'
+// import { Skeleton } from '@/components/ui/skeleton'
 import axios from 'axios'
 import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
 
 export type Pipeline = {
@@ -68,6 +69,7 @@ export interface PhoneInputFieldProps {
   onCountryCodeChange?: (countryCode: string) => void
   required?: boolean
   disabled?: boolean
+  defaultCountry?: string
 }
 
 export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -77,14 +79,14 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   onCountryCodeChange,
   required = false,
   disabled = false,
+  defaultCountry = 'in',
 }) => {
   const { control } = useFormContext()
-  const defaultCountry = 'in'
   const { t } = useTranslation()
 
   return (
     <div className='relative w-full gap-2'>
-      <div className='flex items-center'>
+      <div className='flex items-center pb-1'>
         <label className='mb-0.7 text-sm font-semibold text-black'>{label}</label>
         {required && <span className='text-destructive'>*</span>}
       </div>
@@ -115,7 +117,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                   }
                 }}
                 placeholder={placeholder}
-                inputClass='flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 !w-full !h-10'
+                inputClass='flex h-[37px] min-h-[36px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 !w-full'
                 containerClass='!w-full'
                 disabled={disabled}
               />
@@ -134,7 +136,8 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 }
 
 const OpportunityFormSkeleton = () => (
-  <div className="space-y-6">
+  <>
+  {/* <div className="space-y-6">
     {[1, 2].map((group) => (
       <div key={group} className="space-y-4">
         <Skeleton className="h-4 w-32 mb-4" />
@@ -148,7 +151,22 @@ const OpportunityFormSkeleton = () => (
         </div>
       </div>
     ))}
-  </div>
+  </div> */}
+  <Card className="w-full rounded-xl bg-white shadow-sm">
+    <CardContent className="grid grid-cols-12 gap-6 p-6">
+      {[...Array(12)].map((_, i) => (
+        <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
+          <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+          <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
+        </div>
+      ))}
+      <div className="col-span-12 mt-6 flex justify-end gap-4">
+        <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+        <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+      </div>
+    </CardContent>
+  </Card>
+  </>
 )
 
 export function AddOpportunity({ pipeline, stageId }: any) {
@@ -160,6 +178,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
 
+  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+
   const form = useForm({
     defaultValues: {
       contact_id: '',
@@ -169,7 +189,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       pipline_id: '',
       opportunity_stage_id: '',
       opportunity_status_id: '',
-      opportunity_value: '',
+      opportunity_value: 0,
       owner_id: '',
       follower_id: '',
       followers: [] as number[],
@@ -235,7 +255,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     const fetchCustomFieldsData = async () => {
       setIsLoadingFields(true)
       try {
-        const response: any = await getCustomFieldsMeta({ type: 'opportunity', lang: i18n.language })
+        const response: any = await getCustomFieldsMeta({ type: 'opportunity', lang: i18n.language, limit: 'all' })
         if (response?.data) {
           setCustomFields(response.data)
         }
@@ -252,18 +272,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       getStatuses(i18n.language).then(setStatuses),
     ])
 
-    // const detectUserCountry = async () => {
-    //   try {
-    //     const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-    //     const data = await resp.json()
-    //     if (data?.country) {
-    //       setDefaultCountry(String(data.country).toLowerCase() || 'in')
-    //     }
-    //   } catch {
-    //     console.warn('IP-based detection failed')
-    //   }
-    // }
-    // detectUserCountry()
   }, [i18n.language])
 
   useEffect(() => {
@@ -332,7 +340,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       }
 
       await createOpportunity(payload)
-      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"),  { duration: 3000 })
+      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"), { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] })
       queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
       navigate({ to: `/${identifier}/opportunities` })
@@ -537,6 +545,18 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       )
     }
 
+    if (field.key === 'opportunity_value') {
+      return (
+        <InputField
+          name="opportunity_value"
+          label={fieldLabel}
+          placeholder={fieldPlaceholder || t("opportunity.add_opportunity.placeholder_opportunity_amount")}
+          type="number"
+          form={form}
+        />
+      )
+    }
+
     if (field.key === 'tags') {
       return (
         <Controller
@@ -627,6 +647,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           label={fieldLabel}
           placeholder={fieldPlaceholder}
           onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
+          defaultCountry={defaultCountry}
         />
       )
     }
@@ -671,7 +692,38 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       )
     }
 
-    if (inputType === 'date') {
+    if (inputType === 'radio') {
+      const options = getFieldOptions(field)
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          render={({ field: controllerField }) => (
+            <div className="space-y-2">
+              <Label className='font-semibold mb-2'>{fieldLabel}</Label>
+              <RadioGroup
+                onValueChange={controllerField.onChange}
+                value={controllerField.value}
+                className="flex flex-col space-y-1"
+              >
+                {options.map((option) => (
+                  <div key={option.value} className="flex items-center space-x-2">
+                    <RadioGroupItem value={option.value} id={`radio-${field.id}-${option.value}`} />
+                    <Label htmlFor={`radio-${field.id}-${option.value}`}>
+                      {option.label}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+          )}
+        />
+      )
+    }
+
+    if (inputType === 'date' || inputType === 'date_picker') {
       return (
         <DatePickerDOBForm
           key={field.id}
@@ -703,14 +755,15 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
   return (
     <FormProvider {...form}>
-      <div className='flex h-full flex-col overflow-hidden bg-white'>
-        <div className='flex-1 overflow-y-auto p-6 bg-white'>
+      <div className='flex  flex-col overflow-hidden bg-white'>
+        <div className='flex-1 overflow-y-auto px-4 sm:px-6 pb-6 bg-white'>
           {isLoadingFields ? (
             <OpportunityFormSkeleton />
           ) : (
+            <>
             <div className="space-y-6">
               {Object.values(groupedFields).map((folder, index) => (
-                <Card key={index} className="p-6">
+                <Card key={index} className="p-4 sm:p-6">
                   <div className="space-y-4">
                     <div className="flex items-center gap-4">
                       <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
@@ -718,17 +771,18 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                       </h3>
                       <Separator className="flex-1" />
                     </div>
-                    <div className='grid grid-cols-1 gap-4 lg:gap-8 md:grid-cols-3 lg:grid-cols-2 items-start'>
+                    <div className='grid grid-cols-1 gap-4 lg:gap-6 2xl:gap-8 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-4 items-start'>
                       {folder.fields.map((field) => renderDynamicField(field))}
                     </div>
                   </div>
                 </Card>
               ))}
             </div>
+            </>
           )}
         </div>
 
-        <div className='flex w-full flex-col justify-end gap-3 px-6 py-4 sm:flex-row border-t bg-white sticky bottom-0 z-20'>
+        <div className='flex w-full flex-col justify-end gap-3 px-6 py-4 sm:flex-row bg-white  z-20'>
           <Button
             variant='outline'
             className='min-w-[100px]'

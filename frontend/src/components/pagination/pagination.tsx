@@ -55,7 +55,7 @@ export default function Pagination({
 
 
   return (
-     <div className="flex items-center justify-between px-4 py-3 text-sm">
+     <div className="flex flex-wrap items-center justify-center sm:justify-between px-2 py-3 text-sm gap-2 sm:gap-0">
             <div className="flex items-center space-x-2">
                 {/* Previous */}
                 <Button

@@ -10,6 +10,7 @@ use App\Models\Tenant\Permission;
 use Illuminate\Http\Request;
 use App\Services\OpportunityService;
 use Illuminate\Support\Str;
+use App\Models\Tenant\Task;
 use Carbon\Carbon;
 use App\Helpers\DynamicTranslator;
 
@@ -18,153 +19,162 @@ class DashboardController extends Controller
     /**
      * Display dashboard summary data
      */
-    public function index(Request $request)
-    {
-        try {
-            $limit = $request->get('limit', config('crm.limit'));
-            $user = $request->user();
-            // Fetch opportunities with pagination
-            // $opportunities = app(OpportunityService::class)
-            //     ->getOpportunities([], $request->user(), $limit);
+  public function index(Request $request)
+{
+    try {
+        $user = $request->user();
 
-            // // Calculate total closed revenue
-            // $totalClosedRevenue = 0;
+        // ✅ Params
+        $filter = $request->get('filter', 'monthly');
+        $type   = $request->get('type'); // pipeline | revenue | conversion | contact
 
-            // foreach ($opportunities->collection as $opportunityResource) {
-            //     $opportunity = $opportunityResource->resource;
+        // ✅ Validate filter
+        if (!in_array($filter, ['weekly', 'monthly'])) {
+            $filter = 'monthly';
+        }
 
-            //     // Check if opportunityStatus exists and is 'won'
-            //     if ($opportunity->opportunityStatus && strtolower($opportunity->opportunityStatus->status) === 'won') {
-            //         $totalClosedRevenue += (float) $opportunity->opportunity_value;
-            //     }
-            // }
+        // ✅ Date range switch (for logging/debug only)
+        switch ($filter) {
+            case 'weekly':
+                $startDate = now()->startOfWeek()->toDateString();
+                $endDate   = now()->endOfWeek()->toDateString();
+                break;
 
-            
+            case 'monthly':
+            default:
+                $startDate = now()->startOfMonth()->toDateString();
+                $endDate   = now()->endOfMonth()->toDateString();
+                break;
+        }
 
+        // ✅ Fetch business profile
+        $profileResponse = app(BusinessProfileController::class)
+            ->getBusinessProfile($request);
+        $profile = $profileResponse->getData(true);
 
-            // // Calculate total revenue for won opportunities
+        // ✅ Fetch stats based on type (if provided), otherwise fetch all
+        $types = $type ? explode(',', $type) : [];
 
+        $closedRevenueStats = (empty($types) || in_array('revenue', $types)) 
+            ? app(OpportunityService::class)->getClosedRevenueStats($user, $filter) 
+            : null;
 
-            // // Fetch stats
-            
+        $pipelinedRevenueStats = (empty($types) || in_array('pipeline', $types)) 
+            ? app(OpportunityService::class)->getPiplenedRevenueStats($user, $filter) 
+            : null;
 
-            // // Determine date range for revenue and pipeline reports
-            // $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
-            // $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
+        $conversionStats = (empty($types) || in_array('conversion', $types)) 
+            ? app(OpportunityService::class)->getConversionStats($user, $filter) 
+            : null;
 
-            // // Fetch source and pipeline stats
-            // $sourceStats = app(OpportunityService::class)->getSourceStats($request);
-            // $pipelineStats = app(OpportunityService::class)->getPipelineRevenueStats($request);
+        $contactStats = (empty($types) || in_array('contact', $types)) 
+            ? app(OpportunityService::class)->getContactStats($user, $filter) 
+            : null;
 
-            // // Revenue chart
-            // $revenueData = app(OpportunityService::class)->getRevenueChart(
-            //     new Request(['start_date' => $startDate, 'end_date' => $endDate])
-            // );
-            // $revenueArray = $revenueData->getData(true);
-
-            // // Fetch tasks
-            // $tasksRequest = new Request(['all_tasks' => true, 'limit' => 10]);
-            // $allTasks = app(TasksController::class)->index($tasksRequest);
-            // $allTasksArray = $allTasks->getData(true);
-
-            // // Fetch business profile
-            $profileResponse = app(BusinessProfileController::class)->getBusinessProfile($request);
-            $profile = $profileResponse->getData(true);
-
-            $closedRevenueStats = app(OpportunityService::class)->getClosedRevenueStats($user);
-            $pipelinedRevenueStats = app(OpportunityService::class)->getPiplenedRevenueStats($user);
-            $conversionStats = app(OpportunityService::class)->getConversionStats($user);
-            $contactStats = app(OpportunityService::class)->getContactStats($user);
-
-            // Build final response 
-            $response = [
+        // ✅ Final response
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Dashboard data retrieved successfully',
+            'data' => [
                 'user' => [
                     'name' => $profile['data']['company']['name'] ?? 'N/A',
                 ],
                 'metrics' => [
-                    'revenue_closed' => $closedRevenueStats,
+                    'revenue_closed'  => $closedRevenueStats,
                     'pipeline_status' => $pipelinedRevenueStats,
-                    'new_leads'      => $contactStats,
-                    'conversion_rate'=> $conversionStats,
-                   
+                    'conversion_rate' => $conversionStats,
+                    'new_leads'       => $contactStats,
                 ],
-                // 'total_revenue_chart' => [
-                //     'labels' => $revenueArray['labels'] ?? [],
-                //     'data'   => $revenueArray['data'] ?? [],
-                // ],
-                // 'sales_pipeline' => $pipelineStats['data'] ?? [],
-                // 'open_tasks' => $allTasksArray['data'] ?? [],
-                // 'lead_source_chart' => $sourceStats['data'] ?? [],
-                // 'recent_activity' => [
-                //     'Meeting Scheduled with Acme Corp',
-                //     'Proposal Sent to Bright Solutions',
-                //     'Lead Assigned: John Doe',
-                //     'Deal Closed - Won',
-                //     'Customer Support Case Resolved',
-                // ],
-                // 'lead_source_report' => $sourceStats['data'] ?? [],
-            ];
+                // 🔍 Info for frontend toggle
+                'context' => [
+                    'filter' => $filter,
+                    'type' => $type,
+                    'start_date' => $startDate,
+                    'end_date' => $endDate,
+                ],
+            ],
+        ]);
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Dashboard data retrieved successfully',
-                'data'   => $response
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'code'    => 500,
-                'message' => 'Something went wrong',
-                'error'   => $e->getMessage(),
-            ], 500);
-        }
+    } catch (\Exception $e) {
+        return response()->json([
+            'code' => 500,
+            'message' => 'Something went wrong',
+            'error' => $e->getMessage(),
+        ], 500);
     }
+}
 
-    public function task_list(Request $request)
+
+   public function task_list(Request $request)
     {
         try {
-            $limit = $request->get('limit', config('crm.limit'));
+            $limit = $request->get('limit', 5);
             $lang = $request->get('lang', 'en');
+            $filter = $request->get('task_filter', 'today');
 
-                $request->merge([
-                        'translation' => true,
-                        'lang' => $lang,
-                    ]);
-            // Fetch tasks
-            $tasksRequest = new Request(['all_tasks' => true, 'limit' => $limit]);
-            $allTasks = app(TasksController::class)->index($tasksRequest);
-            $allTasksArray = $allTasks->getData(true);
+            $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
 
-            // Transform data and order by created_at descending
-            $tasks = collect($allTasksArray['data'] ?? [])
-                ->sortByDesc('created_at') // latest first
-                ->take(5) // limit to 5 tasks
-                ->map(function($task)  use ($lang) {
-                    $createdAt = Carbon::parse($task['created_at']);
+            $user = $request->user();
+            $roleSlug = $user?->role?->slug;
 
-                    if ($createdAt->isToday()) {
+            $query = Task::query()->select(['id', 'title', 'description', 'due_date', 'created_at']);
+
+            // Role Access
+            if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
+                $query->where('created_by', $user->id);
+            }
+
+            // Date Filters (Scoped to This Month)
+            $now = Carbon::now();
+            $startOfMonth = $now->copy()->startOfMonth();
+            $endOfMonth = $now->copy()->endOfMonth();
+
+            if ($filter == 'today') {
+                $query->whereDate('due_date', Carbon::today());
+            } elseif ($filter == 'upcoming') {
+                $query->whereDate('due_date', '>', Carbon::today())
+                      ->whereDate('due_date', '<=', $endOfMonth);
+            } elseif ($filter == 'overdue') {
+                $query->whereDate('due_date', '<', Carbon::today())
+                      ->whereDate('due_date', '>=', $startOfMonth);
+            }
+
+            $tasks = $query->orderBy('due_date', 'asc')
+                           ->limit($limit)
+                           ->get();
+
+            $formattedTasks = $tasks->map(function($task) use ($lang) {
+                $dueDate = $task->due_date;
+                
+                if (!$dueDate) {
+                     $formattedDate = 'No Due Date';
+                } else {
+                    if ($dueDate->isToday()) {
                         $formattedDate = 'Today';
-                    } elseif ($createdAt->isTomorrow()) {
+                    } elseif ($dueDate->isTomorrow()) {
                         $formattedDate = 'Tomorrow';
                     } else {
-                        $formattedDate = $createdAt->format('M d'); // e.g., Aug 25
+                        $formattedDate = $dueDate->format('M d'); 
                     }
+                }
 
-                    return [
-                        'title' => DynamicTranslator::auto_translate($task['title'], $lang), // $task['title'],
-                        'description' => DynamicTranslator::auto_translate(Str::limit(strip_tags($task['description']), 35, '...'), $lang),
-                        'formatted_created_at' => DynamicTranslator::auto_translate($formattedDate, $lang), // $formattedDate,
-                    ];
-                });
-
-            $response = [
-                'open_tasks' => $tasks->values(), // reset keys
-            ];
+                return [
+                    'id' => $task->id,
+                    'title' => DynamicTranslator::auto_translate($task['title'], $lang),
+                    'description' => DynamicTranslator::auto_translate(Str::limit(strip_tags($task['description']), 35, '...'), $lang),
+                    'formatted_created_at' => DynamicTranslator::auto_translate($formattedDate, $lang),
+                ];
+            });
 
             return response()->json([
                 'status' => 'success',
                 'message' => 'Tasks retrieved successfully',
-                'data' => $response
+                'data' => [
+                    'open_tasks' => $formattedTasks
+                ]
             ]);
         } catch (\Exception $e) {
             return response()->json([

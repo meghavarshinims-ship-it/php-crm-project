@@ -2,6 +2,7 @@ import { Table } from '@tanstack/react-table'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useContactStore } from '@/stores/contactStore'
 import { Button } from '@/components/ui/button'
+import { useTranslation } from 'react-i18next'
 
 interface Props<T> {
   table: Table<T>
@@ -25,6 +26,7 @@ export function DataTableNewPagination<T>({
   currentPage,
   onPageChange,
 }: Props<T>) {
+  const { t } = useTranslation()
   const page = useContactStore((state) => state.page)
   const setPage = useContactStore((state) => state.setPage)
   //const setMetaData = useContactStore((state) => state.setMetaData)
@@ -85,6 +87,17 @@ export function DataTableNewPagination<T>({
   return (
     <div className='flex items-center justify-between px-4 py-3 text-sm'>
       <div className='flex items-center space-x-2'>
+        {/* Go To First */}
+        <Button
+          variant='ghost'
+          size='sm'
+          disabled={effectivePage === 1}
+          onClick={() => handlePageClick(1)}
+          className='text-[var(--crm-btn-color)] hover:text-[var(--crm-btn-color)]/70 hover:bg-blue-50 font-normal px-2 hidden sm:flex'
+        >
+          {t("pagination.go_to_first") || "Go To First"}
+        </Button>
+
         <Button
           variant='ghost'
           size='sm'
@@ -92,7 +105,7 @@ export function DataTableNewPagination<T>({
           onClick={() => handlePageClick(effectivePage - 1)}
           className='h-[40px] hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500'
         >
-          <ChevronLeft className='text-[var(--crm-btn-color)]' /> Go Back
+          <ChevronLeft className='text-[var(--crm-btn-color)]' /> {t("common.previous") || "Go Back"}
         </Button>
 
         <div className='flex items-center space-x-1'>
@@ -126,19 +139,32 @@ export function DataTableNewPagination<T>({
           onClick={() => handlePageClick(effectivePage + 1)}
           className='h-[40px] hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500'
         >
-          Next <ChevronRight className='text-[var(--crm-btn-color)]' />
+          {t("common.next") || "Next"} <ChevronRight className='text-[var(--crm-btn-color)]' />
         </Button>
+
+        {/* Go To Last */}
+        {lastPage > 1 && (
+          <Button
+            variant='ghost'
+            size='sm'
+            disabled={effectivePage >= lastPage}
+            onClick={() => handlePageClick(lastPage)}
+            className='text-[var(--crm-btn-color)] hover:text-[var(--crm-btn-color)]/70 hover:bg-blue-50 font-normal px-2 hidden sm:flex'
+          >
+            {t("pagination.go_to_last") || "Go To Last"}
+          </Button>
+        )}
       </div>
 
       <div className='font-semibold text-[#64748B]'>
         {totalResults > 0 ? (
           <>
-            Showing {(effectivePage - 1) * perPage + 1} -{' '}
-            {Math.min(effectivePage * perPage, totalResults)} of {totalResults}{' '}
-            results
+            {t("pagination.showing")} {(effectivePage - 1) * perPage + 1} -{' '}
+            {Math.min(effectivePage * perPage, totalResults)} {t("common.of")} {totalResults}{' '}
+            {t("pagination.results")}
           </>
         ) : (
-          'No results'
+          t("pagination.no_results") || 'No results'
         )}
       </div>
     </div>

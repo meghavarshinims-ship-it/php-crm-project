@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Pencil } from 'lucide-react';
+import { Pencil, Loader2 } from 'lucide-react';
 import { Tag } from '../types/ContactFormTypes';
 import ShowAllTagsDialog from '../../components/ContactTable/dialogs/ShowAllTagsDialog';
 interface ContactHeaderProps {
@@ -11,6 +11,7 @@ interface ContactHeaderProps {
     collapsedAll: boolean;
     setCollapsedAll: (value: boolean) => void;
     onProfileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    isUploading?: boolean;
 }
 
 const colorClasses = [
@@ -25,20 +26,21 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
     collapsedAll,
     setCollapsedAll,
     onProfileUpload,
+    isUploading = false,
 }) => {
     const [showTagModal, setShowTagModal] = useState(false);
     return (
-        <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
+        <div className="flex items-center gap-4 px-2 sm:px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
             <div className="relative w-12 h-12 group">
                 <Avatar className='w-12 h-12'>
-                    <AvatarImage src={contact?.profile} alt={'User'} className="object-contain" />
+                    <AvatarImage src={contact?.profile} alt={'User'} className="object-cover" />
                     <AvatarFallback>
                         {contact?.first_name ? contact?.first_name.charAt(0).toUpperCase() : 'U'}
                     </AvatarFallback>
                 </Avatar>
-                <div className="absolute bottom-0 right-0 bg-white rounded-md flex items-center justify-center">
+                <div className="absolute bottom-[-5px] right-[-5px] p-[6px] shadow-md bg-white rounded-xl flex items-center justify-center">
                     <label htmlFor="profile-upload" className="cursor-pointer text-sm">
-                        <Pencil className='w-5 h-5 bg-transparent' />
+                        <Pencil className='w-[18px] h-[18px] bg-transparent' />
                     </label>
                 </div>
                 <input
@@ -48,6 +50,11 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
                     onChange={onProfileUpload}
                     className="hidden"
                 />
+                {isUploading && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full z-20">
+                        <Loader2 className="w-6 h-6 animate-spin text-white" />
+                    </div>
+                )}
             </div>
             <div>
                 <h2 className="font-semibold text-base text-[#0F172A]">
@@ -58,7 +65,7 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
 
                 {contactTags.length > 0 && (
                     <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center overflow-auto h-[44px]">
-                        {contactTags.slice(0,1).map((tag, i) => (
+                        {contactTags.slice(0, 1).map((tag, i) => (
                             <span
                                 key={tag.name}
                                 className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
@@ -80,10 +87,10 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
                     </div>
                 )}
             </div>
-           <ShowAllTagsDialog
-            open={showTagModal}
-            setOpen={setShowTagModal}
-            tagsData={contactTags}
+            <ShowAllTagsDialog
+                open={showTagModal}
+                setOpen={setShowTagModal}
+                tagsData={contactTags}
             />
             <div>
                 <span

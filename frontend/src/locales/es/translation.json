@@ -1,5 +1,7 @@
 {
   "common": {
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
     "status": "Estado",
     "active": "Activo",
     "submit": "Enviar",
@@ -106,6 +108,7 @@
     "draft": "Borrador",
     "my_profile": "Mi Perfil",
     "logout": "Cerrar Sesión",
+    "at": "a las",
     "previous": "Anterior",
     "page": "Página",
     "next": "Siguiente",
@@ -307,7 +310,8 @@
     "list_view": "Vista de lista",
     "grid_view": "Vista de cuadrícula",
     "address": "Dirección",
-    "placeholder_address": "ingrese una dirección válida"
+    "placeholder_address": "ingrese una dirección válida",
+    "continue": "Continuar"
   },
   "import_export": {
     "export": "Exportar",
@@ -363,6 +367,7 @@
     "failed_to_load_roles": "Error al cargar roles",
     "search_failed": "Búsqueda fallida",
     "error_loading_permission": "Error al cargar permisos",
+    "failed_to_load_permissions": "Error al cargar los permisos",
     "role_name_validation": "Por favor ingrese un nombre de rol",
     "permission_validation": "Por favor seleccione al menos un permiso",
     "role_updated": "Rol actualizado",
@@ -401,8 +406,9 @@
     "newLeads": "Nuevos Prospectos",
     "totalRevenue": "Ingresos Totales",
     "salesPipeline": "Pipeline de Ventas",
-    "openTasks": "Tareas Abiertas",
-    "leadSource": "Fuente del cliente potencial ganado",
+    "openTasks": "Tareas",
+    "leadSource": "Porcentaje de victorias",
+    "lead_Source": "Fuente del cliente potencial ganado",
     "recentActivity": "Actividad Reciente",
     "noTasksFound": "No se encontraron tareas",
     "noDataFound": "No se encontraron datos",
@@ -427,7 +433,10 @@
       "lost": "Perdido",
       "abandoned": "Abandonado",
       "winPercentage": "Porcentaje de Éxito"
-    }
+    },
+    "today": "Hoy",
+    "overdue": "Atrasado",
+    "upcoming": "Próximo"
   },
   "menu": {
     "main_menu": "Menú Principal",
@@ -474,7 +483,9 @@
     "reseller_invoice": "Factura",
     "beta": "Beta",
     "campaign": "Campaña",
-    "customFields": "Campos Personalizados"
+    "customFields": "Campos Personalizados",
+    "archestimely": "Arches Timely",
+    "spendio": "Spendio"
   },
   "contact": {
     "change_status": "Cambiar estado",
@@ -490,11 +501,15 @@
     "clear_filter": "Borrar filtro",
     "search": "Buscar",
     "add_contact": "Agregar contacto",
+    "add_buyer": "Agregar Comprador",
     "add_tags": "Agregar etiquetas",
     "tags_max_length": "Se permiten un máximo de 25 caracteres",
     "remove_tags": "Eliminar etiquetas",
     "import": "Importar contactos",
     "export": "Exportar contactos",
+    "sync_shopify": "Sincronizar desde Shopify",
+    "shopify_sync_success": "Contactos sincronizados desde Shopify exitosamente",
+    "shopify_sync_failed": "Error al sincronizar contactos desde Shopify",
     "bulk_actions": "Acciones en masa",
     "filters": "Filtros",
     "advanced_filters": "Filtro avanzado",
@@ -603,7 +618,7 @@
       "city_title": "Seleccione ciudad",
       "zip": "Código Postal",
       "zip_title": "Ingrese código postal",
-      "dnd_all": "DND Todos los Canales",
+      "dnd_all": "No molestar",
       "call_voice": "Llamadas y Mensajes de Voz",
       "email": "Correo",
       "text_msg": "Mensajes de Texto",
@@ -889,10 +904,7 @@
     "protect": "Proteger",
     "unprotect": "Desproteger",
     "all_tags_listed_below": "Abajo se listan todas las etiquetas",
-    "no_tags_found": "No se encontraron etiquetas",
-    "male": "Hombre",
-    "female": "Mujer",
-    "other": "Otro"
+    "no_tags_found": "No se encontraron etiquetas"
   },
   "employee": {
     "title": "Empleado",
@@ -976,6 +988,7 @@
     "edit_schedule": "Editar horario",
     "choose_calendar": "Elegir calendario",
     "select_calendar": "Seleccionar calendario",
+    "select_zoom_account": "Seleccionar cuenta de Zoom",
     "calendar": "Calendario",
     "title_label": "Título",
     "enter_title": "Ingrese el título",
@@ -1039,7 +1052,9 @@
       "invalid_slot": "Selección de horario inválida",
       "meeting_link_required": "El enlace de la reunión es obligatorio",
       "address_required": "La dirección es obligatoria",
-      "required_all_fields": "Por favor complete todos los campos obligatorios"
+      "required_all_fields": "Por favor complete todos los campos obligatorios",
+      "no_zoom_accounts": "No hay cuentas de Zoom conectadas.",
+      "no_meeting_link_zoom": "No se devolvió ningún enlace de reunión de Zoom"
     },
     "failed_to_fetch_appointment_details": "No se pudieron obtener los detalles de la cita",
     "copy_link": "Copiar enlace",
@@ -1162,7 +1177,23 @@
       "slot_interval_type_required": "Seleccione el tipo de intervalo de tiempo",
       "custom_url_required": "La URL personalizada es obligatoria",
       "meeting_color_required": "Por favor seleccione el color de la reunión"
-    }
+    },
+    "buttons": {
+      "generate_meet_link": "Generar Enlace de Reunión"
+    },
+    "placeholders": {
+      "choose_location": "Elegir Ubicación"
+    },
+    "messages": {
+      "meeting_link_generated": "Enlace de reunión generado exitosamente",
+      "will_generate_link": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada.",
+      "will_generate_link_teams": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada.",
+      "will_generate_link_zoom": "Las invitaciones a la reunión se enviarán desde la cuenta conectada seleccionada."
+    },
+    "detach_success": "Reunión separada con éxito",
+    "detach_error": "Error al separar la reunión",
+    "confirm_detach_title": "¿Separar reunión?",
+    "confirm_detach_description": "Cambiar la plataforma eliminará el enlace de reunión existente. ¿Estás seguro?"
   },
   "days": {
     "mon": "lun",
@@ -1486,7 +1517,26 @@
       "image_size": "El tamaño de la imagen debe ser inferior a 2 MB"
     }
   },
+  "schedule": {
+    "Profile": "Perfil",
+    "profilePlaceholder": "Seleccionar perfil",
+    "selectTimeZone": "Seleccionar zona horaria",
+    "chooseDays": "Elegir días",
+    "Timezone": "Zona horaria",
+    "Dailystarttime": "Hora de inicio diaria",
+    "Dailyendtime": "Hora de finalización diaria",
+    "startDate": "Fecha de inicio de la campaña",
+    "endDate": "Fecha de finalización de la campaña",
+    "selectStartDate": "Seleccionar fecha de inicio",
+    "selectendDate": "Seleccionar fecha de finalización",
+    "maxEmails": "Correos electrónicos máximos por día",
+    "maxLeads": "Máximo de leads por día"
+  },
   "sequence": {
+    "limit": "Límite",
+    "Limitplaceholder": "Ingrese el límite (1–500)",
+    "sent_limit": "El límite debe estar entre 1 y 500",
+    "limitRequired": "El límite es obligatorio",
     "sequence_header": "Secuencias",
     "sequence_list": "Lista de Secuencias",
     "sequence_create": "Crear Secuencia",
@@ -1499,6 +1549,7 @@
     "label_replied": "Respondido",
     "label_bounced": "Rebotado",
     "label_owner": "Propietario",
+    "label_created_by": "Creado por",
     "label_created_on": "Creado el",
     "label_updated_on": "Actualizado el",
     "label_status": "Estado",
@@ -1684,7 +1735,9 @@
     "ready": "Listo",
     "title": "Título",
     "updated_on": "Actualizado el",
-    "updated_by": "Actualizado por"
+    "updated_by": "Actualizado por",
+    "failed_to_load": "No se pudieron cargar las carpetas de correo electrónico. Inténtalo de nuevo.",
+    "no_folder_found": "No se encontró ninguna carpeta de correo electrónico"
   },
   "inbox": {
     "emails_not_configured": "Cuenta de correo no configurada",
@@ -1826,7 +1879,7 @@
     "all": "Todo"
   },
   "assets": {
-    "header_assets": "Activos",
+    "header_files": "Archivos",
     "connect_storage": "Conectar Tu Almacenamiento",
     "storage_desc": "Elige un proveedor de almacenamiento para comenzar con la gestión de archivos",
     "connect_google_drive": "Conectar Google Drive",
@@ -1864,6 +1917,8 @@
     "link_copied": "Enlace copiado al portapapeles",
     "updated": "Proveedor de almacenamiento actualizado a: ",
     "downloading": "Descargando...",
+    "download_completed": "Descarga completada",
+    "download_failed": "Descarga fallida",
     "folder_name_required": "El nombre de la carpeta es obligatorio",
     "folder_name_exceeds": "El nombre de la carpeta no puede exceder 50 caracteres",
     "capital_folder_name": "El nombre de la carpeta solo puede contener letras, números y espacios"
@@ -1965,7 +2020,18 @@
       "opportunity_added_successfully": "Oportunidad agregada con éxito",
       "label_stages": "Número de Etapas",
       "no_contact_found": "No se encontraron contactos",
-      "opportunity_add_error": "Error al agregar oportunidad"
+      "opportunity_add_error": "Error al agregar oportunidad",
+      "pipeline_setup_mode": "Modo de configuración de etapas",
+      "setup_mode_description": "¿Cómo quieres configurar las etapas?",
+      "create_new_stages": "Crear nuevas etapas",
+      "copy_stages_from_existing": "Copiar etapas de un pipeline existente",
+      "reuse_stages_help": "Puedes reutilizar etapas de un pipeline existente para ahorrar tiempo y mantener la consistencia.",
+      "select_pipeline_to_copy": "Selecciona un pipeline para copiar las etapas",
+      "select_existing_pipeline": "Seleccionar Pipeline Existente",
+      "copy_warning": "Las etapas se copiarán. Los cambios no afectarán al pipeline original.",
+      "allow_editing_after_copy": "Permitir editar las etapas después de copiar",
+      "stages_imported_successfully": "Importadas {{count}} etapas de {{name}}",
+      "select_at_least_one_stage": "Por favor, selecciona al menos una etapa para copiar"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
@@ -2549,6 +2615,7 @@
     "select_a_template": "Seleccionar una plantilla"
   },
   "software_integration": {
+    "connected_to_account": "Conectado a {{account}}",
     "title": "Integración",
     "connect": "Conectar",
     "disconnect": "Desconectar",
@@ -2625,7 +2692,26 @@
       "enter_twilio_from": "Ingrese el número de origen",
       "enter_twilio_api_key": "Ingrese la clave API",
       "enter_twilio_api_secret": "Ingrese el secreto API",
-      "enter_twilio_app_sid": "Ingrese el App SID"
+      "enter_twilio_app_sid": "Ingrese el App SID",
+      "connect_modal_title": "Conecta tu cuenta de Twilio",
+      "connect_modal_desc": "Sigue estos pasos para integrar Twilio con nuestro CRM y comenzar a conectarte con tus clientes a través de SMS y llamadas.",
+      "step_label_1": "Paso 1",
+      "step_label_2": "Paso 2",
+      "step_label_3": "Paso 3",
+      "step_1": "¿Cómo conectar Twilio?",
+      "step_1_detail": "Sigue estos sencillos pasos en la configuración de su CRM:",
+      "step_1_sub_1": "1. Navega a la página de Integraciones usando el botón de abajo.",
+      "step_1_sub_2": "2. Localiza la tarjeta 'Twilio' en la lista.",
+      "step_1_sub_3": "3. Haz clic en 'Conectar' para abrir la configuración.",
+      "step_1_sub_4": "4. Completa los campos requeridos desde tu Consola de Twilio.",
+      "fields_to_fill_title": "Campos Requeridos:",
+      "fields_list": "Account SID, Auth Token, From Number, API Key, API Secret y App SID.",
+      "step_2": "Encuentra credenciales en la Consola",
+      "step_2_sub": "Inicia sesión en Twilio para obtener tus claves.",
+      "step_3": "Prueba y verifica la integración",
+      "need_help": "¿Necesitas ayuda? Revisa la",
+      "integration_guide": "guía oficial de la API de Twilio.",
+      "open_integration_btn": "Ir a la página de integración"
     },
     "openai": {
       "name": "OpenAI",
@@ -2728,7 +2814,8 @@
       "signout_all_account": "Eliminar todas las cuentas",
       "switching": "Cambiando...",
       "manage_account": "Gestionar cuentas",
-      "switch_account": "Cambiando cuenta..."
+      "switch_account": "Cambiando cuenta...",
+      "connected_accounts": "Cuentas conectadas"
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2745,6 +2832,37 @@
       "sync_profile": "Sincronizar enlaces de perfil",
       "personal_profile": "Perfil personal",
       "business_profile": "Perfil empresarial"
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Conecta tu tienda Shopify con Arches CRM para sincronizar productos, clientes y pedidos sin problemas.",
+      "connect_title": "Conectar Shopify",
+      "save_configuration": "Guardar configuración",
+      "configuration_title": "Configuración de Shopify",
+      "config_saved": "¡Configuración de Shopify guardada!",
+      "config_deleted": "¡Configuración de Shopify eliminada!",
+      "delete_failed": "Error al eliminar la configuración de Shopify",
+      "api_key": "Clave API de Shopify",
+      "api_secret": "Secreto API de Shopify",
+      "shop_domain": "Dominio de la tienda (ej. tienda.myshopify.com)",
+      "access_token": "Token de acceso (opcional)",
+      "enter_access_token": "Introduzca el token de acceso de Shopify (opcional)",
+      "api_key_required": "La clave API es obligatoria",
+      "api_secret_required": "El secreto API es obligatorio",
+      "shop_domain_required": "El dominio de la tienda es obligatorio",
+      "enter_api_key": "Ingrese la clave API de Shopify",
+      "enter_api_secret": "Ingrese el secreto API de Shopify",
+      "enter_shop_domain": "Ingrese el dominio de la tienda",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "confirm_disconnect_title": "Desconectar Shopify",
+      "confirm_disconnect_desc": "Estás seguro de que deseas desconectar de Shopify?",
+      "continue": "Continuar",
+      "connected_successfully": "Shopify conectado exitosamente",
+      "auth_cancelled": "Autenticación cancelada",
+      "auth_timeout": "Tiempo de autenticación agotado. Por favor, inténtalo de nuevo.",
+      "no_install_url": "No se recibió URL de instalación del servidor.",
+      "popup_blocked": "Popup bloqueado. Por favor, permite popups para este sitio."
     },
     "common": {
       "something_went_wrong": "Algo salió mal",
@@ -3652,7 +3770,9 @@
     "showing": "Mostrando",
     "results": "resultados",
     "no_results": "Sin resultados",
-    "rows_per_page": "Filas por página"
+    "rows_per_page": "Filas por página",
+    "go_to_first": "Ir al principio",
+    "go_to_last": "Ir al final"
   },
   "whatsapp_business": {
     "title": "negocios por WhatsApp",
@@ -3731,6 +3851,36 @@
     "spam_complaints_tooltip": "Número de usuarios que marcaron tu mensaje como spam."
   },
   "integrations": {
+    "google_meet": {
+      "name": "Google Meet",
+      "description": "Conecte su cuenta de Google Meet para programar reuniones sin problemas.",
+      "connected_to": "Conectado a {{account}}"
+    },
+    "teams": {
+      "name": "Microsoft Teams",
+      "description": "Conecte su cuenta de Microsoft para programar y administrar reuniones de Teams directamente desde el CRM.",
+      "connected_to": "Conectado a {{account}}"
+    },
+    "zoom": {
+      "name": "Zoom",
+      "description": "Conecte su cuenta de Zoom para programar y administrar reuniones de video directamente desde el CRM.",
+      "connected_to": "Conectado a {{account}}"
+    },
+    "common": {
+      "connection_failed": "Error de conexión",
+      "connected_successfully": "Cuenta conectada exitosamente",
+      "disconnection_failed": "Error de desconexión",
+      "disconnected_successfully": "Cuenta desconectada",
+      "disconnected_all_successfully": "Se cerró la sesión de todas las cuentas",
+      "failed_sign_out_all": "Error al cerrar sesión de todas las cuentas",
+      "delete_confirmation": "Confirmación de eliminación",
+      "confirm_delete": "¿Está seguro de que desea eliminar esta configuración?",
+      "cancel": "Cancelar",
+      "something_went_wrong": "Algo salió mal",
+      "manage_integration": "Gestionar integración",
+      "account": "Cuenta",
+      "accounts": "Cuentas"
+    },
     "whatsapp": {
       "name": "WhatsApp",
       "description": {
@@ -3791,6 +3941,47 @@
       "green": "VERDE",
       "yellow": "AMARILLO",
       "red": "ROJO"
+    },
+    "slack": {
+      "name": "Slack",
+      "description": "Manténgase actualizado con notificaciones en tiempo real y colaboraciones en equipo al integrar Slack."
+    },
+    "google_maps": {
+      "name": "Google Maps",
+      "description": "Conecte Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas.",
+      "connect_title": "Conectar Google Maps",
+      "connect_description": "Integrate Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas.",
+      "api_key": "Clave API de Google Maps"
+    },
+    "shopify": {
+      "name": "Shopify",
+      "description": "Sincronice los productos, clientes y pedidos de su tienda Shopify sin problemas con su CRM."
+    },
+    "stripe": {
+      "name": "Stripe",
+      "description": "Conecte Stripe para un procesamiento de pagos seguro y eficiente."
+    },
+    "gmail": {
+      "name": "Gmail",
+      "description": "Conecte su cuenta de Gmail para enviar y recibir correos electrónicos directamente dentro del CRM."
+    },
+    "outlook": {
+      "name": "Outlook",
+      "description": "Conecte su cuenta de Outlook para sincronizar correos electrónicos y mantenerse organizado."
+    },
+    "imap_smtp": {
+      "name": "IMAP y SMTP",
+      "description": "Conecte cualquier proveedor de correo electrónico utilizando los protocolos IMAP y SMTP para un control total."
+    },
+    "linqhive": {
+      "name": "Linqhive",
+      "description": "Conecte su cuenta de Linqhive para sincronizar perfiles y datos comerciales.",
+      "config_saved": "Configuración guardada exitosamente",
+      "config_deleted": "Configuración eliminada exitosamente",
+      "delete_failed": "Error al eliminar la configuración",
+      "personal_profile": "Perfil Personal",
+      "business_profile": "Perfil de Negocio",
+      "sync_profile": "Sincronizar Perfil"
     }
   },
   "upload": {
@@ -3989,6 +4180,193 @@
     "displayAs": "Mostrar como",
     "textToDisplay": "Texto a mostrar",
     "webAddress": "Dirección web (URL)"
+  },
+  "custom_fields": {
+    "title": "Campos Personalizados",
+    "description": "Administre campos personalizados y carpetas para sus objetos",
+    "add_field": "Agregar Campo",
+    "add_folder": "Agregar Carpeta",
+    "edit_field": "Editar Campo",
+    "edit_folder": "Editar Carpeta",
+    "delete_field": "Eliminar Campo",
+    "restore_field": "Restaurar Campo",
+    "export": "Exportar",
+    "search_placeholder": "Buscar campos...",
+    "back_to_folders": "Volver a Carpetas",
+    "tabs": {
+      "all_fields": "Todos los Campos",
+      "folders": "Carpetas",
+      "deleted_fields": "Campos Eliminados"
+    },
+    "table": {
+      "field_name": "Nombre del Campo",
+      "object": "Objeto",
+      "folder": "Carpeta",
+      "unique_key": "Clave Única",
+      "created_on": "Creado el",
+      "fields_count": "Campos",
+      "select_all": "Seleccionar todo",
+      "select_row": "Seleccionar fila",
+      "mandatory": "Obligatorio"
+    },
+    "dialog": {
+      "new_field": "Nuevo Campo Personalizado",
+      "field_configuration": "Configuración del Campo",
+      "new_folder": "Nueva Carpeta de Campos Personalizados",
+      "field_name_required": "El nombre del campo es obligatorio",
+      "label_required": "La etiqueta es obligatoria",
+      "object_required": "El objeto es obligatorio",
+      "folder_name_required": "El nombre de la carpeta es obligatorio",
+      "unique_key_required": "La clave única es obligatoria",
+      "unique_key_pattern_error": "Solo se permiten letras minúsculas, números y guiones bajos",
+      "save": "Guardar",
+      "save_changes": "Guardar Cambios",
+      "cancel": "Cancelar",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "saving": "Guardando...",
+      "moving": "Moviendo...",
+      "restoring": "Restaurando...",
+      "deleting": "Eliminando...",
+      "move_fields": "Mover Campos",
+      "restore": "Restaurar",
+      "delete": "Eliminar"
+    },
+    "field_types": {
+      "text_input": "Entrada de Texto",
+      "single_line": "Línea Única",
+      "multi_line": "Líneas Múltiples",
+      "text_box_list": "Lista de Cuadros de Texto",
+      "values": "Valores",
+      "number": "Número",
+      "phone": "Teléfono",
+      "monetary": "Monetario",
+      "choosing_options": "Elegir Opciones",
+      "dropdown_single": "Desplegable (Único)",
+      "dropdown_multiple": "Desplegable (Múltiple)",
+      "radio_select": "Selección de Radio",
+      "checkbox": "Casilla de Verificación",
+      "date_picker": "Selector de Fecha",
+      "others": "Otros",
+      "file_upload": "Carga de Archivos",
+      "signature": "Firma"
+    },
+    "form": {
+      "field_name": "Nombre del Campo",
+      "field_name_placeholder": "Ingrese el nombre del campo",
+      "field_label": "Etiqueta del Campo",
+      "field_key_readonly": "Clave del Campo (Solo lectura)",
+      "object": "Objeto",
+      "object_placeholder": "Seleccione el objeto",
+      "placeholder": "Marcador de posición",
+      "placeholder_placeholder": "Ingrese el texto del marcador de posición",
+      "group": "Grupo",
+      "group_placeholder": "Ingrese el nombre del grupo",
+      "folder_name": "Nombre de la Carpeta",
+      "folder_name_placeholder": "Ingrese el nombre de la carpeta",
+      "options": "Opciones",
+      "add_option": "Agregar Opción",
+      "option_name": "Nombre de la opción",
+      "allow_custom_values": "Permitir valores personalizados",
+      "target_folder": "Carpeta Destino",
+      "target_folder_placeholder": "Seleccione una carpeta",
+      "required_field": "Campo Obligatorio",
+      "protected": "Protegido",
+      "allow_deletion": "Permitir eliminación (carpeta personalizada)"
+    },
+    "empty_state": {
+      "no_fields": "No se encontraron campos personalizados",
+      "no_fields_description": "Cree su primer campo personalizado para comenzar a recopilar información adicional de sus contactos, oportunidades y más.",
+      "no_folders": "No se encontraron carpetas",
+      "no_folders_description": "Cree carpetas para organizar sus campos personalizados en grupos lógicos.",
+      "no_deleted": "No hay campos eliminados",
+      "no_deleted_description": "Cuando elimine campos personalizados, aparecerán aquí y podrán ser restaurados.",
+      "create_field": "Crear Campo Personalizado",
+      "create_folder": "Crear Carpeta"
+    },
+    "bulk_actions": {
+      "selected": "{{count}} campo seleccionado",
+      "selected_plural": "{{count}} campos seleccionados",
+      "bulk_actions": "Acciones en Bloque",
+      "move_to_folder": "Mover a Carpeta",
+      "move_to_folder_title": "Mover {{count}} campo(s) a carpeta",
+      "move_to_folder_description": "Seleccione una carpeta para mover los campos seleccionados.",
+      "export_selected": "Exportar Seleccionados",
+      "delete_selected": "Eliminar Seleccionados",
+      "clear_selection": "Limpiar Selección",
+      "delete_confirm_title": "¿Eliminar {{count}} campo(s)?",
+      "delete_confirm_description": "¿Está seguro de que desea eliminar {{count}} campo(s) seleccionado(s)? Esta acción los moverá a la pestaña de Campos Eliminados, donde podrán ser restaurados más tarde.",
+      "restore_confirm_title": "¿Restaurar {{count}} campo(s)?",
+      "restore_confirm_description": "¿Está seguro de que desea restaurar {{count}} campo(s) seleccionado(s)? Esto los moverá de nuevo a la pestaña de Todos los Campos."
+    },
+    "messages": {
+      "field_created": "Campo creado con éxito",
+      "field_updated": "Campo actualizado con éxito",
+      "field_deleted": "Campo eliminado con éxito",
+      "field_restored": "Campo restaurado con éxito",
+      "folder_created": "Carpeta creada con éxito",
+      "folder_updated": "Carpeta actualizada con éxito",
+      "folder_deleted": "Carpeta eliminada con éxito",
+      "unique_key_copied": "Clave única copiada al portapapeles",
+      "create_failed": "Error al crear el campo",
+      "update_failed": "Error al actualizar el campo",
+      "delete_failed": "Error al eliminar el campo",
+      "restore_failed": "Error al restaurar el campo",
+      "bulk_delete_success": "{{count}} campo(s) movidos a la papelera con éxito",
+      "bulk_restore_success": "{{count}} campo(s) restaurados con éxito",
+      "bulk_move_success": "{{count}} campo(s) movidos con éxito",
+      "bulk_delete_failed": "Error al eliminar los campos",
+      "bulk_restore_failed": "Error al restaurar los campos",
+      "bulk_move_failed": "Error al mover los campos",
+      "folder_created_failed": "Error al crear la carpeta",
+      "folder_updated_failed": "Error al actualizar la carpeta",
+      "folder_deleted_failed": "Error al eliminar la carpeta",
+      "folder_restored": "Carpeta restaurada con éxito",
+      "folder_restored_failed": "Error al restaurar la carpeta",
+      "load_folders_failed": "Error al cargar las carpetas",
+      "protected_fields_error": "No se pueden eliminar {{count}} campo(s) que están protegidos. Por favor, deselecciónelos primero."
+    },
+    "delete_confirm": {
+      "title": "¿Está seguro?",
+      "description": "Esto eliminará el campo personalizado \"{{fieldName}}\". Puede restaurarlo desde la pestaña de Campos Eliminados.",
+      "folder_title": "¿Está absolutamente seguro?",
+      "folder_description": "Esta acción no se puede deshacer. Esto eliminará permanentemente la carpeta \"{{name}}\" y borrará sus datos de nuestros servidores.",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
+      "restore": "Restaurar"
+    },
+    "preview": {
+      "title": "Vista Previa",
+      "description": "Así es como aparecerá el campo en los formularios",
+      "label": "Etiqueta del Campo",
+      "select_option": "Seleccione una opción",
+      "option": "Opción {{count}}",
+      "item": "Elemento {{count}}",
+      "checkbox_label": "Marque esta casilla",
+      "file_upload_help": "Haga clic para cargar o arrastre y suelte",
+      "signature_help": "Firme aquí",
+      "no_preview": "No hay vista previa disponible"
+    },
+    "objects": {
+      "contact": "Contacto",
+      "opportunity": "Oportunidad",
+      "account": "Cuenta"
+    }
+  },
+  "marketing": {
+    "header_marketing": "Marketing"
+  },
+  "filter": {
+    "owner": "Propietario",
+    "followers": "Seguidores",
+    "status": "Estado",
+    "opportunity_source": "Fuente de la oportunidad",
+    "no_results": "Sin resultados",
+    "opportunity_value": "Valor de la oportunidad",
+    "filters": "Filtros",
+    "apply": "Aplicar",
+    "reset": "Restablecer",
+    "no_results_found": "No se encontraron resultados."
   },
   "email_account": {
     "edit_account": "Editar cuenta",

@@ -290,7 +290,7 @@ export default function RoutePlanner() {
 
   return (
     <>
-      <PageHeader>{t("menu.route_planner")}</PageHeader>
+      <PageHeader className='border-b'>{t("menu.route_planner")}</PageHeader>
       <Main className='h-[calc(100vh-4rem)] overflow-hidden p-0'>
         <div className="flex flex-col lg:flex-row h-full w-full">
           {/* Map – TOP on sm, RIGHT on lg */}
@@ -308,7 +308,7 @@ export default function RoutePlanner() {
           </div>
 
           {/* List – BOTTOM on sm, LEFT on lg */}
-          <div className="order-2 lg:order-1">
+          <div className="order-2 lg:order-1 pt-3">
             <LeadListPanel
               leads={filteredLeads}
               selectedLeads={selectedLeads}

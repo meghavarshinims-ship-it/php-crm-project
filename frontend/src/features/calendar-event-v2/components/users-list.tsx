@@ -2,15 +2,15 @@ import React, { useEffect, useRef } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
-import { listTeamMembers } from '@/features/calendar/api/list-team-members'
+// import { listTeamMembers } from '@/features/calendar/api/list-team-members'
+import { listTeamMembersDropdown } from '@/features/calendar/api/list-team-members'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { useTranslation } from 'react-i18next'
 
 // Types
 interface User {
   id: string | number
-  first_name: string
-  last_name: string
+  name: string
   calendar_appointments_count?: number
 }
 
@@ -38,9 +38,9 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
     isLoading,
     isError,
   } = useInfiniteQuery({
-    queryKey: ['teamMembers', searchQuery, i18n.language],
+    queryKey: ['teamMembers', debouncedSearchQuery, i18n.language],
     queryFn: ({ pageParam = 1 }) =>
-      listTeamMembers({
+      listTeamMembersDropdown({
         page: pageParam,
         limit: 20,
         is_active: 1,
@@ -63,7 +63,11 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
           fetchNextPage()
         }
       },
-      { threshold: 0.1 }
+      {
+        root: scrollContainerRef.current,
+        threshold: 0.1,
+        rootMargin: '20px'
+      }
     )
 
     const currentTarget = observerTarget.current
@@ -83,8 +87,8 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
     if (!data?.pages) return []
 
     const userMap = new Map<string, User>()
-    data.pages.forEach((page) => {
-      page.data.forEach((user) => {
+    data.pages.forEach((page: any) => {
+      page.data.forEach((user: User) => {
         const userId = user.id?.toString()
         if (!userMap.has(userId)) {
           userMap.set(userId, user)
@@ -114,7 +118,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
   return (
     <div
       ref={scrollContainerRef}
-      className='overflow-y-auto rounded-lg bg-white py-2 max-h-[calc(100vh-475px)]'
+      className='overflow-y-auto rounded-lg bg-white py-2 md:max-h-[calc(100vh-475px)] max-h-[calc(100vh-400px)]'
       style={{ scrollBehavior: 'smooth' }}
     >
       <div className='space-y-3'>
@@ -131,7 +135,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
                 htmlFor={userId}
                 className='font-regular flex-1 cursor-pointer text-sm text-[#111322]'
               >
-                {user.first_name} {user.last_name}
+                {user.name}
               </label>
 
               <div className='text-xs text-[#111322] bg-[#F5F5F5] px-2 py-1 rounded-sm'>
@@ -149,7 +153,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
         )}
 
         {/* Intersection observer target */}
-        {/* <div ref={observerTarget} className='h-4' /> */}
+        <div ref={observerTarget} className='h-4' />
 
         {/* End of list message */}
         {/* {!hasNextPage && allUsers.length > 0 && (

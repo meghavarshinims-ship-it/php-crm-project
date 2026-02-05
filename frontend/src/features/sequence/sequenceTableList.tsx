@@ -84,9 +84,9 @@ export default function SequenceTableList() {
     try {
       await axios.delete(`/email-sequences/${id}/force`);
       setData((prev) => prev.filter((seq) => seq.id !== id));
-      toast.success("Sequence deleted successfully");
+      toast.success(("Sequence deleted successfully"), {duration: 3000});
     } catch {
-      toast.error("Failed to delete sequence");
+      toast.error(("Failed to delete sequence"), {duration: 3000});
     } finally {
       setDeleteTarget(null);
     }
@@ -223,12 +223,18 @@ export default function SequenceTableList() {
     { accessorKey: "Clicked", header: t("sequence.label_clicked") },
     { accessorKey: "Replied", header: t("sequence.label_replied") },
     { accessorKey: "bounced", header: t("sequence.label_bounced") },
-    { accessorKey: "Owner", header: t("sequence.label_owner") },
+    { accessorKey: "Owner", header: t("sequence.label_created_by") },
 
     {
       accessorKey: "created_at",
       header: t("sequence.label_created_on"),
       enableSorting: true,
+     cell: ({ getValue }) => {
+  const value = getValue<string>();
+  return value ? value.replace(/:\d{2}$/, "") : "-";
+}
+
+
     },
 
     {
@@ -239,7 +245,7 @@ export default function SequenceTableList() {
           className={`px-3 py-1 text-xs font-semibold rounded-full ${row.original.publish_at ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"
             }`}
         >
-          {row.original.publish_at ? t("common.published"): t("common.draft")}
+          {row.original.publish_at ? t("common.published") : t("common.draft")}
         </span>
       ),
     },
@@ -270,8 +276,8 @@ export default function SequenceTableList() {
             <MoreVertical className="w-4 h-4 ml-4" />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent>
-            <DropdownMenuItem className="cursor-pointer"
+          <DropdownMenuContent side="left" align="start" sideOffset={0}>
+            <DropdownMenuItem className="cursor-pointer text-muted-foreground font-medium"
               data-no-nav
               onClick={() =>
                 navigate({
@@ -281,15 +287,15 @@ export default function SequenceTableList() {
                 })
               }
             >
-              <Pencil className="mr-2" /> {t("sequence.button_edit")}
+              <Pencil className="w-5 h-5 text-muted-foreground" /> {t("sequence.button_edit")}
             </DropdownMenuItem>
 
             <DropdownMenuItem
               data-no-nav
-              className="text-red-600 cursor-pointer"
+              className="text-muted-foreground cursor-pointer font-medium"
               onClick={() => setDeleteTarget(row.original)}
             >
-              <Trash2 className="mr-2" />{t("sequence.button_delete")}
+              <Trash2 className="w-5 h-5 text-muted-foreground" />{t("sequence.button_delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -308,133 +314,143 @@ export default function SequenceTableList() {
 
   return (
     <>
-    <div className="w-full overflow-x-auto">
-      <table className="min-w-full border border-gray-200 text-sm">
-        <thead className="bg-[#F3F4F8]">
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <th
-                  key={header.id}
-                  className={`text-black font-bold py-[14px] px-5 text-left border-b whitespace-nowrap ${header.column.getCanSort() ? "cursor-pointer" : ""
-                    }`}
-                  onClick={
-                    header.column.getCanSort()
-                      ? header.column.getToggleSortingHandler()
-                      : undefined
-                  }
-                >
-                  <div className="flex items-center gap-1">
-                    {flexRender(header.column.columnDef.header, header.getContext())}
+      <div className="w-full overflow-x-auto">
+        <table className="min-w-full border border-gray-200 text-sm">
+          <thead className="bg-[#F3F4F8]">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <th
+                    key={header.id}
+                    className={`text-black font-bold py-[14px] px-5 text-left border-b whitespace-nowrap ${header.column.getCanSort() ? "cursor-pointer" : ""
+                      }`}
+                    onClick={
+                      header.column.getCanSort()
+                        ? header.column.getToggleSortingHandler()
+                        : undefined
+                    }
+                  >
+                    <div className="flex items-center gap-1">
+                      {flexRender(header.column.columnDef.header, header.getContext())}
 
-                    {(header.column.id === "name" || header.column.id === "created_at") &&
-                      getSortIcon(header.column.getIsSorted())}
-                  </div>
-                </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
-
-        <tbody>
-          {loading && <SpinnerRow colSpan={columns.length} />}
-          {!loading &&
-            table.getRowModel().rows.map((row) => (
-              <tr
-                key={row.id}
-                className="border-b hover:bg-[#E7EBF5] cursor-pointer"
-                onClick={(e) => {
-                  if ((e.target as HTMLElement).closest("th")) return;
-                  if ((e.target as HTMLElement).closest("[data-no-nav]")) return;
-                  if ((e.target as HTMLElement).closest("[data-title-text]")) return;
-
-                  navigate({
-                    to: SwitchTabsRoute.to,
-                    params: { identifier },
-                    search: { id: row.original.id },
-                  });
-                }}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="py-2 px-5 truncate">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
+                      {(header.column.id === "name" || header.column.id === "created_at") &&
+                        getSortIcon(header.column.getIsSorted())}
+                    </div>
+                  </th>
                 ))}
               </tr>
             ))}
-        </tbody>
-      </table>
+          </thead>
 
-      
+          <tbody>
+            {loading && <SpinnerRow colSpan={columns.length} />}
+            {!loading && table.getRowModel().rows.length === 0 && (
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className="py-10 text-center text-gray-500 font-medium"
+                >
+                  {t("common.no_data_found")}
+                </td>
+              </tr>
+            )}
+            {!loading &&
+              table.getRowModel().rows.map((row) => (
+                <tr
+                  key={row.id}
+                  className="border-b hover:bg-[#E7EBF5] cursor-pointer"
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("th")) return;
+                    if ((e.target as HTMLElement).closest("[data-no-nav]")) return;
+                    if ((e.target as HTMLElement).closest("[data-title-text]")) return;
 
-      <AlertDialog
-        open={!!deleteTarget}
-        onOpenChange={(v) => !v && setDeleteTarget(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("sequence.button_delete_sequence")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("sequence.dialog_desc")}</AlertDialogDescription>
-          </AlertDialogHeader>
+                    navigate({
+                      to: SwitchTabsRoute.to,
+                      params: { identifier },
+                      search: { id: row.original.id },
+                    });
+                  }}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <td key={cell.id} className="py-2 px-5 truncate">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+          </tbody>
+        </table>
 
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("sequence.button_cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-red-600"
-              onClick={() => deleteTarget && handleDeleteSequence(deleteTarget.id)}
-            >
-              {t("sequence.button_delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
 
-      <AlertDialog
-        open={!!toggleConfirm}
-        onOpenChange={(v) => !v && setToggleConfirm(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {toggleConfirm?.checked
-                ? t("sequence.confirm_enable")
-                : t("sequence.confirm_disable")}
-            </AlertDialogTitle>
 
-            <AlertDialogDescription>
-              {toggleConfirm?.checked
-                ? t("sequence.confirm_enable_desc")
-                : t("sequence.confirm_disable_desc")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
+        <AlertDialog
+          open={!!deleteTarget}
+          onOpenChange={(v) => !v && setDeleteTarget(null)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("sequence.button_delete_sequence")}</AlertDialogTitle>
+              <AlertDialogDescription>{t("sequence.dialog_desc")}</AlertDialogDescription>
+            </AlertDialogHeader>
 
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("sequence.button_cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-blue-600"
-              onClick={() => {
-                if (toggleConfirm?.id != null) {
-                  handleToggleStatus(toggleConfirm.id, toggleConfirm.checked);
-                }
-                setToggleConfirm(null);
-              }}
-            >
-              {t("sequence.confirm")}
-            </AlertDialogAction>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("sequence.button_cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-red-600"
+                onClick={() => deleteTarget && handleDeleteSequence(deleteTarget.id)}
+              >
+                {t("sequence.button_delete")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <AlertDialog
+          open={!!toggleConfirm}
+          onOpenChange={(v) => !v && setToggleConfirm(null)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {toggleConfirm?.checked
+                  ? t("sequence.confirm_enable")
+                  : t("sequence.confirm_disable")}
+              </AlertDialogTitle>
 
-    </div>
-    <Pagination
+              <AlertDialogDescription>
+                {toggleConfirm?.checked
+                  ? t("sequence.confirm_enable_desc")
+                  : t("sequence.confirm_disable_desc")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("sequence.button_cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-blue-600"
+                onClick={() => {
+                  if (toggleConfirm?.id != null) {
+                    handleToggleStatus(toggleConfirm.id, toggleConfirm.checked);
+                  }
+                  setToggleConfirm(null);
+                }}
+              >
+                {t("sequence.confirm")}
+              </AlertDialogAction>
+
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+      </div>
+      <Pagination
         page={page}
         total={total}
         pageSize={perPage}
         lastSize={lastPage}
         onPageChange={setPage}
       />
-      </>
-    
+    </>
+
   );
 }

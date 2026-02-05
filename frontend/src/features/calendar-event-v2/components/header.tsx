@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Menu, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CirclePlus, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -60,9 +60,9 @@ export default function Header({
 
   const getDisplayMonthLabel = () => {
     const monthLabel = Intl.DateTimeFormat(i18n.language, {
-    month: "long",
-    year: "numeric",
-  }).format(currentDate);
+      month: "long",
+      year: "numeric",
+    }).format(currentDate);
 
     // Month view → ALWAYS show only the selected month
     if (view === "month") return monthLabel
@@ -136,7 +136,7 @@ export default function Header({
         </div>
 
 
-        <div className='flex items-center gap-1 md:gap-3'>
+        <div className='flex items-center gap-2 md:gap-3'>
           <div className="flex items-center">
             <Select
               value={view}
@@ -154,16 +154,15 @@ export default function Header({
           </div>
 
           <Button
-            className='bg-primary text-primary-foreground px-2 text-xs md:px-4 md:text-sm flex flex-row'
+            className='bg-primary text-primary-foreground px-3 text-xs md:px-4 md:text-sm flex flex-row'
             onClick={onAddSchedule}
           >
-            <span className='hidden sm:inline'>
-              <Plus />
+            <span className='sm:inline text-lg'>
+              <CirclePlus />
             </span>
             <span className='hidden sm:inline'>
               {t('calendar.add_schedule')}
             </span>
-            <span className='sm:hidden'>+</span>
           </Button>
         </div>
       </div>

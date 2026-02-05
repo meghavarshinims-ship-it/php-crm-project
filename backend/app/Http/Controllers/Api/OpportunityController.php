@@ -55,16 +55,37 @@ class OpportunityController extends Controller
         }
         //applyFilters($request->all())->
         $userId = $user->id;
-        $opportunities = Opportunity::when(!in_array($roleSlug, ['super_admin', 'administrator']), function ($query) use ($userId) {
-            $query->where(function ($q) use ($userId) {
-                // 1️⃣ Check if user is the owner
-                $q->where('owner_id', $userId)
-                    // 2️⃣ OR if user is one of the followers
-                    ->orWhereHas('followers', function ($followerQuery) use ($userId) {
-                        $followerQuery->where('employees.id', $userId);
-                    });
-            });
-        })
+        $opportunities = Opportunity::query()
+            ->select([
+                'id',
+                'opportunity_name',
+                'email',
+                'opportunity_value',
+                'contact_id',
+                'opportunity_stage_id',
+                'opportunity_status_id',
+                'owner_id',
+                'business_name',
+                'last_status_changed_at',
+                'last_stage_changed_at',
+                'created_at',
+                'updated_at',
+            ])
+            ->with([
+                'contact:id,first_name,last_name',
+                'opportunityStage:id,name',
+                'opportunityStatus:id,status',
+                'owner:id,first_name,last_name,profile_picture',
+                'tags:id,name',
+            ])
+            ->when(!in_array($roleSlug, ['super_admin', 'administrator']), function ($query) use ($userId) {
+                $query->where(function ($q) use ($userId) {
+                    $q->where('owner_id', $userId)
+                        ->orWhereHas('followers', function ($followerQuery) use ($userId) {
+                            $followerQuery->where('employees.id', $userId);
+                        });
+                });
+            })
             ->when(!empty($owner_id), function ($q) use ($owner_id) {
                 $q->whereIn('owner_id', $owner_id);
             })
@@ -94,9 +115,13 @@ class OpportunityController extends Controller
             })
             ->paginateData($limit);
 
-        $opportunities = OpportunityResource::collection($opportunities);
+        $opportunities->setCollection(
+            $opportunities->getCollection()->map(function ($item) {
+                return new OpportunityResource($item, 'list');
+            })
+        );
 
-        return apiResponse(200, "Opportunities retrived successfully", $opportunities);
+        return apiResponse(200, "Opportunities retrieved successfully", $opportunities);
     }
 
     public function editOpportunity(Request $request, Opportunity $opportunity)
@@ -351,6 +376,7 @@ class OpportunityController extends Controller
         $user = $request->user();
         $owner_id = (array) $request->owner_id;
 
+
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $lang = $request->get('lang', 'en');
         $request->merge([
@@ -490,7 +516,7 @@ class OpportunityController extends Controller
                     $sub->from(DB::raw("({$filterQuery->toSql()}) as t"))
                         ->mergeBindings($filterQuery->getQuery());
                 }, 'opportunities')
-                    ->where('row_num', '<=', 10)
+                    ->where('row_num', '<=', $limit)
                     ->get();
                 foreach ($opportunities as $k => $v) {
 
@@ -548,7 +574,9 @@ class OpportunityController extends Controller
                 }
 
 
-                $opportunities = Opportunity::with('opportunity_source')->applyFilters($request->all())
+                // Fix: Use opportunity_source_details relationship
+                $opportunities = Opportunity::with('opportunity_source_details', 'owner', 'single_contact', 'selected_opportunityStatus')
+                    ->applyFilters($request->all())
                     ->when($roleSlug == "general_user", function ($query) use ($user) {
                         $query->where(function ($q) use ($user) {
                             // 1️⃣ Check if user is the owner
@@ -562,14 +590,39 @@ class OpportunityController extends Controller
                     ->when(!empty($stage_ids), function ($q) use ($stage_ids) {
                         $q->whereIn('opportunity_stage_id', $stage_ids);
                     })
-                    ->paginateData($limit);
+                    ->reorder()
+                    ->orderBy('updated_at', 'desc')
+                    ->orderBy('id', 'desc')
+                    ->paginate($limit);
                 //dd($opportunities);
                 foreach ($opportunities->items() as $k => $v) {
-
+                    $sourceName = $v->opportunity_source_details->name ?? '';
                     if (isset($opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]])) {
-                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]][] = array('opportunity_name' => $v->opportunity_name, 'source1' => $v->opportunity_source ?? '', 'opportunity_amount' => $v->opportunity_value, 'opportunity_id' => $v->id);
+                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]][] = array(
+                            'opportunity_name' => $v->opportunity_name,
+                            'source' => $sourceName,
+                            'opportunity_amount' => $v->opportunity_value,
+                            'opportunity_id' => $v->id,
+                            'contact_id' => $v->contact_id,
+                            'owner_name' => trim($v->owner->first_name . ' ' .($v->owner->last_name ?? '')), 
+                            'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 
+                            'status' => $v->selected_opportunityStatus->status ?? ''
+                        );
                     } else {
-                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]] = ['total' => $total[$v->opportunity_stage_id], "count" => $count[$v->opportunity_stage_id], array('opportunity_name' => $v->opportunity_name, 'source2' => $v->opportunity_source ?? '', 'opportunity_amount' => $v->opportunity_value, 'opportunity_id' => $v->id)];
+                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]] = [
+                            'total' => $total[$v->opportunity_stage_id],
+                            "count" => $count[$v->opportunity_stage_id],
+                            array(
+                                'opportunity_name' => $v->opportunity_name,
+                                'source' => $sourceName,
+                                'opportunity_amount' => $v->opportunity_value,
+                                'opportunity_id' => $v->id,
+                                'contact_id' => $v->contact_id,
+                                'owner_name' => trim($v->owner->first_name . ' ' .($v->owner->last_name ?? '')), 
+                                'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 
+                                'status' => $v->selected_opportunityStatus->status ?? ''
+                            )
+                        ];
                     }
                 }
             }
@@ -642,6 +695,15 @@ class OpportunityController extends Controller
                 $validated = $request->validate($rules);
                 Contact::where('id', $contact_id)->update($contact_data);
             }
+        }
+
+        // Check for duplicate opportunity in the same pipeline
+        $exists = Opportunity::where('contact_id', $request->contact_id)
+            ->where('pipline_id', $request->pipline_id)
+            ->exists();
+
+        if ($exists) {
+            return apiResponse(400, "Opportunity already exists for this contact in this pipeline");
         }
         $opportunity = Opportunity::createFromRequest($request);
 

@@ -9,7 +9,7 @@ export default function WhatsAppBusinessPage() {
 
     return (
         <EmployeesProvider>
-            <PageHeader>{t('whatsapp_business.title')}</PageHeader>
+            <PageHeader className='border-b'>{t('whatsapp_business.title')}</PageHeader>
 
             <Main className="pt-5 bg-white min-h-screen">
                 <div className='px-3 pr-4 pb-4 block sm:hidden'>

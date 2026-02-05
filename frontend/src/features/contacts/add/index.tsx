@@ -14,11 +14,14 @@ function Index(): React.ReactElement {
 
   return (
     <EmployeesProvider>
-      <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
+      <PageHeader className='border-b' showBackButton backTo={`/${identifier}/contacts/`}>
         <p className="text-lg font-semibold"> {industryType === 'homeBuilder' ? t("contact.add_contact_form.add_new_buyer_title")  : t("contact.add_contact_form.add_new_contact_title")}</p>
       </PageHeader>
 
       <Main className="pt-6 px-4 py-4 bg-white">
+        <div className='pl-2 pr-4 pb-2 block sm:hidden'>
+            <h1 className="text-lg md:text-lg lg:text-xl font-bold">{industryType === 'homeBuilder' ? t("contact.add_contact_form.add_new_buyer_title")  : t("contact.add_contact_form.add_new_contact_title")} </h1>
+        </div>
         <AddContact />
       </Main>
     </EmployeesProvider>

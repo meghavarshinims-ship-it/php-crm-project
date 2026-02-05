@@ -41,8 +41,8 @@ export function AddBillingSkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
       <CardContent className="grid grid-cols-12 gap-6 p-6">
-        {[...Array(9)].map((_, i) => (
-          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+        {[...Array(12)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
             {/* Label Skeleton */}
             <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
             {/* Input Skeleton */}
@@ -326,7 +326,7 @@ const AddBillingForm: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton backTo={`/${identifier}/billing`}>
+      <PageHeader className="border-b" showBackButton backTo={`/${identifier}/billing`}>
         <p className="text-lg font-semibold">
           {billingId ? t('reseller_billing.edit_billing') : t('reseller_billing.add_billing')}
         </p>
@@ -336,13 +336,19 @@ const AddBillingForm: React.FC = () => {
         {loadingDropdowns || loadingBilling ? (
           <AddBillingSkeleton />
         ) : (
+          <>
+          <div className='pr-4 pb-1 block sm:hidden'>
+            <h1 className="text-lg md:text-lg lg:text-xl font-bold ">
+              {billingId ? t('reseller_billing.edit_billing') : t('reseller_billing.add_billing')}
+            </h1>
+          </div>
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
               className="grid grid-cols-12 gap-6 rounded-xl bg-white py-4"
             >
               {/* Type Dropdown */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="type"
@@ -377,7 +383,7 @@ const AddBillingForm: React.FC = () => {
               </div>
 
               {/* Client / Company Dropdown */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="company_id"
@@ -468,7 +474,7 @@ const AddBillingForm: React.FC = () => {
                   return null;
                 }
                 return (
-                  <div key={name} className="col-span-12 sm:col-span-4">
+                  <div key={name} className="col-span-12 sm:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name={name as keyof BillingFormValues}
@@ -516,7 +522,7 @@ const AddBillingForm: React.FC = () => {
               })}
 
               {/* Billing Date Dropdown */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="billing_date"
@@ -556,7 +562,7 @@ const AddBillingForm: React.FC = () => {
               </div>
 
               {/* Cost */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="cost"
@@ -607,7 +613,7 @@ const AddBillingForm: React.FC = () => {
                   placeholder: t('reseller_billing.placeholders.enter_tax_percentage')
                 },
               ].map(({ name, label, placeholder }) => (
-                <div key={name} className="col-span-12 sm:col-span-4">
+                <div key={name} className="col-span-12 sm:col-span-6 lg:col-span-4">
                   <FormField
                     control={form.control}
                     name={name as keyof BillingFormValues}
@@ -640,7 +646,7 @@ const AddBillingForm: React.FC = () => {
               ))}
 
               {/* Total Cost */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="total"
@@ -706,6 +712,7 @@ const AddBillingForm: React.FC = () => {
               </div>
             </form>
           </Form>
+          </>
         )}
       </Main>
     </>

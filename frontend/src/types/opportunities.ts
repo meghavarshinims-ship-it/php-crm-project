@@ -43,6 +43,10 @@ export interface Opportunity {
     updated_at: string
     created_at_formatted_date: string
     updated_at_formatted_date: string
+    last_stage_changed_at?: string
+    last_status_changed_at?: string
+    last_stage_changed_at_formatted_date?: string
+    last_status_changed_at_formatted_date?: string
 }
 export interface Pipeline {
     id: number

@@ -54,17 +54,20 @@ export const unreadEmail = async (fromEmail?: string, lang?: string) => {
 export const fetchContactEmails = async ({
   limit = 10,
   search = "",
-  page = 1,
+  page,
+  cursor,
 }: {
   limit?: number;
   search?: string;
   page?: number;
+  cursor?: string | null;
 }) => {
   const data = await axios.get("/contacts-emails", {
     params: {
       limit,
       search,
       page,
+      cursor,
     },
   });
 

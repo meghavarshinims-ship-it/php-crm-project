@@ -9,8 +9,11 @@ export default function Contacts() {
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <EmployeesProvider>
-        <PageHeader>{industryType === 'homeBuilder' ? t("contact.buyer_page_title")  : t("contact.contacts_page_title")}</PageHeader>
-        <Main className='pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white h-auto'>
+        <PageHeader className='border-b'>{industryType === 'homeBuilder' ? t("contact.buyer_page_title")  : t("contact.contacts_page_title")}</PageHeader>
+        <Main className='pt-2 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white h-auto'>
+          <div className='pl-2 pr-4 pb-2 block sm:hidden'>
+              <h1 className="text-lg md:text-lg lg:text-xl font-bold">{industryType === 'homeBuilder' ? t("contact.buyer_page_title")  : t("contact.contacts_page_title")} </h1>
+          </div>
           <ContactTable/>
         </Main>
     </EmployeesProvider>

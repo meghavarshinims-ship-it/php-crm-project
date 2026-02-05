@@ -83,7 +83,7 @@ export const getTimezone = async () => {
 
 export const getAvailability = async (id: string) => {
   const { data } = await axios.get<{ data: Appointment }>(
-    `/calendar-appointment/${id}`
+    `/calendar-appointment/${id}/details`
   )
   return data?.data
 }

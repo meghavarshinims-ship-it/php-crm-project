@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,6 +28,10 @@ import { createProduct } from '@/api/product'
 import { getActiveEmployees } from '@/api/Employee'
 import { SearchableSingleSelect } from '@/components/SearchableSingleSelect'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import { Employee } from '../types/product'
+
+
 
 // Date picker component with MM/dd/yyyy format
 const formatDate = (date?: Date) => {
@@ -124,21 +128,13 @@ export default function CreateProduct() {
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   // Employees State
-  const [employees, setEmployees] = useState<any[]>([])
 
-  useEffect(() => {
-    const fetchEmployees = async () => {
-      try {
-        const data = await getActiveEmployees(i18n.language)
-        if (Array.isArray(data)) {
-          setEmployees(data)
-        }
-      } catch (error) {
-        console.error("Failed to fetch employees", error)
-      }
-    }
-    fetchEmployees()
-  }, [i18n.language])
+  const { data: employees = [] } = useQuery<Employee[]>({
+    queryKey: ['employees', 'active', i18n.language],
+    queryFn: () => getActiveEmployees(i18n.language),
+  })
+
+
 
   const [taxable, setTaxable] = useState(false)
   const [productImagePreview, setProductImagePreview] = useState<string | null>(null)
@@ -304,27 +300,25 @@ export default function CreateProduct() {
   }
 
   return (
-    <div className="space-y-6 py-4 px-2 w-full">
+    <div className="space-y-6 px-2 w-full">
       {/* Enhanced Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-2 pb-0 mb-4 border-b border-gray-200">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-2 pb-0 mb-1 border-gray-200">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <div>
-              <h1 className="p-2 text-2xl font-bold text-gray-900">{t("product_list.product_create_header")}</h1>
-            </div>
+              <h1 className="p-2 text-xl sm:text-2xl font-bold text-gray-900">{t("product_list.product_create_header")}</h1>
           </div>
         </div>
       </div>
 
-      <div className="px-2 space-y-6">
+      <div className="px-0 sm:px-2 space-y-6">
         {/* Product Information Section - Enhanced */}
         <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3">
-          <CardHeader>
+          <CardHeader className="px-3 sm:px-6">
             <CardTitle className="flex items-center gap-2 text-lg">
               {t("product_list.header_product_information")}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-3 sm:px-6">
             <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-2">
                  <div className="flex items-center gap-6">
@@ -380,10 +374,10 @@ export default function CreateProduct() {
                     placeholder={t("contact.details.select_owner") || "Select Owner"}
                     searchPlaceholder={t("common.search") || "Search"}
                     emptyMessage={t("contact.no_match_found") || "No employees found."}
-                    className=""
+                    className={` ${errors.product_owner ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                   />
                   {errors.product_owner && (
-                    <div className="flex items-center gap-1 text-red-500">
+                    <div className="flex items-start gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
                       <span className="text-xs">{t(errors.product_owner)}</span>
                     </div>
@@ -401,7 +395,7 @@ export default function CreateProduct() {
                   onChange={() =>
                     setErrors(prev => ({ ...prev, product_code: "" }))
                   }
-                  className=""
+                  className={` ${errors.product_code ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                   onKeyDown={(e) => {
                     const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"]
                     const alphaNumericRegex = /^[a-zA-Z0-9]$/
@@ -420,7 +414,7 @@ export default function CreateProduct() {
                   }}
                 />
                 {errors.product_code && (
-                 <div className="flex items-center gap-1 text-red-500">
+                 <div className="flex items-start gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
                     <span className="text-xs">{t(errors.product_code)}</span>
                   </div>
@@ -453,7 +447,7 @@ export default function CreateProduct() {
                   </SelectContent>
                 </Select>
                   {errors.product_active && (
-                    <div className="flex items-center gap-1 text-red-500">
+                    <div className="flex items-start gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
                       <span className="text-xs">{t(errors.product_active)}</span>
                     </div>
@@ -471,10 +465,10 @@ export default function CreateProduct() {
                     setErrors(prev => ({ ...prev, product_name: "" }))
                   }
                   maxLength={50}
-                  className=""
+                  className={` ${errors.product_code ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                 />
                 {errors.product_name && (
-                  <div className="flex items-center gap-1 text-red-500">
+                  <div className="flex items-start gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
                     <span className="text-xs">{t(errors.product_name)}</span>
                   </div>
@@ -578,13 +572,13 @@ export default function CreateProduct() {
         </Card>
 
         {/* Price Information Section - Enhanced */}
-        <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-          <CardHeader>
+        <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3 sm:gap-6">
+          <CardHeader className="px-3 sm:px-6">
             <CardTitle className="flex items-center gap-2 text-lg">
               {t("product_list.header_price_information")}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-3 sm:px-6">
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="unit-price" className="text-sm font-semibold text-black">
@@ -641,13 +635,13 @@ export default function CreateProduct() {
         </Card>
 
         {/* Stock Information Section - Enhanced */}
-        <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-          <CardHeader>
+        <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3 sm:gap-6">
+          <CardHeader className="px-3 sm:px-6">
             <CardTitle className="flex items-center gap-2 text-lg">
               {t("product_list.header_stock_information")}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-3 sm:px-6">
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="charge-unit" className="text-sm font-semibold text-black">
@@ -743,7 +737,7 @@ export default function CreateProduct() {
 
             </CardTitle>
           </CardHeader> */}
-          <CardContent>
+          <CardContent className="px-3 sm:px-6">
             <div className="">
               <Label htmlFor="description" className="text-sm font-semibold text-black mb-3">
                 {t("product_list.label_description")}
@@ -751,7 +745,7 @@ export default function CreateProduct() {
               <Textarea
                 id="description"
                 placeholder={t("product_list.placeholder_description")}
-                className="min-h-[140px] resize-none"
+                className="min-h-[140px] resize-none placeholder:text-sm"
               />
               {/* <p className="text-xs text-muted-foreground mt-3">
                 {t("product_list.desc_content")}
@@ -763,8 +757,9 @@ export default function CreateProduct() {
           <Button
             type="button"
             onClick={handleCancel}
+            variant='outline'
             disabled={loading}
-            className="flex-1 sm:flex-none bg-white text-black border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
+            className="flex-1 sm:flex-none border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
           >
             {t("product_list.button_cancel")}
           </Button>
@@ -772,7 +767,7 @@ export default function CreateProduct() {
             type="button"
             onClick={() => handleSave(true)}
             disabled={loading}
-            className="flex-1 sm:flex-none bg-gray-100 text-black border border-gray-400 hover:bg-gray-200 rounded-md shadow-none h-9 px-4 font-medium"
+            className="flex-1 sm:flex-none border border-gray-400 rounded-md shadow-none h-9 px-4 font-medium bg-green-600 hover:bg-green-700 text-white"
           >
             {t("product_list.button_save_new")}
           </Button>

@@ -43,6 +43,22 @@ class BusinessProfileController extends Controller
 
         return apiResponse(200, "Data retrived successfully", $data);
     }
+ public function getBusinessProfileList(Request $request)
+    {
+        $tenantCompany = Company::first();
+        $request->merge([               
+                'view' => 'bussinessprofilelist'
+            ]);
+
+        $employee = Employee::first();
+
+        $data = [
+            "company" => new TenantCompanyResource($tenantCompany),
+            "employee" => $employee ? new EmployeeResource($employee,'bussinessprofilelist') : null
+        ];
+
+        return apiResponse(200, "Data retrived successfully", $data);
+    }
 
     public function getCompanyLogo(Request $request)
     {

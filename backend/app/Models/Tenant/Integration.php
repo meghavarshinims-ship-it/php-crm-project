@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Integration extends Model
 {
     protected $connection = 'tenant';
-    
+
     use HasFactory;
 
     protected $fillable = [
@@ -22,7 +22,8 @@ class Integration extends Model
         'connection_order',
         'connected_account',
         'account_identifier',
-        'email_name'
+        'email_name',
+        'is_default'
     ];
 
     protected $casts = [
@@ -39,6 +40,11 @@ class Integration extends Model
     const PROVIDER_TWILIO = 'twilio';
     const PROVIDER_SENDGRID = 'sendgrid';
     const PROVIDER_IMAP_SMTP = 'imap_smtp';
+    const PROVIDER_GOOGLE_CALENDAR = 'google_calendar';
+    const PROVIDER_GOOGLE_MAPS = 'google_maps';
+    const PROVIDER_SHOPIFY = 'shopify'; // Added Shopify Provider
+    const STATUS_CONNECTED = 'connected';
+    const STATUS_DISCONNECTED = 'disconnected';
 
     /**
      * Get value by provider and key
@@ -46,9 +52,9 @@ class Integration extends Model
     public static function getValue(string $provider, string $key, $default = null)
     {
         $integration = self::where('provider', $provider)
-                          ->where('key', $key)
-                          ->first();
-        
+            ->where('key', $key)
+            ->first();
+
         return $integration ? $integration->value : $default;
     }
 
@@ -72,12 +78,12 @@ class Integration extends Model
     public static function getWhatsAppCredentials(): array
     {
         $credentials = self::where('provider', self::PROVIDER_WHATSAPP)->get();
-        
+
         $result = [];
         foreach ($credentials as $credential) {
             $result[$credential->key] = $credential->value;
         }
-        
+
         return $result;
     }
 
@@ -87,8 +93,8 @@ class Integration extends Model
     public static function isWhatsAppConnected(): bool
     {
         return self::where('provider', self::PROVIDER_WHATSAPP)
-                  ->where('key', 'access_token')
-                  ->exists();
+            ->where('key', 'access_token')
+            ->exists();
     }
 
     /**
@@ -97,12 +103,12 @@ class Integration extends Model
     public static function getEdificeCredentials(): array
     {
         $credentials = self::where('provider', self::PROVIDER_EDIFICE)->get();
-        
+
         $result = [];
         foreach ($credentials as $credential) {
             $result[$credential->key] = $credential->value;
         }
-        
+
         return $result;
     }
     /**
@@ -116,7 +122,7 @@ class Integration extends Model
         foreach ($credentials as $credential) {
             $result[$credential->key] = $credential->value;
         }
-        
+
         return $result;
     }
 
@@ -126,9 +132,9 @@ class Integration extends Model
     public static function isEdificeAccountCreated(): bool
     {
         return self::where('provider', self::PROVIDER_EDIFICE)
-                  ->where('key', 'account_status')
-                  ->whereIn('value', ['created', 'disconnected'])
-                  ->exists();
+            ->where('key', 'account_status')
+            ->whereIn('value', ['created', 'disconnected'])
+            ->exists();
     }
     /**
      * Check if LinkHive account is created
@@ -136,9 +142,9 @@ class Integration extends Model
     public static function isLinkHiveAccountCreated(): bool
     {
         return self::where('provider', self::PROVIDER_LINKHIVE)
-                  ->where('key', 'account_status')
-                  ->whereIn('value', ['created', 'disconnected'])
-                  ->exists();
+            ->where('key', 'account_status')
+            ->whereIn('value', ['created', 'disconnected'])
+            ->exists();
     }
 
     /**
@@ -183,7 +189,7 @@ class Integration extends Model
             ->where('key', 'account_status')
             ->where('master_id', $userId)
             ->first();
-            
+
         return $integration ? $integration->value : null;
     }
 
@@ -207,12 +213,12 @@ class Integration extends Model
         $integrations = self::where('provider', self::PROVIDER_EDIFICE)
             ->where('master_id', $userId)
             ->get();
-        
+
         $credentials = [];
         foreach ($integrations as $integration) {
             $credentials[$integration->key] = $integration->value;
         }
-        
+
         return $credentials;
     }
 
@@ -251,7 +257,7 @@ class Integration extends Model
             ->where('key', 'account_status')
             ->where('master_id', $userId)
             ->first();
-            
+
         return $integration ? $integration->value : null;
     }
 
@@ -275,12 +281,12 @@ class Integration extends Model
         $integrations = self::where('provider', self::PROVIDER_LINKHIVE)
             ->where('master_id', $userId)
             ->get();
-        
+
         $credentials = [];
         foreach ($integrations as $integration) {
             $credentials[$integration->key] = $integration->value;
         }
-        
+
         return $credentials;
     }
 
@@ -291,6 +297,111 @@ class Integration extends Model
     {
         foreach ($credentials as $key => $value) {
             self::setValueForUser(self::PROVIDER_LINKHIVE, $key, $value, $userId);
+        }
+    }
+
+    /**
+     * Set an integration as default for a provider and user
+     * Automatically unsets other defaults for the same provider/user
+     */
+    public static function setAsDefault(int $integrationId, string $provider, int $userId): bool
+    {
+        try {
+            // Start transaction
+            \DB::connection('tenant')->beginTransaction();
+
+            // Unset all other defaults for this provider and user
+            self::where('provider', $provider)
+                ->where('master_id', $userId)
+                ->where('key', 'credentials')
+                ->update(['is_default' => false]);
+
+            // Set the specified integration as default
+            $updated = self::where('id', $integrationId)
+                ->where('provider', $provider)
+                ->where('master_id', $userId)
+                ->where('key', 'credentials')
+                ->update(['is_default' => true]);
+
+            \DB::connection('tenant')->commit();
+
+            return $updated > 0;
+        } catch (\Exception $e) {
+            \DB::connection('tenant')->rollBack();
+            \Log::error('Failed to set default integration', [
+                'integration_id' => $integrationId,
+                'provider' => $provider,
+                'user_id' => $userId,
+                'error' => $e->getMessage()
+            ]);
+            return false;
+        }
+    }
+
+    /**
+     * Get the default integration for a provider and user
+     */
+    public static function getDefault(string $provider, int $userId)
+    {
+        return self::where('provider', $provider)
+            ->where('master_id', $userId)
+            ->where('key', 'credentials')
+            ->where('is_default', true)
+            ->first();
+    }
+
+    /**
+     * Get all connected accounts for a provider and user
+     */
+    public static function getConnectedAccounts(string $provider, int $userId)
+    {
+        return self::where('provider', $provider)
+            ->where('master_id', $userId)
+            ->where('key', 'credentials')
+            ->orderBy('connection_order', 'asc')
+            ->get();
+    }
+
+    /**
+     * Get Shopify Credentials
+     */
+    public static function getShopifyCredentials()
+    {
+        $credentials = self::where('provider', self::PROVIDER_SHOPIFY)->get();
+
+        if ($credentials->isEmpty()) {
+            return null;
+        }
+
+        $result = [];
+        foreach ($credentials as $credential) {
+            $result[$credential->key] = $credential->value;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Set Shopify Credentials
+     */
+    public static function setShopifyCredentials(array $data)
+    {
+        foreach ($data as $key => $value) {
+            // Skip null values to avoid database integrity errors
+            if ($value === null) continue;
+
+            self::updateOrCreate(
+                [
+                    'provider' => self::PROVIDER_SHOPIFY,
+                    'key' => $key
+                ],
+                [
+                    'value' => is_array($value) ? json_encode($value) : $value,
+                    'status' => self::STATUS_CONNECTED,
+                    'connected_at' => now(),
+                    'last_sync_at' => now()
+                ]
+            );
         }
     }
 }

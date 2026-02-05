@@ -51,6 +51,10 @@ import { DatePickerDOBForm } from '@/components/DatePickerDOBForm';
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search';
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api';
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
+import { useOpportunitiesStore } from '@/stores/opportunitiesStore';
+// import { getUserLocation } from '@/api/Employee';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -131,7 +135,7 @@ interface ClientDetailFormProps {
 function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDetailFormProps) {
     // ==================== STATE ====================
     const [collapsedAll, setCollapsedAll] = useState(true);
-    const [activeSection, setActiveSection] = useState<string | null>('contactOverview');
+    const [activeSection, setActiveSection] = useState<string | null>('1');
     const [openShowAllTags, setOpenShowAllTags] = useState(false);
     const [contactTags, setContactTags] = useState<Tag[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
@@ -142,7 +146,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
     const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
+    const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
+    const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const country = null;
+    const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in');
 
     // Dynamic fields state
     const [customFields, setCustomFields] = useState<CustomField[]>([]);
@@ -262,9 +270,22 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     // ==================== EFFECTS ====================
 
     // Removed unnecessary location call
-    useEffect(() => {
-        // Default country/location handling if any
-    }, []);
+    // Detect user's country
+    // Removed unnecessary location call
+    // Detect user's country
+    // useEffect(() => {
+    //     const detectUserCountry = async () => {
+    //         try {
+    //             const res = await getUserLocation();
+    //             if (res?.country?.iso_code) {
+    //                 setDefaultCountry(String(res.country.iso_code).toLowerCase());
+    //             }
+    //         } catch (error) {
+    //             console.warn('Failed to detect user location', error);
+    //         }
+    //     };
+    //     detectUserCountry();
+    // }, []);
 
     // Populate form when contact data loads
     useEffect(() => {
@@ -277,6 +298,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             setProfileData({ name: fullName, profileUrl });
         }
 
+      
+
         // Populate custom_fields from contact data
         const customFieldsData: Record<string, any> = {};
 
@@ -285,9 +308,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         customFieldsData.last_name = contact.last_name || '';
         customFieldsData.email = contact.email || '';
         customFieldsData.phone_no = contact.phone_no || '';
-        customFieldsData.phone_number_country_code = contact.phone_number_country_code || '91';
+        customFieldsData.phone_number_country_code = contact.phone_number_country_code || localStorage.getItem('country_code')?.toLowerCase() || 'in';
         customFieldsData.home_phone_no = contact.home_phone_no || '';
-        customFieldsData.home_phone_number_country_code = contact.home_phone_number_country_code || '91';
+        customFieldsData.home_phone_number_country_code = contact.home_phone_number_country_code || localStorage.getItem('country_code')?.toLowerCase() || 'in';
         customFieldsData.gender = contact.gender?.toUpperCase() || '';
         customFieldsData.home_type = contact.home_type?.toUpperCase() || '';
         customFieldsData.intend_to_buy = contact.intend_to_buy || '';
@@ -385,19 +408,26 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (contact.state_id) {
             setSelectedStateId(contact.state_id);
         }
-        // const obj = contact.custom_fields;
-        // for (const key in obj) {
-        //     form.setValue(`${key}`, obj[key]);
-        // }
 
-        // Set all custom fields at once
-        const obj = contact?.custom_fields;
-        form.setValue(`custom_fields`, customFieldsData);
+        // Merge contact.custom_fields into customFieldsData
+        const obj = contact?.custom_fields || {};
         for (const key in obj) {
-            form.setValue(`custom_fields.${key}`, obj[key] as any);
+            if (obj.hasOwnProperty(key)) {
+                customFieldsData[key] = obj[key];
+            }
         }
 
-    }, [contact]);
+        // Use reset to properly initialize form with all values
+        // This ensures all fields are populated correctly, especially on first load
+        // We wait for customFields.length to ensure metadata is loaded before setting values
+        form.reset({
+            custom_fields: customFieldsData
+        }, {
+            keepDefaultValues: false,
+            keepValues: false
+        });
+
+    }, [contact, customFields.length]);
 
     // Separate effect to ensure tags update when contact.tags changes
     const tagsKey = useMemo(() => {
@@ -500,9 +530,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         updateProfilePictureMutation.mutate(
             { contactId: normalizedContactId, data: { file, type: "Update" } },
             {
-                onSuccess: (_) => {
+                onSuccess: async (_) => {
+                    await queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
                     toast.success('Profile picture updated successfully', { duration: 3000 });
-                    queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
@@ -926,12 +956,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     onCountryCodeChange={(code) =>
                         form.setValue(`${fieldName}_country_code` as any, code)
                     }
+                    defaultCountry={defaultCountry}
                 />
             );
         }
 
         // Date inputs
-        if (inputType === 'date') {
+        if (inputType === 'date' || inputType === 'date_picker') {
             return (
                 <DatePickerDOBForm
                     key={field.id}
@@ -986,7 +1017,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         }
 
         // Checkbox
-        if (inputType === 'checkbox') {
+        if (inputType === 'checkbox' && !(field.key.startsWith('dnd'))) {
             return (
                 <div key={field.id} className="flex items-center pt-2">
                     <CheckboxField
@@ -997,6 +1028,37 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     />
                 </div>
             );
+        }
+
+        if (inputType === 'radio') {
+            const options = getFieldOptions(field)
+            return (
+                <Controller
+                    key={field.id}
+                    control={form.control}
+                    name={fieldName as any}
+                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+                    render={({ field: controllerField }) => (
+                        <div className="space-y-2">
+                            <Label className='font-semibold mb-2'>{fieldLabel}</Label>
+                            <RadioGroup
+                                onValueChange={controllerField.onChange}
+                                value={controllerField.value}
+                                className="flex flex-col space-y-1"
+                            >
+                                {options.map((option) => (
+                                    <div key={option.value} className="flex items-center space-x-2">
+                                        <RadioGroupItem value={option.value} id={`radio-${field.id}-${option.value}`} />
+                                        <Label htmlFor={`radio-${field.id}-${option.value}`}>
+                                            {option.label}
+                                        </Label>
+                                    </div>
+                                ))}
+                            </RadioGroup>
+                        </div>
+                    )}
+                />
+            )
         }
 
         // Text, number, email inputs (default)
@@ -1028,7 +1090,15 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
     return (
         <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
-            <p className='px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
+            <div className='flex items-center justify-between'>
+                <p className='px-2 sm:px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
+                <AddOpportunityDialog
+                    open={isAddDialogOpen}
+                    onOpenChange={setIsAddDialogOpen}
+                    pipeline={pipelineData.find((pipeline: any) => pipeline.id == selectedPipeline)}
+                    isFromContact={true}
+                />
+            </div>
 
             {/* Contact Header */}
             <ContactHeader
@@ -1037,6 +1107,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 collapsedAll={collapsedAll}
                 setCollapsedAll={setCollapsedAll}
                 onProfileUpload={handleProfileUpload}
+                isUploading={updateProfilePictureMutation.isPending}
             />
 
             {/* Icons Row */}
@@ -1052,7 +1123,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             />
 
             {/* Form Content */}
-            <div className="w-full flex-1 overflow-y-auto px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+            <div className="w-full flex-1 overflow-y-auto px-2 sm:px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                 <Form {...form}>
                     <div className="space-y-4">
                         {/* Render Dynamic Fields Grouped by Folders */}

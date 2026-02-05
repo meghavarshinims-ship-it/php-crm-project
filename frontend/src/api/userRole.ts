@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const addRoles = async (lang?: string) => {
-    const { data } = await axios.get(`/roles-permissions/roles`, {
+    const { data } = await axios.get(`/roles-permissions/roles_list`, {
     params: { lang },
   });
     return data;
@@ -33,6 +33,11 @@ export const deleteRole = async (id: number, payload: any) => {
 
 export const getSearchRoleValues = async (value: any) => {
     const { data } = await axios.get(`/roles-permissions/roles?q=${value}`);
+    return data.data;
+};
+
+export const getRolePermissions = async (id: number) => {
+    const { data } = await axios.get(`/roles-permissions/roles/${id}/permissions`);
     return data.data;
 };
 // export const getRoleValues = async () => {
