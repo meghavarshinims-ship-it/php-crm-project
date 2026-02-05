@@ -548,6 +548,12 @@
     "tags": "الوسوم",
     "date": "التاريخ",
     "action": "الإجراء",
+    "utm_source": "UTM Source",
+    "utm_medium": "UTM Medium",
+    "utm_campaign": "UTM Campaign",
+    "utm_term": "UTM Term",
+    "utm_content": "UTM Content",
+    "page_url": "Page URL",
     "edit": "تعديل",
     "delete": "حذف",
     "clear_filter": "مسح الفلتر",
@@ -4234,7 +4240,6 @@
       "connect_title": "ربط خرائط جوجل",
       "connect_description": "قم بربط خرائط جوجل لتحديد مواقع العملاء المحتملين وتحسين مساراتك.",
       "api_key": "مفتاح خرائط جوجل"
-
     },
     "shopify": {
       "name": "شوبيفاي",
