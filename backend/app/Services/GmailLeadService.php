@@ -211,8 +211,8 @@ class GmailLeadService implements LeadServiceInterface
         $from = $headers['from'] ?? '';
         $subject = $headers['subject'] ?? '';
         
-        // Extract all data from body only
-        $extractedData = $this->extractAllDataFromBody($body, $subject);
+        // Extract all data from body and headers
+        $extractedData = $this->extractAllDataFromBody($body, $subject, $headers);
     
         // Extract name and email from "From" header as fallback
         preg_match('/(.*?)<(.+?)>/', $from, $matches);
@@ -250,7 +250,7 @@ class GmailLeadService implements LeadServiceInterface
         ];
     }
 
-    private function extractAllDataFromBody($body, $subject = '')
+    private function extractAllDataFromBody($body, $subject = '', $headers = [])
     {
         //$content = $body . ' ' . $subject; // Combine body and subject for better extraction
         $content = $this->htmlToText($body);
@@ -264,7 +264,7 @@ class GmailLeadService implements LeadServiceInterface
             'interest' => $this->extractInterest($content),
             'source' => $this->extractSource($content),
             'requirements' => $this->extractRequirements($content),
-            'utm' => $this->extractUtmParameters($content),
+            'utm' => $this->extractUtmParameters($content, $headers),
             'comments' => $this->extractComment($content),
         ];
     }
@@ -529,7 +529,7 @@ class GmailLeadService implements LeadServiceInterface
         return !empty($requirements) ? implode(', ', $requirements) : null;
     }
 
-    private function extractUtmParameters($content)
+    private function extractUtmParameters($content, $headers = [])
     {
         $utm = [
             'utm_source'   => null,
@@ -540,11 +540,33 @@ class GmailLeadService implements LeadServiceInterface
             'url'          => null, // base URL without query parameters
         ];
     
+        // Method 1: Extract from URLs in content
+        $utm = $this->extractUtmFromUrls($content, $utm);
+        
+        // If no UTM found in URLs, try Method 2: Extract from HTML hidden input fields
+        if (!$this->hasUtmData($utm)) {
+            $utm = $this->extractUtmFromHiddenFields($content, $utm);
+        }
+        
+        // Method 3: Extract from form data patterns in email body
+        if (!$this->hasUtmData($utm)) {
+            $utm = $this->extractUtmFromFormData($content, $utm);
+        }
+        
+        // Method 4: Extract from email headers (custom tracking fields)
+        if (!$this->hasUtmData($utm)) {
+            $utm = $this->extractUtmFromHeaders($headers, $utm);
+        }
+    
+        return $utm;
+    }
+
+    private function extractUtmFromUrls($content, $utm)
+    {
         // Find all URLs in the message
-        preg_match_all('/https?:\/\/[^\s"]+/i', $content, $matches);
+        preg_match_all('/https?:\/\/[^\s"<>]+/i', $content, $matches);
     
         foreach ($matches[0] as $url) {
-    
             // Save base URL without query parameters
             $baseUrl = strtok($url, '?');
             $utm['url'] = $baseUrl;
@@ -562,11 +584,143 @@ class GmailLeadService implements LeadServiceInterface
                 }
             }
     
-            // Stop after first URL with UTM found (optional)
-            break;
+            // Stop after first URL with UTM found
+            if ($this->hasUtmData($utm)) {
+                break;
+            }
         }
     
         return $utm;
+    }
+
+    private function extractUtmFromHiddenFields($content, $utm)
+    {
+        // Extract hidden input field values from HTML forms
+        // Pattern: <input type="hidden" name="utm_source" value="google" />
+        preg_match_all('/<input\s+type=["\']?hidden["\']?[^>]*name=["\']?(utm_\w+)["\']?[^>]*value=["\']?([^"\'>\s]+)/i', $content, $matches, PREG_SET_ORDER);
+        
+        foreach ($matches as $match) {
+            $fieldName = strtolower($match[1]);
+            $fieldValue = $match[2];
+            
+            if (isset($utm[$fieldName])) {
+                $utm[$fieldName] = $fieldValue;
+            }
+        }
+        
+        // Alternative pattern for hidden fields with different attribute order
+        // Pattern: <input name="utm_source" type="hidden" value="google" />
+        preg_match_all('/<input[^>]*name=["\']?(utm_\w+)["\']?[^>]*type=["\']?hidden["\']?[^>]*value=["\']?([^"\'>\s]+)/i', $content, $matches, PREG_SET_ORDER);
+        
+        foreach ($matches as $match) {
+            $fieldName = strtolower($match[1]);
+            $fieldValue = $match[2];
+            
+            if (isset($utm[$fieldName]) && !$utm[$fieldName]) {
+                $utm[$fieldName] = $fieldValue;
+            }
+        }
+        
+        return $utm;
+    }
+
+    private function extractUtmFromFormData($content, $utm)
+    {
+        // Extract from form data displayed in email body
+        // Patterns like: "utm_source: google" or "utm_source = google"
+        $utmFields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+        
+        foreach ($utmFields as $field) {
+            // Pattern: utm_source: value or utm_source=value or utm_source : value
+            $pattern = '/' . preg_quote($field, '/') . '\s*[:=]\s*([^\n\r,;\s<>"]+)/i';
+            
+            if (preg_match($pattern, $content, $matches)) {
+                $value = trim($matches[1], '\'"');
+                if ($value && !$utm[$field]) {
+                    $utm[$field] = $value;
+                }
+            }
+        }
+        
+        return $utm;
+    }
+
+    private function extractUtmFromHeaders($headers, $utm)
+    {
+        // Custom header mappings for UTM parameters
+        // Standard custom headers: X-UTM-*, X-Campaign-*, X-Tracking-*
+        $headerMappings = [
+            'utm_source'   => ['x-utm-source', 'x-campaign-source', 'x-tracking-source'],
+            'utm_medium'   => ['x-utm-medium', 'x-campaign-medium', 'x-tracking-medium'],
+            'utm_campaign' => ['x-utm-campaign', 'x-campaign-name', 'x-campaign-id', 'x-tracking-campaign'],
+            'utm_term'     => ['x-utm-term', 'x-campaign-term', 'x-tracking-term'],
+            'utm_content'  => ['x-utm-content', 'x-campaign-content', 'x-tracking-content'],
+        ];
+        
+        // Extract from headers using defined mappings
+        foreach ($headerMappings as $utmKey => $headerNames) {
+            // Skip if already found
+            if ($utm[$utmKey] !== null) {
+                continue;
+            }
+            
+            foreach ($headerNames as $headerName) {
+                if (isset($headers[$headerName])) {
+                    $value = trim($headers[$headerName]);
+                    if ($value) {
+                        $utm[$utmKey] = $value;
+                        Log::debug('Extracted UTM from header', [
+                            'utm_key' => $utmKey,
+                            'header_name' => $headerName,
+                            'value' => $value
+                        ]);
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Check for custom tracking ID in headers that might help identify campaign
+        $customTrackingHeaders = [
+            'x-tracking-id', 'x-campaign-tracking-id', 'x-lead-source',
+            'x-campaign-id', 'x-reference-id', 'x-correlation-id'
+        ];
+        
+        foreach ($customTrackingHeaders as $headerName) {
+            if (isset($headers[$headerName]) && !$utm['utm_campaign']) {
+                $value = trim($headers[$headerName]);
+                if ($value) {
+                    // Use as campaign if not already set
+                    $utm['utm_campaign'] = $value;
+                    Log::debug('Extracted campaign from tracking header', [
+                        'header_name' => $headerName,
+                        'value' => $value
+                    ]);
+                    break;
+                }
+            }
+        }
+        
+        // Extract URL from headers if present (e.g., List-Unsubscribe, from domain)
+        if (!$utm['url'] && isset($headers['list-unsubscribe'])) {
+            if (preg_match('/<(https?:\/\/[^>]+)>/i', $headers['list-unsubscribe'], $matches)) {
+                $baseUrl = strtok($matches[1], '?');
+                $utm['url'] = $baseUrl;
+            }
+        }
+        
+        return $utm;
+    }
+
+    private function hasUtmData($utm)
+    {
+        // Check if at least one UTM parameter is filled (excluding 'url')
+        foreach ($utm as $key => $value) {
+            if ($key !== 'url' && $value !== null) {
+                return true;
+            }
+        }
+        return false;
     }
     
     private function extractComment($text)
