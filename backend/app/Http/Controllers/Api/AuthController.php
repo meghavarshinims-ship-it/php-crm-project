@@ -732,19 +732,12 @@ public function login(LoginRequest $request): JsonResponse
         $token = $tenantUser->createToken('magic-login-token')->plainTextToken;
 
         // 5. Build Redirect URL to Frontend
-        // Assuming frontend is on the company URL or a standard domain
-        // If company has a specific URL (e.g. subdomain), use that.
-        $frontendUrl = $company->company_url; // e.g. https://tenant.crm.com
+        // Use FRONTEND_URL from env if set (for local dev), otherwise use company URL
+        $frontendUrl = env('FRONTEND_URL') ? env('FRONTEND_URL') : $company->company_url;
         
-        // Ensure strictly https/http protocol
-        if (!str_starts_with($frontendUrl, 'http')) {
-            $frontendUrl = 'https://' . $frontendUrl;
-        }
-
         // Append token to query (Frontend must handle ?token=... to set auth)
-        // We use a specific route like /login/magic or just /login
-        // Let's assume /login handles a token param to auto-login
-        $redirectUrl = rtrim($frontendUrl, '/') . '/sign-in?magic_token=' . $token;
+        // IMPORTANT: URL-encode the token to prevent corruption of special characters
+        $redirectUrl = rtrim($frontendUrl, '/') . '/sign-in?magic_token=' . urlencode($token) . '&tenant_id=' . $company->identifier;
 
         return redirect()->away($redirectUrl);
     }
@@ -840,31 +833,80 @@ public function login(LoginRequest $request): JsonResponse
      */
     public function getMagicSessionData(Request $request): JsonResponse
     {
-        $user = $request->user();
+        // Extract the magic token from Authorization header
+        $token = $request->bearerToken();
         
-        // Resolve company from request (middleware should have identified it, or we rely on user link)
-        // Since we are authenticated as a tenant user, we can find the tenant company.
+        if (!$token) {
+            return response()->json(['success' => false, 'message' => 'No token provided'], 401);
+        }
+        
+        // Get tenant identifier
+        $tenantIdentifier = $request->query('tenant_id') ?? $request->header('x-tenant');
+        
+        if (!$tenantIdentifier) {
+            return response()->json(['success' => false, 'message' => 'Tenant identifier missing'], 400);
+        }
+        
+        // Get the company from master DB
+        $company = Company::where('identifier', $tenantIdentifier)->first();
+        if (!$company) {
+            return response()->json(['success' => false, 'message' => 'Company not found'], 404);
+        }
+        
+        // Switch to tenant database to find the token
+        $this->tenantService->switchToTenantDatabase($company);
+        
+        // Manually look up and verify the token
+        if (strpos($token, '|') === false) {
+            return response()->json(['success' => false, 'message' => 'Invalid token format'], 401);
+        }
+        
+        [$tokenId, $tokenSecret] = explode('|', $token, 2);
+        
+        // Find the token record by ID using the tenant connection
+        $accessToken = \App\Models\PersonalAccessToken::on('tenant')
+            ->where('id', $tokenId)
+            ->first();
+        
+        // Verify the token hash matches
+        if ($accessToken && !hash_equals($accessToken->token, hash('sha256', $tokenSecret))) {
+            $accessToken = null;
+        }
+        
+        if (!$accessToken) {
+            return response()->json(['success' => false, 'message' => 'Invalid or expired token'], 401);
+        }
+        
+        // Get the user from the token
+        $user = $accessToken->tokenable;
+        
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'User not found'], 404);
+        }
+        
+        // Verify token is for magic login
+        if ($accessToken->name !== 'magic-login-token') {
+            return response()->json(['success' => false, 'message' => 'Invalid token type'], 401);
+        }
+        
+        // Delete the magic token (one-time use)
+        $accessToken->delete();
+        
+        // Get tenant company data
         $tenantCompany = TenantCompany::first();
         if (!$tenantCompany) {
             return response()->json(['success' => false, 'message' => 'Tenant context missing'], 500);
         }
-
-        // Get Master Company
-        $company = Company::find($tenantCompany->company_id);
         
-        // reuse the builder, but token is already current
-        // We can just return the data structure. helper generates NEW token.
-        // If we want to keep current token, we might need to adjust or just pass a flag.
-        // Actually, generating a fresh token for the "session" is fine, or we can refrain from regenerating.
+        // Temporarily set default connection to tenant for Role/Permission queries
+        $originalDefault = DB::getDefaultConnection();
+        DB::setDefaultConnection('tenant');
         
-        // Let's make the helper flexible or just assume new token is OK (refresh).
-        // For 'getMagicSessionData', we technically already HAVE a token (the one from URL).
-        // The user might want to keep using that one.
-        
-        // HACK: Pass 'false' for remember to generate standard token, OR
-        // Refactor helper to accept token? 
-        // Let's refactor helper slightly to accept optional token.
-        
-        return $this->buildAuthResponse($user, $company, false);
+        try {
+            return $this->buildAuthResponse($user, $company, false);
+        } finally {
+            // Always restore default connection
+            DB::setDefaultConnection($originalDefault);
+        }
     }
 }
