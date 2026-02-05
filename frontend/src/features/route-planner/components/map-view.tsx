@@ -177,7 +177,8 @@ export function MapView({
       : allLeads;
 
     return sourceList.filter(l =>
-      l.lat !== undefined && l.lng !== undefined &&
+      l.lat !== null && l.lat !== undefined &&
+      l.lng !== null && l.lng !== undefined &&
       !isNaN(Number(l.lat)) && !isNaN(Number(l.lng)) &&
       Number(l.lat) !== 0 && Number(l.lng) !== 0
     ).map(l => ({ ...l, lat: Number(l.lat), lng: Number(l.lng) }));

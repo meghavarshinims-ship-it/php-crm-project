@@ -48,7 +48,6 @@ import {
   sendMessage,
   updateEmailLog,
 } from '@/api/contact'
-import { getUserLocation } from '@/api/Employee'
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
 import { PhoneInputField } from '@/features/opportunities/add/addOpportunity'
@@ -70,6 +69,7 @@ import { Button } from '@/components/ui/button'
 
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TwilioConnectPopup } from "@/components/TwilioConnectPopup";
 import {
   Popover,
   PopoverContent,
@@ -1051,6 +1051,7 @@ function ChatSection({
   contactData,
 }: ChatSectionProps) {
   const navigate = useNavigate()
+  const [openTwilioPopup, setOpenTwilioPopup] = useState(false)
   const { identifier }: any = useParams({ strict: false })
   const [messages, setMessages] = useState<any[]>([])
   const [input, setInput] = useState('')
@@ -1415,6 +1416,7 @@ function ChatSection({
 
   return (
     <>
+      <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
       <div className='flex h-auto flex-col justify-between'>
         <div className='sticky top-0 flex flex-col items-start justify-between gap-2 border-b bg-white p-3 sm:flex-row sm:items-center'>
           <div className="flex items-center gap-2">
@@ -1650,9 +1652,13 @@ function ChatSection({
                         <Button
                           variant='default'
                           className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                          onClick={() =>
-                            navigate({ to: `/${identifier}/integrations` })
-                          }
+                          onClick={() => {
+                            if (!isWhatsApp) {
+                              setOpenTwilioPopup(true);
+                            } else {
+                              navigate({ to: `/${identifier}/integrations` });
+                            }
+                          }}
                         >
                           {t("contact.details.calls.connect_twilio")}
                         </Button>
@@ -1755,6 +1761,7 @@ type EmailHistoryProps = {
   searchEmailLogs: any
   toEmail: any
   setShowCreationModel: any
+  setEmailLogsData: any
 }
 
 // ðŸ"¥ Helper function to normalize file URLs
@@ -1828,19 +1835,43 @@ function EmailHistory({
   refreshData,
   searchEmailLogs,
   toEmail,
+  setEmailLogsData,
   // setShowCreationModel,
 }: EmailHistoryProps) {
 
-  // ðŸ"¥ Star handler using common component's interface
+  // 🔥 Star handler using common component's interface
   const handleStar = async (id: any, isStarred: boolean | number) => {
+    // Store original state for rollback if needed (manual since we're using useState)
+    const originalLogs = { ...groupedEmails };
+
+    // Optimistic Update
+    setEmailLogsData((prev: any) => {
+      const newLogs = { ...prev };
+      let found = false;
+      for (const month in newLogs) {
+        newLogs[month] = newLogs[month].map((email: any) => {
+          if (Number(email.id) === Number(id)) {
+            found = true;
+            return { ...email, isStarred: !!isStarred };
+          }
+          return email;
+        });
+        if (found) break;
+      }
+      return newLogs;
+    });
+
     try {
       await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
+      // Even with optimistic update, we refresh to ensure all related data is synced
       refreshData()
       toast.success(
         `${t("common.email_marked_as")} ${isStarred ? t("common.favorite") : t("common.normal")}.`,
         { duration: 3000 }
       );
     } catch (error) {
+      // Rollback on failure
+      setEmailLogsData(originalLogs);
       toast.error(t("common.failed_to_mark_as_star"), { duration: 3000 })
     }
   }
@@ -2408,8 +2439,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
-  
-  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
   const industryType = usePermissionStore((state) => state.industryType)
   const navigate = useNavigate()
@@ -2438,24 +2469,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       }
     }
     fetchFields()
-
-    fetchFields()
   }, [i18n.language])
 
-  useEffect(() => {
-    const detectUserCountry = async () => {
-      try {
-        const res = await getUserLocation()
-        if (res?.country?.iso_code) {
-          setDefaultCountry(String(res.country.iso_code).toLowerCase());
-        }
-      } catch (error) {
-        console.warn('Failed to detect user location', error);
-        setDefaultCountry('us')
-      }
-    }
-    detectUserCountry()
-  }, [])
+
 
   // Fetch dynamic options from API
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
@@ -2553,10 +2569,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
   const { formState } = form
   useEffect(() => {
-    if (data && !selectDataLoading && !formState.isDirty) {
+    // Wait for both data and custom fields metadata to be loaded before resetting form
+    // This ensures all custom field values are properly initialized on first load
+    if (data && !selectDataLoading && !isLoadingFields && !formState.isDirty) {
       reset(normalizeOpportunityData(data))
     }
-  }, [data, selectDataLoading])
+  }, [data, selectDataLoading, isLoadingFields, customFields.length])
 
   const handleInputTrim = (value: string): string => {
     return value.replace(/^\s+/, '').replace(/\s{2,}/g, ' ')
@@ -3149,6 +3167,7 @@ const EditOpportunities = ({ }) => {
   const editOpportunityActiveTab = useOpportunitiesStore((state) => state.editOpportunityActiveTab)
   const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask)
   const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
+  const [openTwilioPopup, setOpenTwilioPopup] = useState(false)
   const [searchTasks, setSearchTasks] = useState('')
   const [searchNotes, setSearchNotes] = useState('')
   const [searchCallLogs, setSearchCallLogs] = useState('')
@@ -3599,7 +3618,7 @@ const EditOpportunities = ({ }) => {
                   <Button className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
                     onClick={() => {
                       if (!twilioStatus) {
-                        window.location.href = `/${identifier}/integrations`; // redirect
+                        setOpenTwilioPopup(true);
                         return;
                       }
                       setOpenNumberListPopover(true);
@@ -3848,6 +3867,7 @@ const EditOpportunities = ({ }) => {
                     searchEmailLogs={searchEmailLogs}
                     toEmail={emails}
                     setShowCreationModel={setShowCreationModel}
+                    setEmailLogsData={setEmailLogsData}
                   />
                   <ConfirmDeleteMailLog
                     open={openConfirmDelete}
@@ -3861,6 +3881,7 @@ const EditOpportunities = ({ }) => {
           </TabsContent>
         </div>
       </Tabs>
+      <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
     </div>
   )
 }

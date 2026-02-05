@@ -7,8 +7,8 @@ export default function BillingList() {
   const { t } = useTranslation()
   return (
     <>
-      <PageHeader>{t('billing.title')}</PageHeader>
-      <Main className='px-4 bg-white pt-3'>
+      <PageHeader className='border-b'>{t('billing.title')}</PageHeader>
+      <Main className='px-4 bg-white pt-0'>
         <div className='pb-0 block sm:hidden'>
             <h1 className="text-lg md:text-lg lg:text-xl font-bold ">{t('billing.title')} </h1>
         </div>

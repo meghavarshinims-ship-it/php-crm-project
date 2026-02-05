@@ -62,9 +62,17 @@ export const getCompanies = async (
   page = 1,
   searchQuery = '',
   reseller_id = 0,
-  lang?: string
+  lang?: string,
+  sortBy: string = 'created_at',
+  sortOrder: 'asc' | 'desc' = 'desc'
 ): Promise<CompanyListResponse> => {
-  const params: Record<string, any> = { page, search: searchQuery , lang}
+  const params: Record<string, any> = { 
+    page, 
+    search: searchQuery, 
+    lang,
+    sort_by: sortBy,
+    sort_order: sortOrder
+  }
   if (reseller_id > 0) params.reseller_id = reseller_id
   const { data } = await axios.get('/companies', { params })
   return data
@@ -103,8 +111,8 @@ export const deleteCompany = async (id: number): Promise<void> => {
   await axios.delete(`/companies/delete/${id}`)
 }
 
-export const getResellers = async (lang: string): Promise<{ id: number; name: string }[]> => {
- const { data } = await axios.get("/resellers/list", { params: { lang } })
+ export const getResellers = async (lang: string): Promise<{ id: number; name: string }[]> => {
+ const { data } = await axios.get("/resellers/list", { params: { lang, limit: 'all' } })
   // Make sure we extract and normalize properly
   const payload = data?.data || []
   return payload.map((r: any) => ({
@@ -113,3 +121,24 @@ export const getResellers = async (lang: string): Promise<{ id: number; name: st
   }))
 }
 
+// 🧩 Contact interface
+export interface Contact {
+  id: number
+  name: string
+  email: string
+  phone: string
+  created_at?: string
+  profile_picture?: string
+}
+
+// ✅ Get company contacts
+export const getCompanyContacts = async (id: number): Promise<Contact[]> => {
+  const { data } = await axios.get(`/companies/${id}/contacts`)
+  return data.data || []
+}
+
+// ✅ Get company login URL
+export const getCompanyLoginUrl = async (id: number): Promise<string> => {
+  const { data } = await axios.get(`/companies/${id}/login-url`)
+  return data.url
+}

@@ -7,6 +7,7 @@ use App\Models\Tenant\Filesentry;
 use App\Models\Tenant\MediaStorageSetting;
 use App\Models\Tenant\FileSentryIntegration;
 use App\Models\Tenant\GoogleDriveIntegration;
+use App\Models\Tenant\DropboxIntegration;
 use App\Services\TenantStorageResolver;
 use Google\Client as GoogleClient;
 use Google\Service\Drive;
@@ -28,7 +29,7 @@ class GoogleDriveController extends Controller
 
     public function setProvider(Request $request)
     {
-        $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,NONE"]);
+        $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,DROPBOX,NONE"]);
 
         $s = MediaStorageSetting::where('user_id', auth()->id())->first() ?? new MediaStorageSetting();
         $s->provider = $request->provider;
@@ -41,6 +42,11 @@ class GoogleDriveController extends Controller
         }
 
         if ($request->provider === MediaStorageSetting::PROVIDER_FILESENTRY && Filesentry::where('user_id', auth()->id())->first()) {
+            $s->status = 'connected';
+            $s->connected_at = now();
+        }
+
+        if ($request->provider === MediaStorageSetting::PROVIDER_DROPBOX && DropboxIntegration::where('user_id', auth()->id())->first()) {
             $s->status = 'connected';
             $s->connected_at = now();
         }
@@ -60,15 +66,39 @@ class GoogleDriveController extends Controller
 
     public function disconnectProvider(Request $request)
     {
-        $userId = auth()->id();
-        GoogleDriveIntegration::where('user_id', $userId)->delete();
+        $userId   = auth()->id();
+        $provider = $request->input('provider');
+
+        if (!$provider) {
+            return response()->json(['error' => 'Provider required'], 400);
+        }
+
         $s = MediaStorageSetting::where('user_id', $userId)->first();
 
-        if ($s) {
-            $s->provider         = 'NONE';
-            $s->status           = 'disconnected';
-            $s->disconnected_at  = now();
-            $s->connected_at     = null;
+        // 1. Delete integration
+        if ($provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            GoogleDriveIntegration::where('user_id', $userId)->delete();
+        } elseif ($provider === MediaStorageSetting::PROVIDER_DROPBOX) {
+            DropboxIntegration::where('user_id', $userId)->delete();
+        }
+
+        // 2. Update status if this was the active provider
+        if ($s && $s->provider === $provider) {
+            // Find another connected provider to switch to, or set to NONE
+            $newActive = 'NONE';
+            
+            if (GoogleDriveIntegration::where('user_id', $userId)->exists()) {
+                $newActive = MediaStorageSetting::PROVIDER_GOOGLE_DRIVE;
+            } elseif (DropboxIntegration::where('user_id', $userId)->exists()) {
+                $newActive = MediaStorageSetting::PROVIDER_DROPBOX;
+            } elseif (Filesentry::where('user_id', $userId)->exists()) {
+                $newActive = MediaStorageSetting::PROVIDER_FILESENTRY;
+            }
+
+            $s->provider         = $newActive;
+            $s->status           = ($newActive === 'NONE') ? 'disconnected' : 'connected';
+            $s->disconnected_at  = ($newActive === 'NONE') ? now() : null;
+            $s->connected_at     = ($newActive !== 'NONE') ? now() : null;
             $s->save();
         }
 
@@ -311,7 +341,7 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
                     'webViewLink' => $file->getWebViewLink(),
                     'webContentLink' => $file->getWebContentLink(),
                     'thumbnailLink' => $file->getThumbnailLink(),
-                    'fromType'      => 'GDRIVE',
+                    'fromType'      => 'GOOGLE_DRIVE',
                 ];
             }
 
@@ -445,7 +475,11 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
                 'parents' => [$request->input('parent_id', 'root')]
             ]);
 
-            $folder = $drive->files->create($fileMetadata);
+            try {
+                $folder = $drive->files->create($fileMetadata);
+            } catch (\Exception $e) {
+                $this->handleGoogleError($e, 'Folder creation');
+            }
 
             return response()->json([
                 'message' => 'Folder created',
@@ -524,12 +558,16 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
 
             $content = file_get_contents($file->getRealPath());
 
-            $uploadedFile = $drive->files->create($fileMetadata, [
-                'data' => $content,
-                'mimeType' => $file->getMimeType(),
-                'uploadType' => 'multipart',
-                'fields' => 'id, name, mimeType, size, webContentLink'
-            ]);
+            try {
+                $uploadedFile = $drive->files->create($fileMetadata, [
+                    'data' => $content,
+                    'mimeType' => $file->getMimeType(),
+                    'uploadType' => 'multipart',
+                    'fields' => 'id, name, mimeType, size, webContentLink'
+                ]);
+            } catch (\Exception $e) {
+                $this->handleGoogleError($e, 'Upload');
+            }
 
             // Make public
             try {
@@ -1019,7 +1057,7 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
             'webContentLink'=> $file->getWebContentLink(),
             'thumbnailLink' => $file->getThumbnailLink(),
             'is_folder'     => $isFolder,
-            'fromType'      => 'GDRIVE',
+            'fromType'      => 'GOOGLE_DRIVE',
         ];
     }
 
@@ -1169,11 +1207,15 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
                 $newName = $this->generateUniqueNameForDrive($drive, $parent, $newName, strpos($file->getMimeType(), 'folder') !== false);
             }
 
-            $updatedFile = $drive->files->update(
-                $id,
-                new \Google\Service\Drive\DriveFile(['name' => $newName]),
-                ['fields' => 'id, name']
-            );
+            try {
+                $updatedFile = $drive->files->update(
+                    $id,
+                    new \Google\Service\Drive\DriveFile(['name' => $newName]),
+                    ['fields' => 'id, name']
+                );
+            } catch (\Exception $e) {
+                $this->handleGoogleError($e, 'Rename');
+            }
 
             return response()->json([
                 'message' => 'File renamed',
@@ -1289,5 +1331,27 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
             $candidate = $base . " ({$i})" . $ext;
             $i++;
         }
+    }
+
+    /**
+     * Handle Google API errors and throw user-friendly exceptions.
+     */
+    private function handleGoogleError($e, $context = 'Operation')
+    {
+        $message = $e->getMessage();
+        
+        if ($e instanceof \Google\Service\Exception) {
+            $errors = $e->getErrors();
+            foreach ($errors as $error) {
+                if (isset($error['reason']) && $error['reason'] === 'storageQuotaExceeded') {
+                    throw new \Exception(DynamicTranslator::auto_translate(
+                        "Your Google Drive storage is full. Please clear some space or upgrade your plan.",
+                        request()->input('lang', 'en')
+                    ));
+                }
+            }
+        }
+
+        throw new \Exception("$context failed: " . $message);
     }
 }

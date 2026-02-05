@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@radix-ui/react-separator"
-import { Plus } from "lucide-react"
+import { CirclePlus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor"
 import {
@@ -121,7 +121,7 @@ export default function AddEditDefaultTemplateDialog({
             {showTrigger && !isEdit && (
                 <DialogTrigger asChild>
                     <Button className="bg-blue-600 hover:bg-blue-700 text-white flex gap-2">
-                        <Plus className="h-4 w-4" /> Add Template
+                        <CirclePlus className="h-4 w-4" /> Add Template
                     </Button>
                 </DialogTrigger>
             )}

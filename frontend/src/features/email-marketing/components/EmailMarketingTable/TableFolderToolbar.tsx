@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { Search } from 'lucide-react'
+import { AlertCircle, FolderPlus, Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -119,16 +119,19 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                             <Dialog open={open} onOpenChange={setOpen}>
                                 <form>
                                     <DialogTrigger asChild>
-                                        <Button className="" variant="outline">{t("email_template.header_add_folder")}</Button>
+                                        <Button className="" variant="outline">
+                                            <FolderPlus className='h-4 w-4' />
+                                            {t("email_template.header_add_folder")}
+                                        </Button>
                                     </DialogTrigger>
-                                    <DialogContent className="sm:max-w-[425px]">
+                                    <DialogContent className="sm:max-w-[425px] bg-white">
                                         <DialogHeader>
                                             <DialogTitle>{t("email_template.header_add_new_folder")}</DialogTitle>
                                         </DialogHeader>
                                         <Separator className="bg-gray-300 h-[1px]" />
-                                        <div className="grid gap-4">
-                                            <div className="grid gap-3">
-                                            <Label htmlFor="foldername">{t("email_template.label_folder")}<span className="text-red-500 -ml-2">*</span></Label>
+                                        <div className="grid gap-2">
+                                            <div className="grid gap-2">
+                                            <Label htmlFor="foldername">{t("email_template.label_folder")}<span className="text-red-500">*</span></Label>
                                             <Input
                                                 id="foldername"
                                                 name="foldername"
@@ -136,13 +139,14 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                                                 onChange={(e) =>
                                                     handleFieldChange("folderName", e.target.value)
                                                 }
-                                                className={errors.folderName ? "border-red-500" : ""}
+                                                className={errors.folderName ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
                                                 placeholder={t("email_template.placeholder_folder")}
                                                 />
                                                 {errors.folderName && (
-                                                <p className="text-red-500 text-sm">
-                                                    {errors.folderName}
-                                                </p>
+                                                    <p className='text-destructive flex items-start gap-1 text-xs'>
+                                                        <AlertCircle className='h-4 w-4' />
+                                                        {errors.folderName}
+                                                    </p>
                                                 )}
                                             </div>
                                         </div>

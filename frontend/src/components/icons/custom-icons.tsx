@@ -263,3 +263,4 @@ export const RoutePlannerIcon: React.ElementType = (props: any) => (
 export const CustomFieldsIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={CustomFieldsSvg} {...props} />
 )
+

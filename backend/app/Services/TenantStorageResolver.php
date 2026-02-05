@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Tenant\Filesentry;
 use App\Models\Tenant\FileSentryIntegration;
 use App\Models\Tenant\GoogleDriveIntegration;
+use App\Models\Tenant\DropboxIntegration;
 use App\Models\Tenant\MediaStorageSetting;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Arr;
@@ -14,33 +15,41 @@ class TenantStorageResolver
 {
     public function status(): array
     {
-        $initialCheckGoogleDrive = GoogleDriveIntegration::where('user_id', auth()->id())->first();
-        $initialCheckFilesentry = Filesentry::where('user_id', auth()->id())->first();
-        $setting = MediaStorageSetting::where('user_id', auth()->id())->first();
+        $userId = auth()->id();
+        $initialCheckGoogleDrive = GoogleDriveIntegration::where('user_id', $userId)->first();
+        $initialCheckFilesentry = Filesentry::where('user_id', $userId)->first();
+        $initialCheckDropbox = DropboxIntegration::where('user_id', $userId)->first();
+        $setting = MediaStorageSetting::where('user_id', $userId)->first();
 
-        if (!$initialCheckGoogleDrive && $setting) {
-            if ($setting->provider == MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-                return [
-                    'connected' => false, 
-                    'provider' => $initialCheckGoogleDrive ? ($setting->provider ?? 'none') : 'none'
-                ];
-            }
+        // Baseline status
+        $response = [
+            'connected' => false,
+            'provider'  => $setting ? ($setting->provider ?? 'none') : 'none',
+            'is_google_connected' => (bool)$initialCheckGoogleDrive,
+            'is_dropbox_connected' => (bool)$initialCheckDropbox,
+            'is_filesentry_connected' => (bool)$initialCheckFilesentry
+        ];
+
+        // Specific disconnect check logic from original code, preserved but simplified
+        if (!$initialCheckGoogleDrive && $setting && $setting->provider == MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+             return array_merge($response, ['provider' => 'none']);
         }
 
-        if (!$initialCheckFilesentry && $setting) {
-            if ($setting->provider == MediaStorageSetting::PROVIDER_FILESENTRY) {
-                return [
-                    'connected' => false, 
-                    'provider' => $initialCheckFilesentry ? ($setting->provider ?? 'none') : 'none'
-                ];
-            }
+        if (!$initialCheckFilesentry && $setting && $setting->provider == MediaStorageSetting::PROVIDER_FILESENTRY) {
+             return array_merge($response, ['provider' => 'none']);
+        }
+
+        if (!$initialCheckDropbox && $setting && $setting->provider == MediaStorageSetting::PROVIDER_DROPBOX) {
+             return array_merge($response, ['provider' => 'none']);
         }
 
         if (!$setting || $setting->provider === 'none' || $setting->status !== 'connected') {
-            return ['connected' => false, 'provider' => $setting->provider ?? 'none'];
+            $response['connected'] = false;
+            return $response;
         }
 
-        return ['connected' => true,  'provider' => $setting->provider];
+        $response['connected'] = true;
+        return $response;
     }
 
     public function disk()
@@ -79,6 +88,16 @@ class TenantStorageResolver
                 'use_path_style_endpoint' => $conf->use_path_style,
                 'root' => $setting->root_path ?: $conf->root_path, // optional prefix under bucket
                 'throw' => true,
+            ]);
+        }
+
+        if ($setting->provider === MediaStorageSetting::PROVIDER_DROPBOX) {
+            $conf = DropboxIntegration::where('user_id', auth()->id())->firstOrFail();
+
+            return Storage::build([
+                'driver' => 'dropbox',
+                'authorization_token' => $conf->access_token,
+                'root' => $setting->root_path ?: $conf->root_path,
             ]);
         }
 

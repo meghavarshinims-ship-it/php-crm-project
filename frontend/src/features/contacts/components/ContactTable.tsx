@@ -23,7 +23,7 @@ import { ContactsApiResponse } from '@/api/contact';
 
 export function ContactTableSkeleton() {
     return (
-        <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
+        <Card className="w-full rounded-none shadow-none border-none ">
             <CardContent className="pl-1 md:pl-3 pr-0">
                 <div className="space-y-4 animate-pulse">
                     <div className="flex justify-between items-center">
@@ -33,14 +33,12 @@ export function ContactTableSkeleton() {
                             <div className="h-8 w-20 bg-gray-200 rounded" />
                         </div>
                     </div>
-
                     <div className="border rounded-lg overflow-hidden">
                         <div className="flex justify-between bg-gray-50 p-3">
                             {Array.from({ length: 5 }).map((_, i) => (
                                 <div key={i} className="h-4 w-28 bg-gray-200 rounded" />
                             ))}
                         </div>
-
                         {Array.from({ length: 6 }).map((_, rowIdx) => (
                             <div
                                 key={rowIdx}
@@ -55,7 +53,6 @@ export function ContactTableSkeleton() {
                             </div>
                         ))}
                     </div>
-
                     <div className="flex justify-between items-center mt-3">
                         <div className="h-4 w-32 bg-gray-200 rounded" />
                         <div className="flex gap-2">
@@ -76,7 +73,7 @@ export function ContactTableSkeleton() {
 function ContactTableContentSkeleton() {
     return (
         <div className="divide-y">
-            {[...Array(11)].map((_, row) => (
+            {[...Array(6)].map((_, row) => (
                 <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
                     {[...Array(6)].map((_, col) => (
                         <Skeleton key={col} className="h-4 w-24 bg-gray-200 rounded" />
@@ -282,9 +279,19 @@ export default function ContactTable() {
 
     const handleSort = (
         field: string,
-        currentOrder: 'asc' | 'desc',
+        _currentOrder: 'asc' | 'desc',
     ) => {
-        const newOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+        let newOrder: 'asc' | 'desc' = 'asc';
+
+        if (field === sorting.sortBy) {
+            newOrder = sorting.sortOrder === 'asc' ? 'desc' : 'asc';
+        } else {
+            if (field === 'created_at' || field === 'last_contacted_at') {
+                newOrder = 'desc';
+            } else {
+                newOrder = 'asc';
+            }
+        }
 
         setSorting({ sortBy: field, sortOrder: newOrder });
         setCursor(null);

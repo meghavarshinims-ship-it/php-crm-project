@@ -11,7 +11,9 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { cn } from "@/lib/utils"
+import { cn, formatDate, formatDateTime, formatDateOnly, calculateDaysSince } from "@/lib/utils"
+
+
 
 // import EditIcon from '@/assets/Employee/EditIcon.svg'
 // import SharePipline from '@/assets/Employee/SharePipline.svg'
@@ -191,7 +193,7 @@ export const getOpportunitiesColumns = ({
                         </Avatar>
                         <div className="w-full text-wrap">
                             <div className="font-bold">{opportunity.opportunity_name}</div>
-                            <div className="text-muted-foreground text-sm break-all">
+                            <div className="text-muted-foreground text-xs break-all">
                                 {opportunity.email}
                             </div>
                         </div>
@@ -381,15 +383,53 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Created On',
             header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.created_on")}</div>),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.created_at_formatted_date}</div>
+                <div className="font-semibold text-[#64676E]">{formatDateTime(row.original.created_at_formatted_date)}</div>
             ),
         },
         {
             accessorKey: 'Updated On',
             header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.updated_on")}</div>),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.updated_at_formatted_date}</div>
+                <div className="font-semibold text-[#64676E]">{formatDateTime(row.original.updated_at_formatted_date)}</div>
             ),
+        },
+        {
+            accessorKey: 'Last Status Change Date',
+            header: () => (<div className="font-bold text-black min-w-[188px] w-auto"> {t("opportunity.last_status_changed_at_formatted_date")}</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E] text-xs min-w-[188px] w-auto">{formatDateOnly(row.original.last_status_changed_at_formatted_date ?? null)}</div>
+            ),
+        },
+        {
+            accessorKey: 'Last Stage Change Date',
+            header: () => (<div className="font-bold text-black min-w-[188px] w-auto"> {t("opportunity.last_stage_changed_at_formatted_date")}</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E] text-xs min-w-[188px] w-auto">{formatDateOnly(row.original.last_stage_changed_at_formatted_date ?? null)}</div>
+            ),
+        },
+        {
+            accessorKey: 'Days Since Last Stage Change Date',
+            header: () => (<div className="font-bold text-black min-w-[188px] w-auto"> {t("opportunity.days_since_last_stage_change_date")}</div>),
+            cell: ({ row }) => {
+                const days = calculateDaysSince(row.original.last_stage_changed_at_formatted_date);
+                return <div className="font-semibold text-[#64676E] text-xs min-w-[188px] w-auto">{days !== null ? days : 0}</div>;
+            },
+        },
+        {
+            accessorKey: 'Days Since Last Status Change Date',
+            header: () => (<div className="font-bold text-black min-w-[188px] w-auto"> {t("opportunity.days_since_last_status_change_date")}</div>),
+            cell: ({ row }) => {
+                const days = calculateDaysSince(row.original.last_status_changed_at_formatted_date);
+                return <div className="font-semibold text-[#64676E] text-xs min-w-[188px] w-auto">{days !== null ? days : 0}</div>;
+            },
+        },
+        {
+            accessorKey: 'Days Since Last Update',
+            header: () => (<div className="font-bold text-black min-w-[188px] w-auto"> {t("opportunity.days_since_last_update")}</div>),
+            cell: ({ row }) => {
+                const days = calculateDaysSince(row.original.updated_at_formatted_date);
+                return <div className="font-semibold text-[#64676E] text-xs min-w-[188px] w-auto">{days !== null ? days : 0}</div>;
+            },
         },
 
     ]
@@ -446,7 +486,7 @@ export const getPipelineColumns = ({
                         </Avatar>
                         <div className="w-full">
                             <div className="font-semibold capitalize truncate">{pipeline.name}</div>
-                            {/* <div className="text-muted-foreground text-sm break-all">
+                            {/* <div className="text-muted-foreground text-xs break-all">
                                 {opportunity.email}
                             </div> */}
                         </div>
@@ -458,21 +498,21 @@ export const getPipelineColumns = ({
             accessorKey: 'Stages',
             header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.label_stages")}</div>),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E] pl-4">{row.original.stages_count || 0}</div>
+                <div className="font-semibold text-[#64676E] pl-4 text-xs">{row.original.stages_count || 0}</div>
             ),
         },
         {
             accessorKey: 'Created On',
             header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.created_on")}</div>),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.formatted_created_at || '-'}</div>
+                <div className="font-semibold text-[#64676E] text-xs">{formatDate(row.original.formatted_created_at)}</div>
             ),
         },
         {
             accessorKey: 'Updated On',
             header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.updated_on")}</div>),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E]">{row.original.formatted_updated_at || '-'}</div>
+                <div className="font-semibold text-[#64676E] text-xs">{formatDate(row.original.formatted_updated_at)}</div>
             ),
         },
         {

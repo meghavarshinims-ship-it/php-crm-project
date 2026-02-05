@@ -42,7 +42,8 @@ export const getContactsForAppointment = async (
     headers: {
       'Content-Type': 'application/json',
     },
-    params: { ...params, lang }
+    params: { ...params, lang, sort_by: 'asc' }
+   
   })
   return data.data
 }

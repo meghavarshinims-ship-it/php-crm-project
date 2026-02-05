@@ -142,7 +142,7 @@ const LostDealsTable: React.FC = () => {
             </Card>
 
             {total >= 0 && (
-                <div className="py-4">
+                <div className="pb-4 pt-0">
                     <Pagination
                         page={page}
                         total={total}

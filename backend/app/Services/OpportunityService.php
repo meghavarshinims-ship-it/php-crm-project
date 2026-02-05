@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\Tenant\Contact;
 use App\Helpers\DynamicTranslator;
+use Illuminate\Support\Facades\DB;
+
+
 
 class OpportunityService
 {
@@ -51,14 +54,21 @@ class OpportunityService
     /**
      * Closed Revenue Stats
      */
-    public function getClosedRevenueStats($user)
+    public function getClosedRevenueStats($user, $filter = 'monthly')
     {
         $now = Carbon::now();
 
-        $thisMonthStart = $now->copy()->startOfMonth();
-        $thisMonthEnd   = $now->copy()->endOfMonth();
-        $lastMonthStart = $now->copy()->subMonth()->startOfMonth();
-        $lastMonthEnd   = $now->copy()->subMonth()->endOfMonth();
+        if ($filter === 'weekly') {
+            $thisPeriodStart = $now->copy()->startOfWeek();
+            $thisPeriodEnd   = $now->copy()->endOfWeek();
+            $lastPeriodStart = $now->copy()->subWeek()->startOfWeek();
+            $lastPeriodEnd   = $now->copy()->subWeek()->endOfWeek();
+        } else {
+            $thisPeriodStart = $now->copy()->startOfMonth();
+            $thisPeriodEnd   = $now->copy()->endOfMonth();
+            $lastPeriodStart = $now->copy()->subMonth()->startOfMonth();
+            $lastPeriodEnd   = $now->copy()->subMonth()->endOfMonth();
+        }
 
         $query = Opportunity::where('record_status', 1)
             ->whereHas('opportunityStatus', function ($q) {
@@ -68,8 +78,8 @@ class OpportunityService
         $this->applyUserFilter($query, $user);
 
         $totalClosedRevenue = (clone $query)->sum('opportunity_value');
-        $thisMonthRevenue = (clone $query)->whereBetween('created_at', [$thisMonthStart, $thisMonthEnd])->sum('opportunity_value');
-        $lastMonthRevenue = (clone $query)->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])->sum('opportunity_value');
+        $thisMonthRevenue = (clone $query)->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd])->sum('opportunity_value');
+        $lastMonthRevenue = (clone $query)->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd])->sum('opportunity_value');
 
         // $pointsChange = $thisMonthRevenue - $lastMonthRevenue;
         // $percentageChange = $lastMonthRevenue > 0
@@ -92,7 +102,7 @@ class OpportunityService
     /**
      * Pipelined Revenue Stats
      */
-    public function getPiplenedRevenueStats($user)
+    public function getPiplenedRevenueStats($user, $filter = 'monthly')
     {
     $roleService = app(\App\Services\RoleService::class);
             $superAdminRole = $roleService->getRoleBySlug(RoleConstants::EMPLOYEEE_SUPER_ADMIN);
@@ -100,13 +110,17 @@ class OpportunityService
 
         $now = Carbon::now();
 
-        // This month range
-        $thisMonthStart = $now->copy()->startOfMonth();
-        $thisMonthEnd   = $now->copy()->endOfMonth();
-
-        // Last month range
-        $lastMonthStart = $now->copy()->subMonth()->startOfMonth();
-        $lastMonthEnd   = $now->copy()->subMonth()->endOfMonth();
+        if ($filter === 'weekly') {
+            $thisPeriodStart = $now->copy()->startOfWeek();
+            $thisPeriodEnd   = $now->copy()->endOfWeek();
+            $lastPeriodStart = $now->copy()->subWeek()->startOfWeek();
+            $lastPeriodEnd   = $now->copy()->subWeek()->endOfWeek();
+        } else {
+            $thisPeriodStart = $now->copy()->startOfMonth();
+            $thisPeriodEnd   = $now->copy()->endOfMonth();
+            $lastPeriodStart = $now->copy()->subMonth()->startOfMonth();
+            $lastPeriodEnd   = $now->copy()->subMonth()->endOfMonth();
+        }
 
         // Exclude statuses
         $excludedStatuses = ['abandon', 'lost'];
@@ -133,12 +147,12 @@ class OpportunityService
 
         // This month revenue
         $thisMonthRevenue = (clone $query)
-            ->whereBetween('created_at', [$thisMonthStart, $thisMonthEnd])
+            ->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd])
             ->sum('opportunity_value');
 
         // Last month revenue
         $lastMonthRevenue = (clone $query)
-            ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
+            ->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd])
             ->sum('opportunity_value');
 
         // Comparison
@@ -166,13 +180,21 @@ class OpportunityService
     /**
      * Contact Stats
      */
-    public function getContactStats($user)
+    public function getContactStats($user, $filter = 'monthly')
     {
         $now = Carbon::now();
-        $startOfMonth = $now->copy()->startOfMonth();
-        $endOfMonth = $now->copy()->endOfMonth();
-        $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
-        $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
+
+        if ($filter === 'weekly') {
+            $thisPeriodStart = $now->copy()->startOfWeek();
+            $thisPeriodEnd   = $now->copy()->endOfWeek();
+            $lastPeriodStart = $now->copy()->subWeek()->startOfWeek();
+            $lastPeriodEnd   = $now->copy()->subWeek()->endOfWeek();
+        } else {
+            $thisPeriodStart = $now->copy()->startOfMonth();
+            $thisPeriodEnd   = $now->copy()->endOfMonth();
+            $lastPeriodStart = $now->copy()->subMonth()->startOfMonth();
+            $lastPeriodEnd   = $now->copy()->subMonth()->endOfMonth();
+        }
 
         $roleSlug = $user?->role?->slug;
 
@@ -183,8 +205,8 @@ class OpportunityService
         }
 
         // Counts
-        $thisMonthCount = (clone $baseQuery)->whereBetween('created_at', [$startOfMonth, $endOfMonth])->count();
-        $lastMonthCount = (clone $baseQuery)->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])->count();
+        $thisMonthCount = (clone $baseQuery)->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd])->count();
+        $lastMonthCount = (clone $baseQuery)->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd])->count();
 
         // Percentage change
         // Percentage change
@@ -207,17 +229,25 @@ class OpportunityService
     /**
      * Conversion Stats
      */
-    public function getConversionStats($user)
+    public function getConversionStats($user, $filter = 'monthly')
     {
         $roleService = app(\App\Services\RoleService::class);
         $superAdminRole = $roleService->getRoleBySlug(\App\Constants\Role::EMPLOYEEE_SUPER_ADMIN);
         $adminRole = $roleService->getRoleBySlug(\App\Constants\Role::ADMINISTRATOR);
 
         $now = Carbon::now();
-        $thisMonthStart = $now->copy()->startOfMonth();
-        $thisMonthEnd   = $now->copy()->endOfMonth();
-        $lastMonthStart = $now->copy()->subMonth()->startOfMonth();
-        $lastMonthEnd   = $now->copy()->subMonth()->endOfMonth();
+
+        if ($filter === 'weekly') {
+            $thisPeriodStart = $now->copy()->startOfWeek();
+            $thisPeriodEnd   = $now->copy()->endOfWeek();
+            $lastPeriodStart = $now->copy()->subWeek()->startOfWeek();
+            $lastPeriodEnd   = $now->copy()->subWeek()->endOfWeek();
+        } else {
+            $thisPeriodStart = $now->copy()->startOfMonth();
+            $thisPeriodEnd   = $now->copy()->endOfMonth();
+            $lastPeriodStart = $now->copy()->subMonth()->startOfMonth();
+            $lastPeriodEnd   = $now->copy()->subMonth()->endOfMonth();
+        }
 
         // Base query for contacts
         $baseQuery = Contact::query();
@@ -230,12 +260,12 @@ class OpportunityService
         $totalContacts = $baseQuery->count();
         $totalConvertedContacts = (clone $baseQuery)->whereHas('opportunities')->count();
 
-        $thisMonthConvertedContacts = (clone $baseQuery)->whereHas('opportunities', function ($q) use ($thisMonthStart, $thisMonthEnd) {
-            $q->whereBetween('created_at', [$thisMonthStart, $thisMonthEnd]);
+        $thisMonthConvertedContacts = (clone $baseQuery)->whereHas('opportunities', function ($q) use ($thisPeriodStart, $thisPeriodEnd) {
+            $q->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd]);
         })->count();
 
-        $lastMonthConvertedContacts = (clone $baseQuery)->whereHas('opportunities', function ($q) use ($lastMonthStart, $lastMonthEnd) {
-            $q->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd]);
+        $lastMonthConvertedContacts = (clone $baseQuery)->whereHas('opportunities', function ($q) use ($lastPeriodStart, $lastPeriodEnd) {
+            $q->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd]);
         })->count();
 
         $overallRate = $totalContacts ? ($totalConvertedContacts / $totalContacts) * 100 : 0;
@@ -438,6 +468,21 @@ class OpportunityService
         $superAdminRole = $roleService->getRoleBySlug(RoleConstants::EMPLOYEEE_SUPER_ADMIN);
         $adminRole = $roleService->getRoleBySlug(RoleConstants::ADMINISTRATOR);
         $lang = $request->get('lang', 'en');
+        
+        $baseQuery = Opportunity::where('record_status', 1)
+        ->whereHas('opportunityStatus', function ($q) {
+            $q->whereNotIn(DB::raw('LOWER(status)'), ['lost', 'abandon']);
+        });
+
+         // role restriction (same logic, reused)
+            if (!in_array($user->role_id, [$superAdminRole->id, $adminRole->id])) {
+                $baseQuery->where(function ($q) use ($user) {
+                    $q->where('owner_id', $user->id)
+                    ->orWhereHas('followers', function ($f) use ($user) {
+                        $f->where('employees.id', $user->id);
+                    });
+                });
+            }
 
         if ($request->filled('pipeline_id')) {
             // Fetch all stages for the pipeline to ensure even empty stages are returned
@@ -495,6 +540,7 @@ class OpportunityService
                 'total_revenue' => number_format($results->sum('total_revenue')),
             ];
 
+
         } else {
             // Build aggregation query grouped by pipeline
             $query = Opportunity::query()
@@ -543,9 +589,12 @@ class OpportunityService
 
             // Calculate totals from aggregated data
             $totals = [
-                'total_leads' => $results->sum('total_leads'),
-                'total_revenue' => number_format($results->sum('total_revenue')),
-            ];
+    'total_leads' => (clone $baseQuery)->count(),
+    'total_revenue' => number_format(
+        (clone $baseQuery)->sum('opportunity_value')
+    ),
+];
+
         }
 
         return [

@@ -16,7 +16,6 @@ import {
     UploadIcon,
     Search,
     Check,
-    X,
     Phone,
     Videotape,
     Download,
@@ -24,7 +23,13 @@ import {
     PlayCircle,
     Edit,
     Pencil,
+    Info,
 } from "lucide-react"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 import {
     EmailCard,
     createDownloadHandler
@@ -59,6 +64,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ReplyEditor } from "./common/ReplyEditor";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
 import { EmptyCardState } from "../components/EmptyCard/EmptyState";
+import { TwilioConnectPopup } from "@/components/TwilioConnectPopup";
 
 import EmptyNoCall from "@/assets/Contact/4nocall.svg"
 import EmptyNoText from "@/assets/Contact/6notext.svg"
@@ -231,7 +237,8 @@ export const formateMessageLog = (messages: any[]) => {
             text: message.message,
             time,
             avatar: message.loggable.profile,
-            status: (msgResponse.hasOwnProperty("error") || message.status === 0) ? "failed" : "sent"
+            status: (msgResponse.hasOwnProperty("error") || message.status === 0) ? "failed" : "sent",
+            failInfo: msgResponse?.error || (message.status === 0 ? t("contact.details.sms.message_send_failed") : null)
         }
 
         if (!grouped[dateKey]) {
@@ -493,7 +500,7 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                                 </div>
                                             )}
 
-                                            {msg.text && <div className="whitespace-pre-line">{msg.text}</div>}
+                                            {msg.text && <div className="whitespace-pre-line" dangerouslySetInnerHTML={{ __html: msg.text }} />}
                                             {msg.attachments && msg.attachments.length > 0 && <MessageAttachments msg={msg} downloadFileFromChat={downloadFileFromChat} />}
 
                                             {msg.isTemplate && msg.templateData?.button_text && (
@@ -514,12 +521,19 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                             >
                                                 <span>{msg.time}</span>
                                                 {isMe && MessageStatusIcon && (
-                                                    <MessageStatusIcon status={msg.status} />
+                                                    <MessageStatusIcon status={msg.status} failInfo={msg.failInfo} />
                                                 )}
                                                 {isMe && !MessageStatusIcon && (
                                                     <>
                                                         {msg.status === 'failed' ? (
-                                                            <X className="w-3 h-3 text-red-500" />
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild>
+                                                                    <Info className="w-3 h-3 text-red-500 cursor-pointer" />
+                                                                </TooltipTrigger>
+                                                                <TooltipContent>
+                                                                    <p>{msg.failInfo || t("contact.details.sms.message_send_failed")}</p>
+                                                                </TooltipContent>
+                                                            </Tooltip>
                                                         ) : msg.status === 'sending' ? (
                                                             <Loader2 className="w-3 h-3 animate-spin opacity-70" />
                                                         ) : msg.status === 'delivered' ? (
@@ -554,6 +568,7 @@ export interface Message {
     isTemplate?: boolean;
     templateData?: any;
     headerImage?: string;
+    failInfo?: string | null;
 }
 
 interface ChatSectionProps {
@@ -580,6 +595,7 @@ export function ChatSection({
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
+    const [openTwilioPopup, setOpenTwilioPopup] = useState(false);
     const [input, setInput] = useState('');
     const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
     const [toPopOverOpen, setToPopOverOpen] = useState(false)
@@ -656,12 +672,12 @@ export function ChatSection({
         };
     };
 
-    const updateMessageStatus = (messageId: number, status: Message['status']) => {
+    const updateMessageStatus = (messageId: number, status: Message['status'], failInfo?: string | null) => {
         setMessages((prev) => {
             return prev.map((group) => ({
                 ...group,
                 messages: group.messages.map((msg: Message) =>
-                    msg.id === messageId ? { ...msg, status } : msg
+                    msg.id === messageId ? { ...msg, status, failInfo: failInfo || msg.failInfo } : msg
                 )
             }));
         });
@@ -738,13 +754,13 @@ export function ChatSection({
 
         } catch (error: any) {
             console.error('Error sending template:', error);
-            updateMessageStatus(messageId, 'failed');
             let errorMsg = t('contact.details.whatsapp_messanger.template_send_failed');
             if (error?.response?.data?.message) {
                 errorMsg = error.response.data.message;
             } else if (error?.message) {
                 errorMsg = error.message;
             }
+            updateMessageStatus(messageId, 'failed', errorMsg);
             toast.error(errorMsg, { duration: 3000 });
         } finally {
             setIsLoading(false);
@@ -792,32 +808,48 @@ export function ChatSection({
 
             setIsLoading(true);
 
-            try {
-                await sendMessageMutation(formData);
-                updateMessageStatus(messageId, "sent");
-                setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
+            sendMessageMutation(formData, {
+                onSuccess: () => {
+                    updateMessageStatus(messageId, "sent");
+                    setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
+                    invalidateContactQueries(contactId);
+                    toast.success(t('contact.details.sms.message_sent_success'), { duration: 3000 });
+                    setIsLoading(false);
+                },
+                onError: (error: any) => {
+                    console.error("Error sending message:", error);
 
-                invalidateContactQueries(contactId);
-                toast.success(t('contact.details.sms.message_sent_success'), { duration: 3000 });
-            } catch (error: any) {
-                console.error("Error sending message:", error);
-                updateMessageStatus(messageId, "failed");
+                    let errorMsg = t('contact.details.sms.message_send_failed');
+                    if (error?.response?.data?.data?.response) {
+                        try {
+                            const rawResponse = error.response.data.data.response;
+                            if (typeof rawResponse === 'string') {
+                                const parsedResponse = JSON.parse(rawResponse);
+                                if (parsedResponse.error) {
+                                    errorMsg = parsedResponse.error;
+                                }
+                            }
+                        } catch (e) {
+                            if (typeof error.response.data.data.response === 'string') {
+                                errorMsg = error.response.data.data.response;
+                            }
+                        }
+                    } else if (error?.response?.data?.message) {
+                        errorMsg = error.response.data.message;
+                    } else if (error?.message) {
+                        errorMsg = error.message;
+                    }
 
-                let errorMsg = t('contact.details.sms.message_send_failed');
-                if (error?.response?.data?.message) {
-                    errorMsg = error.response.data.message;
-                } else if (error?.message) {
-                    errorMsg = error.message;
+                    toast.error(
+                        typeof errorMsg === "string" && errorMsg.trim()
+                            ? errorMsg
+                            : t('contact.details.sms.message_send_failed'),
+                        { duration: 3000 }
+                    );
+                    updateMessageStatus(messageId, "failed", errorMsg);
+                    setIsLoading(false);
                 }
-                toast.error(
-                    typeof errorMsg === "string" && errorMsg.trim()
-                        ? errorMsg
-                        : t('contact.details.sms.message_send_failed'),
-                    { duration: 3000 }
-                );
-            } finally {
-                setIsLoading(false);
-            }
+            });
 
             setInput("");
         } else {
@@ -825,7 +857,7 @@ export function ChatSection({
         }
     };
 
-    const MessageStatusIcon = ({ status }: { status?: Message['status'] }) => {
+    const MessageStatusIcon = ({ status, failInfo }: { status?: Message['status'], failInfo?: string | null }) => {
         switch (status) {
             case 'sending':
                 return <Loader2 className="w-3 h-3 animate-spin opacity-70" />;
@@ -836,7 +868,16 @@ export function ChatSection({
             case 'read':
                 return <CheckCheck className="w-3 h-3 text-blue-500" />;
             case 'failed':
-                return <X className="w-3 h-3 text-red-500" />;
+                return (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Info className="w-3 h-3 text-red-500 cursor-pointer" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{failInfo || t("contact.details.sms.message_send_failed")}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                );
             default:
                 return null;
         }
@@ -922,6 +963,7 @@ export function ChatSection({
     const { t } = useTranslation();
     return (
         <>
+            <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <Avatar className="w-8 h-8">
@@ -1016,7 +1058,7 @@ export function ChatSection({
                                     </div>
                                 ) :
                                     (
-                                        <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                        <div className="sticky bottom-0 bg-white border-t p-2 sm:p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                             <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
                                                 <PopoverTrigger asChild>
                                                     <div data-popover-trigger>
@@ -1047,7 +1089,7 @@ export function ChatSection({
                                                 value={input}
                                                 onChange={(e) => setInput(e.target.value)}
                                                 onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? sanitizedPhone : plusPhone)}
-                                                className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
+                                                className="flex-1 text-xs sm:text-sm px-2 sm:px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-[200px] sm:w-auto placeholder:text-xs sm:placeholder:text-sm"
                                                 placeholder={t("common.start_typing")}
                                             />
 
@@ -1097,7 +1139,13 @@ export function ChatSection({
                                     ) : (
                                     <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
-                                            onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                                            onClick={() => {
+                                                if (!isWhatsApp) {
+                                                    setOpenTwilioPopup(true);
+                                                } else {
+                                                    navigate({ to: `/${identifier}/integrations` });
+                                                }
+                                            }}
                                         >
                                             {isWhatsApp ? t("contact.details.whatsapp_messanger.connect_whatsapp") : t("inbox.connect_twillo")}
                                         </Button>
@@ -1240,7 +1288,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     contactId
 }) => {
     // Use TanStack Query mutation for email updates
-    const { mutate: updateEmailLogMutation } = useUpdateEmailLog();
+    const { mutateAsync: updateEmailLogMutation } = useUpdateEmailLog();
     const invalidateContactQueries = useInvalidateContactQueries();
 
     const resolveContactId = (emailContactId?: number) => {
@@ -1831,6 +1879,7 @@ function ClientAdditionalInfoSkeleton() {
 }
 
 function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData }: any) {
+    const [openTwilioPopup, setOpenTwilioPopup] = useState(false);
     const [showCreationModel, setShowCreationModel] = useState(false);
     const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
     const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false);
@@ -2350,7 +2399,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]"
                                                 onClick={() => {
                                                     if (!twilioStatus) {
-                                                        window.location.href = `/${identifier}/integrations`;
+                                                        setOpenTwilioPopup(true);
                                                         return;
                                                     }
                                                     setOpenNumberListPopover(true);
@@ -2694,6 +2743,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     <ConfirmDeleteDocument open={openConfirmDeleteDocument} setOpen={setOpenConfirmDeleteDocument} deleteDocumentId={deleteDocumentId} contactId={contactId} />
                 </TabsContent>
             </Tabs>
+            <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
         </div >
     )
 }

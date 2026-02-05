@@ -240,12 +240,12 @@ export const SourceSearch = ({
         <DialogContent className='sm:max-w-[425px]'>
           <DialogHeader className='text-left'>
             <DialogTitle>{t("contact.add_new_source")}</DialogTitle>
-            <DialogDescription>{t("contact.create_new_source")}</DialogDescription>
+            <DialogDescription className='hidden'>{t("contact.create_new_source")}</DialogDescription>
           </DialogHeader>
 
           <div className='grid gap-4'>
             <Label htmlFor='newSource' className='translate-y-2'>
-              {t("contact.new_source")}<span className='text-red-500 -ml-1.5'>*</span>
+              {t("contact.new_source")}<span className='text-red-500'>*</span>
             </Label>
             <Input
               id='newSource'

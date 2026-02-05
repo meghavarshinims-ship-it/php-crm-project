@@ -207,7 +207,6 @@ export const getContactColumns = ({
         )
       },
     },
-
     {
       accessorKey: 'assigned agent',
       header: () => {
@@ -297,6 +296,89 @@ export const getContactColumns = ({
         <div className="font-medium text-xs text-[#64676E]">{row.original.date}</div>
       ),
     },
+    {
+      accessorKey: 'utm_source',
+      header: () => {
+        const { t } = useTranslation();
+        return (<div className="font-bold text-black">{t("contact.utm_source")}</div>)
+      },
+      cell: ({ row }) => {
+        const { t } = useTranslation();
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_source || t("common.na")}</div>)
+      },
+    },
+    {
+      accessorKey: 'utm_medium',
+      header: () => {
+        const { t } = useTranslation();
+        return (<div className="font-bold text-black">{t("contact.utm_medium")}</div>)
+      },
+      cell: ({ row }) => {
+        const { t } = useTranslation();
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_medium || t("common.na")}</div>)
+      },
+    },
+    {
+      accessorKey: 'utm_campaign',
+      header: () => {
+        const { t } = useTranslation();
+        return (<div className="font-bold text-black">{t("contact.utm_campaign")}</div>)
+      },
+      cell: ({ row }) => {
+        const { t } = useTranslation();
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_campaign || t("common.na")}</div>)
+      },
+    },
+    {
+      accessorKey: 'utm_term',
+      header: () => {
+        const { t } = useTranslation();
+        return (<div className="font-bold text-black">{t("contact.utm_term")}</div>)
+      },
+      cell: ({ row }) => {
+        const { t } = useTranslation();
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_term || t("common.na")}</div>)
+      },
+    },
+    {
+      accessorKey: 'utm_content',
+      header: () => {
+        const { t } = useTranslation();
+        return (<div className="font-bold text-black">{t("contact.utm_content")}</div>)
+      },
+      cell: ({ row }) => {
+        const { t } = useTranslation();
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_content || t("common.na")}</div>)
+      },
+    },
+    // {
+    //   accessorKey: 'page_url',
+    //   header: () => {
+    //     const { t } = useTranslation();
+    //     return (<div className="font-bold text-black">{t("contact.page_url")}</div>)
+    //   },
+    //   cell: ({ row }) => {
+    //     const { t } = useTranslation();
+    //     return (
+    //       <div className="font-medium text-xs text-[#64676E] max-w-[200px] truncate">
+    //         {row.original.page_url ? (
+    //           <TooltipProvider>
+    //             <Tooltip>
+    //               <TooltipTrigger asChild>
+    //                 <a href={row.original.page_url} target="_blank" rel="noopener noreferrer" className="hover:underline text-blue-600">
+    //                   {row.original.page_url}
+    //                 </a>
+    //               </TooltipTrigger>
+    //               <TooltipContent side="top" align="center">
+    //                 {row.original.page_url}
+    //               </TooltipContent>
+    //             </Tooltip>
+    //           </TooltipProvider>
+    //         ) : t("common.na")}
+    //       </div>
+    //     )
+    //   },
+    // },
     {
       accessorKey: 'actions',
       header: () => {

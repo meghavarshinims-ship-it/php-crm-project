@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
-import { getUserLocation } from '@/api/Employee'
+// import { getUserLocation } from '@/api/Employee'
 
 import {
   createOpportunity,
@@ -79,7 +79,7 @@ export function AddOpportunityDialog({
   const [stages, setStages] = useState<{ id: number; name: string }[]>([])
   const [statuses, setStatuses] = useState<any[]>([])
   const [industries, setIndustries] = useState<any[]>([])
-  const [defaultCountry, setDefaultCountry] = useState<string>('us')
+  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'us')
 
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
@@ -131,19 +131,19 @@ export function AddOpportunityDialog({
     }
     if (open) {
       fetchData()
-  
-      const detectUserCountry = async () => {
-        try {
-          const res = await getUserLocation()
-          if (res?.country?.iso_code) {
-             setDefaultCountry(String(res.country.iso_code).toLowerCase());
-          }
-        } catch (error) {
-           console.warn('Failed to detect user location', error);
-           setDefaultCountry('us')
-        }
-      }
-      detectUserCountry()
+
+      // const detectUserCountry = async () => {
+      //   try {
+      //     const res = await getUserLocation()
+      //     if (res?.country?.iso_code) {
+      //       setDefaultCountry(String(res.country.iso_code).toLowerCase());
+      //     }
+      //   } catch (error) {
+      //     console.warn('Failed to detect user location', error);
+      //     setDefaultCountry('us')
+      //   }
+      // }
+      // detectUserCountry()
     }
   }, [open, i18n.language])
 
@@ -165,6 +165,7 @@ export function AddOpportunityDialog({
 
   useEffect(() => {
     if (open) {
+      reset()
       if (stageId) {
         setValue('opportunity_stage_id', stageId.toString())
       }
@@ -174,7 +175,7 @@ export function AddOpportunityDialog({
         setValue('pipline_id', selectedPipelineId.toString())
       }
     }
-  }, [open, stageId, pipeline, selectedPipelineId, setValue])
+  }, [open, stageId, pipeline, selectedPipelineId, setValue, reset])
 
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
     if (dynamicOptions[fieldKey]) return
@@ -317,7 +318,7 @@ export function AddOpportunityDialog({
           rules={isRequired ? { required: { value: true, message: t("opportunity.add_opportunity.contact_required") } } : {}}
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <ContactSearch
-              label={<Label className='font-semibold mb-2 text-black'>{label}<span className='text-destructive'>*</span></Label>}
+              label={<Label className='font-semibold mb-2 text-black gap-0'>{label}<span className='text-destructive'>*</span></Label>}
               value={value}
               onValueChange={async (val) => {
                 onChange(val)
@@ -366,11 +367,11 @@ export function AddOpportunityDialog({
     if (fieldKey === 'phone_no') {
       return (
         <PhoneInputField
-           name="phone_no"
-           label={label}
-           disabled={false}
-           defaultCountry={defaultCountry}
-         />
+          name="phone_no"
+          label={label}
+          disabled={false}
+          defaultCountry={defaultCountry}
+        />
       )
     }
 
@@ -564,13 +565,13 @@ export function AddOpportunityDialog({
       case 'phone':
         if (inputType === 'phone') {
           return (
-             <PhoneInputField
-               name={name as any}
-               label={label}
-               disabled={false}
-               defaultCountry={defaultCountry}
-             />
-           )
+            <PhoneInputField
+              name={name as any}
+              label={label}
+              disabled={false}
+              defaultCountry={defaultCountry}
+            />
+          )
         }
         return (
           <InputField
@@ -713,7 +714,7 @@ export function AddOpportunityDialog({
       <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[500px] md:w-[600px] sm:max-w-xl bg-white'>
         <FormProvider {...form}>
           <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col h-full max-h-[85vh]'>
-            <div className='px-6 pt-6 pb-2 border-b'>
+            <div className='px-4 sm:px-6 pt-6 pb-2 border-b'>
               <DialogHeader className='items-start'>
                 <DialogTitle className='text-lg font-bold'>
                   {t("opportunity.header_add_opportunity")}
@@ -721,7 +722,7 @@ export function AddOpportunityDialog({
               </DialogHeader>
             </div>
 
-            <div className='flex-1 overflow-y-auto overflow-x-hidden px-6 py-4'>
+            <div className='flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4'>
               {isLoadingFields ? (
                 <div className="flex h-40 flex-col items-center justify-center gap-2">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -730,7 +731,7 @@ export function AddOpportunityDialog({
               ) : (
                 <div className="space-y-6 pb-4">
                   {Object.values(groupedFields).map((group, idx) => (
-                    <Card key={idx} className="p-6">
+                    <Card key={idx} className="p-4 sm:p-6">
                       <div className="space-y-4">
                         {group.name && (
                           <div>
@@ -754,16 +755,16 @@ export function AddOpportunityDialog({
               )}
             </div>
 
-            <div className='flex items-center justify-end gap-3 border-t px-6 py-4 bg-gray-50/50'>
+            <div className='flex items-center justify-end gap-3 border-t px-4 sm:px-6 py-4 '>
               <DialogClose asChild>
-                <Button variant='outline' type="button" className="h-10 px-6">
+                <Button variant='outline' type="button" className="px-6">
                   {t("common.cancel")}
                 </Button>
               </DialogClose>
               <Button
                 type='submit'
                 disabled={loading}
-                className='h-10 px-8 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
+                className=' px-8 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
               >
                 {loading ? (
                   <>

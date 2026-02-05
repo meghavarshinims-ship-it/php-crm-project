@@ -277,6 +277,7 @@ export const useSendMessage = () => {
 
     return useMutation({
         mutationFn: (payload: FormData | any) => sendMessage(payload),
+        onError: () => null, // Suppress global error handler
         onSuccess: (_, variables) => {
             const contactId = variables instanceof FormData
                 ? Number(variables.get('contact_id'))
@@ -342,7 +343,7 @@ export const useUpdateEmailLog = () => {
                 (old: any) => {
                     if (!old) return old;
                     return old.map((email: any) =>
-                        email.id === id ? { ...email, ...data } : email
+                        Number(email.id) === Number(id) ? { ...email, ...data } : email
                     );
                 }
             );

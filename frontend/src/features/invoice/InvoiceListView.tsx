@@ -73,15 +73,16 @@ const InvoiceListView: React.FC = () => {
           <InvoiceTableToolbar onSearch={handleSearch} onStatusChange={handleTab} />
           {isLoading ? (
             <InvoiceTableSkeleton />
-          ) : invoiceInfo?.data.length === 0 ? (
-            <Card className="shadow-none border-none">
-              <p className="py-6 text-center text-gray-500">{t('invoice.no_invoice_found')}</p>
-            </Card>
           ) : (
             <CommonTable
               columns={invoiceColumns}
               data={invoiceInfo?.data ?? []}
               disableRowClick
+              emptyState={
+                <p className="text-center text-gray-500 py-6 text-[15px]">
+                  {t('invoice.no_invoice_found')}
+                </p>
+              }
             />
           )}
         </CardContent>

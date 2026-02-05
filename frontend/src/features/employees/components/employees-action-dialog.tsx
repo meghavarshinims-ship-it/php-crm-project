@@ -110,11 +110,11 @@ export function EmployeesActionDialog({ open, onOpenChange }: Props) {
                   <FormField
                     control={form.control}
                     name="password"
-                    render={({ field }) => (
+                    render={({ field, fieldState }) => (
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl>
-                          <PasswordInput placeholder="Enter Password" {...field} />
+                          <PasswordInput placeholder="Enter Password" {...field} error={!!fieldState.error} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

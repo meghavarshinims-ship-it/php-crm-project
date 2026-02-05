@@ -171,7 +171,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                         ]}
                         placeholder={t("common.all")}
                         searchPlaceholder={t("common.search_pipeline")}
-                        className="w-[150px] lg:w-[200px] 2xl:w-[240px] bg-white"
+                        className="w-[260px] sm:w-[150px] lg:w-[200px] 2xl:w-[240px] bg-white"
                     />
 
                     <FormMessage />

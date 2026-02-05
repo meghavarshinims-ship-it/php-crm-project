@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Integration extends Model
 {
     protected $connection = 'tenant';
-    
+
     use HasFactory;
 
     protected $fillable = [
@@ -42,6 +42,7 @@ class Integration extends Model
     const PROVIDER_IMAP_SMTP = 'imap_smtp';
     const PROVIDER_GOOGLE_CALENDAR = 'google_calendar';
     const PROVIDER_GOOGLE_MAPS = 'google_maps';
+    const PROVIDER_SHOPIFY = 'shopify'; // Added Shopify Provider
     const STATUS_CONNECTED = 'connected';
     const STATUS_DISCONNECTED = 'disconnected';
 
@@ -51,9 +52,9 @@ class Integration extends Model
     public static function getValue(string $provider, string $key, $default = null)
     {
         $integration = self::where('provider', $provider)
-                          ->where('key', $key)
-                          ->first();
-        
+            ->where('key', $key)
+            ->first();
+
         return $integration ? $integration->value : $default;
     }
 
@@ -77,12 +78,12 @@ class Integration extends Model
     public static function getWhatsAppCredentials(): array
     {
         $credentials = self::where('provider', self::PROVIDER_WHATSAPP)->get();
-        
+
         $result = [];
         foreach ($credentials as $credential) {
             $result[$credential->key] = $credential->value;
         }
-        
+
         return $result;
     }
 
@@ -92,8 +93,8 @@ class Integration extends Model
     public static function isWhatsAppConnected(): bool
     {
         return self::where('provider', self::PROVIDER_WHATSAPP)
-                  ->where('key', 'access_token')
-                  ->exists();
+            ->where('key', 'access_token')
+            ->exists();
     }
 
     /**
@@ -102,12 +103,12 @@ class Integration extends Model
     public static function getEdificeCredentials(): array
     {
         $credentials = self::where('provider', self::PROVIDER_EDIFICE)->get();
-        
+
         $result = [];
         foreach ($credentials as $credential) {
             $result[$credential->key] = $credential->value;
         }
-        
+
         return $result;
     }
     /**
@@ -121,7 +122,7 @@ class Integration extends Model
         foreach ($credentials as $credential) {
             $result[$credential->key] = $credential->value;
         }
-        
+
         return $result;
     }
 
@@ -131,9 +132,9 @@ class Integration extends Model
     public static function isEdificeAccountCreated(): bool
     {
         return self::where('provider', self::PROVIDER_EDIFICE)
-                  ->where('key', 'account_status')
-                  ->whereIn('value', ['created', 'disconnected'])
-                  ->exists();
+            ->where('key', 'account_status')
+            ->whereIn('value', ['created', 'disconnected'])
+            ->exists();
     }
     /**
      * Check if LinkHive account is created
@@ -141,9 +142,9 @@ class Integration extends Model
     public static function isLinkHiveAccountCreated(): bool
     {
         return self::where('provider', self::PROVIDER_LINKHIVE)
-                  ->where('key', 'account_status')
-                  ->whereIn('value', ['created', 'disconnected'])
-                  ->exists();
+            ->where('key', 'account_status')
+            ->whereIn('value', ['created', 'disconnected'])
+            ->exists();
     }
 
     /**
@@ -188,7 +189,7 @@ class Integration extends Model
             ->where('key', 'account_status')
             ->where('master_id', $userId)
             ->first();
-            
+
         return $integration ? $integration->value : null;
     }
 
@@ -212,12 +213,12 @@ class Integration extends Model
         $integrations = self::where('provider', self::PROVIDER_EDIFICE)
             ->where('master_id', $userId)
             ->get();
-        
+
         $credentials = [];
         foreach ($integrations as $integration) {
             $credentials[$integration->key] = $integration->value;
         }
-        
+
         return $credentials;
     }
 
@@ -256,7 +257,7 @@ class Integration extends Model
             ->where('key', 'account_status')
             ->where('master_id', $userId)
             ->first();
-            
+
         return $integration ? $integration->value : null;
     }
 
@@ -280,12 +281,12 @@ class Integration extends Model
         $integrations = self::where('provider', self::PROVIDER_LINKHIVE)
             ->where('master_id', $userId)
             ->get();
-        
+
         $credentials = [];
         foreach ($integrations as $integration) {
             $credentials[$integration->key] = $integration->value;
         }
-        
+
         return $credentials;
     }
 
@@ -359,5 +360,48 @@ class Integration extends Model
             ->where('key', 'credentials')
             ->orderBy('connection_order', 'asc')
             ->get();
+    }
+
+    /**
+     * Get Shopify Credentials
+     */
+    public static function getShopifyCredentials()
+    {
+        $credentials = self::where('provider', self::PROVIDER_SHOPIFY)->get();
+
+        if ($credentials->isEmpty()) {
+            return null;
+        }
+
+        $result = [];
+        foreach ($credentials as $credential) {
+            $result[$credential->key] = $credential->value;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Set Shopify Credentials
+     */
+    public static function setShopifyCredentials(array $data)
+    {
+        foreach ($data as $key => $value) {
+            // Skip null values to avoid database integrity errors
+            if ($value === null) continue;
+
+            self::updateOrCreate(
+                [
+                    'provider' => self::PROVIDER_SHOPIFY,
+                    'key' => $key
+                ],
+                [
+                    'value' => is_array($value) ? json_encode($value) : $value,
+                    'status' => self::STATUS_CONNECTED,
+                    'connected_at' => now(),
+                    'last_sync_at' => now()
+                ]
+            );
+        }
     }
 }

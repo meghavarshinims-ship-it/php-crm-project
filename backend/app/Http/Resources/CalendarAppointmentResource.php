@@ -67,14 +67,74 @@ class CalendarAppointmentResource extends JsonResource
                 'start_time'        => $formattedStart,
                 'end_time'          => $formattedEnd,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
+                'appointment_source'=> !empty($this->appointment_source) ? $this->appointment_source : '',
+               'contact'           => $this->whenLoaded('contact', function() use ($lang, $translate) {
+                    return [
+                        'id'         => $this->contact->id,
+                        'first_name' => $translate && $this->contact->first_name
+                            ? DynamicTranslator::auto_translate($this->contact->first_name, $lang)
+                            : $this->contact->first_name,
+                        'last_name'  => $translate && $this->contact->last_name
+                            ? DynamicTranslator::auto_translate($this->contact->last_name, $lang)
+                            : $this->contact->last_name,
+                        'full_name'  => $translate && $this->contact->full_name
+                            ? DynamicTranslator::auto_translate($this->contact->full_name, $lang)
+                            : $this->contact->full_name,
+                        'profile'    => $this->contact->profile ? url($this->contact->profile) : null,
+                        'address'    => $translate && $this->contact->address
+                            ? DynamicTranslator::auto_translate($this->contact->address, $lang)
+                            : $this->contact->address,
+                        'latitude'   => $this->contact->latitude,
+                        'longitude'  => $this->contact->longitude,
+                        'geo_status' => $this->contact->geo_status,
+                        'city'       => $this->whenLoaded('contact.city', function() use ($lang, $translate) {
+                            return [
+                                'id'   => $this->contact->city->id ?? null,
+                                'name' => ($translate && isset($this->contact->city->name))
+                                    ? DynamicTranslator::auto_translate($this->contact->city->name, $lang)
+                                    : ($this->contact->city->name ?? null),
+                            ];
+                        }),
+                        'state'      => $this->whenLoaded('contact.state', function() use ($lang, $translate) {
+                            return [
+                                'id'   => $this->contact->state->id ?? null,
+                                'name' => ($translate && isset($this->contact->state->name))
+                                    ? DynamicTranslator::auto_translate($this->contact->state->name, $lang)
+                                    : ($this->contact->state->name ?? null),
+                            ];
+                        }),
+                    ];
+                }),
             ];
         }
 
         if ($this->view == 'detail') {
+            // Enrich guest_list with contact names
+            $enrichedGuestList = [];
+            if (!empty($this->guest_list) && is_array($this->guest_list)) {
+                foreach ($this->guest_list as $guest) {
+                    $guestData = [
+                        'contact_id' => $guest['contact_id'] ?? null,
+                        'email' => $guest['email'] ?? null,
+                    ];
+                    
+                    // If contact_id exists, fetch the contact's first and last name
+                    if (!empty($guest['contact_id'])) {
+                        $contact = \App\Models\Tenant\Contact::select('first_name', 'last_name')
+                            ->find($guest['contact_id']);
+                        if ($contact) {
+                            $guestData['name'] = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                        }
+                    }
+                    
+                    $enrichedGuestList[] = $guestData;
+                }
+            }
+            
             return [
                 'id'                      => $this->id,
                 'calendar_id'             => $this->calendar_id,
-                'guest_list'              => $this->guest_list,
+                'guest_list'              => $enrichedGuestList,
                 'appointment_color'       => $this->appointment_color,
                 'start_time'              => $formattedStart,
                 'end_time'                => $formattedEnd,
@@ -96,8 +156,7 @@ class CalendarAppointmentResource extends JsonResource
             return [
                 'id'                => $this->id,
                 'calendar_id'       => $this->calendar_id,
-                'first_name'        => !empty($this->first_name) ? DynamicTranslator::auto_translate($this->first_name, $lang) : '',
-                'last_name'         => !empty($this->last_name) ? DynamicTranslator::auto_translate($this->last_name, $lang) : '',
+                'name'              => trim((!empty($this->first_name) ? DynamicTranslator::auto_translate($this->first_name, $lang) : '') . ' ' . (!empty($this->last_name) ? DynamicTranslator::auto_translate($this->last_name, $lang) : '')),
                 'email'             => $this->email,
                 'phone'             => $this->phone,
                 'appointment_title' => !empty($this->appointment_title) ? DynamicTranslator::auto_translate($this->appointment_title, $lang) : '',
@@ -130,7 +189,7 @@ class CalendarAppointmentResource extends JsonResource
                 'appointment_title' => $this->appointment_title,
                 'status'            => $this->status,
                 'phone' =>$this->phone,
-                'first_name' =>$this->first_name,
+                'name' => trim(($this->first_name ?? '') . ' ' . ($this->last_name ?? '')),
                 'email' =>$this->email,
                 'start_time'        => $formattedStart,
                 'end_time'          => $formattedEnd,

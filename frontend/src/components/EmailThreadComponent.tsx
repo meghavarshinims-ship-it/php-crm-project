@@ -1,6 +1,6 @@
 // EmailThreadComponent.tsx - Universal Reusable Component
 import React, { useState } from 'react';
-import { ChevronUp, Star, Reply, Printer, Trash2, Download } from 'lucide-react';
+import { ChevronUp, Star, Reply, Printer, Trash2, Download, Loader2 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { fallBackColorClasses } from './common-table/columns/opportunitiesColumns';
@@ -272,7 +272,7 @@ const EmailMessage: React.FC<{
   isExpanded: boolean;
   onToggleExpand: (e: React.MouseEvent) => void;
   onReply: () => void;
-  onStar: (isStarred: boolean, contactId?: number) => void;
+  onStar: (isStarred: boolean, contactId?: number) => Promise<void>;
 }> = ({
   email,
   config,
@@ -291,10 +291,20 @@ const EmailMessage: React.FC<{
       showReplyButton = true,
     } = config;
     const { t } = useTranslation();
+    const [isStarring, setIsStarring] = React.useState(false);
+
+    const handleStar = async (starred: boolean, contactId?: number) => {
+      setIsStarring(true);
+      try {
+        await onStar(starred, contactId);
+      } finally {
+        setIsStarring(false);
+      }
+    };
 
     return (
       <div
-        className={`group relative bg-white border-b hover:shadow-sm transition-all ${level > 0 ? 'ml-12' : ''}`}
+        className={`group relative bg-white border-b hover:shadow-sm transition-all ${level > 0 ? 'ml-0 sm:ml-12' : ''}`}
       >
         {/* Collapsed View */}
         {!isExpanded && (
@@ -337,11 +347,14 @@ const EmailMessage: React.FC<{
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    onStar(!email.isStarred, email.contact_id);
+                    handleStar(!email.isStarred, email.contactId);
                   }}
+                  disabled={isStarring}
                   className="opacity-0 group-hover:opacity-100 transition-opacity"
                 >
-                  {email.isStarred ? (
+                  {isStarring ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
+                  ) : email.isStarred ? (
                     <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                   ) : (
                     <Star className="w-4 h-4 text-gray-400 hover:text-gray-600" />
@@ -365,7 +378,7 @@ const EmailMessage: React.FC<{
               </Avatar>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between"
+                <div className="flex flex-col sm:flex-row gap-2 sm:gap-0 items-start sm:items-center justify-between"
                   onClick={(e) => {
                     e.stopPropagation()
                     onToggleExpand(e)
@@ -375,9 +388,6 @@ const EmailMessage: React.FC<{
                       <span className="font-semibold text-sm text-gray-900 capitalize">
                         {email.author}
                       </span>
-                      {/* <span className="text-xs text-gray-500">
-                                                {email.date}
-                                            </span> */}
                     </div>
                     <div className="flex items-center gap-1 text-xs text-gray-600 mt-1">
                       <span>to</span>
@@ -396,12 +406,15 @@ const EmailMessage: React.FC<{
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          onStar(!email.isStarred, email.contactId);
+                          handleStar(!email.isStarred, email.contactId);
                         }}
+                        disabled={isStarring}
                         className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                         title={t("inbox.star")}
                       >
-                        {email.isStarred ? (
+                        {isStarring ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
+                        ) : email.isStarred ? (
                           <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                         ) : (
                           <Star className="w-4 h-4 text-gray-400" />
@@ -409,7 +422,6 @@ const EmailMessage: React.FC<{
                       </button>
                     )}
                     {showReplyButton && (
-                      // {showReplyButton && email.status !=='SENT' && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -490,7 +502,6 @@ const EmailMessage: React.FC<{
             )}
 
             {/* Quick Actions */}
-            {/* {showReplyButton && email.status !=='SENT' && ( */}
             {showReplyButton && (
               <div className="ml-13 flex gap-2">
                 <Button
@@ -632,7 +643,7 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
             toggleExpand(emailData.id)
           }}
           onReply={() => setReplyingTo(isReplying ? null : emailData.id)}
-          onStar={(starred) => handleStar(emailData.id, starred, emailData.contactId)}
+          onStar={(starred, contactId) => handleStar(emailData.id, starred, contactId || emailData.contactId)}
         />
 
         {/* Reply Editor */}

@@ -10,10 +10,10 @@ const Index = () => {
 
   return (
     <>
-      <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
+      <PageHeader className="border-b" showBackButton backTo={`/${identifier}/contacts/`}>
         <p>{t("bulk_actions.header.title")}</p>
       </PageHeader>
-      <Main className='pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white h-screen'>
+      <Main className='pt-0 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white h-screen'>
         <BulkActionsPage />
       </Main>
     </>

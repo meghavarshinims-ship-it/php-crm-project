@@ -10,7 +10,7 @@ export const setStorageProvider = async (provider: STORAGE_PROVIDERS) => {
 }
 
 
-export const disconnectDriveProvider = async () => {
-  const res = await axios.post("/drive-disconnect");
+export const disconnectDriveProvider = async (provider: STORAGE_PROVIDERS) => {
+  const res = await axios.post("/drive-disconnect", { provider });
   return res.data;
 };

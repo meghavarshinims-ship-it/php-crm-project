@@ -34,7 +34,7 @@ class Contact extends Model implements HasMedia, AuditableContract
     protected $guarded = [
         "id"
     ];
-    
+
     protected $hidden = [
         'password',
     ];
@@ -45,6 +45,7 @@ class Contact extends Model implements HasMedia, AuditableContract
         'updated_at' => 'datetime',
         "last_contacted_at" => "datetime",
         'custom_fields' => 'json',
+        'shopify_synced_at' => 'datetime',
     ];
 
     public const GENDER_MALE = 'MALE';
@@ -90,7 +91,7 @@ class Contact extends Model implements HasMedia, AuditableContract
             $contact->deleted_by = auth()->id();
             $contact->deleted_ip = request()->ip();
             $contact->save();
-            
+
             if ($contact->isForceDeleting()) {
                 $contact->tags()->detach();
                 $contact->communities()->detach();
@@ -343,7 +344,7 @@ class Contact extends Model implements HasMedia, AuditableContract
     {
         return $this->morphMany(Sms::class, 'smsable');
     }
-    
+
     public function properties()
     {
         return $this->hasMany(ContactProperty::class);
@@ -354,8 +355,8 @@ class Contact extends Model implements HasMedia, AuditableContract
         $contact_det = $request->getContactPayload();
         $contact_det['created_at'] = Carbon::now('UTC');
         $contact_det['updated_at'] = Carbon::now('UTC');
-        
-        $contact_det['full_name'] = !empty($contact_det['last_name'])?($contact_det['first_name'] . ' ' . $contact_det['last_name']):$contact_det['first_name'];
+
+        $contact_det['full_name'] = !empty($contact_det['last_name']) ? ($contact_det['first_name'] . ' ' . $contact_det['last_name']) : $contact_det['first_name'];
         $contact = self::create($contact_det);
 
         if ($request->profile_picture) {
@@ -392,10 +393,10 @@ class Contact extends Model implements HasMedia, AuditableContract
         $data = $request->getContactPayload();
         unset($data['agent_id'], $data['agent_assign_date']);
 
-        $allOld = []; 
+        $allOld = [];
         $allNew = [];
 
-        
+
         self::disableAuditing();
         SecondaryContact::disableAuditing();
         RealtorInfo::disableAuditing();
@@ -403,7 +404,7 @@ class Contact extends Model implements HasMedia, AuditableContract
         // 2. Capture Native Changes
         $oldData = $this->getRawOriginal();
         $this->update($data);
-        
+
         foreach ($this->getChanges() as $field => $newVal) {
             if (in_array($field, ['updated_at', 'agent_assign_date'])) continue;
             $allOld[$field] = $oldData[$field] ?? null;
@@ -432,7 +433,7 @@ class Contact extends Model implements HasMedia, AuditableContract
             $allOld['realtorInfo'] = $oldRealtorInfo;
             $allNew['realtorInfo'] = $newRealtorInfo;
         }
-        
+
         // 5. Sync Relations and Collect Changes
         $relationChanges = $this->syncRelations($request, "Update", false);
         if (!empty($relationChanges)) {
@@ -472,7 +473,9 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Communities
         if ($request->communities) {
-            if ($type == "Update") { $this->updateContactUpdatedAt(); }
+            if ($type == "Update") {
+                $this->updateContactUpdatedAt();
+            }
             $old = $this->communities()->pluck('id')->toArray();
             $this->communities()->sync($request->communities);
             if ($shouldAudit) {
@@ -485,7 +488,9 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Tags
         if ($request->has('tags')) {
-            if ($type == "Update") { $this->updateContactUpdatedAt(); }
+            if ($type == "Update") {
+                $this->updateContactUpdatedAt();
+            }
             $old = $this->tags()->pluck('tag_id')->toArray();
             $new = $request->tags ?? [];
             $this->tags()->sync($new);
@@ -499,7 +504,9 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // HomeRequirements
         if ($request->home_requirements) {
-            if ($type == "Update") { $this->updateContactUpdatedAt(); }
+            if ($type == "Update") {
+                $this->updateContactUpdatedAt();
+            }
             $old = $this->homeRequirements()->pluck('home_requirement_id')->toArray();
             $this->homeRequirements()->sync($request->home_requirements);
             if ($shouldAudit) {
@@ -512,7 +519,9 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Followers
         if ($request->followers) {
-            if ($type == "Update") { $this->updateContactUpdatedAt(); }
+            if ($type == "Update") {
+                $this->updateContactUpdatedAt();
+            }
             $old = $this->followers()->pluck('follower_id')->toArray();
             $this->followers()->sync($request->followers);
             if ($shouldAudit) {
@@ -525,9 +534,11 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Cities
         if ($request->cities) {
-            if ($type == "Update") { $this->updateContactUpdatedAt(); }
+            if ($type == "Update") {
+                $this->updateContactUpdatedAt();
+            }
             $old = $this->cities()->pluck('city_id')->toArray();
-            
+
             DB::connection('tenant')->table('contact_city')->where('contact_id', $this->id)->delete();
             $data = [];
             foreach ($request->cities as $cityId) {
@@ -550,7 +561,9 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Regions
         if ($request->regions) {
-            if ($type == "Update") { $this->updateContactUpdatedAt(); }
+            if ($type == "Update") {
+                $this->updateContactUpdatedAt();
+            }
             $old = $this->regions()->pluck('id')->toArray();
             $this->regions()->sync($request->regions);
             if ($shouldAudit) {
@@ -563,7 +576,9 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Home Designs
         if ($request->home_designs) {
-            if ($type == "Update") { $this->updateContactUpdatedAt(); }
+            if ($type == "Update") {
+                $this->updateContactUpdatedAt();
+            }
             $old = $this->homeDesigns()->pluck('id')->toArray();
             $this->homeDesigns()->sync($request->home_designs);
             if ($shouldAudit) {
@@ -590,5 +605,32 @@ class Contact extends Model implements HasMedia, AuditableContract
     public function appointments()
     {
         return $this->belongsToMany(CalendarAppointment::class, 'appointment_contacts', 'contact_id', 'appointment_id');
+    }
+
+    public function shopifyOrders()
+    {
+        return $this->hasMany(ShopifyOrder::class);
+    }
+
+    /**
+     * Scope: Find contact by Shopify customer ID
+     */
+    public function scopeByShopifyId($query, $shopifyCustomerId, $shopDomain = null)
+    {
+        $query->where('shopify_customer_id', $shopifyCustomerId);
+
+        if ($shopDomain) {
+            $query->where('shopify_shop_domain', $shopDomain);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Check if contact is from Shopify
+     */
+    public function isFromShopify()
+    {
+        return !is_null($this->shopify_customer_id);
     }
 }

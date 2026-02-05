@@ -498,7 +498,7 @@ class ContactRequest extends FormRequest
             "no_of_children", "pipline_id", "dnd_whatsapp", "dnd_sms", "dnd_call", "dnd_mail",
             "priority", "home_budget", "intend_to_buy", "employer_name", "special_instruction",
             "phone_number_country_code", "home_phone_number_country_code", "is_email_verified",
-            "is_business_email_verified", "source", "source_id", "dob", "owner_id"
+            "is_business_email_verified", "source", "source_id", "dob", "owner_id", "latitude", "longitude", "geo_status"
         ];
 
         $payload = $validated->only($nativeFields)->toArray();

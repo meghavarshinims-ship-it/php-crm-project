@@ -311,7 +311,7 @@ const { t, i18n } = useTranslation();
                 </div>
 
                 {/* STATUS */}
-                <div className="w-[220px] max-sm:w-full">
+                <div className="w-auto max-sm:w-full">
                    <MultiSelectStatus value={status} onChange={setStatus} />
                 </div>
 

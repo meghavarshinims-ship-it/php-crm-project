@@ -101,10 +101,11 @@ export default function OpportunitiesTable() {
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
+    const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
     // Fetch pipelines using TanStack Query
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
-        queryKey: ['pipelines', i18n.language],
+        queryKey: ['pipelines', i18n.language, isAnyThingChangedInOpportunities],
         queryFn: async () => {
             const pipes = await getPipelines({}, i18n.language);
             return pipes;
@@ -117,17 +118,15 @@ export default function OpportunitiesTable() {
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities);
 
     useEffect(() => {
-        if (pipelineData && pipelineData.length > 0) {
+        if (pipelineData && pipelineData.length > 0 && !isLoadingPipelines) {
             setPipelineData(pipelineData);
 
-            // Check if currently selected pipeline exists in the new data
-            const isSelectedValid = pipelineData.some((p: any) => p.id.toString() === selectedPipeline?.toString());
-
-            if (!selectedPipeline || !isSelectedValid) {
+            // Only set a default if none is currently selected
+            if (!selectedPipeline) {
                 setSelectedPipeline(pipelineData[0]?.id?.toString() || "");
             }
         }
-    }, [pipelineData, setPipelineData, selectedPipeline, setSelectedPipeline]);
+    }, [pipelineData, isLoadingPipelines, setPipelineData, selectedPipeline, setSelectedPipeline]);
 
     const loading = isLoadingPipelines;
 
@@ -257,7 +256,7 @@ export default function OpportunitiesTable() {
                                 </div>
                             </>
                         ) : (
-                            <div className="flex flex-row lg:flex-row flex-wrap lg:flex-nowrap justify-end items-center gap-2 lg:gap-3 h-[-webkit-fill-available] pb-0 lg:pb-2 xl:pb-0">
+                            <div className="flex flex-row lg:flex-row flex-wrap lg:flex-nowrap justify-end items-center gap-2 lg:gap-2 2xl:gap-3 h-[-webkit-fill-available] pb-0 lg:pb-2 xl:pb-0">
                                 <TableToolbar type={viewValue} setViewValue={setViewValue} />
                                 <Tooltip>
                                     <TooltipTrigger asChild>

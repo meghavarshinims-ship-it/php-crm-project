@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,10 +21,12 @@ import {
 import { OBJECTS } from '../../constants/field-types.constants';
 import { CreateFolderDto } from '../../types/custom-fields.types';
 import { useFolderMutations } from '../../hooks/useFolders';
+import { AlertCircle } from 'lucide-react';
 
 interface AddFolderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaultType?: string;
 }
 
 interface FormValues {
@@ -34,7 +37,7 @@ interface FormValues {
   deletable: boolean;
 }
 
-export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
+export function AddFolderDialog({ open, onOpenChange, defaultType }: AddFolderDialogProps) {
   const { t } = useTranslation();
   const { create } = useFolderMutations();
 
@@ -42,14 +45,24 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
     register,
     handleSubmit,
     setValue,
+    setError,
     reset,
+    watch,
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
       collapsed: false,
       deletable: true,
+      type: defaultType || '',
     }
   });
+
+  // Ensure 'type' is set if defaultType changes or dialog opens
+  useEffect(() => {
+    if (open && defaultType) {
+      setValue('type', defaultType);
+    }
+  }, [open, defaultType, setValue]);
 
   const handleClose = () => {
     reset();
@@ -57,13 +70,40 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
   };
 
   const onSubmit = async (data: FormValues) => {
+    const key = data.key?.trim();
+    const label = data.label?.trim();
+    const type = data.type?.trim();
+
+    // Extra guard: never allow submit without selecting object/type
+    if (!type) {
+      setError('type', {
+        type: 'required',
+        message: t('custom_fields.dialog.object_required'),
+      });
+      return;
+    }
+    if (!key) {
+      setError('key', {
+        type: 'required',
+        message: t('custom_fields.dialog.unique_key_required', { defaultValue: 'Unique key is required' }),
+      });
+      return;
+    }
+    if (!label) {
+      setError('label', {
+        type: 'required',
+        message: t('custom_fields.dialog.folder_name_required'),
+      });
+      return;
+    }
+
     // Transform form data to match API structure
     const payload: CreateFolderDto = {
-      key: data.key,
-      type: data.type,
+      key,
+      type,
       deletable: data.deletable,
       fields: {
-        label: data.label,
+        label,
         collapsed: data.collapsed,
         industry_type: [],
       }
@@ -79,40 +119,60 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md bg-white">
+      <DialogContent className="sm:max-w-lg p-4 sm:p-6 bg-white">
         <DialogHeader>
           <DialogTitle>{t('custom_fields.dialog.new_folder')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
+          {/* Hidden field to validate Select value */}
+          <input
+            type="hidden"
+            {...register('type', {
+              required: t('custom_fields.dialog.object_required'),
+              validate: (v) =>
+                (typeof v === 'string' && v.trim().length > 0) ||
+                (t('custom_fields.dialog.object_required') as string),
+            })}
+          />
+
           {/* Folder Key */}
           <div className="space-y-2">
             <Label htmlFor="key">
-              {t('custom_fields.table.unique_key')} <span className='text-destructive -ml-1.5'>*</span>
+              {t('custom_fields.table.unique_key')} <span className='text-destructive'>*</span>
               <span className="text-xs text-gray-500 ml-2">
                 (e.g., "general_information")
               </span>
             </Label>
             <Input
               id="key"
-              placeholder="Enter unique key"
+              placeholder="Enter Unique Key"
               {...register('key', {
                 required: t('custom_fields.dialog.unique_key_required', { defaultValue: 'Unique key is required' }),
+                validate: (v) =>
+                  (typeof v === 'string' && v.trim().length > 0) ||
+                  (t('custom_fields.dialog.unique_key_required', { defaultValue: 'Unique key is required' }) as string),
                 pattern: {
                   value: /^[a-z0-9_]+$/,
                   message: t('custom_fields.dialog.unique_key_pattern_error')
                 }
               })}
+              className={`
+                          ${errors.key ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                        `}
             />
             {errors.key && (
-              <p className="text-xs text-red-500">{errors.key.message}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.key.message}
+              </p>
             )}
           </div>
 
           {/* Folder Label */}
           <div className="space-y-2">
             <Label htmlFor="label">
-              {t('custom_fields.form.folder_name')} <span className='text-destructive -ml-1.5'>*</span>
+              {t('custom_fields.form.folder_name')} <span className='text-destructive'>*</span>
               {/* <span className="text-xs text-gray-500 ml-2">
                 ({t('custom_fields.form.folder_name_placeholder')})
               </span> */}
@@ -120,18 +180,34 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
             <Input
               id="label"
               placeholder={t('custom_fields.form.folder_name_placeholder')}
-              {...register('label', { required: t('custom_fields.dialog.folder_name_required') })}
+              {...register('label', {
+                required: t('custom_fields.dialog.folder_name_required'),
+                validate: (v) =>
+                  (typeof v === 'string' && v.trim().length > 0) ||
+                  (t('custom_fields.dialog.folder_name_required') as string),
+              })}
+              className={`
+                          ${errors.key ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                        `}
             />
             {errors.label && (
-              <p className="text-xs text-red-500">{errors.label.message}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.label.message}
+              </p>
             )}
           </div>
 
           {/* Object Type Selection */}
           <div className="space-y-2">
-            <Label htmlFor="type">{t('custom_fields.form.object')} <span className='text-destructive -ml-1.5'>*</span></Label>
-            <Select onValueChange={(v) => setValue('type', v)}>
-              <SelectTrigger className='w-full'>
+            <Label htmlFor="type">{t('custom_fields.form.object')} <span className='text-destructive'>*</span></Label>
+            <Select
+              value={watch('type')}
+              onValueChange={(v) => setValue('type', v, { shouldValidate: true, shouldDirty: true })}
+            >
+              <SelectTrigger className={`w-full ${
+                errors.type ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+              }`}>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -143,7 +219,10 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
               </SelectContent>
             </Select>
             {errors.type && (
-              <p className="text-xs text-red-500">{t('custom_fields.dialog.object_required')}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {t('custom_fields.dialog.object_required')}
+              </p>
             )}
           </div>
 

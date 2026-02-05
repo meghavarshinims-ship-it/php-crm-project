@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 interface EmptyCardStateProps {
   icon?: ReactNode; // for Lucide icons or SVG components
   imageSrc?: string; // for image paths
-  title: string;
+  title?: string;
   description?: string;
+  className?: string;
   primaryButton?: {
     label: string;
     onClick: () => void;
@@ -21,11 +22,12 @@ export function EmptyCardState({
   imageSrc,
   title,
   description,
+  className,
   primaryButton,
   secondaryButton,
 }: EmptyCardStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-6 h-full">
+    <div className={`flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-6 h-full ${className || ""}`}>
       {/* Render either image or icon */}
       {imageSrc ? (
         <img

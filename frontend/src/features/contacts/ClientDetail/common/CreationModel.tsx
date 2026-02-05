@@ -76,43 +76,50 @@ export function SingleEmailSelect({ emails, requestEmailObj, setRequestEmailObj 
             selectEmail(emails[0])
         }
     }, [])
+
     const { t } = useTranslation();
+
     return (
         <div className="relative w-full">
-            {/* Button to toggle dropdown */}
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full flex justify-between text-muted-foreground bg-white"
-                onClick={() => setOpen(!open)}
-            >
-                {selectedEmail || "To"}
-                {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            </Button>
-
-            {/* Dropdown overlay */}
-            {open && (
-                <Command className="absolute top-full left-0 z-50 h-auto mt-1 w-full max-h-[400px] overflow-y-auto border rounded-md bg-white shadow-lg">
-                    <CommandGroup heading={t("contact.details.email_box.heading")} className="overflow-auto">
-                        {emails.map((email: string) => (
-                            <CommandItem
-                                key={email}
-                                value={email}
-                                onSelect={() => selectEmail(email)}
-                                className="cursor-pointer"
-                            >
-                                <span className={selectedEmail === email ? "font-bold" : ""}>
-                                    {email}
-                                </span>
-                            </CommandItem>
-                        ))}
-                    </CommandGroup>
-                </Command>
-            )}
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="w-full flex justify-between text-muted-foreground bg-white"
+                    >
+                        {selectedEmail || "To"}
+                        {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                    className="p-0 border rounded-md bg-white shadow-lg z-50 overflow-hidden"
+                    align="start"
+                    style={{ width: 'var(--radix-popover-trigger-width)' }}
+                >
+                    <Command className="h-auto w-full max-h-[400px] overflow-y-auto">
+                        <CommandGroup heading={t("contact.details.email_box.heading")} className="overflow-auto">
+                            {emails.map((email: string) => (
+                                <CommandItem
+                                    key={email}
+                                    value={email}
+                                    onSelect={() => selectEmail(email)}
+                                    className="cursor-pointer"
+                                >
+                                    <span className={selectedEmail === email ? "font-bold" : ""}>
+                                        {email}
+                                    </span>
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                    </Command>
+                </PopoverContent>
+            </Popover>
         </div>
     )
 }
+
 
 
 const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: number, profileData: any, onCloseEmail: any }) => {
@@ -188,7 +195,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
 
         // Append normal fields
         formData.append("to_email", cleanedEmailObj.to_email);
-        
+
         if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
             const ccList = Array.isArray(cleanedEmailObj.cc)
                 ? cleanedEmailObj.cc
@@ -261,7 +268,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
 
     useEffect(() => {
         if (Array.isArray(profileData) && profileData.length > 0 && !requestEmailObj.to_email) {
-             setRequestEmailObj(prev => ({...prev, to_email: profileData[0]}));
+            setRequestEmailObj(prev => ({ ...prev, to_email: profileData[0] }));
         }
     }, [profileData, requestEmailObj.to_email])
 
@@ -291,7 +298,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
     }, [])
 
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 px-1">
             <p className="font-semibold text-sm bg-gray-100 p-2 rounded-md">{t("contact.details.email_box.new_message")}</p>
             <div className="flex items-center gap-3">
                 <span className="text-sm text-gray-500 whitespace-nowrap">
@@ -352,18 +359,18 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                             disabled
                             className="w-full flex justify-start text-gray-500 bg-gray-50 cursor-not-allowed opacity-100"
                         >
-                           {t("contact.details.email_box.no_email")}
+                            {t("contact.details.email_box.no_email")}
                         </Button>
                     )}
                     <div className="w-1/6 flex items-start gap-5">
-                        <p 
-                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`} 
+                        <p
+                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`}
                             onClick={() => hasEmails && setCcToggle(!ccToggle)}
                         >
                             Cc
                         </p>
-                        <p 
-                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`} 
+                        <p
+                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`}
                             onClick={() => hasEmails && setBccToggle(!bccToggle)}
                         >
                             Bcc
@@ -373,7 +380,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
             </div>
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
             {bccToggle && <Input type="email" placeholder="Bcc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
-            <Input placeholder={t("contact.details.email_box.subject")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
+            <Input placeholder={t("contact.details.email_box.subject")} className="border-2 pl-1 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
             <div>
                 <div
                     ref={textRef}
@@ -443,28 +450,50 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
     const [attachedFileData, setAttachedFileData] = useState([]);
     const [removedFileData, setRemovedFileData] = useState<any>([]);
 
+    const [fetching, setFetching] = useState(false);
+    const initializedRef = useRef<number | null>(null);
+    const fetchedIdRef = useRef<number | null>(null);
+
     // 🔹 Load note data when editing
     useEffect(() => {
         if (noteId) {
-            getNoteById(noteId);
+            if (fetchedIdRef.current === noteId) return;
+
+            const loadNote = async () => {
+                fetchedIdRef.current = noteId;
+                setFetching(true);
+                try {
+                    const res = await axios.get(`/notes/${noteId}`);
+                    const noteData = res.data.data;
+                    setBodyText(noteData.note);
+                    setAttachedFileData(noteData.attachments);
+                } catch (err) {
+                    toast.error("Failed to load note");
+                    console.log(err);
+                    setBodyText("");
+                    setAttachedFileData([]);
+                    fetchedIdRef.current = null;
+                } finally {
+                    setFetching(false);
+                }
+            };
+            loadNote();
+        } else {
+            clearForm();
+            initializedRef.current = null;
+            fetchedIdRef.current = null;
         }
     }, [noteId]);
 
-    const getNoteById = async (id: number) => {
-        try {
-            const res = await axios.get(`/notes/${id}`);
-            const noteData = res.data.data;
-
-            if (textRef.current) {
-                textRef.current.innerHTML = noteData.note;
-            }
-            setBodyText(noteData.note);
-            setAttachedFileData(noteData.attachments);
-        } catch (err) {
-            toast.error("Failed to load note");
-            console.log(err);
+    // 🔹 Set innerHTML once fetching is done and ref is available
+    useEffect(() => {
+        if (!fetching && noteId && textRef.current && bodyText && initializedRef.current !== noteId) {
+            textRef.current.innerHTML = bodyText;
+            initializedRef.current = noteId;
         }
-    };
+    }, [fetching, bodyText, noteId]);
+
+
 
     const clearForm = () => {
         if (textRef.current) {
@@ -498,14 +527,14 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await addNotes(formData);
-            queryClient.invalidateQueries({
+            await queryClient.invalidateQueries({
                 predicate: (query) =>
                     query.queryKey[0] === 'contacts' &&
                     query.queryKey[1] === 'notes' &&
                     query.queryKey[2] === normalizedContactId
             });
 
-            queryClient.invalidateQueries({
+            await queryClient.invalidateQueries({
                 predicate: (query) =>
                     query.queryKey[0] === 'contacts' &&
                     query.queryKey[1] === 'activities' &&
@@ -554,14 +583,14 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await axios.post(`/notes/${noteId}`, formData);
-            queryClient.invalidateQueries({
+            await queryClient.invalidateQueries({
                 predicate: (query) =>
                     query.queryKey[0] === 'contacts' &&
                     query.queryKey[1] === 'notes' &&
                     query.queryKey[2] === normalizedContactId
             });
 
-            queryClient.invalidateQueries({
+            await queryClient.invalidateQueries({
                 predicate: (query) =>
                     query.queryKey[0] === 'contacts' &&
                     query.queryKey[1] === 'activities' &&
@@ -578,14 +607,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
         }
     };
 
-    const [fetching, setFetching] = useState(false);
 
-    useEffect(() => {
-        if (noteId) {
-            setFetching(true);
-            getNoteById(noteId).finally(() => setFetching(false));
-        }
-    }, [noteId]);
     const { t } = useTranslation();
     return (
         <div className="flex flex-col gap-4">

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
 import DayView from './components/day-view'
@@ -35,25 +35,36 @@ function CalendarHome() {
   const [viewModalOpen, setViewModalOpen] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const { setOpen } = useSidebar()
+  const hasAutoCollapsedRef = useRef(false);
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 1280) {
-        // setOpen(false) // Collapse App Sidebar
-        setSidebarOpen(true) // Collapse Internal Sidebar (true = hidden)
+      const isBelowXl = window.innerWidth < 1280;
+
+      if (isBelowXl) {
+        // Auto-collapse App Sidebar ONLY once
+        if (!hasAutoCollapsedRef.current) {
+          setOpen(false);
+          setSidebarOpen(true); // hide internal sidebar
+          hasAutoCollapsedRef.current = true;
+        }
+      } else {
+        // Reset when going back to desktop
+        hasAutoCollapsedRef.current = false;
+        setSidebarOpen(false); // show internal sidebar
+        setOpen(true); // open app sidebar (optional, but recommended)
       }
-    }
+    };
 
-    // Run on mount
-    handleResize()
+    handleResize(); // run on mount
+    window.addEventListener('resize', handleResize);
 
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [setOpen])
+    return () => window.removeEventListener('resize', handleResize);
+  }, [setOpen]);
 
   return (
     <>
-      <PageHeader>{t('calendar.title')}</PageHeader>
+      <PageHeader className='border-b'>{t('calendar.title')}</PageHeader>
       <Main className='h-[92vh] flex-col overflow-hidden bg-white pt-0'>
         <div className='flex w-full flex-1 flex-col relative'>
           <Header

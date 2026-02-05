@@ -255,7 +255,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
 
         {/* AI Summary Card */}
         {showSummary && (
-          <Card className="bg-gray-50 border border-gray-200 p-4">
+          <Card className="bg-gray-50 border border-gray-200 p-4 mt-2">
             <div className="flex items-center gap-2 mb-3">
               <svg
                 xmlns="http://www.w3.org/2000/svg"

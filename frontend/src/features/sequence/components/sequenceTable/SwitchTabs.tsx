@@ -27,7 +27,7 @@ import { getSequenceById, gettimezones, PushToLive, sendSequence, sequenceSteps,
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
-import { Check, ChevronDown, Clock, Edit } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Clock, Edit } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import React from "react";
@@ -75,7 +75,7 @@ interface Sequence {
     step_order?: number;
     whatsapp_template_id?: any
     tag_id?: string[]
-    sent_limit?:number
+    sent_limit?: number
 
 
 }
@@ -307,7 +307,7 @@ const SequenceTitleComponent = ({
                 type="text"
                 id="seqTitle"
                 placeholder={t("sequence.placeholder_sequence_title")}
-                className={`w-full bg-white ${titleError ? "border-red-500" : ""}`}
+                className={`w-full bg-white ${titleError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                 value={sequenceTitle ?? ""}
                 onChange={(e) => {
                     setSequenceTitle(e.target.value);
@@ -316,7 +316,10 @@ const SequenceTitleComponent = ({
             />
 
             {titleError && (
-                <p className="text-red-500 text-xs mt-1 absolute">{titleError}</p>
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs absolute'>
+                    <AlertCircle className='h-4 w-4' />
+                    {titleError}
+                </p>
             )}
         </div>
     );
@@ -892,9 +895,7 @@ export default function SwitchTabs() {
     const [timezones, settimezones] = useState([])
 
     const navigate = useNavigate();
-    const { identifier } = useParams({
-        from: "/$identifier/_authenticated/sequence/switchTabs",
-    });
+    const { identifier } = useParams({ strict: false } as any) as any;
 
     const handleCancel = () => {
         navigate({
@@ -908,9 +909,7 @@ export default function SwitchTabs() {
 
 
 
-    const searchParams = useSearch<any>({
-        from: "/$identifier/_authenticated/sequence/switchTabs",
-    });
+    const searchParams = useSearch<any>({ strict: false } as any);
     useEffect(() => {
         if (searchParams?.id) {
             setSequenceId(searchParams.id);
@@ -974,7 +973,7 @@ export default function SwitchTabs() {
                 toast.success(t("sequence.workflow_push_sucess"), { duration: 1000 });
                 handleCancel()
             } else {
-                toast.error(t("sequence.retrieve_failed"), { duration: 1000 });
+                toast.error(t("sequence.sequence_title_valid"), { duration: 1000 });
             }
 
         } catch (error: any) {
@@ -1089,7 +1088,7 @@ export default function SwitchTabs() {
                 templates: seq?.template,
                 whatsapp_template_id: seq?.whatsapp_template_id,
                 tag_id: seq?.tag_id,
-                sent_limit:seq?.sent_limit
+                sent_limit: seq?.sent_limit
             }));
 
             // ✅ Enrich sequences with templates
@@ -1257,7 +1256,7 @@ export default function SwitchTabs() {
                                     tag_id: Array.isArray(step.tags)
                                         ? step.tags.map((tag: any) => String(tag.id))
                                         : [],
-                                    sent_limit:step.sent_limit
+                                    sent_limit: step.sent_limit
                                 };
                             }),
 

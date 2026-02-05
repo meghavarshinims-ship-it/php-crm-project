@@ -54,6 +54,8 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
     };
     const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
     const [openDelete, setOpenDelete] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -69,6 +71,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
 
     const onSubmit = async (values: FormValues) => {
         setSavedConfig(values);
+        setIsSubmitting(true);
         setConnecting(true)
         try {
             const response = await createTwilioDetails(values);
@@ -93,11 +96,13 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
 
             toast.error(realMessage, { duration: 3000 });
         } finally {
+            setIsSubmitting(false);
             setConnecting(false)
         }
     };
 
     const handleDelete = async () => {
+        setIsDeleting(true);
         setDisconnecting(true)
         try {
             const response = await deleteTwilioDetails();
@@ -105,10 +110,12 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
             setSavedConfig(null);
             useConnectionStatusStore.getState().setTwilioConfig({})
             setViewOpen(false);
+            setOpenDelete(false);
             toast.error(t('software_integration.twilio.config_deleted'), { duration: 3000 });
         } catch (error) {
             toast.error(t('software_integration.twilio.delete_failed'), { duration: 3000 });
         } finally {
+            setIsDeleting(false);
             setDisconnecting(false)
         }
     };
@@ -197,7 +204,9 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                             ))}
 
                             <DialogFooter>
-                                <Button type="submit">{t('software_integration.twilio.save_configuration')}</Button>
+                                <Button type="submit" disabled={isSubmitting}>
+                                    {isSubmitting ? t('common.saving') || 'Saving...' : t('software_integration.twilio.save_configuration')}
+                                </Button>
                             </DialogFooter>
                         </form>
                     </Form>
@@ -284,7 +293,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-            <DeleteTwilioDetails open={openDelete} onOpenChange={setOpenDelete} onConfirm={handleDelete} />
+            <DeleteTwilioDetails open={openDelete} onOpenChange={setOpenDelete} onConfirm={handleDelete} loading={isDeleting} />
         </>
     );
 };

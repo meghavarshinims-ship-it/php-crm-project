@@ -26,6 +26,7 @@ import { useTranslation } from "react-i18next"
 
 const DocumentListView: React.FC = () => {
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
@@ -130,17 +131,22 @@ const DocumentListView: React.FC = () => {
         </div>
       ) : isError ? (
         <Card className="ml-3 mr-4 mt-3">
-          <p className="py-6 text-center text-red-500">
-            Failed to load email folders. Please try again.
+          <p className="py-6 text-center text-gray-500">
+            {t("email_template.failed_to_load")}
           </p>
-        </Card>
-      ) : templates.length === 0 ? (
-        <Card className="ml-3 mr-4 mt-3">
-          <p className="py-6 text-center text-gray-500">No email folder found</p>
         </Card>
       ) : (
         <div className="pl-0 lg:pl-3 pr-0 md:pr-4 pt-3">
-          <CommonTable columns={documentColumns} data={templates} onRowClick={handleRowClick} />
+          <CommonTable 
+            columns={documentColumns} 
+            data={templates} 
+            onRowClick={handleRowClick} 
+            emptyState={
+              <p className="text-center text-gray-500 py-6 text-[15px]">
+                  {t("email_template.no_folder_found")}
+              </p>
+            }
+          />
         </div>
       )}
 

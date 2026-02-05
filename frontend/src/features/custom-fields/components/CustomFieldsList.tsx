@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
-import { Search, Plus, FolderPlus, FolderInput, Trash2, RotateCcw, FolderOpen, LayoutGridIcon, History, Folder as FolderIcon } from 'lucide-react';
+import { Search, FolderPlus, FolderInput, Trash2, RotateCcw, FolderOpen, LayoutGridIcon, History, Folder as FolderIcon, CirclePlus } from 'lucide-react';
 import { useReactTable, getCoreRowModel } from '@tanstack/react-table';
 import { cn } from '@/lib/utils';
 import {
@@ -337,7 +337,7 @@ export function CustomFieldsList() {
     return (
         <div className="md:pl-3 pl-1 pr-0 px-6 sm:pr-3">
             {/* Breadcrumbs */}
-            <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-5 py-3 rounded-[5px] mb-4 h-12">
+            <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-5 py-3 rounded-[5px] mb-4">
                 <BreadcrumbList className="flex-wrap">
                     <BreadcrumbItem>
                         <BreadcrumbLink
@@ -388,8 +388,8 @@ export function CustomFieldsList() {
                 setFolderFieldsData([]);
                 setFoldersData([]);
             }} className="w-full">
-                <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-4">
+                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-2 gap-2">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                         {/* <TabsList className='flex gap-6 bg-transparent p-0 rounded-none shadow-none border-none'>
                             <TabsTrigger value="folders"
                                 className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-2 text-gray-600 
@@ -417,13 +417,13 @@ export function CustomFieldsList() {
                         {/* <div className="h-6 w-[1px] bg-gray-200 mx-1" /> */}
 
                         {/* Search */}
-                        <div className="relative w-64">
+                        <div className="relative w-60">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                             <Input
                                 placeholder={t('custom_fields.search_placeholder')}
                                 value={searchInput}
                                 onChange={(e) => onSearchInputChange(e.target.value)}
-                                className="pl-9 h-9"
+                                className="pl-9 h-9 w-[240px]"
                             />
                         </div>
 
@@ -516,20 +516,20 @@ export function CustomFieldsList() {
                         </div>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 ml-auto lg:ml-0">
                         <Button
                             variant="outline"
                             onClick={() => setShowAddFolderDialog(true)}
                             className="h-9"
                         >
-                            <FolderPlus className="h-4 w-4 mr-2" />
+                            <FolderPlus className="h-4 w-4" />
                             {t('custom_fields.add_folder')}
                         </Button>
                         <Button
                             onClick={() => setShowAddFieldDialog(true)}
                             className="h-9 bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)"
                         >
-                            <Plus className="h-4 w-4 mr-2" />
+                            <CirclePlus className="h-4 w-4" />
                             {t('custom_fields.add_field')}
                         </Button>
                     </div>

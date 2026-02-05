@@ -12,7 +12,7 @@ export default function ManageCommunity() {
    
   return (
       <>
-      <PageHeader showBackButton backTo={`/${identifier}/community`} >
+      <PageHeader className='border-b' showBackButton backTo={`/${identifier}/community`} >
      <p className="text-lg font-semibold">{id ==='add' ? t('common.add') : t('common.edit')} {t('community.title')}</p>
       </PageHeader>
       <Main className="px-4 py-6 min-h-screen">

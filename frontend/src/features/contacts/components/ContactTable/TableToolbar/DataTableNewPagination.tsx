@@ -64,7 +64,7 @@ export function DataTableNewPagination({
         <div className="flex flex-col md:flex-row flex-wrap items-center justify-center lg:justify-between px-2 md:pr-4 py-3 text-sm gap-2">
             {/* LEFT */}
             {/* LEFT */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 flex-wrap justify-center">
                 {/* Go To First */}
                 <Button
                     variant="ghost"

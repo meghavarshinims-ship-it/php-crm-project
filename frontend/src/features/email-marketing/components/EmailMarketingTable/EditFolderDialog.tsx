@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { useUpdateEmailFolder } from "../../hooks/useEmailTemplates"
 import { useTranslation } from "react-i18next"
+import { AlertCircle } from "lucide-react"
 
 // ✅ Folder name validation function
 const folderNameRegex = /^[A-Za-z0-9\s'-]+$/;
@@ -68,23 +69,28 @@ export default function EditFolderDialog({ open, onClose, folder }: EditFolderDi
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px] bg-white">
         <DialogHeader>
           <DialogTitle> {t("email_template.rename_folder")}</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4 py-2">
+        <div className="grid gap-2 py-2">
           <Label htmlFor="folderName">
-             {t("email_template.folder_name")}<span className="text-red-500 -ml-2">*</span>
+             {t("email_template.folder_name")}<span className="text-red-500">*</span>
           </Label>
           <Input
             id="folderName"
             value={name}
             onChange={(e) => handleFieldChange(e.target.value)}
-            className={error ? "border-red-500" : ""}
+            className={error ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
             placeholder= {t("email_template.placeholder_folder_name")}
             autoComplete="off"
           />
-          {error && <p className="text-red-500 text-sm">{error}</p>}
+          {error &&
+            <p className='text-destructive flex items-start gap-1 text-xs'>
+              <AlertCircle className='h-4 w-4' />
+              {error}
+            </p> 
+          }
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}> {t("email_template.cancel")}</Button>

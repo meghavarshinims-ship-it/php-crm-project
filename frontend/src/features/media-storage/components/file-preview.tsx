@@ -1,9 +1,11 @@
-import { format, isValid } from 'date-fns'
+import { isValid } from 'date-fns'
+import { formatDate } from '@/lib/utils'
 import {
   Calendar,
   Download,
   FileText,
   Link,
+  ExternalLink,
   X,
 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
@@ -12,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { useDownloadFile } from '../hooks/useDownload'
 //import useStorageParam from '../hooks/useStorageParam'
 import { fileIcons } from '../types'
-import { Video, File, FileAudio, FileImage} from 'lucide-react'
+import { Video, File, FileAudio, FileImage } from 'lucide-react'
 import { useState } from 'react'
 import { FileItem } from '../types'
 import { useTranslation } from "react-i18next";
@@ -21,23 +23,22 @@ interface FilePreviewModalProps {
   isOpen: boolean
   onClose: () => void
   file: FileItem | null
+  isTrashView?: boolean
 }
 
 export function FilePreviewModal({
   isOpen,
   onClose,
   file,
+  isTrashView,
 }: FilePreviewModalProps) {
-  if (!file) return null
-  
-
   const [isError, setError] = useState(false)
-
   const { mutateAsync: downloadFile } = useDownloadFile()
-  //const { storage } = useStorageParam()
+  const { t } = useTranslation();
+
+  if (!file) return null
 
   const handleDownload = () => {
-   
     downloadFile({
       id: file.id,
       name: file.name,
@@ -46,120 +47,68 @@ export function FilePreviewModal({
         onClose()
       })
   }
-    const { t } = useTranslation();
 
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(file.url as string)
-      toast.success( t("assets.link_copied"), { duration: 2000 })
+      toast.success(t("assets.link_copied"), { duration: 2000 })
     } catch (_) {
       toast.error(t('common.failed_to_copy_link'), { duration: 2000 })
     }
   }
 
 
-  
 
- /* const renderPreview = () => {
-    if (!file) return null
+  const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
+  const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
+  const previewDropboxTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff']
 
-    const type =
-      storage === STORAGE_PROVIDERS.FILESENTRY
-        ? (file?.mimetype as string) || ''
-        : file.type.toLowerCase()
+  const ext = file.format?.toLowerCase() || ''
 
-    if (type.startsWith('image')) {
-      return (
-        <img
-          src={
-            file.thumbnail ||
-            '/placeholder.svg?height=400&width=600&query=file preview'
-          }
-          alt={file.name}
-          className='h-auto max-h-96 w-full object-contain'
-        />
-      )
+  // Default → icon or placeholder
+  let imageSrc =
+    fileIcons[ext] ||
+    'https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image'
+
+  let isValidImage = false
+  if (file.fromType === 'FENTRY') {
+    if (previewFentryTypes.includes(ext) && file.url) {
+      imageSrc = file.url
+      isValidImage = true
     }
-
-    if (type.startsWith('video')) {
-      return (
-        <video
-          controls
-          src={file.thumbnail} // fallback to actual file url
-          className='max-h-96 w-full rounded-lg bg-black'
-        />
-      )
+  } else if (file.fromType?.toUpperCase() === 'GDRIVE' || file.fromType?.toUpperCase() === 'GOOGLE_DRIVE') {
+    if ((previewGdriveTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
+      imageSrc = file.thumbnail
+      isValidImage = true
     }
-
-    if (type === 'application/pdf') {
-      return (
-        <iframe
-          src={file.thumbnail}
-          className='h-96 w-full rounded-lg bg-gray-50'
-          title={file.name}
-        />
-      )
+  } else if (file.fromType?.toUpperCase() === 'DROPBOX') {
+    if ((previewDropboxTypes.includes(ext) || file.type === 'Image') && file.thumbnail) {
+      imageSrc = file.thumbnail
+      isValidImage = true
     }
-
-    if (
-      type.includes('word') ||
-      type.includes('doc') ||
-      type.includes('officedocument')
-    ) {
-      return (
-        <div className='flex h-96 w-full flex-col items-center justify-center rounded-lg bg-gray-50'>
-          <FileText className='h-12 w-12 text-gray-500' />
-          <p className='mt-2 text-sm text-gray-600'>
-            {file.name} (DOCX preview not supported)
-          </p>
-        </div>
-      )
-    }
-
-    // Fallback for unknown formats
-    return (
-      <div className='flex h-96 w-full flex-col items-center justify-center rounded-lg bg-gray-50'>
-        <FileIcon className='h-12 w-12 text-gray-500' />
-        <p className='mt-2 text-sm text-gray-600'>{file.name}</p>
-      </div>
-    )
-  }*/
-
-    
-      const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
-      const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
-    
-      const ext = file.format?.toLowerCase() || ''
-    
-      // Default → icon or placeholder
-      let imageSrc =
-        fileIcons[ext] ||
-        'https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image'
-    
-      let isValidImage = false
-      if (file.fromType === 'FENTRY') {
-        if (previewFentryTypes.includes(ext) && file.url) {
-          imageSrc = file.url
-          isValidImage = true
-        }
-      } else if (file.fromType === 'GDRIVE') {
-        if (previewGdriveTypes.includes(ext) && file.thumbnail) {
-          imageSrc = file.thumbnail
-          isValidImage = true
-        }
-      }
+  }
 
 
-  const formattedDate = isValid(new Date(file.timestamp as string))
-    ? format(new Date(file.timestamp as string), 'MMM dd, yyyy hh:mm a').replace(/AM|PM/, (match) => match.toLowerCase())
+  const dateObj = file.timestamp ? new Date(file.timestamp) : null;
+  const isDateValid = dateObj && isValid(dateObj) && dateObj.getFullYear() > 1970;
+
+  const formattedDate = isDateValid
+    ? formatDate(file.timestamp as string)
     : 'N/A'
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent hideClose className='w-full max-w-4xl gap-0 p-0 max-h-[calc(100vh-100px)] overflow-auto'>
+      <DialogContent hideClose className='w-full max-w-4xl gap-0 p-0 max-h-[calc(100vh-100px)] overflow-hidden'>
         {/* Header */}
-        <DialogHeader className='flex flex-row items-center justify-between space-y-0 p-6 pb-4'>
-          <h2 className='text-xl font-semibold text-gray-900'>{file.name}</h2>
+        <DialogHeader className='flex flex-row items-center justify-between space-y-0 p-6 pb-4 overflow-hidden'>
+          <div className='flex items-center min-w-0 text-xl font-semibold text-gray-900'>
+            <span className="truncate">
+              {file.name.lastIndexOf('.') !== -1 ? file.name.substring(0, file.name.lastIndexOf('.')) : file.name}
+            </span>
+            <span className="whitespace-nowrap">
+              {file.name.lastIndexOf('.') !== -1 ? file.name.substring(file.name.lastIndexOf('.')) : ''}
+            </span>
+          </div>
           <Button
             variant='ghost'
             size='sm'
@@ -171,38 +120,40 @@ export function FilePreviewModal({
         </DialogHeader>
 
         {/* Preview */}
-       <div className='px-3 sm:px-6 pb-4 h-full overflow-hidden'>
-  <div className='relative overflow-hidden rounded-lg bg-gray-50 h-full'>
+        <div className='px-3 sm:px-6 pb-4 h-full overflow-hidden'>
+          <div className='relative overflow-hidden rounded-lg bg-gray-50 h-full'>
 
-    {isError ? (
-      <div className="h-full w-full object-cover"><ErrorFallback type={file.type} /></div>
-    ) : (
+            {isError ? (
+              <div className="h-full w-full object-cover"><ErrorFallback type={file.type} /></div>
+            ) : (
 
-      isValidImage ? (
- 
-        <img
-          src={imageSrc}
-          alt={file.name}
-          onError={() => setError(true)}
-          className="h-full w-auto m-auto object-cover"
-        />
-      ) : (
-       
-        <div className="h-50 w-50 p-2 flex items-center justify-center mx-auto">
-          <img
-            src={imageSrc}
-            alt={file.name}
-            onError={() => setError(true)}
-            className="w-30 object-cover"
-          />
+              isValidImage ? (
+
+                <img
+                  src={imageSrc}
+                  alt={file.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => setError(true)}
+                  className="h-full w-auto m-auto object-cover"
+                />
+              ) : (
+
+                <div className="h-50 w-50 p-2 flex items-center justify-center mx-auto">
+                  <img
+                    src={imageSrc}
+                    alt={file.name}
+                    referrerPolicy="no-referrer"
+                    onError={() => setError(true)}
+                    className="w-30 object-cover"
+                  />
+                </div>
+              )
+
+            )}
+
+
+          </div>
         </div>
-      )
-
-    )}
-
-
-  </div>
-</div>
 
 
         {/* File Info */}
@@ -233,6 +184,17 @@ export function FilePreviewModal({
             <Download className='h-4 w-4' />
             {t('common.download')}
           </Button>
+
+          {(file.fromType === 'GOOGLE_DRIVE' || (file.fromType === 'DROPBOX' && !isTrashView)) && (file.url) && (
+            <Button
+              variant='outline'
+              onClick={() => window.open(file.url, '_blank')}
+              className='flex items-center gap-2 bg-transparent'
+            >
+              <ExternalLink className='h-4 w-4' />
+              {t('email_template.preview')}
+            </Button>
+          )}
           <Button
             onClick={handleCopyLink}
             className='flex items-center gap-2 bg-blue-600 hover:bg-blue-700'

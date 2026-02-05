@@ -42,6 +42,7 @@ class CompanyController extends Controller
             //     return response()->json(['message' => 'You can not register company'], 400);
             // }
  
+            $request->merge(['timezone_id' => null]);
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'category_id', 'crm_type']);
             $ip = $request->ip();
           //  \Log::error('Company creation failed: ' . $companyData);
@@ -69,6 +70,11 @@ class CompanyController extends Controller
             ];
             if ($locationDetails) {
                 $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
+                
+                if (!$timezone) {
+                    $timezone = Timezone::where('name', 'UTC')->first();
+                }
+
                 $companyData['timezone_id'] = $timezone->id  ?? NULL;
                 $employeeData['timezone_id'] = $timezone->id  ?? NULL;
             }
@@ -195,8 +201,23 @@ public function list(Request $request): JsonResponse
                 'c.status',
                 'c.logo',
                 'r.name'
-            )
-            ->orderBy('c.created_at', 'desc');
+            );
+
+        $sortMap = [
+            'company_name' => 'c.name',
+            'company_email' => 'c.email',
+            'contact_person' => 'c.contact_person',
+            'mobile_number' => 'c.phone',
+            'reseller_name' => 'r.name',
+            'user_count' => 'employee_count',
+            'status' => 'c.status',
+            'created_at' => 'c.created_at',
+        ];
+
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortColumn = $sortMap[$sortBy] ?? 'c.created_at'; // Default to c.created_at if invalid key
+
+        $companiesQuery->orderBy($sortColumn, $request->get('sort_order', 'desc'));
 
         // Handle "all" limit
         if ($limit === 'all') {
@@ -430,22 +451,41 @@ public function createCompany(Request $request): JsonResponse
         // Add favicon path (not URL) to validated data
         $validated['favicon'] = $faviconPath;
  
-        // 🌍 Get location details from IP (optional)
+        // 🌍 Get location details from IP
         $ip = $request->ip();
+        
+        // Handle localhost or LAN IPs
+        if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.')) {
+            try {
+                $ipResponse = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(5)->get('https://api.ipify.org?format=json');
+                if ($ipResponse->ok()) {
+                    $ip = $ipResponse->json()['ip'] ?? $ip;
+                } else {
+                    $ip = getHostByName(getHostName());
+                }
+            } catch (\Exception $e) {
+                $ip = getHostByName(getHostName());
+            }
+        }
+
         $locationDetails = function_exists('getLocationDetailsBasesOnIP')
             ? getLocationDetailsBasesOnIP($ip)
             : null;
- 
-        // ✅ Try setting timezone from IP if not provided
-        if (
-            (!isset($validated['timezone_id']) || empty($validated['timezone_id'])) &&
-            $locationDetails &&
-            isset($locationDetails['timezone'])
-        ) {
+
+        $timezone = null;
+        if ($locationDetails && isset($locationDetails['timezone'])) {
             $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
-            if ($timezone && isset($timezone->id)) {
-                $validated['timezone_id'] = $timezone->id;
-            }
+        }
+
+        if (!$timezone) {
+            $timezone = Timezone::where('name', 'UTC')->first();
+        }
+
+        if ($timezone) {
+            $validated['timezone_id'] = $timezone->id;
+        } else {
+            // Final fallback to first record if UTC missing
+            $validated['timezone_id'] = Timezone::value('id');
         }
  
         // ✅ Fallback if still missing or invalid
@@ -589,7 +629,7 @@ public function updateCompany(Request $request, $id): JsonResponse
 
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|string|max:255',
-            'email' => 'sometimes|email|unique:companies,email,' . $id,
+            // 'email' => 'sometimes|email|unique:companies,email,' . $id,
             'phone' => 'sometimes|string|max:20',
             'address' => 'nullable|string',
            // 'identifier' => 'sometimes|string|unique:companies,identifier,' . $id . '|alpha_dash|max:50',
@@ -621,7 +661,7 @@ public function updateCompany(Request $request, $id): JsonResponse
 
         $data = [
             'name' => $validated['name'] ?? $company->name,
-            'email' => $validated['email'] ?? $company->email,
+            // 'email' => $validated['email'] ?? $company->email,
             'phone' => $validated['phone'] ?? $company->phone,
             'address' => $validated['address'] ?? $company->address,
             'country_code' => $validated['country_code'] ?? $company->country_code,
@@ -780,7 +820,71 @@ private function extractLogoPath($logoValue): string
 }
 
 
- 
+  public function getContacts($id): JsonResponse
+    {
+        try {
+            $company = MasterCompany::find($id);
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            $data = $this->tenantService->executeOnTenantDatabase($company, function() use ($company) {
+                // Temporarily switch default connection to tenant so Media model works
+                $default = config('database.default');
+                config(['database.default' => 'tenant']);
+
+                try {
+                    $contacts = \App\Models\Tenant\Contact::with('media')
+                        ->orderBy('created_at', 'desc')
+                        ->take(5)
+                        ->get();
+
+                    return $contacts->map(function($contact) use ($company) {
+                        $profileUrl = $contact->profile;
+                        
+                        // Fix for tenant profile picture URL path
+                        // Replace the tenant identifier in the path (whatever it currently is) with the correct target company identifier
+                        // Example: /storage/wrong-id/profile/ -> /storage/correct-id/profile/
+                        if ($profileUrl) {
+                             $profileUrl = preg_replace('/\/storage\/[^\/]+/', "/storage/{$company->identifier}", $profileUrl);
+                        }
+
+                        return [
+                            'id' => $contact->id,
+                            'name' => trim($contact->first_name . ' ' . ($contact->last_name ?? '')),
+                            'email' => $contact->email,
+                            'phone' =>  $contact->phone_no,
+                            'created_at' => $contact->created_at,
+                            'profile_picture' => $profileUrl
+                        ];
+                    });
+                } finally {
+                    config(['database.default' => $default]);
+                }
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Contacts retrieved successfully',
+                'data' => $data
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to fetch company contacts: ' . $e->getMessage(), ['company_id' => $id]);
+             return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch contacts',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+
 /**
  * ✅ Get company details by ID
  */
@@ -816,6 +920,7 @@ public function show($id): JsonResponse
                     'country_code' => $company->country_code,
                     'status' => $company->status,
                     'contact_person' => $company->contact_person,
+                    'reseller_id' => $company->reseller_id,
                     'timezone_id' => $company->timezone_id,
                     'database_name' => $company->database_name,
                     'gotincite_company_id' => $company->gotincite_company_id,
@@ -867,4 +972,64 @@ public function destroy($id): JsonResponse
     }
 }
  
+    public function getLoginUrl($id): JsonResponse
+    {
+        try {
+            $company = MasterCompany::find($id);
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            // Find the admin user in the tenant database
+            $userId = $this->tenantService->executeOnTenantDatabase($company, function() {
+                // Try to find a user with Super Admin role first
+                $admin = \App\Models\Tenant\Employee::whereHas('role', function($q) {
+                    $q->where('slug', 'super_admin');
+                })->where('is_active', true)->first();
+
+                // If no super admin, get the first active user
+                if (!$admin) {
+                     $admin = \App\Models\Tenant\Employee::where('is_active', true)->first();
+                }
+
+                return $admin ? $admin->id : null;
+            });
+
+            if (!$userId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No active user found for this company'
+                ], 404);
+            }
+
+            // Generate signed URL
+            // Point to the master API execution of magic-login
+            // The magic-login endpoint will handle the redirection
+            $url = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+                'magic.login',
+                now()->addMinutes(5),
+                [
+                    'user_id' => $userId, 
+                    'company_id' => $company->id
+                ]
+            );
+
+            return response()->json([
+                'success' => true,
+                'url' => $url
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to generate login URL: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to generate login URL',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }

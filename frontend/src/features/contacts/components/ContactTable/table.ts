@@ -1,4 +1,5 @@
 import { ContactList, FormattedContact } from "@/types/contact";
+import { formatDate } from "@/lib/utils";
 
 function capitalize(str: string): string {
     return str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : "";
@@ -10,13 +11,7 @@ function formatPhoneNumber(phone: string | undefined): string {
     return phone.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
 }
 
-// function formatDate(date: Date): string {
-//     return date.toLocaleDateString("en-US", {
-//         month: "short",
-//         day: "2-digit",
-//         year: "numeric",
-//     });
-// }
+
 
 
 export function transformContactData(rawData: ContactList[]): FormattedContact[] {
@@ -33,10 +28,10 @@ export function transformContactData(rawData: ContactList[]): FormattedContact[]
             // avatar: `https://i.pravatar.cc/40?u=${raw.id ?? index}`,
             avatar: raw?.agent?.profile_picture || '',
         },
-        date: raw.formatted_created_at || '',
+        date: formatDate(raw.created_at),
         privateProfile: raw.status === "PROTECT" ? true : false,
         priority: raw.priority,
         profile: raw.profile || '',
-        lastContacted: raw.formatted_last_contacted_at || ''
+        lastContacted: formatDate(raw.last_contacted_at)
     }));
 }

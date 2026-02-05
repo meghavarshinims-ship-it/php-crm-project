@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Link as Copy, NotebookText, Clock } from "lucide-react"
+import { NotebookText, Clock } from "lucide-react"
 import { format, parse } from "date-fns"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/tooltip"
 import CloseIcon from "@/assets/close.svg"
 import BellIcon from "@/assets/bell.svg"
+import CopyIcon from "@/assets/copy.svg"
 // import MeetingLinkIcon from "@/assets/link.svg"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
 import UsersIcon from "@/assets/users.svg"
@@ -67,6 +68,7 @@ interface Appointment {
     guest_list?: any[]
     guest_non_contacts?: string[]
     appointment_color?: string
+    appointment_source?: string
 }
 
 const getAppointmentById = async (id: string) => {
@@ -99,10 +101,10 @@ export default function ViewScheduleModal({
 
         navigator.clipboard.writeText(data.meeting_url)
             .then(() => {
-                toast.success(t('calendar.copy_success'), { duration: 2000 });
+                toast.success(t('calendar.copy_success'), { duration: 3000 });
             })
             .catch(() => {
-                toast.error(t('calendar.copy_error'), { duration: 2000 });
+                toast.error(t('calendar.copy_error'), { duration: 3000 });
             });
     };
 
@@ -112,7 +114,7 @@ export default function ViewScheduleModal({
             const startDate = parse(start, "MMM dd, yyyy hh:mm a", new Date())
             const endDate = parse(end, "MMM dd, yyyy hh:mm a", new Date())
             return (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 flex-wrap">
                     <div className="font-sm text-gray-600 whitespace-nowrap">{format(startDate, "dd MMM")}</div>
                     <span className="min-w-1 min-h-1 w-1 h-1 rounded-2xl bg-gray-500"></span>
                     <div className="font-sm text-gray-600 whitespace-nowrap">
@@ -333,7 +335,7 @@ export default function ViewScheduleModal({
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <Clock className="!h-3 !w-3 text-muted-foreground mt-0" />
                                         </div>
-                                        <label className="text-sm font-medium">{t("common.time")}:</label>
+                                        <label className="text-sm font-medium">{t("common.time")}</label>
                                     </div>
                                     <div className="min-w-0 w-full">
                                         <p className="text-sm text-gray-600 whitespace-pre-line leading-none">
@@ -343,6 +345,42 @@ export default function ViewScheduleModal({
                                 </div>
                             )}
 
+                            {data.appointment_source === "Task Creation" && (
+                                <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="24"
+                                                height="24"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="#4b5563"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                className="w-3.5 h-3.5 shrink-0"
+                                            >
+                                                <path d="M8 2v4"></path>
+                                                <path d="M12 2v4"></path>
+                                                <path d="M16 2v4"></path>
+                                                <rect width="16" height="18" x="4" y="4" rx="2"></rect>
+                                                <path d="M8 10h6"></path>
+                                                <path d="M8 14h8"></path>
+                                                <path d="M8 18h5"></path>
+                                            </svg>
+                                        </div>
+                                        <label className="text-sm font-medium">{t("common.source")}</label>
+                                    </div>
+                                    <div>
+                                        <div className="text-sm text-gray-600">
+                                            {t("calendar.created_from_task", "Created from Task")}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+
                             {(data.guest_list && data.guest_list?.length > 0 ||
                                 data.guest_non_contacts && data.guest_non_contacts?.length > 0) && (
                                     <div className="flex items-start md:items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
@@ -350,7 +388,11 @@ export default function ViewScheduleModal({
                                             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                                 <img src={UsersIcon} className="w-3 h-3" alt="Close" />
                                             </div>
-                                            <label className="text-sm font-medium">{t("calendar.guests")}</label>
+                                            <label className="text-sm font-medium">
+                                                {data.appointment_source === "Task Creation"
+                                                    ? t("common.contact", "Contact")
+                                                    : t("calendar.guests")}
+                                            </label>
                                         </div>
                                         <div className="flex flex-wrap gap-2 overflow-hidden">
                                             {data.guest_list?.map((guest: any, idx: number) => (
@@ -364,12 +406,16 @@ export default function ViewScheduleModal({
                                                         className="w-5 h-5 rounded-full"
                                                     /> */}
                                                     <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
-                                                        {guest.email.charAt(0).toUpperCase()}
+                                                        {((data.appointment_source === "Task Creation"
+                                                            ? guest?.name || guest?.email
+                                                            : guest?.email || guest?.name) || "?").charAt(0).toUpperCase()}
                                                     </div>
                                                     <span className="text-xs truncate ps-1 leading-normal">
                                                         {typeof guest === "string"
                                                             ? guest
-                                                            : guest?.email || guest?.name || "Unnamed Guest"}
+                                                            : (data.appointment_source === "Task Creation"
+                                                                ? guest?.name || guest?.email
+                                                                : guest?.email || guest?.name) || "Unnamed Guest"}
                                                     </span>
                                                 </div>
                                             ))}
@@ -377,7 +423,7 @@ export default function ViewScheduleModal({
                                     </div>
                                 )}
 
-                            {data.meeting_url && (
+                            {data.meeting_url && data.appointment_source !== "Task Creation" && (
                                 <div className="flex items-start md:items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
                                     <div className="flex items-center gap-2">
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -398,7 +444,7 @@ export default function ViewScheduleModal({
                                                 href={data.meeting_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="text-blue-600 text-sm underline truncate block"
+                                                className="text-blue-600 text-sm underline break-all"
                                             >
                                                 {data.meeting_url}
                                             </a>
@@ -409,7 +455,7 @@ export default function ViewScheduleModal({
                                                             onClick={handleCopy}
                                                             className="ml-1 cursor-pointer"
                                                         >
-                                                            <Copy className="w-[13px] h-[13px]" />
+                                                            <img src={CopyIcon} className="w-[13px] h-[13px] min-w-[13px] min-h-[13px]" alt="Copy" />
                                                         </div>
                                                     </TooltipTrigger>
 
@@ -424,7 +470,7 @@ export default function ViewScheduleModal({
                             )}
 
                             {data.meeting_location === "In Person" &&
-                                data.person_address && (
+                                data.person_address && data.appointment_source !== "Task Creation" && (
                                     <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
                                         <div className="flex items-center gap-2">
                                             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -490,6 +536,7 @@ export default function ViewScheduleModal({
                     isEditMode
                     appointmentId={appointmentId || ""}
                     editData={editData}
+                    appointmentSource={editData?.appointment_source || "Calendar Source"}
                     onReset={onReset}
                 />
             </DialogContent>

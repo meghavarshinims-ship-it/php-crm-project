@@ -23,7 +23,7 @@ import { AddFolderDialog } from './AddFolderDialog';
 import { CreateFieldDto, FieldType, FieldOption, CreateFolderFieldDto, Folder } from '../../types/custom-fields.types';
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
 import { useFolders } from '../../hooks/useFolders';
-import { Plus, GripVertical, Trash2 } from 'lucide-react';
+import { Plus, GripVertical, Trash2, AlertCircle } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 
 interface AddFieldDialogProps {
@@ -64,8 +64,16 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
 
   const selectedType = watch('field_type');
   const selectedObject = watch('object');
-  const { data: foldersData } = useFolders(1, { object: selectedObject }, { enabled: !!selectedObject });
+  const { data: foldersData } = useFolders(1, { type: selectedObject }, { enabled: !!selectedObject });
   const folders = foldersData as Folder[] | undefined;
+
+  // Reset folder selection when object (module) changes
+  useEffect(() => {
+    // If object changes and it's not the one from the selectedFolder prop, reset folder_id
+    if (selectedObject && (!selectedFolder || selectedObject !== selectedFolder.type)) {
+      setValue('folder_id', '', { shouldValidate: true });
+    }
+  }, [selectedObject, setValue, selectedFolder]);
 
   const [options, setOptions] = useState<FieldOption[]>([]);
 
@@ -90,6 +98,9 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
   };
 
   const onSubmit = async (data: CreateFieldDto) => {
+    const trimmedFieldName = data.field_name?.trim();
+    const trimmedPlaceholder = data.placeholder?.trim();
+
     const folderId = data.folder_id ? Number(data.folder_id) : folders?.[0]?.id;
 
     if (!folderId) {
@@ -112,12 +123,12 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
 
     const payload: CreateFolderFieldDto = {
       custom_folder_id: folderId,
-      key: data.field_name.toLowerCase().replace(/\s+/g, '_'),
-      label: data.field_name,
+      key: trimmedFieldName.toLowerCase().replace(/\s+/g, '_'),
+      label: trimmedFieldName,
       fields: {
-        label: data.field_name,
+        label: trimmedFieldName,
         input_type: mapInputType(data.field_type),
-        placeholder: data.placeholder,
+        placeholder: trimmedPlaceholder,
         required: data.is_required || false,
         value: "",
         industry_type: ["homeBuilder"],
@@ -140,22 +151,47 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto transition-all duration-300 bg-white sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto transition-all duration-300 bg-white sm:max-w-lg p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle>{t('custom_fields.dialog.new_field')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
+          {/* Hidden fields to validate Select values */}
+          <input
+            type="hidden"
+            {...register('field_type', { required: t('custom_fields.dialog.field_type_required') as string })}
+          />
+          <input
+            type="hidden"
+            {...register('object', { required: t('custom_fields.dialog.object_required') as string })}
+          />
+          <input
+            type="hidden"
+            {...register('folder_id', { required: t('custom_fields.dialog.folder_name_required') as string })}
+          />
+
           {/* Field Name */}
           <div className="space-y-2">
             <Label htmlFor="field_name">{t('custom_fields.form.field_name')} <span className='text-destructive'>*</span></Label>
             <Input
               id="field_name"
               placeholder={t('custom_fields.form.field_name_placeholder')}
-              {...register('field_name', { required: t('custom_fields.dialog.field_name_required') })}
+              {...register('field_name', {
+                required: t('custom_fields.dialog.field_name_required'),
+                validate: (v) =>
+                  (typeof v === 'string' && v.trim().length > 0) ||
+                  (t('custom_fields.dialog.field_name_required') as string),
+              })}
+              className={`
+                          ${errors.field_name ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                        `}
             />
             {errors.field_name && (
-              <p className="text-xs text-red-500">{errors.field_name.message}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.field_name.message}
+              </p>
             )}
           </div>
 
@@ -164,9 +200,9 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
             <Label htmlFor="field_type">{t('custom_fields.form.field_type')} <span className='text-destructive'>*</span></Label>
             <Select
               value={selectedType}
-              onValueChange={(v) => setValue('field_type', v as FieldType)}
+              onValueChange={(v) => setValue('field_type', v as FieldType, { shouldValidate: true, shouldDirty: true })}
             >
-              <SelectTrigger id="field_type" className='w-full'>
+              <SelectTrigger id="field_type" className={`w-full ${errors.field_type ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
                 <SelectValue placeholder={t('custom_fields.form.field_type_placeholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -177,13 +213,16 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
                 ))}
               </SelectContent>
             </Select>
+            {errors.field_type && (
+              <p className="text-xs text-red-500">{errors.field_type.message as string}</p>
+            )}
           </div>
 
           {/* Object Selection */}
           <div className="space-y-2">
             <Label htmlFor="object">{t('custom_fields.form.object')} <span className='text-destructive'>*</span></Label>
-            <Select value={selectedObject} onValueChange={(v) => setValue('object', v)}>
-              <SelectTrigger id="object" className='w-full'>
+            <Select value={selectedObject} onValueChange={(v) => setValue('object', v, { shouldValidate: true, shouldDirty: true })}>
+              <SelectTrigger id="object" className={`w-full ${errors.object ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -195,7 +234,10 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
               </SelectContent>
             </Select>
             {errors.object && (
-              <p className="text-xs text-red-500">{t('custom_fields.dialog.object_required')}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {t('custom_fields.dialog.object_required')}
+              </p>
             )}
           </div>
 
@@ -215,7 +257,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
             <Select
               value={watch('folder_id')}
               disabled={!selectedObject}
-              onValueChange={(v) => setValue('folder_id', v)}
+              onValueChange={(v) => setValue('folder_id', v, { shouldValidate: true, shouldDirty: true })}
             >
               <SelectTrigger id="folder_id" className='w-full'>
                 <SelectValue placeholder={t('custom_fields.form.target_folder_placeholder')} />
@@ -229,18 +271,32 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
               </SelectContent>
             </Select>
             {errors.folder_id && (
-              <p className="text-xs text-red-500">{t('custom_fields.dialog.folder_name_required')}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {t('custom_fields.dialog.folder_name_required')}
+              </p>
             )}
           </div>
 
           {/* Placeholder */}
           <div className="space-y-2">
-            <Label htmlFor="placeholder">{t('custom_fields.form.placeholder')}</Label>
+            <Label htmlFor="placeholder">{t('custom_fields.form.placeholder')} <span className='text-destructive'>*</span></Label>
             <Input
               id="placeholder"
               placeholder={t('custom_fields.form.placeholder_placeholder')}
-              {...register('placeholder')}
+              {...register('placeholder', {
+                required: t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }),
+                validate: (v) =>
+                  (typeof v === 'string' && v.trim().length > 0) ||
+                  (t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }) as string),
+              })}
+              className={`
+                          ${errors.placeholder ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                        `}
             />
+            {errors.placeholder && (
+              <p className="text-xs text-red-500">{errors.placeholder.message as string}</p>
+            )}
           </div>
 
           {/* Mandatory Checkbox */}
@@ -311,6 +367,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
       <AddFolderDialog
         open={isAddFolderOpen}
         onOpenChange={setAddFolderOpen}
+        defaultType={selectedObject}
       />
     </Dialog>
   );

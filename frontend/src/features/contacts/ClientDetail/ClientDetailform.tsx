@@ -54,7 +54,7 @@ import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore';
-import { getUserLocation } from '@/api/Employee';
+// import { getUserLocation } from '@/api/Employee';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -150,7 +150,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const country = null;
-    const [defaultCountry, setDefaultCountry] = useState<string>('in');
+    const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in');
 
     // Dynamic fields state
     const [customFields, setCustomFields] = useState<CustomField[]>([]);
@@ -271,19 +271,21 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
     // Removed unnecessary location call
     // Detect user's country
-    useEffect(() => {
-        const detectUserCountry = async () => {
-            try {
-                const res = await getUserLocation();
-                if (res?.country?.iso_code) {
-                    setDefaultCountry(String(res.country.iso_code).toLowerCase());
-                }
-            } catch (error) {
-                console.warn('Failed to detect user location', error);
-            }
-        };
-        detectUserCountry();
-    }, []);
+    // Removed unnecessary location call
+    // Detect user's country
+    // useEffect(() => {
+    //     const detectUserCountry = async () => {
+    //         try {
+    //             const res = await getUserLocation();
+    //             if (res?.country?.iso_code) {
+    //                 setDefaultCountry(String(res.country.iso_code).toLowerCase());
+    //             }
+    //         } catch (error) {
+    //             console.warn('Failed to detect user location', error);
+    //         }
+    //     };
+    //     detectUserCountry();
+    // }, []);
 
     // Populate form when contact data loads
     useEffect(() => {
@@ -296,6 +298,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             setProfileData({ name: fullName, profileUrl });
         }
 
+      
+
         // Populate custom_fields from contact data
         const customFieldsData: Record<string, any> = {};
 
@@ -304,9 +308,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         customFieldsData.last_name = contact.last_name || '';
         customFieldsData.email = contact.email || '';
         customFieldsData.phone_no = contact.phone_no || '';
-        customFieldsData.phone_number_country_code = contact.phone_number_country_code || '91';
+        customFieldsData.phone_number_country_code = contact.phone_number_country_code || localStorage.getItem('country_code')?.toLowerCase() || 'in';
         customFieldsData.home_phone_no = contact.home_phone_no || '';
-        customFieldsData.home_phone_number_country_code = contact.home_phone_number_country_code || '91';
+        customFieldsData.home_phone_number_country_code = contact.home_phone_number_country_code || localStorage.getItem('country_code')?.toLowerCase() || 'in';
         customFieldsData.gender = contact.gender?.toUpperCase() || '';
         customFieldsData.home_type = contact.home_type?.toUpperCase() || '';
         customFieldsData.intend_to_buy = contact.intend_to_buy || '';
@@ -404,19 +408,26 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (contact.state_id) {
             setSelectedStateId(contact.state_id);
         }
-        // const obj = contact.custom_fields;
-        // for (const key in obj) {
-        //     form.setValue(`${key}`, obj[key]);
-        // }
 
-        // Set all custom fields at once
-        const obj = contact?.custom_fields;
-        form.setValue(`custom_fields`, customFieldsData);
+        // Merge contact.custom_fields into customFieldsData
+        const obj = contact?.custom_fields || {};
         for (const key in obj) {
-            form.setValue(`custom_fields.${key}`, obj[key] as any);
+            if (obj.hasOwnProperty(key)) {
+                customFieldsData[key] = obj[key];
+            }
         }
 
-    }, [contact]);
+        // Use reset to properly initialize form with all values
+        // This ensures all fields are populated correctly, especially on first load
+        // We wait for customFields.length to ensure metadata is loaded before setting values
+        form.reset({
+            custom_fields: customFieldsData
+        }, {
+            keepDefaultValues: false,
+            keepValues: false
+        });
+
+    }, [contact, customFields.length]);
 
     // Separate effect to ensure tags update when contact.tags changes
     const tagsKey = useMemo(() => {
@@ -519,9 +530,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         updateProfilePictureMutation.mutate(
             { contactId: normalizedContactId, data: { file, type: "Update" } },
             {
-                onSuccess: (_) => {
+                onSuccess: async (_) => {
+                    await queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
                     toast.success('Profile picture updated successfully', { duration: 3000 });
-                    queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
@@ -1096,6 +1107,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 collapsedAll={collapsedAll}
                 setCollapsedAll={setCollapsedAll}
                 onProfileUpload={handleProfileUpload}
+                isUploading={updateProfilePictureMutation.isPending}
             />
 
             {/* Icons Row */}

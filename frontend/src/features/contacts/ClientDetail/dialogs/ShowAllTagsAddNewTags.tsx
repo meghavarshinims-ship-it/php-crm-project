@@ -123,7 +123,7 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
                         {tags.length > 0 && t('contact.all_tags_listed_below')}
                     </DialogDescription>
                 </DialogHeader>
-                <div className="flex items-center flex-wrap gap-4 max-h-[250px] min-h-[55px] overflow-y-auto">
+                <div className="flex items-center flex-wrap gap-2 sm:gap-3 max-h-[250px] min-h-[80px] overflow-y-auto">
                     {tags.map((tag, i) => (
                         <span
                             key={i}

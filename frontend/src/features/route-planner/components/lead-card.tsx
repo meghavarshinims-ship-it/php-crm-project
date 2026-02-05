@@ -121,9 +121,10 @@ export function LeadCard({
             {/* Dynamic Status Badge (Inline) */}
             {(() => {
               // Check for valid coordinates
-              const lat = Number(lead.lat)
-              const lng = Number(lead.lng)
-              const hasValidCoords = !isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0
+              const hasValidCoords =
+                lead.lat !== null && lead.lng !== null &&
+                !isNaN(Number(lead.lat)) && !isNaN(Number(lead.lng)) &&
+                Number(lead.lat) !== 0 && Number(lead.lng) !== 0
               const isUnlocatable = !hasValidCoords
 
               if (isUnlocatable) {
@@ -144,7 +145,7 @@ export function LeadCard({
               }
 
               // Display distance from user if available (for nearby results)
-              if (userLocation && typeof userLocation.lat === 'number') {
+              if (userLocation && typeof userLocation.lat === 'number' && lead.lat !== null && lead.lng !== null) {
                 const dist = calculateEuclideanDistance(
                   userLocation.lat,
                   userLocation.lng,

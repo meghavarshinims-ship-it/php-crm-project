@@ -4,7 +4,6 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { addWhatsappPhoneNumber } from "@/api/whatsappphone";
 import WarningIcon from "@/assets/whatsappNumber/alert-triangle.svg";
 import LockIcon from "@/assets/whatsappNumber/lock.svg";
-import { getUserLocation } from '@/api/Employee';
 // import GlobalIcon from "@/assets/whatsappNumber/globe-02.svg";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
@@ -47,7 +46,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
     const [phoneNumber, setPhoneNumber] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
-    const [defaultCountry, setDefaultCountry] = useState<string>('in')
+    const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
     // const formatPhoneNumber = (value: string): string => {
     //     const cleaned = value.replace(/\D/g, '');
@@ -145,18 +144,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
     };
 
     useEffect(() => {
-        const detectUserLocation = async () => {
-            try {
-                const res = await getUserLocation()
-                if (res?.country?.iso_code) {
-                    setDefaultCountry(String(res.country.iso_code).toLowerCase())
-                }
-            } catch (error) {
-                console.warn('Failed to detect user location', error)
-                setDefaultCountry('in')
-            }
-        }
-        detectUserLocation()
+       // Effect removed; country code is now synchronous
     }, [])
 
 

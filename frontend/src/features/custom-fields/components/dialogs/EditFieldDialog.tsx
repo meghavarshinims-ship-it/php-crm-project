@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
 import { useEditFieldStore } from '../../store/edit-field.store';
-import { Plus, GripVertical, Trash2 } from 'lucide-react';
+import { Plus, GripVertical, Trash2, AlertCircle } from 'lucide-react';
 
 export function EditFieldDialog() {
     const { t } = useTranslation();
@@ -96,17 +96,20 @@ export function EditFieldDialog() {
     const onSubmit = async (data: any) => {
         if (!editingField) return;
 
+        const trimmedLabel = (data.label ?? '').toString().trim();
+        const trimmedPlaceholder = (data.placeholder ?? '').toString().trim();
+
         const inputType = editingField.fields?.input_type || 'text';
         const needsOptions = ['select', 'radio', 'checkbox'].includes(inputType);
 
         // Construct update payload with deletable property
         const payload = {
             id: editingField.id, // Using string or number ID
-            label: data.label,
+            label: trimmedLabel,
             fields: {
                 ...editingField.fields,
-                label: data.label,
-                placeholder: data.placeholder,
+                label: trimmedLabel,
+                placeholder: trimmedPlaceholder,
                 required: data.required,
                 options: needsOptions ? options.filter(opt => opt.trim()) : undefined
             },
@@ -142,13 +145,25 @@ export function EditFieldDialog() {
 
                     {/* Field Label */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-label">{t('custom_fields.form.field_label')} <span className='text-destructive -ml-1.5'>*</span></Label>
+                        <Label htmlFor="edit-label">{t('custom_fields.form.field_label')} <span className='text-destructive'>*</span></Label>
                         <Input
                             id="edit-label"
-                            {...register('label', { required: t('custom_fields.dialog.label_required') })}
+                            placeholder={t('custom_fields.form.field_name_placeholder')}
+                            {...register('label', {
+                                required: t('custom_fields.dialog.label_required'),
+                                validate: (v: any) =>
+                                    (typeof v === 'string' && v.trim().length > 0) ||
+                                    (t('custom_fields.dialog.label_required') as string),
+                            })}
+                            className={`
+                                        ${errors.label ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                                    `}
                         />
                         {errors.label && (
-                            <p className="text-xm text-red-500">{errors.label.message as string}</p>
+                            <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.label.message as string}
+                            </p>
                         )}
                     </div>
 
@@ -165,11 +180,26 @@ export function EditFieldDialog() {
 
                     {/* Placeholder */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-placeholder">{t('custom_fields.form.placeholder')}  <span className='text-destructive -ml-1.5'>*</span></Label>
+                        <Label htmlFor="edit-placeholder">{t('custom_fields.form.placeholder')}  <span className='text-destructive'>*</span></Label>
                         <Input
                             id="edit-placeholder"
-                            {...register('placeholder')}
+                            {...register('placeholder', {
+                                required: t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }),
+                                validate: (v: any) =>
+                                    (typeof v === 'string' && v.trim().length > 0) ||
+                                    (t('custom_fields.dialog.placeholder_required', { defaultValue: 'Placeholder is required' }) as string),
+                            })}
+                            placeholder={t('custom_fields.form.placeholder_placeholder')}
+                            className={`
+                                        ${errors.placeholder ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                                    `}
                         />
+                        {errors.placeholder && (
+                            <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                <AlertCircle className='h-4 w-4' />
+                                {errors.placeholder.message as string}
+                            </p>
+                        )}
                     </div>
 
                     {/* Options */}
