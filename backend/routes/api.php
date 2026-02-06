@@ -105,6 +105,7 @@ use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\ResellerController;
 use App\Http\Controllers\Api\StripeConnectController;
+use App\Http\Controllers\Api\Stripe\StripeController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\InvoiceController;
 
@@ -125,15 +126,18 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SavedRouteController;
 use App\Http\Controllers\Api\Customfields\CustomFolderController;
 use App\Http\Controllers\Api\Customfields\CustomFolderFieldController;
+use App\Http\Controllers\Api\Pricing\PlanController;
+use App\Http\Controllers\Api\Pricing\TimePeriodController;
+use App\Http\Controllers\Api\Pricing\PlanPriceController;
+use App\Http\Controllers\Api\Pricing\FeatureSectionController;
+use App\Http\Controllers\Api\Pricing\FeatureController;
+use App\Http\Controllers\Api\Pricing\PlanFeatureController;
 
 
 
 Route::get('/test', function (Request $request) {
-    return response()->json([
-        'success' => true,
-        'message' => 'API works',
-
-    ]);
+    Route::get('/payment/success', [StripeController::class, 'paymentSuccess']);
+    Route::get('/payment/cancel', [StripeController::class, 'paymentCancel']);
 });
 
 
@@ -321,6 +325,20 @@ Route::prefix('v1')->group(function () {
     // Categories
     //----------------------------------
     Route::apiResource('categories', CategoryController::class);
+
+    // Pricing System
+    //----------------------------------
+    Route::apiResource('plans', PlanController::class);
+    Route::apiResource('time-periods', TimePeriodController::class);
+    Route::apiResource('plan-prices', PlanPriceController::class);
+    Route::apiResource('feature-sections', FeatureSectionController::class);
+    Route::apiResource('features', FeatureController::class);
+    Route::apiResource('plan-features', PlanFeatureController::class);
+
+    // Pricing API Endpoints
+    Route::get('pricing', [\App\Http\Controllers\Api\Pricing\PricingController::class, 'index']);
+    Route::get('pricing/{id}', [\App\Http\Controllers\Api\Pricing\PricingController::class, 'show']);
+    Route::post('pricing/calculate', [\App\Http\Controllers\Api\Pricing\PricingController::class, 'calculatePrice']);
 
     // after login
     Route::prefix('workspace')->group(function () {
@@ -1359,6 +1377,20 @@ Route::prefix('v1')->group(function () {
         Route::patch('gallery-categories/{id}/mark-default', [GalleryCategoryController::class, 'markAsDefault']);
         Route::patch('gallery-categories/{id}/mark-non-default', [GalleryCategoryController::class, 'markAsNonDefault']);
 
+        // Stripe Payment routes
+        Route::prefix('stripe')
+            ->group(function () {
+                Route::get('/config', [StripeController::class, 'config']);
+                Route::post('/payment-intents', [StripeController::class, 'createPaymentIntent']);
+                Route::post('/payment-intents/confirm', [StripeController::class, 'confirmPayment']);
+                Route::get('/payment-intents/details', [StripeController::class, 'getPaymentIntentDetails']);
+                Route::post('/refunds', [StripeController::class, 'createRefund']);
+                Route::post('/customers', [StripeController::class, 'createCustomer']);
+                Route::post('/checkout/session', [StripeController::class, 'createCheckoutSession']);
+                Route::post('/payments/capture', [StripeController::class, 'capturePayment']);
+                Route::post('/payments/cancel', [StripeController::class, 'cancelPayment']);
+                Route::get('/sessions/details', [StripeController::class, 'getSessionDetails']);
+            });
         // Stripe Connect routes
         Route::prefix('stripe')
             ->group(function () {
@@ -1471,10 +1503,13 @@ Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
 
+// Stripe Payment Success/Cancel (no auth required - called from Stripe redirect)
+Route::prefix('v1/stripe')->group(function () {
+    Route::get('/payment/success', [StripeController::class, 'paymentSuccess']);
+    Route::get('/payment/cancel', [StripeController::class, 'paymentCancel']);
+});
 
 
-// Stripe webhook (no auth required, signature verification in controller)
-Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
 
 // Facebook Integration Routes
 Route::prefix('facebook')->group(function () {
