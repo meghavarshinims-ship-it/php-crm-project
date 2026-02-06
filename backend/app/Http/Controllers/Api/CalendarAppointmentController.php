@@ -333,15 +333,22 @@ class CalendarAppointmentController extends Controller
 
             // Create Google Calendar event if integration exists
             try {
+                Log::info("Attempting to create Google Calendar event for Appointment ID: {$appointment->id}");
                 $googleEventId = $this->createGoogleCalendarEvent($appointment);
+                
                 if ($googleEventId) {
+                    Log::info("Google Event Created. ID: {$googleEventId}. Saving to DB...");
                     $appointment->google_event_id = $googleEventId;
                     $appointment->save();
+                    Log::info("Appointment ID {$appointment->id} successfully updated with Google Event ID.");
+                } else {
+                    Log::info("Google Event Creation returned null/empty for Appointment ID: {$appointment->id}");
                 }
             } catch (\Exception $googleException) {
-                Log::warning('Failed to create Google Calendar event', [
+                Log::error('Failed to create/save Google Calendar event', [
                     'appointment_id' => $appointment->id,
-                    'error' => $googleException->getMessage()
+                    'error' => $googleException->getMessage(),
+                    'trace' => $googleException->getTraceAsString()
                 ]);
                 // Continue even if Google Calendar event creation fails
             }
@@ -376,6 +383,7 @@ class CalendarAppointmentController extends Controller
     public function bookEventAppointment(CalendarAppointmentRequest $request)
     {
         try {
+            Log::info("bookEventAppointment: Called with data", $request->all());
             $validated = $request->validated();
 
             $calendarId = $validated['calendar_id'];
@@ -474,17 +482,22 @@ class CalendarAppointmentController extends Controller
 
             if($meetingPlatform == 'google'){
                 try {
+                    Log::info("bookEventAppointment: Attempting to create Google Event (New) for Appointment ID: {$appointment->id}");
                     $googleEventId = $this->createGoogleCalendarEventNew($appointment);
                     
                     if ($googleEventId) {
+                        Log::info("bookEventAppointment: Google Event Created. ID: " . ($googleEventId['id'] ?? 'N/A'));
                         
                         $appointment->google_event_id = $googleEventId['id'];
 
                         $appointment->meeting_url = $googleEventId['meet_link'];
                         $appointment->save();
+                        Log::info("bookEventAppointment: Apppointment updated with Google ID.");
+                    } else {
+                         Log::info("bookEventAppointment: Google Event returned null.");
                     }
                 } catch (\Exception $googleException) {
-                    Log::warning('Failed to create Google Calendar event', [
+                    Log::error('Failed to create Google Calendar event (bookEvent)', [
                         'appointment_id' => $appointment->id,
                         'error' => $googleException->getMessage()
                     ]);
@@ -2805,12 +2818,19 @@ class CalendarAppointmentController extends Controller
             if ($excludeProvider !== 'google') {
                 // Check if already synced (prevent duplicates if logic changes)
                 if (!$appointment->google_event_id) {
+                    Log::info("syncToDefaultCalendar: Attempting to sync Appointment {$appointment->id} to Google Default.");
                     // Invite guests if Zoom/Custom, otherwise (Teams) silent sync
                     $googleId = $this->addEventToGoogleCalendar($appointment, $shouldInvite);
                     if ($googleId) {
+                        Log::info("syncToDefaultCalendar: Google Event created: {$googleId}. Saving...");
                         $appointment->google_event_id = $googleId;
                         $appointment->save();
+                        Log::info("syncToDefaultCalendar: Saved Google ID.");
+                    } else {
+                        Log::info("syncToDefaultCalendar: Failed to create Google Event (returned null).");
                     }
+                } else {
+                     Log::info("syncToDefaultCalendar: Appointment {$appointment->id} already has google_event_id: {$appointment->google_event_id}. Skipping.");
                 }
             }
             return; // Prefer sync to one default calendar
