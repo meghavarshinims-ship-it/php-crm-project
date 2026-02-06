@@ -635,7 +635,7 @@
     "add_tag": "  Add",
     "tags_required": "Tag name is required",
     "tags_max_length": "Maximum 25 characters allowed",
-    "enter_tag_name": "Enter tag name",
+    "enter_tag_name": "Enter Tag Name",
     "add_new_source": "Add New Source",
     "create_new_source": " Create a new source",
     "new_source": "Source",
@@ -840,7 +840,7 @@
         "no_notes_title": "No notes yet",
         "no_notes_description": "Add a note to capture your thoughts or updates.",
         "add_notes_title": "Add Note",
-        "enter_notes_placeholder": "Enter your note here...",
+        "enter_notes_placeholder": "Enter Your Note Here...",
         "notes_title": "Note",
         "update_notes_title": "Update Note"
       },
@@ -3140,6 +3140,7 @@
       "email_required": "Primary email is required.",
       "opportunity_required": "      Opportunity name is required",
       "stage_required": "Stage name is required",
+      "status_required": "Status is required",
       "owner_required": "  Owner name is required.",
       "pipeline_required": "Pipeline name is required",
       "contact_select": " Select Contact",
@@ -3242,6 +3243,7 @@
       "add_task": "Add Task",
       "opportunity_name_required": "Opportunity Name is required",
       "stage_required": "Stage is required",
+      "status_required": "Status is required",
       "valid_stage": "Please select a valid stage",
       "placeholder_followers": "Select Followers",
       "placeholder_business": "Enter Business ",
@@ -3309,7 +3311,7 @@
       "add_note": "Add Note",
       "discard": "Discard",
       "note": "Note",
-      "placeholder_note": "Enter your note here...",
+      "placeholder_note": "Enter Your Note Here...",
       "smart_assist": "Smart Assist",
       "adding": "Adding...",
       "update_note": "Update Note",
@@ -3972,6 +3974,7 @@
     "common": {
       "connected_successfully": "Integration connected successfully!",
       "connection_failed": "Connection failed",
+      "connected_successfully": "Connected successfully",
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
       "disconnected_all_successfully": "Signed out from all accounts",
@@ -4054,7 +4057,9 @@
       "description": "Connect Google Maps to visualize lead locations and optimize your routes.",
       "connect_title": "Connect Google Maps",
       "connect_description": "Connect Google Maps to visualize lead locations and optimize your routes.",
-      "api_key": "Google Maps API Key"
+      "api_key": "Google Maps API Key",
+      "disconnect_warning": "Disconnecting from Google Maps will remove the lead location and route optimization features from the CRM. Are you sure you want to disconnect from Google Maps?",
+      "disconnect": "Disconnect"
     },
     "shopify": {
       "name": "Shopify",

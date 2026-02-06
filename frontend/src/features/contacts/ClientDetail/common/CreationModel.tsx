@@ -17,7 +17,7 @@ import jpgIcon from "@/assets/JPG.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
-import { CalendarIcon, ChevronsUpDown, Clock, Loader2, Trash2 } from "lucide-react";
+import { AlertCircle, CalendarIcon, ChevronsUpDown, Clock, Loader2, Trash2 } from "lucide-react";
 import { useParams } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -712,7 +712,18 @@ export const fetchDefaultCalendar = async (assignedTo: string) => {
         return null
     }
 }
-export function TaskDatePicker({ taskReq, setTaskReq }: any) {
+// export function TaskDatePicker({ taskReq, setTaskReq }: any) {
+export function TaskDatePicker({
+    taskReq,
+    setTaskReq,
+    error,
+    onValid
+}: {
+    taskReq: any
+    setTaskReq: any
+    error?: string
+    onValid?: () => void
+}) {
     const today = new Date()
     const [open, setOpen] = useState(false)
 
@@ -757,6 +768,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                 due_date: formatted,
             }))
 
+            onValid?.()
             setCurrentMonth(selected)
         }
 
@@ -794,7 +806,9 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                                 value={formattedDate}
                                 readOnly
                                 onClick={() => setOpen(true)}
-                                className="w-full cursor-pointer pr-10 text-xs text-gray-600"
+                                className={`w-full cursor-pointer pr-10 text-xs text-gray-600
+                                    ${error ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                                `}
                             />
                             <CalendarIcon
                                 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 cursor-pointer"
@@ -846,10 +860,11 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
 }
 type TimePickerProps = {
     label?: string
-    value?: string // Format: "HH:MM" (24-hour)
+    value?: string
     onChange?: (time: string) => void
-    disabled?: boolean        // ⬅ add this
-    startTimeForValidation?: string;
+    disabled?: boolean
+    startTimeForValidation?: string
+    error?: string
 }
 
 export function TimePicker({
@@ -857,7 +872,8 @@ export function TimePicker({
     value,
     onChange,
     disabled,
-    startTimeForValidation
+    startTimeForValidation,
+    error,
 }: TimePickerProps) {
     const [open, setOpen] = useState(false)
     const [selectedHour, setSelectedHour] = useState("00")
@@ -966,8 +982,10 @@ export function TimePicker({
                 ref={buttonRef}
                 disabled={disabled}
                 onClick={() => !disabled && setOpen(!open)}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-md border border-gray-300 ring-gray-400
-        ${disabled ? "bg-gray-100 text-gray-400 cursor-not-allowed" : ""}`}
+                className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-md border
+                    ${error ? "border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : "border-gray-300"}
+                    ${disabled ? "bg-gray-100 text-gray-400 cursor-not-allowed" : ""}
+                `}
             >
 
                 <div className="flex items-center gap-2 text-gray-600">
@@ -976,6 +994,12 @@ export function TimePicker({
                 </div>
                 <ChevronsUpDown className="h-4 w-4 text-gray-400" />
             </button>
+            {error && (
+                <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                    <AlertCircle className="h-4 w-4" />
+                    {error}
+                </p>
+            )}
 
             {open && (
                 <div
@@ -1169,12 +1193,39 @@ const TaskModel = ({
         }
     }, [editMode, taskData]);
 
+    type TaskErrors = {
+        assigned_to?: string
+        start_date?: string
+        title?: string
+        description?: string
+        start_time?: string
+        end_time?: string
+    }
+    const [errors, setErrors] = useState<TaskErrors>({})
+
+    const setFieldError = (field: keyof TaskErrors, message?: string) => {
+        setErrors(prev => ({
+            ...prev,
+            [field]: message
+        }))
+    }
 
     const handleAddTask = async () => {
-        if (!taskReq.title || taskReq.title.trim() === '') return toast.error('Please enter title', { duration: 3000 })
-        if (!textRef.current || textRef.current.textContent?.trim() === '') return toast.error('Please enter description', { duration: 3000 })
-        if (!taskReq.start_date) return toast.error("Please select date", { duration: 3000 })
-        if (!taskReq.assigned_to) return toast.error("Please assign to an employee", { duration: 3000 })
+        const newErrors: TaskErrors = {}
+
+        // if (!taskReq.assigned_to) return toast.error("Please assign to an employee", { duration: 3000 })
+        // if (!taskReq.start_date) return toast.error("Please select date", { duration: 3000 })
+        // if (!taskReq.title || taskReq.title.trim() === '') return toast.error('Please enter title', { duration: 3000 })
+        // if (!textRef.current || textRef.current.textContent?.trim() === '') return toast.error('Please enter description', { duration: 3000 })
+        if (!taskReq.assigned_to) newErrors.assigned_to = 'Please assign to an employee'
+        if (!taskReq.start_date) newErrors.start_date = 'Please select date'
+        if (!taskReq.title.trim()) newErrors.title = 'Please enter title'
+        if (!textRef.current?.textContent?.trim()) newErrors.description = 'Please enter description'
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors)
+            return
+        }
+        
         const startTime = extractTime(taskReq.slot.start_time);
         const endTime = extractTime(taskReq.slot.end_time);
         if (startTime && endTime) {
@@ -1408,11 +1459,12 @@ const TaskModel = ({
                             ...prev,
                             assigned_to: value
                         }))
+                        setFieldError('assigned_to', value ? undefined : 'Please assign to an employee')
                     }}
                     placeholder={t("contact.details.task_tab.select_employee")}
                     searchPlaceholder={t("contact.details.task_tab.search_employee")}
                     emptyMessage={t("contact.details.task_tab.no_employees_found")}
-                    className={cn('w-full')}
+                    className={cn(`w-full ${errors.assigned_to ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`)}
                     onSearch={async (value) => {
                         setTeamMemberSearch(value)
                         return []
@@ -1426,12 +1478,19 @@ const TaskModel = ({
                     isLoading={teamMemberLoading}
                     debounceMs={300}
                 />
+                {errors.assigned_to && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.assigned_to}
+                    </p>
+                )}
             </div>
             <div className="flex flex-col w-full gap-2 sm:flex-row sm:items-center">
-                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
+                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} error={errors.start_date} onValid={() => setFieldError('start_date')}/>
                 <TimePicker
                     label={t("contact.details.task_tab.start_time")}
                     value={taskReq.slot.start_time}
+                    error={errors.start_time}
                     onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
@@ -1442,7 +1501,11 @@ const TaskModel = ({
                             ...prev,
                             slot: { start_time: time, end_time: endTime }
                         }));
+                        // setFieldError('start_time', time ? undefined : 'Please select start time')
+                        setFieldError('start_time')
+                        setFieldError('end_time')
                     }}
+                    
 
                 />
 
@@ -1512,12 +1575,23 @@ const TaskModel = ({
                 <Input
                     placeholder={t("contact.details.task_tab.enter_title")}
                     value={taskReq.title}
-                    onChange={(e) => setTaskReq((prev) => ({ ...prev, title: e.target.value }))}
+                    onChange={(e) => {
+                        const value = e.target.value
+                        setTaskReq(prev => ({ ...prev, title: value }))
+                        setFieldError('title', value.trim() ? undefined : 'Please enter title')
+                    }}
+                    className={`w-full ${errors.title ? "border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                 />
+                {errors.title && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.title}
+                    </p>
+                )}
             </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg mb-1">{t("contact.details.task_tab.description")} <span className="text-red-500">*</span></p>
-                <div className="border border-[#CBD5E1] rounded-md p-2">
+                <div className={`border border-[#CBD5E1] rounded-md p-2 ${errors.description ? "border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}>
                     <div
                         ref={textRef}
                         // onInput={(e: React.FormEvent<HTMLDivElement>) =>
@@ -1537,8 +1611,10 @@ const TaskModel = ({
                             if (!cleaned) {
                                 el.innerHTML = "";
                                 setBodyText("");
+                                setFieldError('description', 'Please enter description')
                             } else {
                                 setBodyText(html);
+                                setFieldError('description')
                             }
                         }}
                         contentEditable
@@ -1572,6 +1648,12 @@ const TaskModel = ({
 
                     <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
                 </div>
+                {errors.description && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.description}
+                    </p>
+                )}
             </div>
 
             <div className="flex justify-end gap-3 mb-4">

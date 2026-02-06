@@ -22,9 +22,14 @@ class GoogleCalendarWebhookController extends Controller
         $channelId = $request->header('X-Goog-Channel-ID');
         $resourceState = $request->header('X-Goog-Resource-State');
 
-        Log::info("Google Webhook Received", ['channel_id' => $channelId, 'state' => $resourceState]);
+        Log::info("Google Webhook Hit: Start", [
+            'channel_id' => $channelId, 
+            'state' => $resourceState, 
+            'headers' => $request->headers->all()
+        ]);
 
         if ($resourceState === 'sync') {
+             Log::info("Google Webhook: Sync request received. Returning 200 OK.");
              return response('Sync OK', 200);
         }
 
@@ -36,6 +41,9 @@ class GoogleCalendarWebhookController extends Controller
                  Config::set('database.connections.tenant.database', $company->database_name);
                  DB::purge('tenant');
                  DB::reconnect('tenant');
+                 Log::info("Google Webhook: Switched to tenant DB", ['tenant' => $tenantIdentifier]);
+             } else {
+                 Log::error("Google Webhook: Tenant not found", ['tenant' => $tenantIdentifier]);
              }
         }
 
@@ -46,14 +54,21 @@ class GoogleCalendarWebhookController extends Controller
             ->first();
 
         if (!$integration) {
-            Log::warning("Google Webhook: No integration found for channel " . $channelId);
-            return response()->json(['message' => 'Channel not found'], 404);
+            Log::warning("Google Webhook: No integration found for channel $channelId");
+            return response()->json(['status' => 'ignored'], 200);
         }
+        
+        Log::info("Google Webhook: Found Integration", [
+            'integration_row_id' => $integration->id,
+            'user_id' => $integration->master_id,
+            'channel_id' => $channelId
+        ]);
 
         // Decrypt watch data
         try {
             $watchData = json_decode(Crypt::decryptString($integration->value), true);
         } catch (\Exception $e) {
+            Log::error("Google Webhook: Failed to decrypt integration value");
             return response()->json(['message' => 'Invalid integration data'], 500);
         }
 
@@ -71,12 +86,14 @@ class GoogleCalendarWebhookController extends Controller
         }
         
         if (!$credsIntegration) {
+             Log::error("Google Webhook: Credentials integration not found for user", ['user_id' => $userId]);
              return response()->json(['message' => 'Credentials not found'], 404);
         }
 
         // Setup Client
         $client = $this->getClient($credsIntegration);
         if (!$client) {
+             Log::error("Google Webhook: Failed to initialize Google Client");
              return response()->json(['message' => 'Failed to initialize client'], 500);
         }
         $service = new GoogleService($client);
@@ -88,6 +105,9 @@ class GoogleCalendarWebhookController extends Controller
         ];
         if ($syncToken) {
             $params['syncToken'] = $syncToken;
+            Log::info("Google Webhook: Fetching events with syncToken", ['syncToken' => $syncToken]);
+        } else {
+            Log::info("Google Webhook: No syncToken, performing full sync");
         }
 
         try {
@@ -106,15 +126,19 @@ class GoogleCalendarWebhookController extends Controller
         }
 
         $nextSyncToken = $events->getNextSyncToken();
+        $items = $events->getItems();
+
+        Log::info("Google Webhook: Found " . count($items) . " changed items");
 
         // Process Items
-        foreach ($events->getItems() as $event) {
+        foreach ($items as $event) {
             $this->processEvent($event);
         }
 
         // Update Sync Token
         $watchData['syncToken'] = $nextSyncToken;
         $integration->update(['value' => Crypt::encryptString(json_encode($watchData))]);
+        Log::info("Google Webhook: Updated syncToken", ['nextSyncToken' => substr($nextSyncToken, 0, 10) . '...']);
 
         return response('OK', 200);
     }
@@ -123,11 +147,33 @@ class GoogleCalendarWebhookController extends Controller
         $googleId = $googleEvent->getId();
         $status = $googleEvent->getStatus(); // confirmed, tentative, cancelled
 
+        Log::info("Google Webhook: Processing Event", ['google_id' => $googleId, 'status' => $status]);
+
         // Find associated CRM appointment
         $appointment = CalendarAppointment::where('google_event_id', $googleId)->first();
 
+        // 2. Handle Recurring Events: Google sends ID_TIMESTAMP (e.g., abc_20230101)
+        // If exact match fails, try stripping the suffix to find the Master event
+        if (!$appointment && strpos($googleId, '_') !== false) {
+            $parts = explode('_', $googleId);
+            // The last part is usually the timestamp, everything before is the ID
+            // BUT, safe way is to take everything before the LAST underscore
+            array_pop($parts); 
+            $baseId = implode('_', $parts);
+            
+            Log::info("Google Webhook: Exact match failed. Searching for Base ID: {$baseId} (Original: {$googleId})");
+
+            $appointment = CalendarAppointment::where('google_event_id', $baseId)->first();
+            if ($appointment) {
+                Log::info("Google Webhook: Found Master recurring event for instance {$googleId} using Base ID {$baseId}");
+            } else {
+                 Log::info("Google Webhook: Master event NOT found for Base ID {$baseId}");
+            }
+        }
+
         // Only sync updates for known appointments (as per requirement)
         if (!$appointment) {
+            Log::info("Google Webhook: Skipped event {$googleId} - Not found in CRM. (Checked exact ID and potential Base ID)");
             return;
         }
         
@@ -152,12 +198,20 @@ class GoogleCalendarWebhookController extends Controller
         $appointment->appointment_title = $title;
         $appointment->additional_info = $desc;
         
-        // Parse and convert to UTC
-        $appointment->start_time = Carbon::parse($start)->setTimezone('UTC');
-        $appointment->end_time = Carbon::parse($end)->setTimezone('UTC');
-        
-        $appointment->save();
-        Log::info("Google Webhook: Updated appointment {$appointment->id}");
+        try {
+            // Parse and convert to UTC
+            $appointment->start_time = Carbon::parse($start)->setTimezone('UTC');
+            $appointment->end_time = Carbon::parse($end)->setTimezone('UTC');
+            
+            $appointment->save();
+            Log::info("Google Webhook: Successfully Updated appointment {$appointment->id}", [
+                'new_title' => $title,
+                'new_start' => $appointment->start_time,
+                'new_end'   => $appointment->end_time
+            ]);
+        } catch (\Exception $e) {
+            Log::error("Google Webhook: Error saving appointment {$appointment->id}", ['error' => $e->getMessage()]);
+        }
     }
 
     private function getClient($integration)

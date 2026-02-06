@@ -44,20 +44,20 @@ export function GoogleMapsConnect() {
 
     const handleConnect = async () => {
         if (!apiKey) {
-            toast.error(t('common.required_field'))
+            toast.error(t('common.required_field'), { duration: 3000 })
             return
         }
 
         try {
             setConnecting(true)
             await connectGoogleMaps(apiKey)
-            toast.success(t('integrations.common.connected_successfully'))
+            toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
             setIsConnected(true)
             setOpen(false)
             setApiKey("")
         } catch (error: any) {
             console.error("Failed to connect Google Maps:", error)
-            toast.error(error.response?.data?.message || t('integrations.common.connection_failed'))
+            toast.error(error.response?.data?.message || t('integrations.common.connection_failed'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -67,12 +67,12 @@ export function GoogleMapsConnect() {
         try {
             setDisconnecting(true)
             await disconnectGoogleMaps()
-            toast.success(t('integrations.common.disconnected_successfully'))
+            toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
             setIsConnected(false)
             setViewOpen(false)
         } catch (error: any) {
             console.error("Failed to disconnect Google Maps:", error)
-            toast.error(t('integrations.common.disconnection_failed'))
+            toast.error(t('integrations.common.disconnection_failed'), { duration: 3000 })
         } finally {
             setDisconnecting(false)
         }
@@ -130,19 +130,14 @@ export function GoogleMapsConnect() {
                     <DialogHeader>
                         <DialogTitle>{t('integrations.google_maps.name')}</DialogTitle>
                         <DialogDescription>
-                            {t('integrations.google_maps.active_description')}
+                            {t('integrations.google_maps.disconnect_warning')}
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-4">
-                        <p className="text-sm text-muted-foreground">
-                            {t('integrations.google_maps.disconnect_warning')}
-                        </p>
-                    </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setViewOpen(false)}>{t('common.close')}</Button>
                         <Button variant="destructive" onClick={handleDisconnect} disabled={isDisconnecting}>
                             {isDisconnecting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            {t('common.disconnect')}
+                            {t('integrations.google_maps.disconnect')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

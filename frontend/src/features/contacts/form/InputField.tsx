@@ -124,7 +124,7 @@ export const InputField = <T extends FieldValues>({
                       ? field.value
                       : ""
                   }
-                  className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight ${error ? "border-destructive focus:border-destructive" : ""}`}
+                  className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight ${error ? "border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                 />
               ) : (
                 <Input
@@ -192,7 +192,7 @@ export const InputField = <T extends FieldValues>({
                         ? field.value
                         : ""
                   }
-                  className={`w-full ${error ? "border-destructive focus:border-destructive" : ""} ${isPassword ? "pr-10" : ""
+                  className={`w-full ${error ? "border-destructive focus:border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""} ${isPassword ? "pr-10" : ""
                     }`}
                 />
               )}

@@ -2010,6 +2010,7 @@
       "email_required": "Se requiere el correo electrónico principal",
       "opportunity_required": "Se requiere el nombre de la oportunidad",
       "stage_required": "Se requiere el nombre de la etapa",
+      "status_required": "Se requiere el estado",
       "owner_required": "Se requiere el nombre del propietario",
       "pipeline_required": "Se requiere el nombre del Tubería",
       "contact_select": "Seleccionar contacto",
@@ -2108,6 +2109,7 @@
       "add_task": "Agregar Tarea",
       "opportunity_name_required": "El nombre de la oportunidad es obligatorio",
       "stage_required": "La etapa es obligatoria",
+      "status_required": "Se requiere el estado",
       "valid_stage": "Por favor seleccione una etapa válida",
       "placeholder_followers": "Seleccione seguidores",
       "placeholder_business": "Ingrese el nombre de la empresa",
@@ -3957,7 +3959,9 @@
       "description": "Conecte Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas.",
       "connect_title": "Conectar Google Maps",
       "connect_description": "Integrate Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas.",
-      "api_key": "Clave API de Google Maps"
+      "api_key": "Clave API de Google Maps",
+      "disconnect_warning": "La desconexión de Google Maps eliminara las funciones de ubicación y optimización de rutas del CRM. ¿Está seguro de que desea desconectarse de Google Maps?",
+      "disconnect": "Desconectar"
     },
     "shopify": {
       "name": "Shopify",

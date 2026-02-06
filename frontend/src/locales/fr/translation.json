@@ -3083,6 +3083,7 @@
       "email_required": "L'e-mail principal est requis",
       "opportunity_required": "Le nom de l'opportunité est requis",
       "stage_required": "Le nom de l'étape est requis",
+      "status_required": "Le statut est obligatoire",
       "owner_required": "Le nom du propriétaire est requis",
       "pipeline_required": "Le nom du pipeline est requis",
       "contact_select": "Sélectionner un contact",
@@ -3182,6 +3183,7 @@
       "add_task": "Ajouter une Tâche",
       "opportunity_name_required": "Le nom de l'opportunité est requis",
       "stage_required": "L'étape est requise",
+      "status_required": "Le statut est obligatoire",
       "valid_stage": "Veuillez sélectionner une étape valide",
       "placeholder_followers": "Sélectionnez les abonnés",
       "placeholder_business": "Entrez le nom de l'entreprise",
@@ -4046,7 +4048,9 @@
       "description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires.",
       "connect_title": "Connecter Google Maps",
       "connect_description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires.",
-      "api_key": "Clé API Google Maps"
+      "api_key": "Clé API Google Maps",
+      "disconnect_warning": "Déconnectez-vous de Google Maps pour supprimer les fonctionnalités de localisation et de routage du CRM. Es-tu sur de vouloir se déconnecter de Google Maps ?",
+      "disconnect": "Déconnecter"
     },
     "shopify": {
       "name": "Shopify",

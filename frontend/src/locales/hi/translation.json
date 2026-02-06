@@ -3072,6 +3072,7 @@
       "email_required": "प्राथमिक ईमेल आवश्यक है",
       "opportunity_required": "अवसर का नाम आवश्यक है",
       "stage_required": "चरण का नाम आवश्यक है",
+      "status_required": "स्टेटस आवश्यक है",
       "owner_required": "स्वामी का नाम आवश्यक है",
       "pipeline_required": "पाइपलाइन का नाम आवश्यक है",
       "contact_select": "संपर्क चुनें",
@@ -3171,6 +3172,7 @@
       "add_task": "कार्य जोड़ें",
       "opportunity_name_required": "अवसर का नाम आवश्यक है",
       "stage_required": "चरण आवश्यक है",
+      "status_required": "स्टेटस आवश्यक है",
       "valid_stage": "कृपया एक वैध चरण चुनें",
       "placeholder_followers": "अनुयायी चुनें",
       "placeholder_business": "व्यवसाय का नाम दर्ज करें",
@@ -3892,6 +3894,7 @@
       },
       "common": {
         "connection_failed": "Connection failed",
+        "connected_successfully": "Connected successfully",
         "disconnection_failed": "Disconnection failed",
         "disconnected_successfully": "Account disconnected",
         "disconnected_all_successfully": "Signed out from all accounts",
@@ -3974,7 +3977,9 @@
         "description": "लीड स्थानों को देखने और अपने मार्गों को अनुकूलित करने के लिए गूगल मैप्स कनेक्ट करें।",
         "connect_title": "Google मानचित्र कनेक्ट करें",
         "connect_description": "अपने सीआरएम के साथ Google मानचित्र कनेक्ट करें।",
-        "api_key": "गूगल मैप्स API कुंजी"
+        "api_key": "गूगल मैप्स API कुंजी",
+        "disconnect_warning": "गूगल मैप्स कनेक्ट को अपने सीआरएम से डिसकनेक्ट करने का चेक करें।",
+        "disconnect": "डिसकनेक्ट"
       },
       "shopify": {
         "name": "शॉपिफाई",

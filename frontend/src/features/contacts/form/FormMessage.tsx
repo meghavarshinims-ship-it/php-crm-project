@@ -6,7 +6,9 @@ export const CustomFormMessage = ({ error, isFileUpload = false }: { error?: Fie
   return (
     <div className={`flex items-center gap-1 text-destructive text-[12px] ${isFileUpload ? 'absolute bottom-[-25px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
       <AlertCircle className="w-4 h-4" />
-      <span>{error.message}</span>
+      <span className="text-capitalize">
+        {error.message}
+      </span>
     </div>
   )
 }
