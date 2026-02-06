@@ -153,7 +153,7 @@ export default function RoutePlanner() {
 
   const handleFindNearby = async (leadId: string) => {
     console.log('handleFindNearby called with leadId:', leadId)
-    const refLead = filteredLeads.find((l) => l.id === leadId)
+    const refLead: any = filteredLeads.find((l) => l.id === leadId)
     console.log('Reference lead:', refLead)
 
     if (!refLead) {
@@ -267,10 +267,10 @@ export default function RoutePlanner() {
 
     // Recalculate distance and time for the new route order using haversine formula
     let totalDistance = 0
-    let currentLat = userLocation?.lat || 0 // Use dynamic location
-    let currentLng = userLocation?.lng || 0
+    let currentLat: any = userLocation?.lat || 0 // Use dynamic location
+    let currentLng: any = userLocation?.lng || 0
 
-    for (const lead of reorderedLeads) {
+    for (const lead of reorderedLeads as any[]) {
       const distance = calculateEuclideanDistance(currentLat, currentLng, lead.lat, lead.lng)
       totalDistance += distance
       currentLat = lead.lat

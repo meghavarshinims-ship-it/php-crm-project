@@ -303,8 +303,7 @@ export const getContactColumns = ({
         return (<div className="font-bold text-black">{t("contact.utm_source")}</div>)
       },
       cell: ({ row }) => {
-        const { t } = useTranslation();
-        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_source || t("common.na")}</div>)
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_source || "-" }</div>)
       },
     },
     {
@@ -314,8 +313,7 @@ export const getContactColumns = ({
         return (<div className="font-bold text-black">{t("contact.utm_medium")}</div>)
       },
       cell: ({ row }) => {
-        const { t } = useTranslation();
-        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_medium || t("common.na")}</div>)
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_medium || "-" }</div>)
       },
     },
     {
@@ -325,8 +323,7 @@ export const getContactColumns = ({
         return (<div className="font-bold text-black">{t("contact.utm_campaign")}</div>)
       },
       cell: ({ row }) => {
-        const { t } = useTranslation();
-        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_campaign || t("common.na")}</div>)
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_campaign || "-" }</div>)
       },
     },
     {
@@ -336,8 +333,7 @@ export const getContactColumns = ({
         return (<div className="font-bold text-black">{t("contact.utm_term")}</div>)
       },
       cell: ({ row }) => {
-        const { t } = useTranslation();
-        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_term || t("common.na")}</div>)
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_term || "-" }</div>)
       },
     },
     {
@@ -347,8 +343,7 @@ export const getContactColumns = ({
         return (<div className="font-bold text-black">{t("contact.utm_content")}</div>)
       },
       cell: ({ row }) => {
-        const { t } = useTranslation();
-        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_content || t("common.na")}</div>)
+        return (<div className="font-medium text-xs text-[#64676E]">{row.original.utm_content || "-" }</div>)
       },
     },
     // {

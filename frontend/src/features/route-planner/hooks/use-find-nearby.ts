@@ -21,19 +21,19 @@ export function useFindNearby() {
    * @returns Array of leads with distance, sorted by distance
    */
   const findNearbyLeads = (referenceId: string, allLeads: Lead[], limit = 10): NearbyLead[] => {
-    const targetLead = allLeads.find((lead) => lead.id === referenceId)
+    const targetLead: any = allLeads.find((lead) => lead.id === referenceId)
     if (!targetLead || !targetLead.lat || !targetLead.lng) return []
 
     // Calculate distances from target lead to all other leads with valid coordinates
     const leadsWithDistance = allLeads
-      .filter((lead) => 
+      .filter((lead: any) => 
         lead.id !== referenceId && 
         lead.lat && 
         lead.lng && 
         lead.lat !== 0 && 
         lead.lng !== 0
       )
-      .map((lead) => ({
+      .map((lead: any) => ({
         ...lead,
         distance: calculateEuclideanDistance(
           targetLead.lat,
@@ -67,14 +67,14 @@ export function useFindNearby() {
     if (!lat || !lng) return []
 
     const leadsWithDistance = allLeads
-      .filter((lead) => 
+      .filter((lead: any) => 
         !excludeIds.includes(lead.id) && 
         lead.lat && 
         lead.lng && 
         lead.lat !== 0 && 
         lead.lng !== 0
       )
-      .map((lead) => ({
+      .map((lead: any) => ({
         ...lead,
         distance: calculateEuclideanDistance(lat, lng, lead.lat, lead.lng),
       }))
