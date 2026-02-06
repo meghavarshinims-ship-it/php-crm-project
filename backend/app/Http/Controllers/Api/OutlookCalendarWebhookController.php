@@ -20,12 +20,19 @@ class OutlookCalendarWebhookController extends Controller
     {
         // 1. Validation Request
         if ($request->has('validationToken')) {
+            Log::info("Outlook Webhook: Validation Token received. Responding.", ['token' => $request->input('validationToken')]);
             return response($request->input('validationToken'), 200)
                 ->header('Content-Type', 'text/plain');
         }
 
         // 2. Notifications payload
         $notifications = $request->input('value');
+        
+        Log::info("Outlook Webhook Hit: Start", [
+            'count' => is_array($notifications) ? count($notifications) : 0, 
+            'payload_sample' => is_array($notifications) ? $notifications[0] : null
+        ]);
+
         if (!$notifications || !is_array($notifications)) {
             Log::warning("Outlook Webhook: Invalid payload", ['payload' => $request->all()]);
             return response()->json(['message' => 'Invalid payload'], 400);
@@ -39,6 +46,9 @@ class OutlookCalendarWebhookController extends Controller
                  Config::set('database.connections.tenant.database', $company->database_name);
                  DB::purge('tenant');
                  DB::reconnect('tenant');
+                 Log::info("Outlook Webhook: Switched to tenant DB", ['tenant' => $tenantIdentifier]);
+             } else {
+                 Log::error("Outlook Webhook: Tenant not found", ['tenant' => $tenantIdentifier]);
              }
         }
 
@@ -55,12 +65,24 @@ class OutlookCalendarWebhookController extends Controller
         $changeType = $notification['changeType']; // 'created', 'updated', 'deleted'
         $resourceData = $notification['resourceData'] ?? [];
         $outlookId = $resourceData['id'] ?? null;
+        
+        Log::info("Outlook Webhook: Processing Notification", [
+            'subscriptionId' => $subscriptionId,
+            'changeType' => $changeType,
+            'outlookId' => $outlookId
+        ]);
 
-        if (!$outlookId) return;
+        if (!$outlookId) {
+             Log::warning("Outlook Webhook: Missing outlookId in resourceData");
+             return;
+        }
 
         // Find Appointment
         $appointment = CalendarAppointment::where('outlook_meeting_id', $outlookId)->first();
-        if (!$appointment) return;
+        if (!$appointment) {
+            Log::info("Outlook Webhook: Skipped event {$outlookId} - Not found in CRM");
+            return;
+        }
 
         if ($changeType === 'deleted') {
             Log::info("Outlook Webhook: Deleting appointment {$appointment->id} due to Outlook cancellation");
@@ -95,16 +117,25 @@ class OutlookCalendarWebhookController extends Controller
                  ->where('key', 'credentials')
                  ->first();
          }
-         if (!$credsIntegration) return;
+         if (!$credsIntegration) {
+             Log::error("Outlook Webhook: Credentials integration not found for user {$userId}");
+             return;
+         }
          
          $accessToken = $this->getAccessToken($credsIntegration);
-         if (!$accessToken) return;
+         if (!$accessToken) {
+             Log::error("Outlook Webhook: Failed to get Access Token");
+             return;
+         }
+         
+         Log::info("Outlook Webhook: Fetching event details from Graph API", ['url' => "https://graph.microsoft.com/v1.0/me/events/{$appointment->outlook_meeting_id}"]);
          
          $response = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me/events/{$appointment->outlook_meeting_id}");
          
          if ($response->successful()) {
              $event = $response->json();
              
+             $oldTitle = $appointment->appointment_title;
              $appointment->appointment_title = $event['subject'];
              
              // Clean body preview to remove Teams footer
@@ -112,15 +143,29 @@ class OutlookCalendarWebhookController extends Controller
              $appointment->additional_info = $this->cleanOutlookBody($rawBody);
              
              $startIdx = $event['start']['dateTime'];
+             $startTimeZone = $event['start']['timeZone'] ?? 'UTC';
              $endIdx = $event['end']['dateTime'];
+             $endTimeZone = $event['end']['timeZone'] ?? 'UTC';
              
-             $appointment->start_time = Carbon::parse($startIdx)->setTimezone('UTC');
-             $appointment->end_time = Carbon::parse($endIdx)->setTimezone('UTC');
+             try {
+                $appointment->start_time = Carbon::parse($startIdx, $startTimeZone)->setTimezone('UTC');
+                $appointment->end_time = Carbon::parse($endIdx, $endTimeZone)->setTimezone('UTC');
+             } catch (\Exception $e) {
+                 Log::warning("Outlook Webhook: Timezone parsing failed", ['error' => $e->getMessage()]);
+                 // Fallback
+                 $appointment->start_time = Carbon::parse($startIdx)->setTimezone('UTC');
+                 $appointment->end_time = Carbon::parse($endIdx)->setTimezone('UTC');
+             }
              
              $appointment->save();
-             Log::info("Outlook Webhook: Updated appointment {$appointment->id}");
+             Log::info("Outlook Webhook: Successfully Updated appointment {$appointment->id}", [
+                 'old_title' => $oldTitle,
+                 'new_title' => $appointment->appointment_title,
+                 'new_start' => $appointment->start_time,
+                 'new_end'   => $appointment->end_time
+             ]);
          } else {
-             Log::error("Outlook Webhook: Fetch failed", ['error' => $response->body()]);
+             Log::error("Outlook Webhook: Fetch failed", ['status' => $response->status(), 'body' => $response->body()]);
          }
     }
     
