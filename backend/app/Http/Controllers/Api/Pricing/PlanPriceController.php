@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Pricing;
 use App\Http\Controllers\Controller;
 use App\Models\Pricing\PlanPrice;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Validator;
 
 class PlanPriceController extends Controller
 {
@@ -26,14 +28,24 @@ class PlanPriceController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'plan_id' => 'required|exists:plans,id',
-            'time_period_id' => 'required|exists:time_periods,id',
+        $validator = Validator::make($request->all(), [
+            'plan_id' => ['required', 'exists:plans,id'],
+            'time_period_id' => [
+                'required',
+                'exists:time_periods,id',
+                Rule::unique('plan_prices')->where(function ($query) use ($request) {
+                    return $query->where('plan_id', $request->plan_id);
+                }),
+            ],
             'price' => 'required|numeric|min:0',
             'currency' => 'nullable|string|max:10',
         ]);
 
-        $planPrice = PlanPrice::create($validated);
+        if ($validator->fails()) {
+            return apiResponse(422, 'Validation error', $validator->errors());
+        }
+
+        $planPrice = PlanPrice::create($validator->validated());
         $planPrice->load(['plan', 'timePeriod']);
 
         return apiResponse(200, "Plan price created successfully", $planPrice);
@@ -54,17 +66,35 @@ class PlanPriceController extends Controller
      */
     public function update(Request $request, PlanPrice $planPrice)
     {
-        $validated = $request->validate([
-            'plan_id' => 'sometimes|required|exists:plans,id',
-            'time_period_id' => 'sometimes|required|exists:time_periods,id',
-            'price' => 'sometimes|required|numeric|min:0',
-            'currency' => 'nullable|string|max:10',
+        $validator = Validator::make($request->all(), [
+            'plan_id' => ['sometimes', 'required', 'exists:plans,id'],
+
+            'time_period_id' => [
+                'sometimes',
+                'required',
+                'exists:time_periods,id',
+                Rule::unique('plan_prices')
+                    ->where(function ($query) use ($request, $planPrice) {
+                        return $query->where(
+                            'plan_id',
+                            $request->plan_id ?? $planPrice->plan_id
+                        );
+                    })
+                    ->ignore($planPrice->id),
+            ],
+
+            'price'    => ['sometimes', 'required', 'numeric', 'min:0'],
+            'currency' => ['nullable', 'string', 'max:10'],
         ]);
 
-        $planPrice->update($validated);
+        if ($validator->fails()) {
+            return apiResponse(422, 'Validation error', $validator->errors());
+        }
+
+        $planPrice->update($validator->validated());
         $planPrice->load(['plan', 'timePeriod']);
 
-        return apiResponse(200, "Plan price updated successfully", $planPrice);
+        return apiResponse(200, 'Plan price updated successfully', $planPrice);
     }
 
     /**
