@@ -243,8 +243,8 @@ export const SourceSearch = ({
             <DialogDescription className='hidden'>{t("contact.create_new_source")}</DialogDescription>
           </DialogHeader>
 
-          <div className='grid gap-4'>
-            <Label htmlFor='newSource' className='translate-y-2'>
+          <div className='grid gap-2 py-2'>
+            <Label htmlFor='newSource' className=''>
               {t("contact.new_source")}<span className='text-red-500'>*</span>
             </Label>
             <Input
@@ -267,7 +267,12 @@ export const SourceSearch = ({
                 }`}
             />
 
-            {error && <p className='text-red-500 text-xs -mt-2'>{error}</p>}
+            {error && 
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                  <AlertCircle className='h-4 w-4' />
+                  {error}
+              </p>
+            }
           </div>
 
           <DialogFooter>
