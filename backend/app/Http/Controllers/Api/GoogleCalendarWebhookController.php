@@ -54,11 +54,15 @@ class GoogleCalendarWebhookController extends Controller
             ->first();
 
         if (!$integration) {
-            Log::warning("Google Webhook: No integration found for channel " . $channelId);
-            return response()->json(['message' => 'Channel not found'], 404);
+            Log::warning("Google Webhook: No integration found for channel $channelId");
+            return response()->json(['status' => 'ignored'], 200);
         }
-
-        Log::info("Google Webhook: Found Integration", ['integration_id' => $integration->id]);
+        
+        Log::info("Google Webhook: Found Integration", [
+            'integration_row_id' => $integration->id,
+            'user_id' => $integration->master_id,
+            'channel_id' => $channelId
+        ]);
 
         // Decrypt watch data
         try {
@@ -157,15 +161,19 @@ class GoogleCalendarWebhookController extends Controller
             array_pop($parts); 
             $baseId = implode('_', $parts);
             
+            Log::info("Google Webhook: Exact match failed. Searching for Base ID: {$baseId} (Original: {$googleId})");
+
             $appointment = CalendarAppointment::where('google_event_id', $baseId)->first();
             if ($appointment) {
-                Log::info("Google Webhook: Found Master recurring event for instance {$googleId}");
+                Log::info("Google Webhook: Found Master recurring event for instance {$googleId} using Base ID {$baseId}");
+            } else {
+                 Log::info("Google Webhook: Master event NOT found for Base ID {$baseId}");
             }
         }
 
         // Only sync updates for known appointments (as per requirement)
         if (!$appointment) {
-            Log::info("Google Webhook: Skipped event {$googleId} - Not found in CRM");
+            Log::info("Google Webhook: Skipped event {$googleId} - Not found in CRM. (Checked exact ID and potential Base ID)");
             return;
         }
         
