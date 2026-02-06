@@ -96,6 +96,66 @@ class PricingController extends Controller
             'plans' => $transformedPlans
         ]);
     }
+    public function planPrice()
+    {
+        $monthlyPeriod = TimePeriod::active()
+            ->firstOrFail();
+        $plans = Plan::with([
+            'prices' => function ($query) use ($monthlyPeriod) {
+                $query->where('time_period_id', $monthlyPeriod->id);
+            },
+            'planFeatures.feature.featureSection'
+        ])
+            ->active()
+            ->ordered()
+            ->get();
+        $transformedPlans = $plans->map(function ($plan) use ($monthlyPeriod) {
+
+            $price = $plan->prices->first(); // monthly price
+
+            return [
+                'id'          => $plan->id,
+                'name'        => $plan->name,
+                'description' => $plan->description,
+                'is_popular'  => $plan->is_popular,
+                'cta_text'    => $plan->cta_text,
+                'sort_order'  => $plan->sort_order,
+
+                // ✅ SINGLE MONTHLY PRICE
+                'price' => $price ? (float) $price->price : null,
+                'currency' => $price?->currency,
+
+                /* --------------------------------------------
+             | Features grouped by section
+             |---------------------------------------------*/
+                'features' => $plan->planFeatures
+                    ->groupBy(fn($pf) => $pf->feature->featureSection->name)
+                    ->map(function ($items, $section) {
+                        return [
+                            'section' => $section,
+                            'items' => $items->map(function ($pf) {
+                                return [
+                                    'id'    => $pf->feature->id,
+                                    'name'  => $pf->feature->name,
+                                    'value' => $pf->value,
+                                ];
+                            })->values()
+                        ];
+                    })
+                    ->values(),
+            ];
+        });
+        return apiResponse(200, 'Monthly pricing retrieved successfully', [
+            'time_period' => [
+                'id' => $monthlyPeriod->id,
+                'name' => $monthlyPeriod->name,
+                'slug' => $monthlyPeriod->slug,
+                'duration_months' => $monthlyPeriod->duration_months,
+                'plans' => $transformedPlans
+            ],
+        ]);
+    }
+
 
     /**
      * Get pricing for a specific plan

@@ -341,6 +341,7 @@ Route::prefix('v1')->group(function () {
 
     // Pricing API Endpoints
     Route::get('pricing', [\App\Http\Controllers\Api\Pricing\PricingController::class, 'index']);
+    Route::get('pricing/plan-price', [\App\Http\Controllers\Api\Pricing\PricingController::class, 'planPrice']);
     Route::get('pricing/{id}', [\App\Http\Controllers\Api\Pricing\PricingController::class, 'show']);
     Route::post('pricing/calculate', [\App\Http\Controllers\Api\Pricing\PricingController::class, 'calculatePrice']);
 
@@ -357,10 +358,10 @@ Route::prefix('v1')->group(function () {
         // Webhook endpoint (must be public, no auth middleware)
         Route::post('webhooks/{identifier?}', [\App\Http\Controllers\Api\Shopify\ShopifyWebhookController::class, 'handle']);
     });
-    
+
     // Magic session endpoint - must be outside auth:sanctum because the token is used to CREATE the session
     Route::post('/magic-session', [AuthController::class, 'getMagicSessionData']);
-    
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('workspace')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
