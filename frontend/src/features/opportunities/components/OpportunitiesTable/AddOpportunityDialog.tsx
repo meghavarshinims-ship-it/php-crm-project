@@ -741,7 +741,7 @@ export function AddOpportunityDialog({
                             <Separator className="mb-4" />
                           </div>
                         )}
-                        <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-2 items-start'>
+                        <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-2 items-start space-y-2'>
                           {group.fields.map(field => (
                             <div key={field.id}>
                               {renderDynamicField(field)}

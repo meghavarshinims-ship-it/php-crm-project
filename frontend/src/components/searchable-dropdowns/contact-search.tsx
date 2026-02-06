@@ -174,7 +174,7 @@ export const ContactSearch = ({
         placeholder={t("opportunity.add_opportunity.contact_select")}
         searchPlaceholder={t("opportunity.add_opportunity.search_placeholder")}
         emptyMessage={t("opportunity.add_opportunity.no_contact_found")}
-        className={cn('w-full', errorMessage && 'border-destructive')}
+        className={cn('w-full', errorMessage && 'border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30 ')}
         onSearch={async (searchValue) => {
           setContactSearch(searchValue)
           return []
