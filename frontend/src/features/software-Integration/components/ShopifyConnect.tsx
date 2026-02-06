@@ -33,7 +33,7 @@ export function ShopifyConnect() {
 
         // Otherwise infer from presence of an access token set after OAuth callback
         const tokenKeys = [
-            "access_token",
+            // "access_token",
             "shopify_access_token",
             "oauth_access_token",
             "oauth_token",
