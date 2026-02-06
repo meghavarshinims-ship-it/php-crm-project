@@ -110,7 +110,7 @@ export function DatePickerDOBForm({
                                 <SelectValue />
                             </SelectTrigger>
 
-                            <SelectContent>
+                            <SelectContent className="z-[1051]">
                                 {years.map((y) => (
                                     <SelectItem key={y} value={String(y)} className="cursor-pointer">
                                         {y}
@@ -131,7 +131,7 @@ export function DatePickerDOBForm({
                                 <SelectValue />
                             </SelectTrigger>
 
-                            <SelectContent>
+                            <SelectContent className="z-[1051]">
                                 {months.map((m, i) => (
                                     <SelectItem key={m} value={String(i)} className="cursor-pointer">
                                         {m}
