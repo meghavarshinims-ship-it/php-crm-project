@@ -414,9 +414,41 @@ class OutlookCalendarController extends Controller
 
             $event = $eventResponse->json();
 
+            $joinUrl = $event['onlineMeeting']['joinUrl'] ?? null;
+            $joinMeetingId = $event['onlineMeeting']['joinMeetingIdSettings']['joinMeetingId'] ?? null;
+            $passcode = $event['onlineMeeting']['joinMeetingIdSettings']['passcode'] ?? null;
+
+            // Fetch details from OnlineMeetings endpoint if missing
+            if (!$joinMeetingId && $joinUrl) {
+                try {
+                    $meetingResponse = Http::withToken($accessToken)->get(
+                        'https://graph.microsoft.com/v1.0/me/onlineMeetings',
+                        ['$filter' => "JoinWebUrl eq '" . $joinUrl . "'"]
+                    );
+
+                    if ($meetingResponse->successful()) {
+                        $meetingData = $meetingResponse->json();
+                        if (!empty($meetingData['value'][0])) {
+                            $onlineMeeting = $meetingData['value'][0];
+                            $joinMeetingId = $onlineMeeting['joinMeetingIdSettings']['joinMeetingId'] ?? null;
+                             $passcode = $onlineMeeting['joinMeetingIdSettings']['passcode'] ?? null;
+                        }
+                    }
+                } catch (\Exception $ex) {
+                     Log::warning('Failed to fetch OnlineMeeting details', ['error' => $ex->getMessage()]);
+                }
+            }
+
+            $shortLink = null;
+            if ($joinMeetingId && $passcode) {
+                  $shortLink = "https://teams.microsoft.com/meet/{$joinMeetingId}?p={$passcode}";
+            } elseif ($joinUrl) {
+                  $shortLink = $joinUrl;
+            }
+
             return response()->json([
                 'message'   => 'Meeting created successfully',
-                'meet_link' => $event['onlineMeeting']['joinUrl'] ?? null,
+                'meet_link' => $shortLink,
                 'event_id'  => $event['id'],
             ]);
 
@@ -750,5 +782,23 @@ class OutlookCalendarController extends Controller
             Log::error('Delete Outlook Meeting Failed', ['message' => $e->getMessage()]);
             return response()->json(['error' => $e->getMessage()], 500);
         }
+    }
+    /**
+     * Shorten a given URL
+     */
+    public function getShortLink($longUrl)
+    {
+        $response = Http::withToken(env('BITLY_AUTH_TOKEN'))
+            ->post('https://api-ssl.bitly.com/v4/shorten', [
+                "long_url" => $longUrl,
+                "domain" => "bit.ly",
+            ]);
+
+        if ($response->failed()) {
+            Log::error('Bitly Shorten URL Failed', ['response' => $response->json()]);
+            return $longUrl; // Return original URL on failure
+        }
+
+        return $response->json()['link'];
     }
 }
