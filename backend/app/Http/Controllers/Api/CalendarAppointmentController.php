@@ -186,7 +186,7 @@ class CalendarAppointmentController extends Controller
                         'last_name' => $translate && $item->contact->last_name
                             ? DynamicTranslator::auto_translate($item->contact->last_name, $lang)
                             : $item->contact->last_name,
-                        'profile'    =>  null,
+                        'profile'    => null,
                         'latitude' => $item->contact->latitude,
                         'longitude' => $item->contact->longitude,
                         'geo_status' => $item->contact->geo_status,
@@ -321,8 +321,6 @@ class CalendarAppointmentController extends Controller
                 'person_address'    => $validated['person_address'] ?? null,
                 'guest_list'        => $finalGuestList ?? null,
                 'appointment_color' => $validated['appointment_color'] ?? null,
-                'google_event_id'   => $validated['google_event_id'] ?? null,
-                'outlook_meeting_id'=> $validated['outlook_meeting_id'] ?? null,
             ]);
             if (!empty($contactIdsToAttach)) {
                 $appointment->contacts()->sync($contactIdsToAttach);
@@ -733,8 +731,6 @@ class CalendarAppointmentController extends Controller
                 'reminder_type'     => $validated['reminder_type'] ?? $appointment->reminder_type,
                 'person_address'    => $validated['person_address'] ?? $appointment->person_address,
                 'appointment_color' => $validated['appointment_color'] ?? null,
-                'google_event_id'   => $validated['google_event_id'] ?? $appointment->google_event_id,
-                'outlook_meeting_id'=> $validated['outlook_meeting_id'] ?? $appointment->outlook_meeting_id,
             ]);
 
             // Refresh appointment to get updated data
@@ -1027,8 +1023,8 @@ class CalendarAppointmentController extends Controller
                         $outlookMeetData = $this->createOutlookMeeting($appointment);
 
                         if ($outlookMeetData) {
-                            $appointment->meeting_url = $outlookMeetData['meet_link'];
-                            $appointment->outlook_meeting_id = $outlookMeetData['event_id'];
+                            $appointment->meeting_url = $outlookMeetData['join_url'];
+                            $appointment->outlook_meeting_id = $outlookMeetData['meeting_id'];
                             $appointment->save();
                         }
                     } catch (\Exception $outlookException) {
@@ -1051,28 +1047,28 @@ class CalendarAppointmentController extends Controller
                 // Log error but continue
             }
             // --- Send emails ---
-            // try {
-            //     $employee = Employee::find($teamMemberId);
+            try {
+                $employee = Employee::find($teamMemberId);
 
-            //     foreach ($finalGuestList as $guest) {
-            //         if ($guest['contact_id']) {
-            //             $guestContact = Contact::find($guest['contact_id']);
-            //             Mail::to($guest['email'])->send(
-            //                 new CalendarAppointmentForContactMail($company, $employee, $appointment, $guestContact, $userTimezone)
-            //             );
-            //         } else {
-            //             Mail::to($guest['email'])->send(
-            //                 new CalendarAppointmentForContactMail($company, $employee, $appointment, null, $userTimezone)
-            //             );
-            //         }
-            //     }
+                foreach ($finalGuestList as $guest) {
+                    if ($guest['contact_id']) {
+                        $guestContact = Contact::find($guest['contact_id']);
+                        Mail::to($guest['email'])->send(
+                            new CalendarAppointmentForContactMail($company, $employee, $appointment, $guestContact, $userTimezone)
+                        );
+                    } else {
+                        Mail::to($guest['email'])->send(
+                            new CalendarAppointmentForContactMail($company, $employee, $appointment, null, $userTimezone)
+                        );
+                    }
+                }
 
-            //     Mail::to($employee?->work_email)->send(
-            //         new CalendarAppointmentScheduleMail($company, $employee, $appointment, null, $calendar)
-            //     );
-            // } catch (\Exception $mailException) {
-            //     return apiResponse(200, "Appointment updated but mail failed: " . $mailException->getMessage());
-            // }
+                Mail::to($employee?->work_email)->send(
+                    new CalendarAppointmentScheduleMail($company, $employee, $appointment, null, $calendar)
+                );
+            } catch (\Exception $mailException) {
+                return apiResponse(200, "Appointment updated but mail failed: " . $mailException->getMessage());
+            }
 
             return apiResponse(200, "Appointment updated successfully", new CalendarAppointmentResource($appointment));
         } catch (\Exception $e) {
@@ -2411,47 +2407,8 @@ class CalendarAppointmentController extends Controller
 
             $event = $eventResponse->json();
 
-            Log::info('Outlook Event Created', ['event_data' => $event]);
-
-            $joinUrl = $event['onlineMeeting']['joinUrl'] ?? null;
-            $joinMeetingId = $event['onlineMeeting']['joinMeetingIdSettings']['joinMeetingId'] ?? null;
-            $passcode = $event['onlineMeeting']['joinMeetingIdSettings']['passcode'] ?? null;
-
-            // If ID/Passcode not in Event response, try to fetch the OnlineMeeting details using the Join URL
-            if (!$joinMeetingId && $joinUrl) {
-                try {
-                    $meetingResponse = Http::withToken($accessToken)->get(
-                        'https://graph.microsoft.com/v1.0/me/onlineMeetings',
-                        ['$filter' => "JoinWebUrl eq '" . $joinUrl . "'"]
-                    );
-
-                    if ($meetingResponse->successful()) {
-                        $meetingData = $meetingResponse->json();
-                        if (!empty($meetingData['value'][0])) {
-                            $onlineMeeting = $meetingData['value'][0];
-                            $joinMeetingId = $onlineMeeting['joinMeetingIdSettings']['joinMeetingId'] ?? null;
-                            $passcode = $onlineMeeting['joinMeetingIdSettings']['passcode'] ?? null;
-                            Log::info('Fetched OnlineMeeting Details', ['id' => $joinMeetingId, 'passcode' => $passcode]);
-                        }
-                    }
-                } catch (\Exception $ex) {
-                    Log::warning('Failed to fetch OnlineMeeting details', ['error' => $ex->getMessage()]);
-                }
-            }
-
-            $shortLink = null;
-
-            // 1. Try Native Short Link (e.g. teams.microsoft.com/meet/ID?p=PASSCODE)
-            if ($joinMeetingId && $passcode) {
-                $shortLink = "https://teams.microsoft.com/meet/{$joinMeetingId}?p={$passcode}";
-            }
-            // 2. Fallback to Bitly or Original Long URL
-            elseif ($joinUrl) {
-                $shortLink = $joinUrl;
-            }
-
             return [
-                'meet_link' => $shortLink,
+                'meet_link' => $event['onlineMeeting']['joinUrl'] ?? null,
                 'event_id'  => $event['id'],
             ];
         } catch (\Exception $e) {
@@ -2781,18 +2738,15 @@ class CalendarAppointmentController extends Controller
 
         $googleDefault = Integration::getDefault('google_calendar', $userId);
 
-        // If Google is default
-        if ($googleDefault) {
-            // Only sync if we didn't just create it on Google
-            if ($excludeProvider !== 'google') {
-                // Check if already synced (prevent duplicates if logic changes)
-                if (!$appointment->google_event_id) {
-                    // Invite guests if Zoom/Custom, otherwise (Teams) silent sync
-                    $googleId = $this->addEventToGoogleCalendar($appointment, $shouldInvite);
-                    if ($googleId) {
-                        $appointment->google_event_id = $googleId;
-                        $appointment->save();
-                    }
+        // If Google is default AND we didn't just create it on Google
+        if ($googleDefault && $excludeProvider !== 'google') {
+            // Check if already synced (prevent duplicates if logic changes)
+            if (!$appointment->google_event_id) {
+                // Invite guests if Zoom/Custom, otherwise (Teams) silent sync
+                $googleId = $this->addEventToGoogleCalendar($appointment, $shouldInvite);
+                if ($googleId) {
+                    $appointment->google_event_id = $googleId;
+                    $appointment->save();
                 }
             }
             return; // Prefer sync to one default calendar
@@ -2810,24 +2764,5 @@ class CalendarAppointmentController extends Controller
                 }
             }
         }
-    }
-
-    /**
-     * Shorten a given URL
-     */
-    public function getShortLink($longUrl)
-    {
-        $response = Http::withToken(env('BITLY_AUTH_TOKEN'))
-            ->post('https://api-ssl.bitly.com/v4/shorten', [
-                "long_url" => $longUrl,
-                "domain" => "bit.ly",
-            ]);
-
-        if ($response->failed()) {
-            Log::error('Bitly Shorten URL Failed', ['response' => $response->json()]);
-            return $longUrl; // Return original URL on failure
-        }
-
-        return $response->json()['link'];
     }
 }
