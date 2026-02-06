@@ -47,6 +47,8 @@ class CalendarAppointmentRequest extends FormRequest
             'guest_list.*' => ['email'],
             'appointment_color' => 'nullable|string',
             'meeting_platform' => 'nullable|in:google,zoom,teams,slack,custom',
+            'google_event_id' => 'nullable|string',
+            'outlook_meeting_id' => 'nullable|string',
         ];
     }
 }

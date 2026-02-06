@@ -324,6 +324,8 @@ class CalendarAppointmentController extends Controller
                 'person_address'    => $validated['person_address'] ?? null,
                 'guest_list'        => $finalGuestList ?? null,
                 'appointment_color' => $validated['appointment_color'] ?? null,
+                'google_event_id'   => $validated['google_event_id'] ?? null,
+                'outlook_meeting_id'=> $validated['outlook_meeting_id'] ?? null,
             ]);
             if (!empty($contactIdsToAttach)) {
                 $appointment->contacts()->sync($contactIdsToAttach);
@@ -734,6 +736,8 @@ class CalendarAppointmentController extends Controller
                 'reminder_type'     => $validated['reminder_type'] ?? $appointment->reminder_type,
                 'person_address'    => $validated['person_address'] ?? $appointment->person_address,
                 'appointment_color' => $validated['appointment_color'] ?? null,
+                'google_event_id'   => $validated['google_event_id'] ?? $appointment->google_event_id,
+                'outlook_meeting_id'=> $validated['outlook_meeting_id'] ?? $appointment->outlook_meeting_id,
             ]);
 
             // Refresh appointment to get updated data
@@ -1054,28 +1058,28 @@ class CalendarAppointmentController extends Controller
                 // Log error but continue
             }
             // --- Send emails ---
-            try {
-                $employee = Employee::find($teamMemberId);
+            // try {
+            //     $employee = Employee::find($teamMemberId);
 
-                foreach ($finalGuestList as $guest) {
-                    if ($guest['contact_id']) {
-                        $guestContact = Contact::find($guest['contact_id']);
-                        Mail::to($guest['email'])->send(
-                            new CalendarAppointmentForContactMail($company, $employee, $appointment, $guestContact, $userTimezone)
-                        );
-                    } else {
-                        Mail::to($guest['email'])->send(
-                            new CalendarAppointmentForContactMail($company, $employee, $appointment, null, $userTimezone)
-                        );
-                    }
-                }
+            //     foreach ($finalGuestList as $guest) {
+            //         if ($guest['contact_id']) {
+            //             $guestContact = Contact::find($guest['contact_id']);
+            //             Mail::to($guest['email'])->send(
+            //                 new CalendarAppointmentForContactMail($company, $employee, $appointment, $guestContact, $userTimezone)
+            //             );
+            //         } else {
+            //             Mail::to($guest['email'])->send(
+            //                 new CalendarAppointmentForContactMail($company, $employee, $appointment, null, $userTimezone)
+            //             );
+            //         }
+            //     }
 
-                Mail::to($employee?->work_email)->send(
-                    new CalendarAppointmentScheduleMail($company, $employee, $appointment, null, $calendar)
-                );
-            } catch (\Exception $mailException) {
-                return apiResponse(200, "Appointment updated but mail failed: " . $mailException->getMessage());
-            }
+            //     Mail::to($employee?->work_email)->send(
+            //         new CalendarAppointmentScheduleMail($company, $employee, $appointment, null, $calendar)
+            //     );
+            // } catch (\Exception $mailException) {
+            //     return apiResponse(200, "Appointment updated but mail failed: " . $mailException->getMessage());
+            // }
 
             return apiResponse(200, "Appointment updated successfully", new CalendarAppointmentResource($appointment));
         } catch (\Exception $e) {
