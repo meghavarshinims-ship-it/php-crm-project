@@ -938,7 +938,7 @@ class CalendarAppointmentController extends Controller
 
             // Refresh appointment to get updated data
             $appointment->refresh();
-            // dd($validated['meeting_platform']);
+
             // Update Google Calendar event if integration exists
             if($appointment->google_event_id !== null){
                 try {
@@ -2418,12 +2418,51 @@ class CalendarAppointmentController extends Controller
                 return null;
             }
             
-            $event = $eventResponse->json();
-            
-            return [
-                'meet_link' => $event['onlineMeeting']['joinUrl'] ?? null,
-                'event_id'  => $event['id'],
-            ];
+        $event = $eventResponse->json();
+        
+        Log::info('Outlook Event Created', ['event_data' => $event]);
+        
+        $joinUrl = $event['onlineMeeting']['joinUrl'] ?? null;
+        $joinMeetingId = $event['onlineMeeting']['joinMeetingIdSettings']['joinMeetingId'] ?? null;
+        $passcode = $event['onlineMeeting']['joinMeetingIdSettings']['passcode'] ?? null;
+
+        // If ID/Passcode not in Event response, try to fetch the OnlineMeeting details using the Join URL
+        if (!$joinMeetingId && $joinUrl) {
+            try {
+                $meetingResponse = Http::withToken($accessToken)->get(
+                    'https://graph.microsoft.com/v1.0/me/onlineMeetings',
+                    ['$filter' => "JoinWebUrl eq '" . $joinUrl . "'"]
+                );
+
+                if ($meetingResponse->successful()) {
+                    $meetingData = $meetingResponse->json();
+                    if (!empty($meetingData['value'][0])) {
+                        $onlineMeeting = $meetingData['value'][0];
+                        $joinMeetingId = $onlineMeeting['joinMeetingIdSettings']['joinMeetingId'] ?? null;
+                        $passcode = $onlineMeeting['joinMeetingIdSettings']['passcode'] ?? null;
+                        Log::info('Fetched OnlineMeeting Details', ['id' => $joinMeetingId, 'passcode' => $passcode]);
+                    }
+                }
+            } catch (\Exception $ex) {
+                Log::warning('Failed to fetch OnlineMeeting details', ['error' => $ex->getMessage()]);
+            }
+        }
+
+        $shortLink = null;
+
+        // 1. Try Native Short Link (e.g. teams.microsoft.com/meet/ID?p=PASSCODE)
+        if ($joinMeetingId && $passcode) {
+            $shortLink = "https://teams.microsoft.com/meet/{$joinMeetingId}?p={$passcode}";
+        } 
+        // 2. Fallback to Bitly or Original Long URL
+        elseif ($joinUrl) {
+            $shortLink = $joinUrl;
+        }
+
+        return [
+            'meet_link' => $shortLink,
+            'event_id'  => $event['id'],
+        ];
 
         } catch (\Exception $e) {
             Log::error('Create Outlook Meeting Failed: ' . $e->getMessage());
@@ -2776,8 +2815,6 @@ class CalendarAppointmentController extends Controller
         $outlookDefault = Integration::getDefault('outlook_calendar', $userId);
         // If Outlook is default AND we didn't just create it on Teams
         if ($outlookDefault && $excludeProvider !== 'teams') {
-            Log::info('outlookDefault calendar found for sync', ['user_id' => $appointment]);
-            Log::info('outlookDefault calendar found for sync', ['user_id' => $outlookDefault]);
             if (!$appointment->outlook_meeting_id) {
                 // Invite guests if Zoom/Custom, otherwise (Google?) silent sync
                  $outlookId = $this->addEventToOutlookCalendar($appointment, $shouldInvite);
@@ -2787,5 +2824,24 @@ class CalendarAppointmentController extends Controller
                  }
             }
         }
+    }
+
+    /**
+     * Shorten a given URL
+     */
+    public function getShortLink($longUrl)
+    {
+        $response = Http::withToken(env('BITLY_AUTH_TOKEN'))
+            ->post('https://api-ssl.bitly.com/v4/shorten', [
+                "long_url" => $longUrl,
+                "domain" => "bit.ly",
+            ]);
+
+        if ($response->failed()) {
+            Log::error('Bitly Shorten URL Failed', ['response' => $response->json()]);
+            return $longUrl; // Return original URL on failure
+        }
+
+        return $response->json()['link'];
     }
 }
