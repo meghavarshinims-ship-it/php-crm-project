@@ -938,7 +938,7 @@ class CalendarAppointmentController extends Controller
 
             // Refresh appointment to get updated data
             $appointment->refresh();
-
+            // dd($validated['meeting_platform']);
             // Update Google Calendar event if integration exists
             if($appointment->google_event_id !== null){
                 try {
@@ -1030,8 +1030,8 @@ class CalendarAppointmentController extends Controller
                         $outlookMeetData = $this->createOutlookMeeting($appointment);
                         
                         if ($outlookMeetData) {
-                            $appointment->meeting_url = $outlookMeetData['join_url'];
-                            $appointment->outlook_meeting_id = $outlookMeetData['meeting_id'];
+                            $appointment->meeting_url = $outlookMeetData['meet_link'];
+                            $appointment->outlook_meeting_id = $outlookMeetData['event_id'];
                             $appointment->save();
                         }
                     } catch (\Exception $outlookException) {
@@ -2756,15 +2756,18 @@ class CalendarAppointmentController extends Controller
 
         $googleDefault = Integration::getDefault('google_calendar', $userId);
         
-        // If Google is default AND we didn't just create it on Google
-        if ($googleDefault && $excludeProvider !== 'google') {
-            // Check if already synced (prevent duplicates if logic changes)
-            if (!$appointment->google_event_id) {
-                // Invite guests if Zoom/Custom, otherwise (Teams) silent sync
-                $googleId = $this->addEventToGoogleCalendar($appointment, $shouldInvite);
-                if ($googleId) {
-                     $appointment->google_event_id = $googleId;
-                     $appointment->save();
+        // If Google is default
+        if ($googleDefault) {
+            // Only sync if we didn't just create it on Google
+            if ($excludeProvider !== 'google') {
+                // Check if already synced (prevent duplicates if logic changes)
+                if (!$appointment->google_event_id) {
+                    // Invite guests if Zoom/Custom, otherwise (Teams) silent sync
+                    $googleId = $this->addEventToGoogleCalendar($appointment, $shouldInvite);
+                    if ($googleId) {
+                        $appointment->google_event_id = $googleId;
+                        $appointment->save();
+                    }
                 }
             }
             return; // Prefer sync to one default calendar
@@ -2773,6 +2776,8 @@ class CalendarAppointmentController extends Controller
         $outlookDefault = Integration::getDefault('outlook_calendar', $userId);
         // If Outlook is default AND we didn't just create it on Teams
         if ($outlookDefault && $excludeProvider !== 'teams') {
+            Log::info('outlookDefault calendar found for sync', ['user_id' => $appointment]);
+            Log::info('outlookDefault calendar found for sync', ['user_id' => $outlookDefault]);
             if (!$appointment->outlook_meeting_id) {
                 // Invite guests if Zoom/Custom, otherwise (Google?) silent sync
                  $outlookId = $this->addEventToOutlookCalendar($appointment, $shouldInvite);
