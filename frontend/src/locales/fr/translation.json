@@ -535,6 +535,12 @@
     "tags": "Tags",
     "date": "Date",
     "action": "Action",
+    "utm_source": "UTM Source",
+    "utm_medium": "UTM Medium",
+    "utm_campaign": "UTM Campaign",
+    "utm_term": "UTM Term",
+    "utm_content": "UTM Content",
+    "page_url": "Page URL",
     "delete": "Supprimer",
     "email": "Email",
     "clear_filter": "Effacer le filtre",
@@ -4037,7 +4043,12 @@
     },
     "google_maps": {
       "name": "Google Maps",
-      "description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires."
+      "description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires.",
+      "connect_title": "Connecter Google Maps",
+      "connect_description": "Connectez Google Maps pour visualiser l'emplacement des prospects et optimiser vos itinéraires.",
+      "api_key": "Clé API Google Maps",
+      "disconnect_warning": "Déconnectez-vous de Google Maps pour supprimer les fonctionnalités de localisation et de routage du CRM. Es-tu sur de vouloir se déconnecter de Google Maps ?",
+      "disconnect": "Déconnecter"
     },
     "shopify": {
       "name": "Shopify",

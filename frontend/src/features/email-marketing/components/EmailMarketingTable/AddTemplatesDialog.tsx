@@ -20,7 +20,7 @@ import {
   SelectGroup,
 } from "@/components/ui/select"
 import { Separator } from "@radix-ui/react-separator"
-import { Braces } from "lucide-react"
+import { AlertCircle, Braces } from "lucide-react"
 import {
   Popover,
   PopoverContent,
@@ -409,7 +409,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                 {/* Template Name */}
                 <div className="pb-3">
                   <Label htmlFor="templateName" className="pb-2">
-                   {t("email_template.template_name")}<span className="text-red-500 -ml-1.5">*</span>
+                   {t("email_template.template_name")}<span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id="templateName"
@@ -418,16 +418,19 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                     onChange={(e) =>
                       handleFieldChange("templateName", e.target.value)
                     }
-                    className={cn(errors.templateName && "border-red-500")}
+                    className={cn(errors.templateName && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}
                   />
                   {errors.templateName && (
-                    <p className="text-xs text-red-500 mt-1">{errors.templateName}</p>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.templateName}
+                    </p>
                   )}
                 </div>
 
                 <div className="pb-3">
                   <Label htmlFor="folder" className="pb-2">
-                  {t("email_template.folder")}<span className="text-red-500 -ml-1.5">*</span>
+                  {t("email_template.folder")}<span className="text-red-500">*</span>
                   </Label>
                   <Select
                     value={folder}
@@ -435,7 +438,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                       handleFieldChange("folder", value)
                     }
                   >
-                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500")}>
+                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}>
                       <SelectValue placeholder={t("email_template.placeholder_folder_select")}/>
                     </SelectTrigger>
                     <SelectContent>
@@ -459,7 +462,10 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                     </SelectContent>
                   </Select>
                   {errors.folder && (
-                    <p className="text-xs text-red-500 mt-1">{errors.folder}</p>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.folder}
+                    </p>
                   )}
                 </div>
 
@@ -469,7 +475,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
               <div className="flex justify-between gap-2 pb-3 items-center">
                 <div className="w-full">
                   <Label htmlFor="subject" className="pb-2">
-                      {t("email_template.subject")}<span className="text-red-500 -ml-1.5">*</span>
+                      {t("email_template.subject")}<span className="text-red-500">*</span>
                   </Label>
                   <div className="flex gap-2">
                     <Input
@@ -480,7 +486,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                       onChange={(e) =>
                         handleFieldChange("subject", e.target.value)
                       }
-                      className={cn(errors.subject && "border-red-500")}
+                      className={cn(errors.subject && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}
                     />
                     {/* Variable Selector Trigger */}
                     <div>
@@ -554,7 +560,10 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                     </div>
                   </div>
                   {errors.subject && (
-                    <p className="text-xs text-red-500 mt-1">{errors.subject}</p>
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.subject}
+                    </p>
                   )}
                 </div>
               </div>
@@ -562,7 +571,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
               {/* Editor */}
               <div>
                 <Label htmlFor="editor" className="pb-2">
-                {t("email_template.main_content")}<span className="text-red-500 -ml-1.5">*</span>
+                {t("email_template.main_content")}<span className="text-red-500">*</span>
                 </Label>
                 {/* <FroalaEditorWrapper
                           value={htmlCode}
@@ -578,7 +587,10 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                 />
 
                 {errors.htmlCode && (
-                  <p className="text-xs text-red-500 mt-1">{errors.htmlCode}</p>
+                  <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.htmlCode}
+                    </p>
                 )}
               </div>
             </div>

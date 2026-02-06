@@ -536,6 +536,12 @@
     "tags": "Etiquetas",
     "date": "Data",
     "action": "Ação",
+    "utm_source": "UTM Source",
+    "utm_medium": "UTM Medium",
+    "utm_campaign": "UTM Campaign",
+    "utm_term": "UTM Term",
+    "utm_content": "UTM Content",
+    "page_url": "Page URL",
     "edit": "Editar",
     "delete": "Eliminar",
     "clear_filter": "Limpar Filtro",
@@ -3912,6 +3918,7 @@
     },
     "common": {
       "connection_failed": "Connection failed",
+      "connected_successfully": "Connected successfully",
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
       "disconnected_all_successfully": "Signed out from all accounts",
@@ -3991,7 +3998,12 @@
     },
     "google_maps": {
       "name": "Google Maps",
-      "description": "Ligue o Google Maps para visualizar a localização de leads e otimizar as suas rotas."
+      "description": "Ligue o Google Maps para visualizar a localização de leads e otimizar as suas rotas.",
+      "connect_title": "Ligar Google Maps",
+      "connect_description": "Ligue o Google Maps para visualizar a localização de leads e otimizar as suas rotas.",
+      "api_key": "Chave de API do Google Maps",
+      "disconnect_warning": "Desligue-se do Google Maps para remover as funções de localização e rotação do CRM. Vocês gostaria de desligar-se do Google Maps?",
+      "disconnect": "Desligar"
     },
     "shopify": {
       "name": "Shopify",

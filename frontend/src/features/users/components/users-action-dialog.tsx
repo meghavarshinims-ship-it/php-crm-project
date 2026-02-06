@@ -270,7 +270,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
               <FormField
                 control={form.control}
                 name='password'
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
                     <FormLabel className='col-span-2 text-right'>
                       Password
@@ -280,6 +280,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                         placeholder='e.g., S3cur3P@ssw0rd'
                         className='col-span-4'
                         {...field}
+                        error={!!fieldState.error}
                       />
                     </FormControl>
                     <FormMessage className='col-span-4 col-start-3' />
@@ -289,7 +290,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
               <FormField
                 control={form.control}
                 name='confirmPassword'
-                render={({ field }) => (
+                render={({ field, fieldState }) => (
                   <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
                     <FormLabel className='col-span-2 text-right'>
                       Confirm Password
@@ -300,6 +301,7 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
                         placeholder='e.g., S3cur3P@ssw0rd'
                         className='col-span-4'
                         {...field}
+                        error={!!fieldState.error}
                       />
                     </FormControl>
                     <FormMessage className='col-span-4 col-start-3' />

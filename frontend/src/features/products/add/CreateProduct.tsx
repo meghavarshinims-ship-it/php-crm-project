@@ -374,10 +374,10 @@ export default function CreateProduct() {
                     placeholder={t("contact.details.select_owner") || "Select Owner"}
                     searchPlaceholder={t("common.search") || "Search"}
                     emptyMessage={t("contact.no_match_found") || "No employees found."}
-                    className=""
+                    className={` ${errors.product_owner ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                   />
                   {errors.product_owner && (
-                    <div className="flex items-center gap-1 text-red-500">
+                    <div className="flex items-start gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
                       <span className="text-xs">{t(errors.product_owner)}</span>
                     </div>
@@ -395,7 +395,7 @@ export default function CreateProduct() {
                   onChange={() =>
                     setErrors(prev => ({ ...prev, product_code: "" }))
                   }
-                  className=""
+                  className={` ${errors.product_code ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                   onKeyDown={(e) => {
                     const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"]
                     const alphaNumericRegex = /^[a-zA-Z0-9]$/
@@ -414,7 +414,7 @@ export default function CreateProduct() {
                   }}
                 />
                 {errors.product_code && (
-                 <div className="flex items-center gap-1 text-red-500">
+                 <div className="flex items-start gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
                     <span className="text-xs">{t(errors.product_code)}</span>
                   </div>
@@ -447,7 +447,7 @@ export default function CreateProduct() {
                   </SelectContent>
                 </Select>
                   {errors.product_active && (
-                    <div className="flex items-center gap-1 text-red-500">
+                    <div className="flex items-start gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
                       <span className="text-xs">{t(errors.product_active)}</span>
                     </div>
@@ -465,10 +465,10 @@ export default function CreateProduct() {
                     setErrors(prev => ({ ...prev, product_name: "" }))
                   }
                   maxLength={50}
-                  className=""
+                  className={` ${errors.product_code ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                 />
                 {errors.product_name && (
-                  <div className="flex items-center gap-1 text-red-500">
+                  <div className="flex items-start gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
                     <span className="text-xs">{t(errors.product_name)}</span>
                   </div>

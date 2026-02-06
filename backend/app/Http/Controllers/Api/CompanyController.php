@@ -820,7 +820,71 @@ private function extractLogoPath($logoValue): string
 }
 
 
- 
+  public function getContacts($id): JsonResponse
+    {
+        try {
+            $company = MasterCompany::find($id);
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            $data = $this->tenantService->executeOnTenantDatabase($company, function() use ($company) {
+                // Temporarily switch default connection to tenant so Media model works
+                $default = config('database.default');
+                config(['database.default' => 'tenant']);
+
+                try {
+                    $contacts = \App\Models\Tenant\Contact::with('media')
+                        ->orderBy('created_at', 'desc')
+                        ->take(5)
+                        ->get();
+
+                    return $contacts->map(function($contact) use ($company) {
+                        $profileUrl = $contact->profile;
+                        
+                        // Fix for tenant profile picture URL path
+                        // Replace the tenant identifier in the path (whatever it currently is) with the correct target company identifier
+                        // Example: /storage/wrong-id/profile/ -> /storage/correct-id/profile/
+                        if ($profileUrl) {
+                             $profileUrl = preg_replace('/\/storage\/[^\/]+/', "/storage/{$company->identifier}", $profileUrl);
+                        }
+
+                        return [
+                            'id' => $contact->id,
+                            'name' => trim($contact->first_name . ' ' . ($contact->last_name ?? '')),
+                            'email' => $contact->email,
+                            'phone' =>  $contact->phone_no,
+                            'created_at' => $contact->created_at,
+                            'profile_picture' => $profileUrl
+                        ];
+                    });
+                } finally {
+                    config(['database.default' => $default]);
+                }
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Contacts retrieved successfully',
+                'data' => $data
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to fetch company contacts: ' . $e->getMessage(), ['company_id' => $id]);
+             return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch contacts',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+
 /**
  * ✅ Get company details by ID
  */
@@ -908,4 +972,64 @@ public function destroy($id): JsonResponse
     }
 }
  
+    public function getLoginUrl($id): JsonResponse
+    {
+        try {
+            $company = MasterCompany::find($id);
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            // Find the admin user in the tenant database
+            $userId = $this->tenantService->executeOnTenantDatabase($company, function() {
+                // Try to find a user with Super Admin role first
+                $admin = \App\Models\Tenant\Employee::whereHas('role', function($q) {
+                    $q->where('slug', 'super_admin');
+                })->where('is_active', true)->first();
+
+                // If no super admin, get the first active user
+                if (!$admin) {
+                     $admin = \App\Models\Tenant\Employee::where('is_active', true)->first();
+                }
+
+                return $admin ? $admin->id : null;
+            });
+
+            if (!$userId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No active user found for this company'
+                ], 404);
+            }
+
+            // Generate signed URL
+            // Point to the master API execution of magic-login
+            // The magic-login endpoint will handle the redirection
+            $url = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+                'magic.login',
+                now()->addMinutes(5),
+                [
+                    'user_id' => $userId, 
+                    'company_id' => $company->id
+                ]
+            );
+
+            return response()->json([
+                'success' => true,
+                'url' => $url
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to generate login URL: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to generate login URL',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }

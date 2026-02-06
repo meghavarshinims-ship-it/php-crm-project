@@ -1491,6 +1491,25 @@ public function updateCompany(Company $company, array $companyData): array
 
         return $url;
     }
+
+    /**
+     * Execute a callback on the company's tenant database
+     */
+    public function executeOnTenantDatabase(Company $company, callable $callback)
+    {
+        // Configure the tenant connection
+        $this->configureTenantConnection($company);
+
+        // Purge any existing tenant connection to ensure we use the new config
+        DB::purge('tenant');
+
+        try {
+            return $callback();
+        } finally {
+            // Optional: cleanup or purge again if needed
+            // DB::purge('tenant');
+        }
+    }
     
 
 }

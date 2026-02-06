@@ -32,6 +32,12 @@ export function transformContactData(rawData: ContactList[]): FormattedContact[]
         privateProfile: raw.status === "PROTECT" ? true : false,
         priority: raw.priority,
         profile: raw.profile || '',
-        lastContacted: formatDate(raw.last_contacted_at)
+        lastContacted: formatDate(raw.last_contacted_at),
+        utm_source: raw.utm_source,
+        utm_medium: raw.utm_medium,
+        utm_campaign: raw.utm_campaign,
+        utm_term: raw.utm_term,
+        utm_content: raw.utm_content,
+        page_url: raw.page_url
     }));
 }

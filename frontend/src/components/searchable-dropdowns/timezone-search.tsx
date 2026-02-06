@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useMemo } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { cn } from '@/lib/utils'
 import { listTimezones, listTimezonesPaginated } from '@/features/calendar/api/list-timezone'
@@ -73,7 +73,7 @@ export const TimezoneSearch = ({
     limit: 20,
   }, i18n.language, { enabled: isOpen || !!debouncedSearchValue })
 
-  const timezonesResponse = data?.pages.flatMap(page => page.data) || []
+  const timezonesResponse = useMemo(() => data?.pages.flatMap(page => page.data) || [], [data])
 
   const fetchingValueRef = useRef<string | null>(null)
 
@@ -91,10 +91,13 @@ export const TimezoneSearch = ({
     })
 
     if (existsInList) {
-      setSelectedTimezone({
-        label: existsInList.name,
-        value: useId ? existsInList.id?.toString() : existsInList.name?.toString(),
-      })
+      const compareValue = useId ? existsInList.id?.toString() : existsInList.name?.toString()
+      if (selectedTimezone?.value !== compareValue) {
+        setSelectedTimezone({
+          label: existsInList.name,
+          value: compareValue,
+        })
+      }
       return
     }
 

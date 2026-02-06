@@ -8,12 +8,44 @@ import {
 } from '@/components/ui/card'
 import AuthLayout from '../auth-layout'
 import { UserAuthForm } from './components/user-auth-form'
-import { Link,useParams } from '@tanstack/react-router'
+import { Link,useParams, useNavigate } from '@tanstack/react-router'
+import { useAuth } from '@/context/AuthContext'
+import { useEffect, useRef } from 'react'
 import { isSubdomain } from "@/utils/isSubdomain"
+import { toast } from '@/lib/toast-utils'
 
 export default function SignIn() {
  const { identifier } = useParams({ strict: false })
  const signUpLink = identifier ? `/${identifier}/sign-up` : '/sign-up'
+ const { verifyMagicSession } = useAuth()
+ const navigate = useNavigate()
+ const hasProcessedToken = useRef(false)
+
+ useEffect(() => {
+   // Prevent duplicate API calls
+   if (hasProcessedToken.current) return
+   
+   const params = new URLSearchParams(window.location.search)
+   const magicToken = params.get('magic_token')
+   const tenantId = params.get('tenant_id')
+   if (magicToken) {
+    hasProcessedToken.current = true
+      verifyMagicSession(magicToken, tenantId || undefined)
+        .then(() => {
+            const identifier = tenantId || localStorage.getItem('tenant_identifier')
+            if (identifier) {
+              navigate({ to: `/${identifier}/contacts` })
+            } else {
+              navigate({ to: '/' })
+            }
+        })
+        .catch((_) => {
+          
+            toast.error(`Login failed!`, {duration:3000})
+           
+        })
+   }
+ }, [verifyMagicSession, navigate])
   return (
     <AuthLayout>
       <div className="w-full max-w-[400px] 2xl:max-w-[500px] mx-auto my-auto pt-7">

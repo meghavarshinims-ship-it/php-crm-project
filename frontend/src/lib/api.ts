@@ -202,15 +202,17 @@ function getCsrfToken(): string | null {
 axios.interceptors.request.use(
   (config) => {
 
-    // add subdomain as header
-    const path = window.location.pathname // e.g. "/first/dashboard"
-    const segments = path.split('/').filter(Boolean) // removes empty strings
-    const identifier = segments[0] // "first"
-    config.headers['X-Tenant'] = identifier
+    // add subdomain as header if not already present
+    if (!config.headers['X-Tenant']) {
+        const path = window.location.pathname // e.g. "/first/dashboard"
+        const segments = path.split('/').filter(Boolean) // removes empty strings
+        const identifier = segments[0] // "first"
+        config.headers['X-Tenant'] = identifier
+    }
 
-    // Add auth token if available
+    // Add auth token if available and not already set (e.g., for magic login)
     const token = localStorage.getItem('auth_token')
-    if (token) {
+    if (token && !config.headers['Authorization']) {
       config.headers['Authorization'] = `Bearer ${token}`
     }
 
@@ -242,6 +244,7 @@ axios.interceptors.response.use(
       localStorage.removeItem('auth_token')
       localStorage.removeItem('user_data')
       localStorage.removeItem('company_data')
+      localStorage.removeItem('tenant_identifier')
     }
 
     return Promise.reject(error)
@@ -279,6 +282,15 @@ export const api = {
       password: string;
       password_confirmation: string;
     }): Promise<AxiosResponse> => axios.post('/reset-password', data),
+
+    // Get session data for magic login
+    getMagicSessionData: (token: string, tenantId?: string): Promise<AxiosResponse<LoginResponse>> =>
+      axios.post('/magic-session', {}, {
+        headers: { 
+            Authorization: `Bearer ${token}`
+        },
+        params: tenantId ? { tenant_id: tenantId } : {}
+      }),
 
   },
 
@@ -523,6 +535,7 @@ export const getCategories = async (): Promise<Category[]> => {
    const { data } = await axios.get("/categories", {
     params: {
       sort_by: "asc",
+      limit: 'all'
     },
   });
   const payload = data?.data || data || [];

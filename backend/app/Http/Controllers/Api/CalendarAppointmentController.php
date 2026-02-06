@@ -144,7 +144,7 @@ class CalendarAppointmentController extends Controller
                     'user_timezone',
                 ])
                 ->with([
-                    'contact:id,first_name,last_name',
+                    'contact:id,first_name,last_name,latitude,longitude,geo_status,address,profile',
                 ]);
 
             if ($request->filled('contact')) {
@@ -189,6 +189,12 @@ class CalendarAppointmentController extends Controller
                         'profile'    => $item->contact->profile
                             ? url($item->contact->profile)
                             : null,
+                        'latitude' => $item->contact->latitude,
+                        'longitude' => $item->contact->longitude,
+                        'geo_status' => $item->contact->geo_status,
+                        'address' => $translate && $item->contact->address
+                            ? DynamicTranslator::auto_translate($item->contact->address, $lang)
+                            : $item->contact->address,
                     ] : null,
                 ];
             });

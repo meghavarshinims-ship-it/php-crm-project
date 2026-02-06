@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { X, Check, LoaderCircle } from 'lucide-react'
+import { X, Check, LoaderCircle, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -108,7 +108,11 @@ export function RenameDialog({
         hideClose
       >
         <DialogHeader className='flex flex-row items-center justify-between space-y-0 pb-0'>
-          <DialogTitle className='text-xl font-semibold'>{t("assets.rename")}</DialogTitle>
+          <DialogTitle className='text-xl font-semibold'>
+            {isFolder
+              ? `${t("common.rename")} ${t("common.folder")}`
+              : `${t("common.rename")} ${t("common.file")}`}
+          </DialogTitle>
           <Button
             variant='ghost'
             size='icon'
@@ -125,13 +129,19 @@ export function RenameDialog({
               htmlFor='fileName'
               className='text-muted-foreground text-sm font-medium mb-1'
             >
-             {t("assets.file_name")}<span className='text-red-500 ml-1'>*</span>
+             {isFolder ? t("assets.folder_name") : t("assets.file_name")}
+             <span className='text-red-500 ml-1'>*</span>
             </Label>
             <Input
               id='fileName'
               value={fileName}
               onChange={(e) => handleFileNameChange(e.target.value)}
-              className={`text-primary-700 ${error ? 'border-red-500' : ''}`}
+              placeholder={
+                isFolder
+                  ? t("assets.placeholder_folder_name")
+                  : `${t("common.enter")} ${t("assets.file_name")}`
+              }
+              className={`text-primary-700 bg-white ${error ? 'border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleSave()
@@ -139,7 +149,10 @@ export function RenameDialog({
               }}
             />
             {error && (
-              <p className='text-red-500 text-xs mt-1'>{error}</p>
+              <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {error}
+              </p>
             )}
           </div>
 

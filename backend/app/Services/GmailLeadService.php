@@ -76,19 +76,23 @@ class GmailLeadService implements LeadServiceInterface
                     $contact = $this->createOrUpdateContact($leadData);
                     if ($contact) {
                         $leads[] = $contact;
-                        //Add Note Lead Added from this Mail
+                        //Add Note Lead Added from this Mail - clean and truncate
+                        $cleanMessage = $this->htmlToText($leadData['message']);
+                        $truncatedMessage = mb_substr($cleanMessage, 0, 5000); // Limit to 5000 chars
+                        
                         $note = Note::create([
                             'contact_id'   => $contact->id,
-                            'note'         => $leadData['message'], 
+                            'note'         => $truncatedMessage, 
                             'agent_id'     => $this->employeeId, 
                         ]);
                         //$this->createAuditLog($note, 'created', [], $note->toArray());
                         //auditRelationChange($contact, 'created', 'notes', null, 'Note Added', false);
                         if($leadData['comments']){
                             //$noteText = "\n\n---\nUTM DATA\n" . json_encode($leadData['utm']);
+                            $cleanComments = mb_substr($leadData['comments'], 0, 5000);
                             $utm_note =Note::create([
                                 'contact_id'   => $contact->id,
-                                'note'         => $leadData['comments'], 
+                                'note'         => $cleanComments, 
                                 'agent_id'     => $this->employeeId, 
                             ]);
                             $this->createAuditLog($utm_note, 'created', [], $utm_note->toArray());
@@ -159,22 +163,47 @@ class GmailLeadService implements LeadServiceInterface
         return $headers;
     }
 
-    private function extractBody($message)
+    private function extractBody(array $message): string
     {
-        $body = '';
-        
-        if (isset($message['payload']['parts'])) {
-            foreach ($message['payload']['parts'] as $part) {
-                if ($part['mimeType'] === 'text/plain' && isset($part['body']['data'])) {
-                    $body = base64_decode(str_replace(['-', '_'], ['+', '/'], $part['body']['data']));
-                    break;
+        return $this->getPartBody($message['payload']);
+    }
+ 
+    private function getPartBody(array $part): string
+    {
+        // Prefer HTML
+        if (
+            isset($part['mimeType'], $part['body']['data']) &&
+            $part['mimeType'] === 'text/html'
+        ) {
+            return $this->decodeBody($part['body']['data']);
+        }
+    
+        // Fallback to plain text
+        if (
+            isset($part['mimeType'], $part['body']['data']) &&
+            $part['mimeType'] === 'text/plain'
+        ) {
+            return $this->decodeBody($part['body']['data']);
+        }
+    
+        // Recursively search nested parts
+        if (isset($part['parts'])) {
+            foreach ($part['parts'] as $subPart) {
+                $body = $this->getPartBody($subPart);
+                if ($body !== '') {
+                    return $body;
                 }
             }
-        } elseif (isset($message['payload']['body']['data'])) {
-            $body = base64_decode(str_replace(['-', '_'], ['+', '/'], $message['payload']['body']['data']));
         }
-
-        return $body;
+    
+        return '';
+    }
+ 
+    private function decodeBody(string $data): string
+    {
+        // Gmail uses Base64URL encoding
+        $data = str_replace(['-', '_'], ['+', '/'], $data);
+        return base64_decode($data);
     }
 
     private function parseEmailData($headers, $body, $messageId)
@@ -182,8 +211,8 @@ class GmailLeadService implements LeadServiceInterface
         $from = $headers['from'] ?? '';
         $subject = $headers['subject'] ?? '';
         
-        // Extract all data from body only
-        $extractedData = $this->extractAllDataFromBody($body, $subject);
+        // Extract all data from body and headers
+        $extractedData = $this->extractAllDataFromBody($body, $subject, $headers);
     
         // Extract name and email from "From" header as fallback
         preg_match('/(.*?)<(.+?)>/', $from, $matches);
@@ -221,7 +250,7 @@ class GmailLeadService implements LeadServiceInterface
         ];
     }
 
-    private function extractAllDataFromBody($body, $subject = '')
+    private function extractAllDataFromBody($body, $subject = '', $headers = [])
     {
         //$content = $body . ' ' . $subject; // Combine body and subject for better extraction
         $content = $this->htmlToText($body);
@@ -235,7 +264,7 @@ class GmailLeadService implements LeadServiceInterface
             'interest' => $this->extractInterest($content),
             'source' => $this->extractSource($content),
             'requirements' => $this->extractRequirements($content),
-            'utm' => $this->extractUtmParameters($content),
+            'utm' => $this->extractUtmParameters($content, $headers),
             'comments' => $this->extractComment($content),
         ];
     }
@@ -262,17 +291,18 @@ class GmailLeadService implements LeadServiceInterface
     private function extractName($content)
     {
         $patterns = [
-            // Labels
-            '/(?:name|full name|contact name|your name)[:\s]*([^\n\r<]+)/i',
+            // Explicit labels (highest priority)
+            '/(?:name|full name|contact name|your name|client name|customer name)[:\s]*([^\n\r<]+)/i',
             '/^name[:\s]*([^\n\r]+)/im',
-            '/from[:\s]*([^\n\r<]+)/i',
-            '/dear[:\s]*([^\n\r,]+)/i',
-    
-            // Greetings: Hi, Hello, Hey, Dear
-            '/(?:Hi|Hello|Hey|Dear|Mr|Ms|Mrs|Welcome|Greetings|Howdy|Salutations)[,\s]+([A-Z][a-z]+(?:[\s\-][A-Z][a-z]+){0,3})/i',
-    
-            // Generic First Last with optional middle/initials, hyphens, apostrophes
-            '/\b([A-Z][a-z]+(?:[\s\-\'\.][A-Z][a-z]+){0,3})\b/'
+            
+            // Greetings (high priority)
+            '/(?:dear|hi|hello|hey)[,\s]+([A-Z][a-z]+(?:[\s\-][A-Z][a-z]+){0,2})/i',
+            
+            // Salutation patterns
+            '/(?:Mr\.?|Ms\.?|Mrs\.?|Dr\.?)[\s]+([A-Z][a-z]+(?:[\s\-][A-Z][a-z]+){0,2})/i',
+            
+            // From field with name (lower priority)
+            '/from[:\s]*([A-Z][a-z]+(?:[\s][A-Z][a-z]+){0,2})(?:\s|$|,)/i',
         ];
     
         foreach ($patterns as $pattern) {
@@ -280,7 +310,7 @@ class GmailLeadService implements LeadServiceInterface
                 $name = trim($matches[1]);
     
                 // Remove trailing punctuation
-                $name = rtrim($name, ',.?!');
+                $name = rtrim($name, ',.?!:;');
     
                 // Convert all caps to capitalized format
                 if (strtoupper($name) === $name) {
@@ -299,17 +329,47 @@ class GmailLeadService implements LeadServiceInterface
 
     private function extractEmail($content)
     {
+        // System/automated email prefixes to exclude
+        $excludedPrefixes = [
+            'noreply', 'no-reply', 'no_reply', 'donotreply', 'do-not-reply',
+            'mailer-daemon', 'postmaster', 'admin', 'administrator',
+            'support', 'help', 'info', 'contact', 'sales', 'marketing',
+            'notifications', 'alerts', 'system', 'automated', 'bounce',
+            'unsubscribe', 'feedback', 'newsletter', 'news', 'updates'
+        ];
+
         $patterns = [
-            '/(?:email|e-mail|email address)[:\s]*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i',
+            // Explicit email labels (highest priority)
+            '/(?:email|e-mail|email address|my email|contact email)[:\s]*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i',
+            // Reply-to or contact patterns
+            '/(?:reply to|reach me at|contact me at)[:\s]*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i',
+            // Generic email pattern (lower priority)
             '/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/',
-            '/contact[:\s]*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i',
         ];
 
         foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $content, $matches)) {
-                $email = strtolower(trim($matches[1]));
-                if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    return $email;
+            if (preg_match_all($pattern, $content, $matches)) {
+                foreach ($matches[1] as $email) {
+                    $email = strtolower(trim($email));
+                    
+                    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        continue;
+                    }
+
+                    // Check if email starts with excluded prefix
+                    $localPart = explode('@', $email)[0];
+                    $isExcluded = false;
+                    
+                    foreach ($excludedPrefixes as $prefix) {
+                        if (stripos($localPart, $prefix) === 0) {
+                            $isExcluded = true;
+                            break;
+                        }
+                    }
+
+                    if (!$isExcluded) {
+                        return $email;
+                    }
                 }
             }
         }
@@ -320,18 +380,28 @@ class GmailLeadService implements LeadServiceInterface
     private function extractPhone($content)
     {
         $patterns = [
-            '/(?:phone|tel|mobile|telephone|contact number|mobile no)[:\s]*([+\d\s\-()]{10,})/i',
-            '/(?:call me at|reach me at|contact me at)[:\s]*([+\d\s\-()]{10,})/i',
-            '/([+\d\s\-()]{10,})/',
-            '/\b(\d{3}[-.\s]??\d{3}[-.\s]??\d{4})\b/',
-            '/\b(\+\d{1,3}[-.\s]??\d{1,4}[-.\s]??\d{1,4}[-.\s]??\d{1,9})\b/',
+            // Explicit phone labels (highest priority)
+            '/(?:phone|tel|mobile|telephone|contact number|mobile no|cell|ph)[:\s\.]*([+]?[\d\s\-().]{10,20})/i',
+            '/(?:call me at|reach me at|contact me at|call|ring)[:\s]*([+]?[\d\s\-().]{10,20})/i',
+            // US format: (123) 456-7890 or 123-456-7890
+            '/\b(\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})\b/',
+            // International format: +1 123 456 7890
+            '/\b(\+\d{1,3}[-.\s]?\d{2,4}[-.\s]?\d{3,4}[-.\s]?\d{3,4})\b/',
+            // 10-digit number with optional country code
+            '/\b(\+?\d{10,14})\b/',
         ];
 
         foreach ($patterns as $pattern) {
             if (preg_match($pattern, $content, $matches)) {
-                $phone = preg_replace('/\D/', '', $matches[1]);
-                if (strlen($phone) >= 10) {
-                    return $phone;
+                $phone = preg_replace('/[^\d+]/', '', $matches[1]);
+                
+                // Must be between 10-15 digits
+                $digitsOnly = preg_replace('/\D/', '', $phone);
+                if (strlen($digitsOnly) >= 10 && strlen($digitsOnly) <= 15) {
+                    // Avoid matching dates (year patterns like 2024, 2025)
+                    if (!preg_match('/^(19|20)\d{2}/', $digitsOnly)) {
+                        return $phone;
+                    }
                 }
             }
         }
@@ -459,7 +529,7 @@ class GmailLeadService implements LeadServiceInterface
         return !empty($requirements) ? implode(', ', $requirements) : null;
     }
 
-    private function extractUtmParameters($content)
+    private function extractUtmParameters($content, $headers = [])
     {
         $utm = [
             'utm_source'   => null,
@@ -470,11 +540,33 @@ class GmailLeadService implements LeadServiceInterface
             'url'          => null, // base URL without query parameters
         ];
     
+        // Method 1: Extract from URLs in content
+        $utm = $this->extractUtmFromUrls($content, $utm);
+        
+        // If no UTM found in URLs, try Method 2: Extract from HTML hidden input fields
+        if (!$this->hasUtmData($utm)) {
+            $utm = $this->extractUtmFromHiddenFields($content, $utm);
+        }
+        
+        // Method 3: Extract from form data patterns in email body
+        if (!$this->hasUtmData($utm)) {
+            $utm = $this->extractUtmFromFormData($content, $utm);
+        }
+        
+        // Method 4: Extract from email headers (custom tracking fields)
+        if (!$this->hasUtmData($utm)) {
+            $utm = $this->extractUtmFromHeaders($headers, $utm);
+        }
+    
+        return $utm;
+    }
+
+    private function extractUtmFromUrls($content, $utm)
+    {
         // Find all URLs in the message
-        preg_match_all('/https?:\/\/[^\s"]+/i', $content, $matches);
+        preg_match_all('/https?:\/\/[^\s"<>]+/i', $content, $matches);
     
         foreach ($matches[0] as $url) {
-    
             // Save base URL without query parameters
             $baseUrl = strtok($url, '?');
             $utm['url'] = $baseUrl;
@@ -492,11 +584,143 @@ class GmailLeadService implements LeadServiceInterface
                 }
             }
     
-            // Stop after first URL with UTM found (optional)
-            break;
+            // Stop after first URL with UTM found
+            if ($this->hasUtmData($utm)) {
+                break;
+            }
         }
     
         return $utm;
+    }
+
+    private function extractUtmFromHiddenFields($content, $utm)
+    {
+        // Extract hidden input field values from HTML forms
+        // Pattern: <input type="hidden" name="utm_source" value="google" />
+        preg_match_all('/<input\s+type=["\']?hidden["\']?[^>]*name=["\']?(utm_\w+)["\']?[^>]*value=["\']?([^"\'>\s]+)/i', $content, $matches, PREG_SET_ORDER);
+        
+        foreach ($matches as $match) {
+            $fieldName = strtolower($match[1]);
+            $fieldValue = $match[2];
+            
+            if (isset($utm[$fieldName])) {
+                $utm[$fieldName] = $fieldValue;
+            }
+        }
+        
+        // Alternative pattern for hidden fields with different attribute order
+        // Pattern: <input name="utm_source" type="hidden" value="google" />
+        preg_match_all('/<input[^>]*name=["\']?(utm_\w+)["\']?[^>]*type=["\']?hidden["\']?[^>]*value=["\']?([^"\'>\s]+)/i', $content, $matches, PREG_SET_ORDER);
+        
+        foreach ($matches as $match) {
+            $fieldName = strtolower($match[1]);
+            $fieldValue = $match[2];
+            
+            if (isset($utm[$fieldName]) && !$utm[$fieldName]) {
+                $utm[$fieldName] = $fieldValue;
+            }
+        }
+        
+        return $utm;
+    }
+
+    private function extractUtmFromFormData($content, $utm)
+    {
+        // Extract from form data displayed in email body
+        // Patterns like: "utm_source: google" or "utm_source = google"
+        $utmFields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+        
+        foreach ($utmFields as $field) {
+            // Pattern: utm_source: value or utm_source=value or utm_source : value
+            $pattern = '/' . preg_quote($field, '/') . '\s*[:=]\s*([^\n\r,;\s<>"]+)/i';
+            
+            if (preg_match($pattern, $content, $matches)) {
+                $value = trim($matches[1], '\'"');
+                if ($value && !$utm[$field]) {
+                    $utm[$field] = $value;
+                }
+            }
+        }
+        
+        return $utm;
+    }
+
+    private function extractUtmFromHeaders($headers, $utm)
+    {
+        // Custom header mappings for UTM parameters
+        // Standard custom headers: X-UTM-*, X-Campaign-*, X-Tracking-*
+        $headerMappings = [
+            'utm_source'   => ['x-utm-source', 'x-campaign-source', 'x-tracking-source'],
+            'utm_medium'   => ['x-utm-medium', 'x-campaign-medium', 'x-tracking-medium'],
+            'utm_campaign' => ['x-utm-campaign', 'x-campaign-name', 'x-campaign-id', 'x-tracking-campaign'],
+            'utm_term'     => ['x-utm-term', 'x-campaign-term', 'x-tracking-term'],
+            'utm_content'  => ['x-utm-content', 'x-campaign-content', 'x-tracking-content'],
+        ];
+        
+        // Extract from headers using defined mappings
+        foreach ($headerMappings as $utmKey => $headerNames) {
+            // Skip if already found
+            if ($utm[$utmKey] !== null) {
+                continue;
+            }
+            
+            foreach ($headerNames as $headerName) {
+                if (isset($headers[$headerName])) {
+                    $value = trim($headers[$headerName]);
+                    if ($value) {
+                        $utm[$utmKey] = $value;
+                        Log::debug('Extracted UTM from header', [
+                            'utm_key' => $utmKey,
+                            'header_name' => $headerName,
+                            'value' => $value
+                        ]);
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Check for custom tracking ID in headers that might help identify campaign
+        $customTrackingHeaders = [
+            'x-tracking-id', 'x-campaign-tracking-id', 'x-lead-source',
+            'x-campaign-id', 'x-reference-id', 'x-correlation-id'
+        ];
+        
+        foreach ($customTrackingHeaders as $headerName) {
+            if (isset($headers[$headerName]) && !$utm['utm_campaign']) {
+                $value = trim($headers[$headerName]);
+                if ($value) {
+                    // Use as campaign if not already set
+                    $utm['utm_campaign'] = $value;
+                    Log::debug('Extracted campaign from tracking header', [
+                        'header_name' => $headerName,
+                        'value' => $value
+                    ]);
+                    break;
+                }
+            }
+        }
+        
+        // Extract URL from headers if present (e.g., List-Unsubscribe, from domain)
+        if (!$utm['url'] && isset($headers['list-unsubscribe'])) {
+            if (preg_match('/<(https?:\/\/[^>]+)>/i', $headers['list-unsubscribe'], $matches)) {
+                $baseUrl = strtok($matches[1], '?');
+                $utm['url'] = $baseUrl;
+            }
+        }
+        
+        return $utm;
+    }
+
+    private function hasUtmData($utm)
+    {
+        // Check if at least one UTM parameter is filled (excluding 'url')
+        foreach ($utm as $key => $value) {
+            if ($key !== 'url' && $value !== null) {
+                return true;
+            }
+        }
+        return false;
     }
     
     private function extractComment($text)
@@ -525,22 +749,46 @@ class GmailLeadService implements LeadServiceInterface
     // Validation helper methods
     private function isValidName($name)
     {
-        if (empty($name) || strlen($name) < 2) {
+        if (empty($name) || strlen($name) < 2 || strlen($name) > 100) {
             return false;
         }
     
-        // Only letters and spaces
-        if (!preg_match('/^[a-zA-Z\s]+$/', $name)) {
+        // Only letters, spaces, hyphens, apostrophes
+        if (!preg_match("/^[a-zA-Z][a-zA-Z\s\-\']+$/", $name)) {
             return false;
         }
     
-        // Words or fragments that should not appear anywhere in the name
-        $exclusions = ['unknown', 'n/a', 'none', 'null', 'test', 'document', 'delete', 'deleted', 'void', 'help'];
+        // Common words that should NOT be names
+        $exclusions = [
+            // Generic
+            'unknown', 'n/a', 'none', 'null', 'test', 'testing', 'sample',
+            // Document/UI words
+            'document', 'delete', 'deleted', 'void', 'help', 'click', 'here',
+            'website', 'please', 'thank', 'thanks', 'regards', 'sincerely',
+            // Common email words
+            'unsubscribe', 'subscribe', 'view', 'browser', 'email', 'mail',
+            'inbox', 'message', 'subject', 'sent', 'received', 'forward',
+            // Action words
+            'submit', 'cancel', 'confirm', 'verify', 'update', 'download',
+            'read', 'more', 'learn', 'contact', 'support', 'admin',
+            // Time words
+            'today', 'tomorrow', 'monday', 'tuesday', 'wednesday', 'thursday',
+            'friday', 'saturday', 'sunday', 'january', 'february', 'march',
+            // Common false positives
+            'home', 'property', 'properties', 'house', 'listing', 'real',
+            'estate', 'inquiry', 'enquiry', 'form', 'lead', 'customer',
+        ];
     
+        $nameLower = strtolower($name);
         foreach ($exclusions as $word) {
-            if (stripos($name, $word) !== false) {
+            if ($nameLower === $word || stripos($nameLower, $word) === 0) {
                 return false;
             }
+        }
+
+        // Name should have at least one vowel
+        if (!preg_match('/[aeiouAEIOU]/', $name)) {
+            return false;
         }
     
         return true;

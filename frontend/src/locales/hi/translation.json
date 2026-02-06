@@ -553,6 +553,12 @@
     "tags": "टैग",
     "date": "तारीख",
     "action": "कार्रवाई",
+    "utm_source": "UTM Source",
+    "utm_medium": "UTM Medium",
+    "utm_campaign": "UTM Campaign",
+    "utm_term": "UTM Term",
+    "utm_content": "UTM Content",
+    "page_url": "Page URL",
     "edit": "संपादित करें",
     "delete": "हटाएं",
     "clear_filter": "फ़िल्टर साफ़ करें",
@@ -3886,6 +3892,7 @@
       },
       "common": {
         "connection_failed": "Connection failed",
+        "connected_successfully": "Connected successfully",
         "disconnection_failed": "Disconnection failed",
         "disconnected_successfully": "Account disconnected",
         "disconnected_all_successfully": "Signed out from all accounts",
@@ -3965,7 +3972,12 @@
       },
       "google_maps": {
         "name": "गूगल मैप्स",
-        "description": "लीड स्थानों को देखने और अपने मार्गों को अनुकूलित करने के लिए गूगल मैप्स कनेक्ट करें।"
+        "description": "लीड स्थानों को देखने और अपने मार्गों को अनुकूलित करने के लिए गूगल मैप्स कनेक्ट करें।",
+        "connect_title": "Google मानचित्र कनेक्ट करें",
+        "connect_description": "अपने सीआरएम के साथ Google मानचित्र कनेक्ट करें।",
+        "api_key": "गूगल मैप्स API कुंजी",
+        "disconnect_warning": "गूगल मैप्स कनेक्ट को अपने सीआरएम से डिसकनेक्ट करने का चेक करें।",
+        "disconnect": "डिसकनेक्ट"
       },
       "shopify": {
         "name": "शॉपिफाई",

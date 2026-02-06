@@ -40,11 +40,11 @@ export function RouteStatsCard({ route, userLocation, leads }: RouteStatsCardPro
 
     // Calculate straight-line distance (sum of all direct distances using haversine)
     let straightLineDistance = 0
-    let currentLat = userLocation.lat
-    let currentLng = userLocation.lng
+    let currentLat: any = userLocation.lat
+    let currentLng: any = userLocation.lng
 
     for (const leadId of route.order) {
-      const lead = route.leads.find((l) => l.id === leadId)
+      const lead: any = route.leads.find((l) => l.id === leadId)
       if (lead) {
         const distance = calculateEuclideanDistance(currentLat, currentLng, lead.lat, lead.lng)
         straightLineDistance += distance
