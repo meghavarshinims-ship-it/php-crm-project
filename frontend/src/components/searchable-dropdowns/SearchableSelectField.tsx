@@ -66,7 +66,7 @@ export const SearchableSelectField = ({
                                 placeholder={placeholder}
                                 searchPlaceholder={t('common.search')}
                                 emptyMessage={t('common.no_data_found')}
-                                className={error ? 'border-destructive' : ''}
+                                className={error ? ' border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : ''}
                                 onSearch={async (searchValue) => {
                                     setSearchQuery(searchValue)
                                     // No need for async simulation since we're filtering client-side

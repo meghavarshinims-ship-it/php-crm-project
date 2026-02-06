@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { extractTime, fetchDefaultCalendar, SingleEmailSelect, TaskDatePicker, TimePicker } from "@/features/contacts/ClientDetail/common/CreationModel";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
@@ -296,31 +296,71 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             lang: i18n.language
         })
 
+    type TaskErrors = {
+        assigned_to?: string
+        due_date?: string
+        start_time?: string
+        title?: string
+        description?: string
+    }
+    const [errors, setErrors] = useState<TaskErrors>({})
+
+    const clearError = (field: keyof TaskErrors) => {
+        setErrors(prev => ({ ...prev, [field]: undefined }))
+    }
+
     const handleAddTask = async (editMode?: boolean) => {
-        if (!taskReq.title || taskReq.title.trim() === '') {
-            toast.error(t('common.please_enter_title'), { duration: 3000 })
-            return
-        }
-        if (!textRef.current || textRef.current.textContent?.trim() === '') {
-            toast.error(t('common.please_enter_description'), { duration: 3000 })
-            return
-        }
-        if (!taskReq.due_date) {
-            toast.error(t('common.please_select_date'), { duration: 3000 })
-            return
-        }
+        const newErrors: TaskErrors = {}
+
         if (!taskReq.assigned_to) {
-            toast.error(t('common.please_assign_employee'), { duration: 3000 })
+            newErrors.assigned_to = t("common.please_assign_employee")
+        }
+
+        if (!taskReq.due_date) {
+            newErrors.due_date = t("common.please_select_date")
+        }
+
+        if (!taskReq.slot.start_time) {
+            newErrors.start_time = t("common.please_select_start_time")
+        }
+
+        if (!taskReq.title.trim()) {
+            newErrors.title = t("common.please_enter_title")
+        }
+
+        if (!textRef.current || textRef.current.textContent?.trim() === '') {
+            newErrors.description = t("common.please_enter_description")
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors)
             return
         }
-        if (!taskReq.slot.start_time) {
-            toast.error(t('common.please_select_start_time'), { duration: 3000 });
-            return;
-        }
-        if (!taskReq.slot.end_time) {
-            toast.error(t('common.please_select_end_time'), { duration: 3000 });
-            return;
-        }
+
+        // if (!taskReq.title || taskReq.title.trim() === '') {
+        //     toast.error(t('common.please_enter_title'), { duration: 3000 })
+        //     return
+        // }
+        // if (!textRef.current || textRef.current.textContent?.trim() === '') {
+        //     toast.error(t('common.please_enter_description'), { duration: 3000 })
+        //     return
+        // }
+        // if (!taskReq.due_date) {
+        //     toast.error(t('common.please_select_date'), { duration: 3000 })
+        //     return
+        // }
+        // if (!taskReq.assigned_to) {
+        //     toast.error(t('common.please_assign_employee'), { duration: 3000 })
+        //     return
+        // }
+        // if (!taskReq.slot.start_time) {
+        //     toast.error(t('common.please_select_start_time'), { duration: 3000 });
+        //     return;
+        // }
+        // if (!taskReq.slot.end_time) {
+        //     toast.error(t('common.please_select_end_time'), { duration: 3000 });
+        //     return;
+        // }
 
         // if (!taskReq.slot.start_time || !taskReq.slot.end_time) {
         //     toast.error("Please select time slot", { duration: 3000 })
@@ -548,12 +588,16 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                             timezone: '',
                             slot: { start_time: '', end_time: '' }
                         }))
+                        clearError("assigned_to")
                         // setSlots([])
                     }}
                     placeholder={t('common.select_employee')}
                     searchPlaceholder={t('common.search_employee')}
                     emptyMessage={t('common.no_employee_found')}
-                    className={cn('w-full')}
+                    className={cn(
+                        "w-full",
+                        errors.assigned_to && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30"
+                    )}
                     onSearch={async (value) => {
                         setTeamMemberSearch(value)
                         return []
@@ -567,13 +611,25 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                     isLoading={teamMemberLoading}
                     debounceMs={300}
                 />
+                {errors.assigned_to && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.assigned_to}
+                    </p>
+                )}
             </div>
-            <div className="flex items-center w-full gap-2">
-                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
+            <div className="flex items-start w-full gap-2">
+                <TaskDatePicker
+                    taskReq={taskReq}
+                    setTaskReq={setTaskReq}
+                    error={errors.due_date}
+                    onValid={() => clearError("due_date")}
+                />
                 {/* Start Time */}
                 <TimePicker
                     label={t("opportunity.tasks.start_time")}
                     value={taskReq.slot.start_time}
+                    error={errors.start_time}
                     onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
@@ -584,6 +640,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                             ...prev,
                             slot: { start_time: time, end_time: endTime }
                         }));
+                        clearError("start_time")
                     }}
                 />
 
@@ -676,12 +733,26 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             </div>
             <div>
                 <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.title")}<span className="text-red-500">*</span></p>
-                <Input placeholder={t("opportunity.tasks.placeholder_title")} value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
+                <Input
+                    placeholder={t("opportunity.tasks.placeholder_title")}
+                    value={taskReq.title}
+                    onChange={(e) => {
+                        setTaskReq({ ...taskReq, title: e.target.value })
+                        clearError("title")
+                    }}
+                    className={errors.title ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                />
+                {errors.title && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.title}
+                    </p>
+                )}
             </div>
             <div>
                 <p className="font-medium text-sm rounded-lg translate-y-1">{t("opportunity.tasks.description")}<span className="text-red-500">*</span></p>
             </div>
-            <div className="border border-[#CBD5E1] rounded-md p-2">
+            <div className={`border border-[#CBD5E1] rounded-md p-2 ${errors.description ? "border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}>
                 <div
                     ref={textRef}
                     // onInput={(e: React.FormEvent<HTMLDivElement>) =>
@@ -703,6 +774,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                             setBodyText("");
                         } else {
                             setBodyText(html);
+                            clearError("description")
                         }
                     }}
                     contentEditable
@@ -736,6 +808,12 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
+            {errors.description && (
+                <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.description}
+                </p>
+            )}
 
             {/* Here add the toolbar section for editing text. */}
             <div className="">
