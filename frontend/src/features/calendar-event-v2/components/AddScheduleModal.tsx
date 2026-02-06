@@ -1718,7 +1718,7 @@ export default function AddScheduleModal({
                                   <SelectTrigger className="h-10 w-full">
                                     <SelectValue placeholder="Select start time" />
                                   </SelectTrigger>
-                                  <SelectContent>
+                                  <SelectContent className="z-[1051]">
                                     {STATIC_TIMES.map((t, idx) => (
                                       <SelectItem key={idx} value={t}>
                                         {t}
@@ -1746,7 +1746,7 @@ export default function AddScheduleModal({
                                   <SelectTrigger className="h-10 w-full">
                                     <SelectValue placeholder="Select end time" />
                                   </SelectTrigger>
-                                  <SelectContent>
+                                  <SelectContent className="z-[1051]">
                                     {getEndTimes(popSelectedStartTime).map((t, idx) => (
                                       <SelectItem key={idx} value={t}>
                                         {t}
@@ -2505,7 +2505,7 @@ export default function AddScheduleModal({
                                     <SelectTrigger className="h-10 w-full">
                                       <SelectValue placeholder={t('calendar.select_start_time')} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent className="z-[1051]">
                                       {STATIC_TIMES.map((t, idx) => (
                                         <SelectItem key={idx} value={t}>
                                           {t}
@@ -2533,7 +2533,7 @@ export default function AddScheduleModal({
                                     <SelectTrigger className="h-10 w-full">
                                       <SelectValue placeholder={t('calendar.select_end_time')} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent className="z-[1051]">
                                       {getEndTimes(popSelectedStartTime).map((t, idx) => (
                                         <SelectItem key={idx} value={t}>
                                           {t}

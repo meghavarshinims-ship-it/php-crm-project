@@ -154,7 +154,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                     )}
 
                     <Textarea
-                        placeholder={t('contact.details.client_notes_tab.enter_notes_placeholder', 'Enter your note here...')}
+                        placeholder={t('contact.details.client_notes_tab.enter_notes_placeholder', 'Enter Your Note Here...')}
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         className="min-h-[80px] resize-none"

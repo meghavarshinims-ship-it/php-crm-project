@@ -383,9 +383,8 @@ export const TagMultiSelect = ({
                         <DialogDescription>{t("contact.create_and_save")}</DialogDescription>
                     </DialogHeader>
 
-                    <div className="grid gap-4 py-4">
-                        <Label htmlFor="newTag"
-                            className="translate-y-2">{t("contact.tag_name")}<span className='text-red-500 -ml-1.5'>*</span></Label>
+                    <div className="grid gap-2 py-2">
+                        <Label htmlFor="newTag" className="">{t("contact.tag_name")}<span className='text-red-500'>*</span></Label>
                         <Input
                             id="newTag"
                             placeholder={t("contact.enter_tag_name")}
@@ -400,7 +399,12 @@ export const TagMultiSelect = ({
                                     : "focus-within:ring-2 focus-within:ring-ring/90"
                             }
                         />
-                        {error && <p className="text-red-500 text-xs translate-y-[-15px]">{error}</p>}
+                        {error && 
+                            <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                                <AlertCircle className='h-4 w-4' />
+                                {error}
+                            </p>
+                        }
                     </div>
 
                     <DialogFooter>
