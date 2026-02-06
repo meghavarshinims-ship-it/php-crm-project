@@ -198,18 +198,33 @@ class GoogleCalendarController extends Controller
                 Log::error("Google Watch Setup Failed: " . $watchEx->getMessage());
             }
 
-            // Set as default if no default account exists
-            if (!Integration::where('provider', 'google_calendar')
-                    ->where('master_id', $userId)
-                    ->where('is_default', true)
-                    ->exists()
-            ) {
+            // Set as default if:
+            // 1. No default account exists
+            // 2. OR this is the first account being connected (count == 1)
+            $existingAccountsCount = Integration::where('provider', 'google_calendar')
+                ->where('master_id', $userId)
+                ->where('key', 'credentials')
+                ->count();
+            Log::error('existimg account ' . $existingAccountsCount);
+
+            $noDefaultExists = !Integration::where('provider', 'google_calendar')
+                ->where('master_id', $userId)
+                ->where('key', 'credentials')
+                ->where('is_default', true)
+                ->exists();
+
+            Log::error('no default exists account ' . $noDefaultExists);
+            if ($noDefaultExists || $existingAccountsCount == 1) {
+                
+                Log::error('no default exists condition true');
                 Integration::where('provider', 'google_calendar')
                     ->where('master_id', $userId)
+                    ->where('key', 'credentials')
                     ->where('connected_account', $email)
                     ->update(['is_default' => true]);
             }
 
+            
             $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
             return redirect("$frontendUrl/$tenantIdentifier/details/params?integration=google_calendar&status=success");
         } catch (\Exception $e) {
@@ -454,6 +469,40 @@ class GoogleCalendarController extends Controller
 
         foreach ($integrations as $integration) {
             try {
+                // Delete associated Webhook (Watch Channel)
+                $webhook = Integration::where('provider', 'google_calendar')
+                    ->where('master_id', auth()->id())
+                    ->where('connected_account', $integration->connected_account)
+                    ->where('key', 'like', 'watch_channel_%')
+                    ->first();
+                
+                if ($webhook) {
+                    try {
+                        // Stop the watch channel on Google's side
+                        $webhookData = json_decode(Crypt::decryptString($webhook->value), true);
+                        if (isset($webhookData['channelId']) && isset($webhookData['resourceId'])) {
+                            // We need a valid client to stop the channel
+                            // Reuse the data from the credential integration we are about to delete
+                            $credData = json_decode(Crypt::decryptString($integration->value), true);
+                            
+                            $client = $this->getClient();
+                            $client->setAccessToken($credData['access_token']);
+                             // Refresh checks omitted for brevity, assuming token is still valid enough or we don't care if stop fails
+                            
+                            $service = new \Google\Service\Calendar($client);
+                            $channel = new \Google\Service\Calendar\Channel();
+                            $channel->setId($webhookData['channelId']);
+                            $channel->setResourceId($webhookData['resourceId']);
+                            
+                            $service->channels->stop($channel);
+                            Log::info('Google Watch Stopped Successfully', ['channelId' => $webhookData['channelId']]);
+                        }
+                    } catch (\Exception $stopEx) {
+                         Log::warning('Failed to stop Google Watch channel on disconnect', ['message' => $stopEx->getMessage()]);
+                    }
+
+                    $webhook->delete();
+                }
                 $data = json_decode(Crypt::decryptString($integration->value), true);
 
                 if (!empty($data['access_token'])) {

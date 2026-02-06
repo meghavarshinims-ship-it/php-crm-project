@@ -496,6 +496,12 @@
     "tags": "Etiquetas",
     "date": "Fecha",
     "action": "Acción",
+    "utm_source": "UTM Source",
+    "utm_medium": "UTM Medium",
+    "utm_campaign": "UTM Campaign",
+    "utm_term": "UTM Term",
+    "utm_content": "UTM Content",
+    "page_url": "Page URL",
     "edit": "Editar",
     "delete": "Eliminar",
     "clear_filter": "Borrar filtro",
@@ -3951,7 +3957,9 @@
       "description": "Conecte Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas.",
       "connect_title": "Conectar Google Maps",
       "connect_description": "Integrate Google Maps para visualizar la ubicación de los clientes potenciales y optimizar sus rutas.",
-      "api_key": "Clave API de Google Maps"
+      "api_key": "Clave API de Google Maps",
+      "disconnect_warning": "La desconexión de Google Maps eliminara las funciones de ubicación y optimización de rutas del CRM. ¿Está seguro de que desea desconectarse de Google Maps?",
+      "disconnect": "Desconectar"
     },
     "shopify": {
       "name": "Shopify",

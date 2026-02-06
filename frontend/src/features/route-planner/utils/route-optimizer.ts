@@ -22,7 +22,7 @@ export function optimizeRoute(
 
   // If only one lead, calculate distance from user location
   if (selectedLeads.length === 1) {
-    const lead = selectedLeads[0]
+    const lead: any = selectedLeads[0]
     const distance = calculateEuclideanDistance(
       userLocation.lat,
       userLocation.lng,
@@ -42,8 +42,8 @@ export function optimizeRoute(
   // Nearest neighbor algorithm
   const route: Lead[] = []
   const visited = new Set<string>()
-  let currentLat = userLocation.lat
-  let currentLng = userLocation.lng
+  let currentLat: any = userLocation.lat
+  let currentLng: any = userLocation.lng
   let totalDistance = 0
 
   // Find nearest unvisited lead repeatedly
@@ -51,7 +51,7 @@ export function optimizeRoute(
     let nearestLead: Lead | null = null
     let nearestDistance = Infinity
 
-    for (const lead of selectedLeads) {
+    for (const lead of selectedLeads as any[]) {
       if (visited.has(lead.id)) continue
 
       const distance = calculateEuclideanDistance(

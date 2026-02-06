@@ -542,6 +542,12 @@
     "tags": "Tags",
     "date": "Date",
     "action": "Action",
+    "utm_source": "UTM Source",
+    "utm_medium": "UTM Medium",
+    "utm_campaign": "UTM Campaign",
+    "utm_term": "UTM Term",
+    "utm_content": "UTM Content",
+    "page_url": "Page URL",
     "edit": "Edit",
     "delete": "Delete",
     "clear_filter": "Clear Filter",
@@ -3964,7 +3970,9 @@
       "connected_to": "Connected to {{account}}"
     },
     "common": {
+      "connected_successfully": "Integration connected successfully!",
       "connection_failed": "Connection failed",
+      "connected_successfully": "Connected successfully",
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
       "disconnected_all_successfully": "Signed out from all accounts",
@@ -4047,7 +4055,9 @@
       "description": "Connect Google Maps to visualize lead locations and optimize your routes.",
       "connect_title": "Connect Google Maps",
       "connect_description": "Connect Google Maps to visualize lead locations and optimize your routes.",
-      "api_key": "Google Maps API Key"
+      "api_key": "Google Maps API Key",
+      "disconnect_warning": "Disconnecting from Google Maps will remove the lead location and route optimization features from the CRM. Are you sure you want to disconnect from Google Maps?",
+      "disconnect": "Disconnect"
     },
     "shopify": {
       "name": "Shopify",

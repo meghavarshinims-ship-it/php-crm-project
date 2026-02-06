@@ -506,10 +506,10 @@ export function LeadListPanel({
                 </DndContext>
               ) : (
                 // Regular list when no route
-                displayLeads.map((lead: Lead, index: number) => {
+                displayLeads.map((lead: Lead | any, index: number) => {
                   // Calculate distance from previous point
                   let distanceFromPrev = 0;
-                  const prevLead = index > 0 ? displayLeads[index - 1] : null;
+                  const prevLead: any = index > 0 ? displayLeads[index - 1] : null;
 
                   if (index === 0 && userLocation && typeof userLocation.lat === 'number') {
                     // Distance from user location to first lead

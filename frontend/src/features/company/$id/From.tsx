@@ -3,7 +3,7 @@ import { z } from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { AlertCircle, Eye, EyeOff, Trash2, Upload, Plus, ExternalLink } from "lucide-react"
+import { Eye, EyeOff, Trash2, Upload} from "lucide-react"
 import { toast } from "sonner"
 import { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
@@ -42,8 +42,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useQuery } from "@tanstack/react-query"
-import { getCompanyContacts, getCompanyLoginUrl } from "../api/companyApi"
+//import { useQuery } from "@tanstack/react-query"
+//import { getCompanyContacts, getCompanyLoginUrl } from "../api/companyApi"
 
 
 export function AddCompanySkeleton() {
@@ -217,11 +217,11 @@ const AddCompanyForm: React.FC = () => {
   }, [resellerSearchTerm, resellers])
 
   // Get contacts
-  const { data: contacts = [], isLoading: isLoadingContacts } = useQuery({
-    queryKey: ["companyContacts", id],
-    queryFn: () => getCompanyContacts(Number(id)),
-    enabled: !!isEditMode && !!id,
-  })
+  // const { data: contacts = [], isLoading: isLoadingContacts } = useQuery({
+  //   queryKey: ["companyContacts", id],
+  //   queryFn: () => getCompanyContacts(Number(id)),
+  //   enabled: !!isEditMode && !!id,
+  // })
 
   const form = useForm<CompanyFormValues>({
     resolver: zodResolver(createCompanySchema(t)),
@@ -384,7 +384,7 @@ const AddCompanyForm: React.FC = () => {
     }
   };
 
-  const handleViewCompany = async () => {
+ /* const handleViewCompany = async () => {
     try {
       if (!id) return
       const url = await getCompanyLoginUrl(Number(id))
@@ -393,7 +393,7 @@ const AddCompanyForm: React.FC = () => {
       toast.error(t("company.form.login_url_failed", { defaultValue: "Failed to get company login URL" }))
     }
   }
-
+*/
   return (
     <>
       <PageHeader className="border-b" showBackButton backTo={`/${identifier}/company`}>
@@ -424,7 +424,7 @@ const AddCompanyForm: React.FC = () => {
 
               <div className="col-span-12 grid grid-cols-12 gap-6">
                 {/* Main Info Column (8 cols in Edit, 12 cols in Add) */}
-                <div className={`col-span-12 ${isEditMode ? "md:col-span-8" : "md:col-span-12"} grid grid-cols-12 gap-6 content-start`}>
+                <div className={`col-span-12 ${isEditMode ? "md:col-span-12" : "md:col-span-12"} grid grid-cols-12 gap-6 content-start`}>
                   
                   {/* Logo */}
                   <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
@@ -475,12 +475,7 @@ const AddCompanyForm: React.FC = () => {
                                 <p className="text-xs text-gray-500 mt-1">{t("company.form.logo_help", { defaultValue: "Support PNG, JPG, GIF under 2MB." })}</p>
                               </div>
                             </FormItem>
-                            {fieldError && (
-                              <div className="flex items-center gap-1 text-red-500 mt-1">
-                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                <FormMessage className="text-xs" />
-                              </div>
-                            )}
+                            {fieldError && <FormMessage className="text-xs" />}
                           </div>
                         );
                       }}
@@ -536,12 +531,7 @@ const AddCompanyForm: React.FC = () => {
                                 <p className="text-xs text-gray-500 mt-1">{t("company.form.favicon_help", { defaultValue: "Support PNG, JPG, GIF under 512KB." })}</p>
                               </div>
                             </FormItem>
-                            {fieldError && (
-                              <div className="flex items-center gap-1 text-red-500 mt-1">
-                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                <FormMessage className="text-xs" />
-                              </div>
-                            )}
+                            {fieldError && <FormMessage className="text-xs" />}
                           </div>
                         );
                       }}
@@ -603,12 +593,7 @@ const AddCompanyForm: React.FC = () => {
                             <FormControl>
                               <Input placeholder={t("company.form.fields.name.placeholder", { defaultValue: "Enter Company Name" })} {...field} onKeyDown={allowLettersOnly(field.value)} />
                             </FormControl>
-                            {fieldError && (
-                              <div className="flex items-center gap-1 text-red-500">
-                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                <FormMessage className="text-xs" />
-                              </div>
-                            )}
+                            {fieldError && <FormMessage className="text-xs" />}
                           </FormItem>
                         )
                       }}
@@ -628,12 +613,7 @@ const AddCompanyForm: React.FC = () => {
                             <FormControl>
                               <Input type="email" placeholder={t("company.form.fields.email.placeholder", { defaultValue: "Enter Company Email" })} {...field} name="company_email" autoComplete="off" inputMode="email" disabled={!!isEditMode} className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed" onKeyDown={preventLeadingSpace(field.value)} />
                             </FormControl>
-                            {fieldError && (
-                              <div className="flex items-center gap-1 text-red-500">
-                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                <FormMessage className="text-xs" />
-                              </div>
-                            )}
+                            {fieldError && <FormMessage className="text-xs" />}
                           </FormItem>
                         )
                       }}
@@ -653,12 +633,7 @@ const AddCompanyForm: React.FC = () => {
                             <FormControl>
                               <Input placeholder={t("company.form.fields.contact_person.placeholder", { defaultValue: "Enter Contact Person" })} {...field} onKeyDown={allowLettersOnly(field.value)} />
                             </FormControl>
-                            {fieldError && (
-                              <div className="flex items-center gap-1 text-red-500">
-                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                <FormMessage className="text-xs" />
-                              </div>
-                            )}
+                            {fieldError && <FormMessage className="text-xs" />}
                           </FormItem>
                         )
                       }}
@@ -691,12 +666,7 @@ const AddCompanyForm: React.FC = () => {
                                 onChange={(phone) => field.onChange(phone)}
                               />
                             </FormControl>
-                            {fieldError && (
-                              <div className="flex items-center gap-1 text-red-500">
-                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                <FormMessage className="text-xs" />
-                              </div>
-                            )}
+                            {fieldError && <FormMessage className="text-xs" />}
                           </FormItem>
                         )
                       }}
@@ -716,12 +686,7 @@ const AddCompanyForm: React.FC = () => {
                             <FormControl>
                               <Input placeholder={t("company.form.fields.address.placeholder", { defaultValue: "Enter Company Address" })} {...field} onKeyDown={preventLeadingSpace(field.value)} />
                             </FormControl>
-                            {fieldError && (
-                              <div className="flex items-center gap-1 text-red-500">
-                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                <FormMessage className="text-xs" />
-                              </div>
-                            )}
+                            {fieldError && <FormMessage className="text-xs" />}
                           </FormItem>
                         )
                       }}
@@ -753,7 +718,7 @@ const AddCompanyForm: React.FC = () => {
                                     ))}
                                   </SelectGroup>
                                 ))}
-                                {!isLoadingCategories && categories.length === 0 && <SelectItem value="default" disabled>No categories available</SelectItem>}
+                               
                               </SelectContent>
                             </Select>
                           </FormControl>
@@ -783,7 +748,7 @@ const AddCompanyForm: React.FC = () => {
                                   </div>
                                 </FormControl>
                                 {fieldError && (
-                                  <div className="flex items-center gap-1 text-red-500 "><AlertCircle className="h-4 w-4 flex-shrink-0" /><FormMessage className="text-xs" /></div>
+                                  <FormMessage className="text-xs" />
                                 )}
                               </FormItem>
                             )
@@ -808,7 +773,7 @@ const AddCompanyForm: React.FC = () => {
                                   </div>
                                 </FormControl>
                                 {fieldError && (
-                                  <div className="flex items-center gap-1 text-red-500"><AlertCircle className="h-4 w-4 flex-shrink-0" /><FormMessage className="text-xs" /></div>
+                                  <FormMessage className="text-xs" />
                                 )}
                               </FormItem>
                             )
@@ -830,13 +795,11 @@ const AddCompanyForm: React.FC = () => {
                 </div>
 
                 {/* Contacts Column (Right Side - 4 cols, only in Edit Mode) */}
-                {isEditMode && (
+                {/*isEditMode && (
                   <div className="col-span-12 md:col-span-4 flex flex-col gap-4">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold text-gray-800 text-lg">Contacts</h3>
-                      <Button type="button" size="sm" variant="default" className="gap-2">
-                          Add Contact <Plus size={16} />
-                      </Button>
+                      
                     </div>
                     
                     <div className="flex flex-col gap-3">
@@ -875,7 +838,7 @@ const AddCompanyForm: React.FC = () => {
                         {t("company.form.view_company", { defaultValue: "View Company" })}
                     </Button>
                   </div>
-                )}
+                )*/}
               </div>
             </form>
           </Form>
