@@ -111,7 +111,7 @@ class PricingController extends Controller
             ->get();
         $transformedPlans = $plans->map(function ($plan) use ($monthlyPeriod) {
 
-            $price = $plan->prices->first(); // monthly price
+            $price = $plan->prices->first();
 
             return [
                 'id'          => $plan->id,
@@ -120,22 +120,20 @@ class PricingController extends Controller
                 'is_popular'  => $plan->is_popular,
                 'cta_text'    => $plan->cta_text,
                 'sort_order'  => $plan->sort_order,
-
-                // ✅ SINGLE MONTHLY PRICE
+                'plan_price_id' => $price ? $price->id : null,
                 'price' => $price ? (float) $price->price : null,
                 'currency' => $price?->currency,
-
-                /* --------------------------------------------
-             | Features grouped by section
-             |---------------------------------------------*/
                 'features' => $plan->planFeatures
                     ->groupBy(fn($pf) => $pf->feature->featureSection->name)
                     ->map(function ($items, $section) {
+                        $firstItem = $items->first();
                         return [
+                            'section_id' => $firstItem->feature->featureSection->id,
                             'section' => $section,
                             'items' => $items->map(function ($pf) {
                                 return [
                                     'id'    => $pf->feature->id,
+                                    'plan_feature_id' => $pf->id,
                                     'name'  => $pf->feature->name,
                                     'value' => $pf->value,
                                 ];
