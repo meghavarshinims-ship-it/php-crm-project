@@ -67,7 +67,7 @@ export const FormInput: React.FC<FormInputProps> = ({
                             {...field}
                             // maxLength={50}
                             value={typeof field.value === "string" ? field.value : ""}
-                            className={`w-full ${error ? "border-destructive focus:border-destructive" : ""}`}
+                            className={`w-full ${error ? "border-destructive focus:border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                             // onChange={(e) => {
                             //     field.onChange(e);
                             //     onChangeFn?.();
