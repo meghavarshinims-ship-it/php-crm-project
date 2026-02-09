@@ -249,11 +249,9 @@ export function MapView({
           mapId="DEMO_MAP_ID"
           style={{ width: '100%', height: '100%' }}
           mapTypeId={mapTypeToGoogleMapTypeId(mapType)}
-          options={{
-            streetViewControl: false,
-            mapTypeControl: false,
-            fullscreenControl: false,
-          }}
+          streetViewControl={false}
+          mapTypeControl={false}
+          fullscreenControl={false}
         >
           <MapBoundsUpdater
             route={currentRoute}
