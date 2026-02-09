@@ -5,6 +5,7 @@ import SiteLogo from '/images/logo-img.png';
 // import adamselectricIcon from '/images/adamselectricIcon.jpg';
 import { useSubdomain } from '@/hooks/useSubdomain';
 import { getDomainLogoBySubdomain } from '@/api/Dashboard';
+import { Helmet } from 'react-helmet-async';
 
 interface Props {
   children: React.ReactNode;
@@ -31,16 +32,8 @@ export default function AuthLayout({ children }: Props) {
         if (data?.fav_icon) {
           link.href = data.fav_icon;
         }
-        if (data?.company_name) {
-          document.title = data?.company_name;
-        } else {
-          document.title = "Arches CRM";
-          //link.href = SiteLogo;
-          link.href = '/images/logo-favicon.png';
-        }
       } catch (error) {
         //console.log(error)
-        document.title = "Arches CRM";
         link.href = SiteLogo;
         setCompany({ logo: SiteLogo });
       }
@@ -51,6 +44,9 @@ export default function AuthLayout({ children }: Props) {
 
   return (
     <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full min-h-screen bg-white">
+      <Helmet>
+        <title>{company?.company_name || "Arches CRM"}</title>
+      </Helmet>
       <div className={`flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen ${isSignup ? 'overflow-y-auto scrollbar-hide' : ''}`}>
         {company?.logo && <img src={company?.logo} alt="Logo" className="w-[150px] sm:w-[200px] mb-6" />}
         {children}

@@ -8,48 +8,60 @@ import {
 } from '@/components/ui/card'
 import AuthLayout from '../auth-layout'
 import { UserAuthForm } from './components/user-auth-form'
-import { Link,useParams, useNavigate } from '@tanstack/react-router'
+import { Link, useParams, useNavigate } from '@tanstack/react-router'
 import { useAuth } from '@/context/AuthContext'
 import { useEffect, useRef } from 'react'
 import { isSubdomain } from "@/utils/isSubdomain"
 import { toast } from '@/lib/toast-utils'
 
-export default function SignIn() {
- const { identifier } = useParams({ strict: false })
- const signUpLink = identifier ? `/${identifier}/sign-up` : '/sign-up'
- const { verifyMagicSession } = useAuth()
- const navigate = useNavigate()
- const hasProcessedToken = useRef(false)
+import { Helmet } from 'react-helmet-async'
 
- useEffect(() => {
-   // Prevent duplicate API calls
-   if (hasProcessedToken.current) return
-   
-   const params = new URLSearchParams(window.location.search)
-   const magicToken = params.get('magic_token')
-   const tenantId = params.get('tenant_id')
-   if (magicToken) {
-    hasProcessedToken.current = true
+export default function SignIn() {
+  const { identifier } = useParams({ strict: false })
+  const signUpLink = identifier ? `/${identifier}/sign-up` : '/sign-up'
+  const { verifyMagicSession } = useAuth()
+  const navigate = useNavigate()
+  const hasProcessedToken = useRef(false)
+
+  useEffect(() => {
+    // Prevent duplicate API calls
+    if (hasProcessedToken.current) return
+
+    const params = new URLSearchParams(window.location.search)
+    const magicToken = params.get('magic_token')
+    const tenantId = params.get('tenant_id')
+    if (magicToken) {
+      hasProcessedToken.current = true
       verifyMagicSession(magicToken, tenantId || undefined)
         .then(() => {
-            const identifier = tenantId || localStorage.getItem('tenant_identifier')
-            if (identifier) {
-              navigate({ to: `/${identifier}/contacts` })
-            } else {
-              navigate({ to: '/' })
-            }
+          const identifier = tenantId || localStorage.getItem('tenant_identifier')
+          if (identifier) {
+            navigate({ to: `/${identifier}/contacts` })
+          } else {
+            navigate({ to: '/' })
+          }
         })
         .catch((_) => {
-          
-            toast.error(`Login failed!`, {duration:3000})
-           
+
+          toast.error(`Login failed!`, { duration: 3000 })
+
         })
-   }
- }, [verifyMagicSession, navigate])
+    }
+  }, [verifyMagicSession, navigate])
   return (
     <AuthLayout>
+      <Helmet>
+        <title>Sign In – Arches CRM</title>
+        <meta name="description" content="Secure login to your Arches CRM dashboard. Manage leads, customers, and workflows in one place." />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://app.archescrm.com/sign-in" />
+
+        <meta property="og:title" content="Sign In – Arches CRM" />
+        <meta property="og:url" content="https://app.archescrm.com/sign-in" />
+        <meta property="og:image" content="https://app.archescrm.com/images/logo-img.png" />
+      </Helmet>
       <div className="w-full max-w-[400px] 2xl:max-w-[500px] mx-auto my-auto pt-7">
-       <div className="mb-4 text-center lg:text-left max-w-full lg:max-w-[1024px] mx-auto">
+        <div className="mb-4 text-center lg:text-left max-w-full lg:max-w-[1024px] mx-auto">
           <h2 className="text-[24px] lg:text-[28px] font-bold tracking-tight text-[#444CE7] leading-[38px] max-w-[400px]">
             Welcome back to your command center
           </h2>

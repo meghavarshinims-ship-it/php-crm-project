@@ -12,6 +12,8 @@ import { SignUpForm } from './components/sign-up-form'
 import { useAuth } from '@/context/AuthContext'
 import { useEffect } from 'react'
 
+import { Helmet } from 'react-helmet-async'
+
 export default function SignUp() {
   const { identifier } = useParams({ strict: false })
   const signInLink = identifier ? `/${identifier}/sign-in` : '/sign-in'
@@ -40,6 +42,16 @@ export default function SignUp() {
 
   return (
     <AuthLayout>
+      <Helmet>
+        <title>Create Account – Arches CRM</title>
+        <meta name="description" content="Create your Arches CRM workspace and start managing leads, clients, and workflows in minutes." />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://app.archescrm.com/sign-up" />
+
+        <meta property="og:title" content="Create Account – Arches CRM" />
+        <meta property="og:url" content="https://app.archescrm.com/sign-up" />
+        <meta property="og:image" content="https://app.archescrm.com/images/logo-img.png" />
+      </Helmet>
       <div className="w-full max-w-[700px] mx-auto my-auto">
         <Card className='gap-4 shadow-none border-0 px-0 py-0 2xl:gap-10'>
           <CardHeader className="px-0">

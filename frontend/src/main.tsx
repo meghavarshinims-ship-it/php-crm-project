@@ -15,6 +15,7 @@ import { handleServerError } from '@/utils/handle-server-error'
 import { FontProvider } from './context/font-context'
 import { ThemeProvider } from './context/theme-context'
 import { AuthProvider } from './context/AuthContext'
+import { HelmetProvider } from 'react-helmet-async'
 import './index.css'
 
 // Generated Routes
@@ -60,12 +61,12 @@ const queryClient = new QueryClient({
         if (error.response?.status === 500) {
           toast.error(error.message || 'Internal Server Error!', { duration: 3000 });
           //router.navigate({ to: `/${identifier}/500` })
-          
+
         }
         if (error.response?.status === 403) {
           toast.error('Access Forbidden!', { duration: 3000 });
-          
-           //router.navigate({ to: `/${identifier}/forbidden` })
+
+          //router.navigate({ to: `/${identifier}/forbidden` })
         }
       }
     },
@@ -97,7 +98,9 @@ if (!rootElement.innerHTML) {
         <AuthProvider>
           <ThemeProvider defaultTheme='light' storageKey='vite-ui-theme'>
             <FontProvider>
+              <HelmetProvider>
                 <RouterProvider router={router} />
+              </HelmetProvider>
             </FontProvider>
           </ThemeProvider>
         </AuthProvider>
