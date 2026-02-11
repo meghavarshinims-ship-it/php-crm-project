@@ -18,7 +18,7 @@ import { PasswordInput } from '@/components/password-input'
 import { toast } from '@/lib/toast-utils'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { api, Category, handleApiError, useCategories } from '@/lib/api'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
 import { getUserLocation } from '@/api/Employee'
@@ -655,7 +655,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                                 {!isLoadingCategories &&
                                   Object.entries(groupedCategories).map(([groupName, items]) => (
                                     <SelectGroup key={groupName}>
-                                      <SelectLabel>{groupName}</SelectLabel>
+                                      {/* <SelectLabel>{groupName}</SelectLabel> */}
                                       {items.map((cat) => (
                                         <SelectItem key={cat.id} value={cat.id.toString()}>
                                           {cat.name}
@@ -720,7 +720,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                           <FormLabel className='mb-2'>Confirm Password <span className="text-destructive">*</span></FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full pr-8" {...field} error={!!fieldState.error}/>
+                              <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full" {...field} error={!!fieldState.error}/>
                             </div>
                         </FormControl>
                         </div>

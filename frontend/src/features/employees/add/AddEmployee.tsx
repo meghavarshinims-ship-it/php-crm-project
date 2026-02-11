@@ -891,9 +891,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
                 <div className='relative h-16 w-16'>
                   <Avatar
-                      className={`h-16 w-16 rounded-full border ${
-                        formData.profile_picture && !removeProfile ? '' : 'bg-[#FFCC8A]'
-                      }`}
+                      className={`h-16 w-16 rounded-full`}
                   >
                     <AvatarImage
                       src={formData.profile_picture || '/images/formAvatar.png'}

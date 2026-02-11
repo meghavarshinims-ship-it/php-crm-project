@@ -1,33 +1,16 @@
 @component('mail::message')
 
-# Welcome to {{ $company->name }}!
+Hi **{{ $user->name }}**,
 
-Hello **{{ $user->name }}**,
+# Welcome to Arches CRM
 
-Congratulations! Your company **{{ $company->name }}** has been successfully registered.
+Your account has been successfully created and is now ready to use.
+ 
+With Arches CRM, you can manage leads efficiently, track deals through your sales pipeline, and gain better visibility into your business performance. We’re excited to have you on board and look forward to being part of your growth journey.
+ 
+You can now log in and start exploring the platform.
+ 
+Best regards,
 
-## Your Registration Details
-
-- **Company:** {{ $company->name }}
-- **Admin:** {{ $user->name }}
-- **Username:** {{ $employee->username }}
-- **Email:** {{ $user->email }}
-- **Date:** {{ $company->created_at->format('F j, Y') }}
-
-## Get Started Now
-
-@component('mail::button', ['url' => $company->companyUrl])
-Access Dashboard
-@endcomponent
-
-@component('mail::panel')
-### Your Dashboard Link
-
-You can also copy and bookmark this link for easy access:
-
-**{{ $company->companyUrl }}**
-
-Save this link to access your dashboard anytime!
-@endcomponent
-
+The Arches CRM Team
 @endcomponent
