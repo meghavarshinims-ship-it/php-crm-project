@@ -53,14 +53,22 @@ class Pipline extends Model implements AuditableContract
         $pipline = self::create($request->getPiplinePayload());
 
         $stages = $request->get("stages");
-
+        
         if ($stages) {
             foreach ($stages as $stage) {
-                $stage = trim((string) $stage);
-
-                $pipline->stages()->create([
-                    "name" => $stage
-                ]);
+                // Handle both array format (with id, name, order) and string format
+                if (is_array($stage)) {
+                    $pipline->stages()->create([
+                        "name" => $stage["name"],
+                        "order" => $stage["order"] ?? 0
+                    ]);
+                } else {
+                    $stageName = trim((string) $stage);
+                    $pipline->stages()->create([
+                        "name" => $stageName,
+                        "order" => 0
+                    ]);
+                }
             }
         }
 
@@ -88,11 +96,13 @@ class Pipline extends Model implements AuditableContract
 
                 if ($stage) {
                     $stage->update([
-                        "name" => $requestStage["name"]
+                        "name" => $requestStage["name"],
+                        "order" => $requestStage["order"] ?? $stage->order
                     ]);
                 } else {
                     $this->stages()->create([
-                        "name" =>  $requestStage["name"]
+                        "name" => $requestStage["name"],
+                        "order" => $requestStage["order"] ?? 0
                     ]);
                 }
             }

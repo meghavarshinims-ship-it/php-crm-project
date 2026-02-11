@@ -236,7 +236,7 @@ export function CommonTable<TData extends RowData>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className='h-24 text-center'
+                  className='text-center'
                 >
                   {emptyState}
                 </TableCell>

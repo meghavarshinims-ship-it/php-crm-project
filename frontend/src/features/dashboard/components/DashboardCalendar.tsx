@@ -3,6 +3,13 @@
 import * as React from "react"
 import { Calendar } from "@/components/ui/calendar"
 import { useTranslation } from "react-i18next"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface CustomCalendarProps {
   selected?: Date
@@ -32,23 +39,23 @@ export function CustomCalendar({
     "july", "august", "september", "october", "november", "december"
   ].map(month => t(`common.months.${month}`))
 
-  const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setCurrentMonth(
-      new Date(parseInt(e.target.value), currentMonth.getMonth(), 1)
-    )
-  }
+  // const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  //   setCurrentMonth(
+  //     new Date(parseInt(e.target.value), currentMonth.getMonth(), 1)
+  //   )
+  // }
 
-  const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setCurrentMonth(
-      new Date(currentMonth.getFullYear(), parseInt(e.target.value), 1)
-    )
-  }
+  // const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  //   setCurrentMonth(
+  //     new Date(currentMonth.getFullYear(), parseInt(e.target.value), 1)
+  //   )
+  // }
 
   return (
     <div className="p-2">
       {/* Month / Year dropdown */}
-      <div className="flex gap-1 mb-2 justify-center w-[265px]">
-        <select
+      <div className="flex gap-1 mb-2 justify-center w-[285px]">
+        {/* <select
           value={currentMonth.getFullYear()}
           onChange={handleYearChange}
           className="border px-2 py-1 rounded text-sm h-[28px]"
@@ -66,7 +73,55 @@ export function CustomCalendar({
           {months.map((m, i) => (
             <option key={m} value={i}>{m}</option>
           ))}
-        </select>
+        </select> */}
+        {/* Year Select */}
+        <Select
+          value={currentMonth.getFullYear().toString()}
+          onValueChange={(value) => {
+            const newYear = parseInt(value)
+            setCurrentMonth(
+              new Date(newYear, currentMonth.getMonth(), 1)
+            )
+          }}
+        >
+          <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px]">
+            <SelectValue />
+          </SelectTrigger>
+
+          {/* No max-height / no scroll buttons */}
+          <SelectContent
+            className="z-[1051] max-h-[360px]"
+          >
+            {years.map((year) => (
+              <SelectItem key={year} value={year.toString()}>
+                {year}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        {/* Month Select */}
+        <Select
+          value={currentMonth.getMonth().toString()}
+          onValueChange={(value) => {
+            const newMonth = parseInt(value)
+            setCurrentMonth(
+              new Date(currentMonth.getFullYear(), newMonth, 1)
+            )
+          }}
+        >
+          <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px]">
+            <SelectValue />
+          </SelectTrigger>
+
+          <SelectContent className="z-[1051]">
+            {months.map((month, index) => (
+              <SelectItem key={month} value={index.toString()}>
+                {month}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <Calendar

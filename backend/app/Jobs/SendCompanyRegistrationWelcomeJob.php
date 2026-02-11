@@ -9,6 +9,8 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\CompanySupportAssistanceMail;
+
 
 class SendCompanyRegistrationWelcomeJob implements ShouldQueue
 {
@@ -35,6 +37,8 @@ class SendCompanyRegistrationWelcomeJob implements ShouldQueue
     {
         Mail::to($this->user->email)
             ->send(new CompanyRegistrationWelcomeMail($this->company, $this->user, $this->employee));
+         Mail::to($this->user->email)
+        ->send(new CompanySupportAssistanceMail($this->company, $this->user, $this->employee));
     }
 
     /**
