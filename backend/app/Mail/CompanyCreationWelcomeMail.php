@@ -36,7 +36,7 @@ class CompanyCreationWelcomeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Welcome to ' . $this->company->name . ' - Company Registration Successful!',
+            subject: 'Welcome to Arches CRM – Your Account is Now Active',
             from: config('mail.from.address'),
             replyTo: config('mail.support.address', config('mail.from.address')),
         );

@@ -7,7 +7,7 @@
 <tr>
 <td align="center" style="padding-top:30px; padding-bottom:20px;">
     <a href="{{ $brandUrl }}" style="display:inline-block;">
-        <img src="{{ $brandLogo }}"
+        <img src="https://app.archescrm.com/images/logo-img.png"
              style="display:block; width:100%; max-width:320px; height:auto;"
              alt="Logo">
     </a>
