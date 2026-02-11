@@ -106,6 +106,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     label,
     placeholder,
     onCountryCodeChange,
+    defaultCountry = 'in'
 }) => {
     // Default country is set to 'in' by default
     useEffect(() => {
@@ -124,7 +125,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                         <FormLabel>{label}</FormLabel>
                         <FormControl>
                             <PhoneInput
-                                country={value}
+                                country={defaultCountry}
                                 enableSearch
                                 inputProps={{
                                     name,
