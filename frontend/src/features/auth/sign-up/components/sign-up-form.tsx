@@ -531,11 +531,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               </div>
             </div>
 
-            <div className="p-6 bg-[#FEF3F2] rounded-xl border border-[#FEE4E2] text-center w-full max-w-md shadow-sm">
-              <p className="text-sm text-[#B42318] font-semibold mb-1">
-                 Don't refresh the page!
-              </p>
-              <p className="text-xs text-[#B42318] leading-relaxed">
+            <div className="text-center w-full max-w-md">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Your account is being created and configured. This process typically takes 1 to 2 minutes. 
                 Please wait while we prepare your environment.
               </p>
