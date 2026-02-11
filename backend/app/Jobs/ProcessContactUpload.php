@@ -57,13 +57,10 @@ class ProcessContactUpload implements ShouldQueue
 
         $headers = fgetcsv($handle);
         if (!$headers) return $this->failUpload("Invalid CSV header");
+        $headers = $this->sanitizeUtf8($headers);
 
         // Normalize headers
-        $headerToKey = [];
-        foreach ($headers as $header) {
-            $key = preg_replace('/[^a-z0-9_]/', '', strtolower(trim(str_replace(' ', '_', $header))));
-            $headerToKey[$header] = $key;
-        }
+
 
         // Count rows
         // $this->upload->total_rows = $this->countRows($filePath);
@@ -86,6 +83,7 @@ class ProcessContactUpload implements ShouldQueue
         while (($row = fgetcsv($handle)) !== false) {
             $rowNumber++;
 
+
             $raw = array_combine($headers, $row);
             if (!$raw) {
                 $this->logError($rowNumber, [], "Invalid row format");
@@ -95,8 +93,9 @@ class ProcessContactUpload implements ShouldQueue
             // Convert row into clean mapped field names
             $data = [];
             foreach ($raw as $header => $value) {
-                $key = $headerToKey[$header];
-                $data[$key] = is_string($value) ? trim($value) : $value;
+                // Use original header as key to match stored mapping
+                $val = is_string($value) ? trim($value) : $value;
+                $data[$header] = $this->sanitizeUtf8($val);
             }
 
             $mapped = $this->mapRow($data, $this->upload->mapping ?? []);
@@ -106,17 +105,47 @@ class ProcessContactUpload implements ShouldQueue
 
               $warnings=[];
 
-            // -------------------------------
-            // PHONE NUMBER PARSING FIRST (Needed for validation)
-            // -------------------------------
-            $validPhone = null;
-            if (!empty($mapped['phone_no'])) {
-                $phone = $mapped['phone_no'];
-                // Ensure it starts with +
-                if (!str_starts_with($phone, '+')) {
-                    $this->logError($rowNumber, $data, "Phone Number: '{$phone}' must start with a valid country code (e.g. +91...)");
-                    continue; // Strict phone validation if provided
+
+
+                // Validate EMAIL OR PHONE REQUIRED
+            // Check if row has meaningful data (excluding system fields and relations)
+            $hasData = false;
+            foreach ($mapped as $key => $value) {
+                if (!in_array($key, ['owner_id', 'agent_id', 'created_by', '_relations']) && !empty($value)) {
+                    $hasData = true;
+                    break;
                 }
+            }
+            
+            // Allow checking relations too if mapped data is empty but relations exist
+             if (!$hasData && !empty($mapped['_relations'])) {
+                 $hasData = true;
+             }
+
+            if (!$hasData) {
+                continue; // Skip empty rows without error
+            }
+
+            $this->upload->increment('total_rows');
+
+            try {
+                if (empty($mapped['email']) && empty($mapped['phone_no'])) {
+                    // Skip if BOTH are missing
+                     $this->logError($rowNumber, $data, "Either Email or Phone Number is required");
+                     continue;
+                }
+
+                // -------------------------------
+                // PHONE NUMBER PARSING FIRST (Needed for validation)
+                // -------------------------------
+                $validPhone = null;
+                if (!empty($mapped['phone_no'])) {
+                    $phone = $mapped['phone_no'];
+                    // Ensure it starts with +
+                    if (!str_starts_with($phone, '+')) {
+                        $this->logError($rowNumber, $data, "Phone Number: '{$phone}' must start with a valid country code (e.g. +91...)");
+                        continue; // Strict phone validation if provided
+                    }
 
                 try {
                     $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
@@ -135,14 +164,8 @@ class ProcessContactUpload implements ShouldQueue
                 $mapped['phone_no'] = $validPhone;
             }
 
-            // Validate EMAIL OR PHONE REQUIRED
-            if (empty($mapped['email']) && empty($validPhone)) {
-                // Skip if BOTH are missing
-              //   $this->logError($rowNumber, $data, "Either Email or Phone Number is required");
-                 continue;
-            }
-
-            $this->upload->increment('total_rows');
+          
+            // $this->upload->increment('total_rows');
 
             // Validate Email Format if present
             if (!empty($mapped['email'])) {
@@ -471,9 +494,13 @@ class ProcessContactUpload implements ShouldQueue
                 'row'       => $rowNumber,
             ];
 
-            if (count($batch) >= $batchSize) {
-                $this->insertBatch($batch, $uploadType);
-                $batch = [];
+                if (count($batch) >= $batchSize) {
+                    $this->insertBatch($batch, $uploadType);
+                    $batch = [];
+                }
+
+            } catch (\Throwable $e) {
+                $this->logError($rowNumber, $data, "Processing Error: " . $e->getMessage());
             }
         }
 
@@ -486,6 +513,16 @@ class ProcessContactUpload implements ShouldQueue
     'status' => 'completed',
     'completed_at' => now(),
 ]);
+    }
+
+    public function failed(\Throwable $exception)
+    {
+        $this->upload->update([
+            'processing_status' => 'failed',
+            'status' => 'failed',
+            'error_message' => $exception->getMessage(),
+            'completed_at' => now(),
+        ]);
     }
 
   private function insertBatch($batch, $uploadType)
@@ -802,5 +839,25 @@ class ProcessContactUpload implements ShouldQueue
             ['contact_id' => $contact->id],
             $data
         );
+    }
+
+    /**
+     * Recursive UTF-8 sanitation to prevent "Malformed UTF-8 characters" errors
+     */
+    private function sanitizeUtf8($data)
+    {
+        if (is_array($data)) {
+            foreach ($data as $key => $value) {
+                $data[$key] = $this->sanitizeUtf8($value);
+            }
+            return $data;
+        }
+
+        if (is_string($data)) {
+            // Remove invalid UTF-8 sequences and convert to UTF-8
+            return mb_convert_encoding($data, 'UTF-8', 'UTF-8');
+        }
+
+        return $data;
     }
 }
