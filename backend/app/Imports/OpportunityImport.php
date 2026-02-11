@@ -57,6 +57,7 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
                 $contact = Contact::on('tenant')->create([
                     'first_name'     => trim($row['contact_first_name']),
                     'last_name'      => $row['contact_last_name'] ?? null,
+                    'full_name'      => trim(trim($row['contact_first_name']) . ' ' . ($row['contact_last_name'] ?? '')),
                     'email'          => trim($row['contact_email']),
                     'phone_no'       => $this->formatPhone($row['contact_primary_number'] ?? null),
                     'business_name'  => $row['contact_business_name'] ?? null,
@@ -207,7 +208,11 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
             );
 
             $status = OpportunityStatus::on('tenant')->firstOrCreate(['status' => $row['status']]);
-            $source = LeadSource::on('tenant')->firstOrCreate(['name' => $row['source']]);
+            
+            $source = null;
+            if (!empty($row['source'])) {
+                $source = LeadSource::on('tenant')->firstOrCreate(['name' => $row['source']]);
+            }
             /** -----------------------------
              * INDUSTRY TYPE
              * ----------------------------- */
@@ -237,13 +242,13 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
                 'opportunity_name'        => $row['opportunity_name'],
                 'opportunity_stage_id'    => $stage->id,
                 'opportunity_status_id'   => $status->id,
-                'opportunity_value'       => $row['value'] ?? null,
+                'opportunity_value'       => $row['value'] ?? 0,
                 'owner_id'                => $owner->id,
                 'employee_id'             => null,
                 'business_name'           => $row['business_name'] ?? null,
-                'opportunity_source'      => $source->name,
-                'source_id'               => $source->id,
-                'order'                   => $row['order'] ?? null,
+                'opportunity_source'      => $source ? $source->name : null,
+                'source_id'               => $source ? $source->id : null,
+                'order'                   => $row['order'] ?? 0,
                 'pipline_id'              => $pipeline->id,
                 'industry_type_id'        => $industryType?->id,
             ]);
@@ -272,7 +277,7 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
             '*.pipeline' => ['required', 'string', 'max:100'],
             '*.stage' => ['required', 'string', 'max:100'],
             '*.status' => ['required', 'string', 'max:100'],
-            '*.source' => ['required', 'string', 'max:100'],
+            '*.source' => ['nullable', 'string', 'max:100'],
             '*.follower_primary_email' => ['nullable', 'email', 'max:255'],
             '*.value' => ['nullable', 'numeric', 'min:0'],
         ];
