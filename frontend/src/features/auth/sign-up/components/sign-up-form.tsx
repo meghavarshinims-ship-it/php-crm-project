@@ -87,6 +87,9 @@ type FormData = z.infer<typeof formSchema>
 
 export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const [isSuccess, setIsSuccess] = useState(false)
+  const [setupProgress, setSetupProgress] = useState(0)
+  const [setupMessage, setSetupMessage] = useState('Initializing workspace...')
   const [submitStatus, setSubmitStatus] = useState<{
     type: 'success' | 'error' | null
     message: string
@@ -354,37 +357,74 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         setIsLoading(false)
         return
       }
-      const response = await api.auth.register({
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        crm_type: data.industry || "default",
-        address: data.address,
-        identifier: data.identifier,
-        password: data.password,
-        password_confirmation: data.password_confirmation,
-        country_code: phoneCountryCode,
-      })
-      if (response.data.success) {
-        setSubmitStatus({
-          type: 'success',
-          message: 'Company registered successfully! Please sign in with your credentials.'
+      setSubdomainAvailable(null)
+      setIsSubdomainManuallyEdited(false)
+
+      // Start progress simulation
+      setSetupProgress(5)
+      setSetupMessage('Preparing your workspace...')
+      
+      const progressSteps = [
+        { progress: 15, message: 'Creating your personal workspace...' },
+        { progress: 35, message: 'Setting up your business tools...' },
+        { progress: 55, message: 'Securing your environment...' },
+        { progress: 75, message: 'Preparing your dashboard...' },
+        { progress: 90, message: 'Almost there! Just a few more seconds...' }
+      ];
+
+      let currentStep = 0;
+      const progressInterval = setInterval(() => {
+        if (currentStep < progressSteps.length) {
+          setSetupProgress(progressSteps[currentStep].progress);
+          setSetupMessage(progressSteps[currentStep].message);
+          currentStep++;
+        } else {
+          setSetupProgress(prev => Math.min(prev + 1, 98));
+        }
+      }, 3000);
+
+      try {
+        const response = await api.auth.register({
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          crm_type: data.industry || "default",
+          address: data.address,
+          identifier: data.identifier,
+          password: data.password,
+          password_confirmation: data.password_confirmation,
+          country_code: phoneCountryCode,
         })
-        toast.success('Registration Successful!', {
-          description: `${data.name} has been created successfully! please check your email`,
-          duration: 4000,
-        })
-        form.reset()
-        setSubdomainAvailable(null)
-        setIsSubdomainManuallyEdited(false)
-        setTimeout(() => {
-          router.navigate({
-            to: `/sign-in`,
-            replace: true
+
+        clearInterval(progressInterval);
+
+        if (response.data.success) {
+          setSetupProgress(100)
+          setSetupMessage('Account created successfully!')
+          setIsSuccess(true)
+          setSubmitStatus({
+            type: 'success',
+            message: 'Company registered successfully! Please sign in with your credentials.'
           })
-        }, 4000)
-      } else {
-        throw new Error(response.data.message || 'Registration failed')
+          toast.success('Registration Successful!', {
+            description: `${data.name} has been created successfully! please check your email`,
+            duration: 4000,
+          })
+          form.reset()
+          setSubdomainAvailable(null)
+          setIsSubdomainManuallyEdited(false)
+          setTimeout(() => {
+            router.navigate({
+              to: `/sign-in`,
+              replace: true
+            })
+          }, 4000)
+        } else {
+          throw new Error(response.data.message || 'Registration failed')
+        }
+      } catch (error: any) {
+        clearInterval(progressInterval);
+        throw error;
       }
     } catch (error: any) {
       const errorMessage = handleApiError(error)
@@ -464,216 +504,257 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         className={cn('space-y-6', className)}
         {...props}
       >
-        {submitStatus.type && (
-          <div className={cn(
-            'p-4 rounded-lg text-sm border',
-            submitStatus.type === 'success'
-              ? 'bg-green-50 text-green-700 border-green-200'
-              : 'bg-red-50 text-red-700 border-red-200'
-          )}>
-            {submitStatus.message}
-          </div>
-        )}
+        {isLoading || isSuccess ? (
+          <div className="flex flex-col items-center justify-center py-12 px-4 space-y-8 animate-in fade-in zoom-in duration-500 bg-white shadow-sm rounded-xl">
+            <div className="relative">
+              <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl animate-pulse"></div>
+              <Loader2 className="h-16 w-16 text-primary animate-spin relative z-10" />
+            </div>
 
-        <div className=''>
-          <div className="bg-card ">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 2xl:gap-5">
-              <FormField
-                control={form.control}
-                name='name'
-                render={({ field }) => (
-                  <FormItem className='block'>
-                    <div>
-                      <FormLabel className='mb-2'>Company Name <span className="text-destructive">*</span></FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder='Enter Company Name'
-                          className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
-                          {...field}
-                          onFocus={handleCompanyNameFocus}
-                        />
-                      </FormControl>
-                    </div>
-                      <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <div className="text-center space-y-3">
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">Setting Up Your Workspace</h2>
+              <p className="text-muted-foreground font-medium">{setupMessage}</p>
+            </div>
 
-              <FormField
-                control={form.control}
-                name='email'
-                render={({ field }) => (
-                  <FormItem className='block'>
-                    <div>
-                      <FormLabel className='mb-2'>Company Email <span className="text-destructive">*</span></FormLabel>
-                      <FormControl>
-                        <Input placeholder='Enter Company Email' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
-                      </FormControl>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem className='block'>
-                    <FormLabel className='mb-2'>
-                      Phone Number <span className="text-destructive">*</span>
-                    </FormLabel>
-                    <FormControl>
-                      <PhoneInput
-                        placeholder='Enter Phone Number'
-                        country={defaultCountry}
-                        value={phoneValue}
-                        onChange={(value, data) => {
-                          setPhoneValue(value)
-                          field.onChange(value)
-                          if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
-                            setPhoneCountryCode(data.dialCode)
-                          }
-                        }}
-                        inputProps={{
-                          name: "phone",
-                          required: true,
-                          autoFocus: false,
-                          className: "w-full h-[40px] pl-12 py-2 pr-2 text-sm bg-white text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                        }}
-                        containerClass="w-full"
-                        inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                        buttonClass="border-gray-300 bg-background border-r h-[40px] px-3"
-                        dropdownClass="border border-gray-300 bg-background text-foreground z-50"
-                        enableSearch
-                        searchPlaceholder="Search countries..."
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-
-                <FormField
-                control={form.control}
-                name="industry"
-                render={({ field }) => (
-                  <FormItem className='block'>
-                    <div>
-                      <FormLabel className='mb-2'>Industry</FormLabel>
-                      <FormControl>
-                        <Select
-                          onValueChange={field.onChange}
-                          disabled={isLoadingCategories || isErrorCategories}
-                          value={field.value}
-                        >
-                          <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
-                            <SelectValue placeholder={isLoadingCategories ? "Loading..." : "Select Industry"} />
-                          </SelectTrigger>
-                          <SelectContent className='w-full max-h-80 overflow-y-auto'>
-                            <SelectItem value="general">General</SelectItem>
-                            <SelectItem value="homeBuilder">Home Builder</SelectItem>
-                            
-                            {!isLoadingCategories &&
-                              Object.entries(groupedCategories).map(([groupName, items]) => (
-                                <SelectGroup key={groupName}>
-                                  <SelectLabel>{groupName}</SelectLabel>
-                                  {items.map((cat) => (
-                                    <SelectItem key={cat.id} value={cat.id.toString()}>
-                                      {cat.name}
-                                    </SelectItem>
-                                  ))}
-                                </SelectGroup>
-                              ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                    </div>
-                      <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                  control={form.control}
-                  name='address'
-                  render={({ field }) => (
-                    <FormItem className='mb-4 2xl:mb-5 block lg:col-span-2'>
-                      <div>
-                        <FormLabel className='mb-2'>Company Address <span className="text-destructive">*</span></FormLabel>
-                        <FormControl>
-                          <Input placeholder='Enter Company Address' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
-                        </FormControl>
-                      </div>
-                        <FormMessage />
-                    </FormItem>
+            <div className="w-full max-w-md space-y-4">
+              <div className="relative w-full h-4 bg-[#F4F3FF] rounded-full overflow-hidden border border-[#EEF0FE]">
+                <div 
+                  className="absolute top-0 left-0 h-full bg-gradient-to-r from-[#444CE7] to-[#6975FE] transition-all duration-1000 ease-out flex items-center justify-end pr-2"
+                  style={{ width: `${setupProgress}%` }}
+                >
+                  {setupProgress > 10 && (
+                    <span className="text-[10px] font-bold text-white leading-none">
+                      {setupProgress}%
+                    </span>
                   )}
-                />
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 bg-[#FEF3F2] rounded-xl border border-[#FEE4E2] text-center w-full max-w-md shadow-sm">
+              <p className="text-sm text-[#B42318] font-semibold mb-1">
+                 Don't refresh the page!
+              </p>
+              <p className="text-xs text-[#B42318] leading-relaxed">
+                Your account is being created and configured. This process typically takes 1 to 2 minutes. 
+                Please wait while we prepare your environment.
+              </p>
             </div>
           </div>
-
-         
-
-          <div className="bg-card mb-3 2xl:mb-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2  gap-4 2xl:gap-5">
-              <FormField
-                control={form.control}
-                name='password'
-                render={({ field, fieldState }) => (
-                  <FormItem className='block'>
-                    <div>
-                      <FormLabel className='mb-2'>Password <span className="text-destructive">*</span></FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <PasswordInput placeholder='Enter Password' className="h-[40px] w-full" {...field} error={!!fieldState.error}/>
-                        </div>
-                      </FormControl>
-                    </div>
-                      <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name='password_confirmation'
-                render={({ field, fieldState }) => (
-                  <FormItem className='block'>
-                    <div>
-                      <FormLabel className='mb-2'>Confirm Password <span className="text-destructive">*</span></FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full pr-8" {...field} error={!!fieldState.error}/>
-                        </div>
-                    </FormControl>
-                    </div>
-                      <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground mt-2 flex gap-1">
-              <AlertCircle className='h-4 w-4 text-muted-foreground' />
-              Password Must be at least 8 characters and contain at least one uppercase letter
-            </p>
-          </div>
-        </div>
-
-        <div className="flex justify-center pt-0">
-          <Button
-            className='w-full lg:w-auto px-6 md:px-12 py-3 text-md md:text-lg min-w-[240px] md:min-w-[300px]'
-            disabled={!canSubmit}
-            type='submit'
-            size="lg"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Creating Your Account...
-              </>
-            ) : (
-              'Create Account'
+        ) : (
+          <>
+            {submitStatus.type && (
+              <div className={cn(
+                'p-4 rounded-lg text-sm border',
+                submitStatus.type === 'success'
+                  ? 'bg-green-50 text-green-700 border-green-200'
+                  : 'bg-red-50 text-red-700 border-red-200'
+              )}>
+                {submitStatus.message}
+              </div>
             )}
-          </Button>
-        </div>
+
+            <div className=''>
+              <div className="bg-card ">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 2xl:gap-5">
+                  <FormField
+                    control={form.control}
+                    name='name'
+                    render={({ field }) => (
+                      <FormItem className='block'>
+                        <div>
+                          <FormLabel className='mb-2'>Company Name <span className="text-destructive">*</span></FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder='Enter Company Name'
+                              className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
+                              {...field}
+                              onFocus={handleCompanyNameFocus}
+                            />
+                          </FormControl>
+                        </div>
+                          <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='email'
+                    render={({ field }) => (
+                      <FormItem className='block'>
+                        <div>
+                          <FormLabel className='mb-2'>Company Email <span className="text-destructive">*</span></FormLabel>
+                          <FormControl>
+                            <Input placeholder='Enter Company Email' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem className='block'>
+                        <FormLabel className='mb-2'>
+                          Phone Number <span className="text-destructive">*</span>
+                        </FormLabel>
+                        <FormControl>
+                          <PhoneInput
+                            placeholder='Enter Phone Number'
+                            country={defaultCountry}
+                            value={phoneValue}
+                            onChange={(value, data) => {
+                              setPhoneValue(value)
+                              field.onChange(value)
+                              if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
+                                setPhoneCountryCode(data.dialCode)
+                              }
+                            }}
+                            inputProps={{
+                              name: "phone",
+                              required: true,
+                              autoFocus: false,
+                              className: "w-full h-[40px] pl-12 py-2 pr-2 text-sm bg-white text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            }}
+                            containerClass="w-full"
+                            inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            buttonClass="border-gray-300 bg-background border-r h-[40px] px-3"
+                            dropdownClass="border border-gray-300 bg-background text-foreground z-50"
+                            enableSearch
+                            searchPlaceholder="Search countries..."
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                    <FormField
+                    control={form.control}
+                    name="industry"
+                    render={({ field }) => (
+                      <FormItem className='block'>
+                        <div>
+                          <FormLabel className='mb-2'>Industry</FormLabel>
+                          <FormControl>
+                            <Select
+                              onValueChange={field.onChange}
+                              disabled={isLoadingCategories || isErrorCategories}
+                              value={field.value}
+                            >
+                              <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
+                                <SelectValue placeholder={isLoadingCategories ? "Loading..." : "Select Industry"} />
+                              </SelectTrigger>
+                              <SelectContent className='w-full max-h-80 overflow-y-auto'>
+                                <SelectItem value="general">General</SelectItem>
+                                <SelectItem value="homeBuilder">Home Builder</SelectItem>
+                                
+                                {!isLoadingCategories &&
+                                  Object.entries(groupedCategories).map(([groupName, items]) => (
+                                    <SelectGroup key={groupName}>
+                                      <SelectLabel>{groupName}</SelectLabel>
+                                      {items.map((cat) => (
+                                        <SelectItem key={cat.id} value={cat.id.toString()}>
+                                          {cat.name}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectGroup>
+                                  ))}
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                        </div>
+                          <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                      control={form.control}
+                      name='address'
+                      render={({ field }) => (
+                        <FormItem className='mb-4 2xl:mb-5 block lg:col-span-2'>
+                          <div>
+                            <FormLabel className='mb-2'>Company Address <span className="text-destructive">*</span></FormLabel>
+                            <FormControl>
+                              <Input placeholder='Enter Company Address' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
+                            </FormControl>
+                          </div>
+                            <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                </div>
+              </div>
+
+             
+
+              <div className="bg-card mb-3 2xl:mb-4">
+                <div className="grid grid-cols-1 lg:grid-cols-2  gap-4 2xl:gap-5">
+                  <FormField
+                    control={form.control}
+                    name='password'
+                    render={({ field, fieldState }) => (
+                      <FormItem className='block'>
+                        <div>
+                          <FormLabel className='mb-2'>Password <span className="text-destructive">*</span></FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <PasswordInput placeholder='Enter Password' className="h-[40px] w-full" {...field} error={!!fieldState.error}/>
+                            </div>
+                          </FormControl>
+                        </div>
+                          <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='password_confirmation'
+                    render={({ field, fieldState }) => (
+                      <FormItem className='block'>
+                        <div>
+                          <FormLabel className='mb-2'>Confirm Password <span className="text-destructive">*</span></FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full pr-8" {...field} error={!!fieldState.error}/>
+                            </div>
+                        </FormControl>
+                        </div>
+                          <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground mt-2 flex gap-1">
+                  <AlertCircle className='h-4 w-4 text-muted-foreground' />
+                  Password Must be at least 8 characters and contain at least one uppercase letter
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-center pt-0">
+              <Button
+                className='w-full lg:w-auto px-6 md:px-12 py-3 text-md md:text-lg min-w-[240px] md:min-w-[300px]'
+                disabled={!canSubmit}
+                type='submit'
+                size="lg"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Creating Your Account...
+                  </>
+                ) : (
+                  'Create Account'
+                )}
+              </Button>
+            </div>
+          </>
+        )}
       </form>
     </Form>
   )

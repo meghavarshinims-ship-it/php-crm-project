@@ -57,7 +57,7 @@ class ProcessContactUpload implements ShouldQueue
 
         $headers = fgetcsv($handle);
         if (!$headers) return $this->failUpload("Invalid CSV header");
-        $headers = $this->sanitizeUtf8($headers);
+        $headers = array_map('trim', $this->sanitizeUtf8($headers));
 
         // Normalize headers
 
@@ -129,9 +129,9 @@ class ProcessContactUpload implements ShouldQueue
             $this->upload->increment('total_rows');
 
             try {
+                // If the row has data but BOTH are missing, log error and skip
                 if (empty($mapped['email']) && empty($mapped['phone_no'])) {
-                    // Skip if BOTH are missing
-                     $this->logError($rowNumber, $data, "Either Email or Phone Number is required");
+                     $this->logError($rowNumber, $data, "Either Email or Phone Number is required for contact identification");
                      continue;
                 }
 
@@ -769,6 +769,9 @@ class ProcessContactUpload implements ShouldQueue
 
         foreach ($mapping as $csv => $field) {
             if (empty($field)) continue;
+            
+            // Trim both key (header) and value to be safe
+            $csv = trim($csv);
             $value = $data[$csv] ?? null;
             $value = is_string($value) ? trim($value) : $value;
 
