@@ -18,7 +18,7 @@ import { PasswordInput } from '@/components/password-input'
 import { toast } from '@/lib/toast-utils'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { api, Category, handleApiError, useCategories } from '@/lib/api'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
 import { getUserLocation } from '@/api/Employee'
@@ -100,9 +100,191 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
 
   const router = useRouter()
   const { data: categories = [], isLoading: isLoadingCategories, isError: isErrorCategories } = useCategories();
+  const data = [
+    {
+        "id": 1,
+        "group": "Business & Finance",
+        "name": "Finance & FinTech"
+    },
+    {
+        "id": 2,
+        "group": "Business & Finance",
+        "name": "HR & Recruitment"
+    },
+    {
+        "id": 3,
+        "group": "Business & Finance",
+        "name": "Marketing & Sales"
+    },
+    {
+        "id": 4,
+        "group": "Business & Finance",
+        "name": "Startup & Small Business"
+    },
+    {
+        "id": 5,
+        "group": "Consumer & Lifestyle",
+        "name": "Education & Learning"
+    },
+    {
+        "id": 6,
+        "group": "Consumer & Lifestyle",
+        "name": "Health & Wellness"
+    },
+    {
+        "id": 7,
+        "group": "Consumer & Lifestyle",
+        "name": "Home & Living"
+    },
+    {
+        "id": 8,
+        "group": "Consumer & Lifestyle",
+        "name": "Productivity"
+    },
+    {
+        "id": 9,
+        "group": "E-commerce & Retail",
+        "name": "E-commerce"
+    },
+    {
+        "id": 10,
+        "group": "E-commerce & Retail",
+        "name": "Logistics & Delivery"
+    },
+    {
+        "id": 11,
+        "group": "E-commerce & Retail",
+        "name": "Retail Tech"
+    },
+    {
+        "id": 12,
+        "group": "Entertainment & Creativity",
+        "name": "Design & Art"
+    },
+    {
+        "id": 13,
+        "group": "Entertainment & Creativity",
+        "name": "Gaming"
+    },
+    {
+        "id": 14,
+        "group": "Entertainment & Creativity",
+        "name": "Music & Audio"
+    },
+    {
+        "id": 15,
+        "group": "Entertainment & Creativity",
+        "name": "Video & Content Creation"
+    },
+    {
+        "id": 16,
+        "group": "Fun & Experimental",
+        "name": "Beta & Early Access"
+    },
+    {
+        "id": 17,
+        "group": "Fun & Experimental",
+        "name": "DIY & Makers"
+    },
+    {
+        "id": 18,
+        "group": "Fun & Experimental",
+        "name": "Side Projects & Hacks"
+    },
+    {
+        "id": 19,
+        "group": "Hardware & Gadgets",
+        "name": "Consumer Electronics"
+    },
+    {
+        "id": 20,
+        "group": "Hardware & Gadgets",
+        "name": "IoT & Connectivity"
+    },
+    {
+        "id": 21,
+        "group": "Hardware & Gadgets",
+        "name": "Robotics & Automation"
+    },
+    {
+        "id": 22,
+        "group": "Industry-Specific",
+        "name": "Healthcare & MedTech"
+    },
+    {
+        "id": 23,
+        "group": "Industry-Specific",
+        "name": "Legal & Compliance"
+    },
+    {
+        "id": 24,
+        "group": "Industry-Specific",
+        "name": "Real Estate & PropTech"
+    },
+    {
+        "id": 25,
+        "group": "Social & Community",
+        "name": "Community & Networking"
+    },
+    {
+        "id": 26,
+        "group": "Social & Community",
+        "name": "Diversity & Inclusion"
+    },
+    {
+        "id": 27,
+        "group": "Social & Community",
+        "name": "Social Media"
+    },
+    {
+        "id": 28,
+        "group": "Sustainability & Impact",
+        "name": "Green Tech"
+    },
+    {
+        "id": 29,
+        "group": "Sustainability & Impact",
+        "name": "Nonprofit Tools"
+    },
+    {
+        "id": 30,
+        "group": "Sustainability & Impact",
+        "name": "Social Impact"
+    },
+    {
+        "id": 31,
+        "group": "Technology & Software",
+        "name": "AI & Machine Learning"
+    },
+    {
+        "id": 32,
+        "group": "Technology & Software",
+        "name": "Developer Tools"
+    },
+    {
+        "id": 33,
+        "group": "Technology & Software",
+        "name": "SaaS & Tools"
+    },
+    {
+        "id": 34,
+        "group": "Technology & Software",
+        "name": "Web3 & Blockchain"
+    },
+    {
+        "id": 35,
+        "group": "Travel & Mobility",
+        "name": "Mobility & Transportation"
+    },
+    {
+        "id": 36,
+        "group": "Travel & Mobility",
+        "name": "Travel & Tourism"
+    }
+]
 
   const groupedCategories: Record<string, Category[]> = useMemo(() => {
-    return categories.reduce((acc, cat) => {
+    return data.reduce((acc, cat) => {
       if (!acc[cat.group]) acc[cat.group] = [];
       acc[cat.group].push(cat);
       return acc;
@@ -576,7 +758,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                             {!isLoadingCategories &&
                               Object.entries(groupedCategories).map(([groupName, items]) => (
                                 <SelectGroup key={groupName}>
-                                  <SelectLabel>{groupName}</SelectLabel>
+                                  {/* <SelectLabel>{groupName}</SelectLabel> */}
                                   {items.map((cat) => (
                                     <SelectItem key={cat.id} value={cat.id.toString()}>
                                       {cat.name}
