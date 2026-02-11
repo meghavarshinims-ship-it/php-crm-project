@@ -116,7 +116,7 @@ export function MetricCardWithFilter({
                                 <Filter className="h-4 w-4 text-gray-600" />
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-36 p-3" align="start">
+                        <PopoverContent className="w-auto p-3" align="start">
                             <div className="space-y-3">
                                 <div className="text-sm font-medium text-gray-900">Filter by period</div>
 
