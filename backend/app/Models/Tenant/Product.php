@@ -37,6 +37,7 @@ class Product extends Model implements HasMedia
         'support_start_date' => 'date',
         'support_end_date' => 'date',
         'shopify_synced_at' => 'datetime',
+        'images_json' => 'array',
     ];
 
     public function owner()
