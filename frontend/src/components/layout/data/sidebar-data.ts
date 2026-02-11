@@ -158,7 +158,7 @@ export function getSidebarData(identifier: any): SidebarData {
             : []),
            
           {
-          title: t("menu.contact"), //company?.crm_type === 'homeBuilder' ? t("menu.buyer") :           
+          title: company?.crm_type === 'homeBuilder' ? t("menu.buyer") : t("menu.contact"),         
            url: `/${identifier}/contacts`,
             icon: ContactNewIcon,
             permission: 'contacts.view',
