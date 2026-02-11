@@ -10,7 +10,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { Input } from '@/components/ui/input'
-import { syncShopifyProducts } from '@/api/shopify'
+import { syncShopifyProducts, syncCRMToShopify } from '@/api/shopify'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@/lib/toast-utils'
 
@@ -27,6 +27,7 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
 
   const [searchInput, setSearchInput] = useState('')
   const [isSyncing, setIsSyncing] = useState(false)
+  const [isSyncingToShopify, setIsSyncingToShopify] = useState(false)
   const navigate = useNavigate()
   const params = useParams({ strict: false })
   const identifier = (params as any)?.identifier
@@ -57,6 +58,20 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
       toast.error(errorMessage, { duration: 3000 })
     } finally {
       setIsSyncing(false)
+    }
+  }
+
+  const handleSyncToShopify = async () => {
+    setIsSyncingToShopify(true)
+    try {
+      const response = await syncCRMToShopify()
+      const message = response?.message || response?.data?.message || t('product_list.shopify_sync_to_success') || 'Products synced to Shopify successfully'
+      toast.success(message, { duration: 3000 })
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || t('product_list.shopify_sync_to_failed') || 'Failed to sync products to Shopify'
+      toast.error(errorMessage, { duration: 3000 })
+    } finally {
+      setIsSyncingToShopify(false)
     }
   }
 
@@ -91,7 +106,7 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
               </TooltipContent>
             </Tooltip>
 
-            {/* Sync Shopify */}
+            {/* Sync Shopify (From Shopify to CRM) */}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -99,13 +114,31 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
                   size="icon"
                   className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 h-9 w-9'
                   onClick={handleSyncShopify}
-                  disabled={isSyncing}
+                  disabled={isSyncing || isSyncingToShopify}
                 >
                   <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
                 <p>{t("product_list.sync_shopify") || "Sync from Shopify"}</p>
+              </TooltipContent>
+            </Tooltip>
+
+            {/* Sync to Shopify (From CRM to Shopify) */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 h-9 w-9'
+                  onClick={handleSyncToShopify}
+                  disabled={isSyncing || isSyncingToShopify}
+                >
+                  <RefreshCw className={`h-4 w-4 text-blue-600 ${isSyncingToShopify ? 'animate-spin' : ''}`} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t("product_list.sync_to_shopify") || "Sync to Shopify"}</p>
               </TooltipContent>
             </Tooltip>
 
