@@ -16,7 +16,36 @@ class Product extends Model implements HasMedia
 
     protected $connection = 'tenant';
 
-    protected $guarded = ['id'];
+    // protected $guarded = ['id'];
+    protected $fillable = [
+        'product_name',
+        'product_code',
+        'is_active',
+        'description',
+        'owner_id',
+        'handler_id',
+        'vendor_name',
+        'manufacturer',
+        'category_id',
+        'unit_price',
+        'tax',
+        'commission_rate',
+        'taxable',
+        'charge_unit',
+        'quantity_in_stock',
+        'qty_ordered',
+        'reorder_level',
+        'quantity_in_demand',
+        'sales_start_date',
+        'sales_end_date',
+        'support_start_date',
+        'support_end_date',
+        'images_json',
+        'image_path',
+        'shopify_product_id',
+        'shopify_shop_domain',
+        'shopify_synced_at',
+    ];
 
     protected $attributes = [
         'unit_price' => 0,
@@ -38,6 +67,7 @@ class Product extends Model implements HasMedia
         'support_end_date' => 'date',
         'shopify_synced_at' => 'datetime',
         'images_json' => 'array',
+        'shopify_product_id' => 'string', // Ensure huge IDs are treated as strings
     ];
 
     public function owner()

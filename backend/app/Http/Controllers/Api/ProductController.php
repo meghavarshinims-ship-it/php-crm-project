@@ -8,6 +8,7 @@ use App\Http\Resources\ProductResource;
 use App\Models\Tenant\Product;
 use App\Services\ShopifyService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
@@ -100,13 +101,20 @@ class ProductController extends Controller
         try {
             $product = Product::createFromRequest($request);
             $product->load(['owner', 'handler', 'category']);
-            $product->image_url = url($product->product_image);
 
-            if ($request->boolean('sync_to_shopify')) {
-                $shopifyService->syncProductToShopify($product);
-                // Reload to get shopify ID if synced
-                $product->refresh();
-            }
+            Log::info('Before sync', ['product_id' => $product->id, 'shopify_id' => $product->shopify_product_id]);
+
+            $data = $shopifyService->syncProductToShopify($product);
+
+            Log::info('After sync', ['sync_result' => $data]);
+
+            // Ensure we have the latest data from the DB including the new Shopify ID
+            $product->refresh();
+
+            Log::info('After refresh', ['product_id' => $product->id, 'shopify_id' => $product->shopify_product_id]);
+
+            // Set image_url AFTER sync to avoid database error
+            $product->image_url = url($product->product_image);
 
             return apiResponse(201, "Product created successfully", new ProductResource($product));
         } catch (\Exception $e) {
@@ -155,14 +163,9 @@ class ProductController extends Controller
         try {
             $product->updateFromRequest($request);
             $product->load(['owner', 'handler', 'category']);
+            $shopifyService->syncProductToShopify($product);
+            $product->refresh();
             $product->image_url = url($product->product_image);
-
-            if ($request->boolean('sync_to_shopify')) {
-                $shopifyService->syncProductToShopify($product);
-                // Reload to get shopify ID if synced
-                $product->refresh();
-            }
-
             return apiResponse(200, "Product updated successfully", new ProductResource($product));
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to update product: " . $e->getMessage());
@@ -181,7 +184,7 @@ class ProductController extends Controller
         }
 
         // Check if we should delete from Shopify
-        if ($request->boolean('delete_from_shopify') && $product->shopify_product_id) {
+        if ($product->shopify_product_id) {
             $shopifyService->deleteProductFromShopify($product);
         }
 
@@ -196,17 +199,12 @@ class ProductController extends Controller
             'ids' => 'required|array',
             'ids.*' => 'integer'
         ]);
-
-        if ($request->boolean('delete_from_shopify')) {
-            $products = Product::whereIn('id', $request->ids)->get();
-            foreach ($products as $product) {
-                if ($product->shopify_product_id) {
-                    $shopifyService->deleteProductFromShopify($product);
-                }
+        $products = Product::whereIn('id', $request->ids)->get();
+        foreach ($products as $product) {
+            if ($product->shopify_product_id) {
+                $shopifyService->deleteProductFromShopify($product);
             }
         }
-
-        // Delete only products that exist (soft delete aware)
         $deletedCount = Product::whereIn('id', $request->ids)->delete();
 
         return apiResponse(200, "Products deleted successfully", ['deleted_count' => $deletedCount]);

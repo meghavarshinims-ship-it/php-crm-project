@@ -79,7 +79,9 @@ class ShopifyService
         }
 
         // Determine if Create or Update
-        $isUpdate = $product->shopify_product_id && $product->shopify_shop_domain === $domain;
+        // Relaxed check: if we have a Shopify ID, treat it as an update. 
+        // We can optionally check domain, but strict equality might fail if protocols differ.
+        $isUpdate = !empty($product->shopify_product_id);
 
         try {
             if ($isUpdate) {
@@ -102,11 +104,11 @@ class ShopifyService
                 $shopifyProduct = $response->json('product');
 
                 // Update local product with Shopify ID
-                $product->update([
-                    'shopify_product_id' => $shopifyProduct['id'],
+                $product->forceFill([
+                    'shopify_product_id' => (string) $shopifyProduct['id'],
                     'shopify_shop_domain' => $domain,
                     'shopify_synced_at' => now(),
-                ]);
+                ])->save();
 
                 return [
                     'success' => true,
@@ -151,22 +153,23 @@ class ShopifyService
             'total' => $products->count(),
             'success' => 0,
             'failed' => 0,
+            'already_synced' => 0,
             'successful' => [],
             'details' => []
         ];
 
         foreach ($products as $product) {
+            if ($product->shopify_product_id) {
+                $results['already_synced']++;
+                continue;
+            }
             $syncResult = $this->syncProductToShopify($product);
 
             if ($syncResult['success']) {
                 $results['success']++;
 
-                // Ensure local product is updated with the latest data from the sync result
-                $product->update([
-                    'shopify_product_id' => $syncResult['data']['id'] ?? $product->shopify_product_id,
-                    'shopify_shop_domain' => $product->shopify_shop_domain, // This should already be set by syncProductToShopify
-                    'shopify_synced_at' => now(),
-                ]);
+                // Refresh to get the latest data from DB
+                $product->refresh();
 
                 $results['successful'][] = [
                     'id' => $product->id,
@@ -207,18 +210,31 @@ class ShopifyService
 
         try {
             $endpoint = "https://{$domain}/admin/api/{$this->apiVersion}/products/{$product->shopify_product_id}.json";
+
+            Log::info('Shopify Delete Request', [
+                'product_id' => $product->id,
+                'shopify_product_id' => $product->shopify_product_id,
+                'endpoint' => $endpoint
+            ]);
+
             $response = Http::withHeaders([
                 'X-Shopify-Access-Token' => $token,
                 'Content-Type' => 'application/json',
             ])->delete($endpoint);
 
+            Log::info('Shopify Delete Response', [
+                'status' => $response->status(),
+                'successful' => $response->successful(),
+                'body' => $response->body()
+            ]);
+
             if ($response->successful()) {
                 // Remove Shopify connection details from local product
-                $product->update([
+                $product->forceFill([
                     'shopify_product_id' => null,
                     'shopify_shop_domain' => null,
                     'shopify_synced_at' => null,
-                ]);
+                ])->save();
 
                 return [
                     'success' => true,
