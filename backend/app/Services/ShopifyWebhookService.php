@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Tenant\Contact;
-// use App\Models\Tenant\Product;
+use App\Models\Tenant\Product;
 // use App\Models\Tenant\ShopifyOrder;
 use App\Models\Tenant\LeadSource;
 use Illuminate\Support\Facades\Log;
@@ -151,18 +151,65 @@ class ShopifyWebhookService
             $shopifyProductId = $productData['id'];
 
             // Find existing product or create new
-            $product = Product::byShopifyId($shopifyProductId, $shopDomain)->first();
+            $product = Product::query()
+                ->where('shopify_product_id', $shopifyProductId)
+                ->where('shopify_shop_domain', $shopDomain)
+                ->first();
 
-            // Get first variant for pricing
-            $firstVariant = $productData['variants'][0] ?? null;
+            // Get first variant for price/sku
+            $firstVariant = $productData['variants'][0] ?? [];
+
+            // Determine Product Code (SKU)
+            $sku = $firstVariant['sku'] ?? null;
+            if (empty($sku)) {
+                // Generate a unique code if SKU is missing
+                $productCode = 'SP-' . $shopifyProductId;
+            } else {
+                $productCode = $sku;
+            }
+
+            // Extract all images
+            $images = [];
+            if (!empty($productData['images'])) {
+                foreach ($productData['images'] as $image) {
+                    $images[] = [
+                        'id' => $image['id'] ?? null,
+                        'src' => $image['src'] ?? null,
+                        'position' => $image['position'] ?? null,
+                        'width' => $image['width'] ?? null,
+                        'height' => $image['height'] ?? null,
+                        'alt' => $image['alt'] ?? null,
+                    ];
+                }
+            }
 
             $productPayload = [
+                // Shopify identification
                 'shopify_product_id' => $shopifyProductId,
                 'shopify_shop_domain' => $shopDomain,
+
+                // Core product details
                 'product_name' => $productData['title'],
+                'product_code' => $productCode,
                 'description' => strip_tags($productData['body_html'] ?? ''),
+
+                // Vendor and manufacturer
+                'vendor_name' => $productData['vendor'] ?? null,
+                'manufacturer' => $productData['vendor'] ?? null, // Using vendor as manufacturer
+
+                // Pricing and inventory
                 'unit_price' => $firstVariant['price'] ?? 0,
                 'quantity_in_stock' => $firstVariant['inventory_quantity'] ?? 0,
+                'taxable' => $firstVariant['taxable'] ?? false,
+
+                // Weight/unit information
+                'charge_unit' => $firstVariant['weight_unit'] ?? null,
+
+                // Images
+                'image_path' => $productData['image']['src'] ?? null, // Main image
+                'images_json' => $images, // All images array
+
+                // Status and sync
                 'is_active' => $productData['status'] === 'active',
                 'shopify_synced_at' => now(),
             ];
