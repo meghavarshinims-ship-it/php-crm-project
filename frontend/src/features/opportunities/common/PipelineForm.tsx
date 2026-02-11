@@ -413,32 +413,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         if (setupMode === 'create' || (setupMode === 'copy' && allowEditingAfterCopy)) {
             // Source of truth is the 'stages' state
-            if (isEdit) {
-                // For edit, existing stages have real IDs, new ones have id: 0
-                // Point 1: Ensure new stages go to the end
-                const existingStages = stages.filter(s => !s.isNew);
-                const newlyAddedStages = stages.filter(s => s.isNew);
-
-                finalStagesPayload = [
-                    ...existingStages.map(s => ({ id: s.id, name: s.name.trim() })),
-                    ...newlyAddedStages.map(s => ({ id: 0, name: s.name.trim() }))
-                ];
-            } else {
-                finalStagesPayload = stages.map(s => s.name.trim());
-            }
+            finalStagesPayload = stages.map((s, index) => ({
+                id: (isEdit && !s.isNew) ? s.id : 0,
+                name: s.name.trim(),
+                order: index + 1
+            }));
         } else {
             // setupMode === 'copy' && !allowEditingAfterCopy
             // Source of truth is templateStages filtered by selectedStageIds
             const filteredTemplateStages = templateStages.filter(s => selectedStageIds.has(s.id));
-            if (isEdit) {
-                // These are newly copied stages for an existing pipeline, so they are new (id: 0)
-                finalStagesPayload = filteredTemplateStages.map(s => ({
-                    id: 0,
-                    name: s.name.trim()
-                }));
-            } else {
-                finalStagesPayload = filteredTemplateStages.map(s => s.name.trim());
-            }
+            finalStagesPayload = filteredTemplateStages.map((s, index) => ({
+                id: 0,
+                name: s.name.trim(),
+                order: index + 1
+            }));
         }
 
         const payload: any = {
