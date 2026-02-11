@@ -31,6 +31,6 @@ export const syncShopifyCustomers = async () => {
 }
 
 export const syncShopifyProducts = async () => {
-    const { data } = await axios.get('/products/shopify-sync-bulk')
+    const { data } = await axios.get('/products/sync-products')
     return data
 }
