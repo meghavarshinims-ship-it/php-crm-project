@@ -92,7 +92,7 @@ class Product extends Model implements HasMedia
 
     public static function createFromRequest(Request $request)
     {
-        $data = $request->except(['image']);
+        $data = $request->except(['image', 'sync_to_shopify']);
 
         // Sanitize numeric fields
         $numericFields = [
@@ -121,7 +121,7 @@ class Product extends Model implements HasMedia
 
     public function updateFromRequest(Request $request)
     {
-        $data = $request->except(['image']);
+        $data = $request->except(['image', 'sync_to_shopify']);
 
         // Sanitize numeric fields
         $numericFields = [

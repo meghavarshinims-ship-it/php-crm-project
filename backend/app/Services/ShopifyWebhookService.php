@@ -151,10 +151,22 @@ class ShopifyWebhookService
             $shopifyProductId = $productData['id'];
 
             // Find existing product or create new
-            $product = Product::byShopifyId($shopifyProductId, $shopDomain)->first();
+            $product = Product::query()
+                ->where('shopify_product_id', $shopifyProductId)
+                ->where('shopify_shop_domain', $shopDomain)
+                ->first();
 
-            // Get first variant for pricing and details
-            $firstVariant = $productData['variants'][0] ?? null;
+            // Get first variant for price/sku
+            $firstVariant = $productData['variants'][0] ?? [];
+
+            // Determine Product Code (SKU)
+            $sku = $firstVariant['sku'] ?? null;
+            if (empty($sku)) {
+                // Generate a unique code if SKU is missing
+                $productCode = 'SP-' . $shopifyProductId;
+            } else {
+                $productCode = $sku;
+            }
 
             // Extract all images
             $images = [];
@@ -178,7 +190,7 @@ class ShopifyWebhookService
 
                 // Core product details
                 'product_name' => $productData['title'],
-                'product_code' => $firstVariant['sku'] ?? null,
+                'product_code' => $productCode,
                 'description' => strip_tags($productData['body_html'] ?? ''),
 
                 // Vendor and manufacturer
