@@ -720,7 +720,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                           <FormLabel className='mb-2'>Confirm Password <span className="text-destructive">*</span></FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full pr-8" {...field} error={!!fieldState.error}/>
+                              <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full" {...field} error={!!fieldState.error}/>
                             </div>
                         </FormControl>
                         </div>
