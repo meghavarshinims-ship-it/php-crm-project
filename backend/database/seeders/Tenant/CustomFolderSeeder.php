@@ -365,14 +365,14 @@ class CustomFolderSeeder extends Seeder
             //     'sort_order' => 30,
             //     'deletable' => false,
             // ],
-            [
-                'custom_folder_key' => 'overview',
-                'key' => 'estimated_move_in',
-                'label' => 'Estimated Move in Date',
-                'fields' => ["label" => "Estimated Move in Date", "input_type" => "date", "placeholder" => "Select Estimated Move-in Date", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
-                'sort_order' => 31,
-                'deletable' => false,
-            ],
+            // [
+            //     'custom_folder_key' => 'overview',
+            //     'key' => 'estimated_move_in',
+            //     'label' => 'Estimated Move in Date',
+            //     'fields' => ["label" => "Estimated Move in Date", "input_type" => "date", "placeholder" => "Select Estimated Move-in Date", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
+            //     'sort_order' => 31,
+            //     'deletable' => false,
+            // ],
             // [
             //     'custom_folder_key' => 'overview',
             //     'key' => 'aboutClient',
@@ -663,14 +663,14 @@ class CustomFolderSeeder extends Seeder
                 'sort_order' => 11,
                 'deletable' => false,
             ],
-            [
-                'custom_folder_key' => 'opportunity_details',
-                'key' => 'expected_closing_date',
-                'label' => 'Expected Closing Date',
-                'fields' => ["label" => "Expected Closing Date", "input_type" => "date", "placeholder" => "Pick A Date", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
-                'sort_order' => 12,
-                'deletable' => false,
-            ],
+            // [
+            //     'custom_folder_key' => 'opportunity_details',
+            //     'key' => 'expected_closing_date',
+            //     'label' => 'Expected Closing Date',
+            //     'fields' => ["label" => "Expected Closing Date", "input_type" => "date", "placeholder" => "Pick A Date", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
+            //     'sort_order' => 12,
+            //     'deletable' => false,
+            // ],
             [
                 'custom_folder_key' => 'opportunity_details',
                 'key' => 'estimated_move_in',
@@ -679,14 +679,14 @@ class CustomFolderSeeder extends Seeder
                 'sort_order' => 13,
                 'deletable' => false,
             ],
-            [
-                'custom_folder_key' => 'opportunity_details',
-                'key' => 'industry_type_id',
-                'label' => 'Industry',
-                'fields' => ["label" => "Industry", "input_type" => "select", "selection_type" => "single", "placeholder" => "Select Industry Type", "api_url" => "/industries", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
-                'sort_order' => 14,
-                'deletable' => false,
-            ],
+            // [
+            //     'custom_folder_key' => 'opportunity_details',
+            //     'key' => 'industry_type_id',
+            //     'label' => 'Industry',
+            //     'fields' => ["label" => "Industry", "input_type" => "select", "selection_type" => "single", "placeholder" => "Select Industry Type", "api_url" => "/industries", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
+            //     'sort_order' => 14,
+            //     'deletable' => false,
+            // ],
         ];
 
         foreach ($overviewkey as $field) {
