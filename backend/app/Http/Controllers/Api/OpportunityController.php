@@ -113,15 +113,28 @@ class OpportunityController extends Controller
             ->when(!empty($followers_id), function ($q) use ($opportunity_list) {
                 $q->whereIn('id', $opportunity_list);
             })
-            ->paginateData($limit);
+            ->orderBy('created_at', 'desc')
+            ->cursorPaginate($limit);
 
-        $opportunities->setCollection(
-            $opportunities->getCollection()->map(function ($item) {
-                return new OpportunityResource($item, 'list');
-            })
-        );
+        $items = collect($opportunities->items())->map(function ($item) {
+            return new OpportunityResource($item, 'list');
+        });
 
-        return apiResponse(200, "Opportunities retrieved successfully", $opportunities);
+        return response()->json([
+            'code' => 200,
+            'message' => "Opportunities retrieved successfully",
+            'data' => $items,
+            'meta' => [
+                'per_page' => $opportunities->perPage(),
+                'next_cursor' => $opportunities->nextCursor()?->encode(),
+                'prev_cursor' => $opportunities->previousCursor()?->encode(),
+                'has_more' => $opportunities->hasMorePages(),
+            ],
+            'links' => [
+                'next' => $opportunities->nextPageUrl(),
+                'prev' => $opportunities->previousPageUrl(),
+            ],
+        ], 200);
     }
 
     public function editOpportunity(Request $request, Opportunity $opportunity)
