@@ -29,3 +29,13 @@ export const syncShopifyCustomers = async () => {
     const { data } = await axios.get('/shopify/customers')
     return data
 }
+
+export const syncShopifyProducts = async () => {
+    const { data } = await axios.get('/products/sync-products')
+    return data
+}
+
+export const syncCRMToShopify = async () => {
+    const { data } = await axios.get('/products/shopify-sync-bulk')
+    return data
+}

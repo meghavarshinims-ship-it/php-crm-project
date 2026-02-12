@@ -136,7 +136,9 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                         optionsMap.set(selectedId, inSearch);
                     } else {
                         optionsMap.set(selectedId, {
-                            label: t("common.loading"),
+                            label: isSearchingPipelines
+                                ? `${t("common.select_pipeline")}`
+                                : t("common.loading"),
                             value: selectedId
                         });
                     }

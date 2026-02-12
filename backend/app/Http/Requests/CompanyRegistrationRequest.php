@@ -9,7 +9,7 @@ class CompanyRegistrationRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255|unique:companies,name',
             'email' => 'required|email|unique:companies,email',
             'phone' => 'required|string|max:20',
             'identifier' => 'required|string|unique:companies,identifier',
@@ -18,6 +18,14 @@ class CompanyRegistrationRequest extends FormRequest
             // 'crm_type' => 'required|in:sales,service,marketing,complete',
                                   'logo' => 'nullable|image',
 
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'name.required' => 'Company Name is required',
+            'name.unique' => 'This Company Name has already in use',
         ];
     }
 }

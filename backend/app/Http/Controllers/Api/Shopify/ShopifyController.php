@@ -527,6 +527,59 @@ class ShopifyController extends Controller
     }
 
     /**
+     * Sync Products from Shopify to CRM
+     */
+    public function syncProducts()
+    {
+        $shop = Integration::getShopifyCredentials();
+
+        if (!$shop) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Shopify not connected'
+            ], 404);
+        }
+
+        $apiVersion = $shop['api_version'] ?? '2024-01';
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->get("https://{$shop['shop_domain']}/admin/api/{$apiVersion}/products.json?limit=250");
+
+        if (!$response->ok()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch products from Shopify',
+                'error'   => $response->json()
+            ], $response->status());
+        }
+
+        $products = $response->json('products') ?? [];
+        $synced = 0;
+        $failed = 0;
+
+        foreach ($products as $product) {
+            try {
+                $this->webhookService->syncProduct($shop['shop_domain'], $product);
+                $synced++;
+            } catch (\Exception $e) {
+                $failed++;
+                Log::error('Shopify product sync failed', [
+                    'product_id' => $product['id'] ?? 'unknown',
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Synced $synced products from Shopify",
+            'total' => count($products),
+            'synced' => $synced,
+            'failed' => $failed
+        ]);
+    }
+
+    /**
      * Create Product in Shopify
      */
     public function storeProduct(Request $request)

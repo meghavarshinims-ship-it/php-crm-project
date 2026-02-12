@@ -150,13 +150,15 @@ class DropboxController extends Controller
                 }
             }
             $from = $stateData['from'] ?? 'media-storage';
+  
+  
+            $reseller_url = rtrim($reseller_url, '/');
             if ($from === 'integrations') {
-                $url = $reseller_url . "/$tenantIdentifier/integrations";
+                $url = $reseller_url . '/' . $tenantIdentifier . '/integrations';
             } else {
-                $url = $reseller_url . "/$tenantIdentifier/media-storage/dropbox/home";
+                $url = $reseller_url . '/' . $tenantIdentifier . '/media-storage/dropbox/home';
             }
-            
-           return redirect($url);
+            return redirect($url);
            
     }
 

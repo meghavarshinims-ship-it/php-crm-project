@@ -311,7 +311,8 @@
     "grid_view": "Vista de cuadrícula",
     "address": "Dirección",
     "placeholder_address": "ingrese una dirección válida",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "select_pipeline": "Seleccionar pipeline"
   },
   "import_export": {
     "export": "Exportar",
@@ -1356,6 +1357,12 @@
     "label_product_active": "Estado del producto",
     "label_product_owner": "Propietario del producto",
     "button_add_product": "Agregar producto",
+    "sync_shopify": "Sincronizar desde Shopify",
+    "sync_to_shopify": "Sincronizar a Shopify",
+    "shopify_sync_success": "Sincronización de Shopify exitosa",
+    "shopify_sync_failed": "Sincronización de Shopify fallida",
+    "shopify_sync_to_success": "Sincronización a Shopify exitosa",
+    "shopify_sync_to_failed": "Sincronización a Shopify fallida",
     "product_header": "Centro de Productos",
     "product_create_header": "Crear Producto",
     "product_edit_header": "Editar Producto",

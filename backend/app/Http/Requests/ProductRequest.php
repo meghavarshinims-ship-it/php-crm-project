@@ -5,6 +5,9 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Models\Tenant\Product;
 
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
+
 class ProductRequest extends FormRequest
 {
     /**
@@ -68,5 +71,14 @@ class ProductRequest extends FormRequest
             'product_name.unique' => 'Product Name already exists.',
             'product_code.unique' => 'Product Code already exists.',
         ];
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'status' => 'error',
+            'message' => 'Validation errors',
+            'errors' => $validator->errors()
+        ], 422));
     }
 }
