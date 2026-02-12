@@ -280,12 +280,12 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         stagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [stages]);
 
-    const hasOpportunitiesInSelectedStages = useMemo(() => {
+    const hasOpportunitiesInTemplatePipeline = useMemo(() => {
         if (setupMode !== 'copy') return false;
         return templateStages.some(
-            (stage) => selectedStageIds.has(stage.id) && (stage.opportunities_count ?? 0) > 0
+            (stage) => (stage.opportunities_count ?? 0) > 0
         );
-    }, [setupMode, templateStages, selectedStageIds]);
+    }, [setupMode, templateStages]);
 
     const resetForm = () => {
         setPipelineName("");
@@ -439,7 +439,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         if (hasError) return;
 
-        if (!skipConfirm && setupMode === 'copy' && hasOpportunitiesInSelectedStages) {
+        if (!skipConfirm && setupMode === 'copy' && hasOpportunitiesInTemplatePipeline) {
             setConfirmCopyOpen(true);
             return;
         }
