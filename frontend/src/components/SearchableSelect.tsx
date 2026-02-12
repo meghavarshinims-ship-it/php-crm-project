@@ -13,8 +13,11 @@ import {
 } from "@/components/ui/command"
 import { useEffect, useState } from "react"
 import { useContactStore } from "@/stores/contactStore"
-import { Checkbox } from "./ui/checkbox"
+// import { Checkbox } from "./ui/checkbox"
+import { Check } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { useTranslation } from "react-i18next";
+import { ChevronsUpDown } from "lucide-react"
 
 
 type SearchableSelectProps = {
@@ -70,6 +73,7 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
       <PopoverTrigger asChild>
         <Button variant="outline" className="justify-start w-full bg-white sm:min-w-[375px]">
           {selectedTags.length > 0 ? selectedTags.map((tag: any) => tag.name).join(", ") : t("contact.create_or_search_tags")}
+          <ChevronsUpDown className='ml-auto size-4' />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="p-0 min-w-[375px] w-auto" onWheel={(e) => e.stopPropagation()}>
@@ -103,12 +107,31 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
                 }}
               >
                 <div className="flex items-center w-full cursor-pointer gap-2">
-                  <Checkbox
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      toggleTag(opt)
+                    }}
+                    className="flex items-center w-full cursor-pointer gap-2"
+                  >
+                    <div
+                      className={cn(
+                        "flex h-4 w-4 min-w-4 items-center justify-center rounded border border-[var(--crm-btn-color)] text-[var(--crm-btn-color)] bg-white"
+                      )}
+                    >
+                      {isSelected(opt) && (
+                        <Check className="scale-110 bg-white rounded border-[1.5px] border-[var(--crm-btn-color)] shadow-none text-[var(--crm-btn-color)]" />
+                      )}
+                    </div>
+
+                    <span>{opt.name}</span>
+                  </div>
+                  {/* <Checkbox
                     checked={isSelected(opt)}
                     onCheckedChange={() => toggleTag(opt)}
                     className="pointer-events-auto"
-                  />
-                  <span>{opt.name}</span>
+                  /> */}
+                  {/* <span>{opt.name}</span> */}
                 </div>
               </CommandItem>
             ))}

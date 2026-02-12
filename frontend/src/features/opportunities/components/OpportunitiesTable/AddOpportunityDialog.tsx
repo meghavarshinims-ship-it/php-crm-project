@@ -508,6 +508,7 @@ export function AddOpportunityDialog({
               label={<Label className='font-semibold mb-1 text-black'>{label}</Label>}
               value={value}
               onValueChange={onChange}
+              placeholder={placeholder || t("contact.details.followers")}
             />
           )}
         />
@@ -524,6 +525,7 @@ export function AddOpportunityDialog({
               label={<Label className='font-semibold mb-1 text-black'>{label}</Label>}
               value={value}
               onValueChange={onChange}
+              placeholder={placeholder || t("contact.details.placeholder_tag")}
             />
           )}
         />
