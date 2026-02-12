@@ -5,6 +5,13 @@ import { getTasks } from '@/api/Dashboard';
 import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
 import showEmptyIconTask from "@/assets/dashboard_emptytask.svg"
 import { useTranslation } from "react-i18next";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
 type TaskItem = {
   title: string;
   description: string;
@@ -77,7 +84,18 @@ export function OpenTasks({ filter }: OpenTasksProps) {
                 <div className="flex flex-1 justify-between items-start">
                   <div className="space-y-1">
                     <p className="text-[14px] xl:text-[15px] font-medium">{task.title}</p>
-                    <p className="text-[11px] text-muted-foreground">{task.description}</p>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <p className="text-[11px] text-muted-foreground cursor-pointer truncate">
+                            {task.description}
+                          </p>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="start">
+                          {task.description}
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                   </div>
                   <div className={`text-[14px] xl:text-[15px] ml-4 whitespace-nowrap ${dateColor}`}>
                     {task.date}

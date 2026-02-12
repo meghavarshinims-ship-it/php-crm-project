@@ -3308,6 +3308,7 @@
       "status_required": "الحالة مطلوبة",
       "owner_required": "اسم المالك مطلوب",
       "pipeline_required": "اسم خط الأنابيب مطلوب",
+      "opportunity_value_non_negative": "لا يمكن أن تكون قيمة الفرصة سالبة",
       "contact_select": "اختر جهة اتصال",
       "search_placeholder": "بحث في جهات الاتصال...",
       "select_tags": "اختر العلامات",

@@ -2045,7 +2045,8 @@
       "copy_warning": "Las etapas se copiarán. Los cambios no afectarán al pipeline original.",
       "allow_editing_after_copy": "Permitir editar las etapas después de copiar",
       "stages_imported_successfully": "Importadas {{count}} etapas de {{name}}",
-      "select_at_least_one_stage": "Por favor, selecciona al menos una etapa para copiar"
+      "select_at_least_one_stage": "Por favor, selecciona al menos una etapa para copiar",
+      "opportunity_value_non_negative": "El valor de la oportunidad no puede ser negativo"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
