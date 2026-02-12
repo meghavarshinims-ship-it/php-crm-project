@@ -66,7 +66,7 @@ export function FilterBlock() {
         <div className="flex items-center justify-between p-4 border-b">
           <h2 className="text-lg font-semibold">{t("contact.advanced_filters")}</h2>
           <button onClick={() => {
-            handleResetFilter(setAdvancedFilters)
+            //handleResetFilter(setAdvancedFilters)
             setIsOpen(false)
           }}>
             <img src={clearSvg} alt="" className='h-5 w-5 ' />

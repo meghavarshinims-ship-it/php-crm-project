@@ -25,7 +25,10 @@ class OpportunityStageController extends Controller
                 'lang' => $lang,
             ]);
 
-        $opportunityStages = OpportunityStage::with('pipline')->withSum('opportunities', 'opportunity_value')->applyFilters($request->all())
+        $opportunityStages = OpportunityStage::with('pipline')
+            ->withSum('opportunities', 'opportunity_value')
+            ->withCount('opportunities')
+            ->applyFilters($request->all())
             ->orderBy('order')
             ->paginateData($limit);
         //dd($opportunityStages);
