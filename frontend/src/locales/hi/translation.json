@@ -311,7 +311,8 @@
     "grid_view": "जालक दृश्य",
     "address": "पता",
     "placeholder_address": "मान्य पता दर्ज करें",
-    "continue": "जारी रखें"
+    "continue": "जारी रखें",
+    "select_pipeline": "पाइपलाइन का चयन करें"
   },
   "month": {
     "short": {

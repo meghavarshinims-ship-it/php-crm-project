@@ -311,7 +311,8 @@
     "grid_view": "عرض الشبكة",
     "address": "العنوان",
     "placeholder_address": "أدخل عنوانًا صالحًا",
-    "continue": "Continue"
+    "continue": "Continue",
+    "select_pipeline": "حدد خط الأنابيب"
   },
   "month": {
     "short": {
