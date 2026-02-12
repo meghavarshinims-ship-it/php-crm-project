@@ -97,7 +97,7 @@ export function DatePickerDOBForm({
 
                 <PopoverContent className="!w-[--radix-popover-trigger-width] p-1" align="start">
                     {/* Year & Month Dropdowns */}
-                    <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-full">
+                    <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-full">
                         <Select
                             value={String(currentMonth.getFullYear())}
                             onValueChange={(value) =>
@@ -110,7 +110,7 @@ export function DatePickerDOBForm({
                                 <SelectValue />
                             </SelectTrigger>
 
-                            <SelectContent className="z-[1051]">
+                            <SelectContent className="z-[1051] max-h-[360px]">
                                 {years.map((y) => (
                                     <SelectItem key={y} value={String(y)} className="cursor-pointer">
                                         {y}
