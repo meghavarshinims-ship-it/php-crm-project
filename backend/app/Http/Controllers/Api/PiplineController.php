@@ -31,13 +31,9 @@ class PiplineController extends Controller
             $request->merge(['translation' => true]);
         }
  
-        $piplines = Pipline::with(['shares' => function ($q) use ($loggedin_id) {
-            $q->where('user_id', $loggedin_id)
-            ->where('record_status', 1)
-            ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
-        }])->when($request->boolean('count'), function ($q) {
-            $q->withCount('stages');
-        })->applyFilters($request->all())
+        // Build base query for counting
+        $baseQuery = Pipline::query()
+            ->applyFilters($request->all())
             ->when($role, function ($q) use($role, $loggedin_id) {
                 if($role=='super_admin' || $role=='administrator'){
                 }
@@ -55,11 +51,56 @@ class PiplineController extends Controller
                               });
                     });
                 }
+            });
+        
+        // Execute data query with cursor pagination
+        $piplines = (clone $baseQuery)
+            ->with(['shares' => function ($q) use ($loggedin_id) {
+                $q->where('user_id', $loggedin_id)
+                ->where('record_status', 1)
+                ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
+            }])
+            ->when($request->boolean('count'), function ($q) {
+                $q->withCount('stages');
             })
-            ->paginateData($limit);
-        //$piplines = Pipline::with(['shares'])->get();
-        $piplines = PiplineResource::collection($piplines);
-        return apiResponse(200, "Piplines retrived successfully", $piplines);
+            ->orderBy('id', 'desc')
+            ->cursorPaginate($limit);
+        
+        // Calculate total count
+        $totalPipelines = 0;
+        $isFirstPage = empty($request->cursor);
+        
+        if ($isFirstPage && !$piplines->hasMorePages()) {
+            // Optimization: If results fit on one page, just count the array
+            $totalPipelines = $piplines->count();
+        } else {
+            // Count using base query
+            $totalPipelines = $baseQuery->count();
+        }
+        
+        $items = collect($piplines->items())->map(function ($item) {
+            return new PiplineResource($item);
+        });
+
+        return response()->json([
+            'code' => 200,
+            'message' => "Piplines retrived successfully",
+            'data' => $items,
+            'meta' => [
+                'per_page' => $piplines->perPage(),
+                'next_cursor' => $piplines->nextCursor()?->encode(),
+                'prev_cursor' => $piplines->previousCursor()?->encode(),
+                'has_more' => $piplines->hasMorePages(),
+                'total_pipelines' => (int) $totalPipelines,
+                'total' => (int) $totalPipelines,
+                'current_page' => null,
+                'last_page' => null,
+            ],
+            'links' => [
+                'next' => $piplines->nextPageUrl(),
+                'prev' => $piplines->previousPageUrl(),
+            ],
+        ], 200);
     }
 
     public function getEditOpportunity(Request $request)

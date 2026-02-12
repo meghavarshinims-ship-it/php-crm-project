@@ -29,6 +29,7 @@ const DocumentListView: React.FC = () => {
   const { t } = useTranslation()
 
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10) // ✅ Added page size state
   const [search, setSearch] = useState("")
   const [openEdit, setOpenEdit] = useState(false)
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -37,7 +38,7 @@ const DocumentListView: React.FC = () => {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
   const [selectedFolder, setSelectedFolder] = useState<DocumentFolderItem | null>(null)
   const { i18n } = useTranslation();
-  const { data, isLoading, isError, isFetching } = useEmailFolders(page, search, i18n.language)
+  const { data, isLoading, isError, isFetching } = useEmailFolders(page, search, i18n.language, pageSize) // ✅ Pass pageSize
   const { mutate: deleteFolder, isPending } = useDeleteEmailFolder()
   const { data: folderData } = useEmailFolderById(selectedId!, !!selectedId && openEdit)
 
@@ -48,13 +49,15 @@ const DocumentListView: React.FC = () => {
     setPage(1)
   }, [])
 
+  // ... (handlers remain the same)
+
   const handleAdd = () => {
     alert("Add new email template")
   }
 
   // 🧩 Row click → Navigate to folder templates
   const handleRowClick = (folder: DocumentFolderItem) => {
-     navigate({ to: `/${identifier}/email-marketing/folder/${folder.id}` }) // ✅ Go to templates inside folder
+    navigate({ to: `/${identifier}/email-marketing/folder/${folder.id}` }) // ✅ Go to templates inside folder
   }
 
   // 🧩 Open delete confirmation dialog
@@ -84,14 +87,9 @@ const DocumentListView: React.FC = () => {
   }
 
   const templates = data?.data || []
-  const total = templates.length
-  const perPage = templates.length
-  const lastPage = 1
-
-  // const documentColumns = useMemo(
-  //   () => getDocumentColumns(handleDelete, handleEdit) as ColumnDef<DocumentFolderItem, any>[],
-  //   []
-  // )
+  const total = data?.meta?.total || 0 // ✅ Use meta
+  const perPage = data?.meta?.per_page || pageSize // ✅ Use meta or state
+  const lastPage = data?.meta?.last_page || 1 // ✅ Use meta
 
   const documentColumns = useMemo(
     () => getDocumentColumns(handleDelete, handleEdit),
@@ -99,17 +97,17 @@ const DocumentListView: React.FC = () => {
   )
 
   function EmailFolderTableSkeleton() {
-      return (
-          <div className="divide-y">
-              {[...Array(3)].map((_, row) => (
-                  <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
-                      {[...Array(3)].map((_, col) => (
-                          <Skeleton key={col} className="h-4 w-24" />
-                      ))}
-                  </div>
-              ))}
+    return (
+      <div className="divide-y">
+        {[...Array(3)].map((_, row) => (
+          <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
+            {[...Array(3)].map((_, col) => (
+              <Skeleton key={col} className="h-4 w-24" />
+            ))}
           </div>
-      );
+        ))}
+      </div>
+    );
   }
 
   return (
@@ -119,14 +117,14 @@ const DocumentListView: React.FC = () => {
       {isLoading || isFetching ? (
         <div className="pl-0 lg:pl-3 pr-0 md:pr-4 mt-3">
           <div className="border rounded-md">
-              <div className="bg-[#F3F4F8] h-[50px] border-b">
-                  <div className="grid grid-cols-6 gap-4 px-6 py-3">
-                      {[...Array(6)].map((_, i) => (
-                          <Skeleton key={i} className="h-4 w-20" />
-                      ))}
-                  </div>
+            <div className="bg-[#F3F4F8] h-[50px] border-b">
+              <div className="grid grid-cols-6 gap-4 px-6 py-3">
+                {[...Array(6)].map((_, i) => (
+                  <Skeleton key={i} className="h-4 w-20" />
+                ))}
               </div>
-              <EmailFolderTableSkeleton />
+            </div>
+            <EmailFolderTableSkeleton />
           </div>
         </div>
       ) : isError ? (
@@ -136,14 +134,14 @@ const DocumentListView: React.FC = () => {
           </p>
         </Card>
       ) : (
-        <div className="pl-0 lg:pl-3 pr-0 md:pr-4 pt-3">
-          <CommonTable 
-            columns={documentColumns} 
-            data={templates} 
-            onRowClick={handleRowClick} 
+        <div className="pl-0 lg:pl-3 pr-0 md:pr-4 pt-3 mb-0">
+          <CommonTable
+            columns={documentColumns}
+            data={templates}
+            onRowClick={handleRowClick}
             emptyState={
               <p className="text-center text-gray-500 py-6 text-[15px]">
-                  {t("email_template.no_folder_found")}
+                {t("email_template.no_folder_found")}
               </p>
             }
           />
@@ -158,11 +156,15 @@ const DocumentListView: React.FC = () => {
             pageSize={perPage}
             lastSize={lastPage}
             onPageChange={setPage}
+            onPageSizeChange={(newSize) => { // ✅ Handle page size change
+              setPageSize(newSize);
+              setPage(1);
+            }}
           />
         </div>
       )}
 
-      {/* ✅ Edit dialog */}
+      {/* ... (dialogs) */}
       <EditFolderDialog open={openEdit} onClose={() => setOpenEdit(false)} folder={folderData} />
 
       {/* ✅ Delete Confirmation Dialog */}

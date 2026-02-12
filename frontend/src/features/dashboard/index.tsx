@@ -928,7 +928,7 @@ export default function Dashboard() {
                               ${revenueChart.total_revenue}
                             </CardDescription>
                           </TooltipTrigger>
-                          <TooltipContent> ${revenueChart.total_revenue}</TooltipContent>
+                          <TooltipContent side="bottom" align="start"> ${revenueChart.total_revenue}</TooltipContent>
                         </ShadTooltip>
                       </TooltipProvider>
 
@@ -1075,7 +1075,7 @@ export default function Dashboard() {
                             ${salesPipeline.total.total_revenue}
                           </CardDescription>
                         </TooltipTrigger>
-                        <TooltipContent>${salesPipeline.total.total_revenue}</TooltipContent>
+                        <TooltipContent side="bottom" align="start">${salesPipeline.total.total_revenue}</TooltipContent>
                       </ShadTooltip>
                     </TooltipProvider>
                   </div>
@@ -1188,6 +1188,7 @@ export default function Dashboard() {
                                   placeholder={t("common.all")}
                                   searchPlaceholder={t("common.search_pipeline")}
                                   className="w-[270px] sm:w-[150px] lg:w-[200px] xl:w-[130px] 2xl:w-[240px] bg-white"
+                                  showTooltip={true}
                                 />
 
                                 <FormMessage />

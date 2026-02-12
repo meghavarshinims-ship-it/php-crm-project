@@ -164,7 +164,7 @@ class DashboardController extends Controller
                 return [
                     'id' => $task->id,
                     'title' => DynamicTranslator::auto_translate($task['title'], $lang),
-                    'description' => DynamicTranslator::auto_translate(Str::limit(strip_tags($task['description']), 35, '...'), $lang),
+                    'description' => DynamicTranslator::auto_translate($task['description'], $lang),
                     'formatted_created_at' => DynamicTranslator::auto_translate($formattedDate, $lang),
                 ];
             });

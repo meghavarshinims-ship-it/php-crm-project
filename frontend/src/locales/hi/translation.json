@@ -3107,7 +3107,8 @@
       "copy_warning": "चरण कॉपी किए जाएंगे। परिवर्तन मूल पाइपलाइन को प्रभावित नहीं करेंगे।",
       "allow_editing_after_copy": "कॉपी करने के बाद चरणों को संपादित करने की अनुमति दें",
       "stages_imported_successfully": "{{name}} से {{count}} चरण आयात किए गए",
-      "select_at_least_one_stage": "कृपया कॉपी करने के लिए कम से कम एक चरण चुनें"
+      "select_at_least_one_stage": "कृपया कॉपी करने के लिए कम से कम एक चरण चुनें",
+      "opportunity_value_non_negative": "अवसर का मूल्य निकाल सकता है"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
