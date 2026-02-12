@@ -87,11 +87,11 @@ export function OpenTasks({ filter }: OpenTasksProps) {
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <p className="text-[11px] text-muted-foreground cursor-pointer truncate">
+                          <p className="text-[11px] text-muted-foreground cursor-pointer truncate max-w-[240px]">
                             {task.description}
                           </p>
                         </TooltipTrigger>
-                        <TooltipContent side="top" align="start">
+                        <TooltipContent side="top" align="start" className="max-w-[350px] break-words">
                           {task.description}
                         </TooltipContent>
                       </Tooltip>
