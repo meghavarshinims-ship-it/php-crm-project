@@ -252,7 +252,9 @@ export const getOpportunityByPage = async (
     queryParams.append('lang', lang)
   }
   const { data } = await axios.get(`/opportunities?${queryParams.toString()}`);
-  return data.data;
+  // Return the full response so we can access meta/links
+  // The structure is likely { data: [...], ...meta } or { data: [...], meta: {...} }
+  return data;
 };
 
 export const getOpportunityMetaData = async (params?: any, lang?: string) => {
@@ -284,7 +286,7 @@ export const getPipelineByPage = async (
   page: number,
   params?: any,
   lang?: string
-): Promise<any[]> => {
+): Promise<any> => {
   const queryParams = new URLSearchParams();
   queryParams.append('page', page.toString());
 
@@ -300,7 +302,7 @@ export const getPipelineByPage = async (
     queryParams.append('lang', lang)
   }
   const { data } = await axios.get(`/piplines?${queryParams.toString()}`);
-  return data.data;
+  return data;
 };
 
 export const getPipelineMetaData = async (params?: any, lang?: string) => {

@@ -126,9 +126,16 @@ export function DataTableNewPagination<TRow = any>({
     }, [pageQuery.isLoading, pageQuery.isFetching, onLoadingChange]);
 
     const meta: MetaShape | null = manualPagination ? manualPagination : (usePageMeta ? (pageQuery.data as unknown as MetaShape) : (metaQuery.data ?? null));
-    const totalResults = meta?.meta?.total ?? 0;
-    const lastPage = Math.max(1, meta?.meta?.last_page ?? 1);
-    const currentPerPage = meta?.meta?.per_page ?? 25;
+    // Cast meta.meta to any to access dynamic fields not in the strict interface
+    const metaData = meta?.meta as any || {};
+
+    const totalResults = metaData.total || metaData.total_opportunities || 0;
+    const currentPerPage = metaData.per_page ?? 25;
+    const lastPage = Math.max(1, metaData.last_page || Math.ceil(totalResults / currentPerPage) || 1);
+
+    // Check for explicit "has_more" or cursor existence
+    const hasMore = metaData.has_more;
+    const nextCursor = metaData.next_cursor;
 
     // Track initial per page from API to include in dropdown options
     const initialPerPage = useRef<number | null>(null);
@@ -147,7 +154,11 @@ export function DataTableNewPagination<TRow = any>({
 
     // helpers for next / prev disabled states
     const canPrev = page > 1;
-    const canNext = page < lastPage;
+    // Enable next if we have explicit has_more=true, OR a next_cursor string, OR simple page math says so
+    // Fix: If we have a valid total, trust lastPage. Otherwise fallback to cursor/hasMore.
+    const canNext = totalResults > 0
+        ? page < lastPage
+        : (hasMore === true || (typeof nextCursor === 'string' && nextCursor.length > 0));
 
     const isBusy = metaQuery.isFetching || pageQuery.isFetching;
     const isLoading = usePageMeta ? pageQuery.isLoading : metaQuery.isLoading;
