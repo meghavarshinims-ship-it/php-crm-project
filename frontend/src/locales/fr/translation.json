@@ -311,7 +311,8 @@
     "grid_view": "Vue Grille",
     "address": "Adresse",
     "placeholder_address": "entrer une adresse valide",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "select_pipeline": "Sélectionner le pipeline"
   },
   "import_export": {
     "export": "Exporter",
@@ -3120,7 +3121,8 @@
     "copy_replace_desc": "Les opportunités existantes seront supprimées si vous remplacez ces étapes. Voulez-vous continuer ?",
       "allow_editing_after_copy": "Autoriser l'édition des étapes après la copie",
       "stages_imported_successfully": "{{count}} étapes importées de {{name}}",
-      "select_at_least_one_stage": "Veuillez sélectionner au moins une étape à copier"
+      "select_at_least_one_stage": "Veuillez sélectionner au moins une étape à copier",
+      "opportunity_value_non_negative": "Le montant de l'opportunité ne peut pas быть nul"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",

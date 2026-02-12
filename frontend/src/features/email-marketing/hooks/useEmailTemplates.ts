@@ -32,11 +32,12 @@ import { useTranslation } from "react-i18next";
 export const useEmailTemplates = (
   page: number,
   searchQuery: string,
-  folderId?: number | string
+  folderId?: number | string,
+  limit?: number
 ) => {
   return useQuery<EmailTemplateListResponse>({
-    queryKey: ["email-templates", page, searchQuery, folderId ?? null],
-    queryFn: () => getEmailTemplates(page, searchQuery, folderId),
+    queryKey: ["email-templates", page, searchQuery, folderId ?? null, limit],
+    queryFn: () => getEmailTemplates(page, searchQuery, folderId, limit),
   })
 }
 
@@ -154,10 +155,11 @@ export const useDeleteEmailTemplate = () => {
 }
 
 // 🧩 Fetch all folders
-export const useEmailFolders = (page: number, searchQuery: string,  lang: string) => {
+// 🧩 Fetch all folders
+export const useEmailFolders = (page: number, searchQuery: string,  lang: string, limit?: number) => {
   return useQuery<EmailFolderListResponse>({
-    queryKey: ["email-folders", page, searchQuery, lang],
-    queryFn: () => getEmailFolders(page, searchQuery, lang), // ✅ FIXED
+    queryKey: ["email-folders", page, searchQuery, lang, limit],
+    queryFn: () => getEmailFolders(page, searchQuery, lang, limit), // ✅ FIXED
   })
 }
 

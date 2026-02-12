@@ -169,7 +169,7 @@ export const TagMultiSelect = ({
     label,
     required,
     hideLabel = false,
-    placeholder = 'Select..',
+    placeholder = 'Select ',
     className,
     open: controlledOpen,
 }: Props) => {

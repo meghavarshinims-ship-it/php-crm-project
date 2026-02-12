@@ -10,7 +10,7 @@ class CompanyRegistrationRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255|unique:companies,name',
-            'email' => 'required|email|unique:companies,email',
+            'email' => 'required|email|unique:companies,email|unique:users,email|unique:employees,work_email',
             'phone' => 'required|string|max:20',
             'identifier' => 'required|string|unique:companies,identifier',
             'category_id' => 'nullable|exists:categories,id',

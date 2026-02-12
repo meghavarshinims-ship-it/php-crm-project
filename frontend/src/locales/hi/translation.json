@@ -311,7 +311,8 @@
     "grid_view": "जालक दृश्य",
     "address": "पता",
     "placeholder_address": "मान्य पता दर्ज करें",
-    "continue": "जारी रखें"
+    "continue": "जारी रखें",
+    "select_pipeline": "पाइपलाइन का चयन करें"
   },
   "month": {
     "short": {
@@ -3108,7 +3109,8 @@
     "copy_replace_desc": "यदि आप इन चरणों को बदलते हैं तो मौजूदा अवसर हटा दिए जाएंगे। क्या आप जारी रखना चाहते हैं?",
       "allow_editing_after_copy": "कॉपी करने के बाद चरणों को संपादित करने की अनुमति दें",
       "stages_imported_successfully": "{{name}} से {{count}} चरण आयात किए गए",
-      "select_at_least_one_stage": "कृपया कॉपी करने के लिए कम से कम एक चरण चुनें"
+      "select_at_least_one_stage": "कृपया कॉपी करने के लिए कम से कम एक चरण चुनें",
+      "opportunity_value_non_negative": "अवसर का मूल्य निकाल सकता है"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",

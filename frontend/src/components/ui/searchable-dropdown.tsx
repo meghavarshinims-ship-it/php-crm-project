@@ -18,6 +18,11 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Separator } from './separator'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useTranslation } from 'react-i18next'
 
 
@@ -44,6 +49,7 @@ export interface SearchableSelectProps {
   hasNextPage?: boolean
   isFetchingNextPage?: boolean
   onScrollEnd?: () => void
+  showTooltip?: boolean
 }
 
 
@@ -68,6 +74,7 @@ export function SearchableSelect({
   hasNextPage = false,
   isFetchingNextPage = false,
   onScrollEnd,
+  showTooltip = false
 }: SearchableSelectProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
 
@@ -155,9 +162,20 @@ export function SearchableSelect({
           )}
           disabled={disabled}
         >
-          <span className="truncate ">
-            {selectedOption ? selectedOption.label : placeholder}
-          </span>
+          {showTooltip ? <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="truncate">
+                {selectedOption ? selectedOption.label : placeholder}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{selectedOption ? selectedOption.label : placeholder}</p>
+            </TooltipContent>
+          </Tooltip> :
+            <span className="truncate">
+              {selectedOption ? selectedOption.label : placeholder}
+            </span>
+          }
           <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
         </Button>
       </PopoverTrigger>
