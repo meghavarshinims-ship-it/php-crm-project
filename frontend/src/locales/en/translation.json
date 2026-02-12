@@ -3150,6 +3150,7 @@
       "status_required": "Status is required",
       "owner_required": "  Owner name is required.",
       "pipeline_required": "Pipeline name is required",
+      "opportunity_value_non_negative": "value cannot be negative",
       "contact_select": " Select Contact",
       "search_placeholder": "Search contacts...",
       "select_tags": "Select Tags",

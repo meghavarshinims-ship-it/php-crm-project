@@ -3143,7 +3143,8 @@
       "copy_warning": "Os estágios serão copiados. As alterações não afetarão o pipeline original.",
       "allow_editing_after_copy": "Permitir a edição dos estágios após a cópia",
       "stages_imported_successfully": "Importados {{count}} estágios de {{name}}",
-      "select_at_least_one_stage": "Por favor, selecione pelo menos um estágio para copiar"
+      "select_at_least_one_stage": "Por favor, selecione pelo menos um estágio para copiar",
+      "opportunity_value_non_negative": "O valor da oportunidade nao pode ser negativo"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por ficheiro",

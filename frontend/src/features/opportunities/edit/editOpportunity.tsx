@@ -2906,6 +2906,31 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       )
     }
 
+    if (field.key === 'opportunity_value') {
+      return (
+        <InputField
+          key={field.id}
+          name="opportunity_value"
+          label={fieldLabel}
+          placeholder={fieldPlaceholder || t("opportunity.add_opportunity.placeholder_opportunity_amount")}
+          type="number"
+          form={form}
+          rules={{
+            validate: {
+              nonNegative: (value) => {
+                if (value === '' || value === null || value === undefined) return true
+                const num = Number(value)
+                if (isNaN(num)) return true
+                if (num < 0) return t("opportunity.add_opportunity.opportunity_value_non_negative")
+                return true
+              },
+            },
+          }}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
     // ========== STANDARD FIELD TYPES (Matching addOpportunity) ==========
 
     if (inputType === 'text' || inputType === 'single_line') {
