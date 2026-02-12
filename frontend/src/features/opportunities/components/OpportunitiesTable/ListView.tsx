@@ -101,6 +101,8 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const [page, setPage] = useState(1);
 
     const [isPaginationLoading, setIsPaginationLoading] = useState(false);
+    const [cursors, setCursors] = useState<Record<number, string>>({});
+    const [pipelineCursors, setPipelineCursors] = useState<Record<number, string>>({});
 
     const queryClient = useQueryClient();
 
@@ -284,6 +286,8 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 activeFilters: currentActiveFilters
             };
             setPage(1);
+            setCursors({});
+            setPipelineCursors({});
             queryClient.invalidateQueries({
                 queryKey: tabsValue === "opportunities" ? ["opportunities"] : ["pipeline"]
             });
@@ -333,9 +337,9 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             {isPaginationLoading ? (
                                 <ListViewSkeleton />
                             ) : (
-                                <CommonTable<Opportunity> 
-                                    columns={opportunitiesColumns} 
-                                    data={opportunitiesData} 
+                                <CommonTable<Opportunity>
+                                    columns={opportunitiesColumns}
+                                    data={opportunitiesData}
                                     emptyState={
                                         <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                                             <p className="text-[16px]">{t("opportunity.add_opportunity.no_opportunities_found")}</p>
@@ -354,12 +358,38 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         fetchPage={async (p: number, currentFilters) => {
                             try {
                                 const params = buildOpportunityParams(currentFilters);
+                                if (p > 1 && cursors[p]) {
+                                    params.cursor = cursors[p];
+                                }
                                 const res: any = await getOpportunityByPage(p, params, i18n.language);
-                                setOpportunities(res);
-                                return res;
+                                const data = res.data || [];
+                                setOpportunities(data);
+
+                                if (res.next_cursor) {
+                                    setCursors(prev => {
+                                        if (p === 1) return { [p + 1]: res.next_cursor };
+                                        return { ...prev, [p + 1]: res.next_cursor };
+                                    });
+                                }
+
+                                // Construct meta from response (handling flat structure vs nested meta)
+                                const meta = res.meta || {
+                                    total: res.total,
+                                    per_page: res.per_page,
+                                    current_page: res.current_page || p,
+                                    last_page: res.last_page || Math.ceil(res.total / res.per_page),
+                                    next_cursor: res.next_cursor,
+                                    has_more: res.has_more
+                                };
+
+                                return {
+                                    data: data,
+                                    meta: meta,
+                                    links: res.links
+                                };
                             } catch (error) {
                                 console.error('Error fetching opportunities page:', error);
-                                return { data: [], meta: null, links: null };
+                                return { data: [], meta: { total: 0, per_page: 25, last_page: 1, current_page: 1 }, links: null };
                             }
                         }}
                         moduleKey="opportunities"
@@ -376,9 +406,9 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             ) : (
                                 <>
                                     <div className="common-table-row-cursor-removed">
-                                        <CommonTable<Pipeline> 
-                                            columns={pipelineColumns} 
-                                            data={pipelineData} 
+                                        <CommonTable<Pipeline>
+                                            columns={pipelineColumns}
+                                            data={pipelineData}
                                             emptyState={
                                                 <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                                                     <p className="text-[16px]">{t("opportunity.switch_tab.no_pipelines_found")}</p>
@@ -406,12 +436,38 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         fetchPage={async (p: number, currentFilters) => {
                             try {
                                 const params = buildPipelineParams(currentFilters);
+                                if (p > 1 && pipelineCursors[p]) {
+                                    params.cursor = pipelineCursors[p];
+                                }
                                 const res: any = await getPipelineByPage(p, params);
-                                setPipelineData(res);
-                                return res;
+                                const data = res.data || [];
+                                setPipelineData(data);
+
+                                if (res.next_cursor) {
+                                    setPipelineCursors(prev => {
+                                        if (p === 1) return { [p + 1]: res.next_cursor };
+                                        return { ...prev, [p + 1]: res.next_cursor };
+                                    });
+                                }
+
+                                // Construct meta from response (handling flat structure vs nested meta)
+                                const meta = res.meta || {
+                                    total: res.total,
+                                    per_page: res.per_page,
+                                    current_page: res.current_page || p,
+                                    last_page: res.last_page || Math.ceil(res.total / res.per_page),
+                                    next_cursor: res.next_cursor,
+                                    has_more: res.has_more
+                                };
+
+                                return {
+                                    data: data,
+                                    meta: meta,
+                                    links: res.links
+                                };
                             } catch (error) {
                                 console.error('Error fetching pipeline page:', error);
-                                return { data: [], meta: null, links: null };
+                                return { data: [], meta: { total: 0, per_page: 25, last_page: 1, current_page: 1 }, links: null };
                             }
                         }}
                         moduleKey="pipeline"
