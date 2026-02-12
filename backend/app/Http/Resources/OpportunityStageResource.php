@@ -22,6 +22,7 @@ class OpportunityStageResource extends JsonResource
             "name" =>  $translate ? DynamicTranslator::auto_translate($this->name, $lang) : $this->name,
             "order" => $this->order,
             "value" => $this->opportunities_sum_opportunity_value ?? 0,
+            "opportunities_count" => $this->opportunities_count ?? 0,
             'pipeline_name'   => $this->pipline_id,
             'pipeline_name' => $this->whenLoaded(
                 'pipline',

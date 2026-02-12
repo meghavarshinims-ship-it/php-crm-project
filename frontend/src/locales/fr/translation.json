@@ -3116,6 +3116,8 @@
       "select_pipeline_to_copy": "Sélectionnez un pipeline pour copier les étapes",
       "select_existing_pipeline": "Sélectionner un pipeline existant",
       "copy_warning": "Les étapes seront copiées. Les modifications n'affecteront pas le pipeline d'origine.",
+      "copy_replace_title": "Cette action est irréversible",
+    "copy_replace_desc": "Les opportunités existantes seront supprimées si vous remplacez ces étapes. Voulez-vous continuer ?",
       "allow_editing_after_copy": "Autoriser l'édition des étapes après la copie",
       "stages_imported_successfully": "{{count}} étapes importées de {{name}}",
       "select_at_least_one_stage": "Veuillez sélectionner au moins une étape à copier"

@@ -3176,6 +3176,8 @@
       "select_pipeline_to_copy": "Select a pipeline to copy stages from",
       "select_existing_pipeline": "Select Existing Pipeline",
       "copy_warning": "Stages will be copied. Changes won't affect the original pipeline.",
+      "copy_replace_title": "This Action Cannot Be Undone",
+      "copy_replace_desc": "Existing opportunities will be deleted if you replace these stages. Continue?",
       "allow_editing_after_copy": "Allow editing stages after copying",
       "stages_imported_successfully": "Imported {{count}} stages from {{name}}",
       "select_at_least_one_stage": "Please select at least one stage to copy"

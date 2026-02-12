@@ -3330,6 +3330,8 @@
       "select_pipeline_to_copy": "اختر مسارًا لنسخ المراحل منه",
       "select_existing_pipeline": "اختر المسار الموجود",
       "copy_warning": "سيتم نسخ المراحل. التغييرات لن تؤثر على المسار الأصلي.",
+      "copy_replace_title": "لا يمكن التراجع عن هذا الإجراء",
+    "copy_replace_desc": "سيتم حذف الفرص الحالية إذا قمت باستبدال هذه المراحل. هل تريد المتابعة؟",
       "allow_editing_after_copy": "السماح بتعديل المراحل بعد النسخ",
       "stages_imported_successfully": "تم استيراد {{count}} من المراحل من {{name}}",
       "select_at_least_one_stage": "يرجى اختيار مرحلة واحدة على الأقل لنسخها"

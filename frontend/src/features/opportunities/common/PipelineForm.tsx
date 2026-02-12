@@ -15,6 +15,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getPipelines } from "@/api/Opportunity";
 import { SearchableSelect } from "@/components/ui/searchable-dropdown";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 
 export interface Stage {
@@ -24,6 +25,7 @@ export interface Stage {
     hideFunnel: boolean;
     isInitial: boolean;
     isNew?: boolean;
+    opportunities_count?: number;
 }
 
 interface PipelineFormProps {
@@ -70,34 +72,50 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [fetchingStages, setFetchingStages] = useState(false);
     const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
     const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+    const [confirmCopyOpen, setConfirmCopyOpen] = useState(false);
 
-    const truncate = (text: string, max = 30) =>
-        text.length > max ? text.slice(0, max) + "…" : text;
+    const truncate = useCallback(
+        (text: string, max = 30) => (text.length > max ? text.slice(0, max) + "..." : text),
+        []
+    );
+
+    const fetchAllPipelines = useCallback(async () => {
+        try {
+            const data = await getPipelines({ limit: "all" }, i18n.language);
+            const filteredData = (data || []).filter((p: any) =>
+                !(isEdit && editDataId && p.id?.toString() === editDataId.toString())
+            );
+            setAllPipelines(filteredData);
+            setPipelineSearchResults(filteredData.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+        } catch (error) {
+            console.error("Failed to fetch pipelines:", error);
+        }
+    }, [i18n.language, truncate, isEdit, editDataId]);
 
     useEffect(() => {
-        const fetchAllPipelines = async () => {
-            try {
-                const data = await getPipelines({ limit: "all" }, i18n.language);
-                setAllPipelines(data || []);
-                setPipelineSearchResults((data || []).map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
-            } catch (error) {
-                console.error("Failed to fetch pipelines:", error);
-            }
-        };
         fetchAllPipelines();
-    }, [i18n.language]);
+    }, [fetchAllPipelines, isEdit, editDataId]);
+
+    useEffect(() => {
+        if (setupMode === 'copy') {
+            fetchAllPipelines();
+        }
+    }, [setupMode, fetchAllPipelines]);
 
     const handlePipelineSearch = useCallback(async (query: string) => {
         setIsSearchingPipelines(true);
         try {
             const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
-            setPipelineSearchResults(res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+            const filteredRes = (res || []).filter((p: any) =>
+                !(isEdit && editDataId && p.id?.toString() === editDataId.toString())
+            );
+            setPipelineSearchResults(filteredRes.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
         } catch (error) {
             console.error("Failed to search pipelines", error);
         } finally {
             setIsSearchingPipelines(false);
         }
-    }, [i18n.language]);
+    }, [i18n.language, truncate, isEdit, editDataId]);
 
     const mergedPipelineOptions = useMemo(() => {
         const optionsMap = new Map<string, { label: string; value: string }>();
@@ -262,6 +280,13 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         stagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [stages]);
 
+    const hasOpportunitiesInSelectedStages = useMemo(() => {
+        if (setupMode !== 'copy') return false;
+        return templateStages.some(
+            (stage) => selectedStageIds.has(stage.id) && (stage.opportunities_count ?? 0) > 0
+        );
+    }, [setupMode, templateStages, selectedStageIds]);
+
     const resetForm = () => {
         setPipelineName("");
         setStages([{ id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true, isNew: true }]);
@@ -290,7 +315,11 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         if (id) {
             const stageToDelete = stages.find(s => s.id === id);
-            if (stageToDelete && !stageToDelete.isNew) {
+            const shouldDeleteFromServer =
+                stageToDelete &&
+                !stageToDelete.isNew &&
+                !(setupMode === 'copy' && allowEditingAfterCopy);
+            if (shouldDeleteFromServer) {
                 setStageDeleteLoading({ stageId: id, loading: true })
                 try {
                     await deleteStages(id)
@@ -369,7 +398,8 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         setDraggedStage(null);
     };
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (options?: { skipConfirm?: boolean }) => {
+        const skipConfirm = options?.skipConfirm ?? false;
         let hasError = false;
 
         // Validate pipeline name
@@ -409,24 +439,41 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         if (hasError) return;
 
+        if (!skipConfirm && setupMode === 'copy' && hasOpportunitiesInSelectedStages) {
+            setConfirmCopyOpen(true);
+            return;
+        }
+
         let finalStagesPayload: any[];
 
         if (setupMode === 'create' || (setupMode === 'copy' && allowEditingAfterCopy)) {
             // Source of truth is the 'stages' state
-            finalStagesPayload = stages.map((s, index) => ({
-                id: (isEdit && !s.isNew) ? s.id : 0,
-                name: s.name.trim(),
-                order: index + 1
-            }));
+            if (isEdit) {
+                // For edit, existing stages have real IDs, new ones have id: 0
+                // Point 1: Ensure new stages go to the end
+                const existingStages = stages.filter(s => !s.isNew);
+                const newlyAddedStages = stages.filter(s => s.isNew);
+
+                finalStagesPayload = [
+                    ...existingStages.map(s => ({ id: s.id, name: s.name.trim() })),
+                    ...newlyAddedStages.map(s => ({ id: 0, name: s.name.trim() }))
+                ];
+            } else {
+                finalStagesPayload = stages.map(s => s.name.trim());
+            }
         } else {
             // setupMode === 'copy' && !allowEditingAfterCopy
             // Source of truth is templateStages filtered by selectedStageIds
             const filteredTemplateStages = templateStages.filter(s => selectedStageIds.has(s.id));
-            finalStagesPayload = filteredTemplateStages.map((s, index) => ({
-                id: 0,
-                name: s.name.trim(),
-                order: index + 1
-            }));
+            if (isEdit) {
+                // These are newly copied stages for an existing pipeline, so they are new (id: 0)
+                finalStagesPayload = filteredTemplateStages.map(s => ({
+                    id: 0,
+                    name: s.name.trim()
+                }));
+            } else {
+                finalStagesPayload = filteredTemplateStages.map(s => s.name.trim());
+            }
         }
 
         const payload: any = {
@@ -438,15 +485,17 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             payload.delete_stage_ids = persistedStageIds;
         }
 
-        const reorderPayload = (isEdit && (setupMode === 'create' || allowEditingAfterCopy)) ? {
+        const orderPayloadItems = stages
+            .filter(s => !s.isNew) // Only include stages that already exist in DB
+            .map((stage, index) => ({
+                id: stage.id,
+                order: index + 1,
+            }));
+
+        const reorderPayload = (isEdit && (setupMode === 'create' || allowEditingAfterCopy) && orderPayloadItems.length > 0) ? {
             pipline_id: pipeline_id,
-            order: stages
-                .filter(s => !s.isNew) // Only include stages that already exist in DB
-                .map((stage, index) => ({
-                    id: stage.id,
-                    order: index + 1,
-                })),
-        } : ""
+            order: orderPayloadItems,
+        } : null
 
         setLoading(true);
 
@@ -466,6 +515,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                 }
             }
 
+            await fetchAllPipelines();
             resetForm();
             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
             refreshData?.();
@@ -732,19 +782,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                             checked={allowEditingAfterCopy}
                                             onCheckedChange={(val) => {
                                                 const checked = !!val;
-                                                setAllowEditingAfterCopy(checked);
-                                                if (checked && templatePipelineId && templateStages.length > 0) {
-                                                    // Immediately sync if template is already loaded
-                                                    setStages(templateStages.filter(s => selectedStageIds.has(s.id)).map((s, idx) => ({
-                                                        id: s.id,
-                                                        name: s.name,
-                                                        hidePie: false,
-                                                        hideFunnel: false,
-                                                        isInitial: idx === 0
-                                                    })));
-                                                }
-                                            }}
-                                        />
+                                            setAllowEditingAfterCopy(checked);
+                                            if (checked && templatePipelineId && templateStages.length > 0) {
+                                                // Immediately sync if template is already loaded
+                                                setStages(templateStages.filter(s => selectedStageIds.has(s.id)).map((s, idx) => ({
+                                                    id: s.id,
+                                                    name: s.name,
+                                                    hidePie: false,
+                                                    hideFunnel: false,
+                                                    isInitial: idx === 0,
+                                                    isNew: true
+                                                })));
+                                            }
+                                        }}
+                                    />
                                         <Label htmlFor="allow-edit" className="text-xs font-normal cursor-pointer select-none">
                                             {t("opportunity.add_opportunity.allow_editing_after_copy")}
                                         </Label>
@@ -768,7 +819,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                         </Button>
 
                         <Button
-                            onClick={handleSubmit}
+                            onClick={() => handleSubmit()}
                             disabled={loading}
                             className="bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)"
                         >
@@ -782,6 +833,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     </div>
                 </>
             )}
+            <ConfirmDialog
+                open={confirmCopyOpen}
+                onOpenChange={setConfirmCopyOpen}
+                title={t("opportunity.add_opportunity.copy_replace_title")}
+                desc={t("opportunity.add_opportunity.copy_replace_desc")}
+                cancelBtnText={t("common.cancel")}
+                confirmText={t("common.continue")}
+                disabled={loading}
+                isLoading={loading}
+                handleConfirm={() => {
+                    setConfirmCopyOpen(false);
+                    handleSubmit({ skipConfirm: true });
+                }}
+            />
         </div>
     )
 }

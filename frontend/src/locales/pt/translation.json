@@ -3140,6 +3140,8 @@
       "select_pipeline_to_copy": "Selecione um pipeline para copiar os estágios",
       "select_existing_pipeline": "Selecionar Pipeline Existente",
       "copy_warning": "Os estágios serão copiados. As alterações não afetarão o pipeline original.",
+     "copy_replace_title": "Esta ação não pode ser desfeita",
+    "copy_replace_desc": "As oportunidades existentes serão excluídas se você substituir estas etapas. Deseja continuar?",
       "allow_editing_after_copy": "Permitir a edição dos estágios após a cópia",
       "stages_imported_successfully": "Importados {{count}} estágios de {{name}}",
       "select_at_least_one_stage": "Por favor, selecione pelo menos um estágio para copiar"

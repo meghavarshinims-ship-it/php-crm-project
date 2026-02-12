@@ -106,6 +106,9 @@ class OpportunityBuilder extends Builder
 
         if ($filters->has('pipline_id')) {
             $this->wherePipline($filters->get('pipline_id'));
+        } elseif ($filters->has('pipeline_id')) {
+            // Support alternate param naming from other endpoints/clients
+            $this->wherePipline($filters->get('pipeline_id'));
         }
 
         if ($filters->has('owner_id')) {
