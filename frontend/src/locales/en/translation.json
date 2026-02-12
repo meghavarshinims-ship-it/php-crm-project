@@ -315,7 +315,8 @@
     "grid_view": "Grid View",
     "address": "Address",
     "placeholder_address": "enter valid address",
-    "continue": "Continue"
+    "continue": "Continue",
+    "select_pipeline": "Select Pipeline"
   },
   "import_export": {
     "export": "Export",

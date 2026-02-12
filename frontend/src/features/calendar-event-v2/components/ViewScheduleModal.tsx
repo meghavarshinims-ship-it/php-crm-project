@@ -201,7 +201,7 @@ export default function ViewScheduleModal({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="w-fit md:max-w-[33vw] max-w-[95vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
+            <DialogContent className="w-fit max-w-[95vw] md:w-[600px] lg:max-w-[600px] xl:max-w-[33vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
                 {/* Header with Edit button */}
                 <DialogHeader className="p-5 border-b flex justify-end items-center border-0 pb-2">
                     <div className="flex items-center justify-between gap-3 w-full">
@@ -394,32 +394,35 @@ export default function ViewScheduleModal({
                                                     : t("calendar.guests")}
                                             </label>
                                         </div>
-                                        <div className="flex flex-wrap gap-2 overflow-hidden">
-                                            {data.guest_list?.map((guest: any, idx: number) => (
-                                                <div
-                                                    key={idx}
-                                                    className="flex items-center gap-1 bg-gray-200 pl-[5px] pr-3 py-1 rounded-xl max-w-fit"
-                                                >
-                                                    {/* <img
-                                                        src={defaultAvatar}
-                                                        alt="guest"
-                                                        className="w-5 h-5 rounded-full"
-                                                    /> */}
-                                                    <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
-                                                        {((data.appointment_source === "Task Creation"
-                                                            ? guest?.name || guest?.email
-                                                            : guest?.email || guest?.name) || "?").charAt(0).toUpperCase()}
-                                                    </div>
-                                                    <span className="text-xs truncate ps-1 leading-normal">
-                                                        {typeof guest === "string"
-                                                            ? guest
-                                                            : (data.appointment_source === "Task Creation"
+                                        <div className="overflow-y-auto max-h-[300px]">
+                                            <div className="flex flex-wrap gap-2 overflow-hidden">
+                                                {data.guest_list?.map((guest: any, idx: number) => (
+                                                    <div
+                                                        key={idx}
+                                                        className="flex items-center gap-1 bg-gray-200 pl-[5px] pr-3 py-1 rounded-xl max-w-fit"
+                                                    >
+                                                        {/* <img
+                                                            src={defaultAvatar}
+                                                            alt="guest"
+                                                            className="w-5 h-5 rounded-full"
+                                                        /> */}
+                                                        <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
+                                                            {((data.appointment_source === "Task Creation"
                                                                 ? guest?.name || guest?.email
-                                                                : guest?.email || guest?.name) || "Unnamed Guest"}
-                                                    </span>
-                                                </div>
-                                            ))}
+                                                                : guest?.email || guest?.name) || "?").charAt(0).toUpperCase()}
+                                                        </div>
+                                                        <span className="text-xs truncate ps-1 leading-normal">
+                                                            {typeof guest === "string"
+                                                                ? guest
+                                                                : (data.appointment_source === "Task Creation"
+                                                                    ? guest?.name || guest?.email
+                                                                    : guest?.email || guest?.name) || "Unnamed Guest"}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </div>
+                                        
                                     </div>
                                 )}
 

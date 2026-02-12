@@ -311,7 +311,8 @@
     "grid_view": "Vista de cuadrícula",
     "address": "Dirección",
     "placeholder_address": "ingrese una dirección válida",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "select_pipeline": "Seleccionar pipeline"
   },
   "import_export": {
     "export": "Exportar",
