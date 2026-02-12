@@ -504,6 +504,7 @@ export default function Dashboard() {
     try {
       const data = await getMatrix(i18n.language);
       setDashMetrix(data);
+      console.log("Nizar", data)
     } catch (error) {
       handleApiError(error, "Failed to fetch matrix");
     }
