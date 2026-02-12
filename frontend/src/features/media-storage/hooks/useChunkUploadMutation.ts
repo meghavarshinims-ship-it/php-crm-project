@@ -33,19 +33,19 @@ export const useChunkUploadMutation = (setUploadProgress: any) => {
       });
     },
 
-    onSuccess: (_, variables) => {
-      variables.files.forEach((file) => {
-        setUploadProgress((prev:any) => ({ ...prev, [file.name]: 100 }));
+    onSuccess: (data, variables) => {
+      data.forEach((result) => {
+        if (result.success) {
+           setUploadProgress((prev:any) => ({ ...prev, [result.fileName]: 100 }));
+        } else {
+           const errorMessage = handleApiError(result.error);
+           toast.error(`${errorMessage} (${result.fileName})`, { duration: 4000 });
+           setUploadProgress((prev:any) => ({ ...prev, [result.fileName]: -1 }));
+        }
       });
     },
-        onSettled: () => {
-    queryClient.invalidateQueries({ queryKey: ["list-files"] });
-    },
-    onError: (error, variables) => {
-      const errorMessage = handleApiError(error);
-      variables.files.forEach((file) => {
-        toast.error(`${errorMessage} (${file.name})`, { duration: 4000 });
-      });
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["list-files"] });
     },
   });
 };

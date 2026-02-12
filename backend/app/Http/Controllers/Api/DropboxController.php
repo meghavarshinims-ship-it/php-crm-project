@@ -1780,7 +1780,7 @@ class DropboxController extends Controller
         // Handle Quota Error
         if ($this->isQuotaError($errorData)) {
             throw new \Exception(DynamicTranslator::auto_translate(
-                "Your Dropbox storage is full (2GB limit reached). Please clear some space or upgrade your plan.",
+                "Your Dropbox storage is full. Please clear some space or upgrade your plan.",
                 request()->input('lang', 'en')
             ));
         }
