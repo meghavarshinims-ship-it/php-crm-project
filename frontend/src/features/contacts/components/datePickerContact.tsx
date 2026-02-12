@@ -7,6 +7,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Input } from "@/components/ui/input"
 import { CalendarIcon } from "@radix-ui/react-icons"
 import { useTranslation } from "react-i18next"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface DatePickerDOBProps {
   value: Date | string | null
@@ -55,18 +62,18 @@ export function DatePickerDOB({
   }
 
   // When user changes year from dropdown
-  const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newYear = parseInt(e.target.value)
-    const newDate = new Date(newYear, currentMonth.getMonth(), 1)
-    setCurrentMonth(newDate)
-  }
+  // const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  //   const newYear = parseInt(e.target.value)
+  //   const newDate = new Date(newYear, currentMonth.getMonth(), 1)
+  //   setCurrentMonth(newDate)
+  // }
 
   // When user changes month from dropdown
-  const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newMonth = parseInt(e.target.value)
-    const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
-    setCurrentMonth(newDate)
-  }
+  // const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  //   const newMonth = parseInt(e.target.value)
+  //   const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
+  //   setCurrentMonth(newDate)
+  // }
 
   // Handle month navigation from calendar arrows
   const handleMonthChangeFromCalendar = (newDate: Date) => {
@@ -99,26 +106,55 @@ export function DatePickerDOB({
 
         <PopoverContent className="w-auto p-2" align="start">
           {/* Dropdowns for year and month */}
-          <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-[265px]" >
-            <select
-              value={currentMonth.getFullYear()}
-              onChange={handleYearChange}
-              className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
+          <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-[285px]" >
+            {/* Year Select */}
+            <Select
+              value={currentMonth.getFullYear().toString()}
+              onValueChange={(value) => {
+                const newYear = parseInt(value)
+                setCurrentMonth(
+                  new Date(newYear, currentMonth.getMonth(), 1)
+                )
+              }}
             >
-              {years.map(year => (
-                <option key={year} value={year}>{year}</option>
-              ))}
-            </select>
+              <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px]">
+                <SelectValue />
+              </SelectTrigger>
 
-            <select
-              value={currentMonth.getMonth()}
-              onChange={handleMonthChange}
-              className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
+              {/* No max-height / no scroll buttons */}
+              <SelectContent
+                className="z-[1051] max-h-[360px]"
+              >
+                {years.map((year) => (
+                  <SelectItem key={year} value={year.toString()}>
+                    {year}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Month Select */}
+            <Select
+              value={currentMonth.getMonth().toString()}
+              onValueChange={(value) => {
+                const newMonth = parseInt(value)
+                setCurrentMonth(
+                  new Date(currentMonth.getFullYear(), newMonth, 1)
+                )
+              }}
             >
-              {months.map((month, index) => (
-                <option key={month} value={index}>{month}</option>
-              ))}
-            </select>
+              <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px]">
+                <SelectValue />
+              </SelectTrigger>
+
+              <SelectContent className="z-[1051]">
+                {months.map((month, index) => (
+                  <SelectItem key={month} value={index.toString()}>
+                    {month}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Calendar with month prop to control displayed month */}
