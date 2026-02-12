@@ -91,6 +91,13 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
         console.log('Selected Pipeline IDs:', pipeline.id)
 
         try {
+            if (selectedUsers.length === 0) {
+                toast.error(
+                    t("opportunity.select_users_required", { defaultValue: "Please select at least one user." }),
+                    { duration: 3000 }
+                )
+                return
+            }
             const payload = {
                 id: pipeline.id,
                 user_ids: selectedUsers.map(Number),
@@ -102,7 +109,6 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
         } catch (err) {
             console.error('Error submitting share request:', err)
         }
-        setOpen(false)
     }
 
     return (

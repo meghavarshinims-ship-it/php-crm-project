@@ -21,6 +21,7 @@ export interface User {
   timezone?: string
   current_time_zone_name?: string
   country_code?: string
+  spendio_token?:string
 }
 
 export interface Company {

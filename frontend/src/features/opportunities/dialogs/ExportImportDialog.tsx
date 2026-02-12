@@ -28,6 +28,8 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   const [isDragging, setIsDragging] = useState(false)
   const [loading, setLoading] = useState(false)
   const { t } = useTranslation();
+  const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
+  const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
     if (selected) {
@@ -47,8 +49,14 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   const handleExport = async (format: 'csv' | 'pdf') => {
     setLoading(true)
     try {
-      const blob = await downloadOpportunity({ type: format.toUpperCase() },
-        { responseType: 'blob', });
+      const opportunityName =
+        typeof searchedValue === 'object' ? searchedValue.opportunity_name : undefined;
+      const blob = await downloadOpportunity(
+        { type: format.toUpperCase() },
+        { responseType: 'blob' },
+        selectedPipeline,
+        opportunityName
+      );
       const mimeType =
         format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
       const filename = format === 'csv' ? 'opportunities.csv' : 'opportunities.pdf';
