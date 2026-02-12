@@ -53,31 +53,11 @@ class OpportunityController extends Controller
                 $opportunity_list[] = $v->opportunity_id;
             }
         }
-        //applyFilters($request->all())->
+        
         $userId = $user->id;
-        $opportunities = Opportunity::query()
-            ->select([
-                'id',
-                'opportunity_name',
-                'email',
-                'opportunity_value',
-                'contact_id',
-                'opportunity_stage_id',
-                'opportunity_status_id',
-                'owner_id',
-                'business_name',
-                'last_status_changed_at',
-                'last_stage_changed_at',
-                'created_at',
-                'updated_at',
-            ])
-            ->with([
-                'contact:id,first_name,last_name',
-                'opportunityStage:id,name',
-                'opportunityStatus:id,status',
-                'owner:id,first_name,last_name,profile_picture',
-                'tags:id,name',
-            ])
+        
+        // Build base query for counting
+        $baseQuery = Opportunity::query()
             ->when(!in_array($roleSlug, ['super_admin', 'administrator']), function ($query) use ($userId) {
                 $query->where(function ($q) use ($userId) {
                     $q->where('owner_id', $userId)
@@ -112,9 +92,46 @@ class OpportunityController extends Controller
             })
             ->when(!empty($followers_id), function ($q) use ($opportunity_list) {
                 $q->whereIn('id', $opportunity_list);
-            })
+            });
+        
+        // Execute data query with cursor pagination
+        $opportunities = (clone $baseQuery)
+            ->select([
+                'id',
+                'opportunity_name',
+                'email',
+                'opportunity_value',
+                'contact_id',
+                'opportunity_stage_id',
+                'opportunity_status_id',
+                'owner_id',
+                'business_name',
+                'last_status_changed_at',
+                'last_stage_changed_at',
+                'created_at',
+                'updated_at',
+            ])
+            ->with([
+                'contact:id,first_name,last_name',
+                'opportunityStage:id,name',
+                'opportunityStatus:id,status',
+                'owner:id,first_name,last_name,profile_picture',
+                'tags:id,name',
+            ])
             ->orderBy('created_at', 'desc')
             ->cursorPaginate($limit);
+
+        // Calculate total count
+        $totalOpportunities = 0;
+        $isFirstPage = empty($request->cursor);
+        
+        if ($isFirstPage && !$opportunities->hasMorePages()) {
+            // Optimization: If results fit on one page, just count the array
+            $totalOpportunities = $opportunities->count();
+        } else {
+            // Count using base query
+            $totalOpportunities = $baseQuery->count();
+        }
 
         $items = collect($opportunities->items())->map(function ($item) {
             return new OpportunityResource($item, 'list');
@@ -129,6 +146,10 @@ class OpportunityController extends Controller
                 'next_cursor' => $opportunities->nextCursor()?->encode(),
                 'prev_cursor' => $opportunities->previousCursor()?->encode(),
                 'has_more' => $opportunities->hasMorePages(),
+                'total_opportunities' => (int) $totalOpportunities,
+                'total' => (int) $totalOpportunities,
+                'current_page' => null,
+                'last_page' => null,
             ],
             'links' => [
                 'next' => $opportunities->nextPageUrl(),
