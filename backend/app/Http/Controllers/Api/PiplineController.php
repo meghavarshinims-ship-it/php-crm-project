@@ -56,10 +56,28 @@ class PiplineController extends Controller
                     });
                 }
             })
-            ->paginateData($limit);
-        //$piplines = Pipline::with(['shares'])->get();
-        $piplines = PiplineResource::collection($piplines);
-        return apiResponse(200, "Piplines retrived successfully", $piplines);
+            ->orderBy('id', 'desc')
+            ->cursorPaginate($limit);
+        
+        $items = collect($piplines->items())->map(function ($item) {
+            return new PiplineResource($item);
+        });
+
+        return response()->json([
+            'code' => 200,
+            'message' => "Piplines retrived successfully",
+            'data' => $items,
+            'meta' => [
+                'per_page' => $piplines->perPage(),
+                'next_cursor' => $piplines->nextCursor()?->encode(),
+                'prev_cursor' => $piplines->previousCursor()?->encode(),
+                'has_more' => $piplines->hasMorePages(),
+            ],
+            'links' => [
+                'next' => $piplines->nextPageUrl(),
+                'prev' => $piplines->previousPageUrl(),
+            ],
+        ], 200);
     }
 
     public function getEditOpportunity(Request $request)
