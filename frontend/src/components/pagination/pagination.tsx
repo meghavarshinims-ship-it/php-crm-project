@@ -1,31 +1,43 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { useTranslation } from "react-i18next";
+
 type PaginationProps = {
-  page: number;
-  total: number;
-  pageSize: number;
-  lastSize:number;
-  onPageChange: (page: number) => void;
+    page: number;
+    total: number;
+    pageSize: number;
+    lastSize: number;
+    onPageChange: (page: number) => void;
+    onPageSizeChange?: (pageSize: number) => void;
+    pageSizeOptions?: number[];
 };
-import { useTranslation } from "react-i18next"
 
 export default function Pagination({
-  page,
-  total,
-  pageSize,
-  lastSize,
-  onPageChange,
+    page,
+    total,
+    pageSize,
+    lastSize,
+    onPageChange,
+    onPageSizeChange,
+    pageSizeOptions = [10, 20, 50, 100],
 }: PaginationProps) {
 
 
-   const totalResults = total;
-    const lastPage =lastSize;
+    const totalResults = total;
+    const lastPage = lastSize;
     const perPage = pageSize;
     const { t } = useTranslation();
 
 
- const generatePages = (): Array<number | string> => {
+    const generatePages = (): Array<number | string> => {
         const pages: (number | string)[] = [];
         if (!lastPage || lastPage <= 7) {
             for (let i = 1; i <= (lastPage || 1); i++) pages.push(i);
@@ -50,12 +62,12 @@ export default function Pagination({
     };
 
 
-  const canPrev = page > 1;
+    const canPrev = page > 1;
     const canNext = page < lastPage;
 
 
-  return (
-     <div className="flex flex-wrap items-center justify-center sm:justify-between px-2 py-3 text-sm gap-2 sm:gap-0">
+    return (
+        <div className="flex flex-wrap items-center justify-center sm:justify-between px-2 py-3 text-sm gap-2 sm:gap-0">
             <div className="flex items-center space-x-2">
                 {/* Previous */}
                 <Button
@@ -114,20 +126,45 @@ export default function Pagination({
                     {t("pagination.next")} <ChevronRight className="text-[var(--crm-btn-color)]" />
                 </Button>
 
-              
+
             </div>
 
             {/* Right: showing count or loading */}
-            <div className="text-[#64748B] font-semibold">
-                { totalResults > 0 ? (
-                    <>
-                        {t("pagination.showing")} {(page - 1) * perPage + 1} -{" "}
-                        {Math.min(page * perPage, totalResults)} of {totalResults}  {t("pagination.results")}
-                    </>
-                ) : (
-                   t("pagination.no_results")
+            <div className="flex items-center gap-4 text-[#64748B] font-semibold">
+                {onPageSizeChange && (
+                    <div className="flex items-center gap-2">
+                        <span className="text-gray-500 whitespace-nowrap text-xs hidden sm:inline-block">
+                            {t("pagination.rows_per_page") ?? "Rows per page"}
+                        </span>
+                        <Select
+                            value={String(pageSize)}
+                            onValueChange={(val) => onPageSizeChange(Number(val))}
+                        >
+                            <SelectTrigger className="h-8 w-[70px]">
+                                <SelectValue placeholder={String(pageSize)} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {pageSizeOptions.map((size) => (
+                                    <SelectItem key={size} value={String(size)}>
+                                        {size}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
                 )}
+
+                <div>
+                    {totalResults > 0 ? (
+                        <>
+                            {t("pagination.showing")} {(page - 1) * perPage + 1} -{" "}
+                            {Math.min(page * perPage, totalResults)} of {totalResults}  {t("pagination.results")}
+                        </>
+                    ) : (
+                        t("pagination.no_results")
+                    )}
+                </div>
             </div>
         </div>
-  );
+    );
 }
