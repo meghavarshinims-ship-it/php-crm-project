@@ -310,7 +310,8 @@
     "grid_view": "Visualização em grade",
     "address": "Endereço",
     "placeholder_address": "insira um endereço válido",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "select_pipeline": "Selecionar Pipeline"
   },
   "import_export": {
     "export": "Exportar",

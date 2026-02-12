@@ -311,7 +311,8 @@
     "grid_view": "Vue Grille",
     "address": "Adresse",
     "placeholder_address": "entrer une adresse valide",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "select_pipeline": "Sélectionner le pipeline"
   },
   "import_export": {
     "export": "Exporter",
