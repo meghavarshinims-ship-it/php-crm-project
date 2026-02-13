@@ -112,6 +112,15 @@ class CompanyController extends Controller
         }
     }
  
+    public function validateRegistration(CompanyRegistrationRequest $request): JsonResponse
+    {
+        // If we reach here, validation has passed
+        return response()->json([
+            'valid' => true,
+            'message' => 'Validation successful'
+        ]);
+    }
+
     public function checkIdentifier(string $identifier): JsonResponse
     {
         $exists = \App\Models\Company::where('identifier', $identifier)->exists();
