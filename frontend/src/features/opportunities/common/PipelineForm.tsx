@@ -455,11 +455,23 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                 const newlyAddedStages = stages.filter(s => s.isNew);
 
                 finalStagesPayload = [
-                    ...existingStages.map(s => ({ id: s.id, name: s.name.trim() })),
-                    ...newlyAddedStages.map(s => ({ id: 0, name: s.name.trim() }))
+                    ...existingStages.map((s, index) => ({
+                        id: s.id,
+                        name: s.name.trim(),
+                        order: index + 1
+                    })),
+                    ...newlyAddedStages.map((s, index) => ({
+                        id: 0,
+                        name: s.name.trim(),
+                        order: existingStages.length + index + 1
+                    }))
                 ];
             } else {
-                finalStagesPayload = stages.map(s => s.name.trim());
+                // For create mode, stages can be either strings or objects with order
+                finalStagesPayload = stages.map((s, index) => ({
+                    name: s.name.trim(),
+                    order: index + 1
+                }));
             }
         } else {
             // setupMode === 'copy' && !allowEditingAfterCopy
@@ -467,12 +479,16 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             const filteredTemplateStages = templateStages.filter(s => selectedStageIds.has(s.id));
             if (isEdit) {
                 // These are newly copied stages for an existing pipeline, so they are new (id: 0)
-                finalStagesPayload = filteredTemplateStages.map(s => ({
+                finalStagesPayload = filteredTemplateStages.map((s, index) => ({
                     id: 0,
-                    name: s.name.trim()
+                    name: s.name.trim(),
+                    order: index + 1
                 }));
             } else {
-                finalStagesPayload = filteredTemplateStages.map(s => s.name.trim());
+                finalStagesPayload = filteredTemplateStages.map((s, index) => ({
+                    name: s.name.trim(),
+                    order: index + 1
+                }));
             }
         }
 
