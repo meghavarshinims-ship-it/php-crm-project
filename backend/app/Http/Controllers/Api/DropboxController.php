@@ -535,7 +535,7 @@ class DropboxController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 403);
+            return response()->json(['error' => $e->getMessage()], 400);
         }
     }
 
