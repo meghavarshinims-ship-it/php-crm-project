@@ -172,7 +172,7 @@ export default function OutlookIntegration() {
     };
 
     return (
-        <div className="flex items-left justify-left">
+        <div>
             <IntegrationCard
                 name={t('software_integration.gmail_outlook.outlook_title')}
                 icon={<img src={OutlookIcon} alt="Outlook" className="w-10 h-10" />}
