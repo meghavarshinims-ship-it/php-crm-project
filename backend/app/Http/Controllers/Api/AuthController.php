@@ -781,6 +781,17 @@ public function login(LoginRequest $request): JsonResponse
              }
         }
 
+        // 6. Generate and Store Spendio Token (if empty)
+        if (empty($tenantUser->spendio_token)) {
+            // Generate a unique, secure token for Spendio auto-login
+            $spendioToken = base64_encode(Str::random(60) . '|' . $tenantUser->id . '|' . time());
+            // Use direct DB query to bypass AuditableFieldsTrait and avoid saving virtual attributes
+            DB::connection('tenant')->table('employees')
+                ->where('id', $tenantUser->id)
+                ->update(['spendio_token' => $spendioToken, 'updated_at' => now()]);
+            $tenantUser->spendio_token = $spendioToken; // Update the model instance
+        }
+
         $response = response()->json([
             'success' => true,
             'message' => 'Login successful',
@@ -801,6 +812,7 @@ public function login(LoginRequest $request): JsonResponse
                     'current_time' => \Carbon\Carbon::now($detectedTimezone)->format('Y-m-d H:i:s'),
                     'current_time_zone_name' => $detectedTimezone,
                     'country_code' => $detectedCountryCode,
+                    'spendio_token' => $tenantUser->spendio_token,
                 ],
                 'company' => [
                     'id' => $company->id,

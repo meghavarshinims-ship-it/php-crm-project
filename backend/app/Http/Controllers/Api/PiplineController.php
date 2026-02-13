@@ -255,7 +255,11 @@ class PiplineController extends Controller
      */
     public function show(Pipline $pipline)
     {
-        $pipline->load('stages');
+        $pipline->load([
+            'stages' => function ($q) {
+                $q->withCount('opportunities')->orderBy('order');
+            }
+        ]);
         $pipline = new PiplineResource($pipline);
 
         return apiResponse(200, "Pipline retrived successfully", $pipline);

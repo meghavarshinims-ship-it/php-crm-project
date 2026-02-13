@@ -24,7 +24,7 @@ export function UploadProgressPanel({
   const entries = Object.entries(progress);
   
   const totalFiles = entries.length;
-  const completedFiles = entries.filter(([, pct]) => (Number(pct) || 0) >= 100).length;
+  const completedFiles = entries.filter(([, pct]) => (Number(pct) >= 100 || Number(pct) === -1)).length;
 
   const allCompleted = completedFiles === totalFiles;
 
@@ -72,7 +72,9 @@ export function UploadProgressPanel({
             <CardContent className="pt-2">
               <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
                 {entries.map(([fileName, pct]) => {
-                  const safePct = Number(pct) || 0;
+                  const safePct = Number(pct);
+                  const isError = safePct === -1;
+                  const isCompleted = safePct >= 100;
 
                   return (
                     <div key={fileName} className="mb-3">
@@ -80,17 +82,17 @@ export function UploadProgressPanel({
                         <span className="text-sm font-medium text-gray-700 truncate max-w-[150px]">
                           {fileName}
                         </span>
-                        <span className="text-sm font-medium text-gray-700">
-                          {safePct >= 100 ? t('common.completed') : `${safePct}%`}
+                        <span className={`text-sm font-medium ${isError ? "text-red-500" : "text-gray-700"}`}>
+                          {isError ? '' : (isCompleted ? t('common.completed') : `${safePct}%`)}
                         </span>
                       </div>
 
                       <div className="w-full bg-gray-200 rounded h-2">
                         <div
                           className={`h-2 rounded transition-all duration-300 ${
-                            safePct >= 100 ? "bg-green-600" : "bg-blue-600"
+                            isError ? "bg-red-500" : (isCompleted ? "bg-green-600" : "bg-blue-600")
                           }`}
-                          style={{ width: `${safePct}%` }}
+                          style={{ width: isError ? "100%" : `${safePct}%` }}
                         ></div>
                       </div>
                     </div>

@@ -1780,7 +1780,7 @@ class DropboxController extends Controller
         // Handle Quota Error
         if ($this->isQuotaError($errorData)) {
             throw new \Exception(DynamicTranslator::auto_translate(
-                "Your Dropbox storage is full (2GB limit reached). Please clear some space or upgrade your plan.",
+                "Your Dropbox storage is full. Please clear some space or upgrade your plan.",
                 request()->input('lang', 'en')
             ));
         }
@@ -1788,7 +1788,7 @@ class DropboxController extends Controller
         // Handle other common errors
         if (isset($errorData['error_summary'])) {
             $summary = $errorData['error_summary'];
-            if (str_contains($summary, 'insufficient_quota')) {
+            if (str_contains($summary, 'insufficient_quota') || str_contains($summary, 'insufficient_space')) {
                 throw new \Exception(DynamicTranslator::auto_translate(
                     "Insufficient storage space on your Dropbox account.",
                     request()->input('lang', 'en')
@@ -1807,10 +1807,20 @@ class DropboxController extends Controller
         
         // Check for direct insufficient_quota tag
         if ($tag === 'insufficient_quota') return true;
+        if ($tag === 'insufficient_space') return true;
 
-        // Check for nested path/insufficient_quota
-        if ($tag === 'path' && isset($errorData['error']['path']['.tag']) && $errorData['error']['path']['.tag'] === 'insufficient_quota') {
-            return true;
+        // Check for nested path/insufficient_quota or path/insufficient_space
+        if ($tag === 'path') {
+            // Some errors have 'path' -> 'insufficient_quota'
+            if (isset($errorData['error']['path']['.tag']) && 
+               ($errorData['error']['path']['.tag'] === 'insufficient_quota' || $errorData['error']['path']['.tag'] === 'insufficient_space')) {
+                return true;
+            }
+            // Others (like upload) have 'reason' -> 'insufficient_space'
+            if (isset($errorData['error']['reason']['.tag']) && 
+               ($errorData['error']['reason']['.tag'] === 'insufficient_quota' || $errorData['error']['reason']['.tag'] === 'insufficient_space')) {
+                return true;
+            }
         }
 
         return false;

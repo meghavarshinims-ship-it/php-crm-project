@@ -2043,6 +2043,8 @@
       "select_pipeline_to_copy": "Selecciona un pipeline para copiar las etapas",
       "select_existing_pipeline": "Seleccionar Pipeline Existente",
       "copy_warning": "Las etapas se copiarán. Los cambios no afectarán al pipeline original.",
+      "copy_replace_title": "Esta acción no se puede deshacer",
+    "copy_replace_desc": "Las oportunidades existentes se eliminarán si reemplaza estas etapas. ¿Desea continuar?",
       "allow_editing_after_copy": "Permitir editar las etapas después de copiar",
       "stages_imported_successfully": "Importadas {{count}} etapas de {{name}}",
       "select_at_least_one_stage": "Por favor, selecciona al menos una etapa para copiar",
