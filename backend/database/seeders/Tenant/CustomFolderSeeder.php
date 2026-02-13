@@ -567,14 +567,14 @@ class CustomFolderSeeder extends Seeder
                 'sort_order' => 3,
                 'deletable' => false,
             ],
-            [
-                'custom_folder_key' => 'opportunity_buyer_details',
-                'key' => 'additional_contact_ids',
-                'label' => 'Additional Contacts',
-                'fields' => ["label" => "Additional Contacts",  "input_type" => "select", "selection_type" => "multiple", "api_url" => "/contacts", "placeholder" => "Add Additional Contacts", "required" => false, "value" => "", "industry_type" => []],
-                'sort_order' => 4,
-                'deletable' => false,
-            ],
+            // [
+            //     'custom_folder_key' => 'opportunity_buyer_details',
+            //     'key' => 'additional_contact_ids',
+            //     'label' => 'Additional Contacts',
+            //     'fields' => ["label" => "Additional Contacts",  "input_type" => "select", "selection_type" => "multiple", "api_url" => "/contacts", "placeholder" => "Add Additional Contacts", "required" => false, "value" => "", "industry_type" => []],
+            //     'sort_order' => 4,
+            //     'deletable' => false,
+            // ],
             [
                 'custom_folder_key' => 'opportunity_details',
                 'key' => 'opportunity_name',
