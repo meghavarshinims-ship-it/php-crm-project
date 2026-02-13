@@ -130,7 +130,7 @@ export const FileCard = ({
 
   return (
     <div
-      className="cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md relative"
+      className="cursor-pointer overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm hover:shadow-xl hover:scale-[1.02] transition-all duration-300 ease-out relative group"
       onClick={() => {
         if (ext !== 'unknown' && ext !== 'vnd.google-apps.folder') {
           onSelect?.(file)
@@ -159,17 +159,17 @@ export const FileCard = ({
             </div>
           )}
         </div>
-        <div className="p-3 bg-gray-50">
+        <div className="p-3.5 bg-gradient-to-br from-gray-50 to-blue-50/30">
           <div className="flex flex-col xl:flex-row items-start justify-between w-full">
             <div className="min-w-0 flex-1 w-full">
-              <p className="truncate text-[14px] lg:text-[15px] xl:text-[16px]">
+              <p className="truncate text-[14px] lg:text-[15px] xl:text-[16px] font-medium text-gray-700">
                 {file.name}
               </p>
               <p className="text-xs xl:text-sm text-gray-500">
                 {file.format} • {file.size}
               </p>
             </div>
-            <span className="ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block">
+            <span className="ml-2 rounded-xl bg-white/80 backdrop-blur-sm px-3 py-2 text-xs font-medium text-[#374151] shadow-sm hidden xl:block">
               {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? t(`common.fileTypes.${file.type}`) : t('common.folder')}
             </span>
           </div>

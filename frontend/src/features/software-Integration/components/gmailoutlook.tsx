@@ -291,7 +291,7 @@ export default function EmailIntegration() {
     const hasAccounts = accounts.length > 0;
 
     return (
-        <div className="flex items-start justify-start">
+        <div>
             <IntegrationCard
                 name={t('software_integration.gmail_outlook.name')}
                 icon={<img src={GmailIcon} alt="Gmail" className="w-10 h-10" />}
