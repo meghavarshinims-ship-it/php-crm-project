@@ -441,6 +441,7 @@
     "title": "Tableau de Bord",
     "welcome": "Bienvenue",
     "pipelineValue": "Valeur du Pipeline",
+    "pipelineName": "Nom du Pipeline",
     "conversionRate": "Taux de Conversion",
     "revenvueClosed": "Revenus Clos",
     "newLeads": "Nouveaux Prospects",

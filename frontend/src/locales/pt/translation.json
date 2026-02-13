@@ -439,6 +439,7 @@
     "title": "Painel",
     "welcome": "Bem-vindo",
     "pipelineValue": "Valor do Gasoduto",
+    "pipelineName": "Nome do Gasoduto",
     "conversionRate": "Taxa de Conversão",
     "revenvueClosed": "Receita Fechada",
     "newLeads": "Novos Leads",

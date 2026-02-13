@@ -236,7 +236,7 @@ function AddContact(): React.ReactElement {
         if (data && data.length > 0 && !form.getValues('custom_fields.owner_id')) {
           form.setValue(
             'custom_fields.owner_id',
-            permission !== 'homeBuilder' ? String(user?.id) : '00',
+             String(user?.id) || String(data[data.length - 1].id),
             { shouldValidate: true }
           )
         }
@@ -245,7 +245,7 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchEmployees()
-  }, [i18n.language, permission, user?.id])
+  }, [i18n.language, user?.id])
 
   // ==================== DND LOGIC ====================
   const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels] = form.watch([

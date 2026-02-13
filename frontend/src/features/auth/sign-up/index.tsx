@@ -113,7 +113,7 @@ export default function SignUp() {
         <meta property="og:image" content="https://app.archescrm.com/images/logo-img.png" />
       </Helmet>
       <div className="w-full max-w-[700px] mx-auto my-auto">
-        {isSetupLoading || isSetupSuccess ? (
+        <div className={cn(isSetupLoading || isSetupSuccess ? 'block' : 'hidden')}>
           <div className="flex flex-col items-center justify-center min-h-[500px] py-3 px-0 space-y-10 animate-in fade-in zoom-in duration-500">
             {/* Header */}
             <div className="flex flex-col items-center space-y-4 w-full max-w-[480px] mb-4">
@@ -163,7 +163,9 @@ export default function SignUp() {
               </div>
             </div>
           </div>
-        ) : (
+        </div>
+
+        <div className={cn(isSetupLoading || isSetupSuccess ? 'hidden' : 'block')}>
           <Card className='gap-4 shadow-none border-0 px-0 py-0 2xl:gap-10'>
             <CardHeader className="px-0">
               <CardTitle className='text-[24px] lg:text-[28px] font-bold tracking-tight text-[#444CE7] leading-[38px]'>
@@ -194,7 +196,7 @@ export default function SignUp() {
               />
             </CardContent>
           </Card>
-        )}
+        </div>
       </div>
     </AuthLayout>
   )

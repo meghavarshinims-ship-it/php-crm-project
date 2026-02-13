@@ -578,7 +578,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                         <div className="space-y-2">
                             <Label className="text-sm font-medium"> {t("opportunity.add_opportunity.label_pipeline")}<span className="text-red-600">*</span></Label>
                             <Input
-                                placeholder={t("dashboard.pipelineValue")}
+                                placeholder={t("dashboard.pipelineName")}
                                 value={pipelineName}
                                 maxLength={50}
                                 className={`break-words h-[36px] ${nameError || duplicateNameError ? "border-destructive" : "border-gray-200"}`}
@@ -782,20 +782,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                             checked={allowEditingAfterCopy}
                                             onCheckedChange={(val) => {
                                                 const checked = !!val;
-                                            setAllowEditingAfterCopy(checked);
-                                            if (checked && templatePipelineId && templateStages.length > 0) {
-                                                // Immediately sync if template is already loaded
-                                                setStages(templateStages.filter(s => selectedStageIds.has(s.id)).map((s, idx) => ({
-                                                    id: s.id,
-                                                    name: s.name,
-                                                    hidePie: false,
-                                                    hideFunnel: false,
-                                                    isInitial: idx === 0,
-                                                    isNew: true
-                                                })));
-                                            }
-                                        }}
-                                    />
+                                                setAllowEditingAfterCopy(checked);
+                                                if (checked && templatePipelineId && templateStages.length > 0) {
+                                                    // Immediately sync if template is already loaded
+                                                    setStages(templateStages.filter(s => selectedStageIds.has(s.id)).map((s, idx) => ({
+                                                        id: s.id,
+                                                        name: s.name,
+                                                        hidePie: false,
+                                                        hideFunnel: false,
+                                                        isInitial: idx === 0,
+                                                        isNew: true
+                                                    })));
+                                                }
+                                            }}
+                                        />
                                         <Label htmlFor="allow-edit" className="text-xs font-normal cursor-pointer select-none">
                                             {t("opportunity.add_opportunity.allow_editing_after_copy")}
                                         </Label>
@@ -813,6 +813,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                 resetForm();
                                 navigate({ to: `/${identifier}/opportunities` });
                             }}
+                            disabled={loading}
                             className=""
                         >
                             {t("common.cancel")}
@@ -820,7 +821,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
                         <Button
                             onClick={() => handleSubmit()}
-                            disabled={loading}
+                            disabled={loading || checkingName || !!duplicateNameError}
                             className="bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)"
                         >
                             {loading ? (

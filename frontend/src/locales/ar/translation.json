@@ -456,6 +456,7 @@
     "title": "لوحة التحكم",
     "welcome": "مرحبًا",
     "pipelineValue": "قيمة خط المبيعات",
+    "pipelineName": "اسم خط المبيعات",
     "conversionRate": "معدل التحويل",
     "revenvueClosed": "الإيرادات المغلقة",
     "newLeads": "العملاء المحتملون الجدد",

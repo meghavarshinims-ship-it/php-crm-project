@@ -197,7 +197,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/{id}/contacts', [CompanyController::class, 'getContacts']);
         Route::get('/{id}/login-url', [CompanyController::class, 'getLoginUrl']);
     });
-    // Company registration\
+    // Company registration
+    Route::post('/validate-company-registration', [CompanyController::class, 'validateRegistration']);
     Route::get('/companies', [CompanyController::class, 'list']);
 
     Route::post('/companies/register', [CompanyController::class, 'register']);

@@ -445,6 +445,7 @@
     "title": "Dashboard",
     "welcome": "Welcome",
     "pipelineValue": "Pipeline Value",
+    "pipelineName": "Pipeline Name",
     "conversionRate": "Conversion Rate",
     "revenvueClosed": "Revenue Closed",
     "newLeads": "New Leads",
