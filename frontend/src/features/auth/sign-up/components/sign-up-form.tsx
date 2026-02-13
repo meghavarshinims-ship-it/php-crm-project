@@ -102,7 +102,7 @@ export function SignUpForm({
     type: 'success' | 'error' | null
     message: string
   }>({ type: null, message: '' })
-  const [subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
+  const [_subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
   const [isSubdomainManuallyEdited, setIsSubdomainManuallyEdited] = useState(false)
   const [phoneValue, setPhoneValue] = useState('')
   const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91')
