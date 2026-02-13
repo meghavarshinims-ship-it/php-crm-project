@@ -743,6 +743,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
+          usecase="page"
         />
       )
     }

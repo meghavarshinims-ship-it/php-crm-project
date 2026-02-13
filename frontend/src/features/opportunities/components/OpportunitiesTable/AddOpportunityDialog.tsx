@@ -617,6 +617,7 @@ export function AddOpportunityDialog({
             name={name as any}
             label={label}
             placeholder={placeholder}
+            usecase="modal"
           />
         )
       case 'select':

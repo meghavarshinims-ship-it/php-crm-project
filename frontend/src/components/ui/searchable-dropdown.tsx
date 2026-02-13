@@ -158,7 +158,7 @@ export function SearchableSelect({
           className={cn(
             'w-full justify-between bg-white border border-gray-300',
             className,
-            !selectedOption && 'text-muted-foreground font-normal'
+            !selectedOption && 'text-muted-foreground font-medium'
           )}
           disabled={disabled}
         >

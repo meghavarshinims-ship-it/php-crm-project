@@ -15,6 +15,7 @@ interface DatePickerDOBFormProps {
     name: string
     label?: string
     placeholder?: string
+    usecase?: "page" | "modal"
 }
 
 export function DatePickerDOBForm({
@@ -22,10 +23,13 @@ export function DatePickerDOBForm({
     name,
     label,
     placeholder = "Select Date",
+    usecase = "page", // default
 }: DatePickerDOBFormProps) {
 
     const { t } = useTranslation()
     const today = new Date()
+
+    const popoverZIndex = usecase === "modal" ? "z-[1001]" : "z-[9]"
 
     const {
         field: { value, onChange }
@@ -95,9 +99,9 @@ export function DatePickerDOBForm({
                     </div>
                 </PopoverTrigger>
 
-                <PopoverContent className="!w-[--radix-popover-trigger-width] p-1" align="start">
+                <PopoverContent className={`!w-[--radix-popover-trigger-width] p-1 ${popoverZIndex}`} align="start">
                     {/* Year & Month Dropdowns */}
-                    <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-full">
+                    <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-full">
                         <Select
                             value={String(currentMonth.getFullYear())}
                             onValueChange={(value) =>

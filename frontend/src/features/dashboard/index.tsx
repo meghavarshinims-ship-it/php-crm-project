@@ -38,7 +38,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
 import { TooltipProvider, Tooltip as ShadTooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-
+import { getLoginEmployee } from '@/api/profile'
 
 import {
   // Form,
@@ -756,6 +756,25 @@ export default function Dashboard() {
   const COLORS = ['#4B5AF1', '#53C68C', '#F5A524', '#F36D38']
   const COLORSV = ["#FDE9EA", "#FCE2E3", "#FAD3D6", "#F9C5C8", "#F7B6BA"];
 
+  const [employeeName, setEmployeeName] = useState<string>("");
+  const [employeeLoading, setEmployeeLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const fetchEmployee = async () => {
+      try {
+        setEmployeeLoading(true);
+        const employee = await getLoginEmployee();
+        const fullName = `${employee?.first_name ?? ""} ${employee?.last_name ?? ""}`.trim();
+        setEmployeeName(fullName);
+      } catch (error) {
+        console.error("Failed to fetch employee profile", error);
+      } finally {
+        setEmployeeLoading(false);
+      }
+    };
+
+    fetchEmployee();
+  }, []);
 
   return (
     <>
@@ -772,7 +791,8 @@ export default function Dashboard() {
             <div className='flex flex-col'>
               <p className='text-slate-500'>{t("dashboard.welcome")}</p>
               {/* <LanguageSwitcher /> */}
-              <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{dashMetrics?.user?.name ?? ''}</h1>
+              {/* <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{dashMetrics?.user?.name ?? ''}</h1> */}
+              <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{employeeLoading ? "Loading..." : employeeName}</h1>
             </div>
 
           </div>
