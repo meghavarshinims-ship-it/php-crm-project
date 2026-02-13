@@ -402,6 +402,7 @@
     "title": "Panel de Control",
     "welcome": "Bienvenido",
     "pipelineValue": "Valor del Tubería",
+    "pipelineName": "Nombre del Tubería",
     "conversionRate": "Tasa de Conversión",
     "revenvueClosed": "Ingresos Cerrados",
     "newLeads": "Nuevos Prospectos",
