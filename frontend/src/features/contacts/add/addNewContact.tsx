@@ -161,14 +161,14 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false, indeterminate
   }
 
   return (
-    <div className="flex items-center justify-start py-3 gap-4">
+    <label className="flex items-center justify-start py-3 gap-4 cursor-pointer">
       <Checkbox
         checked={indeterminate ? "indeterminate" : checked}
         onCheckedChange={() => onChange()}
         className="border border-gray-300 bg-white data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:border-[var(--crm-btn-color)]"
       />
-      <label className="text-md text-gray-900 font-semibold">{label}</label>
-    </div>
+      <span className="text-md text-gray-900 font-semibold">{label}</span>
+    </label>
   );
 };
 
@@ -236,7 +236,7 @@ function AddContact(): React.ReactElement {
         if (data && data.length > 0 && !form.getValues('custom_fields.owner_id')) {
           form.setValue(
             'custom_fields.owner_id',
-            permission !== 'homeBuilder' ? String(user?.id) : '00',
+             String(user?.id) || String(data[data.length - 1].id),
             { shouldValidate: true }
           )
         }
@@ -245,7 +245,7 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchEmployees()
-  }, [i18n.language, permission, user?.id])
+  }, [i18n.language, user?.id])
 
   // ==================== DND LOGIC ====================
   const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels] = form.watch([
@@ -812,6 +812,7 @@ function AddContact(): React.ReactElement {
           name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
+          usecase="page"
         />
       )
     }

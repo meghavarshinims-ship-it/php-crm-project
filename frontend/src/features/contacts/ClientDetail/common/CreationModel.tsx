@@ -389,7 +389,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                         setBodyText(e.currentTarget.innerHTML) // ✅ use innerHTML instead of textContent
                     }
                     //onInput={(e) => setBodyText((e.currentTarget as HTMLDivElement).innerText)}
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[160px] sm:min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder={t("contact.details.email_box.body_text")}
                 // onPaste={(e) => {
@@ -645,7 +645,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                                 setBodyText(html);
                             }
                         }}
-                        className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
+                        className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[160px] sm:min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
                         suppressContentEditableWarning
                         data-placeholder={t("contact.details.client_notes_tab.enter_notes_placeholder")}
                     />
@@ -1645,7 +1645,7 @@ const TaskModel = ({
                             }
                         }}
                         contentEditable
-                        className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
+                        className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[160px] sm:min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                         suppressContentEditableWarning
                         data-placeholder={t("contact.details.task_tab.enter_description")}
                     />

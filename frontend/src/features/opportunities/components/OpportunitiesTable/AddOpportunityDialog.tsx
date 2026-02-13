@@ -4,7 +4,7 @@ import {
   CirclePlus,
   Loader2,
 } from 'lucide-react'
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
 import axios from 'axios'
 import { useForm, FormProvider, Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -41,6 +41,7 @@ import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
+import { SearchableSelect } from "@/components/ui/searchable-dropdown"
 import { PhoneInputField } from '@/features/opportunities/add/addOpportunity'
 import { InputField } from '@/features/contacts/form/InputField'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
@@ -85,6 +86,31 @@ export function AddOpportunityDialog({
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const permission = usePermissionStore((state) => state.permissions)
 
+  const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([])
+  const [isSearchingPipelines, setIsSearchingPipelines] = useState(false)
+
+  const truncate = useCallback(
+    (text: string, max = 30) => (text.length > max ? text.slice(0, max) + "..." : text),
+    []
+  )
+
+  const handlePipelineSearch = useCallback(async (query: string) => {
+    setIsSearchingPipelines(true)
+    try {
+      const res = await getPipelines({ name: query, limit: 10 }, i18n.language)
+      setPipelineSearchResults((res || []).map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })))
+    } catch (error) {
+      console.error("Failed to search pipelines", error)
+    } finally {
+      setIsSearchingPipelines(false)
+    }
+  }, [i18n.language, truncate])
+
+
+
+  const rawUserData = localStorage.getItem('user_data');
+  const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
+
   const form = useForm({
     defaultValues: {
       contact_id: '',
@@ -95,7 +121,7 @@ export function AddOpportunityDialog({
       opportunity_stage_id: '',
       opportunity_status_id: '1',
       opportunity_value: 0,
-      owner_id: '',
+      owner_id: userData.id ? userData.id.toString() : '',
       followers: [] as number[],
       business_name: '',
       opportunity_source: '',
@@ -109,6 +135,32 @@ export function AddOpportunityDialog({
 
   const { watch, setValue, reset, handleSubmit } = form
 
+  const mergedPipelineOptions = useMemo(() => {
+    const optionsMap = new Map<string, { label: string; value: string }>()
+    const currentPipelineId = form.getValues('pipline_id')
+
+    if (currentPipelineId) {
+      const inInitial = pipelines.find(p => p.id.toString() === currentPipelineId.toString())
+      const inSearch = pipelineSearchResults.find(p => p.value === currentPipelineId.toString())
+      const pipe = inInitial ? { label: inInitial.name, value: inInitial.id.toString() } : inSearch
+
+      if (pipe) {
+        optionsMap.set(currentPipelineId.toString(), {
+          label: truncate(pipe.label || (pipe as any).name),
+          value: currentPipelineId.toString()
+        })
+      }
+    }
+
+    pipelineSearchResults.forEach(opt => {
+      if (!optionsMap.has(opt.value)) {
+        optionsMap.set(opt.value, opt)
+      }
+    })
+
+    return Array.from(optionsMap.values())
+  }, [watch('pipline_id'), pipelines, pipelineSearchResults, truncate])
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -121,6 +173,7 @@ export function AddOpportunityDialog({
         ])
         setCustomFields((fieldsRes as any).data || fieldsRes)
         setPipelines(pipelinesRes)
+        setPipelineSearchResults(pipelinesRes.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })))
         setStatuses(statusesRes)
         setIndustries(industriesRes)
       } catch (error) {
@@ -401,17 +454,34 @@ export function AddOpportunityDialog({
 
     if (fieldKey === 'pipline_id') {
       return (
-        <SearchableSelectField
+        <Controller
+          control={form.control}
           name="pipline_id"
-          label={label + "*"}
-          placeholder={placeholder || t("opportunity.add_opportunity.placeholder_pipeline")}
-          options={pipelines.map(p => ({ label: p.name, value: p.id.toString() }))}
-          form={form}
-          onValueChange={(val) => {
-            setValue('pipline_id', val)
-            setValue('opportunity_stage_id', '')
-          }}
           rules={{ required: { value: true, message: t("opportunity.add_opportunity.pipeline_required") } }}
+          render={({ field: { value, onChange }, fieldState: { error } }) => (
+            <div className="space-y-2">
+              <Label className='font-semibold mb-2 text-black gap-0'>{label}<span className='text-destructive'>*</span></Label>
+              <SearchableSelect
+                value={value?.toString() || ""}
+                onValueChange={(val) => {
+                  onChange(val)
+                  setValue('pipline_id', val)
+                  setValue('opportunity_stage_id', '')
+                }}
+                onSearch={handlePipelineSearch}
+                searchResults={mergedPipelineOptions}
+                isLoading={isSearchingPipelines}
+                placeholder={placeholder || t("opportunity.add_opportunity.placeholder_pipeline")}
+                searchPlaceholder={t("common.search_pipeline")}
+                className="w-full"
+              />
+              {error && (
+                <p className="text-sm font-medium text-destructive">
+                  {error.message}
+                </p>
+              )}
+            </div>
+          )}
         />
       )
     }
@@ -617,6 +687,7 @@ export function AddOpportunityDialog({
             name={name as any}
             label={label}
             placeholder={placeholder}
+            usecase="modal"
           />
         )
       case 'select':

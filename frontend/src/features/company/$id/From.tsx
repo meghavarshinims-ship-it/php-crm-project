@@ -25,8 +25,6 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
-  SelectGroup,
-  SelectLabel,
 } from "@/components/ui/select"
 import { Main } from "@/components/layout/main"
 import { useCreateCompany, useCompany, useUpdateCompany, useResellers } from "../hooks/useCompany"
@@ -198,12 +196,18 @@ const AddCompanyForm: React.FC = () => {
 
   const { data: categories = [], isLoading: isLoadingCategories, isError: isErrorCategories } = useCategories();
 
-  const groupedCategories: Record<string, Category[]> = useMemo(() => {
-    return categories.reduce((acc, cat) => {
-      if (!acc[cat.group]) acc[cat.group] = [];
-      acc[cat.group].push(cat);
-      return acc;
-    }, {} as Record<string, Category[]>);
+  const sortedCategories: Category[] = useMemo(() => {
+    const allCategories = [...categories];
+    
+    // Add pseudo-categories if they don't exist in the data from API
+    if (!allCategories.find(c => c.name === 'General')) {
+      allCategories.push({ id: 'general', name: 'General', group: 'Basic' } as unknown as Category);
+    }
+    if (!allCategories.find(c => c.name === 'Home Builder')) {
+      allCategories.push({ id: 'homeBuilder', name: 'Home Builder', group: 'Basic' } as unknown as Category);
+    }
+
+    return allCategories.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
   }, [categories]);
 
   const { data: resellers = [], isLoading: isLoadingResellers, isError: isErrorResellers } = useResellers(i18n.language);
@@ -234,7 +238,7 @@ const AddCompanyForm: React.FC = () => {
       confirmPassword: "",
       reseller: "",
       contact_person: "",
-      crm_type: "default",
+      crm_type: "",
       logo: null,
       favicon: null,
     },
@@ -262,7 +266,7 @@ const AddCompanyForm: React.FC = () => {
         address: existingCompany.address || "",
         reseller: existingCompany.reseller_id ? String(existingCompany.reseller_id) : "",
         reseller_id: existingCompany.reseller_id || undefined,
-        crm_type: existingCompany.crm_type || "default",
+        crm_type: existingCompany.crm_type || "",
         contact_person: existingCompany.contact_person || "",
         status: existingCompany.status || "active",
         timezone_id: existingCompany.timezone_id || 1,
@@ -657,7 +661,7 @@ const AddCompanyForm: React.FC = () => {
                                 inputProps={{
                                   name: field.name,
                                   required: true,
-                                  placeholder: t("company.form.fields.phone.placeholder", { defaultValue: "Enter Contact Number" }),
+                                  placeholder: t("company.form.fields.phone.placeholder", { defaultValue: "Enter Phone Number" }),
                                   autoFocus: false,
                                 }}
                                 inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
@@ -702,23 +706,21 @@ const AddCompanyForm: React.FC = () => {
                         <FormItem className="flex flex-col">
                           <FormLabel>{t("company.form.fields.industry.label", { defaultValue: "Industry" })}</FormLabel>
                           <FormControl>
-                            <Select onValueChange={field.onChange} value={field.value}>
-                              <SelectTrigger className="data-[size=default]:h-[36px] w-full border rounded-md focus:outline-none transition-colors">
-                                <SelectValue placeholder={isLoadingCategories ? "Loading categories..." : isErrorCategories ? "Error loading categories" : t("company.form.fields.industry.placeholder", { defaultValue: "Select Industry" })} />
+                            <Select
+                              onValueChange={field.onChange}
+                              disabled={isLoadingCategories || isErrorCategories}
+                              value={field.value}
+                            >
+                              <SelectTrigger className="data-[size=default]:h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
+                                <SelectValue placeholder={isLoadingCategories ? "Loading..." : "Select Industry"} />
                               </SelectTrigger>
                               <SelectContent className="w-full max-h-80 overflow-y-auto">
-                                <SelectItem value="default">{t("company.form.fields.industry.general", { defaultValue: "General" })}</SelectItem>
-                                <SelectItem value="homeBuilder">{t("company.form.fields.industry.home_builder", { defaultValue: "Home Builder" })}</SelectItem>
-                                {isErrorCategories && <SelectItem value="error" disabled>Error loading categories</SelectItem>}
-                                {!isLoadingCategories && Object.entries(groupedCategories).map(([groupName, items]) => (
-                                  <SelectGroup key={groupName}>
-                                    <SelectLabel>{groupName}</SelectLabel>
-                                    {items.map((cat) => (
-                                      <SelectItem key={cat.id} value={cat.id.toString()}>{cat.name}</SelectItem>
-                                    ))}
-                                  </SelectGroup>
-                                ))}
-                               
+                                {!isLoadingCategories &&
+                                  sortedCategories.map((cat) => (
+                                    <SelectItem key={cat.id} value={cat.id.toString()} className="cursor-pointer">
+                                      {cat.name}
+                                    </SelectItem>
+                                  ))}
                               </SelectContent>
                             </Select>
                           </FormControl>
@@ -766,7 +768,7 @@ const AddCompanyForm: React.FC = () => {
                                 <FormLabel className="gap-1">{t("company.form.fields.confirm_password.label", { defaultValue: "Confirm Password" })} <span className="text-red-500">*</span></FormLabel>
                                 <FormControl>
                                   <div className="relative">
-                                    <Input className="pr-10" type={showConfirmPassword ? "text" : "password"} placeholder={t("company.form.fields.confirm_password.placeholder", { defaultValue: "Confirm Password" })} {...field} onKeyDown={preventLeadingSpace(field.value)} name="company_confirm_password" autoComplete="new-password" />
+                                    <Input className="pr-10" type={showConfirmPassword ? "text" : "password"} placeholder={t("company.form.fields.confirm_password.placeholder", { defaultValue: "Enter Confirm Password" })} {...field} onKeyDown={preventLeadingSpace(field.value)} name="company_confirm_password" autoComplete="new-password" />
                                     <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute top-2.5 right-3 text-gray-500">
                                       {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
                                     </button>

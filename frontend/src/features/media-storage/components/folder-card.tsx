@@ -56,9 +56,9 @@ export const FolderCard = ({
     try {
       setLoading(true);
       await rename({ id: folder.id, name: newName });
-      toast.success(t('common.folder_renamed_success'),{duration:3000});
+      toast.success(t('common.folder_renamed_success'), { duration: 3000 });
     } catch {
-      toast.error(t('common.folder_rename_failed'),{duration:3000});
+      toast.error(t('common.folder_rename_failed'), { duration: 3000 });
     } finally {
       setLoading(false);
       setIsRenameOpen(false);
@@ -70,9 +70,9 @@ export const FolderCard = ({
     try {
       setLoading(true);
       await deleteFile(folder.id);
-      toast.success(t('common.folder_move_trash_success'),{duration:3000});
+      toast.success(t('common.folder_move_trash_success'), { duration: 3000 });
     } catch {
-      toast.error(t('common.failed_to_move_trash'),{duration:3000});
+      toast.error(t('common.failed_to_move_trash'), { duration: 3000 });
     } finally {
       setLoading(false);
       setActionsOpen(false);
@@ -82,9 +82,9 @@ export const FolderCard = ({
   const handleRestore = async () => {
     try {
       await restore(folder.id);
-      toast.success(t('common.folder_restore_success'),{duration:3000});
+      toast.success(t('common.folder_restore_success'), { duration: 3000 });
     } catch {
-      toast.error(t('common.folder_restore_failed'),{duration:3000});
+      toast.error(t('common.folder_restore_failed'), { duration: 3000 });
     } finally {
       setActionsOpen(false);
     }
@@ -93,9 +93,9 @@ export const FolderCard = ({
   const handleDeletePermanent = async () => {
     try {
       await deletePermanent(folder.id);
-      toast.success(t('common.folder_delete_success'),{duration:3000});;
+      toast.success(t('common.folder_delete_success'), { duration: 3000 });;
     } catch {
-      toast.error(t('common.folder_delete_failed'),{duration:3000});
+      toast.error(t('common.folder_delete_failed'), { duration: 3000 });
     } finally {
       setActionsOpen(false);
       setConfirmDeleteDialog(false);
@@ -106,8 +106,10 @@ export const FolderCard = ({
     <div className="flex flex-col items-start w-full">
       {/* Folder Card */}
       <Card
-        className="relative w-full h-32 cursor-pointer rounded-lg border border-gray-200 bg-gray-50 
-                   flex items-center justify-center hover:shadow transition"
+        className="relative w-full h-36 cursor-pointer rounded-xl border border-purple-100/50 
+                   bg-gradient-to-br from-purple-50/50 via-blue-50/30 to-indigo-50/40
+                   flex items-center justify-center hover:shadow-lg hover:scale-[1.02] 
+                   transition-all duration-300 ease-out group"
         onClick={() =>
           navigate({
             to: `/${identifier}/media-storage/${storage}/${folder.id}`,
@@ -177,12 +179,12 @@ export const FolderCard = ({
         </div>
 
         {/* Folder Icon */}
-        <FolderIcon className="w-24 h-24 text-primary fill-[#444ce7]" />
+        <FolderIcon className="w-24 h-24 text-primary fill-[#444ce7] group-hover:scale-110 group-hover:rotate-3 transition-all duration-300" />
       </Card>
 
       {/* Title + Info BELOW card */}
-      <div className="mt-2 pl-1 w-full">
-        <p className="text-[14px] lg:text-[15px] xl:text-[16px] truncate">{folder.name}</p>
+      <div className="mt-3 pl-1 w-full">
+        <p className="text-[14px] lg:text-[15px] xl:text-[16px] font-medium text-gray-700 truncate">{folder.name}</p>
 
       </div>
 

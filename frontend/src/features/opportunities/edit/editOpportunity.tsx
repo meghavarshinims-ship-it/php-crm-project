@@ -3053,6 +3053,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
+          usecase="page"
         />
       )
     }

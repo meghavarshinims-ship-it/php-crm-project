@@ -33,7 +33,7 @@ export const useChunkUploadMutation = (setUploadProgress: any) => {
       });
     },
 
-    onSuccess: (data, variables) => {
+    onSuccess: (data, _) => {
       data.forEach((result) => {
         if (result.success) {
            setUploadProgress((prev:any) => ({ ...prev, [result.fileName]: 100 }));

@@ -300,6 +300,11 @@ export const api = {
     // Check if subdomain is available
     checkIdentifier: (subdomain: string): Promise<AxiosResponse<{ available: boolean; subdomain: string }>> =>
       axios.get(`/companies/check-identifier/${subdomain}`),
+
+    // Validate registration data (doesn't create company)
+    validateRegistration: (data: any): Promise<AxiosResponse<{ valid: boolean; message: string }>> =>
+      // We send the same data structure as the registration endpoint
+      axios.post('/validate-company-registration', data),
   },
 
   // ============================================

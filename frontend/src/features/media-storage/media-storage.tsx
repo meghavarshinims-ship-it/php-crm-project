@@ -20,18 +20,24 @@ interface MediaStorageCommonHeaderProps {
   storageDrive?: STORAGE_PROVIDERS | string;
   isLoading: boolean;
   handleChangeDrive: (provider: STORAGE_PROVIDERS) => void;
+  searchQuery: string;
+  onSearch: (query: string) => void;
 }
 
 export const MediaStorageCommonHeader: React.FC<MediaStorageCommonHeaderProps> = ({
   storageDrive,
   isLoading,
   handleChangeDrive,
+  searchQuery,
+  onSearch,
 }) => {
   return (
     <MediaStorageHeader
       storageDrive={storageDrive as string}
       isLoading={isLoading}
       handleChangeDrive={handleChangeDrive}
+      searchQuery={searchQuery}
+      onSearch={onSearch}
     />
   );
 };
@@ -42,23 +48,23 @@ export const StorageLoadingSkeleton: React.FC<{ viewMode: 'grid' | 'list' }> = (
       {/* Breadcrumbs Skeleton */}
       <div className='flex items-center space-x-2 mb-6'>
         <Skeleton className='h-4 w-16 rounded' />
-       
+
         <Skeleton className='h-4 w-24 rounded' />
       </div>
 
       {/* Folders Section Title Skeleton */}
       <div className="mb-6">
-        <Skeleton className='h-8 w-32 rounded mb-3' />
+        <Skeleton className='h-9 w-32 rounded mb-4' />
         {/* Folder Grid Skeleton */}
         <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4'>
           {Array.from({ length: 6 }).map((_, idx) => (
             <div key={idx} className="flex flex-col items-start w-full">
               {/* Folder Card Lookalike */}
-              <div className='relative w-full h-32 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center'>
+              <div className='relative w-full h-36 rounded-xl border border-purple-100/50 bg-gradient-to-br from-purple-50/50 via-blue-50/30 to-indigo-50/40 flex items-center justify-center'>
                 <Skeleton className='h-24 w-24 rounded bg-gray-200/50' />
               </div>
               {/* Folder Title Lookalike */}
-              <div className="mt-2 pl-1 w-full">
+              <div className="mt-3 pl-1 w-full">
                 <Skeleton className='h-4 w-3/4 rounded' />
               </div>
             </div>
@@ -68,17 +74,17 @@ export const StorageLoadingSkeleton: React.FC<{ viewMode: 'grid' | 'list' }> = (
 
 
       {/* Files Section Title Skeleton */}
-      <div className="mb-3 flex items-center justify-between">
-        <Skeleton className='h-8 w-20 rounded' />
+      <div className="mb-4 flex items-center justify-between">
+        <Skeleton className='h-9 w-20 rounded' />
         {/* Toggle View Skeleton */}
         <div className="flex gap-1">
-          <Skeleton className='h-8 w-16 rounded' />
-          <Skeleton className='h-8 w-16 rounded' />
+          <Skeleton className='h-10 w-16 rounded-xl' />
+          <Skeleton className='h-10 w-16 rounded-xl' />
         </div>
       </div>
 
       {viewMode === 'list' ? (
-        <div className="w-full overflow-hidden rounded-lg border">
+        <div className="w-full overflow-hidden rounded-xl border shadow-sm">
           <div className="grid grid-cols-12 gap-4 border-b bg-gray-50 p-4">
             <div className="col-span-6"><div className="h-4 w-24 animate-shimmer rounded-md" /></div>
             <div className="col-span-3"><div className="h-4 w-24 animate-shimmer rounded-md" /></div>
@@ -107,13 +113,13 @@ export const StorageLoadingSkeleton: React.FC<{ viewMode: 'grid' | 'list' }> = (
       ) : (
         <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6'>
           {Array.from({ length: 8 }).map((_, idx) => (
-            <div key={idx} className='overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'>
+            <div key={idx} className='overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm'>
               {/* Image/Preview Area */}
               <div className="relative aspect-video w-full">
                 <Skeleton className='h-full w-full' />
               </div>
               {/* Details Area */}
-              <div className='p-3 bg-gray-50'>
+              <div className='p-3.5 bg-gradient-to-br from-gray-50 to-blue-50/30'>
                 <div className="flex flex-col gap-2">
                   <div className="flex justify-between items-start gap-2">
                     <Skeleton className='h-4 w-3/4 rounded' />
@@ -171,12 +177,14 @@ export default function MediaStorage() {
 
   if (storage?.provider === STORAGE_PROVIDERS.NONE) {
     return (<>
-      <div className='min-h-screen bg-white p-4 md:p-6'>
+      <div className='min-h-screen bg-white px-4 py-2'>
         <div className='mx-auto space-y-6'>
           <MediaStorageCommonHeader
             storageDrive={storage?.provider}
-            isLoading={isLoading}
+            isLoading={!!(isLoading || updatingStorageProvider)}
             handleChangeDrive={handleChangeDrive}
+            searchQuery={search}
+            onSearch={onSearch}
           />
           <ConnectionView />
         </div>
@@ -206,19 +214,18 @@ export default function MediaStorage() {
     }))
 
   return (
-    <div className='min-h-screen bg-white px-2 md:px-3'>
+    <div className='min-h-screen bg-gradient-to-br from-white via-blue-50/30 to-purple-50/20 px-3 md:px-4'>
       <div className='mx-auto space-y-6'>
 
         <MediaStorageCommonHeader
           storageDrive={storage?.provider}
-          isLoading={isLoading}
+          isLoading={!!(isLoading || updatingStorageProvider)}
           handleChangeDrive={handleChangeDrive}
+          searchQuery={search}
+          onSearch={onSearch}
         />
 
-        {/* Controls */}
         <MediaStorageControls
-          onSearch={onSearch}
-          searchQuery={search}
           onSort={handleSort}
           sortBy={sortBy}
           onAddFile={handleUploadFiles}

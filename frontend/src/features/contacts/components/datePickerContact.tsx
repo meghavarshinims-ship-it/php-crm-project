@@ -21,6 +21,7 @@ interface DatePickerDOBProps {
   placeholder?: string
   label?: string
   error?: string
+  usecase?: "page" | "modal"
 }
 
 export function DatePickerDOB({
@@ -29,6 +30,7 @@ export function DatePickerDOB({
   onChange,
   placeholder = "Select Date of Birth",
   error,
+  usecase = "page", // default
 }: DatePickerDOBProps) {
   const { t } = useTranslation()
   const today = new Date()
@@ -40,6 +42,8 @@ export function DatePickerDOB({
 
   // Format date for display
   const formattedDate = date ? format(date, "MM/dd/yyyy") : placeholder
+
+  const popoverZIndex = usecase === "modal" ? "z-[1001]" : "z-[9]"
 
   // Year and Month arrays
   const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
@@ -104,9 +108,9 @@ export function DatePickerDOB({
         </PopoverTrigger>
 
 
-        <PopoverContent className="w-auto p-2" align="start">
+        <PopoverContent className={`w-auto p-2 ${popoverZIndex}`} align="start">
           {/* Dropdowns for year and month */}
-          <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-[285px]" >
+          <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-[285px]" >
             {/* Year Select */}
             <Select
               value={currentMonth.getFullYear().toString()}

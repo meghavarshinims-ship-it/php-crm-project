@@ -1434,7 +1434,7 @@ export function GoogleDriveConnect() {
             if (data.status === 'auth_url' || data.url) {
                 const url = new URL(data.url)
                 url.searchParams.set('from', 'integrations')
-                window.location.href = url.toString()
+                openPopup(url.toString(), 'google_drive_auth')
             }
         } catch (error) {
             console.error(error)
@@ -1504,7 +1504,7 @@ export function DropboxConnect() {
             if (data.status === 'auth_url' || data.url) {
                 const url = new URL(data.url)
                 url.searchParams.set('from', 'integrations')
-                window.location.href = url.toString()
+                openPopup(url.toString(), 'dropbox_auth')
             } else {
                 console.warn('Unexpected Dropbox status:', data)
             }
