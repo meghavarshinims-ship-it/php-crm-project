@@ -87,7 +87,7 @@ export function OpenTasks({ filter }: OpenTasksProps) {
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <p className="text-[11px] text-muted-foreground cursor-pointer truncate max-w-[240px]">
+                          <p className="text-[11px] text-muted-foreground cursor-pointer truncate max-w-[220px]">
                             {task.description}
                           </p>
                         </TooltipTrigger>
@@ -97,7 +97,7 @@ export function OpenTasks({ filter }: OpenTasksProps) {
                       </Tooltip>
                     </TooltipProvider>
                   </div>
-                  <div className={`text-[14px] xl:text-[15px] ml-4 whitespace-nowrap ${dateColor}`}>
+                  <div className={`text-[14px] xl:text-[15px] ml-2 whitespace-nowrap ${dateColor}`}>
                     {task.date}
                   </div>
                 </div>

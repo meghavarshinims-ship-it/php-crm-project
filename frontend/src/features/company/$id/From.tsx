@@ -26,7 +26,6 @@ import {
   SelectContent,
   SelectItem,
   SelectGroup,
-  SelectLabel,
 } from "@/components/ui/select"
 import { Main } from "@/components/layout/main"
 import { useCreateCompany, useCompany, useUpdateCompany, useResellers } from "../hooks/useCompany"
@@ -712,7 +711,7 @@ const AddCompanyForm: React.FC = () => {
                                 {isErrorCategories && <SelectItem value="error" disabled>Error loading categories</SelectItem>}
                                 {!isLoadingCategories && Object.entries(groupedCategories).map(([groupName, items]) => (
                                   <SelectGroup key={groupName}>
-                                    <SelectLabel>{groupName}</SelectLabel>
+                                    {/* <SelectLabel>{groupName}</SelectLabel> */}
                                     {items.map((cat) => (
                                       <SelectItem key={cat.id} value={cat.id.toString()}>{cat.name}</SelectItem>
                                     ))}

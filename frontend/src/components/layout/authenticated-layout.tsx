@@ -5,6 +5,7 @@ import { SearchProvider } from '@/context/search-context'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { AuthGuard } from '@/components/AuthGuard'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { usePageTitle } from '@/hooks/usePageTitle'
 // import SkipToMain from '@/components/skip-to-main'
 
 interface Props {
@@ -13,6 +14,9 @@ interface Props {
 
 export function AuthenticatedLayout({ children }: Props) {
   const defaultOpen = Cookies.get('sidebar_state') !== 'false'
+
+  // Set default title for authenticated pages
+  usePageTitle('Arches CRM', '')
 
 
   return (

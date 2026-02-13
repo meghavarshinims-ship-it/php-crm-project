@@ -15,6 +15,7 @@ import { OpenTasks } from './components/open-tasks'
 import { LeadSourceReportView } from './components/lead-source-report'
 import { MetricCardWithFilter } from './components/MetricCardWithFilter'
 import { ColumnDef } from '@tanstack/react-table'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 import { useTranslation } from "react-i18next";
 import {
@@ -775,6 +776,9 @@ export default function Dashboard() {
 
     fetchEmployee();
   }, []);
+
+  // Set page title
+  usePageTitle(t("common.dashboard_title"))
 
   return (
     <>
