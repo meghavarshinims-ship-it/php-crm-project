@@ -355,7 +355,11 @@ class DropboxController extends Controller
 
     private function getValidToken()
     {
-        $integration = DropboxIntegration::on('tenant')->where('user_id', auth()->id())->firstOrFail();
+        $integration = DropboxIntegration::on('tenant')->where('user_id', auth()->id())->first();
+
+        if (!$integration) {
+            throw new \Exception('Dropbox account not connected.');
+        }
 
         if ($integration->token_expires_at && $integration->token_expires_at->isPast()) {
             return $this->refreshToken($integration);
