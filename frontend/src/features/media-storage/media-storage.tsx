@@ -158,6 +158,7 @@ export default function MediaStorage() {
     isLoading: loadingCreation,
     isfolderLoading,
     updatingStorageProvider,
+    targetProvider,
     isTrashEnabled,
     handleChangeDrive,
     handleCreateFolder,
@@ -252,7 +253,7 @@ export default function MediaStorage() {
               />
             )}
 
-            {updatingStorageProvider && <StorageLoading />}
+            {updatingStorageProvider && <StorageLoading targetProvider={targetProvider} />}
 
 
             {/* Files Section */}
