@@ -177,11 +177,11 @@ export default function MediaStorage() {
 
   if (storage?.provider === STORAGE_PROVIDERS.NONE) {
     return (<>
-      <div className='min-h-screen bg-white p-4 md:p-6'>
+      <div className='min-h-screen bg-white px-4 py-2'>
         <div className='mx-auto space-y-6'>
           <MediaStorageCommonHeader
             storageDrive={storage?.provider}
-            isLoading={isLoading}
+            isLoading={!!(isLoading || updatingStorageProvider)}
             handleChangeDrive={handleChangeDrive}
             searchQuery={search}
             onSearch={onSearch}
@@ -219,7 +219,7 @@ export default function MediaStorage() {
 
         <MediaStorageCommonHeader
           storageDrive={storage?.provider}
-          isLoading={isLoading}
+          isLoading={!!(isLoading || updatingStorageProvider)}
           handleChangeDrive={handleChangeDrive}
           searchQuery={search}
           onSearch={onSearch}
