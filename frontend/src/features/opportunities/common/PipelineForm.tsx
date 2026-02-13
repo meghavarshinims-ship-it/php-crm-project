@@ -578,7 +578,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                         <div className="space-y-2">
                             <Label className="text-sm font-medium"> {t("opportunity.add_opportunity.label_pipeline")}<span className="text-red-600">*</span></Label>
                             <Input
-                                placeholder={t("dashboard.pipelineValue")}
+                                placeholder={t("dashboard.pipelineName")}
                                 value={pipelineName}
                                 maxLength={50}
                                 className={`break-words h-[36px] ${nameError || duplicateNameError ? "border-destructive" : "border-gray-200"}`}
