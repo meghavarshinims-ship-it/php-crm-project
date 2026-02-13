@@ -35,6 +35,7 @@ interface MediaStorageContextValue {
   isTrashEnabled?: boolean
   storageProvider?: DriveStatusResponse
   updatingStorageProvider?: boolean
+  targetProvider?: STORAGE_PROVIDERS | null
   currentUrlStorage?: string
 
   onSearch: (query: string) => void
@@ -106,6 +107,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   });
 
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
+  const [targetProvider, setTargetProvider] = useState<STORAGE_PROVIDERS | null>(null);
 
 
 
@@ -191,11 +193,14 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   async function handleChangeDrive(value: STORAGE_PROVIDERS) {
     try {
       if (!value.trim().length) return
+      setTargetProvider(value)
       await setStorageProvider(value)
       const providerLabel = storage_provider_labels[value] ?? value
       toast.success(`${t('assets.switched_to', 'Switched to')} ${providerLabel}`, { duration: 5000 })
     } catch {
       toast.error(t('common.error_update_storge_provider'))
+    } finally {
+      setTargetProvider(null)
     }
   }
 
@@ -317,6 +322,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     isTrashEnabled: params.trashView,
     storageProvider: driveStatus?.data,
     updatingStorageProvider,
+    targetProvider,
     // isLoading: uploadingFile,
     isdownloadLoading: loadingDownload,
     isfolderLoading,
