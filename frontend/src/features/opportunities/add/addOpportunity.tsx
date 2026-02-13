@@ -138,7 +138,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 
 const OpportunityFormSkeleton = () => (
   <>
-  {/* <div className="space-y-6">
+    {/* <div className="space-y-6">
     {[1, 2].map((group) => (
       <div key={group} className="space-y-4">
         <Skeleton className="h-4 w-32 mb-4" />
@@ -153,20 +153,20 @@ const OpportunityFormSkeleton = () => (
       </div>
     ))}
   </div> */}
-  <Card className="w-full rounded-xl bg-white shadow-sm">
-    <CardContent className="grid grid-cols-12 gap-6 p-6">
-      {[...Array(12)].map((_, i) => (
-        <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
-          <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
-          <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
+    <Card className="w-full rounded-xl bg-white shadow-sm">
+      <CardContent className="grid grid-cols-12 gap-6 p-6">
+        {[...Array(12)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
+            <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+            <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
+          </div>
+        ))}
+        <div className="col-span-12 mt-6 flex justify-end gap-4">
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
         </div>
-      ))}
-      <div className="col-span-12 mt-6 flex justify-end gap-4">
-        <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
-        <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
-      </div>
-    </CardContent>
-  </Card>
+      </CardContent>
+    </Card>
   </>
 )
 
@@ -181,6 +181,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
   const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
+  const rawUserData = localStorage.getItem('user_data');
+  const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
+
   const form = useForm({
     defaultValues: {
       contact_id: '',
@@ -191,7 +194,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       opportunity_stage_id: '',
       opportunity_status_id: '',
       opportunity_value: 0,
-      owner_id: '',
+      owner_id: userData.id ? userData.id.toString() : '',
       follower_id: '',
       followers: [] as number[],
       business_name: '',
@@ -774,23 +777,23 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             <OpportunityFormSkeleton />
           ) : (
             <>
-            <div className="space-y-6">
-              {Object.values(groupedFields).map((folder, index) => (
-                <Card key={index} className="p-4 sm:p-6">
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-4">
-                      <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
-                        {folder.name}
-                      </h3>
-                      <Separator className="flex-1" />
+              <div className="space-y-6">
+                {Object.values(groupedFields).map((folder, index) => (
+                  <Card key={index} className="p-4 sm:p-6">
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-4">
+                        <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
+                          {folder.name}
+                        </h3>
+                        <Separator className="flex-1" />
+                      </div>
+                      <div className='grid grid-cols-1 gap-4 lg:gap-6 2xl:gap-8 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-4 items-start'>
+                        {folder.fields.map((field) => renderDynamicField(field))}
+                      </div>
                     </div>
-                    <div className='grid grid-cols-1 gap-4 lg:gap-6 2xl:gap-8 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-4 items-start'>
-                      {folder.fields.map((field) => renderDynamicField(field))}
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
+                  </Card>
+                ))}
+              </div>
             </>
           )}
         </div>
