@@ -18,9 +18,10 @@ import { PasswordInput } from '@/components/password-input'
 import { toast } from '@/lib/toast-utils'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { api, Category, handleApiError, useCategories } from '@/lib/api'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { getUserLocation } from '@/api/Employee'
 
 export interface SignUpFormProps extends HTMLAttributes<HTMLFormElement> {
@@ -46,7 +47,6 @@ const formSchema = z
     industry: z.string(),
     address: z
       .string()
-      .min(1, { message: 'Please enter address' })
       .min(5, { message: 'Address must be at least 5 characters long' })
       .max(300, { message: 'Address must be at most 300 characters long' }),
     identifier: z
@@ -102,7 +102,6 @@ export function SignUpForm({
     type: 'success' | 'error' | null
     message: string
   }>({ type: null, message: '' })
-  const [subdomainChecking, setSubdomainChecking] = useState(false)
   const [subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
   const [isSubdomainManuallyEdited, setIsSubdomainManuallyEdited] = useState(false)
   const [phoneValue, setPhoneValue] = useState('')
@@ -112,12 +111,18 @@ export function SignUpForm({
   const router = useRouter()
   const { data: categories = [], isLoading: isLoadingCategories, isError: isErrorCategories } = useCategories();
 
-  const groupedCategories: Record<string, Category[]> = useMemo(() => {
-    return categories.reduce((acc, cat) => {
-      if (!acc[cat.group]) acc[cat.group] = [];
-      acc[cat.group].push(cat);
-      return acc;
-    }, {} as Record<string, Category[]>);
+  const sortedCategories: Category[] = useMemo(() => {
+    const allCategories = [...categories];
+    
+    // Add pseudo-categories if they don't exist in the data from API
+    if (!allCategories.find(c => c.name === 'General')) {
+      allCategories.push({ id: 'general', name: 'General', group: 'Basic' } as unknown as Category);
+    }
+    if (!allCategories.find(c => c.name === 'Home Builder')) {
+      allCategories.push({ id: 'homeBuilder', name: 'Home Builder', group: 'Basic' } as unknown as Category);
+    }
+
+    return allCategories.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
   }, [categories]);
 
   useEffect(() => {
@@ -131,7 +136,7 @@ export function SignUpForm({
             setPhoneCountryCode(String(data.country.phone_code).replace('+', ''))
           }
         }
-      } catch (error) {
+      } catch (_error) {
         setDefaultCountry('in')
         setPhoneCountryCode('91')
       }
@@ -156,9 +161,8 @@ export function SignUpForm({
 
     },
   })
-
-  // access reactive validity
   const { isValid } = form.formState
+
 
   useEffect(() => {
     setPhoneValue(form.getValues('phone') || '')
@@ -225,7 +229,6 @@ export function SignUpForm({
       return
     }
 
-    setSubdomainChecking(true)
     setSubdomainAvailable(null)
 
     try {
@@ -248,17 +251,17 @@ export function SignUpForm({
             // })
           } else {
             setSubdomainAvailable(false)
-            toast.warning('Identifier Unavailable', {
-              description: `"${subdomain}" is already taken. Please try a different one.`,
-              duration: 3000,
+            setSubmitStatus({
+              type: 'error',
+              message: `"${subdomain}" is already taken. Please try a different one.`
             })
           }
         }
       } else {
         setSubdomainAvailable(null)
-        toast.error('Identifier Check Failed', {
-          description: 'Unable to verify Identifier availability. Please try again.',
-          duration: 3000,
+        setSubmitStatus({
+          type: 'error',
+          message: 'Unable to verify Identifier availability. Please try again.'
         })
       }
     } catch (error: any) {
@@ -268,37 +271,37 @@ export function SignUpForm({
         switch (status) {
           case 409:
             setSubdomainAvailable(false)
-            toast.warning('Identifier Taken', {
-              description: `"${subdomain}" is already registered.`,
-              duration: 3000,
+            setSubmitStatus({
+              type: 'error',
+              message: `"${subdomain}" is already registered.`
             })
             break
           case 422:
-            toast.error('Invalid Identifier', {
-              description: 'Please check your Identifier format and try again.',
-              duration: 3000,
+            setSubmitStatus({
+              type: 'error',
+              message: 'Please check your Identifier format and try again.'
             })
             break
           case 500:
-            toast.error('Server Error', {
-              description: 'Unable to check subdomain. Please try again later.',
-              duration: 3000,
+            setSubmitStatus({
+              type: 'error',
+              message: 'Unable to check subdomain. Please try again later.'
             })
             break
           default:
-            toast.error('Connection Error', {
-              description: 'Unable to check subdomain availability. Please try again.',
-              duration: 3000,
+            setSubmitStatus({
+              type: 'error',
+              message: 'Unable to check subdomain availability. Please try again.'
             })
         }
       } else {
-        toast.error('Network Error', {
-          description: 'Please check your connection and try again.',
-          duration: 3000,
+        setSubmitStatus({
+          type: 'error',
+          message: 'Please check your connection and try again.'
         })
       }
     } finally {
-      setSubdomainChecking(false)
+      // no-op
     }
   }
 
@@ -315,56 +318,28 @@ export function SignUpForm({
       return () => clearTimeout(timeoutId)
     } else {
       setSubdomainAvailable(null)
-      setSubdomainChecking(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchSubdomain])
 
-  const validateSubdomainBeforeSubmit = async () => {
-    const currentSubdomain = form.getValues('identifier')
-    if (!currentSubdomain || currentSubdomain.length < 3) {
-      toast.error('Invalid Subdomain', {
-        description: 'Please enter a valid subdomain.',
-        duration: 3000,
-      })
-      return false
-    }
-    if (subdomainAvailable === null) {
-      toast.info('Checking Subdomain', {
-        description: 'Verifying subdomain availability...',
-        duration: 2000,
-      })
-      await checkSubdomainAvailability(currentSubdomain)
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          resolve(subdomainAvailable === true)
-        }, 1000)
-      })
-    }
-    return subdomainAvailable === true
-  }
 
   async function onSubmit(data: FormData) {
     setIsLoading(true)
     setSubmitStatus({ type: null, message: '' })
     try {
-      const isSubdomainValid = await validateSubdomainBeforeSubmit()
-      if (!isSubdomainValid) {
-        toast.error('Identifier Unavailable', {
-          description: 'Please choose a different subdomain before proceeding.',
-          duration: 4000,
-        })
-        setIsLoading(false)
-        return
-      }
-      if (subdomainAvailable !== true) {
-        toast.error('Identifier Not Verified', {
-          description: 'Please wait for subdomain verification to complete.',
-          duration: 3000,
-        })
-        setIsLoading(false)
-        return
-      }
+      // Validate registration data first
+      await api.company.validateRegistration({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        crm_type: data.industry || "default",
+        address: data.address,
+        identifier: data.identifier,
+        password: data.password,
+        password_confirmation: data.password_confirmation,
+        country_code: phoneCountryCode,
+      })
+
       setSubdomainAvailable(null)
       setIsSubdomainManuallyEdited(false)
 
@@ -413,7 +388,7 @@ export function SignUpForm({
           onSuccessChange?.(true)
           setSubmitStatus({
             type: 'success',
-            message: 'Company registered successfully! Please sign in with your credentials.'
+            message: `${data.name} has been created successfully! please check your email`
           })
           toast.success('Registration Successful!', {
             description: `${data.name} has been created successfully! please check your email`,
@@ -431,58 +406,75 @@ export function SignUpForm({
         } else {
           throw new Error(response.data.message || 'Registration failed')
         }
-      } catch (error: any) {
+    } catch (error: any) {
         clearInterval(progressInterval);
         throw error;
       }
     } catch (error: any) {
       const errorMessage = handleApiError(error)
-      setSubmitStatus({
-        type: 'error',
-        message: errorMessage
-      })
+      
       if (error.response) {
         const status = error.response.status
         const data = error.response.data
 
         switch (status) {
           case 422:
-            if (data.errors && data.errors.subdomain) {
-              toast.error('Identifier Error', {
-                description: data.errors.subdomain[0] || 'Invalid subdomain.',
-                duration: 5000,
+            if (data.errors) {
+              let hasFieldError = false
+              Object.keys(data.errors).forEach((key) => {
+                const message = data.errors[key][0]
+                if (key === 'subdomain') {
+                  setSubmitStatus({
+                    type: 'error',
+                    message: message || 'Invalid subdomain.'
+                  })
+                  setSubdomainAvailable(null)
+                  hasFieldError = true
+                } else if (['name', 'email', 'phone', 'industry', 'address', 'password', 'password_confirmation'].includes(key)) {
+                  form.setError(key as any, {
+                    type: 'server',
+                    message: message
+                  })
+                  hasFieldError = true
+                }
               })
-              setSubdomainAvailable(null)
+
+              if (!hasFieldError) {
+                setSubmitStatus({
+                  type: 'error',
+                  message: errorMessage
+                })
+              }
             } else {
-              toast.error('Validation Error', {
-                description: errorMessage,
-                duration: 5000,
+              setSubmitStatus({
+                type: 'error',
+                message: errorMessage
               })
             }
             break
           case 409:
-            toast.error('Already Exists', {
-              description: 'A company with this email or subdomain already exists.',
-              duration: 5000,
+            setSubmitStatus({
+              type: 'error',
+              message: 'A company with this email or subdomain already exists.'
             })
             setSubdomainAvailable(false)
             break
           case 500:
-            toast.error('Server Error', {
-              description: 'Server error. Please try again later.',
-              duration: 5000,
+            setSubmitStatus({
+              type: 'error',
+              message: 'Server error. Please try again later.'
             })
             break
           default:
-            toast.error('Registration Failed', {
-              description: errorMessage,
-              duration: 5000,
+            setSubmitStatus({
+              type: 'error',
+              message: errorMessage
             })
         }
       } else {
-        toast.error('Network Error', {
-          description: 'Please check your connection and try again.',
-          duration: 5000,
+        setSubmitStatus({
+          type: 'error',
+          message: 'Please check your connection and try again.'
         })
       }
       onLoadingChange?.(false)
@@ -490,21 +482,9 @@ export function SignUpForm({
     }
   }
 
-  const watchPhone = form.watch('phone')
-  const isPhoneValid = () => {
-    if (!watchPhone || watchPhone === '') return false
-    const cleaned = watchPhone.replace(/\D/g, '')
-    return cleaned.length >= 10 && cleaned.length <= 15
-  }
 
-  // form validity + domain + phone validations
-  const canSubmit = !!(
-    isValid &&
-    subdomainAvailable === true &&
-    isPhoneValid() &&
-    !subdomainChecking &&
-    !isLoading
-  )
+  // Button is disabled on load (isValid is false) or while loading
+  const canSubmit = isValid && !isLoading
 
   return (
     <Form {...form}>
@@ -515,14 +495,15 @@ export function SignUpForm({
       >
         <>
           {submitStatus.type && (
-            <div className={cn(
-              'p-4 rounded-lg text-sm border',
-              submitStatus.type === 'success'
-                ? 'bg-green-50 text-green-700 border-green-200'
-                : 'bg-red-50 text-red-700 border-red-200'
+            <Alert variant={submitStatus.type === 'error' ? 'destructive' : 'default'} className={cn(
+              submitStatus.type === 'success' ? 'border-green-500/50 text-green-700 bg-green-50 [&>svg]:text-green-700' : '',
+              submitStatus.type === 'error' ? 'border-red-200 text-red-700 bg-red-50 [&>svg]:text-red-700' : ''
             )}>
-              {submitStatus.message}
-            </div>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                {submitStatus.message}
+              </AlertDescription>
+            </Alert>
           )}
 
           <div className=''>
@@ -532,18 +513,16 @@ export function SignUpForm({
                   control={form.control}
                   name='name'
                   render={({ field }) => (
-                    <FormItem className='block'>
-                      <div>
-                        <FormLabel className='mb-2'>Company Name <span className="text-destructive">*</span></FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder='Enter Company Name'
-                            className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
-                            {...field}
-                            onFocus={handleCompanyNameFocus}
-                          />
-                        </FormControl>
-                      </div>
+                    <FormItem className="block space-y-2">
+                      <FormLabel>Company Name <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder='Enter Company Name'
+                          className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
+                          {...field}
+                          onFocus={handleCompanyNameFocus}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -553,13 +532,11 @@ export function SignUpForm({
                   control={form.control}
                   name='email'
                   render={({ field }) => (
-                    <FormItem className='block'>
-                      <div>
-                        <FormLabel className='mb-2'>Company Email <span className="text-destructive">*</span></FormLabel>
-                        <FormControl>
-                          <Input placeholder='Enter Company Email' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
-                        </FormControl>
-                      </div>
+                    <FormItem className="block space-y-2">
+                      <FormLabel>Company Email <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input placeholder='Enter Company Email' type='email' className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -569,8 +546,8 @@ export function SignUpForm({
                   control={form.control}
                   name="phone"
                   render={({ field }) => (
-                    <FormItem className='block'>
-                      <FormLabel className='mb-2'>
+                    <FormItem className="block space-y-2">
+                      <FormLabel>
                         Phone Number <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
@@ -607,38 +584,40 @@ export function SignUpForm({
                   control={form.control}
                   name="industry"
                   render={({ field }) => (
-                    <FormItem className='block'>
-                      <div>
-                        <FormLabel className='mb-2'>Industry</FormLabel>
-                        <FormControl>
-                          <Select
-                            onValueChange={field.onChange}
-                            disabled={isLoadingCategories || isErrorCategories}
-                            value={field.value}
-                          >
-                            <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
-                              <SelectValue placeholder={isLoadingCategories ? "Loading..." : "Select Industry"} />
-                            </SelectTrigger>
-                            <SelectContent className='w-full max-h-80 overflow-y-auto'>
-                              <SelectItem value="general">General</SelectItem>
-                              <SelectItem value="homeBuilder">Home Builder</SelectItem>
-
-                              {!isLoadingCategories &&
-                                Object.entries(groupedCategories).map(([groupName, items]) => (
-                                  <SelectGroup key={groupName}>
-                                    {/* <SelectLabel>{groupName}</SelectLabel> */}
-                                    {items.map((cat) => (
-                                      <SelectItem key={cat.id} value={cat.id.toString()}>
-                                        {cat.name}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectGroup>
-                                ))}
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
-                      </div>
+                    <FormItem className="block space-y-2">
+                      <FormLabel>Industry</FormLabel>
+                      <FormControl>
+                        <Select
+                          onValueChange={field.onChange}
+                          disabled={isLoadingCategories || isErrorCategories}
+                          value={field.value}
+                        >
+                          <SelectTrigger className="data-[size=default]:h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
+                            <SelectValue placeholder={isLoadingCategories ? "Loading..." : "Select Industry"} />
+                          </SelectTrigger>
+                          <SelectContent className='w-full max-h-80 overflow-y-auto'>
+                            {!isLoadingCategories &&
+                              sortedCategories.map((cat) => (
+                                <SelectItem key={cat.id} value={cat.id.toString()}>
+                                  {cat.name}
+                                </SelectItem>
+                              ))}
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
                       <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='identifier'
+                  render={({ field }) => (
+                    <FormItem className="hidden">
+                      <FormControl>
+                        <Input type="hidden" {...field} />
+                      </FormControl>
                     </FormItem>
                   )}
                 />
@@ -646,13 +625,11 @@ export function SignUpForm({
                   control={form.control}
                   name='address'
                   render={({ field }) => (
-                    <FormItem className='mb-4 2xl:mb-5 block lg:col-span-2'>
-                      <div>
-                        <FormLabel className='mb-2'>Company Address <span className="text-destructive">*</span></FormLabel>
-                        <FormControl>
-                          <Input placeholder='Enter Company Address' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
-                        </FormControl>
-                      </div>
+                    <FormItem className='mb-4 2xl:mb-5 lg:col-span-2 block space-y-2'>
+                      <FormLabel>Company Address <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input placeholder='Enter Company Address' className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -668,15 +645,13 @@ export function SignUpForm({
                   control={form.control}
                   name='password'
                   render={({ field, fieldState }) => (
-                    <FormItem className='block'>
-                      <div>
-                        <FormLabel className='mb-2'>Password <span className="text-destructive">*</span></FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <PasswordInput placeholder='Enter Password' className="h-[40px] w-full" {...field} error={!!fieldState.error} />
-                          </div>
-                        </FormControl>
-                      </div>
+                    <FormItem className="block space-y-2">
+                      <FormLabel>Password <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <PasswordInput placeholder='Enter Password' className="h-[40px] w-full" {...field} error={!!fieldState.error} />
+                        </div>
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -686,15 +661,13 @@ export function SignUpForm({
                   control={form.control}
                   name='password_confirmation'
                   render={({ field, fieldState }) => (
-                    <FormItem className='block'>
-                      <div>
-                        <FormLabel className='mb-2'>Confirm Password <span className="text-destructive">*</span></FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full" {...field} error={!!fieldState.error} />
-                          </div>
-                        </FormControl>
-                      </div>
+                    <FormItem className="block space-y-2">
+                      <FormLabel>Confirm Password <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <PasswordInput placeholder='Enter Confirm Password' className="h-[40px] w-full" {...field} error={!!fieldState.error} />
+                        </div>
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
