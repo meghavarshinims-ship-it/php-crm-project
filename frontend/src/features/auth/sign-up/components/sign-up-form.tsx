@@ -147,8 +147,8 @@ export function SignUpForm({
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    mode: 'onChange',
-    reValidateMode: 'onChange',
+    mode: 'onBlur',
+    reValidateMode: 'onBlur',
     defaultValues: {
       name: '',
       email: '',
@@ -161,7 +161,7 @@ export function SignUpForm({
 
     },
   })
-  const { isValid } = form.formState
+
 
 
   useEffect(() => {
@@ -484,7 +484,7 @@ export function SignUpForm({
 
 
   // Button is disabled on load (isValid is false) or while loading
-  const canSubmit = isValid && !isLoading
+  const canSubmit = !isLoading
 
   return (
     <Form {...form}>

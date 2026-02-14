@@ -154,7 +154,7 @@ class DropboxController extends Controller
   
             $reseller_url = rtrim($reseller_url, '/');
             if ($from === 'integrations') {
-                $url = $reseller_url . '/' . $tenantIdentifier . '/integrations';
+                $url = $reseller_url . '/' . $tenantIdentifier . '/integrations?status=success&provider=dropbox';
             } else {
                 $url = $reseller_url . '/' . $tenantIdentifier . '/media-storage/dropbox/home';
             }
