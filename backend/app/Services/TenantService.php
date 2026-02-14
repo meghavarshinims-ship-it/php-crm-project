@@ -160,6 +160,7 @@ class TenantService
             ? $companyData['identifier'] 
             : $this->generateUniqueSubdomain($companyData['identifier']);
         $databaseName = $this->generateDatabaseName($slug);
+         $action_type = !empty($companyData['id']) ? 'update' : 'create';
 
         // Step 1: Create tenant database OUTSIDE transaction first
         try {
@@ -255,7 +256,7 @@ class TenantService
             try {
                 // If company ID exists, password should already be hashed
                 $password = !empty($companyData['id']) ? $userData['password'] : Hash::make($userData['password']);
-                $action_type = !empty($companyData['id']) ? 'update' : 'create';
+               
 
                 $parentUser = User::on('mysql')->create([
                     'company_id' => $company->id,
@@ -928,7 +929,7 @@ public function updateCompany(Company $company, array $companyData): array
             $tenantConnection = $this->createFreshTenantConnection($company);
 
             // Use the fresh connection for all tenant operations
-            $employee = $tenantConnection->transaction(function () use ($userData, $tenantConnection, $company, $employeeData) {
+            $employee = $tenantConnection->transaction(function () use ($userData, $tenantConnection, $company, $employeeData, $action_type) {
 
                 //Create company data in data
                 DB::connection('tenant')->table('companies')->insert([
