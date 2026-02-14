@@ -124,8 +124,24 @@ export function SearchableSelect({
   }, [value, displayOptions])
 
   // Create final display list: merge selected option with current results if needed
+  // Old code backup
+  // const finalDisplayOptions = React.useMemo(() => {
+  //   if (
+  //     selectedOption &&
+  //     !displayOptions.find((opt) => opt.value == selectedOption.value)
+  //   ) {
+  //     return [selectedOption, ...displayOptions]
+  //   }
+  //   return displayOptions
+  // }, [displayOptions, selectedOption])
+
+  // new code 
   const finalDisplayOptions = React.useMemo(() => {
-    // If selected option exists but not in display options, prepend it
+    // If user is searching → do NOT force include selected option
+    if (searchQuery.trim() !== '') {
+      return displayOptions
+    }
+    // If no search → keep selected option visible
     if (
       selectedOption &&
       !displayOptions.find((opt) => opt.value == selectedOption.value)
@@ -133,7 +149,7 @@ export function SearchableSelect({
       return [selectedOption, ...displayOptions]
     }
     return displayOptions
-  }, [displayOptions, selectedOption])
+  }, [displayOptions, selectedOption, searchQuery])
 
   React.useEffect(() => {
     if (!open) {

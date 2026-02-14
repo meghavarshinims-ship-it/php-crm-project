@@ -717,7 +717,7 @@ const AddCompanyForm: React.FC = () => {
                               <SelectContent className="w-full max-h-80 overflow-y-auto">
                                 {!isLoadingCategories &&
                                   sortedCategories.map((cat) => (
-                                    <SelectItem key={cat.id} value={cat.id.toString()}>
+                                    <SelectItem key={cat.id} value={cat.id.toString()} className="cursor-pointer">
                                       {cat.name}
                                     </SelectItem>
                                   ))}

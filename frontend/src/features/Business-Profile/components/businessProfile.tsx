@@ -854,20 +854,43 @@ export const BusinessProfile = () => {
       }
 
       let logoResponse = await updateBusinessLogo(logoFormData)
-      localStorage.removeItem('companyLogo')
-      localStorage.removeItem('business_logo')
-      localStorage.removeItem('business_favicon')
+
+      // Get existing stored values first
+      const existingLogo = localStorage.getItem("business_logo")
+      const existingFavicon = localStorage.getItem("business_favicon")
+
+      // localStorage.removeItem('companyLogo')
+      // localStorage.removeItem('business_logo')
+      // localStorage.removeItem('business_favicon')
 
       if (logoResponse) {
         const newLogo = logoResponse?.logo;
         const newFavicon = logoResponse?.favicon;
 
-        if (newLogo) {
+        if (selectedImage?.file) {
           localStorage.setItem('companyLogo', newLogo);
-          localStorage.setItem('business_logo', newLogo);
+          localStorage.setItem("business_logo", newLogo || fallbackCompanyLogo)
+        } else if (selectedImage?.file === null) {
+          localStorage.setItem("business_logo", fallbackCompanyLogo)
+        } else {
+          // No change → keep existing
+          if (!existingLogo) {
+            localStorage.setItem("business_logo", fallbackCompanyLogo)
+          }
         }
-        if (newFavicon) {
-          localStorage.setItem('business_favicon', newFavicon);
+
+        // ✅ FAVICON HANDLING
+        if (selectedFavicon?.file) {
+          // New favicon uploaded → replace
+          localStorage.setItem("business_favicon", newFavicon || fallbackFavicon)
+        } else if (selectedFavicon?.file === null) {
+          // Favicon removed → set fallback
+          localStorage.setItem("business_favicon", fallbackFavicon)
+        } else {
+          // No change → keep existing
+          if (!existingFavicon) {
+            localStorage.setItem("business_favicon", fallbackFavicon)
+          }
         }
       }
 

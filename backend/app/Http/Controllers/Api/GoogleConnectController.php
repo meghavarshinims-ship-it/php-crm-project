@@ -183,7 +183,7 @@ class GoogleConnectController extends Controller
             
             $from = $stateData['from'] ?? 'media-storage';
             if ($from === 'integrations') {
-                $url = $reseller_url . "/$tenantIdentifier/integrations";
+                $url = $reseller_url . "/$tenantIdentifier/integrations?status=success&provider=google_drive";
             } else {
                 $url = $reseller_url . "/$tenantIdentifier/media-storage/google-drive/home";
             }

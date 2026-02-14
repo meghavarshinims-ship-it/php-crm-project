@@ -16,7 +16,7 @@ function useInView(options?: IntersectionObserverInit) {
   const ref = useRef<HTMLDivElement>(null)
 
   const optionsRef = useRef(options)
-  
+
   useEffect(() => {
     optionsRef.current = options
   }, [options])
@@ -68,7 +68,7 @@ export const FilesSection = ({
   }, [inView, hasMore, isLoadingMore, onLoadMore])
 
 
-  const handleCopyLink = async (url:string) => {
+  const handleCopyLink = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url as string)
       toast.success(t("assets.link_copied"), { duration: 2000 })
@@ -84,9 +84,9 @@ export const FilesSection = ({
   return (
     <section>
       {/* Header with title left and toggle right */}
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-semibold">
-          {isTrashEnabled ? t("common.trash") :  t("assets.files")}
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-bold text-gray-800">
+          {isTrashEnabled ? t("common.trash") : t("assets.files")}
         </h2>
 
         <ToggleGroup
@@ -95,12 +95,12 @@ export const FilesSection = ({
           onValueChange={(value) =>
             value && onViewModeChange(value as 'grid' | 'list')
           }
-          className="overflow-hidden rounded-2xl shadow-sm"
+          className="overflow-hidden rounded-xl shadow-md border border-gray-200"
         >
           <ToggleGroupItem
             value="list"
             aria-label="List view"
-            className={clsx('px-4 py-2 text-muted-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground transition', viewMode === 'list' && 'bg-primary')}
+            className={clsx('px-4 py-2.5 text-muted-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground transition-all duration-200', viewMode === 'list' && 'bg-primary')}
           >
             <List className="h-4 w-4" />
           </ToggleGroupItem>
@@ -108,14 +108,14 @@ export const FilesSection = ({
           <ToggleGroupItem
             value="grid"
             aria-label="Grid view"
-            className={clsx('px-4 py-2 text-muted-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground transition', viewMode === 'grid' && 'bg-primary')}
+            className={clsx('px-4 py-2.5 text-muted-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground transition-all duration-200', viewMode === 'grid' && 'bg-primary')}
           >
             <Grid3X3 className="h-4 w-4" />
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
 
-   
+
       {viewMode === 'list' ? (
         <FilesTable files={files} isTrashEnabled={isTrashEnabled} onCopyLink={handleCopyLink} />
       ) : files.length === 0 ? (
@@ -138,11 +138,11 @@ export const FilesSection = ({
           ))}
         </div>
       )}
-      
+
       {/* Infinite Scroll Trigger */}
       {(hasMore || isLoadingMore) && (
         <div ref={ref} className="flex justify-center p-4 w-full">
-           {isLoadingMore && <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />}
+          {isLoadingMore && <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />}
         </div>
       )}
     </section>

@@ -455,11 +455,23 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                 const newlyAddedStages = stages.filter(s => s.isNew);
 
                 finalStagesPayload = [
-                    ...existingStages.map(s => ({ id: s.id, name: s.name.trim() })),
-                    ...newlyAddedStages.map(s => ({ id: 0, name: s.name.trim() }))
+                    ...existingStages.map((s, index) => ({
+                        id: s.id,
+                        name: s.name.trim(),
+                        order: index + 1
+                    })),
+                    ...newlyAddedStages.map((s, index) => ({
+                        id: 0,
+                        name: s.name.trim(),
+                        order: existingStages.length + index + 1
+                    }))
                 ];
             } else {
-                finalStagesPayload = stages.map(s => s.name.trim());
+                // For create mode, stages can be either strings or objects with order
+                finalStagesPayload = stages.map((s, index) => ({
+                    name: s.name.trim(),
+                    order: index + 1
+                }));
             }
         } else {
             // setupMode === 'copy' && !allowEditingAfterCopy
@@ -467,12 +479,16 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             const filteredTemplateStages = templateStages.filter(s => selectedStageIds.has(s.id));
             if (isEdit) {
                 // These are newly copied stages for an existing pipeline, so they are new (id: 0)
-                finalStagesPayload = filteredTemplateStages.map(s => ({
+                finalStagesPayload = filteredTemplateStages.map((s, index) => ({
                     id: 0,
-                    name: s.name.trim()
+                    name: s.name.trim(),
+                    order: index + 1
                 }));
             } else {
-                finalStagesPayload = filteredTemplateStages.map(s => s.name.trim());
+                finalStagesPayload = filteredTemplateStages.map((s, index) => ({
+                    name: s.name.trim(),
+                    order: index + 1
+                }));
             }
         }
 
@@ -782,20 +798,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                             checked={allowEditingAfterCopy}
                                             onCheckedChange={(val) => {
                                                 const checked = !!val;
-                                            setAllowEditingAfterCopy(checked);
-                                            if (checked && templatePipelineId && templateStages.length > 0) {
-                                                // Immediately sync if template is already loaded
-                                                setStages(templateStages.filter(s => selectedStageIds.has(s.id)).map((s, idx) => ({
-                                                    id: s.id,
-                                                    name: s.name,
-                                                    hidePie: false,
-                                                    hideFunnel: false,
-                                                    isInitial: idx === 0,
-                                                    isNew: true
-                                                })));
-                                            }
-                                        }}
-                                    />
+                                                setAllowEditingAfterCopy(checked);
+                                                if (checked && templatePipelineId && templateStages.length > 0) {
+                                                    // Immediately sync if template is already loaded
+                                                    setStages(templateStages.filter(s => selectedStageIds.has(s.id)).map((s, idx) => ({
+                                                        id: s.id,
+                                                        name: s.name,
+                                                        hidePie: false,
+                                                        hideFunnel: false,
+                                                        isInitial: idx === 0,
+                                                        isNew: true
+                                                    })));
+                                                }
+                                            }}
+                                        />
                                         <Label htmlFor="allow-edit" className="text-xs font-normal cursor-pointer select-none">
                                             {t("opportunity.add_opportunity.allow_editing_after_copy")}
                                         </Label>
@@ -813,6 +829,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                 resetForm();
                                 navigate({ to: `/${identifier}/opportunities` });
                             }}
+                            disabled={loading}
                             className=""
                         >
                             {t("common.cancel")}
@@ -820,7 +837,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
                         <Button
                             onClick={() => handleSubmit()}
-                            disabled={loading}
+                            disabled={loading || checkingName || !!duplicateNameError}
                             className="bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)"
                         >
                             {loading ? (
