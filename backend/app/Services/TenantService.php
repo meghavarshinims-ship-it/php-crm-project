@@ -831,6 +831,71 @@ public function updateCompany(Company $company, array $companyData): array
         }
     }
 
+    /**
+     * Create tenant database for an existing company (email verification flow)
+     * This is used after email verification to create the workspace
+     */
+    public function createTenantForExistingCompany(Company $company, array $employeeData): array
+    {
+        try {
+            // Ensure company has database record
+            if (!$company->database) {
+                // Create database record if it doesn't exist
+                $databaseName = $this->generateDatabaseName($company->identifier);
+                
+                // Create database via cPanel or direct MySQL
+                $this->databaseService->createDatabase($databaseName);
+                
+                // Store database configuration
+                $database = CompanyDatabase::create([
+                    'company_id' => $company->id,
+                    'database_name' => $databaseName,
+                    'host' => config('database.connections.mysql.host'),
+                    'port' => config('database.connections.mysql.port'),
+                    'username' => config('database.connections.mysql.username'),
+                    'password' => config('database.connections.mysql.password'),
+                ]);
+                
+                // Update company with database name
+                $company->database_name = $databaseName;
+                $company->save();
+                
+                // Reload company with database relationship
+                $company->load('database');
+            }
+            
+            // Prepare user data for tenant creation
+            $userData = [
+                'name' => $employeeData['first_name'],
+                'email' => $employeeData['work_email'],
+                'password' => $employeeData['password'], // This should be the plain password, will be hashed in setupTenantDatabaseSeparately
+            ];
+            
+            // Setup tenant database and create employee
+            $employee = $this->setupTenantDatabaseSeparately($company, $userData, $employeeData);
+            
+            Log::info('Tenant created for existing company', [
+                'company_id' => $company->id,
+                'database_name' => $company->database_name,
+                'employee_id' => $employee->id,
+            ]);
+            
+            return [
+                'company' => $company->fresh(),
+                'employee' => $employee,
+            ];
+            
+        } catch (Exception $e) {
+            Log::error('Failed to create tenant for existing company', [
+                'company_id' => $company->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            throw new Exception('Failed to create workspace: ' . $e->getMessage());
+        }
+    }
+
     protected function setupTenantDatabaseSeparately(Company $company, array $userData, array $employeeData)
     {
         // Setup tenant database connection

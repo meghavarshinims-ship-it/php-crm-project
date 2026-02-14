@@ -114,11 +114,74 @@ class CompanyController extends Controller
  
     public function validateRegistration(CompanyRegistrationRequest $request): JsonResponse
     {
-        // If we reach here, validation has passed
-        return response()->json([
-            'valid' => true,
-            'message' => 'Validation successful'
-        ]);
+        try {
+            $request->merge(['timezone_id' => null]);
+            $companyData = $request->only(['name', 'email', 'phone', 'address', 'identifier', 'country_code', 'category_id', 'crm_type']);
+                
+                // Get IP and location details
+                $ip = $request->ip();
+                if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.')) {
+                    try {
+                        // Reduce timeout to 2 seconds to fail faster
+                        $ipResponse = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(2)->get('https://api.ipify.org?format=json');
+                        if ($ipResponse->ok()) {
+                            $ip = $ipResponse->json()['ip'] ?? $ip;
+                        } else {
+                            // Fallback if service returns non-200
+                            $ip = '127.0.0.1';
+                        }
+                    } catch (\Exception $e) {
+                        // Log warning but continue registration
+                        Log::warning('Failed to fetch external IP during registration: ' . $e->getMessage());
+                        // Fallback to localhost or request IP
+                        $ip = '127.0.0.1';
+                    }
+                }
+
+                $locationDetails = getLocationDetailsBasesOnIP($ip);
+                
+                if ($locationDetails) {
+                    $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
+                    if (!$timezone) {
+                        $timezone = Timezone::where('name', 'UTC')->first();
+                    }
+                    $companyData['timezone_id'] = $timezone->id ?? NULL;
+                }
+
+                // Set company status to pending (not active yet)
+                $companyData['status'] = 'inactive';
+                $companyData['email_verified_at'] = null;
+                $slug = Str::slug($companyData['name']);
+                $companyData['slug'] = $slug;
+                // Create company record ONLY (no tenant database yet)
+                $company = \App\Models\Company::create($companyData);
+
+                // Generate and store verification token
+                $verification = \App\Models\EmailVerification::createForCompany($company->id, 48);
+
+                // Send activation email
+                \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
+
+                Log::info('Company registered with email verification', [
+                    'company_id' => $company->id,
+                    'company_email' => $company->email,
+                ]);
+
+            // Validate the request data
+            // If we reach here, validation has passed
+            return response()->json([
+                'valid' => true,
+                'message' => 'Validation successful'
+            ]);
+        } catch (\Exception $e) {
+            // Log warning but continue registration
+            Log::warning('Failed to fetch external IP during registration: ' . $e->getMessage());
+            return response()->json([
+                'valid' => false,
+                'message' => $e
+            ]);         
+        } 
+
     }
 
     public function checkIdentifier(string $identifier): JsonResponse
@@ -129,6 +192,276 @@ class CompanyController extends Controller
             'available' => !$exists,
             'identifier' => $identifier
         ]);
+    }
+ 
+    /**
+     * Register company with email verification (NEW FLOW)
+     * Step 1: Create company with pending status and send activation email
+     */
+    public function registerWithEmailVerification(CompanyRegistrationRequest $request): JsonResponse
+    {
+        try {
+            $request->merge(['timezone_id' => null]);
+            $companyData = $request->only(['name', 'email', 'phone', 'address', 'identifier', 'country_code', 'category_id', 'crm_type']);
+            
+            // Get IP and location details
+            $ip = $request->ip();
+            if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.')) {
+                try {
+                    // Reduce timeout to 2 seconds to fail faster
+                    $ipResponse = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(2)->get('https://api.ipify.org?format=json');
+                    if ($ipResponse->ok()) {
+                        $ip = $ipResponse->json()['ip'] ?? $ip;
+                    } else {
+                        // Fallback if service returns non-200
+                        $ip = '127.0.0.1';
+                    }
+                } catch (\Exception $e) {
+                    // Log warning but continue registration
+                    Log::warning('Failed to fetch external IP during registration: ' . $e->getMessage());
+                    // Fallback to localhost or request IP
+                    $ip = '127.0.0.1';
+                }
+            }
+
+            $locationDetails = getLocationDetailsBasesOnIP($ip);
+            
+            if ($locationDetails) {
+                $timezone = Timezone::where('name', $locationDetails['timezone'])->first();
+                if (!$timezone) {
+                    $timezone = Timezone::where('name', 'UTC')->first();
+                }
+                $companyData['timezone_id'] = $timezone->id ?? NULL;
+            }
+
+            // Set company status to pending (not active yet)
+            $companyData['status'] = 'inactive';
+            $companyData['email_verified_at'] = null;
+            $slug = Str::slug($companyData['name']);
+            $companyData['slug'] = $slug;
+            // Create company record ONLY (no tenant database yet)
+            $company = \App\Models\Company::create($companyData);
+
+            // Generate and store verification token
+            $verification = \App\Models\EmailVerification::createForCompany($company->id, 48);
+
+            // Send activation email
+            \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
+
+            Log::info('Company registered with email verification', [
+                'company_id' => $company->id,
+                'company_email' => $company->email,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Activation email sent. Please check your inbox to verify your email address.',
+                'data' => [
+                    'company' => [
+                        'id' => $company->id,
+                        'name' => $company->name,
+                        'email' => $company->email,
+                        'status' => $company->status,
+                        'email_verified_at' => $company->email_verified_at,
+                    ],
+                    'verification_sent' => true,
+                    'expires_in_hours' => 48,
+                ]
+            ], 201);
+
+        } catch (Exception $e) {
+            Log::error('Company registration with email verification failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Company registration failed',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Activate account via email verification token
+     * Step 2: Validate token and mark email as verified
+     */
+    public function activateAccount(Request $request): JsonResponse
+    {
+        try {
+            $token = $request->input('token');
+
+            if (!$token) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Activation token is required',
+                ], 400);
+            }
+
+            // Find and validate token
+            $verification = \App\Models\EmailVerification::findValidToken($token);
+
+            if (!$verification) {
+                // Check if token exists but expired
+                $expiredVerification = \App\Models\EmailVerification::where('token', $token)->first();
+                
+                if ($expiredVerification) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Activation link has expired.',
+                        'error_code' => 'TOKEN_EXPIRED',
+                        'data' => [
+                            'can_resend' => true,
+                            'company_email' => $expiredVerification->company->email ?? null,
+                        ]
+                    ], 410);
+                }
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid activation token',
+                    'error_code' => 'INVALID_TOKEN',
+                ], 404);
+            }
+
+            // Get company
+            $company = $verification->company;
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found',
+                ], 404);
+            }
+
+            // Check if already verified
+            if ($company->email_verified_at) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Email already verified. You can proceed to create your workspace.',
+                    'data' => [
+                        'company' => [
+                            'id' => $company->id,
+                            'email_verified_at' => $company->email_verified_at,
+                            'status' => $company->status,
+                        ],
+                        'redirect_to' => '/create-workspace',
+                        'already_verified' => true,
+                    ]
+                ]);
+            }
+
+            // Mark email as verified
+            $company->email_verified_at = now();
+            $company->status = 'active'; // Changed from 'pending' to 'verified' (not 'active' yet)
+            $company->save();
+
+            // Delete the verification token
+            $verification->delete();
+
+            Log::info('Company email verified successfully', [
+                'company_id' => $company->id,
+                'company_email' => $company->email,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Email verified successfully. You can now create your workspace.',
+                'data' => [
+                    'company' => [
+                        'id' => $company->id,
+                        'name' => $company->name,
+                        'email' => $company->email,
+                        'email_verified_at' => $company->email_verified_at,
+                        'status' => $company->status,
+                    ],
+                    'redirect_to' => '/create-workspace',
+                ]
+            ]);
+
+        } catch (Exception $e) {
+            Log::error('Account activation failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Account activation failed',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Resend activation email
+     */
+    public function resendActivation(Request $request): JsonResponse
+    {
+        try {
+            $email = $request->input('email');
+
+            if (!$email) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Email is required',
+                ], 400);
+            }
+
+            // Find company by email
+            $company = \App\Models\Company::where('email', $email)->first();
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No account found with this email address',
+                ], 404);
+            }
+
+            // Check if already verified
+            if ($company->email_verified_at) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Email already verified. You can proceed to create your workspace.',
+                    'data' => [
+                        'redirect_to' => '/create-workspace',
+                    ]
+                ], 400);
+            }
+
+            // Generate new verification token (this will delete old ones)
+            $verification = \App\Models\EmailVerification::createForCompany($company->id, 48);
+
+            // Send activation email
+            \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
+
+            Log::info('Activation email resent', [
+                'company_id' => $company->id,
+                'company_email' => $company->email,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Activation email resent successfully. Please check your inbox.',
+                'data' => [
+                    'verification_sent' => true,
+                    'expires_in_hours' => 48,
+                ]
+            ]);
+
+        } catch (Exception $e) {
+            Log::error('Resend activation failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to resend activation email',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
  
  
@@ -401,6 +734,115 @@ private function formatFaviconUrl($logoValue): ?string
     \Log::debug('formatLogoUrl: Default conversion', ['path' => $logoValue, 'url' => $logoUrl]);
     return $logoUrl;
 }
+/**
+ * Create workspace after email verification (NEW FLOW)
+ * Step 3: Create tenant database and workspace (requires verified email)
+ */
+public function createWorkspace(Request $request): JsonResponse
+{
+    try {
+        // Validate company_id
+        $companyId = $request->input('company_id');
+        
+        if (!$companyId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Company ID is required',
+            ], 400);
+        }
+
+        // Find company
+        $company = \App\Models\Company::find($companyId);
+
+        if (!$company) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Company not found',
+            ], 404);
+        }
+
+        // Check if email is verified
+        if (!$company->email_verified_at) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Email not verified. Please verify your email before creating workspace.',
+                'error_code' => 'EMAIL_NOT_VERIFIED',
+                'data' => [
+                    'can_resend' => true,
+                    'company_email' => $company->email,
+                ]
+            ], 403);
+        }
+
+        // Check if workspace already created
+        if ($company->status === 'active' && $company->database_name) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Workspace already created for this company.',
+                'data' => [
+                    'redirect_to' => '/sign-in',
+                    'company_url' => $this->tenantService->generateCompanyUrl($company->identifier),
+                ]
+            ], 400);
+        }
+
+        // Prepare employee data
+        $employeeData = [
+            "password" => Hash::make($request->password),
+            "work_email" => $company->email,
+            "username" => $company->identifier,
+            "first_name" => ucfirst(strtolower($request->name ?? $company->name)),
+            "mobile_no" => $company->phone,
+            "job_title" => "CEO",
+            "timezone_id" => $company->timezone_id,
+        ];
+
+        // Create tenant database and employee
+        $result = $this->tenantService->createTenantForExistingCompany($company, $employeeData);
+
+        // Mark company as active
+        $company->status = 'active';
+        $company->save();
+
+        // Send welcome email
+        SendCompanyCreationWelcomeJob::dispatch($result['company'], $result['employee'], $request->password);
+
+        Log::info('Workspace created successfully', [
+            'company_id' => $company->id,
+            'company_email' => $company->email,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Workspace created successfully. Welcome email sent.',
+            'data' => [
+                'company' => [
+                    'id' => $result['company']->id,
+                    'name' => $result['company']->name,
+                    'identifier' => $result['company']->identifier,
+                    'company_url' => $result['company']->identifier_url,
+                    'crm_type' => $result['company']->crm_type,
+                    'status' => $result['company']->status,
+                ],
+                'employee' => $result['employee'],
+                'redirect_to' => '/sign-in',
+            ]
+        ], 201);
+
+    } catch (Exception $e) {
+        Log::error('Workspace creation failed', [
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString(),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Workspace creation failed',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
 /**
  * ✅ Create company record only (without tenant setup)
  */
