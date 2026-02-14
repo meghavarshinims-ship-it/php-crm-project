@@ -155,7 +155,10 @@ class TenantService
     {
         // Generate unique identifiers first
         $slug = Str::slug($companyData['name']);
-        $identifier = $this->generateUniqueSubdomain($companyData['identifier']);
+        // Use existing identifier if company ID exists (already registered), otherwise generate new unique one
+        $identifier = (!empty($companyData['id'])) 
+            ? $companyData['identifier'] 
+            : $this->generateUniqueSubdomain($companyData['identifier']);
         $databaseName = $this->generateDatabaseName($slug);
 
         // Step 1: Create tenant database OUTSIDE transaction first
