@@ -128,10 +128,10 @@ export default function ActivateAccount() {
       toast.loading('Sending activation email...')
       await api.company.resendActivation(companyEmail)
       toast.dismiss()
-      toast.success('Activation email sent! Please check your inbox.')
+      toast.success('Activation email sent! Please check your inbox.', { duration: 3000 })
     } catch (error: any) {
         toast.dismiss()
-      toast.error(error.response?.data?.message || 'Failed to send email.')
+      toast.error(error.response?.data?.message || 'Failed to send email.', { duration: 3000 })
     }
   }
 
@@ -145,29 +145,17 @@ export default function ActivateAccount() {
     setIsCreatingWorkspace(true)
     setProgress(5)
 
-    // Defined progress steps (logic only, UI handles display)
-    const progressSteps = [
-      { progress: 25 },
-      { progress: 50 },
-      { progress: 75 },
-      { progress: 95 }
-    ]
-
-    let currentStep = 0
-    let currentProgress = 5
-
-    // Start progress simulation
+    // Smooth progress simulation (approx 9s to 95%)
     const progressInterval = setInterval(() => {
-      if (currentStep < progressSteps.length) {
-        currentProgress = progressSteps[currentStep].progress
-        setProgress(currentProgress)
-        currentStep++
-      } else {
-         // Cap near 100% until actual completion
-         currentProgress = Math.min(currentProgress + 1, 98)
-         setProgress(currentProgress)
-      }
-    }, 800)
+      setProgress(prev => {
+        if (prev >= 95) {
+           // Slow creep at end (max 99%)
+           return Math.min(prev + 1, 99)
+        }
+        // Linear progression ~ 10% per second (5% per 500ms)
+        return Math.min(prev + 5, 95)
+      })
+    }, 600)
 
     try {
       // Actually call the API
