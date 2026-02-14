@@ -179,6 +179,7 @@ class CompanyController extends Controller
                 $companyData['email_verified_at'] = null;
                 $slug = Str::slug($companyData['name']);
                 $companyData['slug'] = $slug;
+                $companyData['password'] = Hash::make($request->password);
                 // Create company record ONLY (no tenant database yet)
                 $company = \App\Models\Company::create($companyData);
 

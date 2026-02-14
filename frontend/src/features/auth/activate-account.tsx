@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import AuthLayout from './auth-layout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
@@ -135,7 +135,7 @@ export default function ActivateAccount() {
     }
   }
 
-  const handleCreateWorkspace = async () => {
+  const handleCreateWorkspace = useCallback(async () => {
     if (!data?.company?.id) {
        navigate({ to: '/sign-in' })
        return
@@ -176,9 +176,10 @@ export default function ActivateAccount() {
       // Complete the progress
       clearInterval(progressInterval)
       setProgress(100)
-      toast.success('Workspace created successfully!')
+      toast.success('Workspace created successfully! Please login to your account.', { duration: 3000 })
       
       // Delay navigation slightly to show 100%
+
       setTimeout(() => {
         navigate({ to: '/sign-in' })
       }, 1000)
@@ -189,7 +190,17 @@ export default function ActivateAccount() {
       setIsCreatingWorkspace(false) // Revert state so they can try again or see error
       toast.error('Failed to create workspace. Please try again.')
     }
-  }
+  }, [data, navigate])
+
+  /* Auto-start workspace setup after success */
+  useEffect(() => {
+    if (status === 'success' && !isCreatingWorkspace && data?.company?.id) {
+       const timer = setTimeout(() => {
+           handleCreateWorkspace()
+       }, 2000)
+       return () => clearTimeout(timer)
+    }
+  }, [status, isCreatingWorkspace, data, handleCreateWorkspace])
 
   return (
     <AuthLayout>
@@ -228,7 +239,7 @@ export default function ActivateAccount() {
               <SetupStep
                 title="Final security audit"
                 description="Encryption protocols and access controls."
-                status={progress >= 95 ? 'completed' : progress >= 75 ? 'loading' : 'pending'}
+                status={progress === 100 ? 'completed' : progress >= 75 ? 'loading' : 'pending'}
               />
             </div>
 
@@ -272,14 +283,15 @@ export default function ActivateAccount() {
             </CardContent>
             <CardFooter className="flex flex-col gap-3 justify-center pb-8">
                 {status === 'success' && (
-                <Button 
-                    className="w-full" 
-                    size="lg"
-                    onClick={handleCreateWorkspace}
-                >
-                    Go to Login
-                </Button>
-                )}
+              <Button 
+                className="w-full" 
+                size="lg"
+                disabled
+              >
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Workspace setup started...
+              </Button>
+            )}
 
                 {status === 'expired' && (
                 <Button 

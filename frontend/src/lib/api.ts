@@ -61,6 +61,11 @@ export interface RegisterData {
   category_id?: number;
 }
 
+export interface CreateWorkspaceData {
+  company_id: number;
+  [key: string]: any;
+}
+
 export interface ApiErrorResponse {
   success: false
   message: string
@@ -305,6 +310,20 @@ export const api = {
     validateRegistration: (data: any): Promise<AxiosResponse<{ valid: boolean; message: string }>> =>
       // We send the same data structure as the registration endpoint
       axios.post('/validate-company-registration', data),
+
+    // Activate account via token
+    activateAccount: (token: string): Promise<AxiosResponse<any>> =>
+      axios.get(`/companies/activate-account?token=${token}`),
+
+    // Resend activation email
+    resendActivation: (email: string): Promise<AxiosResponse<any>> =>
+      axios.post('/companies/resend-activation', { email }),
+
+    // Create workspace
+    createWorkspace: (data: CreateWorkspaceData): Promise<AxiosResponse<any>> =>
+      // Data contains company_id and potentially other fields. 
+      // Send directly as the body for POST request.
+      axios.post('/companies/register', data),
   },
 
   // ============================================
