@@ -343,8 +343,26 @@ export function SignUpForm({
       setSubdomainAvailable(null)
       setIsSubdomainManuallyEdited(false)
 
+
+        setSubmitStatus({
+            type: 'success',
+            message: `${data.name} has been created successfully! please check your email`
+          })
+
+        toast.success('Registration Successful!', {
+            description: `${data.name} has been created successfully! please check your email`,
+            duration: 4000,
+       })
+
+       setTimeout(() => {
+            router.navigate({
+              to: `/sign-in`,
+              replace: true
+            })
+          }, 4000)
+
       // Start progress simulation
-      setIsLoading(true)
+     /* setIsLoading(true)
       onLoadingChange?.(true)
       onProgressChange?.(5)
 
@@ -406,10 +424,14 @@ export function SignUpForm({
         } else {
           throw new Error(response.data.message || 'Registration failed')
         }
+          
+
+
     } catch (error: any) {
         clearInterval(progressInterval);
         throw error;
-      }
+      }*/
+
     } catch (error: any) {
       const errorMessage = handleApiError(error)
       
