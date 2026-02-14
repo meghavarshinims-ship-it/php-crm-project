@@ -142,7 +142,7 @@ class CompanyController extends Controller
     {
         try {
             $request->merge(['timezone_id' => null]);
-            $companyData = $request->only(['name', 'email', 'phone', 'address', 'identifier', 'country_code', 'category_id', 'crm_type']);
+            $companyData = $request->only(['name', 'email', 'phone', 'address', 'identifier', 'country_code', 'category_id', 'crm_type','password']);
                 
                 // Get IP and location details
                 $ip = $request->ip();
