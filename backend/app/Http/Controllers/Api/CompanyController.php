@@ -32,7 +32,7 @@ class CompanyController extends Controller
         $this->companyService = $companyService;
     }
 
- public function register(CompanyRegistrationRequest $request): JsonResponse
+    public function register(Request $request): JsonResponse
     {
         try {
        
@@ -43,7 +43,27 @@ class CompanyController extends Controller
             // }
  
             $request->merge(['timezone_id' => null]);
+            
+
+            $company = \App\Models\Company::where('id', $request->company_id)->first();
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No account found with this details',
+                ], 404);
+            }
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'category_id', 'crm_type']);
+            $companyData = array(
+                'id' => $company->id,
+                'name' => $company->name,
+                'email' => $company->email,
+                'phone' => $company->phone,
+                'identifier' => $company->identifier,
+                'country_code' => $company->country_code,
+                'category_id' => $company->category_id,
+                'crm_type' => $company->crm_type
+            );
             $ip = $request->ip();
           //  \Log::error('Company creation failed: ' . $companyData);
             // Handle localhost or LAN IPs
@@ -59,13 +79,19 @@ class CompanyController extends Controller
  
             $locationDetails = getLocationDetailsBasesOnIP($ip);
  
-            $userData = $request->only(['name', 'email', 'password']);
+            // $userData = $request->only(['name', 'email', 'password']);
+            $userData = array(
+                'name' => $company->name,
+                'email' => $company->email,
+                'password' => $company->password
+            );
+
             $employeeData = [
-                "password" => Hash::make($request->password),
-                "work_email" => $request->email,
-                "username" => $request->identifier,
-                "first_name" => ucfirst(strtolower($request->name)),
-                "mobile_no" => $request->phone,
+                "password" => $company->password,
+                "work_email" => $company->email,
+                "username" => $company->identifier,
+                "first_name" => ucfirst(strtolower($company->name)),
+                "mobile_no" => $company->phone,
                 "job_title" => "CEO"
             ];
             if ($locationDetails) {

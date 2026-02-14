@@ -185,22 +185,30 @@ class TenantService
 
             // Step 1: Create company - use the actual database name returned from service
             $actualDatabaseName = $dbCredentials['database'] ?? $databaseName;
+            $companyPayload = [
+                'name'          => $companyData['name'],
+                'slug'          => $slug,
+                'identifier'    => $identifier,
+                'database_name' => $actualDatabaseName,
+                'email'         => $companyData['email'],
+                'phone'         => $companyData['phone'] ?? null,
+                'address'       => $companyData['address'] ?? null,
+                'status'        => 'active',
+                'country_code'  => $companyData['country_code'] ?? null,
+                'crm_type'      => $companyData['crm_type'] ?? null,
+                'category_id'   => $companyData['category_id'] ?? null,
+                'timezone_id'   => $companyData['timezone_id'] ?? null,
+            ];
 
-            $company = Company::on('mysql')->create([
-                'name' => $companyData['name'],
-                'slug' => $slug,
-                'identifier' => $identifier,
-                'database_name' => $actualDatabaseName, // Use the full database name with prefix if production
-                'email' => $companyData['email'],
-                'phone' => $companyData['phone'] ?? null,
-                'address' => $companyData['address'] ?? null,
-                'status' => 'active',
-                "country_code" => $companyData['country_code'] ?? null,
-                "crm_type" => $companyData['crm_type'] ?? null,
-                "category_id" => $companyData['category_id'] ?? null,
-                "timezone_id" => $companyData['timezone_id'] ?? null,
-            ]);
-
+            // Step 2: Create or Update Company
+            if (!empty($companyData['id'])) {
+                $company = Company::on('mysql')->updateOrCreate(
+                    ['id' => $companyData['id']], // condition
+                    $companyPayload               // values
+                );
+            } else {
+                $company = Company::on('mysql')->create($companyPayload);
+            }
             // Call Gotincite API
             $gotincite = $this->registerOnGotincite($company);
 
