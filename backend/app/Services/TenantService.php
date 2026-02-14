@@ -250,13 +250,18 @@ class TenantService
                 throw $e;
             }
 
+
             // Step 3: Create parent user
             try {
+                // If company ID exists, password should already be hashed
+                $password = !empty($companyData['id']) ? $userData['password'] : Hash::make($userData['password']);
+                $action_type = !empty($companyData['id']) ? 'update' : 'create';
+
                 $parentUser = User::on('mysql')->create([
                     'company_id' => $company->id,
                     'name' => $userData['name'],
                     'email' => $userData['email'],
-                    'password' => Hash::make($userData['password']),
+                    'password' => $password,
                     'role' => 'super_admin',
                     'is_active' => true
                 ]);
@@ -275,7 +280,7 @@ class TenantService
 
         // Step 2: Setup tenant database OUTSIDE transaction (after company is created)
         try {
-            $employee = $this->setupTenantDatabaseSeparately($result['company'], $result['userData'], $employeeData);
+            $employee = $this->setupTenantDatabaseSeparately($result['company'], $result['userData'], $employeeData, $action_type);
 
         } catch (Exception $e) {
             \Log::error('Step 2 failed OUTSIDE transaction: ' . $e->getMessage());
@@ -883,7 +888,7 @@ public function updateCompany(Company $company, array $companyData): array
             ];
             
             // Setup tenant database and create employee
-            $employee = $this->setupTenantDatabaseSeparately($company, $userData, $employeeData);
+            $employee = $this->setupTenantDatabaseSeparately($company, $userData, $employeeData, 'update');
             
             Log::info('Tenant created for existing company', [
                 'company_id' => $company->id,
@@ -907,7 +912,7 @@ public function updateCompany(Company $company, array $companyData): array
         }
     }
 
-    protected function setupTenantDatabaseSeparately(Company $company, array $userData, array $employeeData)
+    protected function setupTenantDatabaseSeparately(Company $company, array $userData, array $employeeData, string $action_type = 'create')
     {
         // Setup tenant database connection
         $this->configureTenantConnection($company);
@@ -956,7 +961,7 @@ public function updateCompany(Company $company, array $companyData): array
                 $tenantConnection->table('users')->insert([
                     'name' => $userData['name'],
                     'email' => $userData['email'],
-                    'password' => Hash::make($userData['password']),
+                    'password' => ($action_type === 'create') ? Hash::make($userData['password']) : $userData['password'],
                     'role_id' => $role->id,
                     'is_active' => true,
                     'created_at' => now(),
