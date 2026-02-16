@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const SetupStep = ({
   title,
@@ -99,11 +100,10 @@ export default function SignUp() {
     );
   }
 
-
+  usePageTitle('Create Account', 'Arches CRM')
   return (
     <AuthLayout>
       <Helmet>
-        <title>Create Account – Arches CRM</title>
         <meta name="description" content="Create your Arches CRM workspace and start managing leads, clients, and workflows in minutes." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://app.archescrm.com/sign-up" />
