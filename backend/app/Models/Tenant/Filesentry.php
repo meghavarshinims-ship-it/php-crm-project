@@ -32,6 +32,7 @@ class Filesentry extends Model
     public static function register($username, $email, $password, $identifier, $user_id = 1, $shouldEncrypt = true)
     {
         
+        $password = "archesconstructioncrm@987";
         
         $url = config("services.filesentry.url") . "/api/signup";
 
@@ -57,9 +58,7 @@ class Filesentry extends Model
             ]
         ]);
 
-        $encryptedPassword = $shouldEncrypt ? encrypt($password) : $password;
-
-        $encryptedPassword = encrypt("archesconstructioncrm@987");
+        $encryptedPassword = encrypt($password);
 
 
         Log::info('Filesentry Registration Raw Response', [
