@@ -38,7 +38,7 @@ class TestTenantSetup extends Command
             'identifier' => $identifier,
             'country_code' => 'US',
             'crm_type' => 'sales',
-            'password' => 'password123', // Will be hashed by service if needed or handled
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'), // Hashed as requested
             'category_id' => 1,
              'address' => '123 Test St, Test City, TS 12345'
         ];
@@ -47,13 +47,13 @@ class TestTenantSetup extends Command
         $userData = [
             'name' => "Admin $identifier",
             'email' => "$identifier@example.com",
-            'password' => 'password123'
+            'password' => \Illuminate\Support\Facades\Hash::make('password123'), // Hashed as requested
         ];
 
         // Mock data for employee
         $employeeData = [
             'username' => $identifier, // Simple username
-             'password' => 'password123',
+             'password' => \Illuminate\Support\Facades\Hash::make('password123'), // Hashed as requested
              'work_email' => "$identifier@example.com",
              'first_name' => 'Test',
              'last_name' => 'Admin',
