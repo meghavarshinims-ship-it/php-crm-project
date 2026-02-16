@@ -220,6 +220,40 @@ class CompanyController extends Controller
             'identifier' => $identifier
         ]);
     }
+
+    public function checkEmail(Request $request): JsonResponse
+    {
+        $email = $request->input('email');
+        if (!$email) {
+            return response()->json(['available' => false, 'message' => 'Email is required'], 400);
+        }
+
+        // Check companies, users, and employees
+        $existsCompany = \App\Models\Company::where('email', $email)->exists();
+        $existsEmployee = \App\Models\MasterEmployee::where('work_email', $email)->exists();
+
+        $available = !($existsCompany || $existsEmployee);
+
+        return response()->json([
+            'available' => $available,
+            'email' => $email
+        ]);
+    }
+
+    public function checkName(Request $request): JsonResponse
+    {
+        $name = $request->input('name');
+        if (!$name) {
+            return response()->json(['available' => false, 'message' => 'Company name is required'], 400);
+        }
+
+        $exists = \App\Models\Company::where('name', $name)->exists();
+
+        return response()->json([
+            'available' => !$exists,
+            'name' => $name
+        ]);
+    }
  
     /**
      * Register company with email verification (NEW FLOW)
