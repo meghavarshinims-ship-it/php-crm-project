@@ -155,8 +155,12 @@ class TenantService
     {
         // Generate unique identifiers first
         $slug = Str::slug($companyData['name']);
-        $identifier = $this->generateUniqueSubdomain($companyData['identifier']);
+        // Use existing identifier if company ID exists (already registered), otherwise generate new unique one
+        $identifier = (!empty($companyData['id'])) 
+            ? $companyData['identifier'] 
+            : $this->generateUniqueSubdomain($companyData['identifier']);
         $databaseName = $this->generateDatabaseName($slug);
+         $action_type = !empty($companyData['id']) ? 'update' : 'create';
 
         // Step 1: Create tenant database OUTSIDE transaction first
         try {
@@ -185,22 +189,30 @@ class TenantService
 
             // Step 1: Create company - use the actual database name returned from service
             $actualDatabaseName = $dbCredentials['database'] ?? $databaseName;
+            $companyPayload = [
+                'name'          => $companyData['name'],
+                'slug'          => $slug,
+                'identifier'    => $identifier,
+                'database_name' => $actualDatabaseName,
+                'email'         => $companyData['email'],
+                'phone'         => $companyData['phone'] ?? null,
+                'address'       => $companyData['address'] ?? null,
+                'status'        => 'active',
+                'country_code'  => $companyData['country_code'] ?? null,
+                'crm_type'      => $companyData['crm_type'] ?? null,
+                'category_id'   => $companyData['category_id'] ?? null,
+                'timezone_id'   => $companyData['timezone_id'] ?? null,
+            ];
 
-            $company = Company::on('mysql')->create([
-                'name' => $companyData['name'],
-                'slug' => $slug,
-                'identifier' => $identifier,
-                'database_name' => $actualDatabaseName, // Use the full database name with prefix if production
-                'email' => $companyData['email'],
-                'phone' => $companyData['phone'] ?? null,
-                'address' => $companyData['address'] ?? null,
-                'status' => 'active',
-                "country_code" => $companyData['country_code'] ?? null,
-                "crm_type" => $companyData['crm_type'] ?? null,
-                "category_id" => $companyData['category_id'] ?? null,
-                "timezone_id" => $companyData['timezone_id'] ?? null,
-            ]);
-
+            // Step 2: Create or Update Company
+            if (!empty($companyData['id'])) {
+                $company = Company::on('mysql')->updateOrCreate(
+                    ['id' => $companyData['id']], // condition
+                    $companyPayload               // values
+                );
+            } else {
+                $company = Company::on('mysql')->create($companyPayload);
+            }
             // Call Gotincite API
             $gotincite = $this->registerOnGotincite($company);
 
@@ -239,13 +251,18 @@ class TenantService
                 throw $e;
             }
 
+
             // Step 3: Create parent user
             try {
+                // If company ID exists, password should already be hashed
+                $password = !empty($companyData['id']) ? $userData['password'] : Hash::make($userData['password']);
+               
+
                 $parentUser = User::on('mysql')->create([
                     'company_id' => $company->id,
                     'name' => $userData['name'],
                     'email' => $userData['email'],
-                    'password' => Hash::make($userData['password']),
+                    'password' => $password,
                     'role' => 'super_admin',
                     'is_active' => true
                 ]);
@@ -264,7 +281,7 @@ class TenantService
 
         // Step 2: Setup tenant database OUTSIDE transaction (after company is created)
         try {
-            $employee = $this->setupTenantDatabaseSeparately($result['company'], $result['userData'], $employeeData);
+            $employee = $this->setupTenantDatabaseSeparately($result['company'], $result['userData'], $employeeData, $action_type);
 
         } catch (Exception $e) {
             \Log::error('Step 2 failed OUTSIDE transaction: ' . $e->getMessage());
@@ -831,7 +848,72 @@ public function updateCompany(Company $company, array $companyData): array
         }
     }
 
-    protected function setupTenantDatabaseSeparately(Company $company, array $userData, array $employeeData)
+    /**
+     * Create tenant database for an existing company (email verification flow)
+     * This is used after email verification to create the workspace
+     */
+    public function createTenantForExistingCompany(Company $company, array $employeeData): array
+    {
+        try {
+            // Ensure company has database record
+            if (!$company->database) {
+                // Create database record if it doesn't exist
+                $databaseName = $this->generateDatabaseName($company->identifier);
+                
+                // Create database via cPanel or direct MySQL
+                $this->databaseService->createDatabase($databaseName);
+                
+                // Store database configuration
+                $database = CompanyDatabase::create([
+                    'company_id' => $company->id,
+                    'database_name' => $databaseName,
+                    'host' => config('database.connections.mysql.host'),
+                    'port' => config('database.connections.mysql.port'),
+                    'username' => config('database.connections.mysql.username'),
+                    'password' => config('database.connections.mysql.password'),
+                ]);
+                
+                // Update company with database name
+                $company->database_name = $databaseName;
+                $company->save();
+                
+                // Reload company with database relationship
+                $company->load('database');
+            }
+            
+            // Prepare user data for tenant creation
+            $userData = [
+                'name' => $employeeData['first_name'],
+                'email' => $employeeData['work_email'],
+                'password' => $employeeData['password'], // This should be the plain password, will be hashed in setupTenantDatabaseSeparately
+            ];
+            
+            // Setup tenant database and create employee
+            $employee = $this->setupTenantDatabaseSeparately($company, $userData, $employeeData, 'update');
+            
+            Log::info('Tenant created for existing company', [
+                'company_id' => $company->id,
+                'database_name' => $company->database_name,
+                'employee_id' => $employee->id,
+            ]);
+            
+            return [
+                'company' => $company->fresh(),
+                'employee' => $employee,
+            ];
+            
+        } catch (Exception $e) {
+            Log::error('Failed to create tenant for existing company', [
+                'company_id' => $company->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            
+            throw new Exception('Failed to create workspace: ' . $e->getMessage());
+        }
+    }
+
+    protected function setupTenantDatabaseSeparately(Company $company, array $userData, array $employeeData, string $action_type = 'create')
     {
         // Setup tenant database connection
         $this->configureTenantConnection($company);
@@ -847,7 +929,7 @@ public function updateCompany(Company $company, array $companyData): array
             $tenantConnection = $this->createFreshTenantConnection($company);
 
             // Use the fresh connection for all tenant operations
-            $employee = $tenantConnection->transaction(function () use ($userData, $tenantConnection, $company, $employeeData) {
+            $employee = $tenantConnection->transaction(function () use ($userData, $tenantConnection, $company, $employeeData, $action_type) {
 
                 //Create company data in data
                 DB::connection('tenant')->table('companies')->insert([
@@ -880,7 +962,7 @@ public function updateCompany(Company $company, array $companyData): array
                 $tenantConnection->table('users')->insert([
                     'name' => $userData['name'],
                     'email' => $userData['email'],
-                    'password' => Hash::make($userData['password']),
+                    'password' => ($action_type === 'create') ? Hash::make($userData['password']) : $userData['password'],
                     'role_id' => $role->id,
                     'is_active' => true,
                     'created_at' => now(),

@@ -1425,6 +1425,27 @@ export function GoogleDriveConnect() {
 
     useEffect(() => {
         fetchStatus()
+
+        const urlParams = new URLSearchParams(window.location.search)
+        const status = urlParams.get('status')
+        const provider = urlParams.get('provider')
+
+        if (status === 'success' && provider === 'google_drive') {
+            if (window.opener) {
+                window.opener.postMessage('google_drive_connected', window.location.origin)
+                window.close()
+            }
+        }
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'google_drive_connected') {
+                fetchStatus()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
+            }
+        }
+
+        window.addEventListener('message', handleMessage)
+        return () => window.removeEventListener('message', handleMessage)
     }, [])
 
     const handleConnect = async () => {
@@ -1494,6 +1515,27 @@ export function DropboxConnect() {
 
     useEffect(() => {
         fetchStatus()
+
+        const urlParams = new URLSearchParams(window.location.search)
+        const status = urlParams.get('status')
+        const provider = urlParams.get('provider')
+
+        if (status === 'success' && provider === 'dropbox') {
+            if (window.opener) {
+                window.opener.postMessage('dropbox_connected', window.location.origin)
+                window.close()
+            }
+        }
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'dropbox_connected') {
+                fetchStatus()
+                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
+            }
+        }
+
+        window.addEventListener('message', handleMessage)
+        return () => window.removeEventListener('message', handleMessage)
     }, [])
 
     const handleConnect = async () => {

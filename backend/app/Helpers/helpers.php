@@ -933,7 +933,7 @@ function getLocationDetailsBasesOnIP($ip)
     ];
 
     try {
-        $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}?fields=status,message,country,countryCode,regionName,city,lat,lon,timezone");
+        $response = \Illuminate\Support\Facades\Http::timeout(2)->get("http://ip-api.com/json/{$ip}?fields=status,message,country,countryCode,regionName,city,lat,lon,timezone");
 
         if ($response->successful()) {
             $data = $response->json();

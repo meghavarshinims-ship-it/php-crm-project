@@ -201,6 +201,12 @@ Route::prefix('v1')->group(function () {
     Route::post('/validate-company-registration', [CompanyController::class, 'validateRegistration']);
     Route::get('/companies', [CompanyController::class, 'list']);
 
+    // Email Verification Flow (NEW)
+    Route::post('/companies/register-with-verification', [CompanyController::class, 'registerWithEmailVerification']);
+    Route::get('/companies/activate-account', [CompanyController::class, 'activateAccount']);
+    Route::post('/companies/resend-activation', [CompanyController::class, 'resendActivation']);
+    Route::post('/companies/create-workspace', [CompanyController::class, 'createWorkspace']);
+
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
