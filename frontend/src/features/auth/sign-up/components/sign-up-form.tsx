@@ -69,9 +69,9 @@ const formSchema = z
   })
   .refine((data) => {
     const cleaned = data.phone.replace(/\D/g, '')
-    return cleaned.length >= 10 && cleaned.length <= 15
+    return cleaned.length >= 7 && cleaned.length <= 15
   }, {
-    message: 'Please enter a valid phone number',
+    message: 'Please enter a valid phone number (7 to 15 digits)',
     path: ['phone'],
   })
 
@@ -104,7 +104,7 @@ export function SignUpForm({
   }>({ type: null, message: '' })
   const [_subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
   const [isSubdomainManuallyEdited, setIsSubdomainManuallyEdited] = useState(false)
-  const [phoneValue, setPhoneValue] = useState('')
+
   const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91')
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
@@ -164,16 +164,11 @@ export function SignUpForm({
 
 
 
-  useEffect(() => {
-    setPhoneValue(form.getValues('phone') || '')
-  }, [form])
 
-  useEffect(() => {
-    form.setValue('phone', phoneValue, { shouldValidate: true })
-  }, [phoneValue, form])
 
   const watchCompanyName = form.watch('name')
   const watchSubdomain = form.watch('identifier')
+  const watchEmail = form.watch('email')
 
   // Re-validate / clear confirm-password errors when password changes
   const watchPassword = form.watch('password')
@@ -188,6 +183,54 @@ export function SignUpForm({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchPassword])
+
+  // Debounce check for company name availability
+  useEffect(() => {
+    if (!watchCompanyName || watchCompanyName.length < 2) return
+
+    const timeoutId = setTimeout(async () => {
+      try {
+        const res = await api.company.checkName(watchCompanyName)
+        if (!res.data.available) {
+          form.setError('name', {
+            type: 'manual',
+            message: 'Company name has already in use'
+          })
+        } else {
+          form.clearErrors('name')
+        }
+      } catch (_error) {
+        // ignore error
+      }
+    }, 800)
+
+    return () => clearTimeout(timeoutId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchCompanyName])
+
+  // Debounce check for company email availability
+  useEffect(() => {
+    if (!watchEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(watchEmail)) return
+
+    const timeoutId = setTimeout(async () => {
+      try {
+        const res = await api.company.checkEmail(watchEmail)
+        if (!res.data.available) {
+          form.setError('email', {
+            type: 'manual',
+            message: 'Company email has already in use'
+          })
+        } else {
+          form.clearErrors('email')
+        }
+      } catch (_error) {
+        // ignore error
+      }
+    }, 800)
+
+    return () => clearTimeout(timeoutId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchEmail])
 
   useEffect(() => {
     if (watchCompanyName && !isSubdomainManuallyEdited) {
@@ -557,7 +600,12 @@ export function SignUpForm({
                     <FormItem className="block space-y-2">
                       <FormLabel>Company Email <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter Company Email' type='email' className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
+                        <Input 
+                            placeholder='Enter Company Email' 
+                            type='email' 
+                            className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" 
+                            {...field} 
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -576,9 +624,8 @@ export function SignUpForm({
                         <PhoneInput
                           placeholder='Enter Phone Number'
                           country={defaultCountry}
-                          value={phoneValue}
+                          value={field.value}
                           onChange={(value, data) => {
-                            setPhoneValue(value)
                             field.onChange(value)
                             if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
                               setPhoneCountryCode(data.dialCode)
@@ -588,6 +635,7 @@ export function SignUpForm({
                             name: "phone",
                             required: true,
                             autoFocus: false,
+                            onBlur: field.onBlur,
                             className: "w-full h-[40px] pl-12 py-2 pr-2 text-sm bg-white text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                           }}
                           containerClass="w-full"
@@ -598,6 +646,7 @@ export function SignUpForm({
                           searchPlaceholder="Search countries..."
                         />
                       </FormControl>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />

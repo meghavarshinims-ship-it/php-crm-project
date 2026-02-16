@@ -324,6 +324,14 @@ export const api = {
       // Data contains company_id and potentially other fields. 
       // Send directly as the body for POST request.
       axios.post('/companies/register', data),
+
+    // Check if company name is available
+    checkName: (name: string): Promise<AxiosResponse<{ available: boolean; name: string; message?: string }>> =>
+        axios.post('/companies/check-name', { name }),
+
+    // Check if email is available
+    checkEmail: (email: string): Promise<AxiosResponse<{ available: boolean; email: string; message?: string }>> =>
+        axios.post('/companies/check-email', { email }),
   },
 
   // ============================================

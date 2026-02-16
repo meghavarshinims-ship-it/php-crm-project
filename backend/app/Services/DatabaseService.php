@@ -324,4 +324,65 @@ class DatabaseService
             return [];
         }
     }
+
+    /**
+     * Clone a database (schema and data) from source to target using mysqldump
+     */
+    public function cloneDatabase(string $sourceName, string $targetName): void
+    {
+        try {
+            $username = config('database.connections.mysql.username');
+            $password = config('database.connections.mysql.password');
+            $host = config('database.connections.mysql.host');
+            $port = config('database.connections.mysql.port');
+
+            // Determine MySQL binary paths based on environment
+            if ($this->isProduction) {
+                // In production (likely Linux), binaries are usually in PATH
+                $mysqldumpPath = 'mysqldump';
+                $mysqlPath = 'mysql';
+            } else {
+                // In local (Windows/Wamp), we need full path
+                // Using the specific version found: mysql9.1.0
+                $mysqlBinPath = 'c:\\wamp64\\bin\\mysql\\mysql9.1.0\\bin\\'; 
+                $mysqldumpPath = $mysqlBinPath . 'mysqldump.exe';
+                $mysqlPath = $mysqlBinPath . 'mysql.exe';
+            }
+
+            // Construct command with credentials
+            // Note: Putting passwords in command line can be insecure in shared process environments, 
+            // but is acceptable for this specific local/controlled server context as requested.
+            // Using --set-gtid-purged=OFF to avoid GTID issues if binary logs are enabled
+            // Using --single-transaction for data consistency
+            // Using 2>&1 to capture error output
+            
+            $command = sprintf(
+                '"%s" --user=%s --password=%s --host=%s --port=%s --single-transaction --set-gtid-purged=OFF %s | "%s" --user=%s --password=%s --host=%s --port=%s %s',
+                $mysqldumpPath,
+                escapeshellarg($username),
+                escapeshellarg($password),
+                escapeshellarg($host),
+                escapeshellarg($port),
+                escapeshellarg($sourceName),
+                $mysqlPath,
+                escapeshellarg($username),
+                escapeshellarg($password),
+                escapeshellarg($host),
+                escapeshellarg($port),
+                escapeshellarg($targetName)
+            );
+
+            // Execute the command
+            $output = [];
+            $returnVar = 0;
+            exec($command . ' 2>&1', $output, $returnVar);
+
+            if ($returnVar !== 0) {
+                throw new Exception("Database cloning failed with code {$returnVar}. Output: " . implode("\n", $output));
+            }
+
+        } catch (Exception $e) {
+            throw new Exception("Failed to clone database from '{$sourceName}' to '{$targetName}': " . $e->getMessage());
+        }
+    }
 }
