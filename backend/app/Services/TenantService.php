@@ -1108,8 +1108,7 @@ public function updateCompany(Company $company, array $companyData): array
            // $templateDatabase = 'archescrm_tenent_1';
             $templateDatabase = 'archesconscrm_tenant_ruutukf';
 
-            // In production/cPanel, databases are prefixed with username
-            if ($this->isProduction) {
+                if ($this->isProduction) {
                  $cpanelUser = config('cpanel.username');
                  if ($cpanelUser) {
                      $templateDatabase = $cpanelUser . '_' . $templateDatabase;
@@ -1117,6 +1116,13 @@ public function updateCompany(Company $company, array $companyData): array
             }
 
             $templateAvailable = false;
+
+             if ($templateAvailable) {
+                 \Log::info("Optimizing tenant creation: Cloning from template database '{$templateDatabase}' to '{$databaseName}'");
+                 $this->databaseService->cloneDatabase($templateDatabase, $databaseName);
+            }
+
+/*
             
             try {
                 // Check if template database exists
@@ -1129,11 +1135,7 @@ public function updateCompany(Company $company, array $companyData): array
                 \Log::warning("Failed to check for template database: " . $e->getMessage());
             }
 
-            if ($templateAvailable) {
-                 \Log::info("Optimizing tenant creation: Cloning from template database '{$templateDatabase}' to '{$databaseName}'");
-                 $this->databaseService->cloneDatabase($templateDatabase, $databaseName);
-            }
-
+           
             // Store original config
             $originalDatabase = Config::get('database.connections.tenant.database');
 
@@ -1167,7 +1169,7 @@ public function updateCompany(Company $company, array $companyData): array
             } else {
                  \Log::info("Skipping migrations because database was cloned from template: {$templateDatabase}");
             }
-
+*/
 
         } catch (Exception $e) {
             throw new Exception('Failed to run tenant migrations: ' . $e->getMessage());
