@@ -15,16 +15,17 @@ import { useTranslation } from "react-i18next"
 
 // 🧩 Fetch company list (paginated + search)
 export const useCompanies = (
-  page: number, 
-  searchQuery: string, 
-  resellerId?: number, 
+  page: number,
+  searchQuery: string,
+  resellerId?: number,
   lang?: string,
   sortBy: string = 'created_at',
-  sortOrder: 'asc' | 'desc' = 'desc'
+  sortOrder: 'asc' | 'desc' = 'desc',
+  limit: number = 15
 ) => {
   return useQuery<CompanyListResponse>({
-    queryKey: ["companies", page, searchQuery, resellerId, lang, sortBy, sortOrder],
-    queryFn: () => getCompanies(page, searchQuery, resellerId, lang, sortBy, sortOrder),
+    queryKey: ["companies", page, searchQuery, resellerId, lang, sortBy, sortOrder, limit],
+    queryFn: () => getCompanies(page, searchQuery, resellerId, lang, sortBy, sortOrder, limit),
   })
 }
 

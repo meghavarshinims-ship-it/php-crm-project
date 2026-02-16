@@ -10,13 +10,13 @@ export interface Company {
   status?: string
   created_at?: string
   updated_at?: string
-  reseller_id?: number | null  
-  country_code?: number | null  
+  reseller_id?: number | null
+  country_code?: number | null
   crm_type?: string
   contact_person?: string
   timezone_id?: number
-  logo?: string | File | null 
-   favicon?: string | File | null 
+  logo?: string | File | null
+  favicon?: string | File | null
 }
 
 // 🧩 Payload for creating a new company
@@ -30,9 +30,9 @@ export interface CompanyCreatePayload {
   contact_person?: string
   status?: string
   timezone_id?: number
-  reseller_id?: number | null 
+  reseller_id?: number | null
   password?: string
-  logo?: string | File | null 
+  logo?: string | File | null
 }
 // 🧩 Pagination metadata
 export interface Meta {
@@ -40,6 +40,8 @@ export interface Meta {
   last_page: number
   per_page: number
   total: number
+  next_cursor?: string | null
+  prev_cursor?: string | null
 }
 
 export interface PaginationLinks {
@@ -64,14 +66,16 @@ export const getCompanies = async (
   reseller_id = 0,
   lang?: string,
   sortBy: string = 'created_at',
-  sortOrder: 'asc' | 'desc' = 'desc'
+  sortOrder: 'asc' | 'desc' = 'desc',
+  limit: number = 15 // Default limit
 ): Promise<CompanyListResponse> => {
-  const params: Record<string, any> = { 
-    page, 
-    search: searchQuery, 
+  const params: Record<string, any> = {
+    page,
+    search: searchQuery,
     lang,
     sort_by: sortBy,
-    sort_order: sortOrder
+    sort_order: sortOrder,
+    per_page: limit // backend likely uses per_page or limit
   }
   if (reseller_id > 0) params.reseller_id = reseller_id
   const { data } = await axios.get('/companies', { params })
@@ -111,8 +115,8 @@ export const deleteCompany = async (id: number): Promise<void> => {
   await axios.delete(`/companies/delete/${id}`)
 }
 
- export const getResellers = async (lang: string): Promise<{ id: number; name: string }[]> => {
- const { data } = await axios.get("/resellers/list", { params: { lang, limit: 'all' } })
+export const getResellers = async (lang: string): Promise<{ id: number; name: string }[]> => {
+  const { data } = await axios.get("/resellers/list", { params: { lang, limit: 'all' } })
   // Make sure we extract and normalize properly
   const payload = data?.data || []
   return payload.map((r: any) => ({
