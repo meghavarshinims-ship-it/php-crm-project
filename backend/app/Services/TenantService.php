@@ -1104,6 +1104,36 @@ public function updateCompany(Company $company, array $companyData): array
     protected function runTenantMigrations(string $databaseName): void
     {
         try {
+            // Optimization: Clone from template if available
+           // $templateDatabase = 'archescrm_tenent_1';
+            $templateDatabase = 'archesconscrm_tenant_ruutukf';
+
+            // In production/cPanel, databases are prefixed with username
+            if ($this->isProduction) {
+                 $cpanelUser = config('cpanel.username');
+                 if ($cpanelUser) {
+                     $templateDatabase = $cpanelUser . '_' . $templateDatabase;
+                 }
+            }
+
+            $templateAvailable = false;
+            
+            try {
+                // Check if template database exists
+                $databases = DB::select("SHOW DATABASES LIKE '{$templateDatabase}'");
+                if (count($databases) > 0) {
+                    $templateAvailable = true;
+                }
+            } catch (Exception $e) {
+                // Ignore errors checking for template, fall back to migration
+                \Log::warning("Failed to check for template database: " . $e->getMessage());
+            }
+
+            if ($templateAvailable) {
+                 \Log::info("Optimizing tenant creation: Cloning from template database '{$templateDatabase}' to '{$databaseName}'");
+                 $this->databaseService->cloneDatabase($templateDatabase, $databaseName);
+            }
+
             // Store original config
             $originalDatabase = Config::get('database.connections.tenant.database');
 
@@ -1121,15 +1151,21 @@ public function updateCompany(Company $company, array $companyData): array
                 throw new Exception("Cannot connect to tenant database '{$databaseName}': " . $e->getMessage());
             }
 
-            $exitCode = Artisan::call('migrate', [
-                '--database' => 'tenant',
-                '--path' => 'database/migrations/tenant',
-                '--force' => true
-            ]);
+            // Run migrations ONLY if we didn't clone from a template
+            // If we cloned, we assume the template is up to date.
+            if (!$templateAvailable) {
+                $exitCode = Artisan::call('migrate', [
+                    '--database' => 'tenant',
+                    '--path' => 'database/migrations/tenant',
+                    '--force' => true
+                ]);
 
-            if ($exitCode !== 0) {
-                $output = Artisan::output();
-                throw new Exception('Migration failed: ' . $output);
+                if ($exitCode !== 0) {
+                    $output = Artisan::output();
+                    throw new Exception('Migration failed: ' . $output);
+                }
+            } else {
+                 \Log::info("Skipping migrations because database was cloned from template: {$templateDatabase}");
             }
 
 

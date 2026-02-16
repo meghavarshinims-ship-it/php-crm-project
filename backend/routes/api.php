@@ -196,6 +196,8 @@ Route::prefix('v1')->group(function () {
         Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
         Route::get('/{id}/contacts', [CompanyController::class, 'getContacts']);
         Route::get('/{id}/login-url', [CompanyController::class, 'getLoginUrl']);
+        Route::post('/check-email', [CompanyController::class, 'checkEmail']);
+        Route::post('/check-name', [CompanyController::class, 'checkName']);
     });
     // Company registration
     Route::post('/validate-company-registration', [CompanyController::class, 'validateRegistration']);
