@@ -539,17 +539,53 @@ class CompanyController extends Controller
     public function list(Request $request): JsonResponse
     {
         try {
-            $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-            $lang = $request->input('lang', 'en'); // Get language parameter
+            $limit = $request->input('limit', config('crm.limit', 10));
+            $lang = $request->input('lang', 'en');
+            $translate = $lang !== 'en';
 
-            // Query companies from master DB with employee count and reseller name
-            $companiesQuery = DB::table('companies as c')
-                ->leftJoin('employees as e', function ($join) {
-                    $join->on('e.company_id', '=', 'c.id')
-                        ->where('e.is_active', 1)
-                        ->where('e.record_status', 1);
-                })
-                ->leftJoin('resellers as r', 'r.id', '=', 'c.reseller_id')
+            // 1. Prepare Base Query (Filters only, NO sorting/eager loading yet)
+            // We use DB::table to avoid Eloquent overhead for the base query
+            $baseQuery = DB::table('companies as c')
+                ->whereNull('c.deleted_at')
+                ->whereIn('c.status', ['active', 'suspended']);
+
+            // Apply Filters to Base Query
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $baseQuery->where(function ($query) use ($search) {
+                    $query->where('c.name', 'like', "%{$search}%")
+                        ->orWhere('c.email', 'like', "%{$search}%")
+                        ->orWhere('c.contact_person', 'like', "%{$search}%")
+                        ->orWhere('c.reseller_id', 'like', "%{$search}%")
+                        // We need to join resellers here if searching by reseller name, 
+                        // but normally we'd avoid joins in base query if possible. 
+                        // For correctness with search, we must join.
+                        ->orWhereExists(function ($sub) use ($search) {
+                            $sub->select(DB::raw(1))
+                                ->from('resellers as r')
+                                ->whereColumn('r.id', 'c.reseller_id')
+                                ->where('r.name', 'like', "%{$search}%");
+                        });
+                });
+            }
+
+            if ($request->filled('reseller_id')) {
+                $baseQuery->where('c.reseller_id', $request->reseller_id)
+                    ->where('c.is_reseller', '!=', 1);
+            }
+
+            // 2. Prepare Data Query (Clone base, add Selects, Joins, Sorting)
+            $dataQuery = clone $baseQuery;
+
+            // Add necessary joins for data retrieval
+            // We use a subquery for employee count to avoid GROUP BY issues with full data selection
+            $employeeCountSub = DB::table('employees as e')
+                ->select(DB::raw('count(*)'))
+                ->whereColumn('e.company_id', 'c.id')
+                ->where('e.is_active', 1)
+                ->where('e.record_status', 1);
+
+            $dataQuery->leftJoin('resellers as r', 'r.id', '=', 'c.reseller_id')
                 ->select(
                     'c.id',
                     'c.name',
@@ -561,38 +597,11 @@ class CompanyController extends Controller
                     'c.status',
                     'c.logo',
                     'c.created_at',
-                    'r.name as reseller_name',
-                    DB::raw('COUNT(e.id) as employee_count')
+                    'r.name as reseller_name'
                 )
-                ->whereNull('c.deleted_at')
-                ->whereIn('c.status', ['active', 'suspended'])
-                ->when($request->get('search'), function ($q, $search) {
-                    $q->where(function ($query) use ($search) {
-                        $query->where('c.name', 'like', "%{$search}%")
-                            ->orWhere('c.email', 'like', "%{$search}%")
-                            ->orWhere('c.contact_person', 'like', "%{$search}%")
-                            ->orWhere('c.reseller_id', 'like', "%{$search}%")
-                            ->orWhere('r.name', 'like', "%{$search}%");
-                    });
-                })
-                ->when($request->filled('reseller_id'), function ($q) use ($request) {
-                    $q->where('c.reseller_id', $request->reseller_id)
-                        ->where('c.is_reseller', '!=', 1);
-                })
-                ->groupBy(
-                    'c.id',
-                    'c.name',
-                    'c.email',
-                    'c.contact_person',
-                    'c.phone',
-                    'c.reseller_id',
-                    'c.package',
-                    'c.status',
-                    'c.logo',
-                    'c.created_at',
-                    'r.name'
-                );
+                ->selectSub($employeeCountSub, 'employee_count');
 
+            // Sorting
             $sortMap = [
                 'company_name' => 'c.name',
                 'company_email' => 'c.email',
@@ -605,113 +614,96 @@ class CompanyController extends Controller
             ];
 
             $sortBy = $request->get('sort_by', 'created_at');
-            $sortColumn = $sortMap[$sortBy] ?? 'c.created_at'; // Default to c.created_at if invalid key
+            $sortColumn = $sortMap[$sortBy] ?? 'c.created_at';
             $sortOrder = $request->get('sort_order', 'desc');
 
-            // Apply sorting
-            $companiesQuery->orderBy($sortColumn, $sortOrder);
+            $dataQuery->orderBy($sortColumn, $sortOrder);
 
-            // Ensure unique sort for stable cursor pagination if the primary sort isn't necessarily unique
+            // Ensure unique sort for stable cursor pagination
             if ($sortColumn !== 'c.id') {
-                $companiesQuery->orderBy('c.id', 'desc');
+                $dataQuery->orderBy('c.id', 'desc');
             }
 
+            // 3. Execute Strategies
             // Handle "all" limit
             if ($limit === 'all') {
-                $companies = $companiesQuery->get();
-                $total = $companies->count();
+                $companies = $dataQuery->get();
+                $totalCompanies = $companies->count();
 
-                // Transform data using resource
-                $transformedData = collect($companies)->map(function ($company) use ($lang) {
-                    $logoUrl = $this->formatLogoUrl($company->logo);
-
-                    return [
-                        'company_id'     => $company->id,
-                        'company_name'   => $company->name ? \App\Helpers\DynamicTranslator::auto_translate($company->name, $lang) : '',
-                        'company_email'  => $company->email,
-                        'contact_person' => $company->contact_person ? \App\Helpers\DynamicTranslator::auto_translate($company->contact_person, $lang) : '',
-                        'mobile_number'  => $company->phone ? '+' . $company->phone : null,
-                        'reseller_id'    => $company->reseller_id,
-                        'reseller_name'  => $company->reseller_name ? \App\Helpers\DynamicTranslator::auto_translate($company->reseller_name, $lang) : '',
-                        'package'        => $company->package,
-                        'user_count'     => $company->employee_count,
-                        'status'         => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
-                        'logo'           => $logoUrl,
-                        'created_at'     => $company->created_at,
-                    ];
-                })->toArray();
+                $items = $companies->map(function ($company) use ($lang) {
+                    return $this->transformCompany($company, $lang);
+                });
 
                 return response()->json([
-                    'success' => true,
+                    'code'    => 200,
                     'message' => 'Companies retrieved successfully',
-                    'data'    => $transformedData,
+                    'data'    => $items,
                     'meta'    => [
-                        'current_page' => 1,
-                        'last_page'    => 1,
-                        'per_page'     => $total,
-                        'total'        => $total,
+                        'per_page'     => $totalCompanies,
                         'next_cursor'  => null,
                         'prev_cursor'  => null,
                         'has_more'     => false,
+                        'total_companies' => $totalCompanies,
+                        'total'        => $totalCompanies,
+                        'current_page' => 1,
+                        'last_page'    => 1,
                     ],
-                    'links' => [],
-                ]);
+                    'links' => [
+                        'next' => null,
+                        'prev' => null,
+                    ],
+                ], 200);
             }
 
-            // Calculate total count separate from pagination query because cursorPaginate doesn't provide it
-            // Using a subquery approach because of the groupBy
-            $countQuery = DB::table(DB::raw("({$companiesQuery->toSql()}) as sub"))
-                ->mergeBindings($companiesQuery)
-                ->count();
+            // Execute Pagination (Standard or Cursor)
+            if ($request->has('page')) {
+                // Standard Pagination
+                $companies = $dataQuery->paginate((int)$limit);
+                $totalCompanies = $companies->total();
+            } else {
+                // Cursor Pagination
+                $companies = $dataQuery->cursorPaginate((int)$limit);
 
-            $total = $countQuery;
+                // 4. Execute Count Strategy (Only needed for cursor pagination)
+                // Smart Counting
+                $isFirstPage = empty($request->cursor);
 
-            // Use cursor pagination
-            $companiesCursor = $companiesQuery->cursorPaginate($limit);
+                // We can't easily rely on SystemCount for filtered queries or if it doesn't exist for Companies
+                // So we fallback to baseQuery count for now, but structurally we match the logic.
 
-            $data = collect($companiesCursor->items())->map(function ($company) use ($lang) {
-                $logoUrl = $this->formatLogoUrl($company->logo);
+                // If we are on the first page and we got less than limit items, we know the total.
+                if ($isFirstPage && !$companies->hasMorePages()) {
+                    $totalCompanies = $companies->count();
+                } else {
+                    // Optimization: Use the BASE query (no eager loads/sorts) for pure counting
+                    $totalCompanies = $baseQuery->count();
+                }
+            }
 
-                return [
-                    'company_id'     => $company->id,
-                    'company_name'   => $company->name ? \App\Helpers\DynamicTranslator::auto_translate($company->name, $lang) : '',
-                    'company_email'  => $company->email,
-                    'contact_person' => $company->contact_person ? \App\Helpers\DynamicTranslator::auto_translate($company->contact_person, $lang) : '',
-                    'mobile_number'  => $company->phone ? '+' . $company->phone : null,
-                    'reseller_id'    => $company->reseller_id,
-                    'reseller_name'  => $company->reseller_name ? \App\Helpers\DynamicTranslator::auto_translate($company->reseller_name, $lang) : '',
-                    'package'        => $company->package,
-                    'user_count'     => $company->employee_count,
-                    'status'         => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
-                    'logo'           => $logoUrl,
-                    'created_at'     => $company->created_at,
-
-                    // For translation display
-                    'status_display' => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
-                    'package_display' => $company->package ? \App\Helpers\DynamicTranslator::auto_translate($company->package, $lang) : '',
-                ];
+            // Transform Data
+            $items = collect($companies->items())->map(function ($company) use ($lang) {
+                return $this->transformCompany($company, $lang);
             });
 
-            // Get next and previous cursors as encoded strings
-            $nextCursor = $companiesCursor->nextCursor() ? $companiesCursor->nextCursor()->encode() : null;
-            $prevCursor = $companiesCursor->previousCursor() ? $companiesCursor->previousCursor()->encode() : null;
-
             return response()->json([
-                'success' => true,
+                'code'    => 200,
                 'message' => 'Companies retrieved successfully',
-                'data'    => $data,
+                'data'    => $items,
                 'meta'    => [
-                    'per_page'       => (int) $limit,
-                    'next_cursor'    => $nextCursor,
-                    'prev_cursor'    => $prevCursor,
-                    'has_more'       => $companiesCursor->hasMorePages(),
-                    'total'          => $total,
-                    'total_contacts' => $total, // Added as per request example, likely meant total companies
-                    'current_page'   => null,
-                    'last_page'      => null,
+                    'per_page'    => $companies->perPage(),
+                    'next_cursor' => method_exists($companies, 'nextCursor') ? $companies->nextCursor()?->encode() : null,
+                    'prev_cursor' => method_exists($companies, 'previousCursor') ? $companies->previousCursor()?->encode() : null,
+                    'has_more'    => method_exists($companies, 'hasMorePages') ? $companies->hasMorePages() : ($companies->currentPage() < $companies->lastPage()),
+                    'total_companies' => (int) $totalCompanies,
+                    'total'       => (int) $totalCompanies,
+                    'current_page' => method_exists($companies, 'currentPage') ? $companies->currentPage() : null,
+                    'last_page'    => method_exists($companies, 'lastPage') ? $companies->lastPage() : null,
                 ],
-                'links' => [], // Empty explicitly as requested or not applicable
-            ]);
+                'links'   => [
+                    'next' => $companies->nextPageUrl(),
+                    'prev' => $companies->previousPageUrl(),
+                ],
+            ], 200);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -719,6 +711,30 @@ class CompanyController extends Controller
                 'error'   => $e->getMessage(),
             ], 500);
         }
+    }
+
+    private function transformCompany($company, $lang)
+    {
+        $logoUrl = $this->formatLogoUrl($company->logo);
+
+        return [
+            'company_id'     => $company->id,
+            'company_name'   => $company->name ? \App\Helpers\DynamicTranslator::auto_translate($company->name, $lang) : '',
+            'company_email'  => $company->email,
+            'contact_person' => $company->contact_person ? \App\Helpers\DynamicTranslator::auto_translate($company->contact_person, $lang) : '',
+            'mobile_number'  => $company->phone ? '+' . $company->phone : null,
+            'reseller_id'    => $company->reseller_id,
+            'reseller_name'  => $company->reseller_name ? \App\Helpers\DynamicTranslator::auto_translate($company->reseller_name, $lang) : '',
+            'package'        => $company->package,
+            'user_count'     => $company->employee_count,
+            'status'         => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
+            'logo'           => $logoUrl,
+            'created_at'     => $company->created_at,
+
+            // For translation display
+            'status_display' => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
+            'package_display' => $company->package ? \App\Helpers\DynamicTranslator::auto_translate($company->package, $lang) : '',
+        ];
     }
 
     private function formatLogoUrl($logoValue): ?string
