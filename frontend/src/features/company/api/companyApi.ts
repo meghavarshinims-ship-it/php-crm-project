@@ -67,7 +67,7 @@ export const getCompanies = async (
   lang?: string,
   sortBy: string = 'created_at',
   sortOrder: 'asc' | 'desc' = 'desc',
-  limit: number = 15 // Default limit
+  limit: number = 25 // Default limit
 ): Promise<CompanyListResponse> => {
   const params: Record<string, any> = {
     page,
@@ -75,7 +75,7 @@ export const getCompanies = async (
     lang,
     sort_by: sortBy,
     sort_order: sortOrder,
-    per_page: limit // backend likely uses per_page or limit
+    limit: limit // Changed from per_page to limit to matches Contact API pattern
   }
   if (reseller_id > 0) params.reseller_id = reseller_id
   const { data } = await axios.get('/companies', { params })

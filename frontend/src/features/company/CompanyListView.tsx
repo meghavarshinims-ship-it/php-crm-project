@@ -3,6 +3,8 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
+  SortingState,
+  OnChangeFn,
 } from "@tanstack/react-table"
 import { useTranslation } from "react-i18next"
 // import { ColumnDef } from "@tanstack/react-table"
@@ -62,7 +64,7 @@ const CompanyListView: React.FC = () => {
   const { identifier } = useParams({ from: "/$identifier/_authenticated/company/" as any })
   const { t, i18n } = useTranslation()
   // const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState(15)
+  const [limit, setLimit] = useState(25)
   const [offset, setOffset] = useState(0)
   const [cursor, setCursor] = useState<string | null>(null)
 
@@ -70,7 +72,7 @@ const CompanyListView: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = useState("")
   // ✅ Sorting State
-  const [sorting, setSorting] = useState<any>([{ id: "created_at", desc: true }])
+  const [sorting, setSorting] = useState<SortingState>([{ id: "created_at", desc: true }])
 
   // Extract for API
   const sortBy = sorting.length > 0 ? sorting[0].id : "created_at"
@@ -83,6 +85,7 @@ const CompanyListView: React.FC = () => {
   const {
     data: companies,
     isLoading,
+    isFetching,
     isError,
   } = useCompanies(
     page,
@@ -95,8 +98,8 @@ const CompanyListView: React.FC = () => {
   ) as unknown as {
     data?: CompanyListResponse
     isLoading: boolean
+    isFetching: boolean
     isError: boolean
-
   }
 
   // ✅ Handlers
@@ -106,6 +109,23 @@ const CompanyListView: React.FC = () => {
     setOffset(0)
     setCursor(null)
   }, [])
+
+  // ✅ Handle Sorting Change
+  const handleSortingChange: OnChangeFn<SortingState> = useCallback(
+    (updaterOrValue) => {
+      setSorting((old) => {
+        const newSorting =
+          typeof updaterOrValue === "function"
+            ? updaterOrValue(old)
+            : updaterOrValue
+        return newSorting
+      })
+      setOffset(0)
+      setCursor(null)
+    },
+    []
+  )
+
   // Handle add reseller
   const handleAddCompany = useCallback(() => {
     navigate({ to: `/${identifier}/company/add` })
@@ -139,7 +159,7 @@ const CompanyListView: React.FC = () => {
 
   // ✅ Conditional rendering
   let content: React.ReactNode
-  if (isLoading) {
+  if (isLoading || isFetching) {
     content = <CompanyTableSkeleton />
   } else {
     content = (
@@ -148,7 +168,7 @@ const CompanyListView: React.FC = () => {
         data={companies?.data ?? []}
         disableRowClick
         sorting={sorting}
-        onSortingChange={setSorting}
+        onSortingChange={handleSortingChange}
         emptyState={
           <div className="p-8 text-center text-gray-500 text-[16px]">
             {t("company.empty", { defaultValue: "No companies found." })}

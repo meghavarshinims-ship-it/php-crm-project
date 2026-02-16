@@ -21,7 +21,7 @@ export const useCompanies = (
   lang?: string,
   sortBy: string = 'created_at',
   sortOrder: 'asc' | 'desc' = 'desc',
-  limit: number = 15
+  limit: number = 25
 ) => {
   return useQuery<CompanyListResponse>({
     queryKey: ["companies", page, searchQuery, resellerId, lang, sortBy, sortOrder, limit],
