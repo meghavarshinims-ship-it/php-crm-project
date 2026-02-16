@@ -1105,37 +1105,41 @@ public function updateCompany(Company $company, array $companyData): array
     {
         try {
             // Optimization: Clone from template if available
-           // $templateDatabase = 'archescrm_tenent_1';
-            $templateDatabase = 'archesconscrm_tenant_ruutukf';
+            // Default template name
+           /* 
+            $templateDatabase = 'archescrm_template_master';
 
-                if ($this->isProduction) {
+            \Log::info("Optimizing tenant creation starting for: {$databaseName}. Template candidate: {$templateDatabase}");
+
+            // In production/cPanel, databases are prefixed with username
+            if ($this->isProduction) {
                  $cpanelUser = config('cpanel.username');
-                 if ($cpanelUser) {
+                 if ($cpanelUser && !str_starts_with($templateDatabase, $cpanelUser . '_')) {
                      $templateDatabase = $cpanelUser . '_' . $templateDatabase;
                  }
             }
+            */
 
-            $templateAvailable = false;
-
-             if ($templateAvailable) {
-                 \Log::info("Optimizing tenant creation: Cloning from template database '{$templateDatabase}' to '{$databaseName}'");
-                 $this->databaseService->cloneDatabase($templateDatabase, $databaseName);
-            }
-
-/*
+            $clonedSuccessfully = false; // DISABLED CLONING - User Request
             
+            /*
             try {
                 // Check if template database exists
                 $databases = DB::select("SHOW DATABASES LIKE '{$templateDatabase}'");
                 if (count($databases) > 0) {
-                    $templateAvailable = true;
+                     \Log::info("Template found. Attempting clone from '{$templateDatabase}' to '{$databaseName}'");
+                     $this->databaseService->cloneDatabase($templateDatabase, $databaseName);
+                     $clonedSuccessfully = true;
+                     \Log::info("Cloning successful. Skipping migrations for: {$databaseName}");
+                } else {
+                    \Log::info("Template database '{$templateDatabase}' NOT found. Skipping clone attempt.");
                 }
             } catch (Exception $e) {
-                // Ignore errors checking for template, fall back to migration
-                \Log::warning("Failed to check for template database: " . $e->getMessage());
+                // Log failure but continue to migration
+                \Log::error("Database cloning failed (falling back to migration): " . $e->getMessage());
             }
+            */
 
-           
             // Store original config
             $originalDatabase = Config::get('database.connections.tenant.database');
 
@@ -1153,9 +1157,9 @@ public function updateCompany(Company $company, array $companyData): array
                 throw new Exception("Cannot connect to tenant database '{$databaseName}': " . $e->getMessage());
             }
 
-            // Run migrations ONLY if we didn't clone from a template
-            // If we cloned, we assume the template is up to date.
-            if (!$templateAvailable) {
+            // Run migrations ONLY if cloning failed or wasn't attempted
+            if (!$clonedSuccessfully) {
+                \Log::info("Running standard migrations for: {$databaseName}");
                 $exitCode = Artisan::call('migrate', [
                     '--database' => 'tenant',
                     '--path' => 'database/migrations/tenant',
@@ -1166,10 +1170,8 @@ public function updateCompany(Company $company, array $companyData): array
                     $output = Artisan::output();
                     throw new Exception('Migration failed: ' . $output);
                 }
-            } else {
-                 \Log::info("Skipping migrations because database was cloned from template: {$templateDatabase}");
             }
-*/
+
 
         } catch (Exception $e) {
             throw new Exception('Failed to run tenant migrations: ' . $e->getMessage());
