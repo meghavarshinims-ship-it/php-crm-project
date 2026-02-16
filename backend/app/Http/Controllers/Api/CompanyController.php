@@ -117,7 +117,11 @@ class CompanyController extends Controller
 
             //Switch to tenant DB and return auth response
              // This facilitates auto-login on the frontend
+             $this->tenantService->switchToTenantDatabase($result['company']);
+             
              return $this->buildAuthResponse($result['employee'], $result['company']);
+
+             
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
