@@ -73,6 +73,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
     const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
     const [confirmCopyOpen, setConfirmCopyOpen] = useState(false);
+    const [originalStages, setOriginalStages] = useState<Stage[]>([]);
 
     const truncate = useCallback(
         (text: string, max = 30) => (text.length > max ? text.slice(0, max) + "..." : text),
@@ -261,10 +262,12 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                             hideFunnel: stage.hideFunnel || false,
                             isInitial: index === 0,
                             isNew: false,
+                            opportunities_count: stage.opportunities_count || 0,
                         })) || [
                             { id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true, isNew: true },
                         ];
                     setStages(formattedStages);
+                    setOriginalStages(formattedStages);
                     setPersistedStageIds(data.stages?.map((s: any) => s.id) || []);
                 } catch {
                     toast.error("Failed to load pipeline data");
@@ -280,12 +283,12 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         stagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [stages]);
 
-    const hasOpportunitiesInTemplatePipeline = useMemo(() => {
-        if (setupMode !== 'copy') return false;
-        return templateStages.some(
+    const hasOpportunitiesInCurrentPipeline = useMemo(() => {
+        if (!isEdit) return false;
+        return originalStages.some(
             (stage) => (stage.opportunities_count ?? 0) > 0
         );
-    }, [setupMode, templateStages]);
+    }, [isEdit, originalStages]);
 
     const resetForm = () => {
         setPipelineName("");
@@ -439,7 +442,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         if (hasError) return;
 
-        if (!skipConfirm && setupMode === 'copy' && hasOpportunitiesInTemplatePipeline) {
+        if (!skipConfirm && setupMode === 'copy' && hasOpportunitiesInCurrentPipeline) {
             setConfirmCopyOpen(true);
             return;
         }
