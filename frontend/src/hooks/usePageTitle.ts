@@ -7,7 +7,7 @@ import { useEffect } from 'react'
  */
 export function usePageTitle(title: string, suffix: string = 'Arches CRM') {
     useEffect(() => {
-        const fullTitle = title.length > 0 ? `${title} – ${suffix}` : suffix
+        const fullTitle = title.length > 0 ? title : suffix
         document.title = fullTitle
 
         // Cleanup: Reset to default when component unmounts
