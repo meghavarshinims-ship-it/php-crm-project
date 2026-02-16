@@ -46,42 +46,25 @@ class Filesentry extends Model
                 'password' => $password
             ]);
 
-        Log::info('Filesentry Registration Request', [
-            'url' => $url,
-            'headers' => [
-                'X-Source-System' => 'arches-crm',
-                'X-Tenant' => $identifier,
-            ],
-            'payload' => [
-                'username' => $username,
-                'Email' => $email,
-            ]
-        ]);
+    
 
         $encryptedPassword = encrypt($password);
 
 
-        Log::info('Filesentry Registration Raw Response', [
-            'status' => $response->status(),
-            'body' => $response->body()
-        ]);
+   
 
         // Check if request was successful
         if ($response->successful()) {
             $data = $response->json();
             
-            Log::info('Filesentry Parsed Response Data', ['data' => $data]);
+           
 
             // Check if the API response indicates success
             if (isset($data['success']) && $data['success'] === true) {
 
                 $token = $data["data"][0]['token'] ?? null;
                 
-                Log::info('Filesentry Token Extraction', [
-                    'token_found' => !empty($token),
-                    'token_length' => strlen($token ?? ''),
-                    'user_id' => $data["data"][0]['user_id'] ?? null
-                ]);
+              
 
                 $filesentry = self::create([
                     'id' => Str::uuid(),

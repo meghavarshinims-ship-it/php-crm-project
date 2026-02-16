@@ -207,7 +207,7 @@ export default function ActivateAccount() {
         
         {/* Workspace Creation UI */}
         <div className={cn(isCreatingWorkspace ? 'block' : 'hidden')}>
-          <div className="flex flex-col items-center justify-center min-h-[500px] py-3 px-0 space-y-10 animate-in fade-in zoom-in duration-500">
+          <div className="flex flex-col items-center justify-center min-h-[500px] py-3 px-0 space-y-10 animate-in fade-in zoom-in duration-200">
             {/* Header */}
             <div className="flex flex-col items-center space-y-4 w-full max-w-[480px] mb-4">
               <div className="text-center space-y-2">
@@ -259,8 +259,8 @@ export default function ActivateAccount() {
         </div>
 
         {/* Activation Status UI */}
-        <div className={cn(isCreatingWorkspace ? 'hidden' : 'block')}>
-            <Card className="border-0 shadow-lg bg-white/90 backdrop-blur-sm">
+        <div className={cn(isCreatingWorkspace ? 'hidden' : 'block', "animate-in fade-in zoom-in duration-200")}>
+            <Card className="border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white/90 backdrop-blur-sm">
             <CardHeader className="text-center pb-2">
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
                 {status === 'loading' && <Loader2 className="h-8 w-8 animate-spin text-primary" />}

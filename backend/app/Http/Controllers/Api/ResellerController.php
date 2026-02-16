@@ -80,6 +80,8 @@ public function register(Request $request)
             }
         }
 
+        $locationDetails = getLocationDetailsBasesOnIP($ip);
+
         if ($locationDetails && isset($locationDetails['timezone'])) {
             $timezone = \App\Models\Timezone::where('name', $locationDetails['timezone'])->first();
             
