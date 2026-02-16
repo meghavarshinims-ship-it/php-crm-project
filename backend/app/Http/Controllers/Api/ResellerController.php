@@ -196,60 +196,40 @@ public function store(ResellerRequest $request)
 public function index(Request $request)
 {
     try {
-        $limit = $request->has('limit') ? strtolower(trim($request->limit)) : config('crm.limit', 15);
-        $lang = $request->input('lang', 'en'); // Add this line
-        $result = $this->resellerService->listResellers($request);
+        $limit = $request->input('limit', config('crm.limit', 15));
+        $limitLower = is_string($limit) ? strtolower(trim($limit)) : $limit;
+        $lang = $request->input('lang', 'en');
+        $sortBy = $request->input('sort_by', 'created_at');
+        $sortOrder = $request->input('sort_order', 'desc');
+
+        $result = $this->resellerService->listResellers($request, $limit, $sortBy, $sortOrder);
         
         // Handle 'all' limit
-        if ($limit === 'all') {
+        if ($limitLower === 'all' || $limit == -1) {
             $data = $result instanceof \Illuminate\Database\Eloquent\Collection 
                 ? $result 
                 : collect($result);
             
-            // ONLY ADD THESE 3 LINES
-            $customRequest = new \Illuminate\Http\Request();
-            $customRequest->merge(['lang' => $lang]);
-            $transformedData = ResellerResource::collection($data)->toArray($customRequest);
+            $transformedData = ResellerResource::collection($data)->toArray($request);
                 
             return response()->json([
                 'success' => true,
                 'message' => 'Resellers retrieved successfully',
-                'data' => $transformedData, // Change from $data->values() to $transformedData
+                'data' => $transformedData,
                 'meta' => [
                     'current_page' => 1,
                     'last_page' => 1,
-                    'per_page' => count($transformedData), // Change from $data->count()
-                    'total' => count($transformedData), // Change from $data->count()
-                ],
-                'links' => [
-                    [
-                        'url' => null,
-                        'label' => '&laquo; Previous',
-                        'page' => null,
-                        'active' => false
-                    ],
-                    [
-                        'url' => request()->fullUrl(),
-                        'label' => '1',
-                        'page' => 1,
-                        'active' => true
-                    ],
-                    [
-                        'url' => null,
-                        'label' => 'Next &raquo;',
-                        'page' => null,
-                        'active' => false
-                    ]
+                    'per_page' => count($transformedData),
+                    'total' => count($transformedData),
+                    'total_resellers' => count($transformedData),
+                    'has_more' => false,
                 ]
             ]);
         }
 
         // Check if the result is already paginated
         if ($result instanceof \Illuminate\Pagination\LengthAwarePaginator) {
-            // ONLY ADD THESE 3 LINES
-            $customRequest = new \Illuminate\Http\Request();
-            $customRequest->merge(['lang' => $lang]);
-            $transformedItems = ResellerResource::collection($result->items())->toArray($customRequest);
+            $transformedItems = ResellerResource::collection($result->items())->toArray($request);
             
             // Generate proper pagination links
             $links = [];
@@ -289,6 +269,8 @@ public function index(Request $request)
                     'last_page' => $result->lastPage(),
                     'per_page' => $result->perPage(),
                     'total' => $result->total(),
+                    'total_resellers' => $result->total(),
+                    'has_more' => $result->hasMorePages(),
                 ],
                 'links' => $links
             ]);
@@ -305,12 +287,10 @@ public function index(Request $request)
             ? $result->count() 
             : count($result);
         
-        $lastPage = ceil($total / $limit);
+        $limitNum = (int)$limit;
+        $lastPage = $limitNum > 0 ? ceil($total / $limitNum) : 1;
         
-        // ONLY ADD THESE 3 LINES
-        $customRequest = new \Illuminate\Http\Request();
-        $customRequest->merge(['lang' => $lang]);
-        $transformedData = ResellerResource::collection($paginatedData)->toArray($customRequest);
+        $transformedData = ResellerResource::collection($paginatedData)->toArray($request);
         
         // Generate proper pagination links for manual pagination
         $baseUrl = request()->url();
@@ -356,6 +336,8 @@ public function index(Request $request)
                 'last_page' => $lastPage,
                 'per_page' => (int)$limit,
                 'total' => $total,
+                'total_resellers' => $total,
+                'has_more' => $page < $lastPage,
             ],
             'links' => $links
         ]);

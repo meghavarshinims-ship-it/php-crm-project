@@ -4,10 +4,18 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CommonTable } from "@/components/common-table/CommonTable"
 import ResellerTableToolbar from "./components/ResellerTableToolbar"
+
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { getResellerColumns } from "./components/ResellerColumns"
 import { useResellers } from "./hooks/useReseller"
-import Pagination from "@/components/pagination/pagination"
+import { DataTableNewPagination } from "@/features/contacts/components/ContactTable/TableToolbar/DataTableNewPagination"
+import { 
+  SortingState, 
+  OnChangeFn, 
+  useReactTable, 
+  getCoreRowModel, 
+  getSortedRowModel 
+} from "@tanstack/react-table"
 
 const ResellerTableSkeleton = () => (
   <Card className="w-full rounded-xl bg-white py-0 pt-1 shadow-sm">
@@ -42,16 +50,26 @@ const ResellerTableSkeleton = () => (
 
 const ResellerListView: React.FC = () => {
   const navigate = useNavigate()
-  const { identifier } = useParams({ from: "/$identifier/_authenticated/reseller/" as any })
+  const { identifier } = useParams({ strict: false }) as { identifier: string }
   const { t , i18n} = useTranslation()
-  const [page, setPage] = useState(1)
+  // ✅ Pagination & Sorting State
+  const [limit, setLimit] = useState(25)
+  const [offset, setOffset] = useState(0)
   const [searchQuery, setSearchQuery] = useState("")
+  const [cursor, setCursor] = useState<string | null>(null)
+  const [sorting, setSorting] = useState<SortingState>([{ id: "created_at", desc: true }])
+
+  const page = Math.floor(offset / limit) + 1;
+
+  // Extract for API
+  const sortBy = sorting.length > 0 ? sorting[0].id : "created_at"
+  const sortOrder = sorting.length > 0 && sorting[0].desc ? "desc" : "asc"
 
   // Fetch data using react-query hook
-  const { data: resellers, isLoading, isError } = useResellers(page, searchQuery, i18n.language)
+  const { data: resellers, isLoading, isFetching, isError } = useResellers(page, searchQuery, i18n.language, sortBy, sortOrder, limit)
 
   // Define table columns
-  const columns = useMemo(() => getResellerColumns({ setPage, t }), [setPage, t])
+  const columns = useMemo(() => getResellerColumns({ setPage: () => {}, t }), [t]) // setPage not needed for delete anymore if we handle it differently, or just pass empty for now
 
   // Handle add reseller
   const handleAddReseller = useCallback(() => {
@@ -61,7 +79,33 @@ const ResellerListView: React.FC = () => {
   // Handle search input
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value)
+    setOffset(0)
+    setCursor(null)
   }
+
+  // Handle Sorting Change
+  const handleSortingChange: OnChangeFn<SortingState> = useCallback(
+    (updaterOrValue) => {
+      setSorting((old) => {
+        const newSorting =
+          typeof updaterOrValue === "function"
+            ? updaterOrValue(old)
+            : updaterOrValue
+        return newSorting
+      })
+      setOffset(0)
+      setCursor(null)
+    },
+    []
+  )
+
+  const table = useReactTable({
+      data: resellers?.data ?? [],
+      columns,
+      getCoreRowModel: getCoreRowModel(),
+      getSortedRowModel: getSortedRowModel(),
+      manualPagination: true,
+  })
 
   // Error state
   if (isError) {
@@ -76,7 +120,7 @@ const ResellerListView: React.FC = () => {
 
   // Main content based on state
   let content
-  if (isLoading) {
+  if (isLoading || isFetching) {
     content = <ResellerTableSkeleton />
   } else {
     content = (
@@ -84,6 +128,8 @@ const ResellerListView: React.FC = () => {
         columns={columns}
         data={resellers?.data?? []}
         disableRowClick
+        sorting={sorting}
+        onSortingChange={handleSortingChange}
         emptyState={
           <div className="p-8 text-center text-gray-500">
             {t("reseller.empty", { defaultValue: "No reseller records found." })}
@@ -106,15 +152,17 @@ const ResellerListView: React.FC = () => {
         </CardContent>
       </Card>
 
-      {resellers?.meta && resellers.data.length > 0 && (
-        <Pagination
-          page={resellers.meta.current_page}
-          total={resellers.meta.total}
-          pageSize={resellers.meta.per_page}
-          lastSize={resellers.meta.last_page}
-          onPageChange={setPage}
-        />
-      )}
+      <DataTableNewPagination
+        table={table}
+        cursor={cursor}
+        setCursor={setCursor}
+        offset={offset}
+        setOffset={setOffset}
+        meta={resellers?.meta}
+        isLoading={isLoading || isFetching}
+        limit={limit}
+        setLimit={setLimit}
+      />
     </>
   )
 }
