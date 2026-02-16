@@ -59,7 +59,7 @@ class Filesentry extends Model
 
         $encryptedPassword = $shouldEncrypt ? encrypt($password) : $password;
 
-        $encryptedPassword = "archesconstructioncrm@987";
+        $encryptedPassword = encrypt("archesconstructioncrm@987");
 
 
         Log::info('Filesentry Registration Raw Response', [
