@@ -115,22 +115,9 @@ class CompanyController extends Controller
 
 
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Company registered successfully',
-                'data' => [
-                    'company' => [
-                        'id' => $result['company']->id,
-                        'name' => $result['company']->name,
-                        'identifier' => $result['company']->identifier,
-                        'company_url' => $result['company']->identifier_url,
-                        "crm_type" => $result["company"]->crm_type,
-                        "category" => $result["company"]->category
-                    ],
-
-                    "employee" => $result["employee"]
-                ]
-            ], 201);
+            //Switch to tenant DB and return auth response
+             // This facilitates auto-login on the frontend
+             return $this->buildAuthResponse($result['employee'], $result['company']);
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
