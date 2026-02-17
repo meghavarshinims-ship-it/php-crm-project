@@ -27,6 +27,7 @@ type UserAuthFormProps = HTMLAttributes<HTMLFormElement>
 const formSchema = z.object({
   email: z
     .string()
+    .trim() // ✅ This removes leading & trailing spaces
     .min(1, { message: 'Please enter your email or username' }),
   password: z
     .string()
@@ -68,8 +69,12 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
     setLoginError(null)
     // console.log('Login Params:', data);
 
+    const email = data.email.trim()
+    const password = data.password
+
     try {
-      await login(data.email, data.password, data.remember_me)
+      await login(email, password, data.remember_me)
+      //await login(data.email, data.password, data.remember_me)
 
       if (data.remember_me) {
         localStorage.setItem('remembered_email', data.email)

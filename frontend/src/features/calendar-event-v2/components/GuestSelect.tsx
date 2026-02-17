@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Input } from "@/components/ui/input";
-import { X, Loader2, AlertCircle } from "lucide-react";
+import { X, Loader2, AlertCircle, ChevronDown } from "lucide-react";
 // import { getContacts } from "@/api/contact"; // Using direct axios for cancellation now
 import { useTranslation } from "react-i18next";
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
@@ -115,6 +115,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                     onFocus={() => setIsOpen(true)}
                     className={` ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                 />
+                <ChevronDown className="h-4 w-4 opacity-30 absolute right-3 top-2.5" />
             </div>
 
             {isOpen && (
