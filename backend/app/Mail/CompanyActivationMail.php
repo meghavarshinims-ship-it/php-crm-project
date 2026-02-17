@@ -10,8 +10,9 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use App\Models\Company;
 use App\Models\EmailVerification;
+use App\Mail\BaseMailable;
 
-class CompanyActivationMail extends Mailable implements ShouldQueue
+class CompanyActivationMail extends BaseMailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
