@@ -11,7 +11,7 @@ use Illuminate\Mail\Mailables\Address;
 use App\Mail\BaseMailable;
 
 
-class CompanyRegistrationWelcomeMail extends BaseMailable
+class CompanyRegistrationWelcomeMail extends Mailable
 {
     use Queueable, SerializesModels;
 

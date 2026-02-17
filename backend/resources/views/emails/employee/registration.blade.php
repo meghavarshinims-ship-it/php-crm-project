@@ -27,6 +27,5 @@ Best regards,
 
 {{ $company->name }} Team
 
-<x-email-footer :company="$company" />
 
 @endcomponent

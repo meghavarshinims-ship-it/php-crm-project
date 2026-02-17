@@ -12,7 +12,7 @@ use App\Models\Company;
 use App\Models\EmailVerification;
 use App\Mail\BaseMailable;
 
-class CompanyActivationMail extends BaseMailable implements ShouldQueue
+class CompanyActivationMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 

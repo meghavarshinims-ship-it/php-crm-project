@@ -9,7 +9,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use App\Mail\BaseMailable;
 
-class CompanySupportAssistanceMail extends BaseMailable
+class CompanySupportAssistanceMail extends Mailable
 {
     use Queueable, SerializesModels;
 
