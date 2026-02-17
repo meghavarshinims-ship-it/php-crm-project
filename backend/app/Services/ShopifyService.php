@@ -51,7 +51,7 @@ class ShopifyService
                         'sku' => $product->product_code,
                         'inventory_quantity' => $product->quantity_in_stock,
                         'taxable' => $product->taxable,
-                        // 'inventory_management' => 'shopify' // Optional: if we want Shopify to track inventory
+                        'inventory_management' => 'shopify' // Optional: if we want Shopify to track inventory
                     ]
                 ]
             ]
@@ -110,6 +110,17 @@ class ShopifyService
                     'shopify_synced_at' => now(),
                 ])->save();
 
+                // 🔹 Update Inventory Level
+                // Product update endpoint ignores inventory_quantity if inventory tracked at multiple locations
+                if (isset($shopifyProduct['variants'][0]['inventory_item_id'])) {
+                    $inventoryItemId = $shopifyProduct['variants'][0]['inventory_item_id'];
+                    $locationId = $this->getPrimaryLocationId($shop);
+
+                    if ($locationId) {
+                        $this->updateInventoryLevel($shop, $inventoryItemId, $locationId, $product->quantity_in_stock);
+                    }
+                }
+
                 return [
                     'success' => true,
                     'message' => $isUpdate ? 'Product updated on Shopify' : 'Product created on Shopify',
@@ -139,6 +150,61 @@ class ShopifyService
                 'message' => 'Exception during Shopify sync: ' . $e->getMessage()
             ];
         }
+    }
+
+    /**
+     * Get Primary Location ID from Shopify
+     */
+    protected function getPrimaryLocationId($shop)
+    {
+        // Check cache or Integration settings if we store it (we don't currently)
+        // For now, fetch from Shopify
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop['access_token'],
+        ])->get("https://{$shop['shop_domain']}/admin/api/{$this->apiVersion}/locations.json");
+
+        if ($response->successful()) {
+            $locations = $response->json('locations');
+            // Return first active location
+            foreach ($locations as $location) {
+                if ($location['active']) {
+                    return $location['id'];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Update Inventory Level for a specific item at a location
+     */
+    protected function updateInventoryLevel($shop, $inventoryItemId, $locationId, $quantity)
+    {
+        $endpoint = "https://{$shop['shop_domain']}/admin/api/{$this->apiVersion}/inventory_levels/set.json";
+
+        $payload = [
+            'location_id' => $locationId,
+            'inventory_item_id' => $inventoryItemId,
+            'available' => $quantity
+        ];
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $shop['access_token'],
+            'Content-Type' => 'application/json',
+        ])->post($endpoint, $payload);
+
+        if (!$response->successful()) {
+            Log::error('Shopify Inventory Update Failed', [
+                'inventory_item_id' => $inventoryItemId,
+                'location_id' => $locationId,
+                'quantity' => $quantity,
+                'response' => $response->json()
+            ]);
+        }
+
+        return $response->successful();
     }
     public function bulkSyncProducts(array $productIds = null)
     {
