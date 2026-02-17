@@ -154,7 +154,7 @@ class DropboxController extends Controller
   
             $reseller_url = rtrim($reseller_url, '/');
             if ($from === 'integrations') {
-                $url = $reseller_url . '/' . $tenantIdentifier . '/integrations';
+                $url = $reseller_url . '/' . $tenantIdentifier . '/integrations?status=success&provider=dropbox';
             } else {
                 $url = $reseller_url . '/' . $tenantIdentifier . '/media-storage/dropbox/home';
             }
@@ -238,7 +238,7 @@ class DropboxController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 403);
+            return response()->json(['error' => $e->getMessage()], 400);
         }
     }
 
@@ -305,7 +305,7 @@ class DropboxController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 403);
+            return response()->json(['error' => $e->getMessage()], 400);
         }
     }
 
@@ -355,7 +355,11 @@ class DropboxController extends Controller
 
     private function getValidToken()
     {
-        $integration = DropboxIntegration::on('tenant')->where('user_id', auth()->id())->firstOrFail();
+        $integration = DropboxIntegration::on('tenant')->where('user_id', auth()->id())->first();
+
+        if (!$integration) {
+            throw new \Exception('Dropbox account not connected.');
+        }
 
         if ($integration->token_expires_at && $integration->token_expires_at->isPast()) {
             return $this->refreshToken($integration);
@@ -416,7 +420,7 @@ class DropboxController extends Controller
 
                 return response()->json(['message' => 'Moved to trash']);
             } catch (\Exception $e) {
-                return response()->json(['error' => $e->getMessage()], 403);
+                return response()->json(['error' => $e->getMessage()], 400);
             }
         }
 
@@ -531,7 +535,7 @@ class DropboxController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 403);
+            return response()->json(['error' => $e->getMessage()], 400);
         }
     }
 

@@ -196,10 +196,18 @@ Route::prefix('v1')->group(function () {
         Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
         Route::get('/{id}/contacts', [CompanyController::class, 'getContacts']);
         Route::get('/{id}/login-url', [CompanyController::class, 'getLoginUrl']);
+        Route::post('/check-email', [CompanyController::class, 'checkEmail']);
+        Route::post('/check-name', [CompanyController::class, 'checkName']);
     });
     // Company registration
     Route::post('/validate-company-registration', [CompanyController::class, 'validateRegistration']);
     Route::get('/companies', [CompanyController::class, 'list']);
+
+    // Email Verification Flow (NEW)
+    Route::post('/companies/register-with-verification', [CompanyController::class, 'registerWithEmailVerification']);
+    Route::get('/companies/activate-account', [CompanyController::class, 'activateAccount']);
+    Route::post('/companies/resend-activation', [CompanyController::class, 'resendActivation']);
+    Route::post('/companies/create-workspace', [CompanyController::class, 'createWorkspace']);
 
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);

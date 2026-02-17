@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { AlertCircle, Eye, EyeOff, Trash2, Upload } from 'lucide-react'
+import {  Eye, EyeOff, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { TFunction } from 'i18next'
@@ -73,7 +73,7 @@ const passwordRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])/
 const nameRegex = /^[A-Za-z\s]+$/
 const phoneRegex = /^[0-9]+$/
 
-export const createResellerSchema = (t: TFunction) =>
+export const createResellerSchema = (t: TFunction, isEdit: boolean) =>
   z
     .object({
       name: z
@@ -144,10 +144,19 @@ export const createResellerSchema = (t: TFunction) =>
       password: z
         .string()
         .max(50, t("reseller.form.validation.password_max", { defaultValue: "Password cannot exceed 50 characters" }))
+        .min(8, t("reseller.form.validation.password_min", { defaultValue: "Password must be at least 8 characters" }))
         .optional()
         .refine(
-          (val) => !val || passwordRegex.test(val),
-          t("reseller.form.validation.password_strength", { defaultValue: "Password must contain at least one uppercase letter and one special character" })
+          (val) => {
+            if (isEdit && (!val || val.length === 0)) return true; // Optional in edit mode
+            if (!isEdit && (!val || val.length === 0)) return false; // Required in create mode
+            return passwordRegex.test(val || "");
+          },
+          {
+             message: isEdit 
+              ? t("reseller.form.validation.password_strength_optional", { defaultValue: "If provided, password must contain at least one uppercase letter and one special character" })
+              : t("reseller.form.validation.password_strength", { defaultValue: "Password must contain at least one uppercase letter and one special character" })
+          }
         ),
       confirmPassword: z.string().optional(),
       reseller_logo: z
@@ -188,7 +197,10 @@ export const createResellerSchema = (t: TFunction) =>
           { message: t("reseller.form.validation.favicon_size", { defaultValue: "Favicon size must not exceed 512KB" }) }
         ),
     })
-    .refine((data) => !data.password || data.password === data.confirmPassword, {
+    .refine((data) => {
+        if (isEdit && !data.password) return true;
+        return data.password === data.confirmPassword;
+    }, {
       message: t("reseller.form.validation.password_match", { defaultValue: "Passwords do not match" }),
       path: ['confirmPassword'],
     })
@@ -236,7 +248,7 @@ const AddResellerForm: React.FC = () => {
   const { t, i18n } = useTranslation()
 
   const form = useForm<ResellerFormValues>({
-    resolver: zodResolver(createResellerSchema(t)),
+    resolver: zodResolver(createResellerSchema(t, !!resellerId)),
     defaultValues: {
       name: '',
       contact_person: '',
@@ -266,6 +278,7 @@ const AddResellerForm: React.FC = () => {
 
   const [initialStateId, setInitialStateId] = useState<string | null>(null)
   const [initialCityId, setInitialCityId] = useState<string | null>(null)
+  const [initialCountryId, setInitialCountryId] = useState<string | null>(null)
   const countryValue = form.watch('country_id')
   const stateValue = form.watch('state_id')
   const [initialLoadDone, setInitialLoadDone] = useState(false)
@@ -326,6 +339,7 @@ const AddResellerForm: React.FC = () => {
 
         setInitialStateId(resellerData.state_id?.toString() ?? null)
         setInitialCityId(resellerData.city_id?.toString() ?? null)
+        setInitialCountryId(resellerData.country_id?.toString() ?? null)
 
         setInitialLoadDone(true)
       } catch (error) {
@@ -356,9 +370,11 @@ const AddResellerForm: React.FC = () => {
       const statesData = await getStatesByCountry(Number(countryValue), i18n.language)
       const mappedStates = statesData.map((s: any) => ({ label: s.label, value: String(s.value) }))
       setStates(mappedStates)
-      setCities([])
 
-      if (!initialStateId) {
+      if (initialCountryId && String(countryValue) === initialCountryId) {
+         // Preserve state and city if we are on the initial country
+      } else {
+        setCities([])
         form.setValue('state_id', '')
         form.setValue('city_id', '')
       }
@@ -505,14 +521,14 @@ const AddResellerForm: React.FC = () => {
                 className="hidden"
                 tabIndex={-1}
               />
-              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name="reseller_logo"
-                  render={({ field,formState }) => {
+                  render={({ field }) => {
                     const [filePreview, setFilePreview] = React.useState<string | null>(null);
                     const isFile = field.value instanceof File;
-                    const fieldError = formState.errors[field.name]
+
                     // Generate preview for uploaded file and cleanup object URL
                     React.useEffect(() => {
                       if (isFile) {
@@ -584,12 +600,7 @@ const AddResellerForm: React.FC = () => {
                           </p>
                         </div>
                       </FormItem>
-                        {fieldError && (
-                          <div className="flex items-center gap-1 text-red-500 mt-1">
-                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                            <FormMessage className="text-xs"/>
-                          </div>
-                        )}
+                        <FormMessage />
                       </div>
                     );
                   }}
@@ -597,14 +608,14 @@ const AddResellerForm: React.FC = () => {
               </div>
 
 
-                   <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                   <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name="favicon"
-                  render={({ field,formState }) => {
+                  render={({ field }) => {
                     const [filePreview, setFilePreview] = React.useState<string | null>(null);
                     const isFile = field.value instanceof File;
-                    const fieldError = formState.errors[field.name]
+
                     // Generate preview for uploaded file and cleanup object URL
                     React.useEffect(() => {
                       if (isFile) {
@@ -676,24 +687,19 @@ const AddResellerForm: React.FC = () => {
                           </p>
                         </div>
                       </FormItem>
-                        {fieldError && (
-                          <div className="flex items-center gap-1 text-red-500 mt-1">
-                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                            <FormMessage className="text-xs"/>
-                          </div>
-                        )}
+                        <FormMessage />
                       </div>
                     );
                   }}
                 />
               </div>
               {/* Reseller Name */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name='name'
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors['name'];
+                  render={({ field }) => {
+
                     return(
                     <FormItem>
                       <FormLabel className="gap-1">
@@ -706,24 +712,19 @@ const AddResellerForm: React.FC = () => {
                           onKeyDown={allowLettersOnly(field.value)}
                         />
                       </FormControl>
-                      {fieldError && (
-                        <div className="flex items-center gap-1 text-red-500">
-                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                          <FormMessage className="text-xs"/>
-                        </div>
-                      )}
+                      <FormMessage />
                     </FormItem>
                   )}}
                 />
               </div>
 
               {/* Contact Person */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name='contact_person'
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors['contact_person'];
+                  render={({ field }) => {
+
                     return(
                     <FormItem>
                       <FormLabel className="gap-1">
@@ -736,24 +737,19 @@ const AddResellerForm: React.FC = () => {
                           onKeyDown={allowLettersOnly(field.value)}
                         />
                       </FormControl>
-                      {fieldError && (
-                        <div className="flex items-center gap-1 text-red-500">
-                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                          <FormMessage className="text-xs"/>
-                        </div>
-                      )}
+                      <FormMessage />
                     </FormItem>
                   )}}
                 />
               </div>
 
               {/* Phone Number */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name='phone_number'
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors['phone_number'];
+                  render={({ field }) => {
+
                     return(
                     <FormItem>
                       <FormControl>
@@ -769,24 +765,19 @@ const AddResellerForm: React.FC = () => {
                           placeholder={t("reseller.form.fields.phone.placeholder", { defaultValue: "Enter Contact Number" })}
                         />
                       </FormControl>
-                      {fieldError && (
-                        <div className="flex items-center gap-1 text-red-500">
-                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                          <FormMessage className="text-xs"/>
-                        </div>
-                      )}
+                      <FormMessage />
                     </FormItem>
                   )}}
                 />
               </div>
 
               {/* Email */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name='email'
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors['email'];
+                  render={({ field }) => {
+
                     return(
                     <FormItem>
                       <FormLabel className="gap-1">
@@ -804,12 +795,7 @@ const AddResellerForm: React.FC = () => {
                           className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
                           onKeyDown={preventLeadingSpace(field.value)}                        />
                       </FormControl>
-                      {fieldError && (
-                        <div className="flex items-center gap-1 text-red-500">
-                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                          <FormMessage className="text-xs"/>
-                        </div>
-                      )}
+                      <FormMessage />
                     </FormItem>
                   )}}
                 />
@@ -817,12 +803,12 @@ const AddResellerForm: React.FC = () => {
               {/* Password Fields */}
               {!resellerId && (
                 <>
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                  <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                     <FormField
                       control={form.control}
                       name='password'
-                      render={({ field, formState }) => {
-                        const fieldError = formState.errors[field.name]
+                      render={({ field }) => {
+    
                         const [showPassword, setShowPassword] =
                           React.useState(false)
                         return (
@@ -856,24 +842,19 @@ const AddResellerForm: React.FC = () => {
                                 </button>
                               </div>
                             </FormControl>
-                            {fieldError && (
-                                <div className="flex items-center gap-1 text-red-500">
-                                  <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                  <FormMessage className="text-xs"/>
-                                </div>
-                              )}
+                              <FormMessage />
                           </FormItem>
                         )
                       }}
                     />
                   </div>
 
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                  <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                     <FormField
                       control={form.control}
                       name='confirmPassword'
-                      render={({ field, formState }) => {
-                        const fieldError = formState.errors[field.name]
+                      render={({ field }) => {
+    
                         const [showConfirmPassword, setShowConfirmPassword] =
                           React.useState(false)
                         return (
@@ -910,12 +891,7 @@ const AddResellerForm: React.FC = () => {
                                 </button>
                               </div>
                             </FormControl>
-                            {fieldError && (
-                                <div className="flex items-center gap-1 text-red-500">
-                                  <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                  <FormMessage className="text-xs"/>
-                                </div>
-                              )}
+                              <FormMessage />
                           </FormItem>
                         )
                       }}
@@ -932,12 +908,12 @@ const AddResellerForm: React.FC = () => {
               <Separator/>
                           
               </div>
-              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name='business_name'
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
+                  render={({ field }) => {
+
                     return (
                       <FormItem>
                         <FormLabel className="gap-1">
@@ -950,22 +926,17 @@ const AddResellerForm: React.FC = () => {
                             onKeyDown={allowLettersOnly(field.value)}
                           />
                         </FormControl>
-                      {fieldError && (
-                        <div className="flex items-center gap-1 text-red-500">
-                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                          <FormMessage className="text-xs"/>
-                        </div>
-                      )}
+                      <FormMessage />
                     </FormItem>
                   )}}
                 />
               </div>
-              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name='business_niche'
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
+                  render={({ field }) => {
+
                     return (
                       <FormItem>
                         <FormLabel className="gap-1">
@@ -978,22 +949,17 @@ const AddResellerForm: React.FC = () => {
                             onKeyDown={allowLettersOnly(field.value)}
                           />
                         </FormControl>
-                      {fieldError && (
-                        <div className="flex items-center gap-1 text-red-500">
-                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                          <FormMessage className="text-xs"/>
-                        </div>
-                      )}
+                      <FormMessage />
                     </FormItem>
                   )}}
                 />
               </div>
-                <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name='business_phone'
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
+                  render={({ field }) => {
+
                     return (
                       <FormItem>
                         <FormControl>
@@ -1008,22 +974,17 @@ const AddResellerForm: React.FC = () => {
                           placeholder={t("reseller.form.fields.business_phone.placeholder", { defaultValue: "Enter Business Phone" })}
                         />
                       </FormControl>
-                       {fieldError && (
-                        <div className="flex items-center gap-1 text-red-500">
-                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                          <FormMessage className="text-xs"/>
-                        </div>
-                      )}
+                       <FormMessage />
                     </FormItem>
                   )}}
                 />
               </div>
-              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name='address'
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
+                  render={({ field }) => {
+
                     return (
                       <FormItem>
                         <FormLabel className="gap-1">
@@ -1036,22 +997,17 @@ const AddResellerForm: React.FC = () => {
                             onKeyDown={preventLeadingSpace(field.value)}
                           />
                         </FormControl>
-                       {fieldError && (
-                        <div className="flex items-center gap-1 text-red-500">
-                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                          <FormMessage className="text-xs"/>
-                        </div>
-                      )}
+                       <FormMessage />
                     </FormItem>
                   )}}
                 />
               </div>
-              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name="country_id"
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
+                  render={({ field }) => {
+
                     // Filtered countries based on search term
                     const filteredCountries = React.useMemo(() => {
                       if (!countrySearch) return countries;
@@ -1113,24 +1069,19 @@ const AddResellerForm: React.FC = () => {
                             </SelectContent>
                           </Select>
                         </FormControl>
-                         {fieldError && (
-                            <div className="flex items-center gap-1 text-red-500">
-                              <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                              <FormMessage className="text-xs"/>
-                            </div>
-                          )}
+                         <FormMessage />
                       </FormItem>
                     );
                   }}
                 />
               </div>
               {/* State Select */}
-              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name="state_id"
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
+                  render={({ field }) => {
+
                     const filteredStates = React.useMemo(() => {
                       if (!stateSearch) return states;
                       return states.filter((s) =>
@@ -1190,12 +1141,7 @@ const AddResellerForm: React.FC = () => {
                             </SelectContent>
                           </Select>
                         </FormControl>
-                         {fieldError && (
-                            <div className="flex items-center gap-1 text-red-500">
-                              <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                              <FormMessage className="text-xs"/>
-                            </div>
-                          )}
+                         <FormMessage />
                       </FormItem>
                     );
                   }}
@@ -1203,12 +1149,12 @@ const AddResellerForm: React.FC = () => {
               </div>
 
               {/* City Select */}
-              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name="city_id"
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
+                  render={({ field }) => {
+
                     const filteredCities = React.useMemo(() => {
                       if (!citySearch) return cities;
                       return cities.filter((c) =>
@@ -1268,24 +1214,19 @@ const AddResellerForm: React.FC = () => {
                             </SelectContent>
                           </Select>
                         </FormControl>
-                         {fieldError && (
-                          <div className="flex items-center gap-1 text-red-500">
-                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                            <FormMessage className="text-xs"/>
-                          </div>
-                        )}
+                         <FormMessage />
                       </FormItem>
                     );
                   }}
                 />
               </div>
 
-              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
                 <FormField
                   control={form.control}
                   name='zip'
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name];
+                  render={({ field }) => {
+
                     return (
                       <FormItem>
                         <FormLabel className="gap-1">
@@ -1298,12 +1239,7 @@ const AddResellerForm: React.FC = () => {
                             onKeyDown={preventInvalidZipInput(field.value)}
                           />
                         </FormControl>
-                      {fieldError && (
-                        <div className="flex items-center gap-1 text-red-500">
-                          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                          <FormMessage className="text-xs"/>
-                        </div>
-                      )}
+                       <FormMessage />
                     </FormItem>
                   )}}
                 />

@@ -17,6 +17,7 @@ export interface Reseller {
   country_id?: number
   state_id?: number
   city_id?: number
+  no_of_companies: number
 }
 
 export interface ResellerListResponse {
@@ -40,10 +41,20 @@ export interface ResellerListResponse {
 export const getResellers = async (
   page = 1,
   searchQuery = "",
-  lang?: string
+  lang?: string,
+  sortBy: string = "created_at",
+  sortOrder: "asc" | "desc" = "desc",
+  limit: number = 25
 ): Promise<ResellerListResponse> => {
   const { data } = await axios.get("/resellers/list", {
-    params: { page, search: searchQuery, lang },
+    params: { 
+      page, 
+      search: searchQuery, 
+      lang,
+      sort_by: sortBy,
+      sort_order: sortOrder,
+      limit
+    },
   })
   return data
 }
