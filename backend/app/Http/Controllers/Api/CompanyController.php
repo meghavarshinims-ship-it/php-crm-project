@@ -474,7 +474,7 @@ class CompanyController extends Controller
             if ($company->email_verified_at) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Email already verified. Your workspace will be created automatically.',
+                    'message' => 'Email already verified.',
                     'data' => [
                         'redirect_to' => '/create-workspace',
                     ]
