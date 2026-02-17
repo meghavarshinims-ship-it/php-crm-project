@@ -8,6 +8,7 @@ use App\Models\Tenant\EmailStatistic;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use App\Models\Company;
 use App\Mail\CampaignMail;
 
 
@@ -289,5 +290,41 @@ class EmailService
                 $stat->increment('unsubscribed_count', $count);
                 break;
         }
+    }
+    public static function canSend(Company $company, string $type = 'system'): bool
+    {
+        // 1. Check global unsubscribe
+        if ($company->isUnsubscribed()) {
+            Log::info("Email blocked: Company {$company->id} is globally unsubscribed.");
+            return false;
+        }
+
+        // 2. Check specific preference
+        if (!$company->hasEmailPreference($type)) {
+            Log::info("Email blocked: Company {$company->id} opted out of {$type} emails.");
+            return false;
+        }
+
+        return true;
+    }
+	
+	/**
+     * Get unsubscribe URL for company (Direct Backend Route)
+     */
+    public static function getUnsubscribeUrl(Company $company): string
+    {
+        // Using config('app.url') which should point to backend in this context
+        // Or if backend and frontend are separate, this might need adjustment.
+        // Assuming we serve this via a dedicated route.
+        return url("/unsubscribe/{$company->unsubscribe_token}");
+    }
+
+    /**
+     * Get preferences URL (Frontend Route usually, but we'll make a backend view for simplicity if needed)
+     * For now, pointing to frontend.
+     */
+    public static function getPreferencesUrl(Company $company): string
+    {
+        return url("/email-preferences/{$company->unsubscribe_token}");
     }
 }
