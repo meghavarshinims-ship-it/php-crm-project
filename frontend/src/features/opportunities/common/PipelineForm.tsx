@@ -625,39 +625,41 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                             )}
                         </div>
 
-                        {/* Stage Setup Mode Selection */}
-                        <div className="space-y-3">
-                            <Label className="text-sm font-medium">
-                                {t("opportunity.add_opportunity.pipeline_setup_mode")} <span className="text-red-600">*</span>
-                            </Label>
-                            <p className="text-xs text-gray-500">
-                                {t("opportunity.add_opportunity.setup_mode_description")}
-                            </p>
-                            <RadioGroup
-                                defaultValue="create"
-                                value={setupMode}
-                                onValueChange={(val: 'create' | 'copy') => setSetupMode(val)}
-                                className="flex flex-col sm:flex-row gap-6 mt-2"
-                            >
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="create" id="r1" />
-                                    <Label htmlFor="r1" className="font-normal cursor-pointer">
-                                        {t("opportunity.add_opportunity.create_new_stages")}
-                                    </Label>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="copy" id="r2" />
-                                    <Label htmlFor="r2" className="font-normal cursor-pointer">
-                                        {t("opportunity.add_opportunity.copy_stages_from_existing")}
-                                    </Label>
-                                </div>
-                            </RadioGroup>
-                            <p className="text-xs text-gray-400 mt-1">
-                                {t("opportunity.add_opportunity.reuse_stages_help")}
-                            </p>
-                        </div>
+                        {/* Stage Setup Mode Selection - Only show in Create Mode */}
+                        {!isEdit && (
+                            <div className="space-y-3">
+                                <Label className="text-sm font-medium">
+                                    {t("opportunity.add_opportunity.pipeline_setup_mode")} <span className="text-red-600">*</span>
+                                </Label>
+                                <p className="text-xs text-gray-500">
+                                    {t("opportunity.add_opportunity.setup_mode_description")}
+                                </p>
+                                <RadioGroup
+                                    defaultValue="create"
+                                    value={setupMode}
+                                    onValueChange={(val: 'create' | 'copy') => setSetupMode(val)}
+                                    className="flex flex-col sm:flex-row gap-6 mt-2"
+                                >
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="create" id="r1" />
+                                        <Label htmlFor="r1" className="font-normal cursor-pointer">
+                                            {t("opportunity.add_opportunity.create_new_stages")}
+                                        </Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="copy" id="r2" />
+                                        <Label htmlFor="r2" className="font-normal cursor-pointer">
+                                            {t("opportunity.add_opportunity.copy_stages_from_existing")}
+                                        </Label>
+                                    </div>
+                                </RadioGroup>
+                                <p className="text-xs text-gray-400 mt-1">
+                                    {t("opportunity.add_opportunity.reuse_stages_help")}
+                                </p>
+                            </div>
+                        )}
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                        <div className={cn("grid grid-cols-1 gap-6 pt-2", !isEdit && "md:grid-cols-2")}>
                             {/* LEFT COLUMN: CREATE MODE / EDITABLE LIST */}
                             <div className={cn(
                                 "space-y-4 transition-all duration-300 rounded-xl border p-4 bg-gray-50/30",

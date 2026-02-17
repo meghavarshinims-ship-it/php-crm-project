@@ -33,8 +33,8 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'expected_closing_date' => 'date',
-        'estimated_move_in'     => 'date',
-        'custom_fields'         => 'array',
+        'estimated_move_in' => 'date',
+        'custom_fields' => 'array',
     ];
 
     public static function booted()
@@ -238,10 +238,10 @@ class Opportunity extends Model implements HasMedia, AuditableContract
             auditRelationChange($this, 'updated', 'attachments', null, $message, false);
         }
 
-        
+
         $this->load('media');
 
-        
+
         if ($request->filled('attachments_to_delete') && is_array($request->attachments_to_delete)) {
 
             foreach ($request->attachments_to_delete as $mediaId) {
@@ -255,7 +255,7 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         }
 
         $this->load('media');
-       
+
 
         if ($request->has('additional_contact_ids')) {
             $old = $this->additionalContacts()->pluck('contacts.id')->toArray();
@@ -283,15 +283,6 @@ class Opportunity extends Model implements HasMedia, AuditableContract
     public function source_details()
     {
         return $this->belongsTo(LeadSource::class, 'source_id');
-    }
-    public function opportunity_source_details()
-    {
-        return $this->belongsTo(LeadSource::class, 'opportunity_source');
-    }
-
-    public function opportunity_source()
-    {
-        return $this->belongsTo(LeadSource::class, 'opportunity_source');
     }
 
     public function opportunity_stage()
