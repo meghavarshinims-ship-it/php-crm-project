@@ -7,8 +7,9 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use App\Mail\BaseMailable;
 
-class EmployeeRegistrationMail extends Mailable
+class EmployeeRegistrationMail extends BaseMailable
 {
     use Queueable, SerializesModels;
 

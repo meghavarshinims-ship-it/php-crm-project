@@ -20,4 +20,6 @@ Feel free to contact us anytime if you have questions or need guidance.
 Best regards,  
 **The Arches CRM Team**
 
+<x-email-footer :company="$company" />
+
 @endcomponent
