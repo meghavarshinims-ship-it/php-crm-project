@@ -185,7 +185,7 @@ class OpportunityRequest extends FormRequest
             return $value === "" ? null : $value;
         })->toArray();
 
-        $payload['opportunity_value'] = $payload['opportunity_value'] ?? 0;
+        // $payload['opportunity_value'] = $payload['opportunity_value'] ?? 0;
 
 
         // Query which fields are actually defined in the custom folder fields table
