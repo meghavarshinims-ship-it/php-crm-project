@@ -2,7 +2,6 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Welcome to Arches CRM</title>
 </head>
 
 <body style="margin:0; padding:0; background:#f4f6fb; font-family:Arial, sans-serif;">
@@ -78,7 +77,7 @@ Let’s build something powerful 🚀
 <tr>
 <td align="center">
 
-<h2 style="margin:0 0 20px 0;">Why Arches CRM?</h2>
+<h2 style="margin:0 0 20px 0; color: #ffffff;">Why Arches CRM?</h2>
 
 <!-- Feature 1 -->
 <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
