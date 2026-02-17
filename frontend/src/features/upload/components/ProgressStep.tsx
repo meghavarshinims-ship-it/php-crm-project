@@ -1,3 +1,4 @@
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { CheckCircle, FileText } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +13,8 @@ const ImportProgressStep: React.FC<{
   progress: UploadProgress;
 }> = ({ progress }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { identifier } = useParams({ strict: false });
 
   return (
     <div className="space-y-6">
@@ -46,7 +49,7 @@ const ImportProgressStep: React.FC<{
       {progress.stage === 'complete' && (
         <div className="text-center pt-4">
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => navigate({ to: `/${identifier}/contacts/bulk-actions` })}
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             {t('upload.progress.done_button')}

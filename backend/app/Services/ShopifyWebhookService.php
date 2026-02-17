@@ -206,7 +206,7 @@ class ShopifyWebhookService
                 'charge_unit' => $firstVariant['weight_unit'] ?? null,
 
                 // Images
-                'image_path' => $productData['image']['src'] ?? null, // Main image
+                'image_path' => $productData['image']['src'] ?? current($images)['src'] ?? null, // Main image
                 'images_json' => $images, // All images array
 
                 // Status and sync

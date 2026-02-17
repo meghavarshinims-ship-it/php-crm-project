@@ -2406,7 +2406,7 @@ export default function AddScheduleModal({
                             <div className="flex items-center gap-1">
                               <span>
                                 {startDate && !isNaN(new Date(startDate).getTime())
-                                  ? format(new Date(startDate), "p, MMM d")
+                                  ? format(new Date(startDate), "p, MMM d, y")
                                   : "--"}
                               </span>
                             </div>
@@ -2568,7 +2568,7 @@ export default function AddScheduleModal({
                         <div className="flex items-center gap-1">
                           <span>
                             {endDate && !isNaN(new Date(endDate).getTime())
-                              ? format(new Date(endDate), "p, MMM d")
+                              ? format(new Date(endDate), "p, MMM d, y")
                               : "--"}
                           </span>
                         </div>

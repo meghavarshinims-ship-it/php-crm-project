@@ -10,12 +10,14 @@ export const MediaStorageHeader = ({
   storageDrive,
   searchQuery,
   onSearch,
+  currentProvider,
 }: {
   handleChangeDrive: (value: STORAGE_PROVIDERS) => void
   isLoading?: boolean
   storageDrive: string
   searchQuery: string
   onSearch: (query: string) => void
+  currentProvider?: STORAGE_PROVIDERS
 }) => {
   const { t } = useTranslation();
 
@@ -42,6 +44,7 @@ export const MediaStorageHeader = ({
             value={storageDrive}
             handleChange={handleChangeDrive}
             loading={isLoading}
+            currentProvider={currentProvider}
           />
         </div>
       </div>

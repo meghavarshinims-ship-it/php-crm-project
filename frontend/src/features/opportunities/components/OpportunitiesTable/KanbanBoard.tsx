@@ -959,7 +959,7 @@ export default function KanbanBoard() {
                 <div className="flex items-center justify-center h-40">
                     <EmptyCardState
                         imageSrc={showEmptyIconOpportunity}
-                        title={t("common.no_data_found")}
+                        title={t("opportunity.add_opportunity.no_opportunities_found")}
                     />
                 </div>
             ) : (

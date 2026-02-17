@@ -80,6 +80,7 @@ export type DriveStatusResponse = {
   is_google_connected?: boolean
   is_dropbox_connected?: boolean
   is_filesentry_connected?: boolean
+  current_provider?: STORAGE_PROVIDERS
 }
 
 export interface DriveItem {

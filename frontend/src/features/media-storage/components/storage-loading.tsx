@@ -7,7 +7,7 @@ export function StorageLoading({ targetProvider }: { targetProvider?: string | n
 
   // Format provider name (e.g. google_drive -> Google Drive)
   const providerName = targetProvider
-    ? targetProvider.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+    ? targetProvider.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ')
     : '';
 
   return (
