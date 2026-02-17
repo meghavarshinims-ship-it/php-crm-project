@@ -2,7 +2,6 @@ import { HTMLAttributes, useState, useEffect, useMemo } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,7 +14,6 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
-import { toast } from '@/lib/toast-utils'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { api, Category, handleApiError, useCategories } from '@/lib/api'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -23,11 +21,12 @@ import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { getUserLocation } from '@/api/Employee'
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { CheckCircle } from 'lucide-react'
 
 export interface SignUpFormProps extends HTMLAttributes<HTMLFormElement> {
   onLoadingChange?: (loading: boolean) => void
   onSuccessChange?: (success: boolean) => void
-  onProgressChange?: (progress: number) => void
 }
 
 const formSchema = z
@@ -43,7 +42,7 @@ const formSchema = z
       .email({ message: 'Invalid email address' }),
     phone: z
       .string()
-      .min(1, { message: 'Please enter phone number' }),
+      .min(1, { message: 'Please enter your phone number' }),
     industry: z.string(),
     address: z
       .string()
@@ -94,7 +93,6 @@ export function SignUpForm({
   className,
   onLoadingChange,
   onSuccessChange,
-  onProgressChange,
   ...props
 }: SignUpFormProps) {
   const [isLoading, setIsLoading] = useState(false)
@@ -102,13 +100,14 @@ export function SignUpForm({
     type: 'success' | 'error' | null
     message: string
   }>({ type: null, message: '' })
+  const [isSuccess, setIsSuccess] = useState(false)
   const [_subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
   const [isSubdomainManuallyEdited, setIsSubdomainManuallyEdited] = useState(false)
 
   const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91')
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
-  const router = useRouter()
+
   const { data: categories = [], isLoading: isLoadingCategories, isError: isErrorCategories } = useCategories();
 
   const sortedCategories: Category[] = useMemo(() => {
@@ -389,91 +388,12 @@ export function SignUpForm({
 
         setSubmitStatus({
             type: 'success',
-            message: `${data.name} has been created successfully! please check your email`
+            message: "You're almost there! Check your email and click the verification link to activate your account."
           })
+        
+        setIsSuccess(true)
+        onSuccessChange?.(true)
 
-        toast.success('Registration Successful!', {
-            description: `${data.name} has been created successfully! please check your email`,
-            duration: 4000,
-       })
-
-       setTimeout(() => {
-            router.navigate({
-              to: `/sign-in`,
-              replace: true
-            })
-          }, 4000)
-
-      // Start progress simulation
-     /* setIsLoading(true)
-      onLoadingChange?.(true)
-      onProgressChange?.(5)
-
-      const progressSteps = [
-        { progress: 25, message: 'Step 1: Company profile created' },
-        { progress: 50, message: 'Step 2: Configuring analytics dashboard' },
-        { progress: 75, message: 'Step 3: Integrating communication tools' },
-        { progress: 95, message: 'Step 4: Final security audit' }
-      ];
-
-      let currentStep = 0;
-      let currentProgress = 5;
-      const progressInterval = setInterval(() => {
-        if (currentStep < progressSteps.length) {
-          currentProgress = progressSteps[currentStep].progress
-          onProgressChange?.(currentProgress)
-          currentStep++
-        } else {
-          currentProgress = Math.min(currentProgress + 1, 98)
-          onProgressChange?.(currentProgress)
-        }
-      }, 3000)
-
-      try {
-        const response = await api.auth.register({
-          name: data.name,
-          email: data.email,
-          phone: data.phone,
-          crm_type: data.industry || "default",
-          address: data.address,
-          identifier: data.identifier,
-          password: data.password,
-          password_confirmation: data.password_confirmation,
-          country_code: phoneCountryCode,
-        })
-
-        clearInterval(progressInterval)
-
-        if (response.data.success) {
-          onProgressChange?.(100)
-          onSuccessChange?.(true)
-          setSubmitStatus({
-            type: 'success',
-            message: `${data.name} has been created successfully! please check your email`
-          })
-          toast.success('Registration Successful!', {
-            description: `${data.name} has been created successfully! please check your email`,
-            duration: 4000,
-          })
-          form.reset()
-          setSubdomainAvailable(null)
-          setIsSubdomainManuallyEdited(false)
-          setTimeout(() => {
-            router.navigate({
-              to: `/sign-in`,
-              replace: true
-            })
-          }, 4000)
-        } else {
-          throw new Error(response.data.message || 'Registration failed')
-        }
-          
-
-
-    } catch (error: any) {
-        clearInterval(progressInterval);
-        throw error;
-      }*/
 
     } catch (error: any) {
       const errorMessage = handleApiError(error)
@@ -550,6 +470,26 @@ export function SignUpForm({
 
   // Button is disabled on load (isValid is false) or while loading
   const canSubmit = !isLoading
+
+  if (isSuccess) {
+    return (
+      <div className={cn('animate-in fade-in zoom-in duration-200', className)}>
+        <Card className="border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white/90 backdrop-blur-sm pt-4">
+          <CardHeader className="text-center pb-2">
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-50">
+              <CheckCircle className="h-10 w-10 text-green-600" />
+            </div>
+            <CardTitle className="text-2xl font-bold text-[#101828]">
+              You're almost there!
+            </CardTitle>
+            <CardDescription className="text-base mt-2 text-[#475467]">
+              Check your email and click the verification link to activate your account.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    )
+  }
 
   return (
     <Form {...form}>

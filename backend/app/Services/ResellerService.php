@@ -293,8 +293,8 @@ public function createReseller(Request $request): array
 
 
 
-    /** ✅ List all resellers with company count */
-    public function listResellers(Request $request)
+    /** ✅ List all resellers with pagination and filtering */
+    public function listResellers(Request $request, $limit = 15, $sortBy = 'created_at', $sortOrder = 'desc')
     {
         $query = Reseller::withCount('companies');
 
@@ -308,21 +308,14 @@ public function createReseller(Request $request): array
             });
         }
 
-        $resellers = $query->orderByDesc('created_at')->get();
+        $query->orderBy($sortBy, $sortOrder);
 
-        return $resellers->map(function ($reseller) {
-            return [
-                'id' => $reseller->id,
-                'name' => $reseller->name,
-                'no_of_companies' => $reseller->companies_count ?? 0,
-                'email' => $reseller->email,
-                'phone_number' => $reseller->phone_number ? '+' . $reseller->phone_number : null,
-                'contact_person' => $reseller->contact_person,
-                'reseller_logo' => $reseller->reseller_logo_url,
-                'employee_id' => $reseller->employee_id,
-                'created_at' => optional($reseller->created_at)->format('Y-m-d'),
-            ];
-        });
+        // Handle 'all' limit or large number
+        if ($limit === 'all' || $limit == -1) {
+            return $query->get();
+        }
+
+        return $query->paginate((int)$limit);
     }
 
     /** ✅ Show single reseller with companies count */
@@ -427,7 +420,7 @@ private function formatFaviconUrl($logoValue): ?string
  
     // Handle logo upload
     if ($request->hasFile('reseller_logo')) {
-        if ($reseller->reseller_logo) {
+        if ($reseller->reseller_logo && Storage::disk('public')->exists($reseller->reseller_logo)) {
             Storage::disk('public')->delete($reseller->reseller_logo);
         }
  
@@ -438,7 +431,7 @@ private function formatFaviconUrl($logoValue): ?string
     }
  
     if ($request->hasFile('favicon')) {
-        if ($reseller->favicon) {
+        if ($reseller->favicon && Storage::disk('public')->exists($reseller->favicon)) {
             Storage::disk('public')->delete($reseller->favicon);
         }
  
@@ -482,7 +475,7 @@ private function formatFaviconUrl($logoValue): ?string
         $company = $reseller->companies()->first();
         
         // Delete old company logo if exists
-        if ($company->logo) {
+        if ($company->logo && Storage::disk('public')->exists($company->logo)) {
             Storage::disk('public')->delete($company->logo);
         }
         
@@ -496,8 +489,8 @@ private function formatFaviconUrl($logoValue): ?string
     if ($reseller->companies()->exists()) {
         $company = $reseller->companies()->first();
         
-        // Delete old company logo if exists
-        if ($company->logo) {
+        // Delete old company favicon if exists
+        if ($company->favicon && Storage::disk('public')->exists($company->favicon)) {
             Storage::disk('public')->delete($company->favicon);
         }
         

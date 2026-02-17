@@ -60,7 +60,7 @@ const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(
 export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   const { i18n, t } = useTranslation();
   const { folderId: rawFolderId, storage } = useParams({
-    from: '/$identifier/_authenticated/media-storage/$storage/$folderId/',
+    strict: false,
   })
 
   const lastFolder = !rawFolderId || rawFolderId === 'home' ? 'root' : rawFolderId
@@ -136,7 +136,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   const navigate = useNavigate()
   const { identifier } = useParams({
-    from: '/$identifier/_authenticated/media-storage/$storage/$folderId/',
+    strict: false,
   })
 
   // Sync URL with actual storage provider

@@ -120,6 +120,12 @@ public function login(LoginRequest $request): JsonResponse
         if (!$user && !$tenantUser) {
             return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
+
+        // Check for email verification
+        if (!$company->email_verified_at && !$chk_reseller && !$company->reseller_id) {
+            return response()->json(['success' => false, 'message' => 'Your account is not verified. Please check your email for the verification link.'], 403);
+        }
+
         if (!$user?->is_active && !$tenantUser) {
             return response()->json(['success' => false, 'message' => 'Account is inactive'], 403);
         }

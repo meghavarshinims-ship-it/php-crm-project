@@ -661,11 +661,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
                 // ✅ Update the master employee record with the tenant employee ID
                 $tenantEmployeeId = $tenantConnection->getPdo()->lastInsertId();
 
-                $envValue = config('app.env', 'production');
-
-                if ($envValue == 'production') { 
-                    Filesentry::register($tenantEmployeeData['username'], $company->email, $companyData['password'], $company->identifier, 1, empty($companyData['id']));
-                }
+                Filesentry::register($tenantEmployeeData['username'], $company->email, $companyData['password'], $company->identifier, 1, empty($companyData['id']));
 
                 
                 DB::connection('mysql')
@@ -969,11 +965,7 @@ public function updateCompany(Company $company, array $companyData): array
                     'updated_at' => now()
                 ]);
 
-                $envValue = config('app.env', 'production');
-
-                if ($envValue == 'production') { 
-                    Filesentry::register($employeeData['username'], $company->email, request()->password, $company->identifier);
-                }
+                Filesentry::register($employeeData['username'], $company->email, $userData['password'], $company->identifier);
 
                 $lastEmployee = Employee::orderBy('id', 'desc')->first();
                 $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;

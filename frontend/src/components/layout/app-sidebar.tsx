@@ -159,7 +159,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
     }
 
     fetchBusinessLogo()
-  }, [company?.crm_type, subdomain])
+  }, [company?.crm_type, subdomain, company?.name])
 
 
   return (
@@ -186,7 +186,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
       </SidebarHeader>
       <SidebarContent>
         {sidebarData.navGroups.map((props) => (
-          <NavGroup {...props} />
+          <NavGroup key={props.title} {...props} />
         ))}
       </SidebarContent>
       {/* <SidebarFooter>
