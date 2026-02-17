@@ -49,6 +49,6 @@
         If you have any questions, please contact our support team.
     </p> -->.
 
-    <x-email-footer :company="$company" />
+
 </body>
 </html>

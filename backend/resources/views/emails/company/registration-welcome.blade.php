@@ -166,7 +166,6 @@ Please send any feedback or bug reports to<br>
 </tr>
 </table>
 
-<x-email-footer :company="$company" />
 
 </td>
 </tr>
