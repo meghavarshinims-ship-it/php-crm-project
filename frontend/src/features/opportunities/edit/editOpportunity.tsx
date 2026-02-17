@@ -2610,19 +2610,19 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       const customFieldsData = dataValues.custom_fields || {}
 
       const payload: Record<string, any> = {
-        opportunity_name: dataValues.opportunity_name,
+        opportunity_name: customFieldsData.opportunity_name ?? dataValues.opportunity_name,
         opportunity_value: dataValues.opportunity_value,
-        pipline_id: dataValues.pipline_id,
-        opportunity_stage_id: dataValues.opportunity_stage_id,
-        opportunity_status_id: dataValues.opportunity_status_id,
-        owner_id: dataValues.owner_id,
-        business_name: dataValues.business_name,
-        opportunity_source: dataValues.opportunity_source,
-        tags: dataValues.tags,
-        industry_type_id: dataValues.industry_type_id,
-        followers: dataValues.followers,
-        phone_no: dataValues.phone_no,
-        email: dataValues.email,
+        pipline_id: customFieldsData.pipline_id ?? dataValues.pipline_id,
+        opportunity_stage_id: customFieldsData.stage_id ?? dataValues.opportunity_stage_id,
+        opportunity_status_id: customFieldsData.status_id ?? dataValues.opportunity_status_id,
+        owner_id: customFieldsData.owner_id ?? dataValues.owner_id,
+        business_name: customFieldsData.business_name ?? dataValues.business_name,
+        opportunity_source: customFieldsData.opportunity_source ?? dataValues.opportunity_source,
+        tags: customFieldsData.tags ?? dataValues.tags,
+        industry_type_id: customFieldsData.industry_type_id ?? dataValues.industry_type_id,
+        followers: customFieldsData.followers ?? dataValues.followers,
+        phone_no: customFieldsData.phone_no ?? dataValues.phone_no,
+        email: customFieldsData.email ?? dataValues.email,
         contact_id: data?.contact?.id,
         _method: 'PUT',
       }
@@ -2654,7 +2654,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               'followers': 'followers'
             }
             const targetKey = mapping[key] || key
-            payload[targetKey] = value
+            // Skip overwriting opportunity_value as it is handled via top-level state
+            if (targetKey !== 'opportunity_value') {
+              payload[targetKey] = value
+            }
           }
         }
       })
@@ -2906,7 +2909,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       )
     }
 
-    if (field.key === 'opportunity_value') {
+    if (field.key === 'opportunity_value' || field.key === 'opportunityValue') {
       return (
         <InputField
           key={field.id}

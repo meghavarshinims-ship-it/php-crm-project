@@ -554,7 +554,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         <InputField
           name="opportunity_value"
           label={fieldLabel}
-          placeholder={fieldPlaceholder || t("opportunity.add_opportunity.placeholder_opportunity_amount")}
+          placeholder={t("opportunity.add_opportunity.placeholder_opportunity_amount")}
           type="number"
           form={form}
           rules={{
