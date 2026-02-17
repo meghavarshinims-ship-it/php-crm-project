@@ -2,7 +2,6 @@ import { HTMLAttributes, useState, useEffect, useMemo } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,13 +21,12 @@ import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { getUserLocation } from '@/api/Employee'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { CheckCircle } from 'lucide-react'
 
 export interface SignUpFormProps extends HTMLAttributes<HTMLFormElement> {
   onLoadingChange?: (loading: boolean) => void
   onSuccessChange?: (success: boolean) => void
-  onProgressChange?: (progress: number) => void
 }
 
 const formSchema = z
@@ -95,7 +93,6 @@ export function SignUpForm({
   className,
   onLoadingChange,
   onSuccessChange,
-  onProgressChange,
   ...props
 }: SignUpFormProps) {
   const [isLoading, setIsLoading] = useState(false)
@@ -110,7 +107,7 @@ export function SignUpForm({
   const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91')
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
-  const router = useRouter()
+
   const { data: categories = [], isLoading: isLoadingCategories, isError: isErrorCategories } = useCategories();
 
   const sortedCategories: Category[] = useMemo(() => {
@@ -395,6 +392,7 @@ export function SignUpForm({
           })
         
         setIsSuccess(true)
+        onSuccessChange?.(true)
 
 
     } catch (error: any) {
@@ -488,15 +486,6 @@ export function SignUpForm({
               Check your email and click the verification link to activate your account.
             </CardDescription>
           </CardHeader>
-          <CardContent className="text-center pb-8 pt-4">
-            <Button 
-                onClick={() => router.navigate({ to: '/sign-in', replace: true })}
-                className="w-full max-w-[280px]"
-                size="lg"
-            >
-                Back to Login
-            </Button>
-          </CardContent>
         </Card>
       </div>
     )
