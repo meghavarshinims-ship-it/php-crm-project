@@ -27,7 +27,8 @@ class TenantStorageResolver
             'provider'  => $setting ? ($setting->provider ?? 'none') : 'none',
             'is_google_connected' => (bool)$initialCheckGoogleDrive,
             'is_dropbox_connected' => (bool)$initialCheckDropbox,
-            'is_filesentry_connected' => (bool)$initialCheckFilesentry
+            'is_filesentry_connected' => (bool)$initialCheckFilesentry,
+            'current_provider'  => $setting->provider
         ];
 
         // Specific disconnect check logic from original code, preserved but simplified

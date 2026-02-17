@@ -22,6 +22,7 @@ interface MediaStorageCommonHeaderProps {
   handleChangeDrive: (provider: STORAGE_PROVIDERS) => void;
   searchQuery: string;
   onSearch: (query: string) => void;
+  currentProvider?: STORAGE_PROVIDERS;
 }
 
 export const MediaStorageCommonHeader: React.FC<MediaStorageCommonHeaderProps> = ({
@@ -30,7 +31,8 @@ export const MediaStorageCommonHeader: React.FC<MediaStorageCommonHeaderProps> =
   handleChangeDrive,
   searchQuery,
   onSearch,
-}) => {
+  currentProvider,
+}: MediaStorageCommonHeaderProps) => {
   return (
     <MediaStorageHeader
       storageDrive={storageDrive as string}
@@ -38,6 +40,7 @@ export const MediaStorageCommonHeader: React.FC<MediaStorageCommonHeaderProps> =
       handleChangeDrive={handleChangeDrive}
       searchQuery={searchQuery}
       onSearch={onSearch}
+      currentProvider={currentProvider}
     />
   );
 };
@@ -186,6 +189,7 @@ export default function MediaStorage() {
             handleChangeDrive={handleChangeDrive}
             searchQuery={search}
             onSearch={onSearch}
+            currentProvider={storage?.current_provider}
           />
           <ConnectionView />
         </div>
@@ -224,6 +228,7 @@ export default function MediaStorage() {
           handleChangeDrive={handleChangeDrive}
           searchQuery={search}
           onSearch={onSearch}
+          currentProvider={storage?.current_provider}
         />
 
         <MediaStorageControls

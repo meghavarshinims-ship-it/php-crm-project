@@ -8,12 +8,13 @@ type Props = {
   loading: boolean
   value: string
   handleChange: (value: STORAGE_PROVIDERS) => void
+  currentProvider?: STORAGE_PROVIDERS
 }
 
-export default function StorageToggle({ loading, value, handleChange }: Props) {
+export default function StorageToggle({ loading, value, handleChange, currentProvider }: Props) {
   const { t } = useTranslation();
 
-  const isActive = (provider: STORAGE_PROVIDERS) => value === provider;
+  const isActive = (provider: STORAGE_PROVIDERS) => currentProvider === provider;
 
   return (
     <div className="inline-flex items-center gap-2 bg-gray-100 p-1.5 rounded-xl shadow-sm border border-gray-200/80">
