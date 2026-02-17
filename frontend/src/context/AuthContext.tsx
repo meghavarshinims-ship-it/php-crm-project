@@ -19,6 +19,7 @@ interface AuthContextType {
   updateUserPermissions: (newPermissions: any, newRole?: any) => void
   updateUserLanguage: (newLang: string) => void
   verifyMagicSession: (token: string, tenantId?: string) => Promise<void>
+  loginDirectly: (token: string, userData: User, companyData: Company) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -275,7 +276,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     updateCompany,
     updateUserPermissions,
     updateUserLanguage,
-    verifyMagicSession
+    verifyMagicSession,
+    loginDirectly: setAuthData // Expose internal setter for auto-login
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -120,7 +120,7 @@ export function AddOpportunityDialog({
       pipline_id: '',
       opportunity_stage_id: '',
       opportunity_status_id: '1',
-      opportunity_value: 0,
+      opportunity_value: '',
       owner_id: userData.id ? userData.id.toString() : '',
       followers: [] as number[],
       business_name: '',

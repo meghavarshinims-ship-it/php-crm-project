@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { useAuth } from '@/context/AuthContext'
 import AuthLayout from './auth-layout'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -65,6 +66,7 @@ const SetupStep = ({
 
 export default function ActivateAccount() {
   const navigate = useNavigate()
+  const { loginDirectly } = useAuth()
   
   // Activation State
   const [status, setStatus] = useState<'loading' | 'success' | 'error' | 'expired'>('loading')
@@ -159,18 +161,27 @@ export default function ActivateAccount() {
 
     try {
       // Actually call the API
-      await api.company.createWorkspace({ company_id: data.company.id })
+      const response = await api.company.createWorkspace({ company_id: data.company.id })
       
       // Complete the progress
       clearInterval(progressInterval)
       setProgress(100)
-      toast.success('Workspace created successfully! Please login to your account.', { duration: 3000 })
       
-      // Delay navigation slightly to show 100%
-
-      setTimeout(() => {
-        navigate({ to: '/sign-in' })
-      }, 1000)
+      // Auto-login logic
+      if (response.data.success && response.data.data) {
+        const { token, user, company } = response.data.data
+        loginDirectly(token, user, company)
+        toast.success('Workspace created successfully! Logging you in...', { duration: 3000 })
+        
+        setTimeout(() => {
+          navigate({ to: `/${company.identifier}` })
+        }, 1500)
+      } else {
+        toast.success('Workspace created successfully! Please login to your account.', { duration: 3000 })
+        setTimeout(() => {
+          navigate({ to: '/sign-in' })
+        }, 1000)
+      }
 
     } catch (error) {
       clearInterval(progressInterval)
@@ -178,7 +189,7 @@ export default function ActivateAccount() {
       setIsCreatingWorkspace(false) // Revert state so they can try again or see error
       toast.error('Failed to create workspace. Please try again.')
     }
-  }, [data, navigate])
+  }, [data, navigate, loginDirectly])
 
   /* Auto-start workspace setup after success */
   useEffect(() => {
@@ -196,7 +207,7 @@ export default function ActivateAccount() {
         
         {/* Workspace Creation UI */}
         <div className={cn(isCreatingWorkspace ? 'block' : 'hidden')}>
-          <div className="flex flex-col items-center justify-center min-h-[500px] py-3 px-0 space-y-10 animate-in fade-in zoom-in duration-500">
+          <div className="flex flex-col items-center justify-center min-h-[500px] py-3 px-0 space-y-10 animate-in fade-in zoom-in duration-200">
             {/* Header */}
             <div className="flex flex-col items-center space-y-4 w-full max-w-[480px] mb-4">
               <div className="text-center space-y-2">
@@ -248,8 +259,8 @@ export default function ActivateAccount() {
         </div>
 
         {/* Activation Status UI */}
-        <div className={cn(isCreatingWorkspace ? 'hidden' : 'block')}>
-            <Card className="border-0 shadow-lg bg-white/90 backdrop-blur-sm">
+        <div className={cn(isCreatingWorkspace ? 'hidden' : 'block', "animate-in fade-in zoom-in duration-200")}>
+            <Card className="border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white/90 backdrop-blur-sm">
             <CardHeader className="text-center pb-2">
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
                 {status === 'loading' && <Loader2 className="h-8 w-8 animate-spin text-primary" />}

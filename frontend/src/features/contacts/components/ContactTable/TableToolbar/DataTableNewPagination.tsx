@@ -19,8 +19,8 @@ interface Props {
     setOffset: (offset: number | ((prev: number) => number)) => void;
     meta?: {
         per_page: number;
-        next_cursor: string | null;
-        prev_cursor: string | null;
+        next_cursor?: string | null;
+        prev_cursor?: string | null;
         total_contacts?: number;
         total?: number;
         last_page?: number;

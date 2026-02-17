@@ -555,9 +555,9 @@ class OpportunityController extends Controller
                 foreach ($opportunities as $k => $v) {
 
                     if (isset($opportunity_stage_name[$v->opportunity_stage_id]) && isset($opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]])) {
-                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]][] = array('opportunity_name' => $v->opportunity_name, 'source' => $v->opportunity_source_details->name ?? '' , 'opportunity_amount' => $v->opportunity_value, 'opportunity_id' => $v->id, 'contact_id' => $v->contact_id, 'owner_name' => trim($v->owner->first_name . ' ' . ($v->owner->last_name ?? '')), 'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 'status' => $v->selected_opportunityStatus->status ?? '');
+                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]][] = array('opportunity_name' => $v->opportunity_name, 'source' => $v->opportunity_source_details->name ?? '' , 'opportunity_amount' => $v->opportunity_value, 'opportunity_id' => $v->id, 'contact_id' => $v->contact_id, 'email' => $v->single_contact->email ?? '', 'phone_no' => $v->single_contact->phone_no ?? '', 'owner_name' => trim($v->owner->first_name . ' ' . ($v->owner->last_name ?? '')), 'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 'status' => $v->selected_opportunityStatus->status ?? '');
                     } else {
-                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]] = ['total' => $total[$v->opportunity_stage_id], "count" => $count[$v->opportunity_stage_id], array('opportunity_name' => $v->opportunity_name, 'source' => $v->opportunity_source_details->name ?? '', 'opportunity_amount' => $v->opportunity_value, 'opportunity_id' => $v->id, 'contact_id' => $v->contact_id, 'owner_name' => trim($v->owner->first_name . ' ' . ($v->owner->last_name ?? '')), 'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 'status' => $v->selected_opportunityStatus->status ?? '')];
+                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]] = ['total' => $total[$v->opportunity_stage_id], "count" => $count[$v->opportunity_stage_id], array('opportunity_name' => $v->opportunity_name, 'source' => $v->opportunity_source_details->name ?? '', 'opportunity_amount' => $v->opportunity_value, 'opportunity_id' => $v->id, 'contact_id' => $v->contact_id, 'email' => $v->single_contact->email ?? '', 'phone_no' => $v->single_contact->phone_no ?? '', 'owner_name' => trim($v->owner->first_name . ' ' . ($v->owner->last_name ?? '')), 'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 'status' => $v->selected_opportunityStatus->status ?? '')];
                     }
                 }
             } else {
@@ -638,6 +638,8 @@ class OpportunityController extends Controller
                             'opportunity_amount' => $v->opportunity_value,
                             'opportunity_id' => $v->id,
                             'contact_id' => $v->contact_id,
+                            'email' => $v->single_contact->email ?? '',
+                            'phone_no' => $v->single_contact->phone_no ?? '',
                             'owner_name' => trim($v->owner->first_name . ' ' .($v->owner->last_name ?? '')), 
                             'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 
                             'status' => $v->selected_opportunityStatus->status ?? ''
@@ -652,6 +654,8 @@ class OpportunityController extends Controller
                                 'opportunity_amount' => $v->opportunity_value,
                                 'opportunity_id' => $v->id,
                                 'contact_id' => $v->contact_id,
+                                'email' => $v->single_contact->email ?? '',
+                                'phone_no' => $v->single_contact->phone_no ?? '',
                                 'owner_name' => trim($v->owner->first_name . ' ' .($v->owner->last_name ?? '')), 
                                 'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 
                                 'status' => $v->selected_opportunityStatus->status ?? ''

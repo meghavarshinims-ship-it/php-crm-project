@@ -21,18 +21,17 @@ class Controller extends BaseController
      */
     protected function buildAuthResponse($tenantUser, $company, $remember = false): JsonResponse
     {
-        // 1. Generate Token
-        $expiresAt = $remember ? null : now()->addDay();
-        $token = $tenantUser->createToken('auth-token', ['*'], $expiresAt)->plainTextToken;
-
-        // 2. Load Relations
-        $tenantUser->load(['role.permissions', 'timezone']);
-
-        // 3. Ensure Tenant Connection & Get Tenant Company Info
-        // Note: For 'login', this might already be set, but setting it ensures consistency across methods
+        // 1. Ensure Tenant Connection & Get Tenant Company Info
         Config::set('database.connections.tenant.database', $company->database_name);
         DB::purge('tenant');
         DB::reconnect('tenant');
+
+        // 2. Generate Token
+        $expiresAt = $remember ? null : now()->addDay();
+        $token = $tenantUser->createToken('auth-token', ['*'], $expiresAt)->plainTextToken;
+
+        // 3. Load Relations
+        $tenantUser->load(['role.permissions', 'timezone']);
         
         $tenantCompany = TenantCompany::with('timezone')->first();
 

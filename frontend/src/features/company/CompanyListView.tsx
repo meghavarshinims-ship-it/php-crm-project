@@ -1,26 +1,33 @@
 import React, { useMemo, useCallback, useState } from "react"
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+  SortingState,
+  OnChangeFn,
+} from "@tanstack/react-table"
 import { useTranslation } from "react-i18next"
 // import { ColumnDef } from "@tanstack/react-table"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CommonTable } from "@/components/common-table/CommonTable"
 import { getCompanyColumns, Company } from "./components/CompanyColumns"
-import Pagination from "@/components/pagination/pagination"
+// import Pagination from "@/components/pagination/pagination"
+import { DataTableNewPagination } from "@/features/contacts/components/ContactTable/TableToolbar/DataTableNewPagination"
 import { useCompanies, } from "./hooks/useCompany"
 import CompanyTableToolbar from "./components/CompanyTableToolbar"
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { useAuth } from "@/context/AuthContext"
+import { Meta } from "./api/companyApi"
 
 // ✅ Define expected API response type
 interface CompanyListResponse {
   data: Company[]
-  meta: {
-    current_page: number
-    last_page: number
-    per_page: number
-    total: number
-  }
+  meta: Meta
 }
+
+// ✅ Define expected API response type
+
 
 const CompanyTableSkeleton: React.FC = () => (
   <Card className="w-full rounded-xl bg-white shadow-sm">
@@ -56,10 +63,16 @@ const CompanyListView: React.FC = () => {
   const navigate = useNavigate()
   const { identifier } = useParams({ from: "/$identifier/_authenticated/company/" as any })
   const { t, i18n } = useTranslation()
-  const [page, setPage] = useState(1)
+  // const [page, setPage] = useState(1)
+  const [limit, setLimit] = useState(25)
+  const [offset, setOffset] = useState(0)
+  const [cursor, setCursor] = useState<string | null>(null)
+
+  const page = Math.floor(offset / limit) + 1;
+
   const [searchQuery, setSearchQuery] = useState("")
   // ✅ Sorting State
-  const [sorting, setSorting] = useState<any>([{ id: "created_at", desc: true }])
+  const [sorting, setSorting] = useState<SortingState>([{ id: "created_at", desc: true }])
 
   // Extract for API
   const sortBy = sorting.length > 0 ? sorting[0].id : "created_at"
@@ -72,6 +85,7 @@ const CompanyListView: React.FC = () => {
   const {
     data: companies,
     isLoading,
+    isFetching,
     isError,
   } = useCompanies(
     page,
@@ -79,19 +93,39 @@ const CompanyListView: React.FC = () => {
     company?.reseller_id ? Number(company.reseller_id) : 0,
     i18n.language,
     sortBy,
-    sortOrder
-  ) as {
+    sortOrder,
+    limit
+  ) as unknown as {
     data?: CompanyListResponse
     isLoading: boolean
+    isFetching: boolean
     isError: boolean
-
   }
 
   // ✅ Handlers
   const handleSearch = useCallback((value: string) => {
     setSearchQuery(value)
-    setPage(1)
+    // setPage(1)
+    setOffset(0)
+    setCursor(null)
   }, [])
+
+  // ✅ Handle Sorting Change
+  const handleSortingChange: OnChangeFn<SortingState> = useCallback(
+    (updaterOrValue) => {
+      setSorting((old) => {
+        const newSorting =
+          typeof updaterOrValue === "function"
+            ? updaterOrValue(old)
+            : updaterOrValue
+        return newSorting
+      })
+      setOffset(0)
+      setCursor(null)
+    },
+    []
+  )
+
   // Handle add reseller
   const handleAddCompany = useCallback(() => {
     navigate({ to: `/${identifier}/company/add` })
@@ -103,6 +137,14 @@ const CompanyListView: React.FC = () => {
     () => getCompanyColumns({ isReseller, t }),
     [isReseller, t]
   )
+
+  const table = useReactTable({
+    data: companies?.data ?? [],
+    columns: companyColumns,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    manualPagination: true,
+  })
 
   // ✅ Error state
   if (isError) {
@@ -117,16 +159,16 @@ const CompanyListView: React.FC = () => {
 
   // ✅ Conditional rendering
   let content: React.ReactNode
-  if (isLoading) {
+  if (isLoading || isFetching) {
     content = <CompanyTableSkeleton />
   } else {
     content = (
       <CommonTable
         columns={companyColumns}
-        data={companies?.data?? []}
+        data={companies?.data ?? []}
         disableRowClick
         sorting={sorting}
-        onSortingChange={setSorting}
+        onSortingChange={handleSortingChange}
         emptyState={
           <div className="p-8 text-center text-gray-500 text-[16px]">
             {t("company.empty", { defaultValue: "No companies found." })}
@@ -150,7 +192,18 @@ const CompanyListView: React.FC = () => {
         </CardContent>
       </Card>
       {/* 🔹 Pagination */}
-      {companies?.meta && companies.data.length > 0 && (
+      <DataTableNewPagination
+        table={table}
+        cursor={cursor}
+        setCursor={setCursor}
+        offset={offset}
+        setOffset={setOffset}
+        meta={companies?.meta}          // ✅ PASS META DIRECTLY
+        isLoading={isLoading}
+        limit={limit}
+        setLimit={setLimit}
+      />
+      {/* {companies?.meta && companies.data.length > 0 && (
         <Pagination
           page={companies.meta.current_page}
           total={companies.meta.total}
@@ -158,7 +211,7 @@ const CompanyListView: React.FC = () => {
           lastSize={companies.meta.last_page}
           onPageChange={setPage}
         />
-      )}
+      )} */}
     </>
   )
 }

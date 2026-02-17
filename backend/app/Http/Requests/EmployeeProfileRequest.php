@@ -220,7 +220,8 @@ class EmployeeProfileRequest extends FormRequest
             $data = [];
         }
 
-        $data["first_name"] = ucfirst(strtolower($this->first_name));
+        $data["first_name"] = ucfirst(($this->first_name));
+        //$data["first_name"] = ucfirst(strtolower($this->first_name));
 
         return collect($this->validated())
             ->except([

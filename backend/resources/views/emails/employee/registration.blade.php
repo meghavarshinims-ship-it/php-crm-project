@@ -27,4 +27,5 @@ Best regards,
 
 {{ $company->name }} Team
 
+
 @endcomponent

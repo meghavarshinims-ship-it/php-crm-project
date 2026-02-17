@@ -45,6 +45,8 @@ type Deal = {
     avatar: string
     contact_id: string
     source: string
+    email?: string
+    phone_no?: string
 }
 
 type Column = {
@@ -92,7 +94,13 @@ function throttle<T extends (...args: any[]) => any>(
 }
 
 
-function DraggableCard({ deal }: { deal: Deal }) {
+interface DraggableCardProps {
+    deal: Deal;
+    index: number;
+    onDrop: (e: React.DragEvent, index: number) => void;
+}
+
+function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
     const [isDragging, setIsDragging] = useState(false);
@@ -102,7 +110,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
         'bg-[#027A48] text-white',
         'bg-[#175CD3] text-white',
         'bg-[#C11574] text-white',
-    ]
+    ];
 
     const handleDragStart = (e: React.DragEvent) => {
         setIsDragging(true);
@@ -129,6 +137,27 @@ function DraggableCard({ deal }: { deal: Deal }) {
         }, 100);
     };
 
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const cardElement = e.currentTarget as HTMLElement;
+        const rect = cardElement.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        const clientY = e.clientY;
+
+        if (clientY < midY) {
+            onDrop(e, index); // Insert before
+        } else {
+            onDrop(e, index + 1); // Insert after
+        }
+    };
+
     const handleClick = (e: React.MouseEvent) => {
         e.stopPropagation();
         if (!isDragging) {
@@ -144,6 +173,8 @@ function DraggableCard({ deal }: { deal: Deal }) {
             draggable
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
             onClick={handleClick}
             className={cn(
                 "transition-all duration-200 ease-in-out cursor-grab active:cursor-grabbing",
@@ -315,7 +346,7 @@ function Column({
     onLoadMore,
 }: {
     column: Column
-    onDrop: (e: React.DragEvent, stageName: string) => void
+    onDrop: (e: React.DragEvent, stageName: string, index?: number) => void
     onAddOpportunity: () => void
     onLoadMore: () => void
 }) {
@@ -336,11 +367,16 @@ function Column({
         }
     };
 
-    const handleDrop = (e: React.DragEvent) => {
+    const handleColumnDrop = (e: React.DragEvent) => {
         e.preventDefault();
         setIsOver(false);
-        onDrop(e, column.title); // Pass stage name instead of ID
+        // If dropped on the column background, append to the end
+        onDrop(e, column.title, column.deals.length);
     };
+
+    const handleCardDrop = (e: React.DragEvent, index: number) => {
+        onDrop(e, column.title, index);
+    }
 
     // Keep track of latest props to avoid stale closures in throttled function
     const latestProps = useRef({ column, onLoadMore });
@@ -395,7 +431,7 @@ function Column({
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
+            onDrop={handleColumnDrop}
         >
             {/* Header */}
             <div className="flex items-center justify-between sticky top-0 z-10 pt-5 bg-[#F9F9FF]">
@@ -433,8 +469,13 @@ function Column({
                     </div>
                 ) : (
                     <>
-                        {column.deals.map((deal) => (
-                            <DraggableCard key={deal.id} deal={deal} />
+                        {column.deals.map((deal, index) => (
+                            <DraggableCard
+                                key={deal.id}
+                                deal={deal}
+                                index={index}
+                                onDrop={handleCardDrop}
+                            />
                         ))}
 
                         {/* Load more trigger */}
@@ -468,7 +509,9 @@ function transformApiDataToDeal(apiDeal: Record<string, any>): Deal {
         status: apiDeal.status || "Open",
         avatar: "",
         contact_id: apiDeal.contact_id || "",
-        source: apiDeal.source || ""
+        source: apiDeal.source || "",
+        email: apiDeal.email || "",
+        phone_no: apiDeal.phone_no || ""
     };
 }
 
@@ -713,16 +756,20 @@ export default function KanbanBoard() {
 
     // Mutation for updating opportunity stage
     const updateStageMutation = useMutation({
-        mutationFn: async ({ dealId, stageId, contact_id, opportunity_name }: {
+        mutationFn: async ({ dealId, stageId, contact_id, opportunity_name, email, phone_no }: {
             dealId: number;
             stageId: string;
             contact_id?: string
             opportunity_name?: string
+            email?: string
+            phone_no?: string
         }) => {
             return await updateOpportunity(dealId, {
                 opportunity_stage_id: stageId,
                 opportunity_name: opportunity_name,
                 contact_id: contact_id,
+                email: email,
+                phone_no: phone_no,
                 _method: "PUT"
             });
         },
@@ -744,7 +791,7 @@ export default function KanbanBoard() {
         }
     });
 
-    const handleDrop = async (e: React.DragEvent, targetStageName: string, dropIndex?: number) => {
+    const handleDrop = async (e: React.DragEvent, targetStageName: string, dropIndex?: number | any) => {
         e.preventDefault();
         e.stopPropagation();
 
@@ -782,13 +829,25 @@ export default function KanbanBoard() {
 
             // If no dropIndex provided or same position, do nothing
             if (dropIndex === undefined || dropIndex === sourceIndex) {
-                return;
+                // But wait, if sourceIndex < dropIndex, dropping at same numerical index might mean moving it down?
+                // Example: A(0), B(1). Drag A(0) drop on B(1). dropIndex=1.
+                // Correct logic adjusts dropIndex.
+                // If sourceIndex == dropIndex, it means dropping on self.
+                if (dropIndex === sourceIndex) return;
             }
+
+            // Adjustment for 'Insert Before' behavior when moving down items in same list
+            let adjustedDropIndex: any = dropIndex;
+            if (sourceIndex < dropIndex) {
+                adjustedDropIndex -= 1;
+            }
+
+            if (adjustedDropIndex === sourceIndex) return; // No change after adjustment
 
             // Create a new array with reordered deals
             const reorderedDeals = [...targetColumn.deals];
             const [removed] = reorderedDeals.splice(sourceIndex, 1);
-            reorderedDeals.splice(dropIndex, 0, removed);
+            reorderedDeals.splice(adjustedDropIndex, 0, removed);
 
             // Optimistic update
             const newColumns = previousColumns.map((col) => {
@@ -866,7 +925,9 @@ export default function KanbanBoard() {
                     dealId: Number(dealId),
                     stageId: targetColumnData.id,
                     contact_id: draggedDeal?.contact_id,
-                    opportunity_name: draggedDeal?.opp_name
+                    opportunity_name: draggedDeal?.opp_name,
+                    email: draggedDeal?.email,
+                    phone_no: draggedDeal?.phone_no
                 });
 
                 // Then reorder in the target column
@@ -898,18 +959,17 @@ export default function KanbanBoard() {
                 <div className="flex items-center justify-center h-40">
                     <EmptyCardState
                         imageSrc={showEmptyIconOpportunity}
-                        title={t("common.no_data_found")}
+                        title={t("opportunity.add_opportunity.no_opportunities_found")}
                     />
                 </div>
             ) : (
                 <div className="flex gap-4 pt-1 px-3 pb-4 overflow-x-auto">
-                    {columns.map((col, index) => (
+                    {columns.map((col, _) => (
                         <Column
                             key={col.id}
                             column={col}
-                            onDrop={(e) => {
-                                e.stopPropagation();
-                                handleDrop(e, col.title, index);
+                            onDrop={(e, stageName, dropIndex) => {
+                                handleDrop(e, stageName, dropIndex);
                             }}
                             onAddOpportunity={() => {
                                 setColumnData({ pipeline: col.pipeline, stageId: col.id });

@@ -25,9 +25,9 @@ class CompanyRegistrationRequest extends FormRequest
     {
         return [
             'name.required' => 'Company name is required',
-            'name.unique' => 'This company name has already in use',
+            'name.unique' => 'Company name taken. Try a different one',
             'email.required' => 'Company email is required',
-            'email.unique' => 'This company email has already been taken',
+            'email.unique' => 'Email already in use. Please use another.',
         ];
     }
 }

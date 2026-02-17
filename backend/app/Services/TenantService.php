@@ -661,11 +661,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
                 // ✅ Update the master employee record with the tenant employee ID
                 $tenantEmployeeId = $tenantConnection->getPdo()->lastInsertId();
 
-                $envValue = config('app.env', 'production');
-
-                if ($envValue == 'production') { 
-                    Filesentry::register($tenantEmployeeData['username'], $company->email, $companyData['password'], $company->identifier, 1, empty($companyData['id']));
-                }
+                Filesentry::register($tenantEmployeeData['username'], $company->email, $companyData['password'], $company->identifier, 1, empty($companyData['id']));
 
                 
                 DB::connection('mysql')
@@ -969,11 +965,7 @@ public function updateCompany(Company $company, array $companyData): array
                     'updated_at' => now()
                 ]);
 
-                $envValue = config('app.env', 'production');
-
-                if ($envValue == 'production') { 
-                    Filesentry::register($employeeData['username'], $company->email, request()->password, $company->identifier);
-                }
+                Filesentry::register($employeeData['username'], $company->email, $userData['password'], $company->identifier);
 
                 $lastEmployee = Employee::orderBy('id', 'desc')->first();
                 $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
@@ -1101,45 +1093,9 @@ public function updateCompany(Company $company, array $companyData): array
         DB::setDefaultConnection('tenant');
     }
 
-    protected function runTenantMigrations(string $databaseName): void
+   protected function runTenantMigrations(string $databaseName): void
     {
         try {
-            // Optimization: Clone from template if available
-            // Default template name
-           /* 
-            $templateDatabase = 'archescrm_template_master';
-
-            \Log::info("Optimizing tenant creation starting for: {$databaseName}. Template candidate: {$templateDatabase}");
-
-            // In production/cPanel, databases are prefixed with username
-            if ($this->isProduction) {
-                 $cpanelUser = config('cpanel.username');
-                 if ($cpanelUser && !str_starts_with($templateDatabase, $cpanelUser . '_')) {
-                     $templateDatabase = $cpanelUser . '_' . $templateDatabase;
-                 }
-            }
-            */
-
-            $clonedSuccessfully = false; // DISABLED CLONING - User Request
-            
-            /*
-            try {
-                // Check if template database exists
-                $databases = DB::select("SHOW DATABASES LIKE '{$templateDatabase}'");
-                if (count($databases) > 0) {
-                     \Log::info("Template found. Attempting clone from '{$templateDatabase}' to '{$databaseName}'");
-                     $this->databaseService->cloneDatabase($templateDatabase, $databaseName);
-                     $clonedSuccessfully = true;
-                     \Log::info("Cloning successful. Skipping migrations for: {$databaseName}");
-                } else {
-                    \Log::info("Template database '{$templateDatabase}' NOT found. Skipping clone attempt.");
-                }
-            } catch (Exception $e) {
-                // Log failure but continue to migration
-                \Log::error("Database cloning failed (falling back to migration): " . $e->getMessage());
-            }
-            */
-
             // Store original config
             $originalDatabase = Config::get('database.connections.tenant.database');
 
@@ -1157,19 +1113,15 @@ public function updateCompany(Company $company, array $companyData): array
                 throw new Exception("Cannot connect to tenant database '{$databaseName}': " . $e->getMessage());
             }
 
-            // Run migrations ONLY if cloning failed or wasn't attempted
-            if (!$clonedSuccessfully) {
-                \Log::info("Running standard migrations for: {$databaseName}");
-                $exitCode = Artisan::call('migrate', [
-                    '--database' => 'tenant',
-                    '--path' => 'database/migrations/tenant',
-                    '--force' => true
-                ]);
+            $exitCode = Artisan::call('migrate', [
+                '--database' => 'tenant',
+                '--path' => 'database/migrations/tenant',
+                '--force' => true
+            ]);
 
-                if ($exitCode !== 0) {
-                    $output = Artisan::output();
-                    throw new Exception('Migration failed: ' . $output);
-                }
+            if ($exitCode !== 0) {
+                $output = Artisan::output();
+                throw new Exception('Migration failed: ' . $output);
             }
 
 
