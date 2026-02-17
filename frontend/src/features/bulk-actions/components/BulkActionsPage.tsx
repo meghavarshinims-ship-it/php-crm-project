@@ -250,7 +250,7 @@ const BulkActionsPage: React.FC = () => {
         if (status === 'uploaded') return t('bulk_actions.table.status.uploaded');
         if (status === 'failed') return t('bulk_actions.table.status.failed');
         if (status === 'processing') return t('bulk_actions.table.status.processing');
-        if (status === 'Queued' || status === 'queued') return t('bulk_actions.table.status.queued');
+        if (status === 'Queued' || status === 'queued') return t('bulk_actions.table.status.processing');
         return status;
     };
 
