@@ -770,9 +770,8 @@ class CompanyController extends Controller
 
         if ($company) {
             $isEmailVerified = 
-                !is_null($company->email_verified_at) &&
-                is_null($company->reseller_id) &&
-                $company->is_reseller == 0;
+                !is_null($company->email_verified_at) ||
+                !is_null($company->reseller_id);
         }
         return [
             'company_id'     => $company->id,
