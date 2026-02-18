@@ -254,6 +254,8 @@
     "show_details": "Afficher les détails",
     "file_renamed_succesfully": "Fichier renommé avec succès !",
     "failed_to_rename_file": "Échec du renommage du fichier. Veuillez réessayer.",
+    "verified": "Verifié",
+    "not_verified": "Non vérifié",
     "folder": "Dossier",
     "fileTypes": {
       "Image": "Image",

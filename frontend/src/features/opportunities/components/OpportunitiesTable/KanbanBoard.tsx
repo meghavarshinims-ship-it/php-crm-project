@@ -665,7 +665,7 @@ function Column({
         <Card
             ref={scrollRef}
             className={cn(
-                "min-w-[340px] p-2 shadow-sm min-h-[200px] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-[#F9F9FF] rounded-md gap-3 transition-all duration-200",
+                "min-w-[340px] p-2 shadow-sm min-h-[75vh] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-[#F9F9FF] rounded-md gap-3 transition-all duration-200",
                 isOver && "ring-2 ring-[#5D5BD4] bg-[#F3F4FF]"
             )}
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}

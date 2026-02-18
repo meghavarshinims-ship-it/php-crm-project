@@ -182,6 +182,14 @@ class CompanyController extends Controller
             // Send activation email
             \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
 
+            $company->audits()->create([
+                'event' => 'activation_email_sent',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'url' => $request->fullUrl(),
+                'old_values' => [],
+                'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
+            ]);
             Log::info('Company registered with email verification', [
                 'company_id' => $company->id,
                 'company_email' => $company->email,
@@ -300,6 +308,16 @@ class CompanyController extends Controller
 
             // Send activation email
             \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
+  
+            // Audit Log: Activation Email Sent
+            $company->audits()->create([
+                'event' => 'activation_email_sent',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'url' => $request->fullUrl(),
+                'old_values' => [],
+                'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
+            ]);
 
             Log::info('Company registered with email verification', [
                 'company_id' => $company->id,
@@ -359,6 +377,22 @@ class CompanyController extends Controller
                 $expiredVerification = \App\Models\EmailVerification::where('token', $token)->first();
 
                 if ($expiredVerification) {
+                    // Audit Log: Activation Link Expired
+                    if ($expiredVerification->company) {
+                        try {
+                            $expiredVerification->company->audits()->create([
+                                'event' => 'activation_link_expired',
+                                'ip_address' => $request->ip(),
+                                'user_agent' => $request->userAgent(),
+                                'url' => $request->fullUrl(),
+                                'old_values' => [],
+                                'new_values' => ['token' => $token, 'email' => $expiredVerification->company->email],
+                            ]);
+                        } catch (\Exception $e) {
+                             // Ignore audit failure
+                        }
+                    }
+
                     return response()->json([
                         'success' => false,
                         'message' => 'Activation link has expired.',
@@ -487,6 +521,16 @@ class CompanyController extends Controller
             // Send activation email
             \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
 
+            // Audit Log: Activation Email Resent
+            $company->audits()->create([
+                'event' => 'activation_email_resent',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'url' => $request->fullUrl(),
+                'old_values' => [],
+                'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
+            ]);
+
             Log::info('Activation email resent', [
                 'company_id' => $company->id,
                 'company_email' => $company->email,
@@ -551,7 +595,7 @@ class CompanyController extends Controller
             // We use DB::table to avoid Eloquent overhead for the base query
             $baseQuery = DB::table('companies as c')
                 ->whereNull('c.deleted_at')
-                ->whereIn('c.status', ['active', 'suspended']);
+                ->whereIn('c.status', ['active', 'inactive', 'suspended']);
 
             // Apply Filters to Base Query
             if ($request->filled('search')) {
@@ -597,6 +641,8 @@ class CompanyController extends Controller
                     'c.contact_person',
                     'c.phone',
                     'c.reseller_id',
+                    'c.is_reseller',
+                    'c.email_verified_at',
                     'c.package',
                     'c.status',
                     'c.logo',
@@ -720,7 +766,13 @@ class CompanyController extends Controller
     private function transformCompany($company, $lang)
     {
         $logoUrl = $this->formatLogoUrl($company->logo);
+        $isEmailVerified = false;
 
+        if ($company) {
+            $isEmailVerified = 
+                !is_null($company->email_verified_at) ||
+                !is_null($company->reseller_id);
+        }
         return [
             'company_id'     => $company->id,
             'company_name'   => $company->name ? \App\Helpers\DynamicTranslator::auto_translate($company->name, $lang) : '',
@@ -734,6 +786,7 @@ class CompanyController extends Controller
             'status'         => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
             'logo'           => $logoUrl,
             'created_at'     => $company->created_at,
+            'is_email_verified' => $isEmailVerified,
 
             // For translation display
             'status_display' => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
