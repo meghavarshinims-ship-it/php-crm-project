@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { AlertCircle, Loader2 } from 'lucide-react'
+import { toast } from '@/lib/toast-utils'
 import { api, Category, handleApiError, useCategories } from '@/lib/api'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
@@ -106,6 +107,23 @@ export function SignUpForm({
 
   const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91')
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const [isResending, setIsResending] = useState(false)
+  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
+
+  const handleResendEmail = async () => {
+    const email = submittedEmail || form.getValues('email')
+    if (!email) return
+
+    try {
+      setIsResending(true)
+      await api.company.resendActivation(email, 'signup')
+      toast.success('Activation email sent! Please check your inbox.', {duration: 3000})
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Failed to resend email. Please try again.', {duration: 3000})
+    } finally {
+      setIsResending(false)
+    }
+  }
 
 
   const { data: categories = [], isLoading: isLoadingCategories, isError: isErrorCategories } = useCategories();
@@ -384,6 +402,7 @@ export function SignUpForm({
 
       setSubdomainAvailable(null)
       setIsSubdomainManuallyEdited(false)
+      setSubmittedEmail(data.email)
 
 
         setSubmitStatus({
@@ -485,7 +504,26 @@ export function SignUpForm({
             <CardDescription className="text-base mt-2 text-[#475467]">
               Check your email and click the verification link to activate your account.
             </CardDescription>
-          </CardHeader>
+            </CardHeader>
+             <div className="text-center pb-6">
+                <p className="text-sm text-gray-500">
+                  Still not received?{' '}
+                  <button
+                    type="button"
+                    disabled={isResending}
+                    onClick={handleResendEmail}
+                    className="text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isResending ? (
+                       <span className='flex items-center gap-1'>
+                         <Loader2 className="h-3 w-3 animate-spin inline" /> Resending...
+                       </span>
+                    ) : (
+                      "Resend Email"
+                    )}
+                  </button>
+                </p>
+              </div>
         </Card>
       </div>
     )

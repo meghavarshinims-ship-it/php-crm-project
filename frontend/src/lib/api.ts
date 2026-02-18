@@ -316,8 +316,8 @@ export const api = {
       axios.get(`/companies/activate-account?token=${token}`),
 
     // Resend activation email
-    resendActivation: (email: string): Promise<AxiosResponse<any>> =>
-      axios.post('/companies/resend-activation', { email }),
+    resendActivation: (email: string, type: 'signup' | 'expired' = 'signup'): Promise<AxiosResponse<any>> =>
+      axios.post('/companies/resend-activation', { email, type }),
 
     // Create workspace
     createWorkspace: (data: CreateWorkspaceData): Promise<AxiosResponse<any>> =>
