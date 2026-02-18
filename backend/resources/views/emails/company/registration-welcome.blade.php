@@ -42,11 +42,30 @@ and gives you full visibility into your pipeline and performance.
 <h3>Here’s what you can start doing right away:</h3>
 
 <ul>
-<li>Add your first lead or contact</li>
-<li>Build your first pipeline stage</li>
-<li>Automate a follow-up workflow</li>
-<li>Connect email, calling, or WhatsApp</li>
-<li>Explore your live dashboard</li>
+<li>
+    <a href="https://www.youtube.com/watch?v=4MOO_zWfb84" target="_blank" style="color:#2f3bd6; text-decoration:none;">
+    Add your first lead or contact
+  </a>
+</li>
+
+<li>
+  <a href="https://www.youtube.com/watch?v=l0P9z-taSW0" target="_blank" style="color:#2f3bd6; text-decoration:none;">
+    Build your first pipeline stage
+  </a>
+</li>
+<li>
+    <a href="https://www.youtube.com/watch?v=2g-f6eG7-C8" target="_blank" style="color:#2f3bd6; text-decoration:none;">
+    Automate a follow-up workflow</li>
+    </a>
+<li>
+    <a href="https://www.youtube.com/watch?v=BCS4zxceFMs" target="_blank" style="color:#2f3bd6; text-decoration:none;">
+    Connect email, calling, or WhatsApp</li>
+    </a>
+<li>
+  <a href="https://www.youtube.com/watch?v=OEZ44TGd6nc" target="_blank" style="color:#2f3bd6; text-decoration:none;">
+    Explore your live dashboard
+  </a>
+</li>
 </ul>
 
 <p>
