@@ -21,6 +21,7 @@ import GoBuildFavIcon from '/images/goBuildFav.png';
 import { getBusinessLogo } from '@/api/businessProfile';
 import { getDomainLogoBySubdomain } from '@/api/Dashboard';
 import { useAuth } from '@/context/AuthContext';
+import { useBrandingStore } from '@/stores/brandingStore';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
@@ -110,6 +111,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const [businessLogo, setBusinessLogo] = useState<string>(fallbackLogo)
   const [faviiconLogo, setfaviiconLogo] = useState<string>(fallbackfaviIcon)
   const { company } = useAuth()
+  const isProfileUpdated = useBrandingStore((state) => state.isProfileUpdated)
 
   useEffect(() => {
     const fetchBusinessLogo = async () => {
@@ -159,7 +161,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
     }
 
     fetchBusinessLogo()
-  }, [company?.crm_type, subdomain, company?.name])
+  }, [company?.crm_type, subdomain, company?.name, isProfileUpdated])
 
 
   return (

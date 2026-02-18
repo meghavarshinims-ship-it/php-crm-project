@@ -88,6 +88,49 @@ function generateSubdomain(companyName: string): string {
 }
 type FormData = z.infer<typeof formSchema>
 
+export const allowLettersOnly = (value: string | undefined) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const isLetter = /^[A-Za-z0-9]$/.test(e.key);
+  const isSpace = e.key === " ";
+  const isControlKey = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key);
+  if ((value?.length ?? 0) === 0 && isSpace) {
+    e.preventDefault();
+    return;
+  }
+  if (isControlKey) return;
+  if (!isLetter && !isSpace) {
+    e.preventDefault();
+  }
+};
+
+export const allowEmailCharacters =
+  (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const allowedRegex = /^[A-Za-z0-9.@]$/;
+    const isControlKey = [
+      "Backspace",
+      "Delete",
+      "Tab",
+      "ArrowLeft",
+      "ArrowRight",
+    ].includes(e.key);
+
+    if (isControlKey) return;
+
+    // Prevent space anywhere
+    if (e.key === " ") {
+      e.preventDefault();
+      return;
+    }
+
+    // Allow only valid email characters
+    if (!allowedRegex.test(e.key)) {
+      e.preventDefault();
+    }
+
+    // Prevent multiple @
+    if (e.key === "@" && value?.includes("@")) {
+      e.preventDefault();
+    }
+};
 
 export function SignUpForm({
   className,
@@ -526,6 +569,7 @@ export function SignUpForm({
                           className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                           {...field}
                           onFocus={handleCompanyNameFocus}
+                          onKeyDown={allowLettersOnly(field.value)}
                         />
                       </FormControl>
                       <FormMessage />
@@ -545,6 +589,10 @@ export function SignUpForm({
                             type='email' 
                             className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" 
                             {...field} 
+                            onKeyDown={allowEmailCharacters(field.value)}
+                            onBlur={(e) => {
+                              field.onChange(e.target.value.trim().toLowerCase());
+                            }}
                         />
                       </FormControl>
                       <FormMessage />
