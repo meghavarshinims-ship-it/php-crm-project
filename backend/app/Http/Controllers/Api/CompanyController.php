@@ -487,6 +487,8 @@ class CompanyController extends Controller
         try {
             $email = $request->input('email');
 
+            $request_type = $request->input('type', 'signup'); // default to email
+
             if (!$email) {
                 return response()->json([
                     'success' => false,
@@ -522,8 +524,13 @@ class CompanyController extends Controller
             \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
 
             // Audit Log: Activation Email Resent
+            // Audit log
+            $eventName = $request_type === 'expired'
+                ? 'expired_activation_email_sent'
+                : 'activation_email_resent';
+
             $company->audits()->create([
-                'event' => 'activation_email_resent',
+                'event' => $eventName,
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
                 'url' => $request->fullUrl(),
@@ -531,10 +538,18 @@ class CompanyController extends Controller
                 'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
             ]);
 
-            Log::info('Activation email resent', [
-                'company_id' => $company->id,
-                'company_email' => $company->email,
-            ]);
+            if($request_type == 'expired'){
+                    Log::info('Expired activation email resent', [
+                        'company_id' => $company->id,
+                        'company_email' => $company->email,
+                    ]);
+            } else {
+
+                Log::info('Activation email resent', [
+                    'company_id' => $company->id,
+                    'company_email' => $company->email,
+                ]);
+            }
 
             return response()->json([
                 'success' => true,
