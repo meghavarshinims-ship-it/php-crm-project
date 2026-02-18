@@ -22,6 +22,7 @@ import { getEmployeeProfile } from '@/api/profile'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useTranslation } from 'react-i18next'
 import { getLoginEmployee } from '@/api/profile'
+import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
@@ -39,7 +40,7 @@ export function ProfileDropdown() {
 
       // Navigate to sign-in page
       navigate({ to: `/sign-in` })
-
+      useOpportunitiesStore.getState().setSelectedPipeline(null);
     } catch (error) {
       console.error('Logout error:', error)
       toast.error('Logout failed', {
