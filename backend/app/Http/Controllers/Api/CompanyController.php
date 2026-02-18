@@ -641,6 +641,8 @@ class CompanyController extends Controller
                     'c.contact_person',
                     'c.phone',
                     'c.reseller_id',
+                    'c.is_reseller',
+                    'c.email_verified_at',
                     'c.package',
                     'c.status',
                     'c.logo',
@@ -764,7 +766,6 @@ class CompanyController extends Controller
     private function transformCompany($company, $lang)
     {
         $logoUrl = $this->formatLogoUrl($company->logo);
-        // $isEmailVerified = $company->email_verified_at ? true : false;
         $isEmailVerified = false;
 
         if ($company) {
