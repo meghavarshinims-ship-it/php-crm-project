@@ -30,6 +30,7 @@ export interface Company {
   user_count: number
   status: string
   logo?: string | null
+  is_email_verified: boolean
 }
 
 interface GetCompanyColumnsProps {
@@ -222,6 +223,36 @@ columns.push({
       <div className="text-gray-700">{row.original.user_count}</div>
     ),
   })
+
+    if (!isReseller) {
+    columns.push({
+      accessorKey: "is_email_verified",
+      enableSorting: true,
+      header: ({ column }: { column: Column<Company, unknown> }) => (
+        <Button
+          variant="ghost"
+          className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          {t("company.columns.is_email_verified", { defaultValue: "Email Verified" })}
+
+        </Button>
+      ),
+      cell: ({ row }) => (
+        <div
+          className={`inline-block w-[100px] text-center px-2 py-1 rounded-sm text-xs font-semibold ${
+            row.original.is_email_verified
+              ? "bg-[#E3F8EA] text-[#2AAE6C]"
+              : "bg-[#FDE9EA] text-[#ED4C5C]"
+          }`}
+        >
+          {row.original.is_email_verified
+            ? t("common.verified", { defaultValue: "Verified" })
+            : t("common.not_verified", { defaultValue: "Not Verified" })}
+        </div>
+      ),
+    })
+  }
 
   // ✅ Status
 // columns.push({

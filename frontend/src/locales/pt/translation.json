@@ -255,6 +255,8 @@
     "file_renamed_succesfully": "Ficheiro renomeado com sucesso!",
     "failed_to_rename_file": "Falha ao renomear ficheiro. Tente novamente.",
     "folder": "Pasta",
+    "verified": "Verificado",
+    "not_verified": "Não verificado",
     "fileTypes": {
       "Image": "Imagem",
       "Video": "Vídeo",
