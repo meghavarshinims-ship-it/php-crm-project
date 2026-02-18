@@ -44,6 +44,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-search'
 // import { getUserLocation } from '@/api/Employee'
 import { useAuth } from '@/context/AuthContext'
+import { useBrandingStore } from '@/stores/brandingStore'
 
 export const BusinessProfile = () => {
   const { updateCompany, updateUser } = useAuth()
@@ -55,6 +56,7 @@ export const BusinessProfile = () => {
   const favIconReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
   const [loading, setLoading] = useState(false)
+  const isProfileUpdated = useBrandingStore((state) => state.isProfileUpdated)
 
   // dropdown data
   // React Query for dropdowns
@@ -783,7 +785,7 @@ export const BusinessProfile = () => {
         selectedRegions.length > 0 ? selectedRegions : []
       const updated = await updateBusiness(payload)
       setBusiness(updated)
-      
+
       // ✅ Sync individual states immediately from response
       if (updated?.company) {
         if (updated.company.country_id) setSelectedCountry(updated.company.country_id.toString())
@@ -802,7 +804,7 @@ export const BusinessProfile = () => {
         if (updated.company.business_industry_id) setSelectedBusinessIndustry(updated.company.business_industry_id.toString())
         if (updated.company.business_registration_type_id) setSelectedBusinessReg(updated.company.business_registration_type_id.toString())
         if (updated.company.business_registration_no) setBusinessRegistrationNo(updated.company.business_registration_no)
-        
+
         if (updated.company.phone) setSelectedPhone(updated.company.phone)
       }
 
@@ -823,11 +825,11 @@ export const BusinessProfile = () => {
         }
         updateCompany(companyUpdate)
       }
-      
+
       if (updated?.employee) {
         updateUser({
-            name: `${updated.employee.first_name} ${updated.employee.last_name}`,
-            email: updated.employee.work_email || updated.employee.email,
+          name: `${updated.employee.first_name} ${updated.employee.last_name}`,
+          email: updated.employee.work_email || updated.employee.email,
         })
       }
       const logoFormData = new FormData()
@@ -867,7 +869,7 @@ export const BusinessProfile = () => {
         const newLogo = logoResponse?.logo;
         const newFavicon = logoResponse?.favicon;
 
-        if (selectedImage?.file) {
+        if (newLogo) {
           localStorage.setItem('companyLogo', newLogo);
           localStorage.setItem("business_logo", newLogo || fallbackCompanyLogo)
         } else if (selectedImage?.file === null) {
@@ -879,8 +881,7 @@ export const BusinessProfile = () => {
           }
         }
 
-        // ✅ FAVICON HANDLING
-        if (selectedFavicon?.file) {
+        if (newFavicon) {
           // New favicon uploaded → replace
           localStorage.setItem("business_favicon", newFavicon || fallbackFavicon)
         } else if (selectedFavicon?.file === null) {
@@ -905,6 +906,7 @@ export const BusinessProfile = () => {
       // setSaveStatus(true)
       // const latest = await getSuperAdmindetils()
       setIsFetching(false)
+      useBrandingStore.getState().setIsProfileUpdated(!isProfileUpdated)
       toast.success(t("bussiness_profile.company_profile_update"), { duration: 3000 })
       // setLatestBusiness(latest)
     } catch (err: any) {
@@ -995,28 +997,28 @@ export const BusinessProfile = () => {
     permission.includes('settings.business_profile.add') ||
     permission.includes('settings.business_profile.edit')
 
- /* const [selectedCountryId, setSelectedCountryId] = useState<string>('')
-  console.log("selectedCountryId======<<<", selectedCountryId);
-
-  const [userCountry, setUserCountry] = useState('');
-  console.log("userCountry=======>>>", userCountry);
-
-  const [userTimezone, setUserTimezone] = useState('');
-  console.log("userTimezone=======>><<<", userTimezone);
-
-  useEffect(() => {
-    getUserLocation().then((res) => {
-      setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
-      setUserCountry(res?.country?.name);
-      setUserTimezone(res?.timezone?.name);
-
-      if (res?.state) {
-        setSelectedState(String(res?.state?.id));
-        setSelectedStateName(res?.state?.name);
-      }
-    });
+  /* const [selectedCountryId, setSelectedCountryId] = useState<string>('')
+   console.log("selectedCountryId======<<<", selectedCountryId);
  
-  }, []);*/
+   const [userCountry, setUserCountry] = useState('');
+   console.log("userCountry=======>>>", userCountry);
+ 
+   const [userTimezone, setUserTimezone] = useState('');
+   console.log("userTimezone=======>><<<", userTimezone);
+ 
+   useEffect(() => {
+     getUserLocation().then((res) => {
+       setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
+       setUserCountry(res?.country?.name);
+       setUserTimezone(res?.timezone?.name);
+ 
+       if (res?.state) {
+         setSelectedState(String(res?.state?.id));
+         setSelectedStateName(res?.state?.name);
+       }
+     });
+  
+   }, []);*/
 
   function BusinessProfileSkeleton() {
     return (
@@ -1282,7 +1284,7 @@ export const BusinessProfile = () => {
                       </CardTitle>
                     </div>
                     <div className='w-[100px] h-[100px] rounded-md'>
-                    {/* <div className='w-[48px] h-[48px] rounded-md border bg-gray-50 flex items-center justify-center'> */}
+                      {/* <div className='w-[48px] h-[48px] rounded-md border bg-gray-50 flex items-center justify-center'> */}
                       {selectedFavicon?.preview ? (
                         <img
                           src={selectedFavicon.preview}
@@ -1479,7 +1481,7 @@ export const BusinessProfile = () => {
                       <AlertCircle className='h-4 w-4' />
                       {t("bussiness_profile.valid_website_url")}
                     </p>
-                   )}
+                  )}
                 </div>
                 <div className='space-y-2'>
                   <Label className=' text-sm'>{t("bussiness_profile.label_industry")}</Label>
