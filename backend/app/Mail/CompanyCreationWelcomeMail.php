@@ -3,12 +3,12 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use App\Mail\BaseMailable;
 
-class CompanyCreationWelcomeMail extends Mailable
+class CompanyCreationWelcomeMail extends BaseMailable
 {
     use Queueable, SerializesModels;
 

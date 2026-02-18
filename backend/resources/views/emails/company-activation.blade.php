@@ -131,6 +131,7 @@
             <p>Need help? <a href="mailto:{{ config('mail.from.address') }}">Contact our support team</a></p>
             <p>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
         </div>
+        
     </div>
 </body>
 </html>

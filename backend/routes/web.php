@@ -11,6 +11,12 @@ use App\Services\BillingService;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\AttachmentController;
 
+use App\Http\Controllers\UnsubscribeController;
+
+Route::get('/unsubscribe/{token}', [UnsubscribeController::class, 'unsubscribe'])->name('unsubscribe.confirm');
+Route::get('/email-preferences/{token}', [UnsubscribeController::class, 'preferences'])->name('email.preferences');
+Route::post('/email-preferences/{token}', [UnsubscribeController::class, 'updatePreferences'])->name('email.preferences.update');
+
 Route::get('/', function () {
     return view('welcome');
 });
