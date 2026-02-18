@@ -505,8 +505,9 @@ const AddResellerForm: React.FC = () => {
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
-              className='grid grid-cols-12 gap-6'
+              className=''
             >
+            <div className='grid grid-cols-12 gap-6 pb-5'>
               <input
                 type="text"
                 name="fake-username"
@@ -521,7 +522,7 @@ const AddResellerForm: React.FC = () => {
                 className="hidden"
                 tabIndex={-1}
               />
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name="reseller_logo"
@@ -608,7 +609,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
 
-                   <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+                   <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name="favicon"
@@ -693,8 +694,10 @@ const AddResellerForm: React.FC = () => {
                   }}
                 />
               </div>
+            </div>
+            <div className='grid grid-cols-12 gap-6 pb-5'>
               {/* Reseller Name */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='name'
@@ -719,7 +722,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
               {/* Contact Person */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='contact_person'
@@ -744,7 +747,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
               {/* Phone Number */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='phone_number'
@@ -772,7 +775,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
               {/* Email */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='email'
@@ -803,7 +806,7 @@ const AddResellerForm: React.FC = () => {
               {/* Password Fields */}
               {!resellerId && (
                 <>
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                     <FormField
                       control={form.control}
                       name='password'
@@ -849,7 +852,7 @@ const AddResellerForm: React.FC = () => {
                     />
                   </div>
 
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                     <FormField
                       control={form.control}
                       name='confirmPassword'
@@ -899,16 +902,17 @@ const AddResellerForm: React.FC = () => {
                   </div>
                 </>
               )}
+            </div>
 
-
-              <div className='col-span-12'>
+              <div className='col-span-12 pb-5'>
                 <h3 className='font-bold mb-3'>
                   {t("reseller.form.sections.business_details", { defaultValue: "Business Details" })}
                 </h3>
               <Separator/>
                           
               </div>
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+            <div className='grid grid-cols-12 gap-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='business_name'
@@ -931,7 +935,7 @@ const AddResellerForm: React.FC = () => {
                   )}}
                 />
               </div>
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='business_niche'
@@ -954,7 +958,7 @@ const AddResellerForm: React.FC = () => {
                   )}}
                 />
               </div>
-                <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+                <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='business_phone'
@@ -979,7 +983,7 @@ const AddResellerForm: React.FC = () => {
                   )}}
                 />
               </div>
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='address'
@@ -1002,7 +1006,7 @@ const AddResellerForm: React.FC = () => {
                   )}}
                 />
               </div>
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name="country_id"
@@ -1076,7 +1080,7 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
               {/* State Select */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name="state_id"
@@ -1149,7 +1153,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
               {/* City Select */}
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name="city_id"
@@ -1221,7 +1225,7 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
-              <div className='col-span-12 sm:col-span-6 lg:col-span-6'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='zip'
@@ -1244,6 +1248,7 @@ const AddResellerForm: React.FC = () => {
                   )}}
                 />
               </div>
+            </div>
 
               {/* Buttons */}
               <div className='col-span-12 mt-4 flex justify-end gap-3'>

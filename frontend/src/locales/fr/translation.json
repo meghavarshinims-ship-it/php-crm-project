@@ -3714,7 +3714,7 @@
         "contact_max": "La personne de contact doit contenir au maximum 50 caractères",
         "logo_type": "Le logo doit être un fichier PNG, JPG ou GIF",
         "logo_size": "La taille du logo ne doit pas dépasser 2 Mo",
-        "favicon_type": "Le favicon doit être un fichier PNG ou ICO",
+        "favicon_type": "L'icône doit être un fichier PNG, JPG ou ICO",
         "favicon_size": "La taille du favicon ne doit pas dépasser 512 Ko"
       }
     }
@@ -3867,7 +3867,7 @@
         "password_match": "Les mots de passe ne correspondent pas",
         "logo_type": "Le logo doit être un fichier PNG, JPG ou GIF",
         "logo_size": "La taille du logo ne doit pas dépasser 2 Mo",
-        "favicon_type": "Le favicon doit être un fichier PNG ou ICO",
+        "favicon_type": "L'icône doit être un fichier PNG, JPG ou ICO",
         "favicon_size": "La taille du favicon ne doit pas dépasser 512 Ko"
       }
     }
