@@ -128,7 +128,7 @@ export default function ActivateAccount() {
 
     try {
       toast.loading('Sending activation email...')
-      await api.company.resendActivation(companyEmail)
+      await api.company.resendActivation(companyEmail, 'expired')
       toast.dismiss()
       toast.success('Activation email sent! Please check your inbox.', { duration: 3000 })
     } catch (error: any) {

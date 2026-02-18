@@ -294,7 +294,7 @@ export function AddOpportunityDialog({
   const onSubmit = async (data: any) => {
     setLoading(true)
     try {
-      const payload: Record<string, any> = {
+      const rawPayload: Record<string, any> = {
         contact_id: data.contact_id,
         email: data.email,
         phone_no: data.phone_no,
@@ -306,11 +306,21 @@ export function AddOpportunityDialog({
         owner_id: data.owner_id,
         followers: data.followers,
         business_name: data.business_name,
-        opportunity_source: data.opportunity_source,
+        source_id: data.opportunity_source,
         tags: data.tags,
         industry_type_id: data.industry_type_id,
         additional_contact_ids: data.additional_contact_ids
       }
+
+      const payload: Record<string, any> = {}
+      Object.entries(rawPayload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+          payload[key] = value
+        }
+        if (key === 'opportunity_value' && value === '') {
+          payload[key] = 0
+        }
+      })
 
       const customFieldsPayload: Record<string, any> = {}
       Object.entries(data.custom_fields || {}).forEach(([key, value]) => {

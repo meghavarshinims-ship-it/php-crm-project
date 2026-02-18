@@ -2617,7 +2617,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         opportunity_status_id: customFieldsData.status_id ?? dataValues.opportunity_status_id,
         owner_id: customFieldsData.owner_id ?? dataValues.owner_id,
         business_name: customFieldsData.business_name ?? dataValues.business_name,
-        opportunity_source: customFieldsData.opportunity_source ?? dataValues.opportunity_source,
+        source_id: customFieldsData.opportunity_source ?? dataValues.opportunity_source,
         tags: customFieldsData.tags ?? dataValues.tags,
         industry_type_id: customFieldsData.industry_type_id ?? dataValues.industry_type_id,
         followers: customFieldsData.followers ?? dataValues.followers,
@@ -2648,7 +2648,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               'opportunity_value': 'opportunity_value',
               'owner_id': 'owner_id',
               'business_name': 'business_name',
-              'opportunity_source': 'opportunity_source',
+              'opportunity_source': 'source_id',
               'tags': 'tags',
               'industry_type_id': 'industry_type_id',
               'followers': 'followers'
@@ -2668,7 +2668,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
       const finalPayload = new FormData()
       Object.entries(payload).forEach(([key, value]) => {
-        if (value !== null && value !== undefined) {
+        if (value !== null && value !== undefined && value !== '') {
           if (Array.isArray(value)) {
             value.forEach((v) => finalPayload.append(`${key}[]`, v))
           } else if (typeof value === 'object' && key === 'custom_fields') {

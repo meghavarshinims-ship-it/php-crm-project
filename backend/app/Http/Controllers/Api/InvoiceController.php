@@ -157,16 +157,20 @@ public function getlist(Request $request)
     return response()->json([
         'data' => $invoiceCollection,
         'meta' => [
-            // 'summary' => [
-            //     'over_total' => number_format($summary['over_total'], 2),
-            //     'over_total_date' => $format($summary['latest_update_all']),
-            //     'over_paid_amount' => number_format($summary['over_paid_amount'], 2),
-            //     'over_paid_amount_date' => $format($summary['latest_paid_update']),
-            //     'un_paid_amount' => number_format($summary['un_paid_amount'], 2),
-            //     'un_paid_date' => $format($summary['latest_unpaid_update']),
-            //     'due_in_7_days' => number_format($summary['due_in_7_days'], 2),
-            //     'due_in_7_days_date' => $format($summary['latest_due_soon_update']),
-            // ],
+            'summary' => [
+                'over_total' => number_format($summary['over_total'], 2),
+                'over_total_date' => $format($summary['latest_update_all']),
+                'over_paid_amount' => number_format($summary['over_paid_amount'], 2),
+                'over_paid_amount_date' => $format($summary['latest_paid_update']),
+                'un_paid_amount' => number_format($summary['un_paid_amount'], 2),
+                'un_paid_date' => $format($summary['latest_unpaid_update']),
+                'due_in_7_days' => number_format($summary['due_in_7_days'], 2),
+                'due_in_7_days_date' => $format($summary['latest_due_soon_update']),
+            ],
+            'current_page' => $paginatedInvoices->currentPage(),
+            'last_page' => $paginatedInvoices->lastPage(),
+            'per_page' => $paginatedInvoices->perPage(),
+            'total' => $paginatedInvoices->total(),
             'pagination' => [
                 'current_page' => $paginatedInvoices->currentPage(),
                 'last_page' => $paginatedInvoices->lastPage(),
