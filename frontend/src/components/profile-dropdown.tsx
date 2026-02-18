@@ -246,8 +246,8 @@ export function ProfileDropdown() {
         >
           {t('common.my_profile')}
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuSeparator className='hidden' />
+        <DropdownMenuItem className='hidden'>
           <div className=''>
             <div className='text-[14px] text-black font-semibold'>
               Subscription
@@ -265,8 +265,8 @@ export function ProfileDropdown() {
             </div>
           </div>
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuSeparator className='hidden' />
+        <DropdownMenuItem className='hidden'>
           <div className=''>
             <div className='text-[14px] text-black font-semibold'>
               Need Help?

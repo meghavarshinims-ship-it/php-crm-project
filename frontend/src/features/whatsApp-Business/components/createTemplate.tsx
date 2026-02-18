@@ -19,6 +19,7 @@ import {
     DialogFooter,
 } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { PageHeader } from '@/components/ui/page-header'
 
 export default function CreateTemplate(type: any) {
     const { t } = useTranslation();
@@ -435,8 +436,10 @@ export default function CreateTemplate(type: any) {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-
-            <div className="flex flex-col  min-h-screen bg-gray-50">
+            <PageHeader className='border-b'>
+                &nbsp;
+            </PageHeader>
+            <div className="flex flex-col  min-h-screen bg-gray-50 pt-5">
                 {/* Top Navigation */}
                 <div className="flex flex-col p-4 border-b bg-white">
                     <div className="mb-2">
@@ -623,7 +626,7 @@ export default function CreateTemplate(type: any) {
                             (
                                 <div className="space-y-2">
                                     <Label>
-                                        {t("whatsapp_business.label_title_header_text")}<span className="text-red-500 -ml-1.5">*</span>
+                                        {t("whatsapp_business.label_title_header_text")}<span className="text-red-500">*</span>
                                     </Label>
                                     <Input
                                         placeholder={t("whatsapp_business.label_title_header_text_placeholder")}
@@ -640,7 +643,7 @@ export default function CreateTemplate(type: any) {
                                 </div>
                             )}
                         <div className="space-y-2">
-                            <Label>{t("whatsapp_business.label_title_body_text")}<span className="text-red-500 -ml-1.5">*</span></Label>
+                            <Label>{t("whatsapp_business.label_title_body_text")}<span className="text-red-500">*</span></Label>
                             {/* <Textarea
                             placeholder="Enter the body text"
                             value={bodyText}
