@@ -9,10 +9,23 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Category;
 
 use Illuminate\Support\Str;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
+use OwenIt\Auditing\Auditable;
 
-class Company extends Model
+class Company extends Model implements AuditableContract
 {
-    use SoftDeletes;
+    use SoftDeletes, Auditable;
+
+    // Use AuditLog for Master DB Auditing
+    public function getAuditImplementation(): string
+    {
+        return \App\Models\AuditLog::class;
+    }
+
+    public function audits(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(\App\Models\AuditLog::class, 'auditable');
+    }
 
     protected $connection = 'mysql';
     protected $guarded = ["id"];
@@ -20,6 +33,7 @@ class Company extends Model
         'settings' => 'array',
         'email_preferences' => 'array',
         'email_unsubscribed_at' => 'datetime',
+        'arches_connected' => 'boolean'
     ];
 
     /**

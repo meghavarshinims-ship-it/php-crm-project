@@ -170,6 +170,10 @@ return [
             'table' => 'audits',
             'connection' => "tenant",
         ],
+        'master_database' => [
+            'table' => 'audit_logs',
+            'connection' => 'mysql',
+        ],
     ],
 
     /*

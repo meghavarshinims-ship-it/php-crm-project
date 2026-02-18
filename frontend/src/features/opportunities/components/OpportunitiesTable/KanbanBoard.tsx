@@ -69,6 +69,20 @@ type Column = {
 // Drag state tracker
 let dragInProgress = false;
 
+// Module-level drag clone cleanup — works even if the component unmounts during drop
+function cleanupAllDragClones() {
+    document.querySelectorAll('[data-drag-clone="true"]').forEach(el => {
+        if (document.body.contains(el)) {
+            document.body.removeChild(el);
+        }
+    });
+    // Also restore opacity on any dimmed source cards
+    document.querySelectorAll('[data-drag-source="true"]').forEach(el => {
+        (el as HTMLElement).style.opacity = '1';
+        el.removeAttribute('data-drag-source');
+    });
+}
+
 // Throttle utility function
 function throttle<T extends (...args: any[]) => any>(
     func: T,
@@ -93,6 +107,130 @@ function throttle<T extends (...args: any[]) => any>(
     };
 }
 
+// Auto-scroll hook using document-level dragover listener for reliability
+// This approach works regardless of which child element the cursor is over
+function useAutoScroll(
+    scrollRef: React.RefObject<HTMLElement | null>,
+    direction: 'horizontal' | 'vertical' = 'vertical',
+    edgeThreshold: number = 80,
+    maxSpeed: number = 18
+) {
+    const rafRef = useRef<number | null>(null);
+    const speedRef = useRef(0);
+    const activeRef = useRef(false);
+
+    const computeSpeed = useCallback((clientX: number, clientY: number) => {
+        const el = scrollRef.current;
+        if (!el) return 0;
+
+        const rect = el.getBoundingClientRect();
+
+        // Check if cursor is within the element bounds (with some tolerance)
+        const isWithinBounds = direction === 'horizontal'
+            ? (clientX >= rect.left - 10 && clientX <= rect.right + 10 && clientY >= rect.top && clientY <= rect.bottom)
+            : (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top - 10 && clientY <= rect.bottom + 10);
+
+        if (!isWithinBounds) return 0;
+
+        if (direction === 'horizontal') {
+            const distFromLeft = clientX - rect.left;
+            const distFromRight = rect.right - clientX;
+
+            if (distFromLeft < edgeThreshold && el.scrollLeft > 0) {
+                return -maxSpeed * Math.pow(1 - distFromLeft / edgeThreshold, 1.5);
+            } else if (distFromRight < edgeThreshold && el.scrollLeft < el.scrollWidth - el.clientWidth) {
+                return maxSpeed * Math.pow(1 - distFromRight / edgeThreshold, 1.5);
+            }
+        } else {
+            const distFromTop = clientY - rect.top;
+            const distFromBottom = rect.bottom - clientY;
+
+            if (distFromTop < edgeThreshold && el.scrollTop > 0) {
+                return -maxSpeed * Math.pow(1 - distFromTop / edgeThreshold, 1.5);
+            } else if (distFromBottom < edgeThreshold && el.scrollTop < el.scrollHeight - el.clientHeight) {
+                return maxSpeed * Math.pow(1 - distFromBottom / edgeThreshold, 1.5);
+            }
+        }
+        return 0;
+    }, [scrollRef, direction, edgeThreshold, maxSpeed]);
+
+    const startTick = useCallback(() => {
+        if (rafRef.current) return;
+        const tick = () => {
+            const el = scrollRef.current;
+            if (!el || speedRef.current === 0 || !activeRef.current) {
+                rafRef.current = null;
+                return;
+            }
+            if (direction === 'horizontal') {
+                el.scrollLeft += speedRef.current;
+            } else {
+                el.scrollTop += speedRef.current;
+            }
+            rafRef.current = requestAnimationFrame(tick);
+        };
+        rafRef.current = requestAnimationFrame(tick);
+    }, [scrollRef, direction]);
+
+    const activate = useCallback(() => {
+        activeRef.current = true;
+
+        const handleDragOver = (e: DragEvent) => {
+            const speed = computeSpeed(e.clientX, e.clientY);
+            speedRef.current = speed;
+            if (speed !== 0) {
+                startTick();
+            } else if (rafRef.current) {
+                cancelAnimationFrame(rafRef.current);
+                rafRef.current = null;
+            }
+        };
+
+        const handleDragEnd = () => {
+            deactivate();
+        };
+
+        const deactivate = () => {
+            activeRef.current = false;
+            speedRef.current = 0;
+            if (rafRef.current) {
+                cancelAnimationFrame(rafRef.current);
+                rafRef.current = null;
+            }
+            document.removeEventListener('dragover', handleDragOver);
+            document.removeEventListener('dragend', handleDragEnd);
+            document.removeEventListener('drop', handleDragEnd);
+        };
+
+        document.addEventListener('dragover', handleDragOver);
+        document.addEventListener('dragend', handleDragEnd);
+        document.addEventListener('drop', handleDragEnd);
+
+        return deactivate;
+    }, [computeSpeed, startTick]);
+
+    const deactivate = useCallback(() => {
+        activeRef.current = false;
+        speedRef.current = 0;
+        if (rafRef.current) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+        }
+    }, []);
+
+    // Cleanup on unmount
+    useEffect(() => {
+        return () => {
+            activeRef.current = false;
+            if (rafRef.current) {
+                cancelAnimationFrame(rafRef.current);
+            }
+        };
+    }, []);
+
+    return { activate, deactivate };
+}
+
 
 interface DraggableCardProps {
     deal: Deal;
@@ -112,7 +250,12 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
         'bg-[#C11574] text-white',
     ];
 
+    const cardRef = useRef<HTMLDivElement>(null);
+
     const handleDragStart = (e: React.DragEvent) => {
+        // Clean up any stale clones from previous drags
+        cleanupAllDragClones();
+
         setIsDragging(true);
         dragInProgress = true;
 
@@ -120,8 +263,59 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
         e.dataTransfer.setData("stageName", deal.id); // Store for later use
         e.dataTransfer.effectAllowed = "move";
 
+        // Hide the default browser drag ghost with a transparent 1x1 pixel
+        const emptyImg = document.createElement('canvas');
+        emptyImg.width = 1;
+        emptyImg.height = 1;
+        e.dataTransfer.setDragImage(emptyImg, 0, 0);
+
+        // Create a floating clone that follows the cursor (fully visible, no browser dimming)
+        if (cardRef.current) {
+            const cardEl = cardRef.current;
+            const rect = cardEl.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+
+            const clone = cardEl.cloneNode(true) as HTMLElement;
+            clone.style.position = 'fixed';
+            clone.style.left = `${e.clientX - offsetX}px`;
+            clone.style.top = `${e.clientY - offsetY}px`;
+            clone.style.width = `${cardEl.offsetWidth}px`;
+            clone.style.opacity = '1';
+            clone.style.transform = 'rotate(2deg) scale(1.02)';
+            clone.style.boxShadow = '0 12px 30px rgba(93, 91, 212, 0.3), 0 4px 12px rgba(0,0,0,0.1)';
+            clone.style.borderRadius = '12px';
+            clone.style.zIndex = '99999';
+            clone.style.pointerEvents = 'none';
+            clone.style.transition = 'none';
+            clone.style.willChange = 'left, top';
+            clone.setAttribute('data-drag-clone', 'true');
+            document.body.appendChild(clone);
+
+            // Follow cursor via document-level dragover
+            const moveClone = (ev: DragEvent) => {
+                if (ev.clientX !== 0 && ev.clientY !== 0) {
+                    clone.style.left = `${ev.clientX - offsetX}px`;
+                    clone.style.top = `${ev.clientY - offsetY}px`;
+                }
+            };
+
+            document.addEventListener('dragover', moveClone);
+
+            // Cleanup on drag end (document-level as backup)
+            const cleanupOnEnd = () => {
+                document.removeEventListener('dragover', moveClone);
+                document.removeEventListener('dragend', cleanupOnEnd);
+                cleanupAllDragClones();
+            };
+            document.addEventListener('dragend', cleanupOnEnd);
+
+            // Mark the source card so we can restore its opacity even if the component re-renders
+            cardEl.setAttribute('data-drag-source', 'true');
+        }
+
         if (e.currentTarget instanceof HTMLElement) {
-            e.currentTarget.style.opacity = "0.5";
+            e.currentTarget.style.opacity = "0.35";
         }
     };
 
@@ -130,7 +324,11 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
 
         if (e.currentTarget instanceof HTMLElement) {
             e.currentTarget.style.opacity = "1";
+            e.currentTarget.removeAttribute('data-drag-source');
         }
+
+        // Always clean up all drag clones (module-level, works even after re-render)
+        cleanupAllDragClones();
 
         setTimeout(() => {
             dragInProgress = false;
@@ -170,6 +368,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
 
     return (
         <div
+            ref={cardRef}
             draggable
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
@@ -354,22 +553,63 @@ function Column({
     const scrollRef = useRef<HTMLDivElement>(null);
     const observerRef = useRef<IntersectionObserver | null>(null);
     const loadMoreRef = useRef<HTMLDivElement>(null);
+    const dragLeaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+    // Vertical auto-scroll within column during drag (document-level listener)
+    const { activate: activateVerticalScroll, deactivate: deactivateVerticalScroll } = useAutoScroll(
+        scrollRef, 'vertical', 80, 16
+    );
+
+    // Activate vertical auto-scroll when a drag enters this column
+    const verticalScrollCleanupRef = useRef<(() => void) | null>(null);
+
+    const clearColumnHighlight = useCallback(() => {
+        setIsOver(false);
+        if (verticalScrollCleanupRef.current) {
+            verticalScrollCleanupRef.current();
+            verticalScrollCleanupRef.current = null;
+        }
+        deactivateVerticalScroll();
+    }, [deactivateVerticalScroll]);
 
     const handleDragOver = (e: React.DragEvent) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = "move";
-        setIsOver(true);
+
+        // Cancel any pending drag leave timeout (cursor is still in this column)
+        if (dragLeaveTimeoutRef.current) {
+            clearTimeout(dragLeaveTimeoutRef.current);
+            dragLeaveTimeoutRef.current = null;
+        }
+
+        if (!isOver) {
+            setIsOver(true);
+            // Activate document-level auto-scroll for this column
+            verticalScrollCleanupRef.current = activateVerticalScroll();
+        }
     };
 
     const handleDragLeave = (e: React.DragEvent) => {
-        if (e.currentTarget === e.target) {
-            setIsOver(false);
+        e.preventDefault();
+
+        // Use a small timeout to distinguish between leaving the column vs entering a child
+        // If handleDragOver fires again within the timeout, the cursor is still in this column
+        if (dragLeaveTimeoutRef.current) {
+            clearTimeout(dragLeaveTimeoutRef.current);
         }
+        dragLeaveTimeoutRef.current = setTimeout(() => {
+            clearColumnHighlight();
+            dragLeaveTimeoutRef.current = null;
+        }, 50);
     };
 
     const handleColumnDrop = (e: React.DragEvent) => {
         e.preventDefault();
-        setIsOver(false);
+        if (dragLeaveTimeoutRef.current) {
+            clearTimeout(dragLeaveTimeoutRef.current);
+            dragLeaveTimeoutRef.current = null;
+        }
+        clearColumnHighlight();
         // If dropped on the column background, append to the end
         onDrop(e, column.title, column.deals.length);
     };
@@ -425,7 +665,7 @@ function Column({
         <Card
             ref={scrollRef}
             className={cn(
-                "min-w-[340px] p-2 shadow-sm min-h-[836px] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-[#F9F9FF] rounded-md gap-3 transition-all duration-200",
+                "min-w-[340px] p-2 shadow-sm min-h-[75vh] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-[#F9F9FF] rounded-md gap-3 transition-all duration-200",
                 isOver && "ring-2 ring-[#5D5BD4] bg-[#F3F4FF]"
             )}
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
@@ -547,6 +787,13 @@ export default function KanbanBoard() {
     const { identifier } = useParams({ strict: false });
     const { i18n, t } = useTranslation();
     const queryClient = useQueryClient();
+    const boardScrollRef = useRef<HTMLDivElement>(null);
+    const horizontalScrollCleanupRef = useRef<(() => void) | null>(null);
+
+    // Horizontal auto-scroll for the board during drag (document-level listener)
+    const { activate: activateHorizontalScroll, deactivate: deactivateHorizontalScroll } = useAutoScroll(
+        boardScrollRef, 'horizontal', 120, 22
+    );
 
     const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
 
@@ -795,6 +1042,9 @@ export default function KanbanBoard() {
         e.preventDefault();
         e.stopPropagation();
 
+        // Clean up the drag clone immediately on drop (before React re-renders)
+        cleanupAllDragClones();
+
         if (dragInProgress === false) return;
 
         const dealId = e.dataTransfer.getData("dealId");
@@ -963,12 +1213,46 @@ export default function KanbanBoard() {
                     />
                 </div>
             ) : (
-                <div className="flex gap-4 pt-1 px-3 pb-4 overflow-x-auto">
+                <div
+                    ref={boardScrollRef}
+                    className="flex gap-4 pt-1 px-3 pb-4 overflow-x-auto"
+                    onDragEnter={(e) => {
+                        e.preventDefault();
+                        if (!horizontalScrollCleanupRef.current) {
+                            horizontalScrollCleanupRef.current = activateHorizontalScroll();
+                        }
+                    }}
+                    onDragOver={(e) => {
+                        e.preventDefault();
+                        if (!horizontalScrollCleanupRef.current) {
+                            horizontalScrollCleanupRef.current = activateHorizontalScroll();
+                        }
+                    }}
+                    onDrop={() => {
+                        if (horizontalScrollCleanupRef.current) {
+                            horizontalScrollCleanupRef.current();
+                            horizontalScrollCleanupRef.current = null;
+                        }
+                        deactivateHorizontalScroll();
+                    }}
+                    onDragEnd={() => {
+                        if (horizontalScrollCleanupRef.current) {
+                            horizontalScrollCleanupRef.current();
+                            horizontalScrollCleanupRef.current = null;
+                        }
+                        deactivateHorizontalScroll();
+                    }}
+                >
                     {columns.map((col, _) => (
                         <Column
                             key={col.id}
                             column={col}
                             onDrop={(e, stageName, dropIndex) => {
+                                if (horizontalScrollCleanupRef.current) {
+                                    horizontalScrollCleanupRef.current();
+                                    horizontalScrollCleanupRef.current = null;
+                                }
+                                deactivateHorizontalScroll();
                                 handleDrop(e, stageName, dropIndex);
                             }}
                             onAddOpportunity={() => {

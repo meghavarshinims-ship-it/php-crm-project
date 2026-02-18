@@ -75,8 +75,29 @@ export const createCompanySchema = (t: TFunction) =>
         .max(50, t("company.form.validation.name_max", { defaultValue: "Company name must be at most 50 characters" })),
       email: z
         .string()
+        .trim()
+        .min(1, t("company.form.validation.email_required", { defaultValue: "Company email address is required" }))
+        .max(100, t("company.form.validation.email_max", { defaultValue: "Email must be less than 100 characters" }))
         .email(t("company.form.validation.email_required", { defaultValue: "Company email address is required" }))
-        .email(t("company.form.validation.email_invalid", { defaultValue: "Company email address is invalid" })),
+        .email(t("company.form.validation.email_invalid", { defaultValue: "Company email address is invalid" }))
+        .regex(
+          /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
+          t("company.form.validation.email_invalid", {
+            defaultValue: "Company email address is invalid",
+          })
+        )
+        .refine(
+          (val) =>
+            !val.startsWith(".") &&
+            !val.endsWith(".") &&
+            !val.includes(".."),
+          {
+            message: t("company.form.validation.email_invalid", {
+              defaultValue: "Company email address is invalid",
+            }),
+          }
+        )
+        .transform((val) => val.toLowerCase()),
       phone: z
         .string()
         .nonempty(t("company.form.validation.phone_required", { defaultValue: "Phone number is required" }))
@@ -161,6 +182,36 @@ export const createCompanySchema = (t: TFunction) =>
         path: ["confirmPassword"],
       }
     )
+
+ export const allowEmailCharacters =
+  (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const allowedRegex = /^[A-Za-z0-9.@]$/;
+    const isControlKey = [
+      "Backspace",
+      "Delete",
+      "Tab",
+      "ArrowLeft",
+      "ArrowRight",
+    ].includes(e.key);
+
+    if (isControlKey) return;
+
+    // Prevent space anywhere
+    if (e.key === " ") {
+      e.preventDefault();
+      return;
+    }
+
+    // Allow only valid email characters
+    if (!allowedRegex.test(e.key)) {
+      e.preventDefault();
+    }
+
+    // Prevent multiple @
+    if (e.key === "@" && value?.includes("@")) {
+      e.preventDefault();
+    }
+  };
 
 type CompanyFormValues = z.infer<ReturnType<typeof createCompanySchema>>
 
@@ -431,7 +482,7 @@ const AddCompanyForm: React.FC = () => {
                 <div className={`col-span-12 ${isEditMode ? "md:col-span-12" : "md:col-span-12"} grid grid-cols-12 gap-6 content-start`}>
                   
                   {/* Logo */}
-                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="logo"
@@ -487,7 +538,7 @@ const AddCompanyForm: React.FC = () => {
                   </div>
 
                   {/* Favicon */}
-                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="favicon"
@@ -542,9 +593,11 @@ const AddCompanyForm: React.FC = () => {
                     />
                   </div>
 
+                </div>
+                <div className={`col-span-12 ${isEditMode ? "md:col-span-12" : "md:col-span-12"} grid grid-cols-12 gap-6 content-start`}>
                   {/* Reseller */}
                   {!company?.reseller_id && (
-                    <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                    <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                       <FormField
                         control={form.control}
                         name="reseller"
@@ -585,7 +638,7 @@ const AddCompanyForm: React.FC = () => {
                   )}
 
                   {/* Company Name */}
-                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="name"
@@ -605,7 +658,7 @@ const AddCompanyForm: React.FC = () => {
                   </div>
 
                   {/* Email */}
-                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="email"
@@ -615,7 +668,23 @@ const AddCompanyForm: React.FC = () => {
                           <FormItem>
                             <FormLabel className="gap-1">{t("company.form.fields.email.label", { defaultValue: "Company Email" })} <span className="text-red-500">*</span></FormLabel>
                             <FormControl>
-                              <Input type="email" placeholder={t("company.form.fields.email.placeholder", { defaultValue: "Enter Company Email" })} {...field} name="company_email" autoComplete="off" inputMode="email" disabled={!!isEditMode} className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed" onKeyDown={preventLeadingSpace(field.value)} />
+                              {/* <Input type="email" placeholder={t("company.form.fields.email.placeholder", { defaultValue: "Enter Company Email" })} {...field} name="company_email" autoComplete="off" inputMode="email" disabled={!!isEditMode} className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed" onKeyDown={preventLeadingSpace(field.value)} /> */}
+                              <Input
+                                type="email"
+                                placeholder={t("company.form.fields.email.placeholder", {
+                                  defaultValue: "Enter Company Email",
+                                })}
+                                {...field}
+                                name="company_email"
+                                autoComplete="off"
+                                inputMode="email"
+                                disabled={!!isEditMode}
+                                className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
+                                onKeyDown={allowEmailCharacters(field.value)}
+                                onBlur={(e) => {
+                                  field.onChange(e.target.value.trim().toLowerCase());
+                                }}
+                              />
                             </FormControl>
                             {fieldError && <FormMessage className="text-xs" />}
                           </FormItem>
@@ -625,7 +694,7 @@ const AddCompanyForm: React.FC = () => {
                   </div>
 
                   {/* Contact Person */}
-                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="contact_person"
@@ -645,7 +714,7 @@ const AddCompanyForm: React.FC = () => {
                   </div>
 
                   {/* Phone */}
-                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="phone"
@@ -678,7 +747,7 @@ const AddCompanyForm: React.FC = () => {
                   </div>
 
                   {/* Address */}
-                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="address"
@@ -698,7 +767,7 @@ const AddCompanyForm: React.FC = () => {
                   </div>
 
                   {/* Industry */}
-                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="crm_type"
@@ -714,7 +783,7 @@ const AddCompanyForm: React.FC = () => {
                               <SelectTrigger className="data-[size=default]:h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
                                 <SelectValue placeholder={isLoadingCategories ? "Loading..." : "Select Industry"} />
                               </SelectTrigger>
-                              <SelectContent className="w-full max-h-80 overflow-y-auto">
+                              <SelectContent className="w-full max-h-80 overflow-y-auto z-[49]">
                                 {!isLoadingCategories &&
                                   sortedCategories.map((cat) => (
                                     <SelectItem key={cat.id} value={cat.id.toString()} className="cursor-pointer">
@@ -732,7 +801,7 @@ const AddCompanyForm: React.FC = () => {
                   {/* Passwords */}
                   {!isEditMode && (
                     <>
-                      <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                      <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                         <FormField
                           control={form.control}
                           name="password"
@@ -757,7 +826,7 @@ const AddCompanyForm: React.FC = () => {
                           }}
                         />
                       </div>
-                      <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6">
+                      <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                         <FormField
                           control={form.control}
                           name="confirmPassword"

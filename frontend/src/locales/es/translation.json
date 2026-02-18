@@ -255,6 +255,8 @@
     "file_renamed_succesfully": "¡Archivo renombrado con éxito!",
     "failed_to_rename_file": "No se pudo renombrar el archivo. Por favor, inténtelo de nuevo.",
     "folder": "Carpeta",
+    "verified": "Verificado",
+    "not_verified": "No verificado",
     "fileTypes": {
       "Image": "Imagen",
       "Video": "Video",
@@ -3586,7 +3588,7 @@
         "contact_max": "La persona de contacto debe tener como máximo 50 caracteres",
         "logo_type": "El logo debe ser un archivo PNG, JPG o GIF",
         "logo_size": "El tamaño del logo no debe exceder 2MB",
-        "favicon_type": "El favicon debe ser un archivo PNG o ICO",
+        "favicon_type": "El favicon debe ser un archivo PNG, JPG o ICO",
         "favicon_size": "El tamaño del favicon no debe exceder 512KB"
       }
     }
@@ -3778,7 +3780,7 @@
         "password_match": "Las contraseñas no coinciden",
         "logo_type": "El logo debe ser un archivo PNG, JPG o GIF",
         "logo_size": "El tamaño del logo no debe exceder 2MB",
-        "favicon_type": "El favicon debe ser un archivo PNG o ICO",
+        "favicon_type": "El favicon debe ser un archivo PNG, JPG o ICO",
         "favicon_size": "El tamaño del favicon no debe exceder 512KB"
       }
     }
