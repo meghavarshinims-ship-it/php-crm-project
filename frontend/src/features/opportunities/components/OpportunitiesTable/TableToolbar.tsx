@@ -83,6 +83,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                         setSelectedPipelineDetails({ id: res.id.toString(), name: res.name });
                     }
                 } catch (error) {
+                    setSelectedPipeline(null)
                     console.error("Failed to fetch selected pipeline details", error);
                 }
             };
