@@ -504,7 +504,7 @@ class OpportunityController extends Controller
                             DB::raw("
                                 ROW_NUMBER() OVER (
                                     PARTITION BY opportunity_stage_id
-                                    ORDER BY updated_at DESC, id DESC
+                                    ORDER BY `order` = 0, `order` ASC, updated_at DESC, id DESC
                                 ) AS row_num
                             ")
                         );
@@ -557,6 +557,8 @@ class OpportunityController extends Controller
                         ->mergeBindings($filterQuery->getQuery());
                 }, 'opportunities')
                     ->where('row_num', '<=', $limit)
+                    ->orderBy('opportunity_stage_id')
+                    ->orderByRaw('opportunities.order = 0, opportunities.order asc')
                     ->get();
                 foreach ($opportunities as $k => $v) {
 
