@@ -800,6 +800,7 @@
         "no_inbox": "Caixa de entrada vazia",
         "no_unread": "Nenhuma mensagem não lida no momento",
         "no_inbox_description": "Não há novos emails de momento. Volte mais tarde.",
+        "no_inbox_desc": "Nenhuma mensagem correspondeu à sua pesquisa.",
         "compose_button": "Redigir"
       },
       "email_box": {
