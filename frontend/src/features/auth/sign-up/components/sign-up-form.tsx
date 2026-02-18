@@ -510,7 +510,7 @@ export function SignUpForm({
             </CardHeader>
              <div className="text-center pb-6">
                 <p className="text-sm text-gray-500">
-                  Still not received?{' '}
+                  Haven’t received the email?{' '}
                   <button
                     type="button"
                     disabled={isResending}
@@ -522,7 +522,7 @@ export function SignUpForm({
                          <Loader2 className="h-3 w-3 animate-spin inline" /> Resending...
                        </span>
                     ) : (
-                      "Resend Email"
+                      "Resend"
                     )}
                   </button>
                 </p>
