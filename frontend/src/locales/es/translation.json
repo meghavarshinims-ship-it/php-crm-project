@@ -255,6 +255,8 @@
     "file_renamed_succesfully": "¡Archivo renombrado con éxito!",
     "failed_to_rename_file": "No se pudo renombrar el archivo. Por favor, inténtelo de nuevo.",
     "folder": "Carpeta",
+    "verified": "Verificado",
+    "not_verified": "No verificado",
     "fileTypes": {
       "Image": "Imagen",
       "Video": "Video",
@@ -696,6 +698,7 @@
         "no_inbox": "La bandeja de entrada está vacía",
         "no_unread": "No hay mensajes no leídos en este momento",
         "no_inbox_description": "No hay correos nuevos en este momento, vuelve más tarde.",
+        "no_inbox_desc": "No hay mensajes que coincidan con tu búsqueda",
         "compose_button": "Redactar"
       },
       "email_box": {

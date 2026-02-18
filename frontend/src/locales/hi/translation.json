@@ -815,6 +815,7 @@
       "email_tab": {
         "no_inbox": "इनबॉक्स साफ है",
         "no_inbox_description": "अभी कोई नया मेल नहीं है, बाद में वापस जांचें।",
+        "no_inbox_desc": "आपकी खोज से मेल खाने वाले कोई संदेश नहीं मिले।",
         "compose_button": "लिखें"
       },
       "email_box": {

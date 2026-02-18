@@ -169,7 +169,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
       <SidebarHeader>
         <div className='flex items-center justify-between gap-1'>
           <Link to={`/${identifier}/` as any} className=''>
-            <div className=' flex h-12 w-full items-center justify-center overflow-hidden'>
+            <div className=' flex h-12 w-full items-center justify-center my-1.5'>
               <div className='bg-background flex w-full items-center justify-between overflow-hidden mr-2 ml-1'>
                 {/* {(state === 'collapsed' && subdomain === 'gobuild') ? <BusinessLogo businessLogo={GoBuildFavIcon} state={state} /> : <BusinessLogo businessLogo={businessLogo} state={state} />} */}
                 <BusinessLogo

@@ -1363,8 +1363,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                     !showCreationModel && (
                         <EmptyCardState
                             imageSrc={EmptyNoEmail}
-                            title="Inbox is clear"
-                            description="No new mail right now check back later."
+                            description={t("contact.details.email_tab.no_inbox_desc")}
                         />
                     )
                 }

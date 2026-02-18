@@ -807,6 +807,7 @@
       "email_tab": {
         "no_inbox": "علبة الوارد فارغة",
         "no_inbox_description": "لا توجد رسائل جديدة الآن، يرجى التحقق لاحقًا.",
+        "no_inbox_desc": "لم يتم العثور على أي رسائل مطابقة لبحثك",
         "compose_button": "إنشاء"
       },
       "email_box": {

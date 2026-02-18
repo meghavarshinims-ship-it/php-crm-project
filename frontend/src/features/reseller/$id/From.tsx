@@ -208,7 +208,7 @@ export const createResellerSchema = (t: TFunction, isEdit: boolean) =>
 type ResellerFormValues = z.infer<ReturnType<typeof createResellerSchema>>
 
 export const allowLettersOnly = (value: string | undefined) => (e: React.KeyboardEvent<HTMLInputElement>) => {
-  const isLetter = /^[A-Za-z0-9]$/.test(e.key);
+  const isLetter = /^[A-Za-z0-9./\-&,'() ]$/.test(e.key);
   const isSpace = e.key === " ";
   const isControlKey = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key);
   if ((value?.length ?? 0) === 0 && isSpace) {
@@ -226,6 +226,35 @@ export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<H
     e.preventDefault();
   }
 };
+export const allowEmailCharacters =
+  (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const allowedRegex = /^[A-Za-z0-9.@]$/;
+    const isControlKey = [
+      "Backspace",
+      "Delete",
+      "Tab",
+      "ArrowLeft",
+      "ArrowRight",
+    ].includes(e.key);
+
+    if (isControlKey) return;
+
+    // Prevent space anywhere
+    if (e.key === " ") {
+      e.preventDefault();
+      return;
+    }
+
+    // Allow only valid email characters
+    if (!allowedRegex.test(e.key)) {
+      e.preventDefault();
+    }
+
+    // Prevent multiple @
+    if (e.key === "@" && value?.includes("@")) {
+      e.preventDefault();
+    }
+  };
 export const preventInvalidZipInput =(value?: string) =>(e: React.KeyboardEvent<HTMLInputElement>) => {
     const allowedKeys = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"];
     if (allowedKeys.includes(e.key)) return;
@@ -796,7 +825,12 @@ const AddResellerForm: React.FC = () => {
                           inputMode="email"
                           disabled={!!resellerId}
                           className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
-                          onKeyDown={preventLeadingSpace(field.value)}                        />
+                          //onKeyDown={preventLeadingSpace(field.value)}  
+                          onKeyDown={allowEmailCharacters(field.value)}
+                          onBlur={(e) => {
+                            field.onChange(e.target.value.trim().toLowerCase());
+                          }}         
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

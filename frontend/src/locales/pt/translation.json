@@ -255,6 +255,8 @@
     "file_renamed_succesfully": "Ficheiro renomeado com sucesso!",
     "failed_to_rename_file": "Falha ao renomear ficheiro. Tente novamente.",
     "folder": "Pasta",
+    "verified": "Verificado",
+    "not_verified": "Não verificado",
     "fileTypes": {
       "Image": "Imagem",
       "Video": "Vídeo",
@@ -800,6 +802,7 @@
         "no_inbox": "Caixa de entrada vazia",
         "no_unread": "Nenhuma mensagem não lida no momento",
         "no_inbox_description": "Não há novos emails de momento. Volte mais tarde.",
+        "no_inbox_desc": "Nenhuma mensagem correspondeu à sua pesquisa.",
         "compose_button": "Redigir"
       },
       "email_box": {
