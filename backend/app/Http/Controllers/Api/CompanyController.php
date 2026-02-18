@@ -764,7 +764,15 @@ class CompanyController extends Controller
     private function transformCompany($company, $lang)
     {
         $logoUrl = $this->formatLogoUrl($company->logo);
+        // $isEmailVerified = $company->email_verified_at ? true : false;
+        $isEmailVerified = false;
 
+        if ($company) {
+            $isEmailVerified = 
+                !is_null($company->email_verified_at) &&
+                is_null($company->reseller_id) &&
+                $company->is_reseller == 0;
+        }
         return [
             'company_id'     => $company->id,
             'company_name'   => $company->name ? \App\Helpers\DynamicTranslator::auto_translate($company->name, $lang) : '',
@@ -778,6 +786,7 @@ class CompanyController extends Controller
             'status'         => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
             'logo'           => $logoUrl,
             'created_at'     => $company->created_at,
+            'is_email_verified' => $isEmailVerified,
 
             // For translation display
             'status_display' => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
