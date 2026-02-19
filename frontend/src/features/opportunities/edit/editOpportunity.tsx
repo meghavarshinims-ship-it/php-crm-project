@@ -362,10 +362,10 @@ function TaskCard({
         </div>
       )}
       {attachments.length > 0 && expanded && (
-        <div className='px-6 py-3'>
+        <div className='py-3'>
           <hr className='mb-2 w-full border-b-1 border-gray-300' />
           <div className='min-h-32 w-full bg-[#F9F9FF] p-4'>
-            <p className='text-sm font-semibold text-black'>{t("common.attachments")}</p>
+            <p className='text-sm font-semibold text-black pb-2'>{t("common.attachments")}</p>
             <div className='flex flex-wrap gap-2'>
               {attachments.map((attachment, index) => (
                 <div
@@ -382,12 +382,12 @@ function TaskCard({
                       alt={attachment.name}
                       className='h-4 w-4'
                     />
-                    <span className='text-xs font-semibold'>
+                    <span className='text-xs font-normal'>
                       {attachment.file_name}
                     </span>
                   </div>
                   <p
-                    className='cursor-pointer text-end text-xs text-[var(--crm-btn-color)] hover:text-[var(--crm-btnHover-color)] hover:underline'
+                    className='cursor-pointer text-end text-xs text-[var(--crm-btn-color)] hover:text-[var(--crm-btnHover-color)] hover:underline pt-1'
                     onClick={(e) => {
                       e.stopPropagation()
                       downloadFile(attachment.url, attachment.file_name)
@@ -482,7 +482,7 @@ function NoteCard({
   }, [content]);
 
   return (
-    <div className='flex flex-col gap-2 rounded-xl border bg-white p-4 shadow-sm'>
+    <div className='flex flex-col gap-2 rounded-xl border bg-white p-4 shadow-sm' onClick={toggleExpanded}>
       <div className='flex w-full flex-col justify-between gap-4 sm:flex-row'>
         <div className='flex w-full flex-col gap-2'>
           <div className='flex flex-col justify-between gap-2 sm:flex-row sm:items-center'>
@@ -528,10 +528,10 @@ function NoteCard({
             {content}
           </p>
           {attachments.length > 0 && expanded && (
-            <div className='px-6 py-3'>
+            <div className=' py-3'>
               <hr className='mb-2 w-full border-b-1 border-gray-300' />
               <div className='min-h-32 w-full bg-[#F9F9FF] p-4'>
-                <p className='text-sm font-semibold text-black'>{t("common.attachments")}</p>
+                <p className='text-sm font-semibold text-black pb-2'>{t("common.attachments")}</p>
                 <div className='flex flex-wrap gap-2'>
                   {attachments.map((attachment, index) => (
                     <div
@@ -548,12 +548,12 @@ function NoteCard({
                           alt={attachment.name}
                           className='h-4 w-4'
                         />
-                        <span className='text-xs font-semibold'>
+                        <span className='text-xs font-normal'>
                           {attachment.file_name}
                         </span>
                       </div>
                       <p
-                        className='cursor-pointer text-end text-xs text-[var(--crm-btn-color)] hover:text-[var(--crm-btnHover-color)] hover:underline'
+                        className='cursor-pointer text-end text-xs text-[var(--crm-btn-color)] hover:text-[var(--crm-btnHover-color)] hover:underline pt-1'
                         onClick={(e) => {
                           e.stopPropagation()
                           downloadFile(attachment.url, attachment.file_name)
@@ -3174,7 +3174,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
 
 const EditOpportunities = ({ }) => {
-  const { id, contact_id }: any = useSearch({
+  const { id, contact_id, tab }: any = useSearch({
     from: '/$identifier/_authenticated/opportunities/edit/opportunity',
   })
   const showWhatsAppChat = useContactStore((state) => state.showWhatsAppChat)
@@ -3377,8 +3377,12 @@ const EditOpportunities = ({ }) => {
   }, [id, reloadFlag, i18n.language])
 
   useEffect(() => {
-    setEditOpportunityActiveTab('opportunity details'); // default first tab
-  }, [id]); // reset whenever 'id' changes (new opportunity)
+    if (tab) {
+      setEditOpportunityActiveTab(tab.toLocaleLowerCase() as TabKey);
+    } else {
+      setEditOpportunityActiveTab('opportunity details'); // default first tab
+    }
+  }, [id, tab]); // reset whenever 'id' or 'tab' changes
 
   return (
     <div className='flex h-full flex-col rounded-xl p-2'>

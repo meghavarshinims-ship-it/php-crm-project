@@ -356,11 +356,12 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
         }
     };
 
-    const handleClick = (e: React.MouseEvent) => {
+    const handleClick = (e: React.MouseEvent, tab?: string) => {
         e.stopPropagation();
         if (!isDragging) {
+            if (tab) setEditOpportunityActiveTab(tab);
             navigate({
-                to: `/${identifier}/opportunities/edit/opportunity?id=${deal.id}&contact_id=${deal.contact_id}`
+                to: `/${identifier}/opportunities/edit/opportunity?id=${deal.id}&contact_id=${deal.contact_id}${tab ? `&tab=${tab}` : ""}`
             });
         }
     };
@@ -449,9 +450,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
-                                                e.stopPropagation();
-                                                setEditOpportunityActiveTab("calls");
-                                                handleClick(e)
+                                                handleClick(e, "calls")
                                             }}>
                                                 <PhoneIcon className="w-3 h-3" />
                                             </Button>
@@ -464,9 +463,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
-                                                e.stopPropagation();
-                                                setEditOpportunityActiveTab("text");
-                                                handleClick(e)
+                                                handleClick(e, "text")
                                             }}>
                                                 <img src={MessageSquareMoreIcon} className="w-3 h-3" />
                                             </Button>
@@ -479,9 +476,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
-                                                e.stopPropagation();
-                                                setEditOpportunityActiveTab("email");
-                                                handleClick(e)
+                                                handleClick(e, "email")
                                             }}>
                                                 <img src={EmailIcon} alt="" className="text-black w-8 h-8" />
                                             </Button>
@@ -494,9 +489,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
-                                                e.stopPropagation();
-                                                setEditOpportunityActiveTab("notes");
-                                                handleClick(e)
+                                                handleClick(e, "notes")
                                             }}>
                                                 <img src={NotesIcon} alt="" className="text-black w-4 h-4" />
                                             </Button>
@@ -509,9 +502,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
-                                                e.stopPropagation();
-                                                setEditOpportunityActiveTab("tasks");
-                                                handleClick(e)
+                                                handleClick(e, "tasks")
                                             }}>
                                                 <img src={TaskIcon} alt="" className="text-black w-4 h-4" />
                                             </Button>

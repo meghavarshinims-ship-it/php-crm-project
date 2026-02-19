@@ -530,7 +530,8 @@
     "campaign": "Campaign",
     "customFields": "Custom Fields",
     "archestimely": "Arches Timely",
-    "spendio": "Spendio"
+    "spendio": "Spendio",
+    "service_request": "Service Requests"
   },
   "contact": {
     "change_status": "Change Status",
@@ -2527,6 +2528,7 @@
       "url_invalid": "Enter a valid URL",
       "url_spaces": "URL cannot be just spaces",
       "video_invalid": "Enter a valid video URL",
+      "video_only_allowed": "Only YouTube or Vimeo video URLs are allowed",
       "video_spaces": "Video URL cannot be just spaces",
       "community_required": "At least one community must be selected",
       "file_type_pdf": "Only PDF file is allowed",

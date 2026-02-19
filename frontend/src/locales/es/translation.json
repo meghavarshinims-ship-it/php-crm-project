@@ -489,7 +489,8 @@
     "campaign": "Campaña",
     "customFields": "Campos Personalizados",
     "archestimely": "Arches Timely",
-    "spendio": "Spendio"
+    "spendio": "Spendio",
+    "service_request": "Solicitud de Servicio"
   },
   "contact": {
     "change_status": "Cambiar estado",
@@ -3046,6 +3047,7 @@
       "url_invalid": "Ingrese un enlace válido",
       "url_spaces": "El enlace no puede estar vacío",
       "video_invalid": "Ingrese un enlace de video válido",
+      "video_only_allowed": "Solo se permiten URL de videos de YouTube o Vimeo",
       "video_spaces": "El enlace de video no puede estar vacío",
       "community_required": "Seleccione al menos una comunidad",
       "file_type_pdf": "Solo se permite documento portáti",

@@ -539,7 +539,8 @@
     "campaign": "الحملة",
     "customFields": "الحقول المخصصة",
     "archestimely": "أرشستيميلي",
-    "spendio": "سبينديو"
+    "spendio": "سبينديو",
+    "service_request": "طلب خدمة"
   },
   "contact": {
     "change_status": "تغيير الحالة",
@@ -2495,6 +2496,7 @@
       "url_invalid": "يرجى إدخال رابط صالح",
       "url_spaces": "الرابط لا يمكن أن يكون مسافات فقط",
       "video_invalid": "يرجى إدخال رابط فيديو صالح",
+      "video_only_allowed": "يُسمح فقط بروابط فيديوهات يوتيوب أو فيميو",
       "video_spaces": "رابط الفيديو لا يمكن أن يكون مسافات فقط",
       "community_required": "يجب اختيار مجتمع واحد على الأقل",
       "file_type_pdf": "يُسمح بملف بي دي إف فقط",

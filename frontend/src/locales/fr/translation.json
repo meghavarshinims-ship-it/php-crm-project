@@ -528,7 +528,8 @@
     "campaign": "Campagne",
     "customFields": "Champs Personnalisés",
     "archestimely": "Arches Timely",
-    "spendio": "Spendio"
+    "spendio": "Spendio",
+    "service_request": "Demande de Service"
   },
   "contact": {
     "change_status": "Changer le statut",
@@ -2501,6 +2502,7 @@
       "url_invalid": "Entrer un lien valide",
       "url_spaces": "Le lien ne peut pas être vide",
       "video_invalid": "Entrer un lien vidéo valide",
+      "video_only_allowed": "Seules les URL de vidéos YouTube ou Vimeo sont autorisées.",
       "video_spaces": "Le lien vidéo ne peut pas être vide",
       "community_required": "Au moins une communauté doit être sélectionnée",
       "file_type_pdf": "Seuls les dokimans imprimés sont autorisés",

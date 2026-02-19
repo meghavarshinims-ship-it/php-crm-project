@@ -75,6 +75,39 @@ const formSchema = z
     message: 'Please enter a valid phone number (7 to 15 digits)',
     path: ['phone'],
   })
+  .superRefine(async (data, ctx) => {
+    // Check Company Name
+    if (data.name.length >= 2) {
+      try {
+        const res = await api.company.checkName(data.name)
+        if (!res.data.available) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: res.data.message || 'Company name has already in use',
+            path: ['name'],
+          })
+        }
+      } catch (_) {
+        // ignore
+      }
+    }
+
+    // Check Company Email
+    if (data.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      try {
+        const res = await api.company.checkEmail(data.email)
+        if (!res.data.available) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: res.data.message || 'Company email has already in use',
+            path: ['email'],
+          })
+        }
+      } catch (_) {
+        // ignore
+      }
+    }
+  })
 
 function generateSubdomain(companyName: string): string {
   if (!companyName) return ''
@@ -204,53 +237,7 @@ export function SignUpForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchPassword])
 
-  // Debounce check for company name availability
-  useEffect(() => {
-    if (!watchCompanyName || watchCompanyName.length < 2) return
 
-    const timeoutId = setTimeout(async () => {
-      try {
-        const res = await api.company.checkName(watchCompanyName)
-        if (!res.data.available) {
-          form.setError('name', {
-            type: 'manual',
-            message: 'Company name has already in use'
-          })
-        } else {
-          form.clearErrors('name')
-        }
-      } catch (_error) {
-        // ignore error
-      }
-    }, 800)
-
-    return () => clearTimeout(timeoutId)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watchCompanyName])
-
-  // Debounce check for company email availability
-  useEffect(() => {
-    if (!watchEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(watchEmail)) return
-
-    const timeoutId = setTimeout(async () => {
-      try {
-        const res = await api.company.checkEmail(watchEmail)
-        if (!res.data.available) {
-          form.setError('email', {
-            type: 'manual',
-            message: 'Company email has already in use'
-          })
-        } else {
-          form.clearErrors('email')
-        }
-      } catch (_error) {
-        // ignore error
-      }
-    }, 800)
-
-    return () => clearTimeout(timeoutId)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watchEmail])
 
   useEffect(() => {
     if (watchCompanyName && !isSubdomainManuallyEdited) {
@@ -566,8 +553,7 @@ export function SignUpForm({
                           placeholder='Enter Company Name'
                           className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                           {...field}
-                          onFocus={handleCompanyNameFocus}
-                          
+                          onBlur={field.onBlur}
                         />
                       </FormControl>
                       <FormMessage />
@@ -589,7 +575,8 @@ export function SignUpForm({
                             {...field} 
                             
                             onBlur={(e) => {
-                              field.onChange(e.target.value.trim().toLowerCase());
+                              field.onChange(e.target.value.trim().toLowerCase())
+                              field.onBlur()
                             }}
                         />
                       </FormControl>
