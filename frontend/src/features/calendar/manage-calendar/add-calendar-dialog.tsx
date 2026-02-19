@@ -576,7 +576,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           </FormItem>
                         )}
                       />
-                      <span className='mt-2.5 text-sm text-gray-500'>to</span>
+                      <span className='mt-2 text-sm text-gray-500'>to</span>
                       <FormField
                         control={form.control}
                         name='endTime'

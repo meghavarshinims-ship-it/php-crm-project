@@ -1513,7 +1513,7 @@ const MyProfile = () => {
             <div className="mt-6 flex justify-end pr-4 sm:pr-6">
                 {/* <Button className="bg-[var(--crm-btn-color)] text-white  px-3 py-3 text-sm rounded" onClick={() => setConfirmDialog(true)}> */}
                 <Button
-                    variant="destructive"
+                    variant="default"
                     onClick={() => {
                         if (hasValidationErrors()) {
                             focusFirstError()
@@ -1550,7 +1550,7 @@ const MyProfile = () => {
                             </Button>
                         </DialogClose>
                         <Button
-                            variant="destructive"
+                            variant="default"
                             onClick={() => {
                                 handleUpdateProfile();
                                 setConfirmDialog(false);

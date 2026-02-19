@@ -372,7 +372,7 @@ export const BusinessProfile = () => {
       return
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error(t("bussiness_profile.valid_email"), { duration: 3000 })
+      toast.error(t("company.form.validation.logo_size"), { duration: 3000 })
       event.target.value = ''
       return
     }
@@ -837,22 +837,16 @@ export const BusinessProfile = () => {
       if (selectedImage?.file) {
         logoFormData.append('logo', selectedImage.file)
         logoFormData.append('remove_logo', '0')
-      } else if (selectedImage?.file === null) {
-        localStorage.removeItem('businessLogo')
-
+      } else if (!selectedImage?.preview && businessData?.company?.logo) {
         logoFormData.append('remove_logo', '1')
-      } else {
-        logoFormData.append('remove_logo', '0')
       }
 
       // Favicon handling
       if (selectedFavicon?.file) {
         logoFormData.append('favicon', selectedFavicon.file)
         logoFormData.append('remove_favicon', '0')
-      } else if (selectedFavicon?.file === null) {
+      } else if (!selectedFavicon?.preview && businessData?.company?.favicon) {
         logoFormData.append('remove_favicon', '1')
-      } else {
-        logoFormData.append('remove_favicon', '0')
       }
 
       let logoResponse = await updateBusinessLogo(logoFormData)
@@ -861,10 +855,6 @@ export const BusinessProfile = () => {
       const existingLogo = localStorage.getItem("business_logo")
       const existingFavicon = localStorage.getItem("business_favicon")
 
-      // localStorage.removeItem('companyLogo')
-      // localStorage.removeItem('business_logo')
-      // localStorage.removeItem('business_favicon')
-
       if (logoResponse) {
         const newLogo = logoResponse?.logo;
         const newFavicon = logoResponse?.favicon;
@@ -872,8 +862,10 @@ export const BusinessProfile = () => {
         if (newLogo) {
           localStorage.setItem('companyLogo', newLogo);
           localStorage.setItem("business_logo", newLogo || fallbackCompanyLogo)
-        } else if (selectedImage?.file === null) {
+        } else if (!selectedImage?.preview && businessData?.company?.logo) {
+          // Logo removed
           localStorage.setItem("business_logo", fallbackCompanyLogo)
+          localStorage.removeItem('companyLogo');
         } else {
           // No change → keep existing
           if (!existingLogo) {
@@ -882,10 +874,9 @@ export const BusinessProfile = () => {
         }
 
         if (newFavicon) {
-          // New favicon uploaded → replace
           localStorage.setItem("business_favicon", newFavicon || fallbackFavicon)
-        } else if (selectedFavicon?.file === null) {
-          // Favicon removed → set fallback
+        } else if (!selectedFavicon?.preview && businessData?.company?.favicon) {
+          // Favicon removed
           localStorage.setItem("business_favicon", fallbackFavicon)
         } else {
           // No change → keep existing
@@ -1206,7 +1197,11 @@ export const BusinessProfile = () => {
                       </CardTitle>
                     </div>
                     <div className='w-full h-[100px] rounded-md'>
-                      {selectedImage?.preview ? (
+                      {loading ? (
+                        <div className='flex h-full w-full items-center justify-center bg-gray-50/50 rounded-md'>
+                          <Loader2 className='h-8 w-8 animate-spin text-[var(--crm-btn-color)]' />
+                        </div>
+                      ) : selectedImage?.preview ? (
                         <img
                           src={selectedImage.preview}
                           alt='Business Logo'
@@ -1284,8 +1279,11 @@ export const BusinessProfile = () => {
                       </CardTitle>
                     </div>
                     <div className='w-[100px] h-[100px] rounded-md'>
-                      {/* <div className='w-[48px] h-[48px] rounded-md border bg-gray-50 flex items-center justify-center'> */}
-                      {selectedFavicon?.preview ? (
+                      {loading ? (
+                        <div className='flex h-full w-full items-center justify-center bg-gray-50/50 rounded-md'>
+                          <Loader2 className='h-8 w-8 animate-spin text-[var(--crm-btn-color)]' />
+                        </div>
+                      ) : selectedFavicon?.preview ? (
                         <img
                           src={selectedFavicon.preview}
                           alt='Business Favicon'
