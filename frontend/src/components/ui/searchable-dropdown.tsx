@@ -18,6 +18,11 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Separator } from './separator'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useTranslation } from 'react-i18next'
 
 
@@ -44,6 +49,7 @@ export interface SearchableSelectProps {
   hasNextPage?: boolean
   isFetchingNextPage?: boolean
   onScrollEnd?: () => void
+  showTooltip?: boolean
 }
 
 
@@ -68,6 +74,7 @@ export function SearchableSelect({
   hasNextPage = false,
   isFetchingNextPage = false,
   onScrollEnd,
+  showTooltip = false
 }: SearchableSelectProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
 
@@ -117,8 +124,24 @@ export function SearchableSelect({
   }, [value, displayOptions])
 
   // Create final display list: merge selected option with current results if needed
+  // Old code backup
+  // const finalDisplayOptions = React.useMemo(() => {
+  //   if (
+  //     selectedOption &&
+  //     !displayOptions.find((opt) => opt.value == selectedOption.value)
+  //   ) {
+  //     return [selectedOption, ...displayOptions]
+  //   }
+  //   return displayOptions
+  // }, [displayOptions, selectedOption])
+
+  // new code 
   const finalDisplayOptions = React.useMemo(() => {
-    // If selected option exists but not in display options, prepend it
+    // If user is searching → do NOT force include selected option
+    if (searchQuery.trim() !== '') {
+      return displayOptions
+    }
+    // If no search → keep selected option visible
     if (
       selectedOption &&
       !displayOptions.find((opt) => opt.value == selectedOption.value)
@@ -126,7 +149,7 @@ export function SearchableSelect({
       return [selectedOption, ...displayOptions]
     }
     return displayOptions
-  }, [displayOptions, selectedOption])
+  }, [displayOptions, selectedOption, searchQuery])
 
   React.useEffect(() => {
     if (!open) {
@@ -151,13 +174,24 @@ export function SearchableSelect({
           className={cn(
             'w-full justify-between bg-white border border-gray-300',
             className,
-            !selectedOption && 'text-muted-foreground font-normal'
+            !selectedOption && 'text-muted-foreground font-medium'
           )}
           disabled={disabled}
         >
-          <span className="truncate ">
-            {selectedOption ? selectedOption.label : placeholder}
-          </span>
+          {showTooltip ? <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="truncate">
+                {selectedOption ? selectedOption.label : placeholder}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{selectedOption ? selectedOption.label : placeholder}</p>
+            </TooltipContent>
+          </Tooltip> :
+            <span className="truncate">
+              {selectedOption ? selectedOption.label : placeholder}
+            </span>
+          }
           <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
         </Button>
       </PopoverTrigger>

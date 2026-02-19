@@ -123,8 +123,9 @@ public function store(Request $request)
             $headers = fgetcsv($handle);
 
             if ($headers) {
+                $headers = $this->sanitizeUtf8($headers);
                 foreach ($headers as $header) {
-                    $key = preg_replace('/[^a-z0-9_]/', '', strtolower(trim(str_replace(' ', '_', $header))));
+                    $key = trim($header);
                     $fileMapping[] = [
                         'key'   => $key,
                         'label' => $header
@@ -133,6 +134,7 @@ public function store(Request $request)
             }
             $rowCount = 0;
             while (($row = fgetcsv($handle)) !== false && $rowCount < 2) {
+                $row = $this->sanitizeUtf8($row);
                 $previewRows[] = array_combine($headers, $row);
                 $rowCount++;
             }
@@ -501,6 +503,26 @@ public function downloadCsv($upload_id, Request $request)
 
     return response()->stream($callback, 200, $headers);
 }
+
+    /**
+     * Recursive UTF-8 sanitation to prevent "Malformed UTF-8 characters" errors
+     */
+    private function sanitizeUtf8($data)
+    {
+        if (is_array($data)) {
+            foreach ($data as $key => $value) {
+                $data[$key] = $this->sanitizeUtf8($value);
+            }
+            return $data;
+        }
+
+        if (is_string($data)) {
+            // Remove invalid UTF-8 sequences and convert to UTF-8
+            return mb_convert_encoding($data, 'UTF-8', 'UTF-8');
+        }
+
+        return $data;
+    }
 
 
 }

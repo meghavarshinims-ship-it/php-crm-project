@@ -81,10 +81,13 @@ export interface EmailTemplateListResponse {
 export const getEmailTemplates = async (
   page = 1,
   searchQuery = "",
-  folderId?: number | string
+  folderId?: number | string,
+  limit?: number
 ): Promise<EmailTemplateListResponse> => {
   // const params: any = { page, search: searchQuery }
   const params: any = { page }
+  if (limit) params.limit = limit;
+  
   // ✅ FIX: backend expects ?name= for search
   if (searchQuery) {
     params.name = searchQuery
@@ -141,6 +144,8 @@ export interface EmailFolderListResponse {
   success: boolean
   message?: string
   data: EmailFolder[]
+  meta: Meta
+  links?: PaginationLinks
 }
 
 // ✅ Get all folders
@@ -159,9 +164,11 @@ export interface EmailFolderListResponse {
 export const getEmailFolders = async (
   page = 1,
   searchQuery = "",
-  lang?: string
+  lang?: string,
+  limit?: number
 ): Promise<EmailFolderListResponse> => {
   const params: any = { page, lang  }
+  if (limit) params.limit = limit;
 
   // 👇 backend expects ?name=xxx
   if (searchQuery) {

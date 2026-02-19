@@ -21,6 +21,7 @@ export interface User {
   timezone?: string
   current_time_zone_name?: string
   country_code?: string
+  spendio_token?:string
 }
 
 export interface Company {
@@ -58,6 +59,11 @@ export interface RegisterData {
   password_confirmation: string,
   country_code: string
   category_id?: number;
+}
+
+export interface CreateWorkspaceData {
+  company_id: number;
+  [key: string]: any;
 }
 
 export interface ApiErrorResponse {
@@ -299,6 +305,33 @@ export const api = {
     // Check if subdomain is available
     checkIdentifier: (subdomain: string): Promise<AxiosResponse<{ available: boolean; subdomain: string }>> =>
       axios.get(`/companies/check-identifier/${subdomain}`),
+
+    // Validate registration data (doesn't create company)
+    validateRegistration: (data: any): Promise<AxiosResponse<{ valid: boolean; message: string }>> =>
+      // We send the same data structure as the registration endpoint
+      axios.post('/validate-company-registration', data),
+
+    // Activate account via token
+    activateAccount: (token: string): Promise<AxiosResponse<any>> =>
+      axios.get(`/companies/activate-account?token=${token}`),
+
+    // Resend activation email
+    resendActivation: (email: string, type: 'signup' | 'expired' = 'signup'): Promise<AxiosResponse<any>> =>
+      axios.post('/companies/resend-activation', { email, type }),
+
+    // Create workspace
+    createWorkspace: (data: CreateWorkspaceData): Promise<AxiosResponse<any>> =>
+      // Data contains company_id and potentially other fields. 
+      // Send directly as the body for POST request.
+      axios.post('/companies/register', data),
+
+    // Check if company name is available
+    checkName: (name: string): Promise<AxiosResponse<{ available: boolean; name: string; message?: string }>> =>
+        axios.post('/companies/check-name', { name }),
+
+    // Check if email is available
+    checkEmail: (email: string): Promise<AxiosResponse<{ available: boolean; email: string; message?: string }>> =>
+        axios.post('/companies/check-email', { email }),
   },
 
   // ============================================

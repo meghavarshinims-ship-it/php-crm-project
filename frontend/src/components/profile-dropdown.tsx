@@ -13,7 +13,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import {
   LogOut,
-  ChevronDown
+  ChevronDown,
+  Headset,
+  Mail,
+  CalendarDays
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useParams } from '@tanstack/react-router'
@@ -22,6 +25,7 @@ import { getEmployeeProfile } from '@/api/profile'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useTranslation } from 'react-i18next'
 import { getLoginEmployee } from '@/api/profile'
+import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
@@ -39,7 +43,7 @@ export function ProfileDropdown() {
 
       // Navigate to sign-in page
       navigate({ to: `/sign-in` })
-
+      useOpportunitiesStore.getState().setSelectedPipeline(null);
     } catch (error) {
       console.error('Logout error:', error)
       toast.error('Logout failed', {
@@ -222,7 +226,7 @@ export function ProfileDropdown() {
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className='w-56' align='end' forceMount>
+      <DropdownMenuContent className='w-60' align='end' forceMount>
         <DropdownMenuLabel className='font-normal'>
           <div className='flex flex-col space-y-1'>
             <p className='text-sm leading-none font-medium capitalize'>{companyName}</p>
@@ -241,6 +245,47 @@ export function ProfileDropdown() {
           className="text-dark-600 focus:text-dark-600 focus:bg-gray-100 cursor-pointer"
         >
           {t('common.my_profile')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className='hidden' />
+        <DropdownMenuItem className='hidden'>
+          <div className=''>
+            <div className='text-[14px] text-black font-semibold'>
+              Subscription
+            </div>
+            <div className='flex gap-2 items-center pt-1'>
+              <div className='text-[12px] text-muted-foreground'>
+                Free Trail <span className='trail_plan'>(15 days left)</span>
+              </div>
+              <div>
+                <span className='w-1.5 h-1.5 bg-gray-400 rounded-full block'></span>
+              </div>
+              <div>
+                <Button variant='link' className='text-[12px] px-0 py-0 hover:no-underline h-auto'>Upgrade</Button>
+              </div>
+            </div>
+          </div>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className='hidden' />
+        <DropdownMenuItem className='hidden'>
+          <div className=''>
+            <div className='text-[14px] text-black font-semibold'>
+              Need Help?
+            </div>
+            <div className='flex flex-col gap-2 items-start pt-2'>
+              <a href="tel:+1801-259-4800" target='_blank' className='text-[12px] flex gap-1'>
+                <Headset className="w-5 h-5 text-muted-foreground" />
+                Talk to us
+              </a>
+              <a href="mailto:sales@hexagonitsolutions.com" target='_blank' className='text-[12px] flex gap-1'>
+                <Mail className="w-5 h-5 text-muted-foreground" />
+                sales@hexagonitsolutions.com
+              </a>
+              <a href="https://archescrm.com/#c176252785961643285" target='_blank' className='text-[12px] flex gap-1'>
+                <CalendarDays className="w-5 h-5 text-muted-foreground" />
+                Book a demo
+              </a>
+            </div>
+          </div>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

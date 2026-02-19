@@ -196,9 +196,18 @@ Route::prefix('v1')->group(function () {
         Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
         Route::get('/{id}/contacts', [CompanyController::class, 'getContacts']);
         Route::get('/{id}/login-url', [CompanyController::class, 'getLoginUrl']);
+        Route::post('/check-email', [CompanyController::class, 'checkEmail']);
+        Route::post('/check-name', [CompanyController::class, 'checkName']);
     });
-    // Company registration\
+    // Company registration
+    Route::post('/validate-company-registration', [CompanyController::class, 'validateRegistration']);
     Route::get('/companies', [CompanyController::class, 'list']);
+
+    // Email Verification Flow (NEW)
+    Route::post('/companies/register-with-verification', [CompanyController::class, 'registerWithEmailVerification']);
+    Route::get('/companies/activate-account', [CompanyController::class, 'activateAccount']);
+    Route::post('/companies/resend-activation', [CompanyController::class, 'resendActivation']);
+    Route::post('/companies/create-workspace', [CompanyController::class, 'createWorkspace']);
 
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
@@ -761,8 +770,10 @@ Route::prefix('v1')->group(function () {
 
         // Products
         //----------------------------------
+        Route::post("products/shopify-sync-bulk", [\App\Http\Controllers\Api\ProductController::class, "bulkSyncToShopify"]);
         Route::get("products/list", [ProductController::class, "list"]);
         Route::post("delete-products", [\App\Http\Controllers\Api\ProductController::class, "deleteProducts"]);
+        Route::post("products/{id}/shopify-delete", [\App\Http\Controllers\Api\ProductController::class, "deleteFromShopify"]);
         Route::apiResource("products", \App\Http\Controllers\Api\ProductController::class);
 
         // Saved Routes
@@ -1444,6 +1455,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('customers/{customerId}', [ShopifyController::class, 'deleteCustomer']);
 
             // Products
+            Route::post('sync-products', [ShopifyController::class, 'syncProducts']);
             Route::get('products', [ShopifyController::class, 'getProducts']);
             Route::post('products', [ShopifyController::class, 'storeProduct']);
             Route::put('products/{productId}', [ShopifyController::class, 'updateProduct']);

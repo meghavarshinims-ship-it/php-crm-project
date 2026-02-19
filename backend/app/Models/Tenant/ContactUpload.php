@@ -34,7 +34,7 @@ class ContactUpload extends Model
 
     protected $casts = [
         'mapping' => 'array',
-                'completed_at' => 'datetime',
+        'completed_at' => 'datetime',
 
     ];
 

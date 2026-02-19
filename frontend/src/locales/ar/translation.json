@@ -311,7 +311,8 @@
     "grid_view": "عرض الشبكة",
     "address": "العنوان",
     "placeholder_address": "أدخل عنوانًا صالحًا",
-    "continue": "Continue"
+    "continue": "Continue",
+    "select_pipeline": "حدد خط الأنابيب"
   },
   "month": {
     "short": {
@@ -455,6 +456,7 @@
     "title": "لوحة التحكم",
     "welcome": "مرحبًا",
     "pipelineValue": "قيمة خط المبيعات",
+    "pipelineName": "اسم خط المبيعات",
     "conversionRate": "معدل التحويل",
     "revenvueClosed": "الإيرادات المغلقة",
     "newLeads": "العملاء المحتملون الجدد",
@@ -805,6 +807,7 @@
       "email_tab": {
         "no_inbox": "علبة الوارد فارغة",
         "no_inbox_description": "لا توجد رسائل جديدة الآن، يرجى التحقق لاحقًا.",
+        "no_inbox_desc": "لم يتم العثور على أي رسائل مطابقة لبحثك",
         "compose_button": "إنشاء"
       },
       "email_box": {
@@ -1501,6 +1504,12 @@
     "product_update_success": "تم تحديث المنتج بنجاح",
     "product_deleted_success": "تم حذف المنتج بنجاح",
     "products_deleted_success": "تم حذف المنتجات بنجاح",
+    "sync_shopify": "مزامنة من Shopify",
+    "sync_to_shopify": "مزامنة إلى Shopify",
+    "shopify_sync_success": "تمت مزامنة المنتجات من Shopify بنجاح",
+    "shopify_sync_failed": "فشلت مزامنة المنتجات من Shopify",
+    "shopify_sync_to_success": "تمت مزامنة المنتجات إلى Shopify بنجاح",
+    "shopify_sync_to_failed": "فشلت مزامنة المنتجات إلى Shopify",
     "active": "نشط",
     "inactive": "غير نشط",
     "manufacture_1": "المصنّع 1",
@@ -3301,6 +3310,7 @@
       "status_required": "الحالة مطلوبة",
       "owner_required": "اسم المالك مطلوب",
       "pipeline_required": "اسم خط الأنابيب مطلوب",
+      "opportunity_value_non_negative": "لا يمكن أن تكون قيمة الفرصة سالبة",
       "contact_select": "اختر جهة اتصال",
       "search_placeholder": "بحث في جهات الاتصال...",
       "select_tags": "اختر العلامات",
@@ -3324,6 +3334,8 @@
       "select_pipeline_to_copy": "اختر مسارًا لنسخ المراحل منه",
       "select_existing_pipeline": "اختر المسار الموجود",
       "copy_warning": "سيتم نسخ المراحل. التغييرات لن تؤثر على المسار الأصلي.",
+      "copy_replace_title": "لا يمكن التراجع عن هذا الإجراء",
+    "copy_replace_desc": "سيتم حذف الفرص الحالية إذا قمت باستبدال هذه المراحل. هل تريد المتابعة؟",
       "allow_editing_after_copy": "السماح بتعديل المراحل بعد النسخ",
       "stages_imported_successfully": "تم استيراد {{count}} من المراحل من {{name}}",
       "select_at_least_one_stage": "يرجى اختيار مرحلة واحدة على الأقل لنسخها"
@@ -4054,7 +4066,7 @@
         "password_match": "كلمتا المرور غير متطابقتين",
         "logo_type": "يجب أن يكون الشعار بصيغة PNG أو JPG أو GIF",
         "logo_size": "يجب ألا يتجاوز حجم الشعار 2 ميجابايت",
-        "favicon_type": "يجب أن تكون الأيقونة بصيغة PNG أو ICO",
+        "favicon_type": "يجب أن يكون رمز الموقع (Favicon) ملفًا بصيغة PNG أو JPG أو ICO",
         "favicon_size": "يجب ألا يتجاوز حجم الأيقونة 512 كيلوبايت"
       }
     }

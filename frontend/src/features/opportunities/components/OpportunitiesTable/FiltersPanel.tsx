@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Check, ListFilter, X } from "lucide-react"
+import { Check, ChevronsUpDown, ListFilter, X } from "lucide-react"
 import {
     Popover,
     PopoverTrigger,
@@ -159,6 +159,7 @@ export function MultiSelect({
                             className // ✅ FIXED — now className is used
                         )}>
                         {selectedValues.length > 0 ? selectedValues.join(", ") : `${t("common.select")} ${label}`}
+                        <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="min-w-[400px] p-0 relative z-[100]">

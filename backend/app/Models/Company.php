@@ -8,13 +8,88 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Category;
 
-class Company extends Model
+use Illuminate\Support\Str;
+use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
+use OwenIt\Auditing\Auditable;
+
+class Company extends Model implements AuditableContract
 {
-    use SoftDeletes;
+    use SoftDeletes, Auditable;
+
+    // Use AuditLog for Master DB Auditing
+    public function getAuditImplementation(): string
+    {
+        return \App\Models\AuditLog::class;
+    }
+
+    public function audits(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(\App\Models\AuditLog::class, 'auditable');
+    }
 
     protected $connection = 'mysql';
     protected $guarded = ["id"];
-    protected $casts = ['settings' => 'array'];
+    protected $casts = [
+        'settings' => 'array',
+        'email_preferences' => 'array',
+        'email_unsubscribed_at' => 'datetime',
+        'arches_connected' => 'boolean'
+    ];
+
+    /**
+     * Auto-generate unsubscribe token on creation
+     */
+    protected static function booted()
+    {
+        static::creating(function ($company) {
+            if (empty($company->unsubscribe_token)) {
+                $company->unsubscribe_token = (string) Str::uuid();
+            }
+            if (empty($company->email_preferences)) {
+                $company->email_preferences = [
+                    'marketing' => true,
+                    'system' => true,
+                    'billing' => true
+                ];
+            }
+        });
+    }
+
+    /**
+     * Check if company has unsubscribed from all emails
+     */
+    public function isUnsubscribed(): bool
+    {
+        return !is_null($this->email_unsubscribed_at);
+    }
+
+    /**
+     * Check if company accepts specific email type
+     */
+    public function hasEmailPreference(string $type): bool
+    {
+        // If globally unsubscribed, return false immediately
+        if ($this->isUnsubscribed()) {
+            return false;
+        }
+
+        // If no preferences set, assume true (opt-out model)
+        if (empty($this->email_preferences)) {
+            return true;
+        }
+
+        // Check specific preference (default to true if key missing)
+        return $this->email_preferences[$type] ?? true;
+    }
+
+    /**
+     * Unsubscribe company from all emails
+     */
+    public function unsubscribe(): void
+    {
+        $this->update(['email_unsubscribed_at' => now()]);
+    }
+
     
     // ✅ GOOD: Removed logo from appends
     // protected $appends = ['logo'];

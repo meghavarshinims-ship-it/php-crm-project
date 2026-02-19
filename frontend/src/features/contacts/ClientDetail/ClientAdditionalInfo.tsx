@@ -1363,8 +1363,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                     !showCreationModel && (
                         <EmptyCardState
                             imageSrc={EmptyNoEmail}
-                            title="Inbox is clear"
-                            description="No new mail right now check back later."
+                            description={t("contact.details.email_tab.no_inbox_desc")}
                         />
                     )
                 }
@@ -2041,6 +2040,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 }
             } else if (messageType === 'email') {
                 setActiveTab('email');
+            } else if (messageType === 'task') {
+                setActiveTab('task');
             }
         }
     }, [searchParams]);
@@ -2213,6 +2214,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [editMode, setEditMode] = useState(false)
     const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
     const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask)
+    const openedTaskIdRef = useRef<string | null>(null);
 
     const handleCloseNotesModal = () => {
         setShowCreationModel(false);
@@ -2234,6 +2236,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             setFetchingUpdatedTask(false)
         }
     }
+
+    React.useEffect(() => {
+        if (searchParams?.type?.toLowerCase() !== 'task' || !searchParams.id) return;
+        if (openedTaskIdRef.current === searchParams.id) return;
+        openedTaskIdRef.current = searchParams.id;
+        setActiveTab('task');
+        handleEditTask({ id: searchParams.id });
+    }, [searchParams]);
 
     // Set loading state for chats
     React.useEffect(() => {

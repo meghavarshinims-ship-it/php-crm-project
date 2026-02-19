@@ -39,7 +39,7 @@ export const IconsRow: React.FC<IconsRowProps> = ({
     return (
         <TooltipProvider>
             <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 w-auto lg:w-full lg:flex-col lg:items-center">
-                {[Mail, Phone, MessageSquareMore, Folder, NotepadText, MessageCircle].map((Icon, i) => {
+                {[Phone, MessageSquareMore, MessageCircle, Mail, NotepadText, Folder, ].map((Icon, i) => {
                     const iconMap: Record<any, any> = {
                         MessageSquareMore: MessageSquareMoreIcon,
                         Folder: FolderIcon,

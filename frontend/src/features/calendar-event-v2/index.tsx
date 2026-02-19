@@ -51,8 +51,8 @@ function CalendarHome() {
       } else {
         // Reset when going back to desktop
         hasAutoCollapsedRef.current = false;
-        setSidebarOpen(false); // show internal sidebar
-        setOpen(true); // open app sidebar (optional, but recommended)
+        //setSidebarOpen(false); // show internal sidebar
+        //setOpen(true); // open app sidebar (optional, but recommended)
       }
     };
 

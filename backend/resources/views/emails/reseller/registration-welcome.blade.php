@@ -1,23 +1,32 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <title>Welcome to {{ $reseller->name }}</title>
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
         .header { background: #f8f9fa; padding: 20px; text-align: center; border-radius: 5px; margin-bottom: 20px; }
         .button { display: inline-block; padding: 12px 24px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; margin: 10px 5px; }
-        .button-success { background: #28a745; }
         .panel { background: #f8f9fa; padding: 15px; border-radius: 4px; margin: 20px 0; border-left: 4px solid #007bff; }
         .details { margin: 20px 0; }
         .details li { margin: 8px 0; }
     </style>
 </head>
 <body>
+    
 
-    <p>Hello <strong>{{ $reseller->contact_person }}</strong>,</p>
+    <p>Hi <strong>{{ $employee->name ?? $employee->username ?? $employee->work_email }}</strong>,</p>
+    <div class="header">
+        <h1>Welcome to Arches CRM</h1>
+    </div>
 
-    <p>Congratulations! Your reseller account <strong>{{ $reseller->business_name }}</strong> has been successfully registered.</p>
+    <p>Your account has been successfully created and is now ready to use.</p>
+    <p>With Arches CRM, you can manage leads efficiently, track deals through your sales pipeline, and gain better visibility into your business performance. We’re excited to have you on board and look forward to being part of your growth journey.</p>
+    <p>You can now log in and start exploring the platform.</p>
 
-    <div class="details">
+    <p>Best regards,</p>
+    <p>The Arches CRM Team</p>
+
+    <!-- <div class="details">
         <h2>Your Registration Details</h2>
         <ul>
             <li><strong>Reseller Name:</strong> {{ $reseller->name }}</li>
@@ -30,17 +39,17 @@
             <li><strong>Password:</strong> {{ $password }}</li>
             @endif
         </ul>
-    </div>
+    </div> -->
 
-    <div class="panel">
+    <!-- <div class="panel">
          <h2>Reset Your Password</h2>
         <p>To secure your account, please reset your password by clicking the link below:</p>
         <a href="{{ $resetUrl }}">Reset Your Password</a>
-    </div>
+    </div> -->
 
-    <hr>
+    <!-- <hr>
     <p style="color: #666; font-size: 12px;">
         If you have any questions, please contact our support team.
-    </p>
+    </p> -->
 </body>
 </html>

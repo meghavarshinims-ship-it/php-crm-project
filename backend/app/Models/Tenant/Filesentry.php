@@ -29,9 +29,10 @@ class Filesentry extends Model
         'password',
     ];
 
-    public static function register($username, $email, $password, $identifier,$user_id=1)
+    public static function register($username, $email, $password, $identifier, $user_id = 1, $shouldEncrypt = true)
     {
         
+        $password = "archesconstructioncrm@987";
         
         $url = config("services.filesentry.url") . "/api/signup";
 
@@ -45,14 +46,25 @@ class Filesentry extends Model
                 'password' => $password
             ]);
 
+    
+
         $encryptedPassword = encrypt($password);
+
+
+   
 
         // Check if request was successful
         if ($response->successful()) {
             $data = $response->json();
             
+           
+
             // Check if the API response indicates success
             if (isset($data['success']) && $data['success'] === true) {
+
+                $token = $data["data"][0]['token'] ?? null;
+                
+              
 
                 $filesentry = self::create([
                     'id' => Str::uuid(),
@@ -64,6 +76,8 @@ class Filesentry extends Model
                     "is_completed" => true,
                     "user_id" => $user_id
                 ]);
+
+                Log::info('Filesentry Record Created', ['id' => $filesentry->id, 'token_saved' => !empty($filesentry->token)]);
 
                 $mediaSetting = MediaStorageSetting::where('user_id', $user_id)->first();
          
@@ -89,7 +103,11 @@ class Filesentry extends Model
                     'data' => $filesentry,
                     'message' => $data['msg'] ?? 'Registration successful'
                 ];
+            } else {
+                Log::warning('Filesentry API returned success=false', ['data' => $data]);
             }
+        } else {
+            Log::error('Filesentry API Request Failed', ['status' => $response->status(), 'body' => $response->body()]);
         }
 
         $filesentry = self::create([

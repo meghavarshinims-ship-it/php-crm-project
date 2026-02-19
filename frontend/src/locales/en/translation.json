@@ -315,7 +315,8 @@
     "grid_view": "Grid View",
     "address": "Address",
     "placeholder_address": "enter valid address",
-    "continue": "Continue"
+    "continue": "Continue",
+    "select_pipeline": "Select Pipeline"
   },
   "import_export": {
     "export": "Export",
@@ -444,6 +445,7 @@
     "title": "Dashboard",
     "welcome": "Welcome",
     "pipelineValue": "Pipeline Value",
+    "pipelineName": "Pipeline Name",
     "conversionRate": "Conversion Rate",
     "revenvueClosed": "Revenue Closed",
     "newLeads": "New Leads",
@@ -550,7 +552,7 @@
     "page_url": "Page URL",
     "edit": "Edit",
     "delete": "Delete",
-    "clear_filter": "Clear Filter",
+    "clear_filter": "Clear Search",
     "search": "Search",
     "add_contact": "Add Contact",
     "add_buyer": "Add Buyer",
@@ -806,6 +808,7 @@
         "no_inbox": "Inbox is clear",
         "no_unread": "No unread message now",
         "no_inbox_description": "No new mail right now check back later.",
+        "no_inbox_desc": "No messages matched your search",
         "compose_button": "Compose"
       },
       "email_box": {
@@ -1662,6 +1665,12 @@
     "product_update_success": " Product updated successfully",
     "product_deleted_success": "Product deleted successfully",
     "products_deleted_success": "Products deleted successfully",
+    "sync_shopify": "Sync from Shopify",
+    "sync_to_shopify": "Sync to Shopify",
+    "shopify_sync_success": "Products synced from Shopify successfully",
+    "shopify_sync_failed": "Failed to sync products from Shopify",
+    "shopify_sync_to_success": "Products synced to Shopify successfully",
+    "shopify_sync_to_failed": "Failed to sync products to Shopify",
     "active": "Active",
     "inactive": "Inactive",
     "manufacture_1": "Manufacture 1",
@@ -3143,6 +3152,7 @@
       "status_required": "Status is required",
       "owner_required": "  Owner name is required.",
       "pipeline_required": "Pipeline name is required",
+      "opportunity_value_non_negative": "value cannot be negative",
       "contact_select": " Select Contact",
       "search_placeholder": "Search contacts...",
       "select_tags": "Select Tags",
@@ -3170,6 +3180,8 @@
       "select_pipeline_to_copy": "Select a pipeline to copy stages from",
       "select_existing_pipeline": "Select Existing Pipeline",
       "copy_warning": "Stages will be copied. Changes won't affect the original pipeline.",
+      "copy_replace_title": "This Action Cannot Be Undone",
+      "copy_replace_desc": "Existing opportunities will be deleted if you replace these stages. Continue?",
       "allow_editing_after_copy": "Allow editing stages after copying",
       "stages_imported_successfully": "Imported {{count}} stages from {{name}}",
       "select_at_least_one_stage": "Please select at least one stage to copy"
@@ -3699,7 +3711,7 @@
         "contact_max": "Contact person must be at most 50 characters",
         "logo_type": "Logo must be a PNG, JPG, or GIF file",
         "logo_size": "Logo size must not exceed 2MB",
-        "favicon_type": "Favicon must be a PNG or ICO file",
+        "favicon_type": "Favicon must be a PNG, JPG or ICO file",
         "favicon_size": "Favicon size must not exceed 512KB"
       }
     }
@@ -3852,7 +3864,7 @@
         "password_match": "Passwords do not match",
         "logo_type": "Logo must be a PNG, JPG, or GIF file",
         "logo_size": "Logo size must not exceed 2MB",
-        "favicon_type": "Favicon must be a PNG or ICO file",
+        "favicon_type": "Favicon must be a PNG, JPG or ICO file",
         "favicon_size": "Favicon size must not exceed 512KB"
       }
     }
@@ -3974,7 +3986,6 @@
     "common": {
       "connected_successfully": "Integration connected successfully!",
       "connection_failed": "Connection failed",
-      "connected_successfully": "Connected successfully",
       "disconnection_failed": "Disconnection failed",
       "disconnected_successfully": "Account disconnected",
       "disconnected_all_successfully": "Signed out from all accounts",

@@ -1,6 +1,3 @@
-
-
-
 import { useEffect, useState } from 'react'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
 import KanbanBoard from './OpportunitiesTable/KanbanBoard'
@@ -21,7 +18,7 @@ import TableToolbar from './OpportunitiesTable/TableToolbar'
 import {
     Tooltip,
     TooltipContent,
-    TooltipProvider,
+    // TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useQuery } from '@tanstack/react-query'
@@ -286,7 +283,12 @@ export default function OpportunitiesTable() {
                                     onFieldsUpdate={updateFieldsConfiguration}
                                 />
 
-                                <TooltipProvider>
+                                <AddOpportunityDialog
+                                    pipeline={pipelineData.find((pipeline: any) => pipeline.id === selectedPipeline)}
+                                    open={isAddDialogOpen}
+                                    onOpenChange={setIsAddDialogOpen}
+                                />
+                                {/* <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button
@@ -302,7 +304,7 @@ export default function OpportunitiesTable() {
                                             <p>{t("opportunity.header_add_opportunity")}</p>
                                         </TooltipContent>
                                     </Tooltip>
-                                </TooltipProvider>
+                                </TooltipProvider> */}
                             </div>
                         )
                     )

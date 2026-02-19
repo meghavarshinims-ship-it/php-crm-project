@@ -158,7 +158,7 @@ export function getSidebarData(identifier: any): SidebarData {
             : []),
            
           {
-          title: t("menu.contact"), //company?.crm_type === 'homeBuilder' ? t("menu.buyer") :           
+          title: company?.crm_type === 'homeBuilder' ? t("menu.buyer") : t("menu.contact"),         
            url: `/${identifier}/contacts`,
             icon: ContactNewIcon,
             permission: 'contacts.view',
@@ -189,7 +189,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
            {
             title: t("menu.spendio"),
-            url: 'https://spendio.hexagon.tools',
+            url: `https://spendio.hexagon.tools/#/auto-login?token=${user?.spendio_token || ''}&email=${encodeURIComponent(user?.email || '')}&name=${encodeURIComponent(user?.name || '')}`,
             icon: ExpenseIcon,
             permission: 'media_storage.view',
           },

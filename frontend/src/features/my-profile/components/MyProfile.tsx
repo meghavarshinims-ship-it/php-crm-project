@@ -13,7 +13,6 @@ import { Upload, Trash2 } from "lucide-react"
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css';
 import fallbackLogo from '@/assets/user.png'
-// import { getUserLocation } from '@/api/Employee';
 import {
     AlertDialog, AlertDialogTrigger, AlertDialogContent,
     AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
@@ -29,7 +28,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-// import { Card, CardContent } from '@/components/ui/card'
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -38,7 +36,6 @@ const MyProfile = () => {
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState("");
     const [phoneError, setPhoneError] = useState(false);
-    // const [telephoneError, setTelePhoneError] = useState(false);
     const [toggleSignatureEnabled, setToggleSignatureEnabled] = useState<boolean>(false);
     const [toggleIncludeSignatureEnabled, setToggleIncludeSignatureEnabled] = useState<boolean>(false);
     const [languages, setLanguages] = useState<language[]>([]);
@@ -54,17 +51,6 @@ const MyProfile = () => {
     const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string }>({});
     const { user, updateUser } = useAuth()
     const [loading, setLoading] = useState(false)
-    // const [isFocusedFname, setIsFocusedFname] = useState(false);
-    // const [isFocusedLname, setIsFocusedLname] = useState(false);
-    // const [isFocusedEmail, setIsFocusedEmail] = useState(false);
-    // const [isFocusedMobile, setIsFocusedMobile] = useState(false);
-    // const [isFocusedPhone, setIsFocusedPhone] = useState(false);
-    // const [isFocusedCalendar, setIsFocusedCalendar] = useState(false);
-    // const [isFocusedLanguage, setIsFocusedLanguage] = useState(false);
-    // const [isFocusedTimezone, setIsFocusedTimezone] = useState(false);
-    // const [isFocusedCurrentPassword, setIsFocusedCurrentPassword] = useState(false);
-    // const [isFocusedPassword, setIsFocusedPassword] = useState(false);
-    // const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
     const [time ] = useState(localStorage.getItem('current_time_zone_name') || '');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
@@ -73,7 +59,6 @@ const MyProfile = () => {
     const [showFallback, setShowFallback] = useState(true);
     const [selectedTimeZoneName, setSelectedTimeZoneName] = useState('');
     const [isTimezoneDropdownOpen, setIsTimezoneDropdownOpen] = useState(false);
-    //const [, setFilteredTimeZones] = useState(timeZones);
     const [selectedLanguageName, setSelectedLanguageName] = useState('');
     const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] = useState(false);
     const [, setFilteredLanguages] = useState(languages);
@@ -109,6 +94,13 @@ const MyProfile = () => {
     const filteredTimeZones = timeZones.filter((tz) =>
         tz.name.toLowerCase().includes(timezoneSearchTerm.toLowerCase())
     );
+
+    const firstNameRef = useRef<HTMLInputElement>(null)
+    const lastNameRef = useRef<HTMLInputElement>(null)
+    const emailRef = useRef<HTMLInputElement>(null)
+    const currentPasswordRef = useRef<HTMLInputElement>(null)
+    const newPasswordRef = useRef<HTMLInputElement>(null)
+    const confirmPasswordRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -285,7 +277,6 @@ const MyProfile = () => {
                     if (res.profile_picture) {
                         localStorage.setItem("profile_picture", res.profile_picture);
 
-                        // (Optional) also notify other components:
                         window.dispatchEvent(new Event("profile-updated"));
                     }
                     if (selectedImage?.preview) {
@@ -317,7 +308,6 @@ const MyProfile = () => {
         if (password.length === 0) {
             return '' // No error when empty
         }
-        // Check requirements in specific order
         if (password.length < 8) {
             return 'Password must be at least 8 characters long.'
         }
@@ -345,7 +335,6 @@ const MyProfile = () => {
             ...prev,
             newPassword: ''
         }));
-        // Also validate confirm password when password changes
         if (confirmPassword && password !== confirmPassword) {
             setConfirmPasswordError('Confirm password must match new password.')
         } else {
@@ -371,15 +360,23 @@ const MyProfile = () => {
         }
 
         if (!validateEmail(email)) {
-            // setEmailError(" is required");
-            toast.error("Email id is required", { duration: 3000 });
+            setEmailError(" is required");
+            //toast.error("Email id is required", { duration: 3000 });
+
+            setTimeout(() => {
+                setLoading(false)
+            }, 2000);
         } else {
             setEmailError("");
         }
         const isFirstNameValid = validateField("firstName", firstName);
         // const isLastNameValid = validateField("lastName", lastName);
         if (!isFirstNameValid) {
-            toast.error("First name and last name are required", { duration: 3000 });
+           // toast.error("First name and last name are required", { duration: 3000 });
+
+           setTimeout(() => {
+                setLoading(false)
+            }, 2000);
             return;
         }
 
@@ -426,8 +423,10 @@ const MyProfile = () => {
         const formData = new FormData();
 
         formData.append("id", String(profileData.id));
-        formData.append("first_name", firstName);
-        formData.append("last_name", lastName);
+        //formData.append("first_name", firstName);
+        //formData.append("last_name", lastName);
+        formData.append("first_name", firstName.trim());
+        formData.append("last_name", lastName.trim());
         formData.append("personal_email", email);
         formData.append("mobile_no", phone);
         formData.append("work_phone_no", telephone);
@@ -495,7 +494,6 @@ const MyProfile = () => {
                     name: `${firstName} ${lastName}`,
                     email: email,
                     timezone: selectedTimeZoneName,
-                    // Add other fields matching User interface if needed
                 });
 
                 toast.success("User Profile Updated", {
@@ -668,25 +666,48 @@ const MyProfile = () => {
         }
     };
 
-    // function MyProfileSkeleton() {
-    //     return (
-    //       <Card className="w-full rounded-xl bg-white shadow-sm">
-    //         <CardContent className="grid grid-cols-12 gap-6 p-6">
-    //           {[...Array(12)].map((_, i) => (
-    //             <div key={i} className="col-span-12 sm:col-span-6 lg:col-span-4 2xl:col-span-3 flex flex-col gap-2">
-    //               <div className="h-4 w-28 bg-gray-300 rounded animate-pulse" />
-    //               <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse" />
-    //             </div>
-    //           ))}
-    
-    //           <div className="col-span-12 mt-6 flex justify-end gap-4">
-    //             <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse" />
-    //             <div className="h-10 w-32 bg-gray-200 rounded-md animate-pulse" />
-    //           </div>
-    //         </CardContent>
-    //       </Card>
-    //     )
-    // }
+    const focusFirstError = () => {
+        if (errors.firstName) {
+            firstNameRef.current?.focus()
+            return
+        }
+
+        if (errors.lastName) {
+            lastNameRef.current?.focus()
+            return
+        }
+
+        if (emailError) {
+            emailRef.current?.focus()
+            return
+        }
+
+        if (errors.currentPassword) {
+            currentPasswordRef.current?.focus()
+            return
+        }
+
+        if (errors.newPassword) {
+            newPasswordRef.current?.focus()
+            return
+        }
+
+        if (confirmPasswordError) {
+            confirmPasswordRef.current?.focus()
+            return
+        }
+    }
+
+    const hasValidationErrors = () => {
+        return (
+            errors.firstName ||
+            errors.lastName ||
+            emailError ||
+            errors.currentPassword ||
+            errors.newPassword ||
+            confirmPasswordError
+        )
+    }
 
     return (
         <>
@@ -773,6 +794,7 @@ const MyProfile = () => {
                                         !text-sm placeholder:text-xs  !placeholder:text-xs
                     ${errors.firstName ? "border-red-500 focus-visible:ring-red-200" : ""}`}
                             value={firstName}
+                            ref={firstNameRef}
                             maxLength={50}
                             onChange={(e) => {
                                 const value = e.target.value;
@@ -809,6 +831,7 @@ const MyProfile = () => {
                                         !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500 focus-visible:ring-red-200" : ""}`}
                             value={lastName}
                             maxLength={50}
+                            ref={lastNameRef}
                             onChange={(e) => {
                                 const value = e.target.value;
                                 // Allow only alphabetic characters and spaces
@@ -849,6 +872,7 @@ const MyProfile = () => {
                             type="email"
                             placeholder={t("contact.placeholder_email_addr")}
                             value={email}
+                            ref={emailRef}
                             onChange={handleEmailChange}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                                         !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500 focus-visible:ring-red-200" : " "}`}
@@ -904,20 +928,6 @@ const MyProfile = () => {
                         >
                             {t("user_profile.label_phone")}
                         </label>
-                        {/* <Input
-                            type="tel"
-                            placeholder="Enter Telephone Number"
-                            value={telephone}
-                            onChange={handleTelephoneChange}
-                            className={`w-full text-xs sm:text-sm rounded-lg  border border-gray-300 py-4.5
-                                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                                        focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${telephoneError ? "border-red-500" : "border-[#CBD5E1]"
-                                }`}
-                            onBlur={() => {
-                                setIsFocusedPhone(false);
-                            }}
-                            onFocus={() => setIsFocusedPhone(true)}
-                        /> */}
                         <PhoneInput
                             country={defaultTelephoneCountry}
                             value={telephone}
@@ -1236,58 +1246,6 @@ const MyProfile = () => {
                         </Select>
                     </div>
 
-                    {/* <div className="relative hidden" ref={dropdownRef}>
-                        <label
-                            className={`block text-sm font-medium mb-1 `}
-                        >
-                            {t("user_profile.time_zone")}
-                        </label>
-
-                        <div className="relative">
-                            <Input
-                                placeholder={time ? time : t("user_profile.placeholder_timezone")}
-                                value={selectedTimeZoneName}
-                                onChange={(e) => handleTimezoneSearch(e.target.value)}
-                                onFocus={handleTimezoneFocus}
-                                autoComplete="off"
-                                className={`w-full pr-20 text-xs sm:text-sm rounded-md border py-4.5
-                                            !text-sm placeholder:text-xs 
-                                            ${time ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
-                            />
-                            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                                <button
-                                    type="button"
-                                    onClick={toggleTimezoneDropdown}
-                                    className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600"
-                                >
-                                    <ChevronDown
-                                        className={`w-4 h-4 transition-transform ${isTimezoneDropdownOpen ? "rotate-180" : ""
-                                            }`}
-                                    />
-                                </button>
-                            </div>
-                            {isTimezoneDropdownOpen && (
-                                <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
-                                    {filteredTimeZones.length > 0 ? (
-                                        filteredTimeZones.map((tz) => (
-                                            <div
-                                                key={tz.id}
-                                                className={`px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between items-center ${tz.id.toString() === selectedTimeZone ? "bg-blue-50" : ""}`}
-                                                onClick={() => handleSelectTimezone(tz)}
-                                            >
-                                                <span>{tz.name}</span>
-                                                {tz.id.toString() === selectedTimeZone && (
-                                                    <span className="text-blue-500 font-bold">✔</span>
-                                                )}
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <div className="px-3 py-2 text-gray-400">{t("user_profile.no_results")}</div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-                    </div> */}
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Password */}
@@ -1309,6 +1267,7 @@ const MyProfile = () => {
                                     onChange={(e) => setIsChangingPassword(e.target.value)}
                                     placeholder={t("user_profile.placeholder_password")}
                                     name="current-password"
+                                    ref={currentPasswordRef}
                                     autoComplete="new-password"
                                     className="w-full text-xs sm:text-sm rounded-md border pr-10 py-4.5
                                                 !text-sm placeholder:text-xs !placeholder:text-xs"
@@ -1347,6 +1306,7 @@ const MyProfile = () => {
                                     type={showNewPassword ? 'text' : 'password'}
                                     placeholder={t("user_profile.placeholder_new_password")}
                                     value={newPassword}
+                                    ref={newPasswordRef}
                                     onChange={(e) => handlePasswordChange(e.target.value)}
                                     className={`pr-10  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
                                 />
@@ -1417,6 +1377,7 @@ const MyProfile = () => {
                                     type={showConfirmPassword ? 'text' : 'password'}
                                     placeholder={t("user_profile.placeholder_confirm")}
                                     value={confirmPassword}
+                                    ref={confirmPasswordRef}
                                     onChange={(e) => handleConfirmPasswordChange(e.target.value)}
                                     className={`pr-12  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
                                 />
@@ -1478,15 +1439,6 @@ const MyProfile = () => {
                         className="border border-gray-300
                             focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] rounded-md p-2 "
                     >
-                        {/* <textarea
-                            value={signature}
-                            onChange={(e) => setSignature(e.target.value)}
-                            contentEditable
-                            suppressContentEditableWarning
-                            className="w-full min-h-[8rem] p-2  outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400"
-                            data-placeholder="Enter Description"
-                        />
-                        <TextEditorToolbar targetRef={textRef} /> */}
                         {/* Attachments Preview */}
                         <div
                             ref={textRef}
@@ -1510,22 +1462,6 @@ const MyProfile = () => {
                             suppressContentEditableWarning
                             data-placeholder={t("user_profile.body_text")}
                         />
-                        {/* <div
-                            ref={textRef}
-                            contentEditable
-                            onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                                setSignature(e.currentTarget.innerHTML) // :white_check_mark: use innerHTML instead of textContent
-                            }
-                            //onInput={(e) => setBodyText((e.currentTarget as HTMLDivElement).innerText)}
-                            className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
-                            suppressContentEditableWarning
-                            data-placeholder={t("user_profile.body_text")}
-                        // onPaste={(e) => {
-                        //     e.preventDefault();
-                        //     const text = e.clipboardData.getData("text/plain"); // get only plain text
-                        //     document.execCommand("insertText", false, text);
-                        // }}
-                        ></div> */}
                         {toggleSignatureEnabled && (
                             <div className="mt-2 flex flex-wrap gap-2">
                                 {attachedFileData.map((file, index) => (
@@ -1551,7 +1487,7 @@ const MyProfile = () => {
                                 ))}
                             </div>
                         )}
-                        {/* <TextEditorToolbar targetRef={textRef} /> */}
+
                         {toggleSignatureEnabled && (
                             <TextEditorToolbar
                                 targetRef={textRef}
@@ -1575,7 +1511,20 @@ const MyProfile = () => {
 
             {/* Update button with call */}
             <div className="mt-6 flex justify-end pr-4 sm:pr-6">
-                <Button className="bg-[var(--crm-btn-color)] text-white  px-3 py-3 text-sm rounded" onClick={() => setConfirmDialog(true)}>
+                {/* <Button className="bg-[var(--crm-btn-color)] text-white  px-3 py-3 text-sm rounded" onClick={() => setConfirmDialog(true)}> */}
+                <Button
+                    variant="destructive"
+                    onClick={() => {
+                        if (hasValidationErrors()) {
+                            focusFirstError()
+                            return
+                        }
+
+                        // No errors → open confirm dialog
+                        setConfirmDialog(true)
+                    }}
+                    disabled={loading}
+                >
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

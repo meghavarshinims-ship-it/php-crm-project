@@ -131,7 +131,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
  
   return (
     <>
- <div className='mb-0 flex flex-col sm:flex-row sm:items-start lg:items-center sm:justify-between gap-4'>
+ <div className='mb-0 flex flex-col sm:flex-row sm:items-start lg:items-end sm:justify-between gap-4'>
   <div className='flex flex-col'>
     <div className='flex items-center gap-2 lg:gap-4 flex-wrap'>
       <p className='text-[#111322]'>{t("dashboard.leadSourceReport")}</p>
@@ -148,7 +148,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                 name="type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("dashboard.allPipelines")}</FormLabel>
+                    <FormLabel className='hidden'>{t("dashboard.allPipelines")}</FormLabel>
                     
                     <SearchableSelect
                         value={field.value}
@@ -172,6 +172,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                         placeholder={t("common.all")}
                         searchPlaceholder={t("common.search_pipeline")}
                         className="w-[260px] sm:w-[150px] lg:w-[200px] 2xl:w-[240px] bg-white"
+                        showTooltip={true}
                     />
 
                     <FormMessage />

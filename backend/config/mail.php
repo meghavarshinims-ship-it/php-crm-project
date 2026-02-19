@@ -69,6 +69,9 @@ return [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
         ],
+            'brand' => [
+                'logo' => env('MAIL_BRAND_LOGO'),
+            ],
 
         'log' => [
             'transport' => 'log',

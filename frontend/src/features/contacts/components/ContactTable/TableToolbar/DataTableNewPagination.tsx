@@ -19,8 +19,8 @@ interface Props {
     setOffset: (offset: number | ((prev: number) => number)) => void;
     meta?: {
         per_page: number;
-        next_cursor: string | null;
-        prev_cursor: string | null;
+        next_cursor?: string | null;
+        prev_cursor?: string | null;
         total_contacts?: number;
         total?: number;
         last_page?: number;
@@ -57,8 +57,9 @@ export function DataTableNewPagination({
         table.setPageIndex(0);
     }, [cursor, table]);
 
-    const showingFrom = offset + 1;
-    const showingTo = offset + table.getRowModel().rows.length;
+    const currentRowsCount = table.getRowModel().rows.length;
+    const showingFrom = currentRowsCount === 0 ? 0 : offset + 1;
+    const showingTo = offset + currentRowsCount;
 
     return (
         <div className="flex flex-col md:flex-row flex-wrap items-center justify-center lg:justify-between px-2 md:pr-4 py-3 text-sm gap-2">
@@ -104,13 +105,25 @@ export function DataTableNewPagination({
 
                 {/* Page Numbers */}
                 {(() => {
-                    const totalPages = lastPage ?? (totalContacts ? Math.ceil(totalContacts / perPage) : (nextCursor ? currentPage + 2 : currentPage));
+                    // Update totalPages calculation to default to 1 if 0
+                    let computedTotalPages = 0;
+                    if (lastPage) {
+                        computedTotalPages = lastPage;
+                    } else if (totalContacts !== undefined) {
+                        computedTotalPages = Math.ceil(totalContacts / perPage);
+                        if (computedTotalPages === 0) computedTotalPages = 1;
+                    } else {
+                        // Cursor based or unknown total
+                        computedTotalPages = nextCursor ? currentPage + 2 : currentPage;
+                    }
+
+                    const totalPages = computedTotalPages;
 
                     // Logic to show 5 pages:
                     let startPage = Math.max(1, currentPage - 2);
                     let endPage = startPage + 4;
 
-                    if (totalPages && endPage > totalPages) {
+                    if (totalPages !== undefined && endPage > totalPages) {
                         endPage = totalPages;
                         startPage = Math.max(1, endPage - 4);
                     }
@@ -158,7 +171,7 @@ export function DataTableNewPagination({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50"
-                    disabled={(!nextCursor && currentPage >= (lastPage ?? (totalContacts ? Math.ceil(totalContacts / perPage) : currentPage))) || isLoading}
+                    disabled={(!nextCursor && currentPage >= (lastPage ?? (totalContacts !== undefined ? (Math.ceil(totalContacts / perPage) || 1) : currentPage))) || isLoading}
                     onClick={() => {
                         if (nextCursor) {
                             setCursor(nextCursor);
@@ -177,21 +190,19 @@ export function DataTableNewPagination({
                 </Button>
 
                 {/* Go To Last */}
-                {((lastPage && lastPage > 1) || (totalContacts && Math.ceil(totalContacts / perPage) > 1)) && (
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal pr-2 pl-1 ml-0"
-                        disabled={currentPage >= (lastPage ?? Math.ceil(totalContacts! / perPage)) || isLoading}
-                        onClick={() => {
-                            const finalPage = lastPage ?? Math.ceil(totalContacts! / perPage);
-                            setOffset((finalPage - 1) * perPage);
-                            setCursor(null); // Reset cursor to force page param usage if supported
-                        }}
-                    >
-                        {t("pagination.go_to_last") || "Go To Last"}
-                    </Button>
-                )}
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal pr-2 pl-1 ml-0"
+                    disabled={currentPage >= (lastPage ?? (totalContacts !== undefined ? (Math.ceil(totalContacts / perPage) || 1) : 1)) || isLoading}
+                    onClick={() => {
+                        const finalPage = lastPage ?? (Math.ceil(totalContacts! / perPage) || 1);
+                        setOffset((finalPage - 1) * perPage);
+                        setCursor(null); // Reset cursor to force page param usage if supported
+                    }}
+                >
+                    {t("pagination.go_to_last") || "Go To Last"}
+                </Button>
             </div>
 
             <div className="flex items-center gap-3">

@@ -133,7 +133,7 @@ class ContactsController extends Controller
             // Role Scoping
             ->when(
                 $roleSlug === 'general_user',
-                fn($q) => $q->where('contacts.agent_id', $user->id)
+                fn($q) => $q->where('contacts.owner_id', $user->id)
             )->when($request->has('has_email') && $request->has_email == 'true', function ($query) {
                 $query->whereNotNull('email')->where('email', '!=', '');
             });
@@ -247,12 +247,12 @@ class ContactsController extends Controller
                 "status" => $contact->status,
                 "priority" => $contact->priority,
                 "profile" => $contact->profile,
-                // optimized formatting - only format if value exists
-                "created_at" => $contact->created_at ?
-                    ($translate ? DynamicTranslator::auto_translate($contact->created_at, $lang) : $contact->created_at)
+                // Convert timestamps to user/company timezone with optional translation
+                "created_at" => $contact->created_at 
+                    ? convertTimestampForApi($contact->created_at, $translate, $lang)
                     : null,
-                "last_contacted_at" => $contact->last_contacted_at ?
-                    ($translate ? DynamicTranslator::auto_translate($contact->last_contacted_at, $lang) : $contact->last_contacted_at)
+                "last_contacted_at" => $contact->last_contacted_at 
+                    ? convertTimestampForApi($contact->last_contacted_at, $translate, $lang)
                     : null,
                 "agent" => $contact->agent ? [
                     "id" => $contact->agent->id,

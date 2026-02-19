@@ -83,6 +83,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                         setSelectedPipelineDetails({ id: res.id.toString(), name: res.name });
                     }
                 } catch (error) {
+                    setSelectedPipeline(null)
                     console.error("Failed to fetch selected pipeline details", error);
                 }
             };
@@ -136,7 +137,9 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                         optionsMap.set(selectedId, inSearch);
                     } else {
                         optionsMap.set(selectedId, {
-                            label: t("common.loading"),
+                            label: isSearchingPipelines
+                                ? `${t("common.select_pipeline")}`
+                                : t("common.loading"),
                             value: selectedId
                         });
                     }
@@ -231,12 +234,13 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                         {permission.includes('opportunities.add') &&
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button variant="default" size="icon" className='hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow'
+                                    <Button variant="default" size="icon" className='hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4'
                                         onClick={() => {
                                             setSearchedValue({ name: '' })
                                             navigate({ to: `/${identifier}/opportunities/add/pipeline` })
                                         }}                                    >
                                         <CirclePlus className="h-4 w-4" />
+                                        <span className="hidden sm:block">{t('common.add')}</span>                                        
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>

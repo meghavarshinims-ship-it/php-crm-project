@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useMemo, useRef } from "react";
 import { Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -126,9 +126,16 @@ export function DataTableNewPagination<TRow = any>({
     }, [pageQuery.isLoading, pageQuery.isFetching, onLoadingChange]);
 
     const meta: MetaShape | null = manualPagination ? manualPagination : (usePageMeta ? (pageQuery.data as unknown as MetaShape) : (metaQuery.data ?? null));
-    const totalResults = meta?.meta?.total ?? 0;
-    const lastPage = meta?.meta?.last_page ?? 1;
-    const currentPerPage = meta?.meta?.per_page ?? 25;
+    // Cast meta.meta to any to access dynamic fields not in the strict interface
+    const metaData = meta?.meta as any || {};
+
+    const totalResults = metaData.total || metaData.total_opportunities || 0;
+    const currentPerPage = metaData.per_page ?? 25;
+    const lastPage = Math.max(1, metaData.last_page || Math.ceil(totalResults / currentPerPage) || 1);
+
+    // Check for explicit "has_more" or cursor existence
+    const hasMore = metaData.has_more;
+    const nextCursor = metaData.next_cursor;
 
     // Track initial per page from API to include in dropdown options
     const initialPerPage = useRef<number | null>(null);
@@ -147,7 +154,14 @@ export function DataTableNewPagination<TRow = any>({
 
     // helpers for next / prev disabled states
     const canPrev = page > 1;
-    const canNext = page < lastPage;
+    // Enable next if we have explicit has_more=true, OR a next_cursor string, OR simple page math says so
+    // Fix: If we have a valid total, trust lastPage. Otherwise fallback to cursor/hasMore.
+    const canNext = totalResults > 0
+        ? page < lastPage
+        : (hasMore === true || (typeof nextCursor === 'string' && nextCursor.length > 0));
+
+    const isBusy = metaQuery.isFetching || pageQuery.isFetching;
+    const isLoading = usePageMeta ? pageQuery.isLoading : metaQuery.isLoading;
 
     // Page number calculation logic
     const pages = useMemo(() => {
@@ -174,8 +188,8 @@ export function DataTableNewPagination<TRow = any>({
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal px-2 hidden sm:flex"
-                    disabled={page === 1 || metaQuery.isFetching}
+                    className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal px-2 pr-1 mr-0"
+                    disabled={page === 1 || isBusy}
                     onClick={() => setPage(1)}
                 >
                     {t("pagination.go_to_first") || "Go To First"}
@@ -186,12 +200,12 @@ export function DataTableNewPagination<TRow = any>({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50"
-                    disabled={!canPrev || metaQuery.isFetching}
+                    disabled={!canPrev || isBusy}
                     onClick={() => {
                         if (canPrev) setPage(page - 1);
                     }}
                 >
-                    <ChevronLeft className="h-5 w-5" />
+                    {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronLeft className="h-5 w-5" />}
                     <span className="sr-only">{t("common.previous")}</span>
                 </Button>
 
@@ -205,7 +219,7 @@ export function DataTableNewPagination<TRow = any>({
                             ? "bg-[#444ce7] hover:bg-[#444ce7]/90 text-white"
                             : "text-[#444ce7] hover:bg-blue-50"
                             }`}
-                        disabled={metaQuery.isFetching}
+                        disabled={isBusy}
                         onClick={() => setPage(p)}
                     >
                         {p}
@@ -217,27 +231,25 @@ export function DataTableNewPagination<TRow = any>({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50"
-                    disabled={!canNext || metaQuery.isFetching}
+                    disabled={!canNext || isBusy}
                     onClick={() => {
                         if (canNext) setPage(page + 1);
                     }}
                 >
-                    <ChevronRight className="h-5 w-5" />
+                    {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronRight className="h-5 w-5" />}
                     <span className="sr-only">{t("common.next")}</span>
                 </Button>
 
                 {/* Go To Last */}
-                {lastPage > 1 && (
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal px-2 hidden sm:flex"
-                        disabled={page >= lastPage || metaQuery.isFetching}
-                        onClick={() => setPage(lastPage)}
-                    >
-                        {t("pagination.go_to_last") || "Go To Last"}
-                    </Button>
-                )}
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal pr-2 pl-1 ml-0"
+                    disabled={page >= lastPage || isBusy}
+                    onClick={() => setPage(lastPage)}
+                >
+                    {t("pagination.go_to_last") || "Go To Last"}
+                </Button>
 
                 {children}
             </div>
@@ -271,24 +283,17 @@ export function DataTableNewPagination<TRow = any>({
                 </div>
                 {/* Right: showing count or loading */}
                 <div className="text-[#64748B] font-semibold text-xs lg:text-sm">
-                    {metaQuery.isLoading ? (
+                    {isLoading ? (
                         <div className="flex items-center gap-2">
-                            {/* Assuming Loader2 is available if not I will replace with text "Loading..." */}
-                            {/* Based on previous steps, I should ensure imports. I'll stick to text if I can't guarantee import or check imports first. 
-                                Actually, I can replicate the import if needed. But for now I will use text or simple loader.
-                                The original code used "Loading..." text. The ContactTable used Loader2.
-                                I'll use "Loading..." to be safe or add import.
-                             */}
+                            <Loader2 className="h-4 w-4 animate-spin" />
                             {t("common.loading")}
                         </div>
-                    ) : totalResults > 0 ? (
+                    ) : (
                         <>
-                            {t("pagination.showing")} {(page - 1) * currentPerPage + 1} -{" "}
+                            {t("pagination.showing")} {totalResults === 0 ? 0 : (page - 1) * currentPerPage + 1} -{" "}
                             {Math.min(page * currentPerPage, totalResults)} {t("common.of")} {totalResults}{" "}
                             {t("pagination.results")}
                         </>
-                    ) : (
-                        t("pagination.no_results")
                     )}
                 </div>
             </div>

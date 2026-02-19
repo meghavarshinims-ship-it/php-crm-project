@@ -3,12 +3,12 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use App\Mail\BaseMailable;
 
-class CompanyCreationWelcomeMail extends Mailable
+class CompanyCreationWelcomeMail extends BaseMailable
 {
     use Queueable, SerializesModels;
 
@@ -36,7 +36,7 @@ class CompanyCreationWelcomeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Welcome to ' . $this->company->name . ' - Company Registration Successful!',
+            subject: 'Welcome to Arches CRM – Your Account is Now Active',
             from: config('mail.from.address'),
             replyTo: config('mail.support.address', config('mail.from.address')),
         );

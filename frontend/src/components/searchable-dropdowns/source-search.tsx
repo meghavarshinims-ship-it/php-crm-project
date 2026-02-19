@@ -43,7 +43,7 @@ const useListSources = (params: any, options?: any) => {
 }
 
 const getSourceById = async (id: string) => {
-  const { data } = await axios.get(`/sources/${id}`)
+  const { data } = await axios.get(`/lead-sources/${id}`)
   return data
 }
 

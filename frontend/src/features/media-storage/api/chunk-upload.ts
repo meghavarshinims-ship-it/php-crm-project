@@ -31,7 +31,7 @@ export const uploadMultipleFilesInChunks = async ({
   provider: STORAGE_PROVIDERS;
 }) => {
 
-  const results: { fileName: string; success: boolean }[] = [];
+  const results: { fileName: string; success: boolean; error?: any }[] = [];
 
   for (const file of files) {
     let lastProgress = 0;
@@ -123,7 +123,7 @@ export const uploadMultipleFilesInChunks = async ({
     } catch (error) {
       console.error(`Failed to upload ${file.name}:`, error);
 
-      results.push({ fileName: file.name, success: false });
+      results.push({ fileName: file.name, success: false, error });
       onFileProgress({
         fileName: file.name,
         progress: lastProgress,

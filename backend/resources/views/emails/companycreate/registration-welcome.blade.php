@@ -12,15 +12,20 @@
     </style>
 </head>
 <body>
+    
+
+    <p>Hi <strong>{{ $employee->name ?? $employee->username ?? $employee->work_email }}</strong>,</p>
     <div class="header">
-        <h1>Welcome to {{ $company->name }}!</h1>
+        <h1>Welcome to Arches CRM</h1>
     </div>
 
-    <p>Hello <strong>{{ $employee->name ?? $employee->username ?? $employee->work_email }}</strong>,</p>
+    <p>Your account has been successfully created and is now ready to use.</p>
+    <p>With Arches CRM, you can manage leads efficiently, track deals through your sales pipeline, and gain better visibility into your business performance. We’re excited to have you on board and look forward to being part of your growth journey.</p>
+    <p>You can now log in and start exploring the platform.</p>
 
-    <p>Congratulations! Your company <strong>{{ $company->name }}</strong> has been successfully registered.</p>
-
-    <div class="details">
+    <p>Best regards,</p>
+    <p>The Arches CRM Team</p>
+    <!-- <div class="details">
         <h2>Your Registration Details</h2>
         <ul>
             <li><strong>Company:</strong> {{ $company->name }}</li>
@@ -32,16 +37,18 @@
             <li><strong>Password:</strong> {{ $password }}</li>
             @endif
         </ul>
-    </div>
+    </div> -->
 
 
-    <h2>Reset Your Password</h2>
+    <!-- <h2>Reset Your Password</h2>
     <p>To secure your account, please reset your password by clicking the link below:</p>
     <a href="{{ $resetUrl }}">Reset Your Password</a>
 
     <hr>
     <p style="color: #666; font-size: 12px;">
         If you have any questions, please contact our support team.
-    </p>
+    </p> -->.
+
+
 </body>
 </html>

@@ -15,6 +15,7 @@ import { isSubdomain } from "@/utils/isSubdomain"
 import { toast } from '@/lib/toast-utils'
 
 import { Helmet } from 'react-helmet-async'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export default function SignIn() {
   const { identifier } = useParams({ strict: false })
@@ -48,10 +49,11 @@ export default function SignIn() {
         })
     }
   }, [verifyMagicSession, navigate])
+  usePageTitle("Sign In", "Arches CRM")
+  
   return (
     <AuthLayout>
       <Helmet>
-        <title>Sign In – Arches CRM</title>
         <meta name="description" content="Secure login to your Arches CRM dashboard. Manage leads, customers, and workflows in one place." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://app.archescrm.com/sign-in" />

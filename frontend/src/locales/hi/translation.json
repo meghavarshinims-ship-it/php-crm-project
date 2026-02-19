@@ -311,7 +311,8 @@
     "grid_view": "जालक दृश्य",
     "address": "पता",
     "placeholder_address": "मान्य पता दर्ज करें",
-    "continue": "जारी रखें"
+    "continue": "जारी रखें",
+    "select_pipeline": "पाइपलाइन का चयन करें"
   },
   "month": {
     "short": {
@@ -455,6 +456,7 @@
     "title": "डैशबोर्ड",
     "welcome": "स्वागत है",
     "pipelineValue": "पाइपलाइन मूल्य",
+    "pipelineName": "पाइपलाइन का नाम",
     "conversionRate": "कन्वर्ज़न दर",
     "revenvueClosed": "बंद राजस्व",
     "newLeads": "नए लीड्स",
@@ -813,6 +815,7 @@
       "email_tab": {
         "no_inbox": "इनबॉक्स साफ है",
         "no_inbox_description": "अभी कोई नया मेल नहीं है, बाद में वापस जांचें।",
+        "no_inbox_desc": "आपकी खोज से मेल खाने वाले कोई संदेश नहीं मिले।",
         "compose_button": "लिखें"
       },
       "email_box": {
@@ -1465,6 +1468,12 @@
     "label_product_active": "उत्पाद की स्थिति",
     "label_product_owner": "उत्पाद स्वामी",
     "button_add_product": "उत्पाद जोड़ें",
+    "sync_shopify": "Shopify से सिंक करें",
+    "sync_to_shopify": "Shopify पर सिंक करें",
+    "shopify_sync_success": "Shopify सिंक सफल रहा",
+    "shopify_sync_failed": "Shopify सिंक विफल रहा",
+    "shopify_sync_to_success": "Shopify पर सिंक सफल रहा",
+    "shopify_sync_to_failed": "Shopify पर सिंक विफल रहा",
     "product_header": "प्रोडक्ट हब",
     "product_create_header": "प्रोडक्ट बनाएँ",
     "product_edit_header": "प्रोडक्ट संपादित करें",
@@ -3098,9 +3107,12 @@
       "select_pipeline_to_copy": "चरणों को कॉपी करने के लिए पाइपलाइन चुनें",
       "select_existing_pipeline": "मौजूदा पाइपलाइन चुनें",
       "copy_warning": "चरण कॉपी किए जाएंगे। परिवर्तन मूल पाइपलाइन को प्रभावित नहीं करेंगे।",
+      "copy_replace_title": "इस कार्रवाई को वापस नहीं लिया जा सकता",
+    "copy_replace_desc": "यदि आप इन चरणों को बदलते हैं तो मौजूदा अवसर हटा दिए जाएंगे। क्या आप जारी रखना चाहते हैं?",
       "allow_editing_after_copy": "कॉपी करने के बाद चरणों को संपादित करने की अनुमति दें",
       "stages_imported_successfully": "{{name}} से {{count}} चरण आयात किए गए",
-      "select_at_least_one_stage": "कृपया कॉपी करने के लिए कम से कम एक चरण चुनें"
+      "select_at_least_one_stage": "कृपया कॉपी करने के लिए कम से कम एक चरण चुनें",
+      "opportunity_value_non_negative": "अवसर का मूल्य निकाल सकता है"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
@@ -3574,7 +3586,7 @@
         "contact_max": "संपर्क व्यक्ति में अधिकतम 50 अक्षर होने चाहिए",
         "logo_type": "लोगो पीएनजी, जेपीजी या जीआईएफ फाइल होना चाहिए",
         "logo_size": "लोगो का आकार 2 एमबी से अधिक नहीं होना चाहिए",
-        "favicon_type": "फ़ेविकॉन पीएनजी या आईसीओ फाइल होना चाहिए",
+        "favicon_type": "फेविकॉन एक PNG, JPG या ICO फ़ाइल होनी चाहिए।",
         "favicon_size": "फ़ेविकॉन का आकार 512 केबी से अधिक नहीं होना चाहिए"
       }
     }
@@ -3727,7 +3739,7 @@
         "password_match": "पासवर्ड मेल नहीं खाते",
         "logo_type": "लोगो पीएनजी, जेपीजी या जीआईएफ फाइल होना चाहिए",
         "logo_size": "लोगो का आकार 2 एमबी से अधिक नहीं होना चाहिए",
-        "favicon_type": "फ़ेविकॉन पीएनजी या आईसीओ फाइल होना चाहिए",
+        "favicon_type": "फेविकॉन एक PNG, JPG या ICO फ़ाइल होनी चाहिए।",
         "favicon_size": "फ़ेविकॉन का आकार 512 केबी से अधिक नहीं होना चाहिए"
       }
     },

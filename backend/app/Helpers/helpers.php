@@ -866,6 +866,49 @@ function getUserOrCompanyTimezoneDetails()
     return Timezone::where('name', 'UTC')->first();
 }
 
+/**
+ * Convert UTC timestamp to user/company timezone and format for API response
+ * Returns ISO 8601 format without microseconds for consistent JavaScript parsing
+ * Optionally translates the formatted string for multi-language support
+ * 
+ * @param mixed $timestamp Carbon instance, DateTime, or string
+ * @param bool $translate Whether to translate the formatted string
+ * @param string|null $lang Target language for translation
+ * @param string|null $timezone Target timezone (defaults to user/company timezone)
+ * @return string|null ISO 8601 formatted timestamp with timezone (e.g., 2026-02-12T15:46:37+05:30)
+ */
+function convertTimestampForApi($timestamp, $translate = false, $lang = null, $timezone = null)
+{
+    if (empty($timestamp)) {
+        return null;
+    }
+
+    $timezone = $timezone ?? getUserOrCompanyTimezone();
+
+    // Parse as Carbon
+    if ($timestamp instanceof \Carbon\Carbon) {
+        $carbon = $timestamp->copy();
+    } elseif ($timestamp instanceof \DateTimeInterface) {
+        $carbon = \Carbon\Carbon::instance($timestamp);
+    } else {
+        $carbon = \Carbon\Carbon::parse($timestamp, 'UTC');
+    }
+
+    // Convert to user timezone
+    $carbon->setTimezone($timezone);
+
+    // Return ISO 8601 format WITHOUT microseconds
+    // This ensures consistent JavaScript Date parsing
+    $formatted = $carbon->format('Y-m-d\TH:i:sP'); // e.g., 2026-02-12T15:46:37+05:30
+    
+    // If translation is requested and language is not English, translate
+    if ($translate && $lang && $lang !== 'en') {
+        return \App\Helpers\DynamicTranslator::auto_translate($formatted, $lang);
+    }
+    
+    return $formatted;
+}
+
 function getUserCompanyDetails()
 {
     $company = Company::first();
@@ -890,7 +933,7 @@ function getLocationDetailsBasesOnIP($ip)
     ];
 
     try {
-        $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}?fields=status,message,country,countryCode,regionName,city,lat,lon,timezone");
+        $response = \Illuminate\Support\Facades\Http::timeout(2)->get("http://ip-api.com/json/{$ip}?fields=status,message,country,countryCode,regionName,city,lat,lon,timezone");
 
         if ($response->successful()) {
             $data = $response->json();

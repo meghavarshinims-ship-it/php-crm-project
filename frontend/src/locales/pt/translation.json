@@ -255,6 +255,8 @@
     "file_renamed_succesfully": "Ficheiro renomeado com sucesso!",
     "failed_to_rename_file": "Falha ao renomear ficheiro. Tente novamente.",
     "folder": "Pasta",
+    "verified": "Verificado",
+    "not_verified": "Não verificado",
     "fileTypes": {
       "Image": "Imagem",
       "Video": "Vídeo",
@@ -310,7 +312,8 @@
     "grid_view": "Visualização em grade",
     "address": "Endereço",
     "placeholder_address": "insira um endereço válido",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "select_pipeline": "Selecionar Pipeline"
   },
   "import_export": {
     "export": "Exportar",
@@ -438,6 +441,7 @@
     "title": "Painel",
     "welcome": "Bem-vindo",
     "pipelineValue": "Valor do Gasoduto",
+    "pipelineName": "Nome do Gasoduto",
     "conversionRate": "Taxa de Conversão",
     "revenvueClosed": "Receita Fechada",
     "newLeads": "Novos Leads",
@@ -798,6 +802,7 @@
         "no_inbox": "Caixa de entrada vazia",
         "no_unread": "Nenhuma mensagem não lida no momento",
         "no_inbox_description": "Não há novos emails de momento. Volte mais tarde.",
+        "no_inbox_desc": "Nenhuma mensagem correspondeu à sua pesquisa.",
         "compose_button": "Redigir"
       },
       "email_box": {
@@ -1580,6 +1585,12 @@
     "label_product_active": "Status do produto",
     "label_product_owner": "Responsável pelo Produto",
     "button_add_product": "Adicionar Produto",
+    "sync_shopify": "Sincronizar do Shopify",
+    "sync_to_shopify": "Sincronizar para o Shopify",
+    "shopify_sync_success": "Sincronização do Shopify bem-sucedida",
+    "shopify_sync_failed": "Falha na sincronização do Shopify",
+    "shopify_sync_to_success": "Sincronização para o Shopify bem-sucedida",
+    "shopify_sync_to_failed": "Falha na sincronização para o Shopify",
     "product_header": "Centro de Produtos",
     "product_create_header": "Criar Produto",
     "product_edit_header": "Editar Produto",
@@ -3134,9 +3145,12 @@
       "select_pipeline_to_copy": "Selecione um pipeline para copiar os estágios",
       "select_existing_pipeline": "Selecionar Pipeline Existente",
       "copy_warning": "Os estágios serão copiados. As alterações não afetarão o pipeline original.",
+     "copy_replace_title": "Esta ação não pode ser desfeita",
+    "copy_replace_desc": "As oportunidades existentes serão excluídas se você substituir estas etapas. Deseja continuar?",
       "allow_editing_after_copy": "Permitir a edição dos estágios após a cópia",
       "stages_imported_successfully": "Importados {{count}} estágios de {{name}}",
-      "select_at_least_one_stage": "Por favor, selecione pelo menos um estágio para copiar"
+      "select_at_least_one_stage": "Por favor, selecione pelo menos um estágio para copiar",
+      "opportunity_value_non_negative": "O valor da oportunidade nao pode ser negativo"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por ficheiro",
@@ -3663,7 +3677,7 @@
         "contact_max": "A pessoa de contacto deve ter no máximo 50 caracteres",
         "logo_type": "O logótipo deve ser um ficheiro PNG, JPG ou GIF",
         "logo_size": "O tamanho do logótipo não pode exceder 2MB",
-        "favicon_type": "O favicon deve ser um ficheiro PNG ou ICO",
+        "favicon_type": "O favicon deve ser um arquivo PNG, JPG ou ICO.",
         "favicon_size": "O tamanho do favicon não pode exceder 512KB"
       }
     }
@@ -3816,7 +3830,7 @@
         "password_match": "As palavras-passe não coincidem",
         "logo_type": "O logótipo deve ser um ficheiro PNG, JPG ou GIF",
         "logo_size": "O tamanho do logótipo não pode exceder 2MB",
-        "favicon_type": "O favicon deve ser um ficheiro PNG ou ICO",
+        "favicon_type": "O favicon deve ser um arquivo PNG, JPG ou ICO.",
         "favicon_size": "O tamanho do favicon não pode exceder 512KB"
       }
     }

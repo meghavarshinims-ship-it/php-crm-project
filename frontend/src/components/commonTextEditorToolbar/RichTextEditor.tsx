@@ -699,7 +699,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   {t('richTextEditor.webAddress')}
                 </label>
-                <input
+                <Input
                   type="url"
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
