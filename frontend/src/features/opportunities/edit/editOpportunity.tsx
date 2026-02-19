@@ -3174,7 +3174,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
 
 const EditOpportunities = ({ }) => {
-  const { id, contact_id }: any = useSearch({
+  const { id, contact_id, tab }: any = useSearch({
     from: '/$identifier/_authenticated/opportunities/edit/opportunity',
   })
   const showWhatsAppChat = useContactStore((state) => state.showWhatsAppChat)
@@ -3377,8 +3377,12 @@ const EditOpportunities = ({ }) => {
   }, [id, reloadFlag, i18n.language])
 
   useEffect(() => {
-    setEditOpportunityActiveTab('opportunity details'); // default first tab
-  }, [id]); // reset whenever 'id' changes (new opportunity)
+    if (tab) {
+      setEditOpportunityActiveTab(tab.toLocaleLowerCase() as TabKey);
+    } else {
+      setEditOpportunityActiveTab('opportunity details'); // default first tab
+    }
+  }, [id, tab]); // reset whenever 'id' or 'tab' changes
 
   return (
     <div className='flex h-full flex-col rounded-xl p-2'>
