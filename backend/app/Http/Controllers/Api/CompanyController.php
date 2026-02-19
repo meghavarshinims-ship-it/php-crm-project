@@ -579,7 +579,7 @@ class CompanyController extends Controller
             // ]);
 
 
-            if($request_type == 'expired'){
+            if($requestType == 'expired'){
                     Log::info('Expired activation email resent', [
                         'company_id' => $company->id,
                         'company_email' => $company->email,
