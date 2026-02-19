@@ -539,7 +539,8 @@
     "campaign": "الحملة",
     "customFields": "الحقول المخصصة",
     "archestimely": "أرشستيميلي",
-    "spendio": "سبينديو"
+    "spendio": "سبينديو",
+    "service_request": "طلب خدمة"
   },
   "contact": {
     "change_status": "تغيير الحالة",

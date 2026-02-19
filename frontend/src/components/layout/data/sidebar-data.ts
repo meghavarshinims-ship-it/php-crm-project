@@ -29,7 +29,7 @@ import {
   Reportssidebaricon,
   PhonesidebarIcon,
   EmailMarketingsidebaricon,
-  Helpicon,
+  // Helpicon,
   QMIIcon,
   LeadConversionsidebarIcon,
   SalesmonthreportsidebarIcon,
@@ -187,7 +187,17 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: AttendanceIcon,
             permission: 'media_storage.view',
           },
-           {
+          ...(user?.email === "mohan@hexagonitsolutions.com"
+            ? [
+              {
+                title: t("menu.service_request"),
+                url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
+                icon: TicketIcon,
+                permission: 'help.bug_reporting.view',
+              },
+            ]
+            : []),
+          {
             title: t("menu.spendio"),
             url: `https://spendio.hexagon.tools/#/auto-login?token=${user?.spendio_token || ''}&email=${encodeURIComponent(user?.email || '')}&name=${encodeURIComponent(user?.name || '')}`,
             icon: ExpenseIcon,
@@ -362,19 +372,19 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: CustomFieldsIcon,
               }
             ],
-          },
-          {
-            title: t("menu.help"),
-            icon: Helpicon,
-            items: [
-              {
-                title: t("menu.bug"),
-                url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
-                icon: TicketIcon,
-                permission: 'help.bug_reporting.view',
-              },
-            ],
-          },
+          }
+          // {
+          //   title: t("menu.help"),
+          //   icon: Helpicon,
+          //   items: [
+          //     {
+          //       title: t("menu.bug"),
+          //       url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
+          //       icon: TicketIcon,
+          //       permission: 'help.bug_reporting.view',
+          //     },
+          //   ],
+          // },
         ],
       },
     ],

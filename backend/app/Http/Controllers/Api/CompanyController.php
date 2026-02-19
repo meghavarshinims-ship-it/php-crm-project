@@ -27,11 +27,27 @@ class CompanyController extends Controller
 {
     protected TenantService $tenantService;
     protected CompanyService $companyService;
+    protected string $type; // send | resend
+    protected ?string $ipAddress;
+    protected ?string $userAgent;
+    protected ?string $url;
 
-    public function __construct(TenantService $tenantService, CompanyService $companyService)
+    public function __construct(
+        TenantService $tenantService,
+        CompanyService $companyService,
+        string $type = 'send', // send | resend
+        ?string $ipAddress = null,
+        ?string $userAgent = null,
+        ?string $url = null
+    )
     {
         $this->tenantService = $tenantService;
         $this->companyService = $companyService;
+        $this->type = $type;
+        $this->ipAddress = $ipAddress;
+        $this->userAgent = $userAgent;
+        $this->url = $url;
+        
     }
 
     public function register(Request $request): JsonResponse
@@ -179,17 +195,24 @@ class CompanyController extends Controller
             // Generate and store verification token
             $verification = \App\Models\EmailVerification::createForCompany($company->id, 48);
 
-            // Send activation email
-            \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
+            // 🚀 Dispatch activation email job (JOB handles audit)
+                    \App\Jobs\SendCompanyActivationEmailJob::dispatch(
+                        $company,
+                        $verification,
+                        'send', // first signup mail
+                        $request->ip(),
+                        $request->userAgent(),
+                        $request->fullUrl()
+                    );
 
-            $company->audits()->create([
-                'event' => 'activation_email_sent',
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'url' => $request->fullUrl(),
-                'old_values' => [],
-                'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
-            ]);
+            // $company->audits()->create([
+            //     'event' => 'activation_email_sent',
+            //     'ip_address' => $request->ip(),
+            //     'user_agent' => $request->userAgent(),
+            //     'url' => $request->fullUrl(),
+            //     'old_values' => [],
+            //     'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
+            // ]);
             Log::info('Company registered with email verification', [
                 'company_id' => $company->id,
                 'company_email' => $company->email,
@@ -236,7 +259,8 @@ class CompanyController extends Controller
 
         return response()->json([
             'available' => $available,
-            'email' => $email
+            'email' => $email,
+            'message' => $available ? null : 'Email already in use. Please use another.'
         ]);
     }
 
@@ -251,7 +275,8 @@ class CompanyController extends Controller
 
         return response()->json([
             'available' => !$exists,
-            'name' => $name
+            'name' => $name,
+            'message' => !$exists ? null : 'Company name taken. Try a different one'
         ]);
     }
 
@@ -306,18 +331,25 @@ class CompanyController extends Controller
             // Generate and store verification token
             $verification = \App\Models\EmailVerification::createForCompany($company->id, 48);
 
-            // Send activation email
-            \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
+            // 🚀 Dispatch activation email job (JOB handles audit)
+                \App\Jobs\SendCompanyActivationEmailJob::dispatch(
+                    $company,
+                    $verification,
+                    'send', // first signup mail
+                    $request->ip(),
+                    $request->userAgent(),
+                    $request->fullUrl()
+                );
   
             // Audit Log: Activation Email Sent
-            $company->audits()->create([
-                'event' => 'activation_email_sent',
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'url' => $request->fullUrl(),
-                'old_values' => [],
-                'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
-            ]);
+            // $company->audits()->create([
+            //     'event' => 'activation_email_sent',
+            //     'ip_address' => $request->ip(),
+            //     'user_agent' => $request->userAgent(),
+            //     'url' => $request->fullUrl(),
+            //     'old_values' => [],
+            //     'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
+            // ]);
 
             Log::info('Company registered with email verification', [
                 'company_id' => $company->id,
@@ -487,7 +519,7 @@ class CompanyController extends Controller
         try {
             $email = $request->input('email');
 
-            $request_type = $request->input('type', 'signup'); // default to email
+            $requestType = $request->input('type', 'signup');
 
             if (!$email) {
                 return response()->json([
@@ -519,26 +551,37 @@ class CompanyController extends Controller
 
             // Generate new verification token (this will delete old ones)
             $verification = \App\Models\EmailVerification::createForCompany($company->id, 48);
+            
+             /**
+                 * Decide job type:
+                 * send     -> first time signup mail
+                 * resend   -> user manually clicked resend
+                 * expired  -> token expired resend
+                 */
+            $jobType = $requestType === 'expired' ? 'expired' : 'resend';
 
             // Send activation email
-            \App\Jobs\SendCompanyActivationEmailJob::dispatch($company, $verification);
+            \App\Jobs\SendCompanyActivationEmailJob::dispatch(
+                $company,
+                $verification,
+                $jobType,
+                $request->ip(),
+                $request->userAgent(),
+                $request->fullUrl()
+            );
 
             // Audit Log: Activation Email Resent
-            // Audit log
-            $eventName = $request_type === 'expired'
-                ? 'expired_activation_email_sent'
-                : 'activation_email_resent';
+            // $company->audits()->create([
+            //     'event' => 'activation_email_resent',
+            //     'ip_address' => $request->ip(),
+            //     'user_agent' => $request->userAgent(),
+            //     'url' => $request->fullUrl(),
+            //     'old_values' => [],
+            //     'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
+            // ]);
 
-            $company->audits()->create([
-                'event' => $eventName,
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'url' => $request->fullUrl(),
-                'old_values' => [],
-                'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
-            ]);
 
-            if($request_type == 'expired'){
+            if($requestType == 'expired'){
                     Log::info('Expired activation email resent', [
                         'company_id' => $company->id,
                         'company_email' => $company->email,

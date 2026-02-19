@@ -528,7 +528,8 @@
     "campaign": "Campagne",
     "customFields": "Champs Personnalisés",
     "archestimely": "Arches Timely",
-    "spendio": "Spendio"
+    "spendio": "Spendio",
+    "service_request": "Demande de Service"
   },
   "contact": {
     "change_status": "Changer le statut",
