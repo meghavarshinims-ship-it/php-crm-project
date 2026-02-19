@@ -117,7 +117,20 @@ const makeSchema = (t: (k: string) => string) =>
         .url(t(`${I18N_NAMESPACE}.errors.video_invalid`))
         .optional()
         .or(z.literal(''))
-        .refine((val) => !val || val.trim().length > 0, t(`${I18N_NAMESPACE}.errors.video_spaces`)),
+        //.refine((val) => !val || val.trim().length > 0, t(`${I18N_NAMESPACE}.errors.video_spaces`)),
+        .refine((val) => {
+          if (!val) return true // allow empty
+
+          const trimmed = val.trim()
+
+          const youtubeRegex =
+            /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$/
+
+          const vimeoRegex =
+            /^(https?:\/\/)?(www\.)?vimeo\.com\/.+$/
+
+          return youtubeRegex.test(trimmed) || vimeoRegex.test(trimmed)
+        }, t(`${I18N_NAMESPACE}.errors.video_only_allowed`)),
 
       communities: z
         .array(z.string().min(1, t(`${I18N_NAMESPACE}.errors.community_required`)))
@@ -816,7 +829,7 @@ export function HomeDesignsFormInternal({
 
         <div className="col-span-12 md:col-span-8 space-y-2">
           <Label className="mb-2">
-            <span>{t(`${I18N_NAMESPACE}.labels.description`)}</span>
+            <span>{t(`${I18N_NAMESPACE}.labels.description`)}&nbsp;</span>
             <span className="text-xs text-gray-500">
               {t(`${I18N_NAMESPACE}.labels.description_hint`)}
             </span>

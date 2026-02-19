@@ -2513,6 +2513,7 @@
       "url_invalid": "Introduza um URL válido",
       "url_spaces": "O URL não pode conter apenas espaços",
       "video_invalid": "Introduza um URL de vídeo válido",
+      "video_only_allowed": "Somente URLs de vídeos do YouTube ou Vimeo são permitidas.",
       "video_spaces": "O URL do vídeo não pode conter apenas espaços",
       "community_required": "Pelo menos uma comunidade deve ser selecionada",
       "file_type_pdf": "Apenas ficheiros PDF são permitidos",
