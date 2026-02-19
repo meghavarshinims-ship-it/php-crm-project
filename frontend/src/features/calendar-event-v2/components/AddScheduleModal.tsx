@@ -1280,8 +1280,8 @@ export default function AddScheduleModal({
                   {[
                     { id: 'google_meet', icon: GoogleMeetIcon, label: t('integrations.google_meet.name', 'GMeet') },
                     { id: 'teams', icon: TeamsIcon, label: t('integrations.teams.name', 'Teams') },
-                    { id: 'zoom', icon: ZoomIconScheduleIcon, label: t('integrations.zoom.name', 'Zoom') },
-                    { id: 'slack', icon: SlackIcon, label: 'Slack' },
+                    // { id: 'zoom', icon: ZoomIconScheduleIcon, label: t('integrations.zoom.name', 'Zoom') },
+                    // { id: 'slack', icon: SlackIcon, label: 'Slack' },
                     { id: 'custom', icon: MeetingLinkVideoIcon, label: 'Custom' },
                   ].map(p => (
                     <button
@@ -2059,8 +2059,8 @@ export default function AddScheduleModal({
                     {[
                       { id: 'google_meet', icon: GoogleMeetIcon, label: t('integrations.google_meet.name', 'GMeet') },
                       { id: 'teams', icon: TeamsIcon, label: t('integrations.teams.name', 'Teams') },
-                      { id: 'zoom', icon: ZoomIconScheduleIcon, label: t('integrations.zoom.name', 'Zoom') },
-                      { id: 'slack', icon: SlackIcon, label: 'Slack' },
+                      // { id: 'zoom', icon: ZoomIconScheduleIcon, label: t('integrations.zoom.name', 'Zoom') },
+                      // { id: 'slack', icon: SlackIcon, label: 'Slack' },
                       { id: 'custom', icon: MeetingLinkVideoIcon, label: 'Custom' },
                     ].map(p => (
                       <button
