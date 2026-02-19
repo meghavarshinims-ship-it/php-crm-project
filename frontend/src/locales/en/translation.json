@@ -530,7 +530,8 @@
     "campaign": "Campaign",
     "customFields": "Custom Fields",
     "archestimely": "Arches Timely",
-    "spendio": "Spendio"
+    "spendio": "Spendio",
+    "service_request": "Service Requests"
   },
   "contact": {
     "change_status": "Change Status",

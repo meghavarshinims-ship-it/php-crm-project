@@ -489,7 +489,8 @@
     "campaign": "Campaña",
     "customFields": "Campos Personalizados",
     "archestimely": "Arches Timely",
-    "spendio": "Spendio"
+    "spendio": "Spendio",
+    "service_request": "Solicitud de Servicio"
   },
   "contact": {
     "change_status": "Cambiar estado",

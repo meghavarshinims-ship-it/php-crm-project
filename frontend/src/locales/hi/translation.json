@@ -541,7 +541,8 @@
     "campaign": "अभियान",
     "customFields": "कस्टम फ़ील्ड",
     "archestimely": "आर्कएस्टिमेली",
-    "spendio": "स्पेंडियो"
+    "spendio": "स्पेंडियो",
+    "service_request": "सेवा अनुरोध"
   },
   "contact": {
     "change_status": "स्थिति बदलें",
