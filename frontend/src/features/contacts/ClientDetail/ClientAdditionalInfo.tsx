@@ -1542,6 +1542,8 @@ type TaskCardProps = {
     user: string
     date: { startDate: string, dueDate: string }
     status: "To Do" | "Done" | "In Progress"
+    taskId?: string | number
+    isHighlighted?: boolean
     onDelete?: () => void
     onEdit: () => void
     avatar: string
@@ -1582,7 +1584,7 @@ function transformTasks(rawTasks: any[]) {
     }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
 }
 
-function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, description, attachments }: TaskCardProps) {
+function TaskCard({ title, user, date, status, taskId, isHighlighted, onDelete, onEdit, avatar, description, attachments }: TaskCardProps) {
     const [expanded, setExpanded] = useState(false)
     const descriptionElement = useRef<HTMLParagraphElement>(null);
 
@@ -1608,8 +1610,13 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
 
     const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
 
-    return (
-        <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4"
+   return (
+        <div
+            id={taskId ? `task-${taskId}` : undefined}
+            className={cn(
+                "border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4",
+                isHighlighted ? "border-[var(--crm-btn-color)] ring-2 ring-[var(--crm-btn-color)]/40 bg-[var(--crm-btn-color)]/5" : ""
+            )}
             onClick={(e) => { setExpanded(!expanded); e.stopPropagation() }}
         >
             <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
@@ -1893,8 +1900,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [openDialPopover, setOpenDialPopover] = useState(false);
     const [openNumberListPopover, setOpenNumberListPopover] = useState(false);
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
-    const { identifier } = useParams({ strict: false })
+  const { identifier } = useParams({ strict: false })
     const [emails, setEmails] = useState<any[]>([]);
+    const [highlightedTaskId, setHighlightedTaskId] = useState<string | number | null>(null);
     const [searchValues, setSearchValues] = useState<any>({
         call: "",
         chat: "",
@@ -2242,8 +2250,18 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         if (openedTaskIdRef.current === searchParams.id) return;
         openedTaskIdRef.current = searchParams.id;
         setActiveTab('task');
-        handleEditTask({ id: searchParams.id });
+        setShowCreationModel(false);
+        setEditMode(false);
+        setSelectedTask(null);
+        setHighlightedTaskId(searchParams.id);
     }, [searchParams]);
+
+    React.useEffect(() => {
+        if (!highlightedTaskId || activeTab !== 'task') return;
+        const target = document.getElementById(`task-${highlightedTaskId}`);
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, [highlightedTaskId, activeTab, tasks]);
 
     // Set loading state for chats
     React.useEffect(() => {
@@ -2677,6 +2695,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 renderItem={(task: any, idx: number) => (
                                     <TaskCard
                                         key={idx}
+                                        taskId={task.id}
+                                        isHighlighted={highlightedTaskId !== null && String(task.id) === String(highlightedTaskId)}
                                         title={task.title}
                                         user={task.user}
                                         date={{ startDate: task.startDate, dueDate: task.dueDate }}
