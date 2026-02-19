@@ -808,6 +808,7 @@
         "no_inbox": "Inbox is clear",
         "no_unread": "No unread message now",
         "no_inbox_description": "No new mail right now check back later.",
+        "no_inbox_desc": "No messages matched your search",
         "compose_button": "Compose"
       },
       "email_box": {

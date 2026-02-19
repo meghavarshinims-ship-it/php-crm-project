@@ -516,7 +516,9 @@ class CompanyController extends Controller
     {
         try {
             $email = $request->input('email');
+
             $requestType = $request->input('type', 'signup');
+
             if (!$email) {
                 return response()->json([
                     'success' => false,
@@ -576,10 +578,19 @@ class CompanyController extends Controller
             //     'new_values' => ['email' => $company->email, 'token_expires_in' => 48],
             // ]);
 
-            Log::info('Activation email resent', [
-                'company_id' => $company->id,
-                'company_email' => $company->email,
-            ]);
+
+            if($request_type == 'expired'){
+                    Log::info('Expired activation email resent', [
+                        'company_id' => $company->id,
+                        'company_email' => $company->email,
+                    ]);
+            } else {
+
+                Log::info('Activation email resent', [
+                    'company_id' => $company->id,
+                    'company_email' => $company->email,
+                ]);
+            }
 
             return response()->json([
                 'success' => true,
