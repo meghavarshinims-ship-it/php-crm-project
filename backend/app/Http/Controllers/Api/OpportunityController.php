@@ -40,6 +40,7 @@ class OpportunityController extends Controller
         $owner_id = (array) $request->owner_id;
         $opportunity_source = $request->has('opportunity_source') ? (array) $request->opportunity_source : [];
         $opportunity_name = $request->has('opportunity_name') ? $request->opportunity_name : '';
+        $contact_id = $request->has('contact_id') ? $request->contact_id : '';
         $opportunity_status_id = $request->has('opportunity_status_id') ? (array) $request->opportunity_status_id : [];
         if (in_array(1, $opportunity_status_id)) {
             $opportunity_status_id[] = null;
@@ -86,6 +87,9 @@ class OpportunityController extends Controller
             })
             ->when($request->has('pipline_id'), function ($q) use ($request) {
                 $q->where('pipline_id', $request->pipline_id);
+            })
+            ->when(!empty($contact_id), function ($q) use ($contact_id) {
+                $q->where('contact_id', $contact_id);
             })
             ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                 $q->whereIn('opportunity_value', $opportunity_value);
@@ -744,13 +748,13 @@ class OpportunityController extends Controller
         }
 
         // Check for duplicate opportunity in the same pipeline
-        $exists = Opportunity::where('contact_id', $request->contact_id)
-            ->where('pipline_id', $request->pipline_id)
-            ->exists();
+        // $exists = Opportunity::where('contact_id', $request->contact_id)
+        //     ->where('pipline_id', $request->pipline_id)
+        //     ->exists();
 
-        if ($exists) {
-            return apiResponse(400, "Opportunity already exists for this contact in this pipeline");
-        }
+        // if ($exists) {
+        //     return apiResponse(400, "Opportunity already exists for this contact in this pipeline");
+        // }
         $opportunity = Opportunity::createFromRequest($request);
 
         $opportunity = new OpportunityResource($opportunity);
