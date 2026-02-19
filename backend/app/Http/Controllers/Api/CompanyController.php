@@ -259,7 +259,8 @@ class CompanyController extends Controller
 
         return response()->json([
             'available' => $available,
-            'email' => $email
+            'email' => $email,
+            'message' => $available ? null : 'Email already in use. Please use another.'
         ]);
     }
 
@@ -274,7 +275,8 @@ class CompanyController extends Controller
 
         return response()->json([
             'available' => !$exists,
-            'name' => $name
+            'name' => $name,
+            'message' => !$exists ? null : 'Company name taken. Try a different one'
         ]);
     }
 
