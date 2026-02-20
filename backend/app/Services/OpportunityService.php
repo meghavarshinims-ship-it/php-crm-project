@@ -484,6 +484,15 @@ class OpportunityService
                 });
             }
 
+        // Apply optional date range to base totals so "All" matches the chart range
+        if ($request->filled('start_date')) {
+            $baseQuery->whereDate('updated_at', '>=', $request->start_date);
+        }
+
+        if ($request->filled('end_date')) {
+            $baseQuery->whereDate('updated_at', '<=', $request->end_date);
+        }
+
         if ($request->filled('pipeline_id')) {
             // Fetch all stages for the pipeline to ensure even empty stages are returned
             $stages = OpportunityStage::where('pipline_id', $request->pipeline_id)
@@ -513,11 +522,11 @@ class OpportunityService
 
             // Optional: filter by date range
             if ($request->filled('start_date')) {
-                $query->whereDate('created_at', '>=', $request->start_date);
+                $query->whereDate('updated_at', '>=', $request->start_date);
             }
 
             if ($request->filled('end_date')) {
-                $query->whereDate('created_at', '<=', $request->end_date);
+                $query->whereDate('updated_at', '<=', $request->end_date);
             }
 
             // Get aggregated results
@@ -566,11 +575,11 @@ class OpportunityService
 
             // Optional: filter by date range
             if ($request->filled('start_date')) {
-                $query->whereDate('opportunities.created_at', '>=', $request->start_date);
+                $query->whereDate('opportunities.updated_at', '>=', $request->start_date);
             }
 
             if ($request->filled('end_date')) {
-                $query->whereDate('opportunities.created_at', '<=', $request->end_date);
+                $query->whereDate('opportunities.updated_at', '<=', $request->end_date);
             }
 
             // Get aggregated results
