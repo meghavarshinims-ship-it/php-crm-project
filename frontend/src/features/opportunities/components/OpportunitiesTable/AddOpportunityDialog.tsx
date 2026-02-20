@@ -64,6 +64,7 @@ export function AddOpportunityDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   isFromContact?: boolean
+  contactId?: string | number
 }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -227,8 +228,17 @@ export function AddOpportunityDialog({
       } else if (selectedPipelineId) {
         setValue('pipline_id', selectedPipelineId.toString())
       }
+      if (contactId) {
+        setValue('contact_id', contactId.toString());
+        getContactById(parseInt(contactId.toString(), 10)).then(contact => {
+          setValue('email', contact.email || '')
+          setValue('phone_no', contact.phone_no || '')
+          setValue('custom_fields.primaryEmail' as any, contact.email || '')
+          setValue('custom_fields.phone_no' as any, contact.phone_no || '')
+        }).catch(console.error);
+      }
     }
-  }, [open, stageId, pipeline, selectedPipelineId, setValue, reset])
+  }, [open, stageId, pipeline, selectedPipelineId, setValue, reset, contactId])
 
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
     if (dynamicOptions[fieldKey]) return

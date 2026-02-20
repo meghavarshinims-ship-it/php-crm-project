@@ -29,6 +29,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
+    TooltipProvider,
 } from "@/components/ui/tooltip"
 import {
     EmailCard,
@@ -85,25 +86,54 @@ import {
     useInfiniteMessageLogs,
     useInfiniteNotes,
     useInfiniteTasks,
+    useInfiniteContactOpportunities,
     useCanSendCustomMessage,
     useSendMessage,
     useUpdateEmailLog,
     useInvalidateContactQueries,
 } from "@/hooks/queries/useContactQueries";
-import { useQueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import { getPipelines } from "@/api/Opportunity"
 import { DocumentViewer } from "@/components/DocumentViewer"
 import { t } from "i18next"
 import { formatPhoneNumber } from "@/utils/numberFormat"
 
+import MessageSquareMoreIcon from '@/assets/Opportunity/MessageSquareMoreIcon.svg'
+import TaskIcon from '@/assets/Opportunity/TaskIcon.svg'
+import NotesIcon from '@/assets/Opportunity/NotesIcon.svg'
+import EmailIcon from '@/assets/Opportunity/EmailIcon.svg'
+import BusinessName from '@/assets/Opportunity/businessName.svg'
+import BusinessSource from '@/assets/Opportunity/businessSource.svg'
+import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
+import { Card } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { SearchableSelect } from "@/components/ui/searchable-dropdown"
+import { AddOpportunityDialog } from "@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog"
+
+function formatAmount(value: number) {
+    if (isNaN(value)) return "0.00";
+    return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(value);
+}
+
 type CallRecord = {
     id: number;
+    description: string | null;
+    start_time: string;
+    duration: string;
+    contact_number: string;
+    call_from: string;
+    call_type: string;
+    status: string;
+    recording_url?: string | null;
     contact: {
         phone_no: string | null;
     };
     formatted_created_at: string;
     formatted_duration: string;
-    recording_url?: string
 };
 
 type TransformedCall = {
@@ -1610,7 +1640,7 @@ function TaskCard({ title, user, date, status, taskId, isHighlighted, onDelete, 
 
     const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
 
-   return (
+    return (
         <div
             id={taskId ? `task-${taskId}` : undefined}
             className={cn(
@@ -1831,7 +1861,140 @@ export function DocumentCard({ file, onDelete }: DocumentCardProps) {
     )
 }
 
-type TabKey = "call" | "chat" | "email" | "notes" | "task" | "document";
+function OpportunityCard({ deal, onClick, onIconClick }: { deal: any, onClick: () => void, onIconClick: (tab: string) => void }) {
+    const { t } = useTranslation();
+    const colorClasses = [
+        'bg-[#027A48] text-white',
+        'bg-[#175CD3] text-white',
+        'bg-[#C11574] text-white',
+    ];
+
+    return (
+        <div onClick={onClick} className="cursor-pointer">
+            <Card className="shadow-none rounded-xl border-[1.5px] border-[#F4F3FF] hover:border-[#5D5BD4] w-full bg-white py-3 transition-colors">
+                <div className="relative px-3 bg-white">
+                    <Badge
+                        className={cn(
+                            "absolute top-2 right-2 rounded-md text-[10px] px-2 py-1",
+                            deal.status === "Open" && "bg-blue-100 text-blue-700",
+                            deal.status === "Lost" && "bg-red-100 text-red-700",
+                            deal.status === "Abandon" && "bg-yellow-100 text-yellow-700",
+                            deal.status === "Won" && "bg-green-100 text-green-700"
+                        )}
+                    >
+                        {deal.status || "Open"}
+                    </Badge>
+                    <div className="flex flex-col gap-3">
+                        <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="border-gray-200 text-gray-500 rounded text-[10px] bg-gray-50 font-medium tracking-wide">
+                                {deal.opportunityStage?.name || deal.pipeline?.name || "N/A"}
+                            </Badge>
+                        </div>
+                        <div className="flex items-center gap-2 -mt-1">
+                            <p className="font-medium text-lg capitalize w-[80%] truncate">
+                                {deal.opportunity_name || deal.opp_name || "Untitled"}
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <img src={BusinessName} alt="" />
+                            <p className="text-xs text-gray-500">
+                                {deal.business_name || deal.business ? "Business Name: " : t("opportunity.list_opportunity.name")}:&nbsp;
+                                <span className="text-black font-semibold truncate max-w-[150px] inline-block align-bottom">
+                                    {deal.business_name || deal.business || deal.name || deal.contact?.first_name || t("common.na")}
+                                </span>
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <img src={BusinessSource} alt="" />
+                            <p className="text-xs text-gray-500">
+                                {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold truncate max-w-[150px] inline-block align-bottom">{deal.source || "N/A"}</span>
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <img src={OpportunityAmount} alt="amt" />
+                            <p className="text-xs text-gray-500">
+                                {t("opportunity.list_opportunity.opportunity_amount")}: <span className="font-semibold text-black">$ {formatAmount(Number(deal.opportunity_value || 0))}</span>
+                            </p>
+                        </div>
+
+                        <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
+                            <div className="flex items-center gap-3">
+                                <Avatar className="h-6 w-6">
+                                    <AvatarFallback className={colorClasses[Math.floor(Math.random() * colorClasses.length)]}>
+                                        {((deal.owner?.first_name || deal.owner?.name || "U")[0] as string).toUpperCase()}
+                                    </AvatarFallback>
+                                </Avatar>
+                            </div>
+                            <TooltipProvider>
+                                <div className="flex items-center gap-4">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0 hover:bg-transparent" onClick={(e) => { e.stopPropagation(); onIconClick("calls") }}>
+                                                <Phone className="w-3.5 h-3.5 text-gray-400" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{t("opportunity.list_opportunity.call", { defaultValue: "Call" })}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0 hover:bg-transparent" onClick={(e) => { e.stopPropagation(); onIconClick("text") }}>
+                                                <img src={MessageSquareMoreIcon} className="w-3 h-3" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{t("opportunity.list_opportunity.message", { defaultValue: "Message" })}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0 hover:bg-transparent" onClick={(e) => { e.stopPropagation(); onIconClick("email") }}>
+                                                <img src={EmailIcon} alt="" className="text-black w-[15px] h-[15px]" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{t("opportunity.list_opportunity.email", { defaultValue: "Email" })}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0 hover:bg-transparent" onClick={(e) => { e.stopPropagation(); onIconClick("notes") }}>
+                                                <img src={NotesIcon} alt="" className="text-black w-3.5 h-3.5" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{t("opportunity.list_opportunity.notes", { defaultValue: "Notes" })}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0 hover:bg-transparent" onClick={(e) => { e.stopPropagation(); onIconClick("task") }}>
+                                                <img src={TaskIcon} alt="" className="text-black w-3.5 h-3.5" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{t("opportunity.list_opportunity.task", { defaultValue: "Task" })}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </div>
+                            </TooltipProvider>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+        </div>
+    )
+}
+
+type TabKey = "call" | "chat" | "email" | "notes" | "task" | "document" | "opportunities";
 
 type IconConfig = {
     text: string;
@@ -1900,7 +2063,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [openDialPopover, setOpenDialPopover] = useState(false);
     const [openNumberListPopover, setOpenNumberListPopover] = useState(false);
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
-  const { identifier } = useParams({ strict: false })
+    const { identifier } = useParams({ strict: false })
     const [emails, setEmails] = useState<any[]>([]);
     const [highlightedTaskId, setHighlightedTaskId] = useState<string | number | null>(null);
     const [searchValues, setSearchValues] = useState<any>({
@@ -1910,7 +2073,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         notes: "",
         task: "",
         document: "",
+        opportunities: "",
     })
+
+    const [selectedOppPipeline, setSelectedOppPipeline] = useState<string>("all");
+    const [isAddOpportunityDialogOpen, setIsAddOpportunityDialogOpen] = useState(false)
+
+    const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
 
     // Store states
     const setChatsLoading = useContactStore((state) => state.setChatsLoading)
@@ -1982,9 +2151,25 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         isFetchingNextPage: isFetchingNextTasks
     } = useInfiniteTasks(contactId, i18n.language, activeTab === 'task');
 
+    const {
+        data: oppPages,
+        isLoading: _,
+        fetchNextPage: fetchNextOpp,
+        hasNextPage: hasNextOpp,
+        isFetchingNextPage: isFetchingNextOpp
+    } = useInfiniteContactOpportunities(contactId, i18n.language, activeTab === 'opportunities');
+    const opportunityDataList = useMemo(() => oppPages?.pages.flatMap(page => page.data) ?? [], [oppPages]);
+
+    const { data: pipelinesData } = useQuery({
+        queryKey: ['pipelines', i18n.language],
+        queryFn: () => getPipelines({}, i18n.language),
+        enabled: activeTab === 'opportunities',
+    });
+
     const tasks = useMemo(() => tasksPages?.pages.flatMap(page => page.data) ?? [], [tasksPages]);
     const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId, activeTab === 'chat');
     const invalidateContactQueries = useInvalidateContactQueries();
+    const navigate = useNavigate();
 
     // Transform data
     const callLogsData = useMemo(() => {
@@ -2143,7 +2328,38 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         };
     }, [hasNextTasks, isFetchingNextTasks, fetchNextTasks, activeTab]);
 
+    const loadMoreOppsRef = useRef<HTMLDivElement>(null);
+    React.useEffect(() => {
+        const currentRef = loadMoreOppsRef.current;
+        const rootRef = scrollContainerRef.current;
+        if (!currentRef || !hasNextOpp || activeTab !== 'opportunities') return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting && !isFetchingNextOpp) {
+                    fetchNextOpp();
+                }
+            },
+            {
+                root: rootRef,
+                threshold: 0,
+                rootMargin: '100px'
+            }
+        );
+
+        observer.observe(currentRef);
+
+        return () => {
+            observer.disconnect();
+        };
+    }, [hasNextOpp, isFetchingNextOpp, fetchNextOpp, activeTab]);
+
     const { t } = useTranslation();
+
+    const mergedPipelineOptions = useMemo(() => {
+        const base = pipelinesData?.map((p: any) => ({ label: p.name, value: p.id.toString() })) || [];
+        return [{ label: t("common.all_pipelines", { defaultValue: "All Pipelines" }), value: "all" }, ...base];
+    }, [pipelinesData, t]);
     const rightButtonConfig: Record<any, IconConfig> = {
         call: {
             text: t('common.dial_now'),
@@ -2170,6 +2386,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             icon: "/images/ClientInfoIcons/task.svg",
             type: "image",
         },
+        opportunities: {
+            text: "+ Add",
+            icon: <MessageSquareMore className="w-5 h-5 hidden" />,
+            type: "component",
+        },
         document: {
             text: t('common.upload'),
             icon: <UploadIcon className="w-5 h-5" />,
@@ -2185,6 +2406,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         { value: "notes", label: t("contact.details.tabs.notes"), icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
         { value: "task", label: t("contact.details.tabs.tasks"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
         { value: "document", label: t("contact.details.tabs.docs"), icon: "/images/clientdetail/folder.svg", isImage: true },
+        { value: "opportunities", label: t("contact.details.tabs.opportunities", { defaultValue: "Opportunities" }), icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
     ];
 
     const refreshData = useCallback(() => {
@@ -2207,6 +2429,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             case "notes":
                 return Object.keys(notesData).length > 0 &&
                     Object.values(notesData).some((notes: any) => notes.length > 0);
+            case "opportunities":
+                return opportunityDataList.length > 0;
             case "task":
                 return Object.keys(taskData).length > 0 &&
                     Object.values(taskData).some((tasks: any) => tasks.length > 0);
@@ -2332,12 +2556,25 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 <Input
                                     type="text"
                                     className="w-full placeholder:p-0 pl-[30px] "
-                                    placeholder={t("contact.details.calls.search")}
+                                    placeholder={activeTab === 'opportunities' ? "Search opportunities..." : (t("contact.details.calls.search") as string)}
                                     value={searchValues[activeTab] || ""}
                                     onChange={(e) => handleSearchChange(e.target.value)}
                                 />
                                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                             </div>
+                            {activeTab === 'opportunities' && (
+                                <div className="ml-3 hidden sm:block">
+                                    <SearchableSelect
+                                        value={selectedOppPipeline}
+                                        onValueChange={setSelectedOppPipeline}
+                                        searchResults={mergedPipelineOptions}
+                                        isLoading={false}
+                                        placeholder={t("opportunity.switch_tab.select_a_pipeline")}
+                                        searchPlaceholder={t("common.search_pipeline")}
+                                        className="w-[180px]"
+                                    />
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -2383,6 +2620,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         onClick={() => {
                                             if (['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora"].includes(rightButton.text)) {
                                                 setOpenDialPopover(true)
+                                            } else if (activeTab === "opportunities") {
+                                                setIsAddOpportunityDialogOpen(true)
                                             } else {
                                                 setShowCreationModel(true)
                                                 setTimeout(() => scrollActiveTabToTop(), 50);
@@ -2772,8 +3011,53 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     </div>
                     <ConfirmDeleteDocument open={openConfirmDeleteDocument} setOpen={setOpenConfirmDeleteDocument} deleteDocumentId={deleteDocumentId} contactId={contactId} />
                 </TabsContent>
+
+                <TabsContent value="opportunities" className="flex flex-col flex-1 min-h-0 overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <div className="flex-1">
+                        <div className="grid grid-flow-row grid-cols-1 md:grid-cols-1 2xl:grid-cols-2 gap-4 pb-4">
+                            {opportunityDataList.map((opp: any) => {
+                                if (selectedOppPipeline !== "all" && opp.pipeline_id?.toString() !== selectedOppPipeline) {
+                                    return null;
+                                }
+                                if (searchValues.opportunities && !opp.opportunity_name?.toLowerCase().includes(searchValues.opportunities.toLowerCase())) {
+                                    return null;
+                                }
+                                return (
+                                    <OpportunityCard
+                                        key={opp.id}
+                                        deal={opp}
+                                        onClick={() => {
+                                            navigate({ to: `/${identifier}/opportunities/edit/opportunity?id=${opp.id}&contact_id=${contactId}` })
+                                        }}
+                                        onIconClick={(tab) => {
+                                            setEditOpportunityActiveTab(tab);
+                                            navigate({ to: `/${identifier}/opportunities/edit/opportunity?id=${opp.id}&contact_id=${contactId}&tab=${tab}` });
+                                        }}
+                                    />
+                                );
+                            })}
+                        </div>
+                        {opportunityDataList.length === 0 && !isFetchingNextOpp && (
+                            <EmptyCardState
+                                imageSrc={EmptyNoTask}
+                                title={t("opportunity.list_opportunity.no_opportunity_found", { defaultValue: "No opportunities found" })}
+                                description={t("opportunity.list_opportunity.no_opportunity_message", { defaultValue: "Add a new opportunity to track your pipeline." })}
+                                primaryButton={{
+                                    label: t("opportunity.list_opportunity.add_opportunity", { defaultValue: "+ Add Opportunity" }),
+                                    onClick: () => setIsAddOpportunityDialogOpen(true)
+                                }}
+                            />
+                        )}
+                        <div ref={loadMoreOppsRef} className="h-10 w-full flex items-center justify-center mt-2">
+                            {isFetchingNextOpp && (
+                                <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
+                            )}
+                        </div>
+                    </div>
+                </TabsContent>
             </Tabs>
             <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
+            <AddOpportunityDialog open={isAddOpportunityDialogOpen} onOpenChange={setIsAddOpportunityDialogOpen} isFromContact={true} contactId={contactId} pipeline={pipelinesData?.find((p: any) => p.id?.toString() === selectedOppPipeline)} />
         </div >
     )
 }

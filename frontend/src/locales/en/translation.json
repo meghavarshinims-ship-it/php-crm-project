@@ -770,6 +770,7 @@
         "email": "Email",
         "notes": "Notes",
         "tasks": "Tasks",
+        "opportunities": "Opportunities",
         "docs": "Documents"
       },
       "calls": {
