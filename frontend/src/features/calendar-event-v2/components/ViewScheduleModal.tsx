@@ -394,7 +394,7 @@ export default function ViewScheduleModal({
                                                     : t("calendar.guests")}
                                             </label>
                                         </div>
-                                        <div className="overflow-y-auto max-h-[300px]">
+                                        <div className="overflow-y-auto max-h-[140px] pr-2 custom-scrollbar">
                                             <div className="flex flex-wrap gap-2 overflow-hidden">
                                                 {data.guest_list?.map((guest: any, idx: number) => (
                                                     <div
@@ -422,7 +422,7 @@ export default function ViewScheduleModal({
                                                 ))}
                                             </div>
                                         </div>
-                                        
+
                                     </div>
                                 )}
 
@@ -516,7 +516,7 @@ export default function ViewScheduleModal({
                                         </div>
                                         <label className="text-sm font-medium">{t("calendar.description")}</label>
                                     </div>
-                                    <div className="min-w-0 w-full">
+                                    <div className="min-w-0 w-full overflow-y-auto max-h-[200px] pr-2 custom-scrollbar">
                                         <p className="text-sm text-gray-600 whitespace-pre-line">
                                             {data.additional_info}
                                         </p>

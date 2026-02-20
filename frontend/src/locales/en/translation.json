@@ -3154,6 +3154,8 @@
       "status_required": "Status is required",
       "owner_required": "  Owner name is required.",
       "pipeline_required": "Pipeline name is required",
+      "duplicate_stage_name": "Duplicate stage name",
+      "duplicate_pipeline_name": "A pipeline with this name already exists.",
       "opportunity_value_non_negative": "value cannot be negative",
       "contact_select": " Select Contact",
       "search_placeholder": "Search contacts...",
