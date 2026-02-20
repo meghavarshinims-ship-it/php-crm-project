@@ -126,6 +126,9 @@ function getAuditTitle($audit)
         }
 
         foreach ($modified as $field => $change) {
+              $rawOld = $change['old'] ?? null;
+            $rawNew = $change['new'] ?? null;
+
             $old = $change['old'] ?? [];
             $new = $change['new'] ?? [];
 
@@ -174,6 +177,23 @@ function getAuditTitle($audit)
                 case 'documents':
                     return 'Documents updated';
                 default:
+                           if ($field === 'is_favorite' && $classBaseName === class_basename(EmailLog::class)) {
+                        $favoriteTrue = [1, '1', true, 'true'];
+                        $favoriteFalse = [0, '0', false, 'false'];
+
+                        if (in_array($rawNew, $favoriteTrue, true)) {
+                            return 'Email marked as Favorite';
+                        }
+                        if (in_array($rawNew, $favoriteFalse, true)) {
+                            return 'Email removed from Favorites';
+                        }
+                        if ($rawOld !== null) {
+                            return in_array($rawOld, $favoriteTrue, true)
+                                ? 'Email removed from Favorites'
+                                : 'Email marked as Favorite';
+                        }
+                        return 'Email removed from Favorites';
+                    }
                     if($classBaseName === class_basename(Contact::class) && $field === 'first_contact_date') {
                         return "Contact ".$audit->event;
                     }
@@ -326,7 +346,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
     }
 
     // Format field changes
-    $formatChanges = function ($oldValues, $newValues) use ($lookups) {
+    $formatChanges = function ($oldValues, $newValues) use ($lookups, $classBaseName) {
         $changes = [];
 
         foreach ($newValues as $field => $new) {
@@ -334,6 +354,25 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
             if (array_key_exists("message", $newValues)) {
                 $changes[] = $new;
+                continue;
+            }
+
+            if ($field === 'is_favorite' && $classBaseName === class_basename(EmailLog::class)) {
+                $favoriteTrue = [1, '1', true, 'true'];
+                $favoriteFalse = [0, '0', false, 'false'];
+                $prefix = 'Email ';
+
+                if (in_array($new, $favoriteTrue, true)) {
+                    $changes[] = "{$prefix}marked as Favorite";
+                } elseif (in_array($new, $favoriteFalse, true)) {
+                    $changes[] = "{$prefix}removed from Favorites";
+                } elseif ($old !== null) {
+                    $changes[] = in_array($old, $favoriteTrue, true)
+                        ? "{$prefix}removed from Favorites"
+                        : "{$prefix}marked as Favorite";
+                } else {
+                    $changes[] = "{$prefix}removed from Favorites";
+                }
                 continue;
             }
 

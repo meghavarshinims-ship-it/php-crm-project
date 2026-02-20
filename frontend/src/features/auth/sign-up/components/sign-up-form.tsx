@@ -41,6 +41,8 @@ const formSchema = z
     email: z
       .string()
       .min(1, { message: 'Please enter your email' })
+      .min(2, { message: 'Email must be at least 2 characters long' })
+      .max(64, { message: 'Email must be at most 64 characters long' })
       .email({ message: 'Invalid email address' }),
     phone: z
       .string()
@@ -568,7 +570,22 @@ export function SignUpForm({
                             type='email' 
                             className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" 
                             {...field} 
-                            
+                            onChange={(e) => {
+                              const value = e.target.value
+                              if (value.length > 64) {
+                                field.onChange(value.slice(0, 64))
+                                form.setError('email', {
+                                  type: 'manual',
+                                  message: 'Email must be at most 64 characters long'
+                                })
+                                return
+                              }
+
+                              field.onChange(value)
+                              if (form.formState.errors.email?.message === 'Email must be at most 64 characters long') {
+                                form.clearErrors('email')
+                              }
+                            }}
                             onBlur={(e) => {
                               field.onChange(e.target.value.trim().toLowerCase())
                               field.onBlur()
