@@ -27,7 +27,7 @@ export const TwilioConnectPopup: React.FC<TwilioConnectPopupProps> = ({ open, on
 
     const handleOpenIntegration = () => {
         onOpenChange(false);
-        navigate({ to: `/${identifier}/integrations` });
+        navigate({ to: `/${identifier}/integrations`, search: { highlight: 'twilio' } });
     };
 
     return (

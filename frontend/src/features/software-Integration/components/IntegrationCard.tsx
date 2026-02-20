@@ -1,6 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ReactNode } from "react";
+import { useSearch } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
 import { usePermissionStore } from "@/stores/permissionStore";
 import { Link2, User, Settings } from "lucide-react"
 import { useTranslation } from "react-i18next";
@@ -37,6 +39,10 @@ export default function IntegrationCard({
 }: IntegrationCardProps) {
     const { t } = useTranslation();
     const permission = usePermissionStore((state) => state.permissions);
+    const searchParams = useSearch({ strict: false }) as { highlight?: string };
+    const highlight = (searchParams?.highlight || "").toLowerCase();
+    const isHighlighted = !!highlight && !!integrationId && integrationId.toLowerCase() === highlight;
+    const isDimmed = !!highlight && !isHighlighted;
 
     const getButtonText = (moduleName: string) => {
         if (isLoading) return t('software_integration.checking');
@@ -51,7 +57,13 @@ export default function IntegrationCard({
     };
 
     return (
-        <Card className="flex flex-col h-full shadow-sm hover:shadow-md transition-shadow duration-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
+        <Card
+            className={cn(
+                "flex flex-col h-full shadow-sm hover:shadow-md transition-shadow duration-200 border border-slate-200 rounded-xl overflow-hidden bg-white",
+                isDimmed && "opacity-40",
+                isHighlighted && "ring-2 ring-[var(--crm-btn-color)]/60 ring-offset-2 ring-offset-white"
+            )}
+        >
             <CardContent className="flex flex-col px-6 h-full">
                 {/* Header Section: Icon and Status Badge */}
                 <div className="flex justify-between items-start mb-4">
