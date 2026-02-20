@@ -904,7 +904,7 @@ export default function AddSequence({
 
             {/* Form */}
             <form onSubmit={handleSubmit}>
-              <div className="flex-1 flex gap-5 flex-col overflow-y-auto pr-2 max-h-[calc(100vh-170px)]">
+              <div className="flex-1 flex gap-5 flex-col overflow-y-auto pr-2 max-h-[calc(100vh-170px)] pl-1">
 
 
                 <div>
