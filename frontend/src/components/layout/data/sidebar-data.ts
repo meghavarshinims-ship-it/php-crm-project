@@ -188,6 +188,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'media_storage.view',
           },
           ...(user?.email === "mohan@hexagonitsolutions.com"
+          // ...(user?.email === "thinesh@skadits.com"
             ? [
               {
                 title: t("menu.service_request"),

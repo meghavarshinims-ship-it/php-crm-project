@@ -221,7 +221,6 @@ export function SignUpForm({
 
   const watchCompanyName = form.watch('name')
   const watchSubdomain = form.watch('identifier')
-  const watchEmail = form.watch('email')
 
   // Re-validate / clear confirm-password errors when password changes
   const watchPassword = form.watch('password')
@@ -353,10 +352,6 @@ export function SignUpForm({
     } finally {
       // no-op
     }
-  }
-
-  const handleCompanyNameFocus = () => {
-    setIsSubdomainManuallyEdited(false)
   }
 
   useEffect(() => {
