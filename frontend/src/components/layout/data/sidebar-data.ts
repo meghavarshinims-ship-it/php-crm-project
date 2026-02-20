@@ -29,7 +29,7 @@ import {
   Reportssidebaricon,
   PhonesidebarIcon,
   EmailMarketingsidebaricon,
-  // Helpicon,
+  Helpicon,
   QMIIcon,
   LeadConversionsidebarIcon,
   SalesmonthreportsidebarIcon,
@@ -373,19 +373,19 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: CustomFieldsIcon,
               }
             ],
-          }
-          // {
-          //   title: t("menu.help"),
-          //   icon: Helpicon,
-          //   items: [
-          //     {
-          //       title: t("menu.bug"),
-          //       url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
-          //       icon: TicketIcon,
-          //       permission: 'help.bug_reporting.view',
-          //     },
-          //   ],
-          // },
+          },
+          {
+            title: t("menu.help"),
+            icon: Helpicon,
+            items: [
+              {
+                title: t("menu.bug"),
+                url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
+                icon: TicketIcon,
+                permission: 'help.bug_reporting.view',
+              },
+            ],
+          },
         ],
       },
     ],
