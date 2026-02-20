@@ -11,6 +11,7 @@ use App\Http\Requests\UpdateContactsStatusRequest;
 use App\Http\Resources\ContactResource;
 use App\Http\Resources\ContactEditResource;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Task;
 use App\Models\Tenant\Role as TenantRole;
 use App\Models\Tenant\SystemCount;
 use App\Models\Tenant\CalendarAppointment;
@@ -479,6 +480,8 @@ class ContactsController extends Controller
         CalendarAppointment::whereIn('contact_id', $request->ids)->delete();
 
         Contact::whereIn("id", $request->ids)->get()->each->delete();
+
+        Task::whereIn('contact_id', $request->ids)->delete();
 
         return apiResponse(200, "Contacts deleted successfully");
     }
