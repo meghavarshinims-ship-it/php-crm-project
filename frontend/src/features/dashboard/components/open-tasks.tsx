@@ -1,6 +1,6 @@
 //import { Checkbox } from '@/components/ui/checkbox'
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 
 import { getTasks } from '@/api/Dashboard';
 import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
@@ -29,13 +29,7 @@ interface OpenTasksProps {
 export function OpenTasks({ filter }: OpenTasksProps) {
   const { t, i18n } = useTranslation();
   const [tasks, setTasks] = useState<TaskItem[]>([]);
-  const navigate = useNavigate();
   const { identifier } = useParams({ strict: false });
-
-  const handleTaskClick = (task: TaskItem) => {
-    if (!task.contactId) return;
-    navigate({ to: `/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` });
-  };
 
   useEffect(() => {
 
@@ -103,12 +97,20 @@ export function OpenTasks({ filter }: OpenTasksProps) {
             return (
               <div
                 key={task.id ?? index}
-                className={`flex items-center justify-between py-4 border-b border-gray-100 last:border-0 ${task.contactId ? "cursor-pointer hover:bg-gray-50/50 transition-colors" : ""}`}
-                onClick={() => handleTaskClick(task)}
+                className="flex items-center justify-between py-4 border-b border-gray-100 last:border-0"
               >
                 {/* Optional wrapper for title/subtitle if we also included a checkbox space, but keeping it clean here */}
                 <div className="flex flex-col gap-1 overflow-hidden pr-4 flex-1">
-                  <p className="text-[14px] font-semibold text-[#1F2937] truncate">{task.title}</p>
+                  {task.contactId && identifier ? (
+                    <Link
+                      to={`/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` as any}
+                      className="block max-w-full text-[14px] font-semibold text-[#2563EB] truncate hover:underline"
+                    >
+                      {task.title}
+                    </Link>
+                  ) : (
+                    <p className="text-[14px] font-semibold text-[#1F2937] truncate">{task.title}</p>
+                  )}
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
