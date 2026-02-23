@@ -551,7 +551,7 @@
     "filtered_by": "Filtrado por {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Eliminar contacto",
-      "msg": "¿Está seguro de que desea eliminar este contacto?",
+      "msg": "Eliminar este contacto también eliminará todas las oportunidades asociadas y los datos relacionados. ¿Desea continuar?",
       "multiple_delete": "¿Está seguro de que desea eliminar",
       "single_contact": "contacto",
       "multiple_contact": "contactos",
@@ -876,7 +876,7 @@
       "remove": "Eliminar",
       "delete_confirmation": {
         "title": "Eliminar Contacto",
-        "msg": "¿Está seguro de que desea eliminar este contacto?",
+        "msg": "Eliminar este contacto también eliminará todas las oportunidades asociadas y los datos relacionados. ¿Desea continuar?",
         "multiple_delete": "¿Está seguro de que desea eliminar",
         "single_contact": "contacto",
         "multiple_contact": "contactos",
@@ -1946,6 +1946,7 @@
     "header_opportunity": "Oportunidad",
     "delete_pipeline": "Eliminar Tubería",
     "alert_pipeline": "¿Estás seguro de que quieres eliminar el Tubería?",
+    "alert_pipeline_with_opportunities": "Este pipeline contiene oportunidades en sus etapas. ¿Desea mover estas oportunidades a otro pipeline o continuar con la eliminación?",
     "sucess_pipeline": "Pipeline eliminado correctamente",
     "fail_pipeline": "Error al eliminar el Tubería",
     "share_pipeline": "Compartir Tubería",

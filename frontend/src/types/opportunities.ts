@@ -55,4 +55,5 @@ export interface Pipeline {
     formatted_created_at?: string
     formatted_updated_at?: string
     stages_count?: number
+    opportunities_count?: number
 }

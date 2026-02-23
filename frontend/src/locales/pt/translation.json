@@ -653,7 +653,7 @@
     "filtered_by": "Filtrado por {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Eliminar Contacto",
-      "msg": "Tem a certeza de que pretende eliminar este contacto?",
+      "msg": "Excluir este contato também removerá todas as oportunidades associadas e dados relacionados. Deseja continuar?",
       "multiple_delete": "Tem a certeza de que pretende eliminar",
       "single_contact": "contacto",
       "multiple_contact": "contactos",
@@ -983,7 +983,7 @@
       "remove": "Remover",
       "delete_confirmation": {
         "title": "Eliminar Contacto",
-        "msg": "Tem a certeza de que pretende eliminar este contacto?",
+        "msg": "Excluir este contato também removerá todas as oportunidades associadas e dados relacionados. Deseja continuar?",
         "multiple_delete": "Tem a certeza de que pretende eliminar",
         "single_contact": "contacto",
         "multiple_contact": "contactos",
@@ -3042,6 +3042,7 @@
     "loading_users": "A carregar utilizadores...",
     "delete_pipeline": "Eliminar Gasoduto",
     "alert_pipeline": "Tem a certeza de que pretende eliminar o gasoduto",
+    "alert_pipeline_with_opportunities": "Este pipeline contém oportunidades em seus estágios. Deseja mover essas oportunidades para outro pipeline ou continuar com a exclusão?",
     "sucess_pipeline": "Gasoduto eliminado com sucesso",
     "fail_pipeline": "Falha ao eliminar o gasoduto",
     "share_pipeline": "Partilhar Gasoduto",
