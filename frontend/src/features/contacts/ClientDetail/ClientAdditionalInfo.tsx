@@ -2516,10 +2516,23 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         title={t("contact.details.calls.no_call_found")}
                                         description={t("contact.details.calls.message")}
                                         primaryButton={{
-                                            label: t("contact.details.calls.dial_button"),
+                                            label: !twilioStatus ? t("contact.details.calls.connect_twilio") : (!contactData?.phone_no) ? t("contact.details.calls.no_number") : t("contact.details.calls.dial_button"),
                                             onClick: () => {
-                                                setSelectedNoteId(null);
-                                                setShowCreationModel(!showCreationModel);
+                                                if (!twilioStatus) {
+                                                    setOpenTwilioPopup(true);
+                                                } else if (!contactData?.phone_no) {
+                                                    toast.error(t("contact.details.calls.phone_no_miss"), {
+                                                        duration: 3000
+                                                    })
+                                                    return
+                                                } else {
+                                                    setOpenDialPopover(true);
+                                                    setOpenNumberListPopover(false);
+                                                    setSelectedCallingNumber(contactData?.phone_no?.replace(/\D/g, ""));
+                                                    makeCall("+" + contactData?.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactData?.id, twilioConfig?.TWILIO_FROM)
+                                                }
+                                                // setSelectedNoteId(null);
+                                                // setShowCreationModel(!showCreationModel);
                                             }
                                         }}
                                     />
