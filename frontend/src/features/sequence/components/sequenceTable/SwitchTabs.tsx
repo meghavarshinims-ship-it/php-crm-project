@@ -300,7 +300,7 @@ const SequenceTitleComponent = ({
                 className="block text-sm font-medium mb-1"
                 htmlFor="seqTitle"
             >
-                {t("sequence.sequence_list")}<span className="text-red-500">*</span>
+                {t("sequence.sequence_title")}<span className="text-red-500">*</span>
             </Label>
 
             <Input

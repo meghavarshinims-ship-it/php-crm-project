@@ -682,7 +682,7 @@ export default function AddSequence({
 
 
     if (!formData.step_type) {
-      newErrors.step_type = t("sequence.wait_duration_valid");
+      newErrors.step_type = t("sequence.step_type_valid");
     }
 
 
