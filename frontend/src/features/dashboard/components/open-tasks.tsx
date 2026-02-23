@@ -20,6 +20,7 @@ type TaskItem = {
   description: string;
   date: string;
   status?: string;
+  priority?: string;
 };
 
 interface OpenTasksProps {
@@ -44,6 +45,7 @@ export function OpenTasks({ filter }: OpenTasksProps) {
           description: task.description ?? "",
           date: task?.formatted_created_at ?? "",
           status: task?.status ?? "In Progress",
+          priority: task?.priority ?? "medium",
         }));
 
         setTasks(formatted);
@@ -58,7 +60,7 @@ export function OpenTasks({ filter }: OpenTasksProps) {
 
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col w-full overflow-x-auto overflow-y-auto max-h-[400px] pr-2 2xl:max-h-[500px]">
 
       {tasks?.length === 0 ? (
         <EmptyCardState
@@ -67,7 +69,7 @@ export function OpenTasks({ filter }: OpenTasksProps) {
         />
       ) : (
 
-        <>
+        <div className="min-w-[550px] flex flex-col">
           {tasks.map((task, index) => {
             // Determine date color
             let dateColor = 'text-[#3B82F6]'; // default blue for dates like "Sep 18"
@@ -92,6 +94,22 @@ export function OpenTasks({ filter }: OpenTasksProps) {
               displayStatus = 'In Progress';
               statusColor = 'text-[#22C55E]';
               dotColor = 'bg-[#22C55E]';
+            }
+
+            // Determine priority color
+            const priority = (task.priority || 'medium').toLowerCase();
+            let priorityBg = 'bg-orange-100';
+            let priorityText = 'text-orange-800';
+            let displayPriority = 'Medium';
+
+            if (priority === 'low') {
+              priorityBg = 'bg-yellow-100';
+              priorityText = 'text-yellow-800';
+              displayPriority = 'Low';
+            } else if (priority === 'high') {
+              priorityBg = 'bg-red-100';
+              priorityText = 'text-red-800';
+              displayPriority = 'High';
             }
 
             return (
@@ -125,20 +143,23 @@ export function OpenTasks({ filter }: OpenTasksProps) {
                   </TooltipProvider>
                 </div>
 
-                {/* Status and Date columns perfectly aligned and responsive */}
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2">
-                  <div className="flex items-center gap-1.5 sm:gap-2 w-[80px] sm:w-[100px]">
+                {/* Status, Priority, Date columns */}
+                <div className="flex items-center gap-6 sm:gap-8 md:gap-10 shrink-0 ml-4">
+                  <div className={`px-2 py-0.5 rounded text-[11px] font-medium w-[60px] text-center ${priorityBg} ${priorityText}`}>
+                    {displayPriority}
+                  </div>
+                  <div className="flex items-center gap-1.5 sm:gap-2 w-[60px]">
                     <div className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 ${dotColor}`}></div>
                     <span className={`text-xs font-medium ${statusColor} whitespace-nowrap`}>{displayStatus}</span>
                   </div>
-                  <div className={`text-xs font-medium w-[65px] sm:w-[75px] text-right ${dateColor} whitespace-nowrap`}>
+                  <div className={`text-xs font-medium w-[60px] text-right ${dateColor} whitespace-nowrap`}>
                     {task.date}
                   </div>
                 </div>
               </div>
             )
           })}
-        </>
+        </div>
       )}
 
     </div>

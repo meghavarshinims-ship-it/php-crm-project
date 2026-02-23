@@ -95,10 +95,10 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                  className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-md hover:bg-[var(--crm-btnHover-color)] hover:shadow h-9 w-9"
+                  className="hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4"
                   onClick={handleCreateProduct}
                 >
-                  <CirclePlus className="h-5 w-5" />
+                  <CirclePlus className="h-5 w-5" /> <span className="hidden sm:block">{t('common.add')}</span>  
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
