@@ -280,8 +280,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                             {permission.includes('contacts.add') &&
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-md hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
-                                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                                        <Button className="hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4" onClick={handleAddContact} variant={'default'}>
+                                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" /> <span className="hidden sm:block">{t('common.add')}</span>  
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>

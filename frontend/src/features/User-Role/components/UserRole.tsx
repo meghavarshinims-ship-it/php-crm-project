@@ -569,9 +569,9 @@ export default function UserRole() {
                   )
                   setOpenDialog(true)
                 }}
-                className="p-2 bg-[var(--crm-btn-color)] text-white hover:bg-blue-700 rounded-md shadow"
+                className="hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4"
               >
-                <CirclePlus className="w-5 h-5" />
+                <CirclePlus className="w-5 h-5" /> <span className="hidden sm:block">{t('common.add')}</span>  
               </Button>
             </TooltipTrigger>
             <TooltipContent>

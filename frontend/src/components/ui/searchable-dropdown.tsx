@@ -205,7 +205,7 @@ export function SearchableSelect({
             value={onSearch ? searchQuery : undefined}
             onValueChange={onSearch ? setSearchQuery : undefined}
           />
-          <CommandList>
+          <CommandList className='max-h-40'>
             {showLoading && (
               <div className='flex items-center justify-center p-4'>
                 <Loader2 className='h-4 w-4 animate-spin' />
