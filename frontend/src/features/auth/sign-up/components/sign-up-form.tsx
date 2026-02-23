@@ -17,13 +17,13 @@ import { PasswordInput } from '@/components/password-input'
 import { AlertCircle, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { api, Category, handleApiError, useCategories } from '@/lib/api'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { getUserLocation } from '@/api/Employee'
-import { Card } from '@/components/ui/card'
 import AccountCreatedIcon from '@/assets/account-created-icon.png'
+import { Card } from '@/components/ui/card'
+import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 
 export interface SignUpFormProps extends HTMLAttributes<HTMLFormElement> {
   onLoadingChange?: (loading: boolean) => void
@@ -155,9 +155,9 @@ export function SignUpForm({
     try {
       setIsResending(true)
       await api.company.resendActivation(email, 'signup')
-      toast.success('Activation email sent! Please check your inbox.', {duration: 3000})
+      toast.success('Activation email sent! Please check your inbox.', { duration: 3000 })
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to resend email. Please try again.', {duration: 3000})
+      toast.error(error.response?.data?.message || 'Failed to resend email. Please try again.', { duration: 3000 })
     } finally {
       setIsResending(false)
     }
@@ -168,7 +168,7 @@ export function SignUpForm({
 
   const sortedCategories: Category[] = useMemo(() => {
     const allCategories = [...categories];
-    
+
     // Add pseudo-categories if they don't exist in the data from API
     if (!allCategories.find(c => c.name === 'General')) {
       allCategories.push({ id: 'general', name: 'General', group: 'Basic' } as unknown as Category);
@@ -392,18 +392,18 @@ export function SignUpForm({
       setSubmittedEmail(data.email)
 
 
-        setSubmitStatus({
-            type: 'success',
-            message: "You're almost there! Check your email and click the verification link to activate your account."
-          })
-        
-        setIsSuccess(true)
-        onSuccessChange?.(true)
+      setSubmitStatus({
+        type: 'success',
+        message: "You're almost there! Check your email and click the verification link to activate your account."
+      })
+
+      setIsSuccess(true)
+      onSuccessChange?.(true)
 
 
     } catch (error: any) {
       const errorMessage = handleApiError(error)
-      
+
       if (error.response) {
         const status = error.response.status
         const data = error.response.data
@@ -610,31 +610,31 @@ export function SignUpForm({
                     <FormItem className="block space-y-2">
                       <FormLabel>Company Email <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input 
-                            placeholder='Enter Company Email' 
-                            type='email' 
-                            className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" 
-                            {...field} 
-                            onChange={(e) => {
-                              const value = e.target.value
-                              if (value.length > 64) {
-                                field.onChange(value.slice(0, 64))
-                                form.setError('email', {
-                                  type: 'manual',
-                                  message: 'Email must be at most 64 characters long'
-                                })
-                                return
-                              }
+                        <Input
+                          placeholder='Enter Company Email'
+                          type='email'
+                          className="h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
+                          {...field}
+                          onChange={(e) => {
+                            const value = e.target.value
+                            if (value.length > 64) {
+                              field.onChange(value.slice(0, 64))
+                              form.setError('email', {
+                                type: 'manual',
+                                message: 'Email must be at most 64 characters long'
+                              })
+                              return
+                            }
 
-                              field.onChange(value)
-                              if (form.formState.errors.email?.message === 'Email must be at most 64 characters long') {
-                                form.clearErrors('email')
-                              }
-                            }}
-                            onBlur={(e) => {
-                              field.onChange(e.target.value.trim().toLowerCase())
-                              field.onBlur()
-                            }}
+                            field.onChange(value)
+                            if (form.formState.errors.email?.message === 'Email must be at most 64 characters long') {
+                              form.clearErrors('email')
+                            }
+                          }}
+                          onBlur={(e) => {
+                            field.onChange(e.target.value.trim().toLowerCase())
+                            field.onBlur()
+                          }}
                         />
                       </FormControl>
                       <FormMessage />
@@ -681,34 +681,16 @@ export function SignUpForm({
                   )}
                 />
 
-                <FormField
-                  control={form.control}
+                <SearchableSelectField
                   name="industry"
-                  render={({ field }) => (
-                    <FormItem className="block space-y-2">
-                      <FormLabel>Industry</FormLabel>
-                      <FormControl>
-                        <Select
-                          onValueChange={field.onChange}
-                          disabled={isLoadingCategories || isErrorCategories}
-                          value={field.value}
-                        >
-                          <SelectTrigger className="data-[size=default]:h-[40px] w-full border focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
-                            <SelectValue placeholder={isLoadingCategories ? "Loading..." : "Select Industry"} />
-                          </SelectTrigger>
-                          <SelectContent className='w-full max-h-80 overflow-y-auto'>
-                            {!isLoadingCategories &&
-                              sortedCategories.map((cat) => (
-                               <SelectItem key={cat.id} value={cat.id.toString()} className="cursor-pointer">
-                                  {cat.name}
-                                </SelectItem>
-                              ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Industry"
+                  placeholder={isLoadingCategories ? "Loading..." : "Select Industry"}
+                  options={sortedCategories.map((cat) => ({
+                    label: cat.name,
+                    value: cat.id.toString(),
+                  }))}
+                  form={form}
+                  loading={isLoadingCategories || isErrorCategories}
                 />
 
                 <FormField

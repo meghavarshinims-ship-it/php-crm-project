@@ -772,6 +772,7 @@
         "email": "بريد إلكتروني",
         "notes": "ملاحظات",
         "task": "مهمة",
+        "opportunities": "الفرص",
         "docs": "مستند"
       },
       "calls": {
@@ -982,7 +983,7 @@
       "remove": "إزالة",
       "delete_confirmation": {
         "title": "حذف جهة الاتصال",
-        "msg": "هل أنت متأكد أنك تريد حذف جهة الاتصال هذه؟",
+       "msg": "هل أنت متأكد أنك تريد حذف جهة الاتصال هذه؟",
         "multiple_delete": "هل أنت متأكد أنك تريد حذف",
         "single_contact": "جهة اتصال",
         "multiple_contact": "جهات اتصال",
@@ -3234,6 +3235,7 @@
     "header_opportunity": "الفرصة",
     "delete_pipeline": "حذف خط الأنابيب",
     "alert_pipeline": "هل أنت متأكد أنك تريد حذف خط الأنابيب؟",
+    "alert_pipeline_with_opportunities": "يحتوي هذا المسار على فرص ضمن مراحله. هل ترغب في نقل هذه الفرص إلى مسار آخر أم متابعة الحذف؟",
     "sucess_pipeline": "تم حذف خط الأنابيب بنجاح",
     "fail_pipeline": "فشل حذف خط الأنابيب",
     "share_pipeline": "مشاركة خط الأنابيب",
@@ -3314,6 +3316,8 @@
       "status_required": "الحالة مطلوبة",
       "owner_required": "اسم المالك مطلوب",
       "pipeline_required": "اسم خط الأنابيب مطلوب",
+      "duplicate_stage_name": "اسم المرحلة مكرر",
+      "duplicate_pipeline_name": "يوجد خط أنابيب بهذا الاسم بالفعل.",
       "opportunity_value_non_negative": "لا يمكن أن تكون قيمة الفرصة سالبة",
       "contact_select": "اختر جهة اتصال",
       "search_placeholder": "بحث في جهات الاتصال...",
@@ -3339,7 +3343,7 @@
       "select_existing_pipeline": "اختر المسار الموجود",
       "copy_warning": "سيتم نسخ المراحل. التغييرات لن تؤثر على المسار الأصلي.",
       "copy_replace_title": "لا يمكن التراجع عن هذا الإجراء",
-    "copy_replace_desc": "سيتم حذف الفرص الحالية إذا قمت باستبدال هذه المراحل. هل تريد المتابعة؟",
+      "copy_replace_desc": "سيتم حذف الفرص الحالية إذا قمت باستبدال هذه المراحل. هل تريد المتابعة؟",
       "allow_editing_after_copy": "السماح بتعديل المراحل بعد النسخ",
       "stages_imported_successfully": "تم استيراد {{count}} من المراحل من {{name}}",
       "select_at_least_one_stage": "يرجى اختيار مرحلة واحدة على الأقل لنسخها"

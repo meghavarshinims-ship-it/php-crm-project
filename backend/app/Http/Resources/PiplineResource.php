@@ -33,6 +33,8 @@ class PiplineResource extends JsonResource
                
                 // Simple stages array for list view
                 "stages_count" => $this->stages_count ?? $this->stages->count() ?? 0,
+                "opportunities_count" => $this->opportunities_count
+                    ?? ($this->relationLoaded('opportunities') ? $this->opportunities->count() : 0),
                
                 // Translated stage names if needed
                 "stage_names" => $this->stages->sortBy('order')->map(function($stage) use ($lang) {
@@ -57,6 +59,8 @@ class PiplineResource extends JsonResource
                 "name" => DynamicTranslator::auto_translate($this->name, $lang),
  
                 "stages_count" => $this->stages_count ?? $this->stages->count() ?? 0,
+                "opportunities_count" => $this->opportunities_count
+                    ?? ($this->relationLoaded('opportunities') ? $this->opportunities->count() : 0),
                 "stages" => $this->relationLoaded('stages')
                     ? OpportunityStageResource::collection($this->stages->sortBy('order')->values())
                     : [],

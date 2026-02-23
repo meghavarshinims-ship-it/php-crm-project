@@ -61,7 +61,7 @@ class PiplineController extends Controller
                 ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
             }])
             ->when($request->boolean('count'), function ($q) {
-                $q->withCount('stages');
+                $q->withCount(['stages', 'opportunities']);
             })
             ->orderBy('id', 'desc')
             ->cursorPaginate($limit);

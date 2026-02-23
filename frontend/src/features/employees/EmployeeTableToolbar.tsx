@@ -112,11 +112,11 @@ const EmployeeTableToolbar = React.memo(() => {
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Button
-                                    className="p-2 bg-[var(--crm-btn-color)] text-white rounded-md"
+                                    className="hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4"
                                     onClick={handleAddemployee}
                                     variant="default"
                                 >
-                                    <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                                    <img src="/images/Employee/AddIcon.svg" alt="AddIcon" /><span className="hidden sm:block">{t('common.add')}</span>  
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top" align="center">

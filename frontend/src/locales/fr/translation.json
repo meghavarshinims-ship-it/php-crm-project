@@ -651,7 +651,7 @@
     "search_placeholder": "Rechercher des sources...",
     "delete_confirmation": {
       "title": "Supprimer le contact",
-      "msg": "Êtes-vous sûr de vouloir supprimer ce contact ?",
+     "msg": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
       "multiple_delete": "Êtes-vous sûr de vouloir supprimer",
       "single_contact": "contact",
       "multiple_contact": "contacts",
@@ -761,6 +761,7 @@
         "email": "Email",
         "notes": "Notes",
         "tasks": "Tâches",
+        "opportunities": "Opportunités",
         "docs": "Document"
       },
       "calls": {
@@ -976,7 +977,7 @@
       "remove": "Supprimer",
       "delete_confirmation": {
         "title": "Supprimer le contact",
-        "msg": "Êtes-vous sûr de vouloir supprimer ce contact ?",
+        "msg": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
         "multiple_delete": "Êtes-vous sûr de vouloir supprimer",
         "single_contact": "contact",
         "multiple_contact": "contacts",
@@ -3021,6 +3022,7 @@
     "loading_users": "Chargement des utilisateurs...",
     "delete_pipeline": "Supprimer le pipeline",
     "alert_pipeline": "Êtes-vous sûr de vouloir supprimer le pipeline ?",
+    "alert_pipeline_with_opportunities": "Ce pipeline contient des opportunités dans ses étapes. Souhaitez-vous déplacer ces opportunités vers un autre pipeline ou continuer la suppression ?",
     "sucess_pipeline": "Pipeline supprimé avec succès",
     "fail_pipeline": "Échec de la suppression du pipeline",
     "share_pipeline": "Partager le pipeline",
@@ -3101,6 +3103,8 @@
       "status_required": "Le statut est obligatoire",
       "owner_required": "Le nom du propriétaire est requis",
       "pipeline_required": "Le nom du pipeline est requis",
+      "duplicate_stage_name": "Nom d'étape en double",
+      "duplicate_pipeline_name": "Un pipeline avec ce nom existe déjà.",
       "contact_select": "Sélectionner un contact",
       "search_placeholder": "Rechercher des contacts...",
       "select_tags": "Sélectionner des étiquettes",
@@ -3126,7 +3130,7 @@
       "select_existing_pipeline": "Sélectionner un pipeline existant",
       "copy_warning": "Les étapes seront copiées. Les modifications n'affecteront pas le pipeline d'origine.",
       "copy_replace_title": "Cette action est irréversible",
-    "copy_replace_desc": "Les opportunités existantes seront supprimées si vous remplacez ces étapes. Voulez-vous continuer ?",
+      "copy_replace_desc": "Les opportunités existantes seront supprimées si vous remplacez ces étapes. Voulez-vous continuer ?",
       "allow_editing_after_copy": "Autoriser l'édition des étapes après la copie",
       "stages_imported_successfully": "{{count}} étapes importées de {{name}}",
       "select_at_least_one_stage": "Veuillez sélectionner au moins une étape à copier",

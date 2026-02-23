@@ -654,7 +654,7 @@
     "filtered_by": "Filtrado por {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Eliminar Contacto",
-      "msg": "Tem a certeza de que pretende eliminar este contacto?",
+      "msg": "Excluir este contato também removerá todas as oportunidades associadas e dados relacionados. Deseja continuar?",
       "multiple_delete": "Tem a certeza de que pretende eliminar",
       "single_contact": "contacto",
       "multiple_contact": "contactos",
@@ -766,6 +766,7 @@
         "email": "Email",
         "notes": "Notas",
         "tasks": "Tarefas",
+        "opportunities": "Oportunidades",
         "docs": "Documento"
       },
       "calls": {
@@ -983,7 +984,7 @@
       "remove": "Remover",
       "delete_confirmation": {
         "title": "Eliminar Contacto",
-        "msg": "Tem a certeza de que pretende eliminar este contacto?",
+        "msg": "Excluir este contato também removerá todas as oportunidades associadas e dados relacionados. Deseja continuar?",
         "multiple_delete": "Tem a certeza de que pretende eliminar",
         "single_contact": "contacto",
         "multiple_contact": "contactos",
@@ -3043,6 +3044,7 @@
     "loading_users": "A carregar utilizadores...",
     "delete_pipeline": "Eliminar Gasoduto",
     "alert_pipeline": "Tem a certeza de que pretende eliminar o gasoduto",
+    "alert_pipeline_with_opportunities": "Este pipeline contém oportunidades em seus estágios. Deseja mover essas oportunidades para outro pipeline ou continuar com a exclusão?",
     "sucess_pipeline": "Gasoduto eliminado com sucesso",
     "fail_pipeline": "Falha ao eliminar o gasoduto",
     "share_pipeline": "Partilhar Gasoduto",
@@ -3122,6 +3124,8 @@
       "status_required": "O status é obrigatório",
       "owner_required": "O nome do responsável é obrigatório.",
       "pipeline_required": "O nome do gasoduto é obrigatório",
+      "duplicate_stage_name": "Nome da etapa duplicado",
+      "duplicate_pipeline_name": "Um gasoduto com este nome já existe.",
       "contact_select": "Selecionar Contacto",
       "search_placeholder": "Pesquisar contactos...",
       "select_tags": "Selecionar Etiquetas",
@@ -3149,8 +3153,8 @@
       "select_pipeline_to_copy": "Selecione um pipeline para copiar os estágios",
       "select_existing_pipeline": "Selecionar Pipeline Existente",
       "copy_warning": "Os estágios serão copiados. As alterações não afetarão o pipeline original.",
-     "copy_replace_title": "Esta ação não pode ser desfeita",
-    "copy_replace_desc": "As oportunidades existentes serão excluídas se você substituir estas etapas. Deseja continuar?",
+      "copy_replace_title": "Esta ação não pode ser desfeita",
+      "copy_replace_desc": "As oportunidades existentes serão excluídas se você substituir estas etapas. Deseja continuar?",
       "allow_editing_after_copy": "Permitir a edição dos estágios após a cópia",
       "stages_imported_successfully": "Importados {{count}} estágios de {{name}}",
       "select_at_least_one_stage": "Por favor, selecione pelo menos um estágio para copiar",

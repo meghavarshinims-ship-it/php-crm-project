@@ -660,8 +660,8 @@
     "filtered_by": "Filtered by {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Delete Contact",
-      "msg": "Are you sure you want to delete this contact?",
-      "multiple_delete": "Are you sure you want to delete",
+       "msg": "Deleting this contact will also remove all associated opportunities and related data. Do you want to proceed",
+        "multiple_delete": "Are you sure you want to delete",
       "single_contact": "contact",
       "multiple_contact": "contacts",
       "deleting_multiple_contacts": "Deleting contacts",
@@ -773,6 +773,7 @@
         "email": "Email",
         "notes": "Notes",
         "tasks": "Tasks",
+        "opportunities": "Opportunities",
         "docs": "Documents"
       },
       "calls": {
@@ -992,7 +993,7 @@
       "remove": "Remove",
       "delete_confirmation": {
         "title": "Delete Contact",
-        "msg": "Are you sure you want to delete this contact?",
+        "msg": "Deleting this contact will also remove all associated opportunities and related data. Do you want to proceed?",
         "multiple_delete": "Are you sure you want to delete",
         "single_contact": "contact",
         "multiple_contact": "contacts",
@@ -3077,6 +3078,7 @@
     "loading_users": "Loading users...",
     "delete_pipeline": " Delete Pipeline",
     "alert_pipeline": " Are you sure you want to delete the pipeline",
+    "alert_pipeline_with_opportunities": "This pipeline contains opportunities within its stages. Would you like to move these opportunities to another pipeline or continue deleting",
     "sucess_pipeline": "Pipeline deleted successfully",
     "fail_pipeline": "  Failed to delete pipeline",
     "share_pipeline": "Share Pipeline",
@@ -3158,6 +3160,8 @@
       "status_required": "Status is required",
       "owner_required": "  Owner name is required.",
       "pipeline_required": "Pipeline name is required",
+      "duplicate_stage_name": "Duplicate stage name",
+      "duplicate_pipeline_name": "A pipeline with this name already exists.",
       "opportunity_value_non_negative": "value cannot be negative",
       "contact_select": " Select Contact",
       "search_placeholder": "Search contacts...",

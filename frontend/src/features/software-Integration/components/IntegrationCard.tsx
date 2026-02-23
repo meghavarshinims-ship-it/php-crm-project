@@ -42,7 +42,6 @@ export default function IntegrationCard({
     const searchParams = useSearch({ strict: false }) as { highlight?: string };
     const highlight = (searchParams?.highlight || "").toLowerCase();
     const isHighlighted = !!highlight && !!integrationId && integrationId.toLowerCase() === highlight;
-    const isDimmed = !!highlight && !isHighlighted;
 
     const getButtonText = (moduleName: string) => {
         if (isLoading) return t('software_integration.checking');
@@ -59,9 +58,10 @@ export default function IntegrationCard({
     return (
         <Card
             className={cn(
-                "flex flex-col h-full shadow-sm hover:shadow-md transition-shadow duration-200 border border-slate-200 rounded-xl overflow-hidden bg-white",
-                isDimmed && "opacity-40",
-                isHighlighted && "ring-2 ring-[var(--crm-btn-color)]/60 ring-offset-2 ring-offset-white"
+                "flex flex-col h-full transition-all duration-200 rounded-xl overflow-hidden bg-white",
+                isHighlighted
+                    ? "border-2 border-[var(--crm-btn-color)] shadow-xl"
+                    : "border border-slate-200 shadow-sm hover:shadow-md"
             )}
         >
             <CardContent className="flex flex-col px-6 h-full">
@@ -116,10 +116,13 @@ export default function IntegrationCard({
                                 onClick={isConnected ? onDisconnect : onConnect}
                                 disabled={isLoading || isConnecting || isDisconnecting}
                                 variant={isConnected ? "secondary" : "default"}
-                                className={`w-full h-10 font-medium rounded-lg transition-all ${!isConnected
-                                    ? "bg-primary hover:bg-primary/90 text-white shadow-sm"
-                                    : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900"
-                                    }`}
+                                className={cn(
+                                    "w-full h-10 font-medium rounded-lg transition-all",
+                                    !isConnected
+                                        ? "bg-primary hover:bg-primary/90 text-white shadow-sm"
+                                        : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900",
+                                    isHighlighted && "shadow-xl shadow-[var(--crm-btn-color)]/70"
+                                )}
                             >
                                 {!isLoading && !isConnecting && !isDisconnecting && (
                                     isConnected ? (

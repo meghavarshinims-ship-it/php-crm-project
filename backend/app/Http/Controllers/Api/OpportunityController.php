@@ -476,6 +476,9 @@ class OpportunityController extends Controller
                         ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                             return $q->whereIn('opportunity_value', $opportunity_value);
                         })
+                        ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
+                            return $q->whereIn('source_id', $opportunity_source);
+                        })
                         ->when(!empty($owner_id), function ($q) use ($owner_id) {
                             return $q->whereIn('owner_id', $owner_id);
                         })
@@ -551,6 +554,9 @@ class OpportunityController extends Controller
                     if (!empty($opportunity_value)) {
                         $filterQuery->whereIn('opportunity_value', $opportunity_value);
                     }
+                    if (!empty($opportunity_source)) {
+                        $filterQuery->whereIn('source_id', $opportunity_source);
+                    }
                     if (!empty($opportunity_name)) {
                         $filterQuery->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
                     }
@@ -594,6 +600,9 @@ class OpportunityController extends Controller
                         })
                         ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                             return $q->whereIn('opportunity_value', $opportunity_value);
+                        })
+                        ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
+                            return $q->whereIn('source_id', $opportunity_source);
                         })
                         ->when(!empty($owner_id), function ($q) use ($owner_id) {
                             return $q->whereIn('owner_id', $owner_id);

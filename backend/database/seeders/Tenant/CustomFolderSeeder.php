@@ -390,14 +390,14 @@ class CustomFolderSeeder extends Seeder
                 'deletable' => false,
             ],
             // Total Family Members
-            [
-                'custom_folder_key' => 'overview',
-                'key' => 'no_of_people',
-                'label' => 'Total Family Members',
-                'fields' => ["label" => "Total Family Members", "input_type" => "text", "placeholder" => "Enter Total Family Members", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
-                'sort_order' => 34,
-                'deletable' => false,
-            ],
+            // [
+            //     'custom_folder_key' => 'overview',
+            //     'key' => 'no_of_people',
+            //     'label' => 'Total Family Members',
+            //     'fields' => ["label" => "Total Family Members", "input_type" => "text", "placeholder" => "Enter Total Family Members", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
+            //     'sort_order' => 34,
+            //     'deletable' => false,
+            // ],
 
             // --- GENERAL INFORMATION FOLDER ---
             [

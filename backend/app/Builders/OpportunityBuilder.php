@@ -44,6 +44,35 @@ class OpportunityBuilder extends Builder
 
     public function whereOpportunitySource($opportunitySource)
     {
+        // If we receive an array of ids, filter by source_id
+        if (is_array($opportunitySource)) {
+            $ids = array_values(array_filter($opportunitySource, fn($v) => $v !== null && $v !== ''));
+            if (empty($ids)) {
+                return $this;
+            }
+            return $this->whereIn('source_id', $ids);
+        }
+
+        // Handle numeric string ids
+        if (is_string($opportunitySource)) {
+            $trimmed = trim($opportunitySource);
+            if ($trimmed === '') {
+                return $this;
+            }
+            if (ctype_digit($trimmed)) {
+                return $this->whereIn('source_id', [$trimmed]);
+            }
+
+            // Handle comma-separated ids
+            if (str_contains($trimmed, ',')) {
+                $parts = array_values(array_filter(array_map('trim', explode(',', $trimmed)), fn($v) => $v !== ''));
+                $allNumeric = !empty($parts) && array_reduce($parts, fn($carry, $v) => $carry && ctype_digit($v), true);
+                if ($allNumeric) {
+                    return $this->whereIn('source_id', $parts);
+                }
+            }
+        }
+
         return $this->where(function ($query) use ($opportunitySource) {
             $query->where('opportunity_source', 'LIKE', '%' . $opportunitySource . '%');
         });

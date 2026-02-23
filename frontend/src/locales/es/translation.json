@@ -552,7 +552,7 @@
     "filtered_by": "Filtrado por {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Eliminar contacto",
-      "msg": "¿Está seguro de que desea eliminar este contacto?",
+      "msg": "Eliminar este contacto también eliminará todas las oportunidades asociadas y los datos relacionados. ¿Desea continuar?",
       "multiple_delete": "¿Está seguro de que desea eliminar",
       "single_contact": "contacto",
       "multiple_contact": "contactos",
@@ -662,6 +662,7 @@
         "email": "Correo",
         "notes": "Notas",
         "tasks": "Tareas",
+        "opportunities": "Oportunidades",
         "docs": "Documento"
       },
       "calls": {
@@ -876,7 +877,7 @@
       "remove": "Eliminar",
       "delete_confirmation": {
         "title": "Eliminar Contacto",
-        "msg": "¿Está seguro de que desea eliminar este contacto?",
+        "msg": "Eliminar este contacto también eliminará todas las oportunidades asociadas y los datos relacionados. ¿Desea continuar?",
         "multiple_delete": "¿Está seguro de que desea eliminar",
         "single_contact": "contacto",
         "multiple_contact": "contactos",
@@ -1947,6 +1948,7 @@
     "header_opportunity": "Oportunidad",
     "delete_pipeline": "Eliminar Tubería",
     "alert_pipeline": "¿Estás seguro de que quieres eliminar el Tubería?",
+    "alert_pipeline_with_opportunities": "Este pipeline contiene oportunidades en sus etapas. ¿Desea mover estas oportunidades a otro pipeline o continuar con la eliminación?",
     "sucess_pipeline": "Pipeline eliminado correctamente",
     "fail_pipeline": "Error al eliminar el Tubería",
     "share_pipeline": "Compartir Tubería",
@@ -2027,6 +2029,8 @@
       "status_required": "Se requiere el estado",
       "owner_required": "Se requiere el nombre del propietario",
       "pipeline_required": "Se requiere el nombre del Tubería",
+      "duplicate_stage_name": "Nombre de etapa duplicado",
+      "duplicate_pipeline_name": "Ya existe una tubería con este nombre.",
       "contact_select": "Seleccionar contacto",
       "search_placeholder": "Buscar contactos...",
       "select_tags": "Seleccionar etiquetas",
@@ -2051,7 +2055,7 @@
       "select_existing_pipeline": "Seleccionar Pipeline Existente",
       "copy_warning": "Las etapas se copiarán. Los cambios no afectarán al pipeline original.",
       "copy_replace_title": "Esta acción no se puede deshacer",
-    "copy_replace_desc": "Las oportunidades existentes se eliminarán si reemplaza estas etapas. ¿Desea continuar?",
+      "copy_replace_desc": "Las oportunidades existentes se eliminarán si reemplaza estas etapas. ¿Desea continuar?",
       "allow_editing_after_copy": "Permitir editar las etapas después de copiar",
       "stages_imported_successfully": "Importadas {{count}} etapas de {{name}}",
       "select_at_least_one_stage": "Por favor, selecciona al menos una etapa para copiar",
