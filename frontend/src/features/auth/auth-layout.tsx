@@ -60,7 +60,7 @@ export default function AuthLayout({ children }: Props) {
             ? '[@media(min-width:1250px)]:h-screen [@media(min-width:1400px)]:h-screen'
             : '[@media(min-width:1250px)]:h-screen'
           }`}
-        style={{ backgroundImage: "url('/images/login-img.png')" }}
+        style={{ backgroundImage: "url('/images/login-img.svg')" }}
       ></div>
       <div className="block [@media(min-width:1250px)]:hidden w-full h-full flex-shrink-0">
         <img

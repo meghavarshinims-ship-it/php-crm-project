@@ -14,15 +14,15 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
-import { AlertCircle, Loader2 } from 'lucide-react'
+import { AlertCircle, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { api, Category, handleApiError, useCategories } from '@/lib/api'
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { getUserLocation } from '@/api/Employee'
-import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { CheckCircle } from 'lucide-react'
+import AccountCreatedIcon from '@/assets/account-created-icon.png'
+import { Card } from '@/components/ui/card'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 
 export interface SignUpFormProps extends HTMLAttributes<HTMLFormElement> {
@@ -479,39 +479,84 @@ export function SignUpForm({
 
   if (isSuccess) {
     return (
-      <div className={cn('animate-in fade-in zoom-in duration-200', className)}>
-        <Card className="border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white/90 backdrop-blur-sm pt-4">
-          <CardHeader className="text-center pb-2">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-50">
-              <CheckCircle className="h-10 w-10 text-green-600" />
+      <div className={cn('animate-in fade-in zoom-in duration-200 flex flex-col items-center justify-center py-8 sm:py-6 2xl:py-12', className)}>
+        <div className="w-full max-w-xl">
+          <Card className="border-none shadow-[0_8px_40px_rgba(0,0,0,0.08)] rounded-[20px] overflow-hidden bg-white px-5 sm:px-6 2xl:px-8 pt-6 pb-7">
+            <div className="flex flex-col items-center text-center">
+              {/* Animation/Icon Section */}
+              <div className="relative mb-2">
+                <img src={AccountCreatedIcon} alt="Image" className='w-full' />
+              </div>
+
+              {/* Progress Steps */}
+              <div className="flex flex-col sm:flex-row items-center gap-3 bg-[#F9FAFB] rounded-lg sm:rounded-full px-4 py-2 mb-6 border border-[#F2F4F7]">
+                <div className="flex items-center gap-2 text-[#027A48] text-xs font-semibold">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span className='text-[#475467]'>Step 1 · Account Created</span>
+                </div>
+                <div className="w-1 h-1 bg-[#D0D5DD] rounded-full hidden sm:block" />
+                <div className="flex items-center gap-2 text-[#2E90FA] text-xs font-semibold">
+                  <div className="w-3.5 h-3.5 rounded-full border-2 border-[#2E90FA] bg-[#2E90FA] flex items-center justify-center">
+                    <div className="w-1 h-1 bg-[#FFFFFF] rounded-full" />
+                  </div>
+                  <span className='text-[#475467]'>Step 2 · Email Verification</span>
+                </div>
+              </div>
+
+              {/* Text Content */}
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#101828] mb-3">You're almost there!</h2>
+              <p className="text-[#475467] text-sm leading-relaxed mb-4">
+                Check your email and click the verification link to activate your account.
+              </p>
+
+              <div className="mb-4 text-sm">
+                <span className="text-[#475467]">Still not received? </span>
+                <button
+                  type="button"
+                  disabled={isResending}
+                  onClick={handleResendEmail}
+                  className="text-[#2E90FA] hover:text-[#1570EF] font-semibold transition-colors disabled:opacity-50"
+                >
+                  {isResending ? "Resending..." : "Resend Email"}
+                </button>
+              </div>
+
+              {/* Why verify box */}
+              <div className="w-full bg-[#F9FAFB] rounded-2xl p-4 sm:p-5 text-left border border-[#F2F4F7]">
+                <div className="flex gap-4 flex-col sm:flex-row items-center sm:items-start">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <ShieldCheck className="w-6 h-6 text-[#2E90FA] hidden" />
+                    <span>
+                      <svg className="w-10 h-10 text-[#2E90FA]" id="fi_18359846" enable-background="new 0 0 100 100" viewBox="0 0 100 100"><linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="4.023" x2="96.04" y1="-8.569" y2="92.272"><stop offset="0" stop-color="#97e0ff"></stop><stop offset="1" stop-color="#1075ff"></stop></linearGradient><path d="m85.5999985 17.8999996h-.1999969c-12.8000031 0-25.2000008-5.3999996-33.9000016-14.7999997-.7999992-.8-2.2999992-.8-3 0-8.7000008 9.4000001-21.1000004 14.7999997-33.8999977 14.7999997h-.1999998c-1.1000013 0-2.1000004.8999996-2.1000004 2.1000004v22.7000008c0 18.7000008 9.3000002 36.0999947 24.7999954 46.4999962l11.7000008 7.9000015c.3000002.1999969.7000017.4000015 1.2000017.4000015s.7999992-.0999985 1.2000008-.4000015l11.7000008-7.9000015c15.5-10.4000015 24.7999954-27.7999954 24.7999954-46.4999962v-22.8000012c-.0999985-1.1000004-1.0000001-2-2.0999985-2zm-21.6536141 26.0360661-14.6038894 15.8556518c-.7510605.834507-1.8359184 1.2517624-2.9207802 1.2517624-1.0848579 0-2.1697197-.5007057-2.9207764-1.2517624l-7.3436661-7.9278259c-1.5021172-1.6690178-1.4186668-4.1725426.250351-5.6746559 1.669014-1.5021133 4.1725349-1.418663 5.6746483.2503548l4.4228935 4.7566948 11.6831131-12.6010743c1.5021133-1.669014 4.0056381-1.7524643 5.6746559-.250351 1.5021172 1.4186669 1.5855675 3.9221879.0834503 5.5912057z" fill="url(#SVGID_1_)"></path></svg>
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-[#101828] mb-3">Why verify your email?</h3>
+                    <ul className="space-y-2.5">
+                      {[
+                        "Secure your account",
+                        "Enable login access",
+                        "Protect your company data"
+                      ].map((item, i) => (
+                        <li key={i} className="flex items-center gap-3 text-sm text-[#475467]">
+                          <CheckCircle2 className="w-4 h-4 text-[#12B76A] flex-shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
             </div>
-            <CardTitle className="text-2xl font-bold text-[#101828]">
-              You're almost there!
-            </CardTitle>
-            <CardDescription className="text-base mt-2 text-[#475467]">
-              Check your email and click the verification link to activate your account.
-            </CardDescription>
-          </CardHeader>
-          <div className="text-center pb-6">
-            <p className="text-sm text-gray-500">
-              Haven’t received the email?{' '}
-              <button
-                type="button"
-                disabled={isResending}
-                onClick={handleResendEmail}
-                className="text-primary hover:underline font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isResending ? (
-                  <span className='flex items-center gap-1'>
-                    <Loader2 className="h-3 w-3 animate-spin inline" /> Resending...
-                  </span>
-                ) : (
-                  "Resend"
-                )}
-              </button>
-            </p>
+          </Card>
+
+          {/* Bottom links */}
+          <div className="mt-6 flex justify-center items-center gap-4 text-sm font-medium">
+            <span className="text-[#475467]">Need help?</span>
+            <a href='https://archescrm.com/contact-us.php' target='_blank' className="text-[#2E90FA] hover:text-[#1570EF] transition-colors">Contact support</a>
+            <a href='https://archescrm.com/faq.php' target='_blank' className="text-[#2E90FA] hover:text-[#1570EF] transition-colors">FAQ</a>
           </div>
-        </Card>
+        </div>
       </div>
     )
   }

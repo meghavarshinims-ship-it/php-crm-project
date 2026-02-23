@@ -646,7 +646,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             {
                 onSuccess: () => {
                     toast.success(
-                        `${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")} ${t('common.updated_successfully')}`,
+                        `${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details_small") : t("opportunity.add_opportunity.header_contact_details")} ${t('common.updated_successfully_small')}`,
                         { duration: 3000 }
                     );
                 },
@@ -1112,7 +1112,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             />
 
             {/* Icons Row */}
-            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full justify-between text-gray-600 flex-shrink-0 px-2 bg-white border-b">
+            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-9 lg:w-full justify-between text-gray-600 flex-shrink-0 px-2 bg-white border-b">
                 <IconsRow setActiveTab={setActiveTab} setOpenShowAllTags={setOpenShowAllTags} />
             </div>
 

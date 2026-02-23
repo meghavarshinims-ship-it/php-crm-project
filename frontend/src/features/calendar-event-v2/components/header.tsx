@@ -161,7 +161,7 @@ export default function Header({
               <CirclePlus />
             </span>
             <span className='hidden sm:inline'>
-              {t('calendar.add_schedule')}
+              {t('common.add')}
             </span>
           </Button>
         </div>

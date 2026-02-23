@@ -526,23 +526,27 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 });
             }
 
-            await addNotes(formData);
-            await queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'notes' &&
-                    query.queryKey[2] === normalizedContactId
-            });
+            if(note.length < 1) {
+                toast.error(t('common.please_enter_your_note'), { duration: 3000 });
+            } else {
+                await addNotes(formData);
+                await queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'notes' &&
+                        query.queryKey[2] === normalizedContactId
+                });
 
-            await queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'activities' &&
-                    query.queryKey[2] === normalizedContactId
-            });
-            toast.success(t('common.note_added_successfully'), { duration: 3000 });
-            clearForm();
-            onClose?.();
+                await queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'activities' &&
+                        query.queryKey[2] === normalizedContactId
+                });
+                toast.success(t('common.note_added_successfully'), { duration: 3000 });
+                clearForm();
+                onClose?.();
+            }
         } catch (error) {
             toast.error("Failed to add note", { duration: 3000 });
         } finally {
@@ -582,24 +586,28 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 });
             }
 
-            await axios.post(`/notes/${noteId}`, formData);
-            await queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'notes' &&
-                    query.queryKey[2] === normalizedContactId
-            });
+            if(note.length < 1) {
+                toast.error(t('common.please_enter_your_note'), { duration: 3000 });
+            } else {
+                await axios.post(`/notes/${noteId}`, formData);
+                await queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'notes' &&
+                        query.queryKey[2] === normalizedContactId
+                });
 
-            await queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'activities' &&
-                    query.queryKey[2] === normalizedContactId
-            });
-            toast.success(t('common.note_updated_successfully'), { duration: 3000 });
+                await queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'activities' &&
+                        query.queryKey[2] === normalizedContactId
+                });
+                toast.success(t('common.note_updated_successfully'), { duration: 3000 });
 
-            clearForm();
-            onClose?.();
+                clearForm();
+                onClose?.();
+            }
         } catch (error) {
             toast.error("Failed to update note", { duration: 3000 });
         } finally {
@@ -676,7 +684,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
 
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
-                    disabled={loading || !bodyText}
+                    //disabled={loading || !bodyText}
                     onClick={noteId ? handleUpdateNote : handleAddNote}
                 >
                     {loading ? (

@@ -30,6 +30,7 @@ interface Props<T extends FieldValues> {
   as?: 'input' | 'textarea'
   className?: string;
   disabled?: boolean;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 }
 
 const formatPhoneNumber = (value: string): string => {
@@ -64,6 +65,7 @@ export const InputField = <T extends FieldValues>({
   className = "",
   disabled = false,
   showAsterisk = false,
+  onKeyDown,
 }: Props<T> & { showAsterisk?: boolean }) => {
   const isPassword = (name as string) === "password"
   const isRequired = showAsterisk || !!rules.required || label.includes("*")
@@ -98,7 +100,7 @@ export const InputField = <T extends FieldValues>({
           },
         },
       }}
-        
+
 
       render={({ field, fieldState: { error } }) => (
         <FormItem className={`relative ${className}`}>
@@ -141,6 +143,7 @@ export const InputField = <T extends FieldValues>({
                     if (isPhone && ["ArrowUp", "ArrowDown", "e", "E", "+", "-", ".", " "].includes(e.key)) {
                       e.preventDefault()
                     }
+                    if (onKeyDown) onKeyDown(e);
                   }}
                   disabled={disabled}
                   onChange={(e) => {
