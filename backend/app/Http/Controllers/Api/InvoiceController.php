@@ -103,7 +103,7 @@ public function index(Request $request)
 }
 public function getlist(Request $request)
 {
-    $filters = $request->only(['company_id','status','q','tab','per_page']);
+    $filters = $request->only(['company_id','status','q','tab','per_page','lang']);
     $perPage = (int) ($filters['per_page'] ?? 15);
     $lang = $request->input('lang', 'en');
     
