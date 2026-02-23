@@ -20,11 +20,6 @@ export default function LanguageSwitcher() {
     return null;
   }
 
-  if (!i18n.language) {
-    console.warn("language not loaded yet", i18n);
-    return null;
-  }
-
   const handleChange = async (newLang: string) => {
     // 1️⃣ Change language in React
     i18n.changeLanguage(newLang);
@@ -45,9 +40,9 @@ export default function LanguageSwitcher() {
   };
 
   return (
-    <Select value={i18n.language} onValueChange={handleChange}>
+    <Select value={i18n.language || undefined} onValueChange={handleChange}>
       <SelectTrigger className="w-[160px] !h-[30px] [@media(min-width:320px)_and_(max-width:900px)]:max-w-[80px]">
-        <SelectValue>
+        <SelectValue placeholder="Select Language">
           <span className="hidden [@media(min-width:320px)_and_(max-width:900px)]:inline">
             {i18n.language === 'en' && 'Eng'}
             {i18n.language === 'fr' && 'Fre'}
