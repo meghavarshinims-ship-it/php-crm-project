@@ -19,9 +19,8 @@ type TaskItem = {
   title: string;
   description: string;
   date: string;
+  status?: string;
 };
-
-
 
 interface OpenTasksProps {
   filter?: string;
@@ -50,13 +49,12 @@ export function OpenTasks({ filter }: OpenTasksProps) {
           title: task.title ?? "",
           description: task.description ?? "",
           date: task?.formatted_created_at ?? "",
+          status: task?.status ?? "In Progress",
         }));
 
         setTasks(formatted);
-
-
       } catch (error) {
-        console.error('Failed to fetch matrix', error)
+        console.error('Failed to fetch tasks', error)
       }
     }
 
@@ -66,10 +64,9 @@ export function OpenTasks({ filter }: OpenTasksProps) {
 
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col">
 
       {tasks?.length === 0 ? (
-        // <p>No Tasks found.</p>
         <EmptyCardState
           imageSrc={showEmptyIconTask}
           title={t("dashboard.noTasksFound")}
@@ -77,54 +74,72 @@ export function OpenTasks({ filter }: OpenTasksProps) {
       ) : (
 
         <>
-
           {tasks.map((task, index) => {
             // Determine date color
-            let dateColor = ''
-            if (task.date === 'Today') dateColor = 'text-[#E54848]'
-            else if (task.date === 'Tomorrow') dateColor = 'text-[#F5A524]'
-            else dateColor = 'text-[#444CE7]'
+            let dateColor = 'text-[#3B82F6]'; // default blue for dates like "Sep 18"
+            if (task.date === 'Today') dateColor = 'text-[#EF4444]';
+            else if (task.date === 'Tomorrow' || task.date === 'Tommorrow') dateColor = 'text-[#F59E0B]';
+
+            // Determine status color and display text
+            const rawStatus = task.status;
+            let displayStatus = 'In Progress';
+            let statusColor = 'text-[#22C55E]'; // Vibrant Green
+            let dotColor = 'bg-[#22C55E]';
+
+            if (rawStatus === 'done' || rawStatus === 'Completed') {
+              displayStatus = 'Completed';
+              statusColor = 'text-[#1D4ED8]'; // Deep Blue
+              dotColor = 'bg-[#1D4ED8]';
+            } else if (rawStatus === 'todo' || rawStatus === 'On Hold') {
+              displayStatus = 'To Do';
+              statusColor = 'text-[#DC2626]'; // Exact Red
+              dotColor = 'bg-[#DC2626]';
+            } else if (rawStatus === 'in_progress' || rawStatus === 'In Progress') {
+              displayStatus = 'In Progress';
+              statusColor = 'text-[#22C55E]';
+              dotColor = 'bg-[#22C55E]';
+            }
 
             return (
               <div
                 key={task.id ?? index}
-                className={`flex items-center gap-4 ${task.contactId ? "cursor-pointer" : ""}`}
+                className={`flex items-center justify-between py-4 border-b border-gray-100 last:border-0 ${task.contactId ? "cursor-pointer hover:bg-gray-50/50 transition-colors" : ""}`}
                 onClick={() => handleTaskClick(task)}
               >
-                {/* <Checkbox
-              className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none
-                data-[state=checked]:bg-[#EEF0FE]
-                data-[state=checked]:text-[var(--crm-btn-color)]
-                data-[state=checked]:border-[var(--crm-btn-color)]"
-            />*/}
-                <div className="flex flex-1 justify-between items-start">
-                  <div className="space-y-1">
-                    <p className="text-[14px] xl:text-[15px] font-medium">{task.title}</p>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <p className="text-[11px] text-muted-foreground cursor-pointer truncate max-w-[220px]">
-                            {task.description}
-                          </p>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" align="start" className="max-w-[350px] break-words">
+                {/* Optional wrapper for title/subtitle if we also included a checkbox space, but keeping it clean here */}
+                <div className="flex flex-col gap-1 overflow-hidden pr-4 flex-1">
+                  <p className="text-[14px] font-semibold text-[#1F2937] truncate">{task.title}</p>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <p className="text-[13px] text-[#6B7280] cursor-pointer truncate max-w-[280px]">
                           {task.description}
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                        </p>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" align="start" className="max-w-[350px] break-words">
+                        {task.description}
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+
+                {/* Status and Date columns perfectly aligned and responsive */}
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2 w-[80px] sm:w-[100px]">
+                    <div className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 ${dotColor}`}></div>
+                    <span className={`text-xs font-medium ${statusColor} whitespace-nowrap`}>{displayStatus}</span>
                   </div>
-                  <div className={`text-[14px] xl:text-[15px] ml-2 whitespace-nowrap ${dateColor}`}>
+                  <div className={`text-xs font-medium w-[65px] sm:w-[75px] text-right ${dateColor} whitespace-nowrap`}>
                     {task.date}
                   </div>
                 </div>
               </div>
             )
           })}
-
-
         </>
       )}
 
     </div>
   )
 }
+

@@ -72,6 +72,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [fetchingStages, setFetchingStages] = useState(false);
     const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
     const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+    const [isFetchingInitialPipelines, setIsFetchingInitialPipelines] = useState(true);
     const [confirmCopyOpen, setConfirmCopyOpen] = useState(false);
     const [originalStages, setOriginalStages] = useState<Stage[]>([]);
 
@@ -82,7 +83,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
     const fetchAllPipelines = useCallback(async () => {
         try {
-            const data = await getPipelines({ limit: "all" }, i18n.language);
+            const data = await getPipelines({ limit: "" }, i18n.language);
             const filteredData = (data || []).filter((p: any) =>
                 !(isEdit && editDataId && p.id?.toString() === editDataId.toString())
             );
@@ -90,6 +91,8 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             setPipelineSearchResults(filteredData.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
         } catch (error) {
             console.error("Failed to fetch pipelines:", error);
+        } finally {
+            setIsFetchingInitialPipelines(false);
         }
     }, [i18n.language, truncate, isEdit, editDataId]);
 
@@ -195,10 +198,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             setNameError(null);
         }
 
+        const seenStageNames = new Set<string>();
+
         stages.forEach(stage => {
             if (!stage.name.trim()) {
                 newStageErrors[stage.id] = t("opportunity.add_opportunity.stage_required");
                 hasError = true;
+            } else {
+                const normalizedName = stage.name.trim().toLowerCase().replace(/\s+/g, ' ');
+                if (seenStageNames.has(normalizedName)) {
+                    newStageErrors[stage.id] = t("opportunity.add_opportunity.duplicate_stage_name") || "Duplicate stage name";
+                    hasError = true;
+                } else {
+                    seenStageNames.add(normalizedName);
+                }
             }
         });
 
@@ -206,10 +219,22 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         return !hasError;
     };
     const validatePipelineName = async (name: string) => {
-        if (isEdit) {
+        if (!name.trim()) {
+            setDuplicateNameError(null);
             return true;
         }
-        if (!name.trim()) {
+
+        const normalizedInput = name.trim().toLowerCase().replace(/\s+/g, ' ');
+        const isDuplicateLocal = allPipelines.some(
+            (p: any) => p.name?.trim().toLowerCase().replace(/\s+/g, ' ') === normalizedInput
+        );
+
+        if (isDuplicateLocal) {
+            setDuplicateNameError(t("opportunity.add_opportunity.duplicate_pipeline_name"));
+            return false;
+        }
+
+        if (isEdit) {
             setDuplicateNameError(null);
             return true;
         }
@@ -219,7 +244,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             const exists = await checkPipelineNameExists(name.trim());
 
             if (exists) {
-                setDuplicateNameError("A pipeline with this name already exists.");
+                setDuplicateNameError(t("opportunity.add_opportunity.duplicate_pipeline_name"));
                 return false;
             } else {
                 setDuplicateNameError(null);
@@ -422,11 +447,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         const newStageErrors: Record<number, string> = {};
 
-        if (setupMode === 'create') {
+        if (setupMode === 'create' || (setupMode === 'copy' && allowEditingAfterCopy)) {
+            const seenStageNames = new Set<string>();
             stages.forEach(stage => {
                 if (!stage.name.trim()) {
                     newStageErrors[stage.id] = t("opportunity.add_opportunity.stage_required");
                     hasError = true;
+                } else {
+                    const normalizedName = stage.name.trim().toLowerCase().replace(/\s+/g, ' ');
+                    if (seenStageNames.has(normalizedName)) {
+                        newStageErrors[stage.id] = t("opportunity.add_opportunity.duplicate_stage_name") || "Duplicate stage name";
+                        hasError = true;
+                    } else {
+                        seenStageNames.add(normalizedName);
+                    }
                 }
             });
         } else {
@@ -647,9 +681,10 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                         </Label>
                                     </div>
                                     <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="copy" id="r2" />
-                                        <Label htmlFor="r2" className="font-normal cursor-pointer">
+                                        <RadioGroupItem value="copy" id="r2" disabled={!isFetchingInitialPipelines && allPipelines.length === 0} />
+                                        <Label htmlFor="r2" className={cn("font-normal", (!isFetchingInitialPipelines && allPipelines.length === 0) ? "opacity-50 cursor-not-allowed" : "cursor-pointer")}>
                                             {t("opportunity.add_opportunity.copy_stages_from_existing")}
+                                            {isFetchingInitialPipelines && <span className="ml-2 inline-block animate-spin h-3 w-3 border-2 border-gray-400 border-t-transparent rounded-full" />}
                                         </Label>
                                     </div>
                                 </RadioGroup>
@@ -724,6 +759,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                                             setStageErrors(newErrors);
                                                         }
                                                     }}
+                                                    maxLength={50}
                                                 />
                                                 {stageErrors[stage.id] && (
                                                     <p className="text-[10px] text-destructive mt-1 ml-1 font-medium">
