@@ -659,7 +659,7 @@
     "delete_confirmation": {
       "title": "Delete Contact",
        "msg": "Deleting this contact will also remove all associated opportunities and related data. Do you want to proceed",
-        "multiple_delete": "Are you sure you want to delete",
+        "multiple_delete": "Deleting this contact will also remove all associated opportunities and related data. Do you want to proceed",
       "single_contact": "contact",
       "multiple_contact": "contacts",
       "deleting_multiple_contacts": "Deleting contacts",

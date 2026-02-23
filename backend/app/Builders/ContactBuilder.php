@@ -83,10 +83,9 @@ class ContactBuilder extends Builder
     }
     private function isEmailSearch($search)
     {
-        // Contains @ or looks like email pattern
-        return strpos($search, '@') !== false || 
-               filter_var($search, FILTER_VALIDATE_EMAIL) !== false ||
-               preg_match('/^[a-zA-Z0-9._%+-]+@?/', $search);
+        // Only treat as email search if it actually looks like an email
+        return strpos($search, '@') !== false ||
+               filter_var($search, FILTER_VALIDATE_EMAIL) !== false;
     }
 
     /**

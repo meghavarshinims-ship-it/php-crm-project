@@ -2258,9 +2258,41 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     React.useEffect(() => {
         if (!highlightedTaskId || activeTab !== 'task') return;
-        const target = document.getElementById(`task-${highlightedTaskId}`);
-        if (!target) return;
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        const targetId = `task-${highlightedTaskId}`;
+        let cancelled = false;
+        let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+        const scrollToTarget = () => {
+            if (cancelled) return;
+            const target = document.getElementById(targetId);
+            if (!target) return;
+
+            const container = scrollContainerRef.current;
+            if (container) {
+                const containerRect = container.getBoundingClientRect();
+                const targetRect = target.getBoundingClientRect();
+                const offsetTop = targetRect.top - containerRect.top + container.scrollTop;
+                const scrollTop = Math.max(
+                    0,
+                    offsetTop - container.clientHeight / 2 + targetRect.height / 2
+                );
+                container.scrollTo({ top: scrollTop, behavior: 'smooth' });
+            } else {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        };
+
+        const rafId = requestAnimationFrame(() => {
+            scrollToTarget();
+            timeoutId = setTimeout(scrollToTarget, 150);
+        });
+
+        return () => {
+            cancelled = true;
+            if (timeoutId) clearTimeout(timeoutId);
+            cancelAnimationFrame(rafId);
+        };
     }, [highlightedTaskId, activeTab, tasks]);
 
     // Set loading state for chats
