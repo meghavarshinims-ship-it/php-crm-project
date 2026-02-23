@@ -59,9 +59,8 @@ export default function IntegrationCard({
     return (
         <Card
             className={cn(
-                "flex flex-col h-full shadow-sm hover:shadow-md transition-shadow duration-200 border border-slate-200 rounded-xl overflow-hidden bg-white",
-                isDimmed && "opacity-40",
-                isHighlighted && "ring-2 ring-[var(--crm-btn-color)]/60 ring-offset-2 ring-offset-white"
+                "flex flex-col h-full shadow-sm hover:shadow-md transition-all duration-200 border border-slate-200 rounded-xl overflow-hidden bg-white",
+                isHighlighted && "relative z-10 ring-2 ring-[var(--crm-btn-color)]/80 ring-offset-2 ring-offset-white shadow-lg"
             )}
         >
             <CardContent className="flex flex-col px-6 h-full">

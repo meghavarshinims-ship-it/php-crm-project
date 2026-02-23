@@ -184,6 +184,13 @@ class PermissionsSeeder extends Seeder
             ['name' => 'opportunities.view', 'display_name' => 'View Opportunities', 'module' => 'opportunities', 'action' => 'view'],
             ['name' => 'opportunities.delete', 'display_name' => 'Delete Opportunities', 'module' => 'opportunities', 'action' => 'delete'],
 
+            //pipeline
+            ['name' => 'pipeline.access', 'display_name' => 'Pipeline', 'module' => 'pipeline', 'action' => 'access'],
+            ['name' => 'pipeline.add', 'display_name' => 'Create Pipeline', 'module' => 'pipeline', 'action' => 'add'],
+            ['name' => 'pipeline.edit', 'display_name' => 'Edit Pipeline', 'module' => 'pipeline', 'action' => 'edit'],
+            ['name' => 'pipeline.view', 'display_name' => 'View Pipeline', 'module' => 'pipeline', 'action' => 'view'],
+            ['name' => 'pipeline.delete', 'display_name' => 'Delete Pipeline', 'module' => 'pipeline', 'action' => 'delete'],
+
             //calendar
             ['name' => 'calendar.access', 'display_name' => 'Calendar', 'module' => 'calendar', 'action' => 'access'],
             ['name' => 'calendar.add', 'display_name' => 'Create Calendar', 'module' => 'calendar', 'action' => 'add'],
