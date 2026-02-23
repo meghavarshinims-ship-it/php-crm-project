@@ -1193,7 +1193,7 @@ export default function Dashboard() {
                               <FormItem>
 
                                 <SearchableSelect
-                                  value={field.value}
+                                  value={selectedPipeline}
                                   onValueChange={(val) => {
                                     const newValue = val === '' ? 'all' : val;
                                     field.onChange(newValue);
