@@ -3498,7 +3498,10 @@
     "all": "  All",
     "unread": "Unread",
     "unread_notifcation": "No unread notifications",
-    "no_notification": "No notifications yet"
+    "no_notification": "No notifications yet",
+    "attachment_error": "Only one attachment is allowed for the signature. Kindly remove the existing attachment",
+    "user_profile_updated": "User Profile Updated",
+    "profile_removed": "Profile removed successfully"
   },
   "reseller_billing": {
     "add_billing": "Add Billing",

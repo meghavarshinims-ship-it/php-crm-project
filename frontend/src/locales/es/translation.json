@@ -3374,7 +3374,10 @@
     "all": "Todo",
     "unread": "No leído",
     "unread_notifcation": "No hay notificaciones no leídas",
-    "no_notification": "Aún no hay notificaciones"
+    "no_notification": "Aún no hay notificaciones",
+    "attachment_error": "Solo se permite un archivo adjunto para la firma. Por favor, elimine el archivo adjunto existente.",
+    "user_profile_updated": "Perfil de usuario actualizado",
+    "profile_removed": "Perfil eliminado exitosamente"
   },
   "reseller_billing": {
     "add_billing": "Agregar Facturación",

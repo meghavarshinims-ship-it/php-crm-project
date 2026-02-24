@@ -3462,7 +3462,10 @@
     "all": "Todas",
     "unread": "Não lidas",
     "unread_notifcation": "Sem notificações não lidas",
-    "no_notification": "Ainda não existem notificações"
+    "no_notification": "Ainda não existem notificações",
+    "attachment_error": "Apenas um anexo é permitido para a assinatura. Remova o anexo existente",
+    "user_profile_updated": "Perfil de usuário atualizado",
+    "profile_removed": "Perfil removido com sucesso"
   },
   "reseller_billing": {
     "add_billing": "Adicionar Faturação",

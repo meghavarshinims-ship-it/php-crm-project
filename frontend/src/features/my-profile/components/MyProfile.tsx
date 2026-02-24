@@ -46,13 +46,14 @@ const MyProfile = () => {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [signature, setSignature] = useState("");
-    const [attachements, setAttachements] = useState<{ file: File | null; preview: string | null } | null>(null);
+    //const [attachements, setAttachements] = useState<{ file: File | null; preview: string | null } | null>(null);
+    const [attachements, setAttachements] = useState<string | null>(null);
     console.log(attachements);
     const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string }>({});
     const { user, updateUser } = useAuth()
     const [loading, setLoading] = useState(false)
     const [timeZones, setTimeZones] = useState<any[]>([]);
-    const [time ] = useState(localStorage.getItem('current_time_zone_name') || '');
+    const [time] = useState(localStorage.getItem('current_time_zone_name') || '');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
@@ -243,7 +244,7 @@ const MyProfile = () => {
             id: user_details?.language_id ? Number(user_details?.language_id) : 0,
             name: user_details?.language_id,
         })
-        
+
         // Detect location defaults if needed
         // const fetchLocationDefaults = async () => {
         //     try {
@@ -300,7 +301,7 @@ const MyProfile = () => {
     }
 
     useEffect(() => {
-        getAllApis({sort_by: "asc"});
+        getAllApis({ sort_by: "asc" });
     }, []);
 
     // Password validation function - returns only ONE error at a time
@@ -341,7 +342,7 @@ const MyProfile = () => {
             setConfirmPasswordError('')
         }
     }
-    
+
     // Handle confirm password change
     const handleConfirmPasswordChange = (password: string) => {
         setConfirmPassword(password)
@@ -372,9 +373,9 @@ const MyProfile = () => {
         const isFirstNameValid = validateField("firstName", firstName);
         // const isLastNameValid = validateField("lastName", lastName);
         if (!isFirstNameValid) {
-           // toast.error("First name and last name are required", { duration: 3000 });
+            // toast.error("First name and last name are required", { duration: 3000 });
 
-           setTimeout(() => {
+            setTimeout(() => {
                 setLoading(false)
             }, 2000);
             return;
@@ -464,6 +465,22 @@ const MyProfile = () => {
         if (toggleSignatureEnabled) {
             formData.append("signature_description", signature ?? "");
             formData.append("is_signature_enabled", "1");
+            if (attachedFileData.length > 0) {
+                const totalAttachments = (attachements ? 1 : 0) + attachedFileData.length;
+                if (totalAttachments > 1) {
+                    toast.error(t('user_profile.attachment_error'), { duration: 3000 })
+                    setLoading(false);
+                    return;
+                }
+                attachedFileData.forEach((file) => {
+                    formData.append("signature", file);
+                });
+                formData.append("remove_signature", "0");
+            } else if (!attachements) {
+                formData.append("remove_signature", "1");
+            } else {
+                formData.append("remove_signature", "0");
+            }
         } else {
             formData.append("is_signature_enabled", "0");
         }
@@ -471,15 +488,6 @@ const MyProfile = () => {
         formData.append("include_signature_in_replies", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_include_signature_enabled", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_signature_quoted", toggleIncludeSignatureEnabled ? "1" : "0");
-        // formData.append("signature", signature);
-        // if (attachements?.file) {
-        //     formData.append("signature", attachements.file);
-        //     formData.append("remove_signature", "0");
-        // } else if (!selectedImage) {
-        //     formData.append("remove_signature", "1");
-        // } else {
-        //     formData.append("remove_signature", "0");
-        // }
 
         try {
             const updated = await updateProfile(formData);
@@ -489,17 +497,16 @@ const MyProfile = () => {
                     ...prev,
                     ...updated,
                 }));
-                
+
                 updateUser({
                     name: `${firstName} ${lastName}`,
                     email: email,
                     timezone: selectedTimeZoneName,
                 });
 
-                toast.success("User Profile Updated", {
-                    duration: 3000,
-                });
+                toast.success(t('user_profile.user_profile_updated'), { duration: 3000 })
                 getLoginApi();
+                setAttachedFileData([]);
             }
         } catch (err: any) {
             const message = err?.response?.data?.message;
@@ -541,14 +548,14 @@ const MyProfile = () => {
 
         // ✅ Validate file type
         if (!allowedTypes.includes(file.type)) {
-            toast.error("Only JPG or PNG files are allowed.", { duration: 3000 });
+            toast.error(t('product_list.validation.image_type'), { duration: 3000 })
             event.target.value = ""; // reset the input
             return;
         }
 
         // ✅ Validate file size (<= 2MB)
         if (file.size > 2 * 1024 * 1024) {
-            toast.error("File size must be under 2MB.", { duration: 3000 });
+            toast.error(t('product_list.validation.image_size'), { duration: 3000 })
             event.target.value = "";
             return;
         }
@@ -660,7 +667,7 @@ const MyProfile = () => {
             if (fileInputRef.current) {
                 fileInputRef.current.value = ""
             }
-            toast.success("Profile removed successfully", { duration: 3000 });
+            toast.success(t('user_profile.profile_removed'), { duration: 3000 })
         } catch (error: any) {
             toast.error(error?.response?.data?.message || "Failed to delete profile picture", { duration: 3000 });
         }
@@ -742,7 +749,7 @@ const MyProfile = () => {
                         <div className="flex flex-col sm:flex-row gap-3">
                             <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white  hover:bg-[#455DE4]">
                                 <Upload className="h-4 w-4" />
-                                {t("user_profile.upload")} 
+                                {t("user_profile.upload")}
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
                             <AlertDialog>  <AlertDialogTrigger asChild>
@@ -877,7 +884,7 @@ const MyProfile = () => {
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                                         !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500 focus-visible:ring-red-200" : " "}`}
                         />
-                        {emailError && 
+                        {emailError &&
                             <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
                                 <AlertCircle className='h-4 w-4' />
                                 {emailError}
@@ -1006,9 +1013,9 @@ const MyProfile = () => {
                                             </SelectItem>
                                         ))
                                     ) : (
-                                    <div className="px-4 py-2 text-sm text-muted-foreground">
-                                        {t("common.no_data_found")}
-                                    </div>
+                                        <div className="px-4 py-2 text-sm text-muted-foreground">
+                                            {t("common.no_data_found")}
+                                        </div>
                                     )}
                                 </div>
                             </SelectContent>
@@ -1071,7 +1078,7 @@ const MyProfile = () => {
                             )}
                         </div>
                     </div>
-                    
+
                     <div className="space-y-2">
                         <Label className="text-sm font-medium">
                             {t("user_profile.label_platform")}
@@ -1121,9 +1128,9 @@ const MyProfile = () => {
                                             </SelectItem>
                                         ))
                                     ) : (
-                                    <div className="px-4 py-2 text-sm text-muted-foreground">
-                                        {t("common.no_data_found")}
-                                    </div>
+                                        <div className="px-4 py-2 text-sm text-muted-foreground">
+                                            {t("common.no_data_found")}
+                                        </div>
                                     )}
                                 </div>
                             </SelectContent>
@@ -1237,9 +1244,9 @@ const MyProfile = () => {
                                             </SelectItem>
                                         ))
                                     ) : (
-                                    <div className="px-4 py-2 text-sm text-muted-foreground">
-                                        {t("common.no_data_found")}
-                                    </div>
+                                        <div className="px-4 py-2 text-sm text-muted-foreground">
+                                            {t("common.no_data_found")}
+                                        </div>
                                     )}
                                 </div>
                             </SelectContent>
@@ -1455,35 +1462,69 @@ const MyProfile = () => {
                                 overflow-y-auto overflow-x-auto
                                 whitespace-pre-wrap break-words
                                 border rounded-md p-2
-                                ${!toggleSignatureEnabled 
-                                ? "bg-gray-100 cursor-not-allowed opacity-60" 
-                                : "bg-white"}
+                                ${!toggleSignatureEnabled
+                                    ? "bg-gray-100 cursor-not-allowed opacity-60"
+                                    : "bg-white"}
                             `}
                             suppressContentEditableWarning
                             data-placeholder={t("user_profile.body_text")}
                         />
-                        {toggleSignatureEnabled && (
-                            <div className="mt-2 flex flex-wrap gap-2">
+                        {/* Attachments Preview Area */}
+                        {((attachements && typeof attachements === 'string' && attachements.length > 0) || attachedFileData.length > 0) && (
+                            <div className="mt-3 flex flex-wrap gap-2 px-1">
+                                {/* Existing saved attachment */}
+                                {attachements && typeof attachements === 'string' && attachements.length > 0 && (
+                                    <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-md px-3 py-1.5 text-sm shadow-sm animate-in fade-in slide-in-from-bottom-1">
+                                        <div className="flex items-center gap-2 text-blue-700">
+                                            <span className="truncate max-w-[180px] font-medium">
+                                                {attachements.split('/').pop()}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-1 ml-1 border-l border-blue-200 pl-2">
+                                            <a
+                                                href={attachements}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="p-1 hover:bg-blue-100 rounded-full transition-colors text-blue-600"
+                                                title="View File"
+                                            >
+                                                <Eye className="h-4 w-4" />
+                                            </a>
+                                            <button
+                                                onClick={() => setAttachements(null)}
+                                                className="p-1 hover:bg-red-100 rounded-full transition-colors text-red-500"
+                                                title="Remove File"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* New unsaved uploads */}
                                 {attachedFileData.map((file, index) => (
-                                <div
-                                    key={index}
-                                    className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
-                                >
-                                    <span className="truncate max-w-[150px]">{file.name}</span>
-                                    <span className="text-gray-500 text-xs">
-                                        ({Math.round(file.size / 1024)} KB)
-                                    </span>
-                                    <button
-                                        onClick={() =>
-                                            setAttachedFileData((prev) =>
-                                            prev.filter((_, i) => i !== index)
-                                            )
-                                        }
-                                        className="ml-1 text-gray-500 hover:text-red-500"
+                                    <div
+                                        key={`new-${index}`}
+                                        className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-md px-3 py-1.5 text-sm shadow-sm animate-in fade-in slide-in-from-bottom-1"
                                     >
-                                    ✕
-                                    </button>
-                                </div>
+                                        <div className="flex items-center gap-2 text-gray-700">
+                                            <span className="truncate max-w-[180px] font-medium">{file.name}</span>
+                                            <span className="text-[10px] text-gray-400">
+                                                ({Math.round(file.size / 1024)} KB)
+                                            </span>
+                                        </div>
+                                        <button
+                                            onClick={() =>
+                                                setAttachedFileData((prev) =>
+                                                    prev.filter((_, i) => i !== index)
+                                                )
+                                            }
+                                            className="ml-1 p-1 hover:bg-gray-200 rounded-full transition-colors text-gray-500 hover:text-red-500 border-l border-gray-200"
+                                            title="Remove"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
+                                    </div>
                                 ))}
                             </div>
                         )}
@@ -1563,5 +1604,6 @@ const MyProfile = () => {
                 </DialogContent>
             </Dialog>
         </>
-    )}
+    )
+}
 export default MyProfile;
