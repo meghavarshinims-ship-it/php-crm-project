@@ -214,7 +214,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
     return (
         <div className='pt-1'>
 
-            <div className="flex justify-start items-start lg:justify-between lg:items-top w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
+            {/* <div className="flex justify-start items-start lg:justify-between lg:items-top w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0"> */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 pb-3 pt-3 gap-3 sm:gap-0">
                 <div className='flex gap-3 flex-wrap'>
                     <div className="relative mr-3 md:mr-0">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
@@ -228,7 +229,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                             // onKeyDown={e => {
                             //     if (e.key === "Enter") handleSearchContact(searchInput)
                             // }}
-                            className="pl-10 pr-4 py-1.5 border border-gray-300 rounded-md w-full sm:w-72"
+                            className="pl-10 pr-4 py-1.5 border border-gray-300 rounded-md w-full sm:w-56 lg:w-72"
                         />
                     </div>
                     <div className='flex gap-1 sm:gap-2'>
@@ -256,7 +257,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                     </div>
                 </div>
                 {/* Right: Icon Buttons */}
-                <div className="flex justify-end items-center gap-1.5 md:gap-3 rctlButtonSvgHeightWidth w-full lg:w-1/2 xl:w-auto flex-wrap lg:justify-end">
+                {/* <div className="flex justify-end items-center gap-1.5 md:gap-3 rctlButtonSvgHeightWidth w-full lg:w-1/2 xl:w-auto flex-wrap lg:justify-end"> */}
+                <div className="flex justify-end items-center gap-1.5 md:gap-3 rctlButtonSvgHeightWidth w-full flex-wrap lg:justify-end pl-3 md:pl-0">
                     {/* <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow bg-[var(--crm-btn-color)]' onClick={handleAddContact}>
                         <svg
                             width="14"

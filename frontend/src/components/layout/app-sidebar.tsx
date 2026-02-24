@@ -183,7 +183,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
               </div>
             </div>
           </Link>
-          {state === 'expanded' && <SidebarTrigger variant='outline' className='scale-125 sm:scale-100' />}
+          {state === 'expanded' && <SidebarTrigger variant='outline' className='scale-125 sm:scale-100 mr-2' />}
         </div>
       </SidebarHeader>
       <SidebarContent>

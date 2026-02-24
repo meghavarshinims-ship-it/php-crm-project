@@ -3499,7 +3499,10 @@
     "all": "Tout",
     "unread": "Non lu",
     "unread_notifcation": "Aucune notification non lue",
-    "no_notification": "Aucune notification pour l'instant"
+    "no_notification": "Aucune notification pour l'instant",
+    "attachment_error": "Une seule pièce jointe est autorisée pour la signature. Veuillez supprimer la pièce jointe existante.",
+    "user_profile_updated": "Profil utilisateur mis à jour",
+    "profile_removed": "Profil supprimé avec succès"
   },
   "reseller_billing": {
     "add_billing": "Ajouter une Facturation",
