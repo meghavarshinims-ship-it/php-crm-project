@@ -1142,9 +1142,9 @@ export function ChatSection({
                                             onClick={() => {
                                                 if (!isWhatsApp) {
                                                     setOpenTwilioPopup(true);
-                                                } else {
-                                                    navigate({ to: `/${identifier}/integrations` });
-                                                }
+                                                  } else {
+                                                      navigate({ to: `/${identifier}/integrations`, search: { highlight: 'whatsapp' } });
+                                                  }
                                             }}
                                         >
                                             {isWhatsApp ? t("contact.details.whatsapp_messanger.connect_whatsapp") : t("inbox.connect_twillo")}
@@ -1170,7 +1170,7 @@ export function ChatSection({
                                     ) : (
                                     <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
-                                            onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                                            onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'whatsapp' } })}
                                         >
                                             {t("contact.details.whatsapp_messanger.connect_whatsapp")}
                                         </Button>
