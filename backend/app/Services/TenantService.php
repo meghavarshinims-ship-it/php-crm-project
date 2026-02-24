@@ -1087,6 +1087,11 @@ public function updateCompany(Company $company, array $companyData): array
     public function switchToTenantDatabase(Company $company): void
     {
         $database = $company->database;
+        if (!$database) {
+            Log::error("Attempted to switch to tenant database for company {$company->identifier} (ID: {$company->id}), but no database configuration was found.");
+            throw new \Exception("Database configuration not found for company {$company->identifier}. Please ensure the tenant workspace is fully set up.");
+        }
+
         $config = $database->getConnectionConfig();
 
         Config::set('database.connections.tenant', $config);
