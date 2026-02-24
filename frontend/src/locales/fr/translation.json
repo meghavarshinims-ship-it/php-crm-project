@@ -651,7 +651,7 @@
     "search_placeholder": "Rechercher des sources...",
     "delete_confirmation": {
       "title": "Supprimer le contact",
-     "msg": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
+      "msg": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
       "multiple_delete": "Êtes-vous sûr de vouloir supprimer",
       "single_contact": "contact",
       "multiple_contact": "contacts",
@@ -3134,7 +3134,10 @@
       "allow_editing_after_copy": "Autoriser l'édition des étapes après la copie",
       "stages_imported_successfully": "{{count}} étapes importées de {{name}}",
       "select_at_least_one_stage": "Veuillez sélectionner au moins une étape à copier",
-      "opportunity_value_non_negative": "Le montant de l'opportunité ne peut pas быть nul"
+      "opportunity_value_non_negative": "Le montant de l'opportunité ne peut pas être nul",
+      "confirm_delete_stage": "Confirmer la suppression",
+      "stage_has_opportunities": "Cette étape contient des opportunités. Souhaitez-vous déplacer ces opportunités vers une autre étape ou continuer la suppression ?",
+      "stage_delete_confirm": "Êtes-vous sûr de vouloir supprimer cette étape ?"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",

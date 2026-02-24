@@ -523,15 +523,18 @@ export const getPipelineColumns = ({
         },
         {
             accessorKey: 'Action',
-            header: () => (
-                <div
-                    className="font-bold text-black cursor-pointer"
-                >
-                    <div className="flex items-center gap-1">
-                        {t("common.action")}
+            header: () => {
+                const permission = usePermissionStore((state) => state.permissions);
+                return (
+                    <div
+                        className="font-bold text-black cursor-pointer"
+                    >
+                        {permission.includes('pipeline.edit') || permission.includes('pipeline.delete') && <div className="flex items-center gap-1">
+                            {t("common.action")}
+                        </div>}
                     </div>
-                </div>
-            ),
+                )
+            },
             cell: ({ row }) => {
                 const pipeline: any = row.original
                 const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
@@ -562,7 +565,7 @@ export const getPipelineColumns = ({
                             refreshData={refreshData}
                         /> */}
 
-                        {permission.includes('opportunities.edit') && (pipeline?.shares?.length == 0) &&
+                        {permission.includes('pipeline.edit') && (pipeline?.shares?.length == 0) &&
                             // <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' onClick={() => { 
                             //     setSelectedPipeline(pipeline.id)
                             //     navigate({to: `/${identifier}/opportunities/edit/pipeline`});
@@ -579,7 +582,7 @@ export const getPipelineColumns = ({
                                 </TooltipContent>
                             </Tooltip>
                         }
-                        {permission.includes('opportunities.delete') && (pipeline?.shares?.length == 0) &&
+                        {permission.includes('pipeline.delete') && (pipeline?.shares?.length == 0) &&
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Trash2
@@ -592,7 +595,7 @@ export const getPipelineColumns = ({
                                 </TooltipContent>
                             </Tooltip>
                         }
-                        {permission.includes('opportunities.edit') &&
+                        {permission.includes('pipeline.edit') &&
                             // <img src={SharePipline} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors'  onClick={()=>{openShareDialog(setOpen)}} />
                             <Tooltip>
                                 <TooltipTrigger asChild>
