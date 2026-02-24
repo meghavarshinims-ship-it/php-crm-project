@@ -655,7 +655,7 @@
     "delete_confirmation": {
       "title": "Eliminar Contacto",
       "msg": "Excluir este contato também removerá todas as oportunidades associadas e dados relacionados. Deseja continuar?",
-      "multiple_delete": "Tem a certeza de que pretende eliminar",
+      "multiple_delete": "Excluir este contato também removerá todas as oportunidades associadas e dados relacionados. Deseja continuar?",
       "single_contact": "contacto",
       "multiple_contact": "contactos",
       "deleting_multiple_contacts": "A eliminar contactos",

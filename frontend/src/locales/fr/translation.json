@@ -652,7 +652,7 @@
     "delete_confirmation": {
       "title": "Supprimer le contact",
      "msg": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
-      "multiple_delete": "Êtes-vous sûr de vouloir supprimer",
+     "multiple_delete": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
       "single_contact": "contact",
       "multiple_contact": "contacts",
       "cancelButton": "Annuler",
@@ -978,7 +978,7 @@
       "delete_confirmation": {
         "title": "Supprimer le contact",
         "msg": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
-        "multiple_delete": "Êtes-vous sûr de vouloir supprimer",
+       "multiple_delete": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
         "single_contact": "contact",
         "multiple_contact": "contacts",
         "deleting_multiple_contacts": "Suppression des contacts",

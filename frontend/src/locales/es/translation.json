@@ -553,7 +553,7 @@
     "delete_confirmation": {
       "title": "Eliminar contacto",
       "msg": "Eliminar este contacto también eliminará todas las oportunidades asociadas y los datos relacionados. ¿Desea continuar?",
-      "multiple_delete": "¿Está seguro de que desea eliminar",
+     "multiple_delete": "Eliminar este contacto también eliminará todas las oportunidades asociadas y los datos relacionados. ¿Desea continuar?",
       "single_contact": "contacto",
       "multiple_contact": "contactos",
       "cancelButton": "Cancelar",
