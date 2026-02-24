@@ -3120,7 +3120,10 @@
       "allow_editing_after_copy": "कॉपी करने के बाद चरणों को संपादित करने की अनुमति दें",
       "stages_imported_successfully": "{{name}} से {{count}} चरण आयात किए गए",
       "select_at_least_one_stage": "कृपया कॉपी करने के लिए कम से कम एक चरण चुनें",
-      "opportunity_value_non_negative": "अवसर का मूल्य निकाल सकता है"
+      "opportunity_value_non_negative": "अवसर का मूल्य निकाल सकता है",
+      "confirm_delete_stage": "हटाने की पुष्टि करें",
+      "stage_has_opportunities": "इस चरण में अवसर हैं। क्या आप इन अवसरों को किसी अन्य चरण में ले जाना चाहेंगे या हटाना जारी रखेंगे?",
+      "stage_delete_confirm": "क्या आप वाकई इस चरण को हटाना चाहते हैं?"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",

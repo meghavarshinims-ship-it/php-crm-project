@@ -74,6 +74,8 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
     const [isFetchingInitialPipelines, setIsFetchingInitialPipelines] = useState(true);
     const [confirmCopyOpen, setConfirmCopyOpen] = useState(false);
+    const [confirmDeleteStageOpen, setConfirmDeleteStageOpen] = useState(false);
+    const [stageToDelete, setStageToDelete] = useState<Stage | null>(null);
     const [originalStages, setOriginalStages] = useState<Stage[]>([]);
 
     const truncate = useCallback(
@@ -335,28 +337,23 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         setStages([...stages, newStage]);
     };
 
-    const handleDeleteStage = async (id: number) => {
-        if (stages.length <= 1) {
-            toast.error("At least one stage is required");
-            return;
-        }
-
-        if (id) {
-            const stageToDelete = stages.find(s => s.id === id);
-            const shouldDeleteFromServer =
-                stageToDelete &&
-                !stageToDelete.isNew &&
-                !(setupMode === 'copy' && allowEditingAfterCopy);
-            if (shouldDeleteFromServer) {
-                setStageDeleteLoading({ stageId: id, loading: true })
-                try {
-                    await deleteStages(id)
-                    setPersistedStageIds(prev => prev.filter(pid => pid !== id));
-                } catch (error) {
-                    console.log(error)
-                } finally {
-                    setStageDeleteLoading({ stageId: 0, loading: false })
-                }
+    const executeDeleteStage = async (id: number) => {
+        const stageToDeleteLocal = stages.find(s => s.id === id);
+        const shouldDeleteFromServer =
+            stageToDeleteLocal &&
+            !stageToDeleteLocal.isNew &&
+            !(setupMode === 'copy' && allowEditingAfterCopy);
+        if (shouldDeleteFromServer) {
+            setStageDeleteLoading({ stageId: id, loading: true })
+            try {
+                await deleteStages(id)
+                setPersistedStageIds(prev => prev.filter(pid => pid !== id));
+            } catch (error) {
+                console.log(error);
+                setStageDeleteLoading({ stageId: 0, loading: false });
+                return;
+            } finally {
+                setStageDeleteLoading({ stageId: 0, loading: false })
             }
         }
 
@@ -373,6 +370,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             delete newErrors[id];
             return newErrors;
         });
+        setStageToDelete(null);
+    };
+
+    const handleDeleteStage = (id: number) => {
+        if (stages.length <= 1) {
+            toast.error("At least one stage is required");
+            return;
+        }
+
+        const stage = stages.find(s => s.id === id);
+        if (stage) {
+            setStageToDelete(stage);
+            setConfirmDeleteStageOpen(true);
+        }
     };
 
     // Drag and drop handlers
@@ -903,6 +914,27 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                 handleConfirm={() => {
                     setConfirmCopyOpen(false);
                     handleSubmit({ skipConfirm: true });
+                }}
+            />
+            <ConfirmDialog
+                open={confirmDeleteStageOpen}
+                onOpenChange={setConfirmDeleteStageOpen}
+                title={t('opportunity.add_opportunity.confirm_delete_stage')}
+                desc={
+                    (stageToDelete?.opportunities_count ?? 0) > 0
+                        ? t('opportunity.add_opportunity.stage_has_opportunities')
+                        : t('opportunity.add_opportunity.stage_delete_confirm')
+                }
+                cancelBtnText={t("common.cancel")}
+                confirmText={t("common.delete", "Delete")}
+                destructive={false}
+                disabled={stageDeleteLoading.loading}
+                isLoading={stageDeleteLoading.loading}
+                handleConfirm={() => {
+                    if (stageToDelete) {
+                        executeDeleteStage(stageToDelete.id);
+                        setConfirmDeleteStageOpen(false);
+                    }
                 }}
             />
         </div>
