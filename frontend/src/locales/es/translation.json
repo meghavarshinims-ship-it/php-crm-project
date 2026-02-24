@@ -2835,6 +2835,7 @@
       "gmail_connection_failed": "Error de conexión con Gmail",
       "outlook_connection_failed": "Error de conexión con Outlook",
       "outlook_title": "Outlook",
+      "emails_not_configured": "Los correos electrónicos no están configurados. ¿Podrías conectar tus cuentas de correo electrónico?",
       "other_accounts": "Otras cuentas",
       "active": "ACTIVO",
       "disconnect": "Desconectar",
