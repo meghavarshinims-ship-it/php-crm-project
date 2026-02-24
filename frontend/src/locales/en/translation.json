@@ -660,8 +660,8 @@
     "filtered_by": "Filtered by {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Delete Contact",
-       "msg": "Deleting this contact will also remove all associated opportunities and related data. Do you want to proceed",
-        "multiple_delete": "Deleting this contact will also remove all associated opportunities and related data. Do you want to proceed",
+      "msg": "Deleting this contact will also remove all associated opportunities and related data. Do you want to proceed",
+      "multiple_delete": "Are you sure you want to delete",
       "single_contact": "contact",
       "multiple_contact": "contacts",
       "deleting_multiple_contacts": "Deleting contacts",
@@ -3194,7 +3194,10 @@
       "copy_replace_desc": "Existing opportunities will be deleted if you replace these stages. Continue?",
       "allow_editing_after_copy": "Allow editing stages after copying",
       "stages_imported_successfully": "Imported {{count}} stages from {{name}}",
-      "select_at_least_one_stage": "Please select at least one stage to copy"
+      "select_at_least_one_stage": "Please select at least one stage to copy",
+      "confirm_delete_stage": "Confirm Delete",
+      "stage_has_opportunities": "This stage contains opportunities. Would you like to move these opportunities to another stage or continue deleting?",
+      "stage_delete_confirm": "Are you sure you want to delete this stage?"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",

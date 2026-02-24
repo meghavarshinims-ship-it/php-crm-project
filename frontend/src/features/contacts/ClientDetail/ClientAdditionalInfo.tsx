@@ -1546,6 +1546,7 @@ type TaskCardProps = {
     isHighlighted?: boolean
     onDelete?: () => void
     onEdit: () => void
+    onClickTask?: () => void
     avatar: string
     description: string
     attachments: any[]
@@ -1584,7 +1585,7 @@ function transformTasks(rawTasks: any[]) {
     }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
 }
 
-function TaskCard({ title, user, date, status, taskId, isHighlighted, onDelete, onEdit, avatar, description, attachments }: TaskCardProps) {
+function TaskCard({ title, user, date, status, taskId, isHighlighted, onDelete, onEdit, onClickTask, avatar, description, attachments }: TaskCardProps) {
     const [expanded, setExpanded] = useState(false)
     const descriptionElement = useRef<HTMLParagraphElement>(null);
 
@@ -1610,14 +1611,18 @@ function TaskCard({ title, user, date, status, taskId, isHighlighted, onDelete, 
 
     const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
 
-   return (
+    return (
         <div
             id={taskId ? `task-${taskId}` : undefined}
             className={cn(
-                "border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4",
-                isHighlighted ? "border-[var(--crm-btn-color)] ring-2 ring-[var(--crm-btn-color)]/40 bg-[var(--crm-btn-color)]/5" : ""
+                "border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4 transition-all",
+                isHighlighted ? "border-[1.5px] border-[var(--crm-btn-color)] shadow-[0_0_0_1px_var(--crm-btn-color)] bg-[var(--crm-btn-color)]/5 mx-[2px] mt-[2px]" : "border-gray-200"
             )}
-            onClick={(e) => { setExpanded(!expanded); e.stopPropagation() }}
+            onClick={(e) => {
+                setExpanded(!expanded);
+                onClickTask?.();
+                e.stopPropagation();
+            }}
         >
             <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                 <div className="flex flex-col gap-2 w-full">
@@ -1676,6 +1681,7 @@ function TaskCard({ title, user, date, status, taskId, isHighlighted, onDelete, 
                 <button className="text-gray-400 self-end sm:self-auto"
                     onClick={(e) => {
                         e.stopPropagation();
+                        onClickTask?.();
                         onEdit();
                     }}
                 >
@@ -1900,7 +1906,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [openDialPopover, setOpenDialPopover] = useState(false);
     const [openNumberListPopover, setOpenNumberListPopover] = useState(false);
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
-  const { identifier } = useParams({ strict: false })
+    const { identifier } = useParams({ strict: false })
     const [emails, setEmails] = useState<any[]>([]);
     const [highlightedTaskId, setHighlightedTaskId] = useState<string | number | null>(null);
     const [searchValues, setSearchValues] = useState<any>({
@@ -2229,11 +2235,24 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         setSelectedNoteId(null);
     };
 
+    const scrollActiveTabToTop = () => {
+        const activeTabContent = document.querySelector('[data-state="active"][role="tabpanel"]');
+        if (activeTabContent) {
+            // Scroll the content to top
+            activeTabContent.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    };
+
     const handleEditTask = async (task: any) => {
         try {
             setFetchingUpdatedTask(true)
             setEditMode(true)
             setShowCreationModel(true)
+
+            setTimeout(() => scrollActiveTabToTop(), 50);
 
             const res = await axios.get(`/tasks/${task.id}`)
             setSelectedTask(res.data.data)
@@ -2259,39 +2278,25 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     React.useEffect(() => {
         if (!highlightedTaskId || activeTab !== 'task') return;
 
-        const targetId = `task-${highlightedTaskId}`;
-        let cancelled = false;
-        let timeoutId: ReturnType<typeof setTimeout> | null = null;
-
         const scrollToTarget = () => {
-            if (cancelled) return;
-            const target = document.getElementById(targetId);
-            if (!target) return;
-
-            const container = scrollContainerRef.current;
-            if (container) {
-                const containerRect = container.getBoundingClientRect();
-                const targetRect = target.getBoundingClientRect();
-                const offsetTop = targetRect.top - containerRect.top + container.scrollTop;
-                const scrollTop = Math.max(
-                    0,
-                    offsetTop - container.clientHeight / 2 + targetRect.height / 2
-                );
-                container.scrollTo({ top: scrollTop, behavior: 'smooth' });
-            } else {
+            const target = document.getElementById(`task-${highlightedTaskId}`);
+            if (target) {
                 target.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         };
 
-        const rafId = requestAnimationFrame(() => {
-            scrollToTarget();
-            timeoutId = setTimeout(scrollToTarget, 150);
-        });
+        // Try scrolling immediately
+        scrollToTarget();
+
+        // Try again after short delays to account for rendering/layout shifts
+        const timeoutId1 = setTimeout(scrollToTarget, 100);
+        const timeoutId2 = setTimeout(scrollToTarget, 500);
+        const timeoutId3 = setTimeout(scrollToTarget, 1000);
 
         return () => {
-            cancelled = true;
-            if (timeoutId) clearTimeout(timeoutId);
-            cancelAnimationFrame(rafId);
+            clearTimeout(timeoutId1);
+            clearTimeout(timeoutId2);
+            clearTimeout(timeoutId3);
         };
     }, [highlightedTaskId, activeTab, tasks]);
 
@@ -2307,21 +2312,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         return <ClientAdditionalInfoSkeleton />
     }
 
-    const scrollActiveTabToTop = () => {
-        const activeTabContent = document.querySelector('[data-state="active"][role="tabpanel"]');
-        if (activeTabContent) {
-            // Scroll the content to top
-            activeTabContent.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        }
-    };
+
 
     return (
         <div className="rounded-xl border p-3 h-[calc(100vh-99px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
+                setHighlightedTaskId(null);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);
                 if (value === "chat") {
                     handleSelectText();
@@ -2751,6 +2748,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             setOpenConfirmDeleteTask(true)
                                         }}
                                         onEdit={() => handleEditTask(task)}
+                                        onClickTask={() => setHighlightedTaskId(null)}
                                         avatar={profileData?.profileUrl}
                                         description={task.description}
                                         attachments={task.attachments}
