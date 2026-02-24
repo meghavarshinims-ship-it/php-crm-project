@@ -17,7 +17,6 @@ class DatabaseSeeder extends Seeder
             HomeRequirementSeeder::class,
             //DefaultEmailTemplatePartsSeeder::class,
             PermissionsSeeder::class,
-            AdditionalPermissionsSeeder::class,
             CompanyPermissionsSeeder::class,
             LanguageSeeder::class,
             OpportunityStatusSeeder::class,
