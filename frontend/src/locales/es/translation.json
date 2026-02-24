@@ -2059,7 +2059,10 @@
       "allow_editing_after_copy": "Permitir editar las etapas después de copiar",
       "stages_imported_successfully": "Importadas {{count}} etapas de {{name}}",
       "select_at_least_one_stage": "Por favor, selecciona al menos una etapa para copiar",
-      "opportunity_value_non_negative": "El valor de la oportunidad no puede ser negativo"
+      "opportunity_value_non_negative": "El valor de la oportunidad no puede ser negativo",
+      "confirm_delete_stage": "Confirmar eliminación",
+      "stage_has_opportunities": "Esta etapa contiene oportunidades. ¿Desea mover estas oportunidades a otra etapa o continuar con la eliminación?",
+      "stage_delete_confirm": "¿Está seguro de que desea eliminar esta etapa?"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
@@ -2832,6 +2835,7 @@
       "gmail_connection_failed": "Error de conexión con Gmail",
       "outlook_connection_failed": "Error de conexión con Outlook",
       "outlook_title": "Outlook",
+      "emails_not_configured": "Los correos electrónicos no están configurados. ¿Podrías conectar tus cuentas de correo electrónico?",
       "other_accounts": "Otras cuentas",
       "active": "ACTIVO",
       "disconnect": "Desconectar",

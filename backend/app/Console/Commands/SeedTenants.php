@@ -21,9 +21,13 @@ class SeedTenants extends Command
 
         $tenants = $tenantOption
             ? Company::where('id', $tenantOption)->orWhere('identifier', $tenantOption)->get()
-            : Company::all();
+            : Company::whereNotNull('database_name')->get();
 
         foreach ($tenants as $company) {
+            if (!$company->database) {
+                $this->warn("Skipping tenant: {$company->identifier} - No database record found.");
+                continue;
+            }
             $this->info("Seeding for tenant: {$company->identifier}");
             try {
                 \DB::purge('tenant');

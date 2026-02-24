@@ -2283,6 +2283,7 @@
       "gmail_connection_failed": "Falha na ligação ao Gmail",
       "outlook_connection_failed": "Falha na ligação ao Outlook",
       "outlook_title": "Outlook",
+      "emails_not_configured": "Os e-mails não estão configurados. Você poderia, por favor, conectar suas contas de e-mail?",
       "other_accounts": "Outras Contas",
       "active": "ATIVO",
       "disconnect": "Desligar",
@@ -3158,7 +3159,10 @@
       "allow_editing_after_copy": "Permitir a edição dos estágios após a cópia",
       "stages_imported_successfully": "Importados {{count}} estágios de {{name}}",
       "select_at_least_one_stage": "Por favor, selecione pelo menos um estágio para copiar",
-      "opportunity_value_non_negative": "O valor da oportunidade nao pode ser negativo"
+      "opportunity_value_non_negative": "O valor da oportunidade nao pode ser negativo",
+      "confirm_delete_stage": "Confirmar Exclusão",
+      "stage_has_opportunities": "Esta etapa contém oportunidades. Você gostaria de mover estas oportunidades para outra etapa ou continuar com a exclusão?",
+      "stage_delete_confirm": "Tem certeza de que deseja excluir esta etapa?"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por ficheiro",
