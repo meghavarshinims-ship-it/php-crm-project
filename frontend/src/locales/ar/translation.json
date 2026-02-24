@@ -3697,7 +3697,10 @@
     "all": "الكل",
     "unread": "غير مقروء",
     "unread_notifcation": "لا توجد إشعارات غير مقروءة",
-    "no_notification": "لا توجد إشعارات حتى الآن"
+    "no_notification": "لا توجد إشعارات حتى الآن",
+    "attachment_error": "يُسمح بمرفق واحد فقط للتوقيع. يُرجى إزالة المرفق الحالي.",
+    "user_profile_updated": "تم تحديث ملف تعريف المستخدم",
+    "profile_removed": "تمت إزالة الملف الشخصي بنجاح"
   },
   "reseller_billing": {
     "add_billing": "إضافة فاتورة",

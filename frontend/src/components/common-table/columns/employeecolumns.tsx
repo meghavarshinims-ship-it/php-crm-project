@@ -40,7 +40,7 @@ export const getEmployeeColumns = ({
 
     return [
         {
-            accessorKey: 'name',
+            accessorKey: 'Employee name',
             header: () => (
                 <div className="pl-2 font-semibold w-[200px]">{t('common.name')}</div>
             ),

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export const getSuperAdmindetils = async (): Promise<any> => {
-    const { data } = await axios.get<{ data: any }>(`/business-profile-list`);
+    const { data } = await axios.get<{ data: any }>(`/business-profile`);
     return data.data;
 };
 
