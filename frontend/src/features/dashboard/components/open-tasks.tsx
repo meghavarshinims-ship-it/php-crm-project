@@ -107,16 +107,16 @@ export function OpenTasks({ filter }: OpenTasksProps) {
                 // Determine priority text
                 const priority = (task.priority || 'medium').toLowerCase();
                 // let priorityBg = 'bg-orange-100';
-                let priorityText = 'text-orange-500';
+                let priorityText = 'text-[#FFA500]';
                 let displayPriority = 'Medium';
 
                 if (priority === 'low') {
                   // priorityBg = 'bg-yellow-100';
-                  priorityText = 'text-yellow-500';
+                  priorityText = 'text-[#00FF00]';
                   displayPriority = 'Low';
                 } else if (priority === 'high') {
                   // priorityBg = 'bg-red-100';
-                  priorityText = 'text-red-500';
+                  priorityText = 'text-[#FF0000]';
                   displayPriority = 'High';
                 }
 
