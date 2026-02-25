@@ -52,8 +52,6 @@ import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search';
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api';
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
-import { useOpportunitiesStore } from '@/stores/opportunitiesStore';
 // import { getUserLocation } from '@/api/Employee';
 
 // Skeleton Component
@@ -146,9 +144,6 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
     const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
-    const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
-    const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const country = null;
     const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in');
 
@@ -1093,12 +1088,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <div className='flex items-center justify-between'>
                 <p className='px-2 sm:px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
-                <AddOpportunityDialog
+                {/* <AddOpportunityDialog
                     open={isAddDialogOpen}
                     onOpenChange={setIsAddDialogOpen}
                     pipeline={pipelineData.find((pipeline: any) => pipeline.id == selectedPipeline)}
                     isFromContact={true}
-                />
+                    hideBtn={false}
+                /> */}
             </div>
 
             {/* Contact Header */}
