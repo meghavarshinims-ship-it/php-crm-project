@@ -8,8 +8,11 @@ import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
 import { Main } from '@/components/layout/main'
 import { ThemeSwitch } from '@/components/theme-switch'
 
+import NotFoundError from '@/features/errors/not-found-error'
+
 export const Route = createFileRoute('/$identifier/clerk')({
   component: RouteComponent,
+  notFoundComponent: NotFoundError,
 })
 
 // Import your Publishable Key
