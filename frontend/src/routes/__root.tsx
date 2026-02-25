@@ -4,6 +4,7 @@ import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 // import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { Toaster } from '@/components/ui/sonner'
 import { NavigationProgress } from '@/components/navigation-progress'
+import { SearchProvider } from '@/context/search-context'
 import GeneralError from '@/features/errors/general-error'
 import NotFoundError from '@/features/errors/not-found-error'
 
@@ -12,7 +13,7 @@ export const Route = createRootRouteWithContext<{
 }>()({
   component: () => {
     return (
-      <>
+      <SearchProvider>
         <NavigationProgress />
         <Outlet />
         <Toaster duration={50000} />
@@ -22,7 +23,7 @@ export const Route = createRootRouteWithContext<{
             <TanStackRouterDevtools position='bottom-right' /> */}
           </>
         )}
-      </>
+      </SearchProvider>
     )
   },
   notFoundComponent: NotFoundError,
