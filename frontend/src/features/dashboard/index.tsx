@@ -1316,11 +1316,11 @@ export default function Dashboard() {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 mb-4">
             {/* Card 1 */}
-            <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader className="px-4 sm:px-6 flex flex-row items-center justify-between pb-2 space-y-0">
+            <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3'>
+              <CardHeader className="px-4 sm:px-6 flex flex-row items-start justify-between pb-2 space-y-0">
                 <CardTitle className='text-slate-500'>{t("dashboard.openTasks")}</CardTitle>
                 <Select value={taskFilter} onValueChange={setTaskFilter}>
-                  <SelectTrigger className="w-[120px] h-8 text-xs">
+                  <SelectTrigger className="w-[120px] data-[size=default]:h-[28px] text-xs">
                     <SelectValue placeholder="Select" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1330,7 +1330,7 @@ export default function Dashboard() {
                   </SelectContent>
                 </Select>
               </CardHeader>
-              <CardContent className="max-h-[350px] overflow-auto px-4 sm:px-6">
+              <CardContent className="max-h-[350px] overflow-auto px-4">
                 <OpenTasks filter={taskFilter} />
               </CardContent>
             </Card>

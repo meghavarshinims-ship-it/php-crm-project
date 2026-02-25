@@ -58,12 +58,16 @@ export function AddOpportunityDialog({
   open,
   onOpenChange,
   isFromContact = false,
+  contactId,
+  hideBtn = true
 }: {
   pipeline?: Pipeline
   stageId?: string | number
   open: boolean
   onOpenChange: (open: boolean) => void
   isFromContact?: boolean
+  contactId?: string | number
+  hideBtn?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -209,6 +213,19 @@ export function AddOpportunityDialog({
     }
   }
 
+  const fillContactDetails = async (cid: string) => {
+    try {
+      const contact = await getContactById(parseInt(cid, 10))
+      setValue('email', contact.email || '')
+      setValue('phone_no', contact.phone_no || '')
+      // Also update the fields in custom_fields if they exist
+      setValue('custom_fields.primaryEmail' as any, contact.email || '')
+      setValue('custom_fields.phone_no' as any, contact.phone_no || '')
+    } catch (error) {
+      console.error('Failed to fill contact details', error)
+    }
+  }
+
   const pipline_id = watch('pipline_id')
   useEffect(() => {
     if (pipline_id) {
@@ -227,8 +244,13 @@ export function AddOpportunityDialog({
       } else if (selectedPipelineId) {
         setValue('pipline_id', selectedPipelineId.toString())
       }
+
+      if (isFromContact && contactId) {
+        setValue('contact_id', contactId.toString())
+        fillContactDetails(contactId.toString())
+      }
     }
-  }, [open, stageId, pipeline, selectedPipelineId, setValue, reset])
+  }, [open, stageId, pipeline, selectedPipelineId, setValue, reset, isFromContact, contactId])
 
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
     if (dynamicOptions[fieldKey]) return
@@ -358,7 +380,9 @@ export function AddOpportunityDialog({
       queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] })
       onOpenChange(false)
       reset()
-      navigate({ to: `/${identifier}/opportunities` })
+      if (!isFromContact) {
+        navigate({ to: `/${identifier}/opportunities` })
+      }
     } catch (error: any) {
       toast.error(error.response?.data?.message || t("opportunity.add_opportunity.opportunity_add_error"), { duration: 3000 })
     } finally {
@@ -385,20 +409,12 @@ export function AddOpportunityDialog({
               value={value}
               onValueChange={async (val) => {
                 onChange(val)
-                try {
-                  const contact = await getContactById(parseInt(val, 10))
-                  setValue('email', contact.email || '')
-                  setValue('phone_no', contact.phone_no || '')
-                  // Also update the fields in custom_fields if they exist
-                  setValue('custom_fields.primaryEmail' as any, contact.email || '')
-                  setValue('custom_fields.phone_no' as any, contact.phone_no || '')
-                } catch (error) {
-                  console.error('Failed to fill contact details', error)
-                }
+                fillContactDetails(val)
               }}
               errorMessage={error?.message}
               allowAdd={true}
               required={isRequired}
+              disabled={isFromContact}
             />
           )}
         />
@@ -784,7 +800,7 @@ export function AddOpportunityDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {permission.includes('opportunities.add') && (
-        <DialogTrigger asChild>
+        hideBtn ? null : <DialogTrigger asChild>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>

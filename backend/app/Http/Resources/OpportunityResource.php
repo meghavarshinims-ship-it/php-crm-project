@@ -54,7 +54,7 @@ class OpportunityResource extends JsonResource
                 ] : null,
                 "contact" => $this->contact ? [
                     "first_name" => $this->contact->first_name,
-                   // "last_name" => $this->contact->last_name,
+                   "last_name" => $this->contact->last_name,
                 ] : null,
     
                 "last_status_changed_at_formatted_date" => $this->last_status_changed_at
@@ -71,6 +71,8 @@ class OpportunityResource extends JsonResource
                 "updated_at_formatted_date" => $this->updated_at
                     ? $this->updated_at
                     : null,
+                    "pipline_id" => $this->pipline_id,
+                    'phone_no' => $this->phone_no,
 
               
               

@@ -100,6 +100,7 @@
     "select_date_range": "Select date range",
     "placeholder_employee": "Select Employee",
     "clear": "Clear",
+    "filters": "Filters",
     "label_export": "Export",
     "label_excel": "Excel",
     "search_placeholder": "Search...",
@@ -124,6 +125,9 @@
     "tasks": "Tasks",
     "whatsapp": "WhatsApp",
     "appointments": "Appointments",
+    "notifications": "Notifications",
+    "shopify_account_not_configured": "Your Shopify account was not configured.",
+    "connect_your_shopify": "Could you please connect your shopify account",
     "buyer": "Buyer",
     "male": "Male",
     "female": "Female",
@@ -168,6 +172,8 @@
     "to_do": "To Do",
     "inprogress": "In Progress",
     "done": "Done",
+    "not_started": "Not Started",
+    "on_hold": "On Hold",
     "select_status": "Select Status",
     "priority": "Priority",
     "select_priority": "Select Priority",
@@ -188,6 +194,19 @@
     "dial_now": "Dial Now",
     "start_chart": "Start Chart",
     "compose": "Compose",
+    "loading_chats": "Loading chats...",
+    "preview": "Preview",
+    "unsupported_video": "Your browser does not support the video tag.",
+    "view_pdf": "View PDF",
+    "location_preview": "Location Preview",
+    "no_preview_available": "No Preview Available",
+    "template": "TEMPLATE",
+    "configure_twilio": "Please configure Twilio",
+    "configure_whatsapp": "Please configure WhatsApp",
+    "upload_from_device": "Upload from Device",
+    "collapse_content": "Collapse content",
+    "expand_content": "Expand content",
+    "template_message": "Template message",
     "add_note": "Add Note",
     "add_task": "Add Task",
     "failed_to_save_task": "Failed To Save Task",
@@ -313,6 +332,11 @@
     "start_typing": "Start typing...",
     "attachments": "Attachments",
     "primary_no": "Primary No",
+    "secondary_no": "Secondary No",
+    "you": "You",
+    "recording": "Recording",
+    "duration": "Duration",
+    "dnd": "DND",
     "list_view": "List View",
     "grid_view": "Grid View",
     "address": "Address",
@@ -483,7 +507,11 @@
     },
     "today": "Today",
     "overdue": "Overdue",
-    "upcoming": "Upcoming"
+    "upcoming": "Upcoming",
+    "openTasksTable": {
+      "subject": "Subject",
+      "dueDate": "Due Date"
+    }
   },
   "menu": {
     "main_menu": "Main Menu",
@@ -785,7 +813,9 @@
         "no_number": "No Number",
         "call_disconnected": "Call has been disconnected",
         "call_log_delete_success": "Call log deleted successfully",
-        "call_log_delete_failed": "Failed to delete call log"
+        "call_log_delete_failed": "Failed to delete call log",
+        "delete_title": "Delete call log",
+        "delete_confirmation": "Are you sure you want to delete this call log?"
       },
       "sms": {
         "title": "Text",
@@ -890,7 +920,9 @@
         "only_support": "Only support .jpg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files",
         "uploading": "Uploading",
         "add_document": "Add Document(s)",
-        "delete_success": "Document deleted successfully"
+        "delete_success": "Document deleted successfully",
+        "delete_title": "Delete Document",
+        "delete_confirmation": "Are you sure you want to delete this document?"
       },
       "activities": {
         "heading": "Recent Activities"
@@ -1100,12 +1132,15 @@
       "invalid_email": "Please enter a valid {{label}}.",
       "email_duplicate": "Primary and secondary email must be different.",
       "invalid_phone": "Please enter a valid {{label}}.",
-      "password_no_space": "Spaces are not allowed in the password.",
-      "password_min": "Password must be at least 8 characters long.",
-      "password_upper": "Password must include at least one uppercase letter.",
-      "password_lower": "Password must include at least one lowercase letter.",
-      "password_number": "Password must include at least one number.",
-      "password_special": "Password must include at least one special character."
+      "password_no_space": "Spaces are not allowed in the password",
+      "password_min": "Password must be at least 8 characters long",
+      "password_length": "Password must be 8 to 15 characters long",
+      "password_upper": "Password must include at least one uppercase letter",
+      "password_lower": "Password must include at least one lowercase letter",
+      "password_number": "Password must include at least one number",
+      "password_special": "Password must include at least one special character",
+      "password_lower_upper_special": "Password should contain upper case, lower case and a special character",
+      "password_match": "Confirm password must match new password"
     }
   },
   "calendar": {
@@ -3075,6 +3110,8 @@
     "capital_folder_name": "Folder name can only contain letters, numbers, and spaces"
   },
   "opportunity": {
+    "pipeline_stage": "Pipeline Stage",
+    "view_activity_log": "View Activity Log",
     "header_opportunity": "Opportunities",
     "loading_users": "Loading users...",
     "delete_pipeline": " Delete Pipeline",
@@ -3176,6 +3213,8 @@
       "import": "Import",
       "filters": "Filters",
       "no_opportunities_found": "No opportunities found",
+      "no_opportunities_description": "Add opportunities to track your pipeline.",
+      "add_opportunity_title": "Add Opportunity",
       "filter": "Filtered opportunities exported as CSV",
       "opportunity_added_successfully": "Opportunity added successfully",
       "opportunity_add_error": "Failed to add opportunity",
@@ -3455,7 +3494,7 @@
     "placeholder_first_name": "Enter First Name",
     "last_name": "Last Name",
     "placeholder_last_name": "Enter Last Name",
-    "account_detail": "Account Detail",
+    "account_detail": "Account Details",
     "label_email": "Email",
     "placeholder_email": "Enter Email",
     "label_mobile": "Mobile Number",
@@ -3463,7 +3502,7 @@
     "placeholder_mobile_required": "Enter a valid 10-digit Mobile Number",
     "label_phone": "Telephone Number",
     "placeholder_phone": "Enter Telephone Number",
-    "language_and_event_detail": "Language and Event Detail",
+    "language_and_event_detail": "Language and Event Details",
     "calendar": "Calendar",
     "placeholder_calendar": "Search or Select Calendar",
     "label_platform": "Platform Language",
@@ -4352,9 +4391,13 @@
     "validation": {
       "imap_username_required": "IMAP Username is required",
       "imap_password_required": "IMAP Password is required",
-      "first_name_required": "First Name is required",
-      "last_name_required": "Last Name is required",
+      "first_name_required": "First name is required",
+      "last_name_required": "Last name is required",
       "invalid_email": "Please enter a valid email address",
+      "first_name_alphabetic_characters": "First name should contain only alphabetic characters",
+      "first_name_50_characters": "First name cannot exceed 50 characters",
+      "last_name_alphabetic_characters": "Last name should contain only alphabetic characters",
+      "last_name_50_characters": "Last name cannot exceed 50 characters",
       "imap_host_required": "IMAP Host is required",
       "imap_port_required": "IMAP Port is required",
       "smtp_host_required": "SMTP Host is required",

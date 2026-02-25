@@ -3,6 +3,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useRouter, useLocation, useParams } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
+import NotFoundError from '@/features/errors/not-found-error'
 
 interface AuthGuardProps {
   children: ReactNode
@@ -153,6 +154,12 @@ export function AuthGuard({
         </div>
       </div>
     )
+  }
+
+  // Check for identifier mismatch (manual tenant change in URL)
+  if (requireAuth && isAuthenticated && company?.identifier && identifier && identifier !== company.identifier) {
+    console.log('[AuthGuard] Identifier mismatch:', { url: identifier, auth: company.identifier })
+    return <NotFoundError />
   }
 
   // For protected routes - check both stored token and auth state
