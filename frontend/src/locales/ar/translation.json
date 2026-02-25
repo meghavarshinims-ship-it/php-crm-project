@@ -99,6 +99,7 @@
     "select_date_range": "اختر نطاق التاريخ",
     "placeholder_employee": "اختر الموظف",
     "clear": "مسح",
+    "filters": "الفلاتر",
     "label_export": "تصدير",
     "label_excel": "إكسل",
     "search_placeholder": "بحث...",
@@ -169,6 +170,8 @@
     "to_do": "للقيام به",
     "inprogress": "قيد التنفيذ",
     "done": "منجز",
+    "not_started": "لم يبدأ",
+    "on_hold": "قيد الانتظار",
     "select_status": "اختر الحالة",
     "priority": "الأولوية",
     "select_priority": "اختر الأولوية",
@@ -189,6 +192,19 @@
     "dial_now": "اتصل الآن",
     "start_chart": "ابدأ الرسم البياني",
     "compose": "إنشاء",
+    "loading_chats": "جاري تحميل الدردشات...",
+    "preview": "معاينة",
+    "unsupported_video": "متصفحك لا يدعم علامة الفيديو.",
+    "view_pdf": "عرض ملف PDF",
+    "location_preview": "معاينة الموقع",
+    "no_preview_available": "لا توجد معاينة متاحة",
+    "template": "قالب",
+    "configure_twilio": "يرجى تكوين تويليو",
+    "configure_whatsapp": "يرجى تكوين واتساب",
+    "upload_from_device": "تحميل من الجهاز",
+    "collapse_content": "طي المحتوى",
+    "expand_content": "توسيع المحتوى",
+    "template_message": "رسالة القالب",
     "add_note": "إضافة ملاحظة",
     "add_task": "إضافة مهمة",
     "failed_to_save_task": "فشل حفظ المهمة",
@@ -299,6 +315,11 @@
     "bcc": "نسخة مخفية",
     "reply_send_success": "تم إرسال الرد بنجاح!",
     "reply_all": "الرد على الكل",
+    "secondary_no": "رقم ثانوي",
+    "you": "أنت",
+    "recording": "تسجيل",
+    "duration": "المدة",
+    "dnd": "عدم الإزعاج",
     "delete_mail_log": "حذف سجل البريد",
     "delete_mail_log_confirmation": "هل أنت متأكد أنك تريد حذف سجل البريد هذا؟",
     "excel_dowload_success": "تم تنزيل ملف إكسل بنجاح!",
@@ -495,7 +516,11 @@
     },
     "today": "اليوم",
     "overdue": "متأخر",
-    "upcoming": "القادمة"
+    "upcoming": "القادمة",
+    "openTasksTable": {
+      "subject": "الموضوع",
+      "dueDate": "تاريخ الاستحقاق"
+    }
   },
   "menu": {
     "main_menu": "القائمة الرئيسية",
@@ -785,9 +810,11 @@
         "dial_button": "اتصل الآن",
         "connect_twilio": "ربط تويليو",
         "no_number": "لا يوجد رقم",
-        "call_disconnected": "تم إنهاء المكالمة",
+        "call_disconnected": "تم فصل المكالمة",
         "call_log_delete_success": "تم حذف سجل المكالمة بنجاح",
-        "call_log_delete_failed": "فشل حذف سجل المكالمة"
+        "call_log_delete_failed": "فشل حذف سجل المكالمة",
+        "delete_title": "حذف سجل المكالمات",
+        "delete_confirmation": "هل أنت متأكد من حذف سجل المكالمات هذا؟"
       },
       "sms": {
         "title": "رسالة",
@@ -886,7 +913,9 @@
         "only_support": "يدعم فقط ملفات .jpg, .png, .svg, .pdf, .doc, .docx, .csv و .zip",
         "uploading": "جارٍ التحميل...",
         "add_document": "إضافة المستند",
-        "delete_success": "تم حذف المستند بنجاح"
+        "delete_success": "تم حذف المستند بنجاح",
+        "delete_title": "حذف المستند",
+        "delete_confirmation": "هل أنت متأكد من حذف هذا المستند؟"
       },
       "activities": {
         "heading": "الأنشطة الأخيرة"
@@ -3239,6 +3268,8 @@
     "capital_folder_name": "يمكن أن يحتوي اسم المجلد على أحرف وأرقام ومسافات فقط"
   },
   "opportunity": {
+    "pipeline_stage": "مرحلة خط الأنابيب",
+    "view_activity_log": "عرض سجل النشاط",
     "header_opportunity": "الفرصة",
     "delete_pipeline": "حذف خط الأنابيب",
     "alert_pipeline": "هل أنت متأكد أنك تريد حذف خط الأنابيب؟",
@@ -3356,7 +3387,9 @@
       "select_at_least_one_stage": "يرجى اختيار مرحلة واحدة على الأقل لنسخها",
       "confirm_delete_stage": "تأكيد الحذف",
       "stage_has_opportunities": "تحتوي هذه المرحلة على فرص. هل ترغب في نقل هذه الفرص إلى مرحلة أخرى أو المتابعة في الحذف؟",
-      "stage_delete_confirm": "هل أنت متأكد من رغبتك في حذف هذه المرحلة؟"
+      "stage_delete_confirm": "هل أنت متأكد من رغبتك في حذف هذه المرحلة؟",
+      "no_opportunities_description": "اضافة فرص لتتابع مسارك.",
+      "add_opportunity_title": "اضافة فرصة"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",

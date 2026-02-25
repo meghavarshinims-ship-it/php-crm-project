@@ -98,6 +98,7 @@
     "select_date_range": "तिथि सीमा चुनें",
     "placeholder_employee": "कर्मचारी चुनें",
     "clear": "साफ़ करें",
+    "filters": "फ़िल्टर",
     "label_export": "निर्यात",
     "label_excel": "एक्सेल",
     "search_placeholder": "खोजें...",
@@ -169,6 +170,8 @@
     "inprogress": "प्रगति में",
     "in_progress": "प्रगति में",
     "done": "पूर्ण",
+    "not_started": "शुरू नहीं हुआ",
+    "on_hold": "रोका गया",
     "select_status": "स्थिति चुनें",
     "priority": "प्राथमिकता",
     "select_priority": "प्राथमिकता चुनें",
@@ -189,6 +192,19 @@
     "dial_now": "अभी कॉल करें",
     "start_chart": "चार्ट शुरू करें",
     "compose": "लिखें",
+    "loading_chats": "चैट लोड हो रहे हैं...",
+    "preview": "पूर्वावलोकन",
+    "unsupported_video": "आपका ब्राउज़र वीडियो टैग का समर्थन नहीं करता है।",
+    "view_pdf": "पीडीएफ देखें",
+    "location_preview": "स्थान पूर्वावलोकन",
+    "no_preview_available": "कोई पूर्वावलोकन उपलब्ध नहीं",
+    "template": "टेम्प्लेट",
+    "configure_twilio": "कृपया ट्विलियो कॉन्फ़िगर करें",
+    "configure_whatsapp": "कृपया व्हाट्सएप कॉन्फ़िगर करें",
+    "upload_from_device": "डिवाइस से अपलोड करें",
+    "collapse_content": "सामग्री को सिकोड़ें",
+    "expand_content": "सामग्री का विस्तार करें",
+    "template_message": "टेम्प्लेट संदेश",
     "add_note": "नोट जोड़ें",
     "add_task": "कार्य जोड़ें",
     "failed_to_save_task": "कार्य सहेजने में विफल",
@@ -299,6 +315,11 @@
     "bcc": "गुप्त प्रतिलिपि",
     "reply_send_success": "उत्तर सफलतापूर्वक भेजा गया!",
     "reply_all": "सभी को उत्तर दें",
+    "secondary_no": "द्वितीयक नंबर",
+    "you": "आप",
+    "recording": "रिकॉर्डिंग",
+    "duration": "अवधि",
+    "dnd": "डीएनडी",
     "delete_mail_log": "मेल लॉग हटाएँ",
     "delete_mail_log_confirmation": "क्या आप वाकई इस मेल लॉग को हटाना चाहते हैं?",
     "excel_dowload_success": "एक्सेल सफलतापूर्वक डाउनलोड हो गया!",
@@ -496,7 +517,11 @@
     },
     "today": "आज",
     "overdue": "अतिदेय",
-    "upcoming": "आगामी"
+    "upcoming": "आगामी",
+    "openTasksTable": {
+      "subject": "विषय",
+      "dueDate": "नियत तारीख"
+    }
   },
   "menu": {
     "main_menu": "मुख्य मेनू",
@@ -795,7 +820,9 @@
         "no_number": "कोई नंबर नहीं",
         "call_disconnected": "कॉल डिस्कनेक्ट हो गई है",
         "call_log_delete_success": "कॉल लॉग सफलतापूर्वक हटाया गया",
-        "call_log_delete_failed": "कॉल लॉग हटाने में विफल"
+        "call_log_delete_failed": "कॉल लॉग हटाने में विफल",
+        "delete_title": "कॉल लॉग हटाएं",
+        "delete_confirmation": "क्या आप वाकई इस कॉल लॉग को हटाना चाहते हैं?"
       },
       "sms": {
         "title": "टेक्स्ट",
@@ -898,7 +925,9 @@
         "only_support": "केवल .jpg, .png, .svg, .pdf, .doc, .docx, .csv और .zip फाइलें समर्थित हैं",
         "uploading": "अपलोड हो रहा है",
         "add_document": "दस्तावेज़ जोड़ें",
-        "delete_success": "फाइल सफलतापूर्वक हटा दिया गया है"
+        "delete_success": "फाइल सफलतापूर्वक हटा दिया गया है",
+        "delete_title": "दस्तावेज़ हटाएं",
+        "delete_confirmation": "क्या आप वाकई इस दस्तावेज़ को हटाना चाहते हैं?"
       },
       "activities": {
         "heading": "हाल की गतिविधियाँ"
@@ -3010,6 +3039,8 @@
     "capital_folder_name": "फ़ोल्डर नाम में केवल अक्षर, संख्याएं और रिक्त स्थान हो सकते हैं"
   },
   "opportunity": {
+    "pipeline_stage": "पाइपलाइन स्टेज",
+    "view_activity_log": "अक्टिविटी लॉग देखें",
     "header_opportunity": "अवसर",
     "delete_pipeline": "पाइपलाइन हटाएं",
     "alert_pipeline": "क्या आप वाकई इस पाइपलाइन को हटाना चाहते हैं?",
@@ -3127,7 +3158,9 @@
       "opportunity_value_non_negative": "अवसर का मूल्य निकाल सकता है",
       "confirm_delete_stage": "हटाने की पुष्टि करें",
       "stage_has_opportunities": "इस चरण में अवसर हैं। क्या आप इन अवसरों को किसी अन्य चरण में ले जाना चाहेंगे या हटाना जारी रखेंगे?",
-      "stage_delete_confirm": "क्या आप वाकई इस चरण को हटाना चाहते हैं?"
+      "stage_delete_confirm": "क्या आप वाकई इस चरण को हटाना चाहते हैं?",
+      "add_opportunity_title": "अवसर जोड़ें",
+      "no_opportunities_description": "अवसर जोड़ने के लिए कृपया चरणों में कॉलेज खोलें।"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",

@@ -3,7 +3,7 @@ import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
 import { X } from 'lucide-react';
-import { useParams } from '@tanstack/react-router';
+import { useParams, useSearch } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
 import { Header } from '@/components/layout/header';
 import { ProfileDropdown } from '@/components/profile-dropdown';
@@ -14,7 +14,7 @@ import { transformContactData } from '../components/ContactTable/table';
 import { PageHeader } from '@/components/ui/page-header';
 import { usePermissionStore } from '@/stores/permissionStore';
 import { useTranslation } from "react-i18next";
-type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
+type TabKey = "call" | "chat" | "email" | "notes" | "opportunity" | "tags" | "document" | "task";
 
 function ClientDetail() {
   // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
@@ -48,6 +48,13 @@ function ClientDetail() {
     }
     fetchContactById()
   }, [contactId, isValidContactId, setSelectedRowsState, i18n.language]);
+
+  const searchParams: any = useSearch({ strict: false });
+  useEffect(() => {
+    if (searchParams?.type?.toLowerCase() === 'task' || searchParams?.type?.toLowerCase() === 'appointment') {
+      setShowActivity(true);
+    }
+  }, [searchParams]);
 
   if (!isValidContactId) {
     return (
@@ -87,7 +94,7 @@ function ClientDetail() {
               <div></div>
               <div className="flex justify-between items-center gap-4 w-full pt-2">
                 <div className='pl-0 pr-4 pb-0 block sm:hidden'>
-                    <h1 className="text-lg md:text-lg lg:text-xl font-bold">{industryType === 'homeBuilder' ? t("common.buyer") : t("common.contact")} {t('common.details')} </h1>
+                  <h1 className="text-lg md:text-lg lg:text-xl font-bold">{industryType === 'homeBuilder' ? t("common.buyer") : t("common.contact")} {t('common.details')} </h1>
                 </div>
                 {/* <img src="/images/ClientInfoIcons/calendar06.svg" alt="calendar" className="cursor-pointer transition-colors" /> */}
                 <img src="/images/ClientInfoIcons/clockforward.svg" alt="clock" className="cursor-pointer hover:text-blue-600 transition-colors" onClick={toggleActivity} />

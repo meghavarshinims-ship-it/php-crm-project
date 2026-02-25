@@ -99,6 +99,7 @@
     "select_date_range": "Selecionar intervalo de datas",
     "placeholder_employee": "Selecionar Funcionário",
     "clear": "Limpar",
+    "filters": "Filtros",
     "label_export": "Exportar",
     "label_excel": "Excel",
     "search_placeholder": "Pesquisar...",
@@ -169,6 +170,8 @@
     "to_do": "Por Fazer",
     "inprogress": "Em Progresso",
     "done": "Concluído",
+    "not_started": "Não iniciado",
+    "on_hold": "Em espera",
     "select_status": "Selecionar Estado",
     "priority": "Prioridade",
     "select_priority": "Selecionar Prioridade",
@@ -189,6 +192,19 @@
     "dial_now": "Ligar Agora",
     "start_chart": "Iniciar Gráfico",
     "compose": "Redigir",
+    "loading_chats": "A carregar conversas...",
+    "preview": "Pré-visualização",
+    "unsupported_video": "O seu navegador não suporta a etiqueta de vídeo.",
+    "view_pdf": "Ver PDF",
+    "location_preview": "Pré-visualização da localização",
+    "no_preview_available": "Nenhuma pré-visualização disponível",
+    "template": "Modelo",
+    "configure_twilio": "Por favor, configure o Twilio",
+    "configure_whatsapp": "Por favor, configure o WhatsApp",
+    "upload_from_device": "Carregar do dispositivo",
+    "collapse_content": "Recolher conteúdo",
+    "expand_content": "Expandir conteúdo",
+    "template_message": "Mensagem de modelo",
     "add_note": "Adicionar Nota",
     "add_task": "Adicionar Tarefa",
     "failed_to_save_task": "Falha ao guardar tarefa",
@@ -301,6 +317,11 @@
     "bcc": "Bcc",
     "reply_send_success": "Resposta enviada com sucesso!",
     "reply_all": "Responder a Todos",
+    "secondary_no": "N.º secundário",
+    "you": "Você",
+    "recording": "Gravação",
+    "duration": "Duração",
+    "dnd": "DND",
     "delete_mail_log": "Eliminar Registo de Email",
     "delete_mail_log_confirmation": "Tem a certeza de que pretende eliminar este registo de email?",
     "excel_dowload_success": "Excel transferido com sucesso!",
@@ -481,7 +502,11 @@
     },
     "today": "Hoje",
     "overdue": "Em atraso",
-    "upcoming": "Próximos"
+    "upcoming": "Próximos",
+    "openTasksTable": {
+      "subject": "Assunto",
+      "dueDate": "Data de vencimento"
+    }
   },
   "menu": {
     "main_menu": "Menu Principal",
@@ -781,7 +806,9 @@
         "no_number": "Sem Número",
         "call_disconnected": "A chamada foi desligada",
         "call_log_delete_success": "Registo de chamada eliminado com sucesso",
-        "call_log_delete_failed": "Falha ao eliminar registo de chamada"
+        "call_log_delete_failed": "Falha ao eliminar registo de chamada",
+        "delete_title": "Eliminar registo de chamadas",
+        "delete_confirmation": "Tem a certeza de que pretende eliminar este registo de chamadas?"
       },
       "sms": {
         "title": "Texto",
@@ -885,7 +912,9 @@
         "only_support": "Apenas suporta ficheiros .jpg, .png, .svg, .pdf, .doc, .docx, .csv e .zip",
         "uploading": "A carregar",
         "add_document": "Adicionar Documento(s)",
-        "delete_success": "Ficheiro eliminado com sucesso"
+        "delete_success": "Ficheiro eliminado com sucesso",
+        "delete_title": "Eliminar documento",
+        "delete_confirmation": "Tem a certeza de que pretende eliminar este documento?"
       },
       "activities": {
         "heading": "Atividades Recentes"
@@ -3047,6 +3076,8 @@
     "capital_folder_name": "O nome da pasta só pode conter letras, números e espaços"
   },
   "opportunity": {
+    "pipeline_stage": "Etapa do Gasoduto",
+    "view_activity_log": "Ver Log de Atividades",
     "header_opportunity": "Oportunidade",
     "loading_users": "A carregar utilizadores...",
     "delete_pipeline": "Eliminar Gasoduto",
@@ -3168,7 +3199,9 @@
       "opportunity_value_non_negative": "O valor da oportunidade nao pode ser negativo",
       "confirm_delete_stage": "Confirmar Exclusão",
       "stage_has_opportunities": "Esta etapa contém oportunidades. Você gostaria de mover estas oportunidades para outra etapa ou continuar com a exclusão?",
-      "stage_delete_confirm": "Tem certeza de que deseja excluir esta etapa?"
+      "stage_delete_confirm": "Tem certeza de que deseja excluir esta etapa?",
+      "no_opportunities_description": "Adicione oportunidades para acompanhar seu pipeline.",
+      "add_opportunity_title": "Adicionar Oportunidade"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por ficheiro",

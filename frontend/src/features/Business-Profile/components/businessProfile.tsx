@@ -132,7 +132,7 @@ export const BusinessProfile = () => {
   // errors
   const [emailError, setEmailError] = useState('')
   const [phoneError, setPhoneError] = useState('')
-  // const [error, setError] = useState('')
+  const [error, setError] = useState('')
   const [zipCodeError, setZipCodeError] = useState('')
   const [legalnameError, setLegalNameError] = useState('')
   const [, setIsFetching] = useState<boolean>(false)
@@ -183,7 +183,7 @@ export const BusinessProfile = () => {
   }, [isBusinessLoading])
 
   const [defaultCompanyPhoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
-  // const [defaultWorkPhoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+  const [defaultWorkPhoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
   const handleCountrySearch = (value: string) => {
     setSelectedCountryName(value)
@@ -715,16 +715,16 @@ export const BusinessProfile = () => {
     // ---- Work phone ----
     const workPhone = selectedWorkPhone?.replace(/\s+/g, '') ?? ''
     if (!workPhone.trim()) {
-      // setError(t("bussiness_profile.require_phone"))
+      setError(t("bussiness_profile.require_phone"))
       if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_phone")
       isValid = false
     } else if (!phoneCoRegex.test(workPhone)) {
-      // setError(t("bussiness_profile.valid_phone"))
+      setError(t("bussiness_profile.valid_phone"))
       if (!firstErrorMessage)
         firstErrorMessage = t("bussiness_profile.valid_phone")
       isValid = false
     } else {
-      // setError('')
+      setError('')
     }
 
     // ✅ show only the first toast message
@@ -1803,7 +1803,7 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Authorized Representative */}
-          {/* <div className='w-full py-6 px-3 md:px-6 pt-0'>
+          <div className='w-full py-6 px-3 md:px-6 pt-0'>
             <div className='translate-y-[-25px]'>
               <Separator />
             </div>
@@ -1896,7 +1896,7 @@ export const BusinessProfile = () => {
                 </div>
               </div>
             </div>
-          </div> */}
+          </div>
           {/* Business Information */}
           <div className='w-full py-6 px-3 md:px-6 pt-0 pb-0'>
             <div>

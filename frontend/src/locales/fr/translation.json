@@ -99,6 +99,7 @@
     "select_date_range": "Plage de dates",
     "placeholder_employee": "Sélectionner l'Employé",
     "clear": "Effacer",
+    "filters": "Filtres",
     "label_export": "Exporter",
     "label_excel": "Excel",
     "search_placeholder": "Rechercher...",
@@ -169,6 +170,8 @@
     "to_do": "À Faire",
     "inprogress": "En Cours",
     "done": "Terminé",
+    "not_started": "Pas commencé",
+    "on_hold": "En attente",
     "select_status": "Sélectionner le Statut",
     "priority": "Priorité",
     "select_priority": "Sélectionner la Priorité",
@@ -189,6 +192,19 @@
     "dial_now": "Composer Maintenant",
     "start_chart": "Démarrer le Graphique",
     "compose": "Composer",
+    "loading_chats": "Chargement des chats...",
+    "preview": "Aperçu",
+    "unsupported_video": "Votre navigateur ne prend pas en charge la balise vidéo.",
+    "view_pdf": "Voir le PDF",
+    "location_preview": "Aperçu de l'emplacement",
+    "no_preview_available": "Aucun aperçu disponible",
+    "template": "MODÈLE",
+    "configure_twilio": "Veuillez configurer Twilio",
+    "configure_whatsapp": "Veuillez configurer WhatsApp",
+    "upload_from_device": "Télécharger depuis l'appareil",
+    "collapse_content": "Réduire le contenu",
+    "expand_content": "Développer le contenu",
+    "template_message": "Message type",
     "add_note": "Ajouter une Note",
     "add_task": "Ajouter une Tâche",
     "failed_to_save_task": "Échec de l'Enregistrement de la Tâche",
@@ -301,6 +317,11 @@
     "bcc": "Cci",
     "reply_send_success": "Réponse envoyée avec succès !",
     "reply_all": "Répondre à tous",
+    "secondary_no": "N° secondaire",
+    "you": "Vous",
+    "recording": "Enregistrement",
+    "duration": "Durée",
+    "dnd": "NPD",
     "delete_mail_log": "Supprimer le journal des e-mails",
     "delete_mail_log_confirmation": "Êtes-vous sûr de vouloir supprimer ce journal d’e-mails ?",
     "excel_dowload_success": "Excel téléchargé avec succès !",
@@ -483,7 +504,11 @@
     },
     "today": "Aujourd'hui",
     "overdue": "En retard",
-    "upcoming": "À venir"
+    "upcoming": "À venir",
+    "openTasksTable": {
+      "subject": "Objet",
+      "dueDate": "Date d'échéance"
+    }
   },
   "menu": {
     "main_menu": "Menu Principal",
@@ -774,9 +799,11 @@
         "dial_button": "Appeler maintenant",
         "connect_twilio": "Connecter Twilio",
         "no_number": "Aucun numéro",
-        "call_disconnected": "L’appel a été terminé",
-        "call_log_delete_success": "Journal d’appel supprimé avec succès",
-        "call_log_delete_failed": "Échec de la suppression du journal d’appel"
+        "call_disconnected": "L'appel a été déconnecté",
+        "call_log_delete_success": "Journal d'appel supprimé avec succès",
+        "call_log_delete_failed": "Échec de la suppression du journal d'appel",
+        "delete_title": "Supprimer le journal d'appels",
+        "delete_confirmation": "Êtes-vous sûr de vouloir supprimer ce journal d'appels ?"
       },
       "sms": {
         "title": "Message",
@@ -880,7 +907,9 @@
         "only_support": "Seuls les fichiers .jpg, .png, .svg, .pdf, .doc, .docx, .csv et .zip sont pris en charge",
         "uploading": "Téléchargement",
         "add_document": "Ajouter des Documents",
-        "delete_success": "Fichier supprimé avec succès"
+        "delete_success": "Fichier supprimé avec succès",
+        "delete_title": "Supprimer le document",
+        "delete_confirmation": "Êtes-vous sûr de vouloir supprimer ce document ?"
       },
       "activities": {
         "heading": "Activités Recentes"
@@ -981,7 +1010,7 @@
       "delete_confirmation": {
         "title": "Supprimer le contact",
         "msg": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
-       "multiple_delete": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
+        "multiple_delete": "La suppression de ce contact supprimera également toutes les opportunités associées et les données liées. Voulez-vous continuer ?",
         "single_contact": "contact",
         "multiple_contact": "contacts",
         "deleting_multiple_contacts": "Suppression des contacts",
@@ -3025,6 +3054,8 @@
     "capital_folder_name": "Le nom du dossier ne peut contenir que des lettres, des chiffres et des espaces"
   },
   "opportunity": {
+    "pipeline_stage": "Etape du pipeline",
+    "view_activity_log": "Voir le journal d'activité",
     "header_opportunity": "Opportunité",
     "loading_users": "Chargement des utilisateurs...",
     "delete_pipeline": "Supprimer le pipeline",
@@ -3123,6 +3154,8 @@
       "filters": "Filtres",
       "submitting_data": "Envoi des données d'opportunité...",
       "no_opportunities_found": "Aucune opportunité trouvée",
+      "no_opportunities_description": "Ajoutez des opportunités pour suivre votre pipeline.",
+      "add_opportunity_title": "Ajouter une opportunité",
       "filter": "Opportunités filtrées exportées en fichier CSV",
       "opportunity_added_successfully": "Opportunité ajoutée avec succès",
       "label_stages": "Nombre d'Étapes",
