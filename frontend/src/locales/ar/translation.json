@@ -2301,6 +2301,7 @@
       "gmail_connection_failed": "فشل الاتصال بجيميل",
       "outlook_connection_failed": "فشل الاتصال بأوتلوك",
       "outlook_title": "أوتلوك",
+      "emails_not_configured": "لم يتم إعداد البريد الإلكتروني. هل يمكنك ربط حسابات بريدك الإلكتروني؟",
       "other_accounts": "حسابات أخرى",
       "active": "نشط",
       "disconnect": "قطع الاتصال",

@@ -2324,6 +2324,7 @@
       "gmail_connection_failed": "Gmail connection failed",
       "outlook_connection_failed": "Outlook connection failed",
       "outlook_title": "Outlook",
+      "emails_not_configured": "Emails are not configured. Could you please connect your email accounts",
       "other_accounts": "Other Accounts",
       "active": "ACTIVE",
       "disconnect": "Disconnect",

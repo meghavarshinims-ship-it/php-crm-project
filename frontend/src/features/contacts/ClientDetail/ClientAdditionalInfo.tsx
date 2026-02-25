@@ -87,10 +87,11 @@ import {
     useUpdateEmailLog,
     useInvalidateContactQueries,
 } from "@/hooks/queries/useContactQueries";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query"
 import { DocumentViewer } from "@/components/DocumentViewer"
 import i18next, { t } from "i18next"
 import { formatPhoneNumber } from "@/utils/numberFormat"
+import { getConnectedAccounts } from "@/api/emailApi"
 
 type CallRecord = {
     id: number;
@@ -1323,6 +1324,16 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
         }
     }
 
+    const { data: fromEmailAccounts = [], isLoading } = useQuery({
+        queryKey: ['connected-account'],
+        queryFn: async () => {
+            const response = await getConnectedAccounts();
+            return response?.data ?? [];
+        },
+    });
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
+
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails: any) => emails.length === 0)
@@ -1330,19 +1341,42 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     if (isEmpty) {
         return (
             <div className="flex flex-col py-12">
-                <div>
-                    {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
-                    {!showCreationModel && (
-                        <div className="text-center">
-                            <EmptyCardState
-                                imageSrc={EmptyNoEmail}
-                                title={t("contact.details.email_tab.no_inbox")}
-                                description={t("contact.details.email_tab.no_inbox_description")}
-                                primaryButton={{ label: t("contact.details.email_tab.compose_button"), onClick: () => setShowCreationModel(!showCreationModel) }}
-                            />
+                {isLoading ? (
+                    <div></div>
+                ) : fromEmailAccounts.length > 0 ? (
+                    // Show compose empty inbox UI
+                    <div>
+                        {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
+                        {!showCreationModel && (
+                            <div className="text-center">
+                                <EmptyCardState
+                                    imageSrc={EmptyNoEmail}
+                                    title={t("contact.details.email_tab.no_inbox")}
+                                    description={t("contact.details.email_tab.no_inbox_description")}
+                                    primaryButton={{ label: t("contact.details.email_tab.compose_button"), onClick: () => setShowCreationModel(!showCreationModel) }}
+                                />
+                            </div>
+                        )}
+                    </div>
+                ) : (
+                    // Show connect gmail/outlook UI
+                    <div className="flex flex-col gap-4 items-center">
+                        <img src={EmptyNoEmail} alt="Image" />
+                        <p className="text-gray-500">Emails are not configured. Could you please connect your email accounts</p>
+                        <div className="flex gap-3 flex-wrap">
+                            <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                                onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'gmail' } })}
+                            >
+                                {t("software_integration.connect")} {t("software_integration.gmail_outlook.name")}
+                            </Button>
+                            <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                                onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'outlook' } })}
+                            >
+                                {t("software_integration.connect")} {t("software_integration.gmail_outlook.outlook_title")}
+                            </Button>
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
             </div>
         )
     }

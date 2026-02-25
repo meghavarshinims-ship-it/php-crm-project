@@ -2301,6 +2301,7 @@
       "gmail_connection_failed": "जीमेल कनेक्शन विफल",
       "outlook_connection_failed": "आउटलुक कनेक्शन विफल",
       "outlook_title": "आउटलुक",
+      "emails_not_configured": "ईमेल कॉन्फ़िगर नहीं किए गए हैं। कृपया अपने ईमेल खातों को कनेक्ट करें।",
       "other_accounts": "अन्य खाते",
       "active": "सक्रिय",
       "disconnect": "डिस्कनेक्ट करें",

@@ -120,7 +120,7 @@ export default function ActivateAccount() {
   const { loginDirectly } = useAuth()
 
   // Account activation status
-  const [status, setStatus] = useState<'loading' | 'success' | 'error' | 'expired'>('loading')
+  const [status, setStatus] = useState<'loading' | 'success' | 'error' | 'expired' | 'fully_activated'>('loading')
   const [message, setMessage] = useState('Verifying your account link...')
   const [data, setData] = useState<any>(null)
   const [companyEmail, setCompanyEmail] = useState<string | null>(null)
@@ -248,11 +248,13 @@ export default function ActivateAccount() {
         if (response.data.success && response.data.data) {
           const { token, user, company } = response.data.data
           loginDirectly(token, user, company)
-          toast.success('Workspace ready! Redirecting to your dashboard...')
+          setMessage('Please wait a few moments. Redirecting to your dashboard…')
+          setIsCreatingWorkspace(false)
+          setStatus('fully_activated')
 
           setTimeout(() => {
             navigate({ to: `/${company.identifier}` })
-          }, 800)
+          }, 1500)
         } else {
           toast.success('Account setup complete! Please log in.')
           setTimeout(() => {
@@ -306,12 +308,12 @@ export default function ActivateAccount() {
                 <div className={cn(
                   "h-24 w-24 flex items-center justify-center rounded-3xl transition-all duration-500",
                   status === 'loading' && "bg-blue-50 text-blue-600",
-                  status === 'success' && "bg-green-50 text-green-500",
+                  (status === 'success' || status === 'fully_activated') && "bg-green-50 text-green-500",
                   status === 'error' && "bg-red-50 text-red-500",
                   status === 'expired' && "bg-orange-50 text-orange-500"
                 )}>
                   {status === 'loading' && <Loader2 className="h-12 w-12 animate-spin" />}
-                  {status === 'success' && <CheckCircle className="h-12 w-12" />}
+                  {(status === 'success' || status === 'fully_activated') && <CheckCircle className="h-12 w-12" />}
                   {status === 'error' && <XCircle className="h-12 w-12" />}
                   {status === 'expired' && <AlertCircle className="h-12 w-12" />}
                 </div>
@@ -326,6 +328,7 @@ export default function ActivateAccount() {
                 <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight" style={{ fontFamily: "Funnel Display" }}>
                   {status === 'loading' && 'Activating...'}
                   {status === 'success' && 'Verified!'}
+                  {status === 'fully_activated' && 'Account Activated'}
                   {status === 'error' && 'Failed'}
                   {status === 'expired' && 'Expired'}
                 </h2>

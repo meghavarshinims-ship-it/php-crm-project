@@ -2306,6 +2306,7 @@
       "gmail_connection_failed": "Falha na ligação ao Gmail",
       "outlook_connection_failed": "Falha na ligação ao Outlook",
       "outlook_title": "Outlook",
+      "emails_not_configured": "Os e-mails não estão configurados. Você poderia, por favor, conectar suas contas de e-mail?",
       "other_accounts": "Outras Contas",
       "active": "ATIVO",
       "disconnect": "Desligar",
