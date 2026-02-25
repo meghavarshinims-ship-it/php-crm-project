@@ -85,71 +85,58 @@ export function OpenTasks({ filter }: OpenTasksProps) {
         />
       ) : (
 
-        <div className="min-w-[550px]">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-b border-gray-300 hover:bg-transparent">
-                <TableHead className="font-semibold text-gray-700 w-[35%] py-3">Subject</TableHead>
-                <TableHead className="font-semibold text-gray-700 py-3">Due Date</TableHead>
-                <TableHead className="font-semibold text-gray-700 py-3">Status</TableHead>
-                <TableHead className="font-semibold text-gray-700 py-3">Priority</TableHead>
+        <div className="min-w-[550px] border-y border-gray-200 overflow-hidden bg-white">
+          <Table className="border-collapse overflow-hidden">
+            <TableHeader className="overflow-hidden">
+              <TableRow className="border-b border-gray-200 hover:bg-transparent">
+                <TableHead className="font-semibold text-[#1f2937] w-[35%] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.subject")}</TableHead>
+                <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.dueDate")}</TableHead>
+                <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("common.status")}</TableHead>
+                <TableHead className="font-semibold text-[#1f2937] py-4 px-3">{t("common.priority")}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody className="overflow-hidden">
               {tasks.map((task, index) => {
-                // Determine date color
-                let dateColor = 'text-[#53c68c]'; // default blue for dates like "Sep 18"
-                if (task.date === 'Today') dateColor = 'text-[#EF4444]';
-                else if (task.date === 'Tomorrow' || task.date === 'Tommorrow') dateColor = 'text-[#F59E0B]';
-
                 // Determine status text
                 const rawStatus = task.status;
-                let displayStatus = 'In Progress';
-                let statusColor = 'bg-gray-100 text-gray-600';
-
+                let displayStatus = t('common.inprogress');
                 if (rawStatus === 'done' || rawStatus === 'Completed') {
-                  displayStatus = 'Done';
-                  statusColor = 'bg-green-100 text-green-600';
+                  displayStatus = t('common.done');
                 } else if (rawStatus === 'todo' || rawStatus === 'On Hold' || rawStatus === 'Not Started') {
-                  displayStatus = rawStatus === 'todo' ? 'To Do' : (rawStatus === 'Not Started' ? 'Not Started' : 'On Hold');
-                  statusColor = 'bg-yellow-100 text-yellow-600';
+                  displayStatus = rawStatus === 'todo' ? t('common.to_do') : (rawStatus === 'Not Started' ? t('common.not_started') : t('common.on_hold'));
                 } else if (rawStatus === 'in_progress' || rawStatus === 'In Progress') {
-                  displayStatus = 'In Progress';
-                  statusColor = 'bg-purple-100 text-purple-600';
+                  displayStatus = t('common.inprogress');
                 }
 
                 // Determine priority text
                 const priority = (task.priority || 'medium').toLowerCase();
-                // let priorityBg = 'bg-orange-100';
-                let priorityText = 'text-[#FFA500]';
-                let displayPriority = 'Medium';
-
+                let displayPriority = t('common.medium');
                 if (priority === 'low') {
-                  // priorityBg = 'bg-yellow-100';
-                  priorityText = 'text-[#00FF00]';
-                  displayPriority = 'Low';
+                  displayPriority = t('common.low');
                 } else if (priority === 'high') {
-                  // priorityBg = 'bg-red-100';
-                  priorityText = 'text-[#FF0000]';
-                  displayPriority = 'High';
+                  displayPriority = t('common.high');
                 }
+
+                // Determine date color
+                const isToday = task.date === t("dashboard.today");
+                const dateColor = isToday ? 'text-[#EF4444]' : 'text-[#334155]';
 
                 return (
                   <TableRow
                     key={task.id ?? index}
-                    className="border-b border-gray-300 last:border-0 hover:bg-transparent"
+                    className="border-b border-gray-200 last:border-0 hover:bg-gray-50/30 transition-colors"
                   >
-                    <TableCell className="py-4">
+                    <TableCell className="py-4 px-3 border-r border-gray-100">
                       <div className="flex flex-col gap-1">
                         {task.contactId && identifier ? (
                           <Link
                             to={`/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` as any}
-                            className="text-[14px] font-medium text-[#2563EB] hover:underline block truncate max-w-[200px] lg:max-w-xs"
+                            className="text-[14px] font-medium text-[#2563EB] hover:underline block truncate max-w-[195px]"
                           >
                             {task.title}
                           </Link>
                         ) : (
-                          <span className="text-[14px] font-medium text-[#2563EB] block truncate max-w-[200px] lg:max-w-xs">
+                          <span className="text-[14px] font-medium text-[#2563EB] block truncate max-w-[195px]">
                             {task.title}
                           </span>
                         )}
@@ -174,20 +161,20 @@ export function OpenTasks({ filter }: OpenTasksProps) {
                       </div>
                     </TableCell>
 
-                    <TableCell className={`py-4`}>
-                      <div className={`px-2 py-0.5 inline-block rounded text-[11px] font-semibold w-[85px] ${dateColor}`}>
+                    <TableCell className="py-4 px-3 border-r border-gray-100">
+                      <div className={`text-[14px] ${dateColor}`}>
                         {task.date}
                       </div>
                     </TableCell>
 
-                    <TableCell className="py-4">
-                      <div className={`px-2 py-0.5 inline-block rounded text-[11px] font-semibold ${statusColor}`}>
+                    <TableCell className="py-4 px-3 border-r border-gray-100">
+                      <div className="text-[14px] text-[#334155]">
                         {displayStatus}
                       </div>
                     </TableCell>
 
-                    <TableCell className="py-4">
-                      <div className={`px-2 py-0.5 inline-block rounded text-[11px] font-semibold w-[60px] ${priorityText}`}>
+                    <TableCell className="py-4 px-3">
+                      <div className="text-[14px] text-[#334155]">
                         {displayPriority}
                       </div>
                     </TableCell>

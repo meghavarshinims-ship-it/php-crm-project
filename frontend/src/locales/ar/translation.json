@@ -167,6 +167,8 @@
     "to_do": "للقيام به",
     "inprogress": "قيد التنفيذ",
     "done": "منجز",
+    "not_started": "لم يبدأ",
+    "on_hold": "قيد الانتظار",
     "select_status": "اختر الحالة",
     "priority": "الأولوية",
     "select_priority": "اختر الأولوية",
@@ -511,7 +513,11 @@
     },
     "today": "اليوم",
     "overdue": "متأخر",
-    "upcoming": "القادمة"
+    "upcoming": "القادمة",
+    "openTasksTable": {
+      "subject": "الموضوع",
+      "dueDate": "تاريخ الاستحقاق"
+    }
   },
   "menu": {
     "main_menu": "القائمة الرئيسية",

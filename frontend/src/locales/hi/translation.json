@@ -167,6 +167,8 @@
     "inprogress": "प्रगति में",
     "in_progress": "प्रगति में",
     "done": "पूर्ण",
+    "not_started": "शुरू नहीं हुआ",
+    "on_hold": "रोका गया",
     "select_status": "स्थिति चुनें",
     "priority": "प्राथमिकता",
     "select_priority": "प्राथमिकता चुनें",
@@ -512,7 +514,11 @@
     },
     "today": "आज",
     "overdue": "अतिदेय",
-    "upcoming": "आगामी"
+    "upcoming": "आगामी",
+    "openTasksTable": {
+      "subject": "विषय",
+      "dueDate": "नियत तारीख"
+    }
   },
   "menu": {
     "main_menu": "मुख्य मेनू",

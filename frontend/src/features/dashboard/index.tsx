@@ -1330,7 +1330,7 @@ export default function Dashboard() {
                   </SelectContent>
                 </Select>
               </CardHeader>
-              <CardContent className="max-h-[350px] overflow-auto px-4 sm:px-6">
+              <CardContent className="max-h-[350px] overflow-auto px-4">
                 <OpenTasks filter={taskFilter} />
               </CardContent>
             </Card>

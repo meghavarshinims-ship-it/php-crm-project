@@ -167,6 +167,8 @@
     "to_do": "À Faire",
     "inprogress": "En Cours",
     "done": "Terminé",
+    "not_started": "Pas commencé",
+    "on_hold": "En attente",
     "select_status": "Sélectionner le Statut",
     "priority": "Priorité",
     "select_priority": "Sélectionner la Priorité",
@@ -499,7 +501,11 @@
     },
     "today": "Aujourd'hui",
     "overdue": "En retard",
-    "upcoming": "À venir"
+    "upcoming": "À venir",
+    "openTasksTable": {
+      "subject": "Objet",
+      "dueDate": "Date d'échéance"
+    }
   },
   "menu": {
     "main_menu": "Menu Principal",

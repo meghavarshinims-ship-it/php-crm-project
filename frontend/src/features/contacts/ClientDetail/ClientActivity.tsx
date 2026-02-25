@@ -31,7 +31,7 @@ import {
 import ConfirmDeleteTask from './dialogs/ConfirmDeleteTask';
 
 // Import TanStack Query hooks
-import { useContactAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
+import { useContactAppointments, useRecentActivities, useInvalidateContactQueries } from '@/hooks/queries/useContactQueries';
 import { useTranslation } from "react-i18next"
 // ============================================
 // UTILITY FUNCTIONS
@@ -433,6 +433,7 @@ function TasksCards({ contactId }: { contactId: number }) {
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false);
   const [deleteTaskId, setDeleteTaskId] = useState<number | null>(null);
   const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask);
+  const invalidateQueries = useInvalidateContactQueries();
 
   const { data: tasksPages, isLoading } = useInfiniteTasks(contactId, i18n.language, true);
   const tasks = tasksPages?.pages.flatMap(page => page.data) ?? [];
@@ -500,8 +501,7 @@ function TasksCards({ contactId }: { contactId: number }) {
   }, [searchParams, isLoading, tasks]);
 
   const refreshData = () => {
-    // Infinite query will handle local state if we invalid queries correctly, 
-    // but we can also force a refetch here if needed.
+    invalidateQueries(contactId);
   };
 
   if (isLoading) {

@@ -800,96 +800,100 @@ export function TaskDatePicker({
     }
 
     return (
-        <div className="flex items-center gap-4 w-full sm:w-1/2">
-            <div className="w-full">
-                <p className="mb-2 font-medium text-sm">
-                    {t("contact.details.task_tab.date")}
-                    <span className="text-red-500">*</span>
-                </p>
+        <div className="w-full flex-1">
+            <p className="mb-2 font-medium text-sm">
+                {t("contact.details.task_tab.date")}
+                <span className="text-red-500">*</span>
+            </p>
 
-                <Popover open={open} onOpenChange={setOpen}>
-                    <PopoverTrigger asChild>
-                        <div className="relative w-full">
-                            <Input
-                                value={formattedDate}
-                                readOnly
-                                onClick={() => setOpen(true)}
-                                className={`w-full cursor-pointer pr-10 text-xs text-gray-600
-                                    ${error ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
-                                `}
-                            />
-                            <CalendarIcon
-                                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 cursor-pointer"
-                                onClick={() => setOpen(true)}
-                            />
-                        </div>
-                    </PopoverTrigger>
-
-                    <PopoverContent className="w-auto p-2" align="start">
-                        {/* YEAR & MONTH DROPDOWN */}
-                        <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-[285px]">
-                            {/* Year Select */}
-                            <Select
-                                value={currentMonth.getFullYear().toString()}
-                                onValueChange={(value) => {
-                                    const newYear = parseInt(value)
-                                    const newDate = new Date(newYear, currentMonth.getMonth(), 1)
-                                    setCurrentMonth(newDate)
-                                }}
-                            >
-                                <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px]">
-                                    <SelectValue />
-                                </SelectTrigger>
-
-                                {/* Removed scroll arrows */}
-                                <SelectContent
-                                    className="z-[1051] max-h-[360px]"
-                                >
-                                    {years.map((year) => (
-                                        <SelectItem key={year} value={year.toString()}>
-                                            {year}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-
-                            {/* Month Select */}
-                            <Select
-                                value={currentMonth.getMonth().toString()}
-                                onValueChange={(value) => {
-                                    const newMonth = parseInt(value)
-                                    const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
-                                    setCurrentMonth(newDate)
-                                }}
-                            >
-                                <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px]">
-                                    <SelectValue />
-                                </SelectTrigger>
-
-                                <SelectContent className="z-[1051]">
-                                    {months.map((month, index) => (
-                                        <SelectItem key={month} value={index.toString()}>
-                                            {month}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <Calendar
-                            mode="single"
-                            selected={date}
-                            onSelect={handleSelect}
-                            disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
-                            month={currentMonth}
-                            onMonthChange={handleMonthChangeFromCalendar}
-                            modifiersClassNames={{
-                                today: "bg-[#444ce7] text-white rounded-md hover:!bg-blue-600"
-                            }}
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <div className="relative w-full">
+                        <Input
+                            value={formattedDate}
+                            readOnly
+                            onClick={() => setOpen(true)}
+                            className={`w-full cursor-pointer pr-10 text-xs text-gray-600
+                                ${error ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                            `}
                         />
-                    </PopoverContent>
-                </Popover>
-            </div>
+                        <CalendarIcon
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 cursor-pointer"
+                            onClick={() => setOpen(true)}
+                        />
+                    </div>
+                </PopoverTrigger>
+
+                <PopoverContent className="w-auto p-2" align="start">
+                    {/* YEAR & MONTH DROPDOWN */}
+                    <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-[285px]">
+                        {/* Year Select */}
+                        <Select
+                            value={currentMonth.getFullYear().toString()}
+                            onValueChange={(value) => {
+                                const newYear = parseInt(value)
+                                const newDate = new Date(newYear, currentMonth.getMonth(), 1)
+                                setCurrentMonth(newDate)
+                            }}
+                        >
+                            <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px]">
+                                <SelectValue />
+                            </SelectTrigger>
+
+                            {/* Removed scroll arrows */}
+                            <SelectContent
+                                className="z-[1051] max-h-[360px]"
+                            >
+                                {years.map((year) => (
+                                    <SelectItem key={year} value={year.toString()}>
+                                        {year}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+                        {/* Month Select */}
+                        <Select
+                            value={currentMonth.getMonth().toString()}
+                            onValueChange={(value) => {
+                                const newMonth = parseInt(value)
+                                const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
+                                setCurrentMonth(newDate)
+                            }}
+                        >
+                            <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px]">
+                                <SelectValue />
+                            </SelectTrigger>
+
+                            <SelectContent className="z-[1051]">
+                                {months.map((month, index) => (
+                                    <SelectItem key={month} value={index.toString()}>
+                                        {month}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={handleSelect}
+                        disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
+                        month={currentMonth}
+                        onMonthChange={handleMonthChangeFromCalendar}
+                        modifiersClassNames={{
+                            today: "bg-[#444ce7] text-white rounded-md hover:!bg-blue-600"
+                        }}
+                    />
+                </PopoverContent>
+            </Popover>
+            {error && (
+                <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                    <AlertCircle className="h-4 w-4" />
+                    {error}
+                </p>
+            )}
         </div>
     )
 }
@@ -1008,7 +1012,7 @@ export function TimePicker({
 
 
     return (
-        <div className="w-full sm:w-1/2 relative">
+        <div className="w-full flex-1 relative">
             <p className="mb-2 font-medium text-sm rounded-lg">
                 {label}<span className="text-red-500">*</span>
             </p>
@@ -1256,6 +1260,9 @@ const TaskModel = ({
         if (!taskReq.start_date) newErrors.start_date = 'Please select date'
         if (!taskReq.title.trim()) newErrors.title = 'Please enter title'
         if (!textRef.current?.textContent?.trim()) newErrors.description = 'Please enter description'
+        if (!taskReq.slot.start_time) newErrors.start_time = 'Please select start time'
+        if (!taskReq.slot.end_time) newErrors.end_time = 'Please select end time'
+
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors)
             return
@@ -1520,8 +1527,8 @@ const TaskModel = ({
                     </p>
                 )}
             </div>
-            <div className="flex flex-col w-full gap-2 sm:flex-row sm:items-center">
-                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} error={errors.start_date} onValid={() => setFieldError('start_date')}/>
+            <div className="flex flex-col w-full gap-2 sm:flex-row sm:items-start">
+                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} error={errors.start_date} onValid={() => setFieldError('start_date')} />
                 <TimePicker
                     label={t("contact.details.task_tab.start_time")}
                     value={taskReq.slot.start_time}
@@ -1547,6 +1554,7 @@ const TaskModel = ({
                 <TimePicker
                     label={t("contact.details.task_tab.end_time")}
                     value={taskReq.slot.end_time}
+                    error={errors.end_time}
                     // onChange={(time) =>
                     //     setTaskReq(prev => ({
                     //         ...prev,

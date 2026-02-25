@@ -2103,7 +2103,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         },
         opportunity: {
             text: t('opportunity.add_opportunity.add_opportunity_title', 'Add'),
-            icon: '/images/ClientInfoIcons/task.svg',
+            icon: '/images/Employee/AddIcon.svg',
             type: "image",
         },
         document: {
