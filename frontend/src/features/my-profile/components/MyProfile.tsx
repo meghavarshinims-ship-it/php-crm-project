@@ -20,12 +20,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { useTranslation } from "react-i18next"
+import { useNavigate, useParams } from '@tanstack/react-router';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 
@@ -74,6 +75,8 @@ const MyProfile = () => {
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
     const [confirmDialog, setConfirmDialog] = useState(false);
     const { t } = useTranslation();
+    const navigate = useNavigate();
+    const { identifier } = useParams({ strict: false });
     const [defaultMobileCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
     const [defaultTelephoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
@@ -507,6 +510,11 @@ const MyProfile = () => {
                 toast.success(t('user_profile.user_profile_updated'), { duration: 3000 })
                 getLoginApi();
                 setAttachedFileData([]);
+
+                // Redirect to dashboard after successful update
+                setTimeout(() => {
+                    navigate({ to: `/${identifier}` });
+                }, 1500); // 1.5s delay to allow user to see the success message
             }
         } catch (err: any) {
             const message = err?.response?.data?.message;

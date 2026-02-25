@@ -153,6 +153,8 @@ class NotificationController extends Controller
                         'description'  => $description,
                         'created_at'   => refactorDateTimezoneHuman($item->created_at),
                         'related_data' => null,
+                          'related_model'    => $item->related_model,
+                        'related_model_id' => $item->related_model_id,
                     ];
                 }
 
@@ -164,6 +166,8 @@ class NotificationController extends Controller
                         'description'  => $description,
                         'created_at'   => refactorDateTimezoneHuman($item->created_at),
                         'related_data' => null,
+                        'related_model'    => $item->related_model,
+                         'related_model_id' => $item->related_model_id,
                     ];
                 }
 
@@ -177,7 +181,10 @@ class NotificationController extends Controller
                         'id'           => $item->id,
                         'description'  => $description,
                         'created_at'   => refactorDateTimezoneHuman($item->created_at),
-                        'related_data' => null,
+                        'related_model'    => $item->related_model,
+                        'related_model_id' => $item->related_model_id,
+                        'related_data'     => null,
+
                     ];
                 }
 
@@ -195,12 +202,15 @@ class NotificationController extends Controller
                     $record = $modelClass::on('tenant')->select($select)->find($item->related_model_id);
 
                     if (!$record) {
-                        return [
-                            'id'           => $item->id,
-                            'description'  => $description,
-                            'created_at'   => refactorDateTimezoneHuman($item->created_at),
-                            'related_data' => null,
-                        ];
+                         return [
+                        'id'               => $item->id,
+                        'description'      => $description,
+                        'created_at'       => refactorDateTimezoneHuman($item->created_at),
+                        'related_model'    => $item->related_model,
+                        'related_model_id' => $item->related_model_id,
+                        'related_data'     => null,
+                    ];
+
                     }
 
                     $profile = null;
@@ -216,6 +226,8 @@ class NotificationController extends Controller
                         'first_name' => $record->first_name,
                         'last_name'  => $record->last_name,
                         'profile'    => $profile,
+                        'contact_id' => $record->contact_id ?? null,
+
                     ];
 
                 } catch (\Throwable $e) {
@@ -231,6 +243,8 @@ class NotificationController extends Controller
                     'id'           => $item->id,
                     'description'  => $description,
                     'created_at'   => refactorDateTimezoneHuman($item->created_at),
+                    'related_model'    => $item->related_model,
+                    'related_model_id' => $item->related_model_id,
                     'related_data' => $relatedData,
                 ];
             });
