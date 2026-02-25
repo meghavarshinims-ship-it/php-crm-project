@@ -1098,6 +1098,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     onOpenChange={setIsAddDialogOpen}
                     pipeline={pipelineData.find((pipeline: any) => pipeline.id == selectedPipeline)}
                     isFromContact={true}
+                    hideBtn={false}
                 />
             </div>
 

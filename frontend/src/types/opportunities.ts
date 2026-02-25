@@ -3,7 +3,7 @@ export interface Opportunity {
     opportunity_name: string
     email: string
     owner: {
-        id:number
+        id: number
         name: string
         avatar: string
         profile_picture: string
@@ -11,7 +11,7 @@ export interface Opportunity {
         first_name: string
     }
     contact: {
-        id:number
+        id: number
         name: string
         avatar: string
         profile: string
@@ -20,10 +20,13 @@ export interface Opportunity {
     }
     status: string
     contact_name: string
+    business_name?: string | null
+    contact_id?: number
+    owner_id?: number
     industryType: {
-    id: number
-    name: string
-}
+        id: number
+        name: string
+    }
 
     opportunity_value: string
     profile_picture: string

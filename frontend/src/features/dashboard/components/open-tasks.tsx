@@ -1,6 +1,6 @@
-//import { Checkbox } from '@/components/ui/checkbox'
 import { useState, useEffect } from "react";
 import { Link, useParams } from "@tanstack/react-router";
+import { Download } from 'lucide-react';
 
 import { getTasks } from '@/api/Dashboard';
 import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
@@ -23,6 +23,7 @@ type TaskItem = {
   date: string;
   status?: string;
   priority?: string;
+  attachments?: any[];
 };
 
 interface OpenTasksProps {
@@ -48,6 +49,7 @@ export function OpenTasks({ filter }: OpenTasksProps) {
           date: task?.formatted_created_at ?? "",
           status: task?.status ?? "In Progress",
           priority: task?.priority ?? "medium",
+          attachments: task?.attachments ?? [],
         }));
 
         setTasks(formatted);
@@ -60,6 +62,18 @@ export function OpenTasks({ filter }: OpenTasksProps) {
 
   }, [i18n.language, filter]);
 
+
+  const handleDownload = (e: React.MouseEvent, url: string, name: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name || 'attachment';
+    link.target = "_blank";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <div className="flex flex-col w-full overflow-x-auto overflow-y-auto min-h-[250px] max-h-[400px] pr-2 2xl:max-h-[500px]">
@@ -126,18 +140,38 @@ export function OpenTasks({ filter }: OpenTasksProps) {
                     className="border-b border-gray-300 last:border-0 hover:bg-transparent"
                   >
                     <TableCell className="py-4">
-                      {task.contactId && identifier ? (
-                        <Link
-                          to={`/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` as any}
-                          className="text-[14px] font-medium text-[#2563EB] hover:underline block truncate max-w-[200px] lg:max-w-xs"
-                        >
-                          {task.title}
-                        </Link>
-                      ) : (
-                        <span className="text-[14px] font-medium text-[#2563EB] block truncate max-w-[200px] lg:max-w-xs">
-                          {task.title}
-                        </span>
-                      )}
+                      <div className="flex flex-col gap-1">
+                        {task.contactId && identifier ? (
+                          <Link
+                            to={`/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` as any}
+                            className="text-[14px] font-medium text-[#2563EB] hover:underline block truncate max-w-[200px] lg:max-w-xs"
+                          >
+                            {task.title}
+                          </Link>
+                        ) : (
+                          <span className="text-[14px] font-medium text-[#2563EB] block truncate max-w-[200px] lg:max-w-xs">
+                            {task.title}
+                          </span>
+                        )}
+                        {task.attachments && task.attachments.length > 0 && (
+                          <div className="flex flex-wrap gap-2 mt-1">
+                            {task.attachments.slice(0, 2).map((file: any, i: number) => (
+                              <button
+                                key={i}
+                                onClick={(e) => handleDownload(e, file.url, file.name)}
+                                title={file.name}
+                                className="flex items-center gap-1 text-[10px] text-gray-500 hover:text-blue-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100 transition-colors"
+                              >
+                                <Download className="w-2.5 h-2.5" />
+                                <span className="truncate max-w-[80px]">{file.name}</span>
+                              </button>
+                            ))}
+                            {task.attachments.length > 2 && (
+                              <span className="text-[10px] text-gray-400 mt-0.5">+{task.attachments.length - 2}</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </TableCell>
 
                     <TableCell className={`py-4`}>

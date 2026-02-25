@@ -114,6 +114,8 @@ class OpportunityController extends Controller
                 'last_stage_changed_at',
                 'created_at',
                 'updated_at',
+                'pipline_id',
+                'phone_no',
             ])
             ->with([
                 'contact:id,first_name,last_name',

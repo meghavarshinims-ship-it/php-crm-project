@@ -25,15 +25,20 @@ export function GroupedListRenderer<T>({
         return <>{emptyAllMessage}</>;
     }
 
+    // Helper to get nested values (e.g., "owner.first_name")
+    const getNestedValue = (obj: any, path: string) => {
+        return path.split('.').reduce((acc, part) => acc && acc[part], obj);
+    };
+
     // 1. Filter all groups
     const filteredGroups = Object.entries(data)
         .map(([group, items]) => ({
             group,
             filteredItems: items.filter((item) =>
                 searchFields.some((field) =>
-                    String(item[field] ?? "")
+                    String(getNestedValue(item, field as string) ?? "")
                         .toLowerCase()
-                        .includes(search.toLowerCase())
+                        .includes(search?.toLowerCase() ?? "")
                 )
             ),
         }))

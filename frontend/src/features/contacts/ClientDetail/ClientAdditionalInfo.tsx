@@ -21,7 +21,6 @@ import {
     Download,
     Eye,
     PlayCircle,
-    Edit,
     Pencil,
     Info,
 } from "lucide-react"
@@ -40,10 +39,10 @@ import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import ConfirmDeleteNotes from "./dialogs/ConfirmDeleteNotes";
-import ConfirmDeleteTask from "./dialogs/ConfirmDeleteTask";
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
 import EmailAttachedFile from "@/assets/Contact/EmailAttachedFile.svg"
 import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
+import OpportunityDetailsSheet from '@/features/opportunities/components/OpportunitiesTable/OpportunityDetailsSheet'
 
 import ConfirmDeleteDocument from "./dialogs/ConfirmDeleteDocument";
 import ConfirmDeleteCallLog from "./dialogs/ConfirmDeleteCallLog";
@@ -75,7 +74,6 @@ import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 import { useSearch } from "@tanstack/react-router";
 import { GroupedListRenderer } from "@/features/opportunities/common/GroupedListRenderer"
 import { useTranslation } from "react-i18next"
-import axios from "axios"
 
 // Import TanStack Query hooks
 import {
@@ -84,16 +82,14 @@ import {
     useEmailLogs,
     useInfiniteMessageLogs,
     useInfiniteNotes,
-    useInfiniteTasks,
     useCanSendCustomMessage,
     useSendMessage,
     useUpdateEmailLog,
     useInvalidateContactQueries,
 } from "@/hooks/queries/useContactQueries";
-import { useQueryClient } from "@tanstack/react-query"
-import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { DocumentViewer } from "@/components/DocumentViewer"
-import { t } from "i18next"
+import i18next, { t } from "i18next"
 import { formatPhoneNumber } from "@/utils/numberFormat"
 
 type CallRecord = {
@@ -120,18 +116,18 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
     //const { t } = useTranslation();
     return rawData.reduce((acc, item) => {
         const dateObj = new Date(item.formatted_created_at);
-        const monthYear = dateObj.toLocaleString("en-US", {
+        const monthYear = dateObj.toLocaleString(i18next.language, {
             month: "short",
             year: "numeric",
         });
 
-        const formattedDate = dateObj.toLocaleString("en-US", {
+        const formattedDate = dateObj.toLocaleString(i18next.language, {
             month: "short",
             day: "2-digit",
             year: "numeric",
         });
 
-        const time = dateObj.toLocaleTimeString("en-US", {
+        const time = dateObj.toLocaleTimeString(i18next.language, {
             hour: "2-digit",
             minute: "2-digit",
             hour12: true,
@@ -181,7 +177,7 @@ function CallCard({ number, type, date, time, duration, recording_url, onDelete 
                     <>
                         <div className="flex items-center gap-2">
                             <Videotape className="w-4 h-4 text-red-300" />
-                            <p className="text-md text-[#8E8E8E]">Recording</p>
+                            <p className="text-md text-[#8E8E8E]">{t("common.recording", "Recording")}</p>
                             <AudioPlayerPopup recording_url={recording_url} />
                         </div>
                     </>
@@ -194,7 +190,7 @@ function CallCard({ number, type, date, time, duration, recording_url, onDelete 
                     <p className="text-xs text-[#535862]">{date}</p>
                     <p className="text-xs text-[#535862]">{time}</p>
                     <p className="text-xs text-gray-500">
-                        <span className="text-[#8E8E8E]">Duration: </span>
+                        <span className="text-[#8E8E8E]">{t("common.duration", "Duration")}: </span>
                         <span className="font-semibold text-black">{duration}</span>
                     </p>
                 </div>
@@ -249,7 +245,7 @@ export const formateMessageLog = (messages: any[]) => {
             formattedMessage.isTemplate = true,
                 formattedMessage.templateData = message.template_data,
                 formattedMessage.templateData.button_text = btnText?.buttons[0].text,
-                formattedMessage.text = (message.status === 0 && message.template_data?.preview_text + '\n\n' + message.message) || message.template_data?.preview_text || message.template_data.body || "Template message",
+                formattedMessage.text = (message.status === 0 && message.template_data?.preview_text + '\n\n' + message.message) || message.template_data?.preview_text || message.template_data.body || t("common.template_message", "Template message"),
                 formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` :
                     message.template_data?.media_urls
         }
@@ -270,7 +266,7 @@ function LoaderComp() {
         <div className="w-full h-full flex items-center justify-center">
             <div className="text-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-                <p className="mt-2 text-gray-600">Loading chats...</p>
+                <p className="mt-2 text-gray-600">{t("common.loading_chats", "Loading chats...")}</p>
             </div>
         </div>
     );
@@ -333,7 +329,7 @@ export function MessageAttachments({ msg, downloadFileFromChat }: any) {
             <Dialog open={!!preview} onOpenChange={handleClose}>
                 <DialogContent className="max-w-3xl">
                     <DialogHeader>
-                        <DialogTitle>Preview</DialogTitle>
+                        <DialogTitle>{t("common.preview", "Preview")}</DialogTitle>
                     </DialogHeader>
                     {preview?.type?.startsWith("video/") && (
                         <video
@@ -453,7 +449,7 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                                                     className="w-full max-w-[300px] h-40 object-cover rounded-lg"
                                                                 >
                                                                     <source src={data.VIDEO.url} type="video/mp4" />
-                                                                    Your browser does not support the video tag.
+                                                                    {t("common.unsupported_video", "Your browser does not support the video tag.")}
                                                                 </video>
                                                             );
                                                         } else if (data?.PDF) {
@@ -464,7 +460,7 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                                                     rel="noopener noreferrer"
                                                                     className="w-full max-w-[300px] h-40 flex items-center justify-center bg-gray-100 border rounded-lg text-blue-600 font-medium hover:underline"
                                                                 >
-                                                                    📄 View PDF
+                                                                    📄 {t("common.view_pdf", "View PDF")}
                                                                 </a>
                                                             );
                                                         } else if (data?.LOCATION) {
@@ -473,13 +469,13 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                                                 <iframe
                                                                     src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
                                                                     className="w-full max-w-[300px] h-40 rounded-lg"
-                                                                    title={name || "Location Preview"}
+                                                                    title={name || t("common.location_preview", "Location Preview")}
                                                                 ></iframe>
                                                             );
                                                         } else {
                                                             return (
                                                                 <div className="w-full max-w-[300px] h-40 bg-gray-200 rounded-lg flex items-center justify-center text-sm text-gray-500">
-                                                                    No Preview Available
+                                                                    {t("common.no_preview_available", "No Preview Available")}
                                                                 </div>
                                                             );
                                                         }
@@ -490,7 +486,7 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                             {msg.isTemplate && (
                                                 <div className="text-[10px] opacity-60 mb-1 flex items-center gap-1">
                                                     <span className="bg-blue-500 text-white px-1 py-0.5 rounded text-[8px]">
-                                                        TEMPLATE
+                                                        {t("common.template", "TEMPLATE")}
                                                     </span>
                                                     {msg.templateData?.name && (
                                                         <span className="truncate">
@@ -594,6 +590,7 @@ export function ChatSection({
 }: ChatSectionProps) {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
+    const { t } = useTranslation()
     const [messages, setMessages] = useState<any[]>([]);
     const [openTwilioPopup, setOpenTwilioPopup] = useState(false);
     const [input, setInput] = useState('');
@@ -613,8 +610,8 @@ export function ChatSection({
     const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
     const whatsAppConfig = useConnectionStatusStore((state) => state.whatsAppConfig)
 
-    const SMSfromNumbersArray = twilioConfig ? [twilioConfig['TWILIO_FROM']] : ["Please configure Twilio"]
-    const WHATSAPPfromNumbersArray = whatsAppConfig ? [whatsAppConfig['whatsapp_from_number']] : ["Please configure WhatsApp"]
+    const SMSfromNumbersArray = twilioConfig ? [twilioConfig['TWILIO_FROM']] : [t("common.configure_twilio", "Please configure Twilio")]
+    const WHATSAPPfromNumbersArray = whatsAppConfig ? [whatsAppConfig['whatsapp_from_number']] : [t("common.configure_whatsapp", "Please configure WhatsApp")]
 
     const emojis = [
         "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
@@ -655,11 +652,11 @@ export function ChatSection({
     };
 
     const createMessageFromTemplate = (templateData: any, messageId: number): Message => {
-        const displayText = templateData.preview_text || templateData.body || "Template message";
+        const displayText = templateData.preview_text || templateData.body || t("common.template_message", "Template message");
         return {
             id: messageId,
             sender: 'me',
-            name: 'You',
+            name: t("common.you", "You"),
             text: displayText,
             time: new Date().toLocaleTimeString([], {
                 hour: '2-digit',
@@ -790,7 +787,7 @@ export function ChatSection({
             const newMessage: Message = {
                 id: messageId,
                 sender: "me",
-                name: "You",
+                name: t("common.you", "You"),
                 text: text.trim(),
                 time: new Date().toLocaleTimeString([], {
                     hour: "2-digit",
@@ -960,7 +957,6 @@ export function ChatSection({
         }
     }, [selectedWhatsAppTemplate]);
 
-    const { t } = useTranslation();
     return (
         <>
             <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
@@ -1107,8 +1103,8 @@ export function ChatSection({
                                                             className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] hover:rounded-lg h-full py-4 px-4"
                                                             onClick={handleDeviceUploadClick}
                                                         >
-                                                            <img src={uploadFromDeviceIcon} alt="Upload From Device" />
-                                                            <span className="text-xs font-semibold">Upload from Device</span>
+                                                            <img src={uploadFromDeviceIcon} alt={t("common.upload_from_device", "Upload from Device")} />
+                                                            <span className="text-xs font-semibold">{t("common.upload_from_device", "Upload from Device")}</span>
                                                         </div>
 
                                                         <input
@@ -1142,9 +1138,9 @@ export function ChatSection({
                                             onClick={() => {
                                                 if (!isWhatsApp) {
                                                     setOpenTwilioPopup(true);
-                                                  } else {
-                                                      navigate({ to: `/${identifier}/integrations`, search: { highlight: 'whatsapp' } });
-                                                  }
+                                                } else {
+                                                    navigate({ to: `/${identifier}/integrations`, search: { highlight: 'whatsapp' } });
+                                                }
                                             }}
                                         >
                                             {isWhatsApp ? t("contact.details.whatsapp_messanger.connect_whatsapp") : t("inbox.connect_twillo")}
@@ -1260,7 +1256,7 @@ function formatEmail(email: any) {
 function groupEmailsByMonth(data: any) {
     return data.reduce((acc: Record<string, Email[]>, email: any) => {
         const dateObj = new Date(email.sent_at)
-        const monthYear = dateObj.toLocaleString("en-US", {
+        const monthYear = dateObj.toLocaleString(i18next.language, {
             month: "short",
             year: "numeric",
         })
@@ -1314,9 +1310,9 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                 data: { is_favorite: isStarred ? 1 : 0, is_read: 1 },
                 contactId: normalizedContactId
             });
-            toast.success(`Email marked as ${isStarred ? 'favorite' : 'normal'}.`, { duration: 3000 })
+            toast.success(`${t("common.email_marked_as", "Email marked as")} ${isStarred ? t("common.favorite", "favorite") : t("common.normal", "normal")}.`, { duration: 3000 })
         } catch (error) {
-            toast.error('Failed to star email!', { duration: 3000 })
+            toast.error(t("common.failed_to_mark_as_star", "Failed to mark as favorite"), { duration: 3000 })
         }
     }
 
@@ -1405,12 +1401,12 @@ type Note = {
 function transformNotes(rawData: any[]) {
     return rawData.reduce((acc, item) => {
         const dateObj = new Date(item.date);
-        const monthYear = dateObj.toLocaleString("en-US", {
+        const monthYear = dateObj.toLocaleString(i18next.language, {
             month: "short",
             year: "numeric",
         });
 
-        const formattedDate = dateObj.toLocaleString("en-US", {
+        const formattedDate = dateObj.toLocaleString(i18next.language, {
             month: "short",
             day: "2-digit",
             year: "numeric",
@@ -1461,13 +1457,13 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
                                     {expanded ? (
                                         <img
                                             src="/images/clientdetail/Uparrow.svg"
-                                            alt="Collapse content"
+                                            alt={t("common.collapse_content", "Collapse content")}
                                             className="text-[#64748B]"
                                         />
                                     ) : (
                                         <img
                                             src="/images/clientdetail/Downarrow.svg"
-                                            alt="Expand content"
+                                            alt={t("common.expand_content", "Expand content")}
                                             className=""
                                         />
                                     )}
@@ -1514,7 +1510,7 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
                                                     downloadFile(attachment.url, attachment.file_name);
                                                 }}
                                             >
-                                                Download
+                                                {t("common.download", "Download")}
                                             </p>
                                         </div>
                                     ))}
@@ -1537,220 +1533,86 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
     );
 }
 
-type TaskCardProps = {
-    title: string
-    user: string
-    date: { startDate: string, dueDate: string }
-    status: "To Do" | "Done" | "In Progress"
-    taskId?: string | number
-    isHighlighted?: boolean
-    onDelete?: () => void
-    onEdit: () => void
-    onClickTask?: () => void
-    avatar: string
-    description: string
-    attachments: any[]
-}
+import { getOpportunityByPage } from '@/api/Opportunity';
+import { Opportunity } from '@/types/opportunities';
 
-function transformTasks(rawTasks: any[]) {
-    const sorted = [...rawTasks].sort(
-        (a, b) =>
-            new Date(a.start_date ?? a.created_at).getTime() - new Date(b.start_date ?? b.created_at).getTime()
-    )
+function transformOpportunities(rawOpps: Opportunity[]) {
+    const sorted = [...rawOpps].sort(
+        (a, b) => {
+            const dateA = new Date(a.created_at_formatted_date || a.created_at).getTime();
+            const dateB = new Date(b.created_at_formatted_date || b.created_at).getTime();
+            return dateB - dateA;
+        }
+    );
 
-    return sorted.reduce((acc, task) => {
-        const dateObj = new Date(task.start_date ?? task.created_at)
-        const monthYear = dateObj.toLocaleString("en-US", {
+    return sorted.reduce((acc, opp) => {
+        const dateStr = opp.created_at_formatted_date || opp.created_at;
+        const dateObj = new Date(dateStr)
+        const monthYear = isNaN(dateObj.getTime()) ? t("common.na", "N/A") : dateObj.toLocaleString(i18next.language, {
             month: "short",
             year: "numeric",
         });
 
-        const formattedTask = {
-            id: task.id,
-            title: task.title,
-            user: `${task.contact?.first_name || ""} ${task.contact?.last_name || ""}`.trim(),
-            startDate: task.formatted_start_date,
-            dueDate: task.formatted_due_date,
-            status: task.status || "Upcoming",
-            description: task.description,
-            attachments: task.attachments
-        };
-
         if (!acc[monthYear]) {
             acc[monthYear] = [];
         }
-        acc[monthYear].push(formattedTask);
+        acc[monthYear].push(opp);
 
         return acc;
-    }, {} as Record<string, { title: string; user: string; date: string; status: string }[]>);
+    }, {} as Record<string, Opportunity[]>);
 }
 
-function TaskCard({ title, user, date, status, taskId, isHighlighted, onDelete, onEdit, onClickTask, avatar, description, attachments }: TaskCardProps) {
-    const [expanded, setExpanded] = useState(false)
-    const descriptionElement = useRef<HTMLParagraphElement>(null);
+function OpportunityCard({ item, onClick }: { item: Opportunity, onClick?: () => void }) {
+    const ownerName = item.owner?.first_name
+        ? `${item.owner.first_name} ${item.owner.last_name || ''}`.trim()
+        : (item.owner?.name || t("common.na", "N/A"));
+    const statusName = item.opportunityStatus?.status || "Open";
 
-    React.useEffect(() => {
-        if (descriptionElement.current) {
-            descriptionElement.current.innerHTML = description;
-        }
-    }, [description]);
-
-    const statusColorMap = {
-        todo: 'bg-yellow-100 text-yellow-600',
-        in_progress: 'bg-purple-100 text-purple-600',
-        done: 'bg-green-100 text-green-600',
-    } as const
-
-    const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
-
-    const statusLabelMap = {
-        todo: t('common.to_do'),
-        in_progress: t('common.inprogress'),
-        done: t('common.done'),
-    } as const
-
-    const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
+    const statusColors: any = {
+        open: 'bg-[#F0F5FF] text-[#0066FF] border-[#B2D1FF]',
+        won: 'bg-[#EBFBF0] text-[#008A4B] border-[#B2EBD0]',
+        lost: 'bg-[#FFF0F0] text-[#E60000] border-[#FFD1D1]',
+    };
+    const statusColor = statusColors[statusName.toLowerCase()] || 'bg-gray-100 text-gray-600 border-gray-200';
 
     return (
         <div
-            id={taskId ? `task-${taskId}` : undefined}
-            className={cn(
-                "border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4 transition-all",
-                isHighlighted ? "border-[1.5px] border-[var(--crm-btn-color)] shadow-[0_0_0_1px_var(--crm-btn-color)] bg-[var(--crm-btn-color)]/5 mx-[2px] mt-[2px]" : "border-gray-200"
-            )}
-            onClick={(e) => {
-                setExpanded(!expanded);
-                onClickTask?.();
-                e.stopPropagation();
-            }}
+            className="border border-[#E2E4E9] rounded-xl p-4 flex flex-col gap-2 shadow-sm mb-4 bg-white cursor-pointer hover:border-blue-400 transition-colors"
+            onClick={onClick}
         >
-            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
-                <div className="flex flex-col gap-2 w-full">
-                    <div className="flex flex-col sm:flex-row items-start justify-between gap-4 w-full">
-                        <div className="flex flex-col gap-2">
-                            <h5 className="font-semibold text-sm text-black">{title}</h5>
-
-                            <div className="flex items-center gap-2">
-                                <Avatar className="w-6 h-6">
-                                    <AvatarImage src={avatar} />
-                                    <AvatarFallback className="font-bold text-xs">
-                                        {user?.charAt(0)}
-                                    </AvatarFallback>
-                                </Avatar>
-                                <p className="text-sm text-[#535862]">{user}</p>
-                            </div>
-
-                            {date?.startDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
-                                <img
-                                    src="/images/ClientInfoIcons/calender.svg"
-                                    alt="calendar"
-                                    className="w-4 h-4"
-                                />
-                                <span className="font-semibold mt-[2px]">{t('common.start_date')}:</span>
-                                <span className="text-black font-medium mt-[2px]">{date.startDate}</span>
-                            </div>}
-                        </div>
-
-                        <div className="flex flex-col sm:items-end items-start gap-2">
-                            <span className={`rounded px-2 py-0.5 text-xs font-semibold ${statusColor}`}>
-                                {statusLabel}
-                            </span>
-                            <div className="items-center gap-2 hidden sm:invisible sm:flex">
-                                <Avatar className="w-6 h-6">
-                                    <AvatarImage src={avatar} />
-                                    <AvatarFallback className="font-bold text-xs">
-                                        {user?.charAt(0)}
-                                    </AvatarFallback>
-                                </Avatar>
-                                <p className="text-xs text-[#535862]">{user}</p>
-                            </div>
-
-                            {/* {date?.dueDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
-                                <img
-                                    src="/images/ClientInfoIcons/calender.svg"
-                                    alt="due date"
-                                    className="w-4 h-4"
-                                />
-                                <span className="font-semibold">Due Date:</span>
-                                <span className="text-black font-medium">{date.dueDate}</span>
-                            </div>} */}
-                        </div>
-                    </div>
-                </div>
-
-                <button className="text-gray-400 self-end sm:self-auto"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onClickTask?.();
-                        onEdit();
-                    }}
-                >
-                    <Edit className="w-4 h-4" />
-                </button>
-                <button
-                    className="text-gray-400 hover:text-red-500 self-end sm:self-auto"
-                    onClick={onDelete}
-                >
-                    <Trash2 className="w-4 h-4" />
-                </button>
+            <div className="flex justify-between items-center">
+                <h5 className="font-bold text-sm text-[#101828]">{item.opportunity_name}</h5>
+                <span className={`text-[10px] px-2 py-0.5 rounded border font-semibold ${statusColor}`}>
+                    {statusName?.toLowerCase() === 'open' ? t("dashboard.table.open", "Open") :
+                        statusName?.toLowerCase() === 'won' ? t("dashboard.table.won", "Won") :
+                            statusName?.toLowerCase() === 'lost' ? t("dashboard.table.lost", "Lost") :
+                                statusName}
+                </span>
             </div>
 
-            {description && (
-                <div
-                    className="text-sm text-[#535862] cursor-pointer"
-                >
-                    <p
-                        ref={descriptionElement}
-                        className={`transition-all duration-300 ${expanded
-                            ? "whitespace-normal break-words"
-                            : "overflow-hidden text-ellipsis whitespace-nowrap line-clamp-2"
-                            }`}
-                        title={!expanded ? description : ""}
-                    >
-                        {description}
-                    </p>
-                    {!expanded && (description.length > 50 || attachments.length > 0) && (
-                        <span className="text-blue-600 text-xs mt-3 block">Read more</span>
-                    )}
+            <div className="text-xs text-[#667085] mb-1">
+                {item.opportunityStage?.name || t("opportunity.add_opportunity.label_pipeline", "Pipeline")}
+            </div>
+
+            <div className="flex justify-between items-center mt-1 text-[11px]">
+                <div className="flex gap-1 items-center">
+                    <span className="text-[#667085]">{t("opportunity.add_opportunity.label_owner", "Opportunity Owner")}:</span>
+                    <span className="font-bold text-[#101828]">{ownerName}</span>
                 </div>
-            )}
-            {(attachments.length > 0 && expanded) && (
-                <div className="px-6 py-3">
-                    <hr className="border-gray-300 border-b-1 w-full mb-2" />
-                    <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                        <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
-                        <div className="flex gap-2 flex-wrap">
-                            {attachments.map((attachment, index) => (
-                                <div
-                                    key={index}
-                                    className="border border-gray-300 rounded-md p-2 bg-white flex flex-col justify-between"
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <img
-                                            src={attachment.type === "image/jpeg" ? EmailAttachedFile1 : EmailAttachedFile}
-                                            alt={attachment.name}
-                                            className="w-4 h-4"
-                                        />
-                                        <span className="text-xs font-semibold">{attachment.file_name}</span>
-                                    </div>
-                                    <p
-                                        className="text-xs text-[var(--crm-btn-color)] text-end cursor-pointer hover:underline hover:text-[var(--crm-btnHover-color)]"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            downloadFile(attachment.url, attachment.file_name);
-                                        }}
-                                    >
-                                        Download
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                <div className="flex gap-1 items-center">
+                    <span className="text-[#667085]">{t("opportunity.add_opportunity.label_opportunity_amount", "Opportunity Value")}:</span>
+                    <span className="font-bold text-[#101828]">${item.opportunity_value || '0'}</span>
                 </div>
-            )}
+            </div>
         </div>
-    )
+    );
 }
+
+// Intentionally overriding this section to avoid unused definition
+// function transformTasks() {}
+
+import { AddOpportunityDialog } from "@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog";
+
 
 type DocumentCardProps = { file: any; onDelete?: () => void };
 
@@ -1758,13 +1620,13 @@ function transformFiles(rawData: any[]) {
     //const { t } = useTranslation();
     return rawData.reduce((acc, item) => {
         const dateObj = new Date(item.date);
-        const monthYear = dateObj.toLocaleString("en-US", {
+        const monthYear = dateObj.toLocaleString(i18next.language, {
             month: "short",
             year: "numeric",
         });
         const properDate = monthYear.split(" ").join(", ");
 
-        const formattedDate = dateObj.toLocaleString("en-US", {
+        const formattedDate = dateObj.toLocaleString(i18next.language, {
             month: "short",
             day: "2-digit",
             year: "numeric",
@@ -1837,7 +1699,7 @@ export function DocumentCard({ file, onDelete }: DocumentCardProps) {
     )
 }
 
-type TabKey = "call" | "chat" | "email" | "notes" | "task" | "document";
+type TabKey = "call" | "chat" | "email" | "notes" | "task" | "document" | "opportunity";
 
 type IconConfig = {
     text: string;
@@ -1895,10 +1757,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [showCreationModel, setShowCreationModel] = useState(false);
     const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
     const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false);
-    const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false);
     const [openConfirmDeleteDocument, setOpenConfirmDeleteDocument] = useState(false);
     const [openConfirmDeleteCallLog, setOpenConfirmDeleteCallLog] = useState(false);
-    const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0);
     const [deleteMailId, setDeleteMailId] = useState<string | number>(0);
     const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0);
     const [deleteDocumentId, setDeleteDocumentId] = useState<string | number>(0);
@@ -1908,7 +1768,6 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [selectedCallingNumber, setSelectedCallingNumber] = useState("");
     const { identifier } = useParams({ strict: false })
     const [emails, setEmails] = useState<any[]>([]);
-    const [highlightedTaskId, setHighlightedTaskId] = useState<string | number | null>(null);
     const [searchValues, setSearchValues] = useState<any>({
         call: "",
         chat: "",
@@ -1917,6 +1776,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         task: "",
         document: "",
     })
+
+    const [showOpportunitySheet, setShowOpportunitySheet] = useState(false);
+    const [selectedOpportunity, setSelectedOpportunity] = useState<any>(null);
 
     // Store states
     const setChatsLoading = useContactStore((state) => state.setChatsLoading)
@@ -1981,14 +1843,44 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const notes = useMemo(() => notesPages?.pages.flatMap(page => page.data) ?? [], [notesPages]);
     const {
-        data: tasksPages,
-        isLoading: tasksLoading,
-        fetchNextPage: fetchNextTasks,
-        hasNextPage: hasNextTasks,
-        isFetchingNextPage: isFetchingNextTasks
-    } = useInfiniteTasks(contactId, i18n.language, activeTab === 'task');
+        data: oppsPages,
+        isLoading: oppsLoading,
+        fetchNextPage: fetchNextOpps,
+        hasNextPage: hasNextOpps,
+        isFetchingNextPage: isFetchingNextOpps
+    } = useInfiniteQuery({
+        queryKey: ['opportunities', 'contact', contactId, i18n.language],
+        queryFn: ({ pageParam = 1 }: { pageParam?: unknown }) => getOpportunityByPage(pageParam as number, { contact_id: contactId }, i18n.language),
+        getNextPageParam: (lastPage: any) => {
+            if (!lastPage || typeof lastPage !== 'object') return undefined;
+            const meta = lastPage.meta;
 
-    const tasks = useMemo(() => tasksPages?.pages.flatMap(page => page.data) ?? [], [tasksPages]);
+            // Priority 1: Check has_more flag
+            if (meta?.has_more === false) return undefined;
+
+            // Priority 2: Use next_cursor if available
+            if (meta?.next_cursor) return meta.next_cursor;
+
+            // Priority 3: Fallback to page-based logic
+            const current = meta?.current_page || lastPage.current_page;
+            const last = meta?.last_page || lastPage.last_page;
+            if (current && last && Number(current) < Number(last)) {
+                return Number(current) + 1;
+            }
+
+            // If has_more is true but no cursors/pages, increment current or return 1
+            if (meta?.has_more) return (Number(current) || 1) + 1;
+
+            return undefined;
+        },
+        initialPageParam: 1,
+        enabled: activeTab === 'opportunity'
+    });
+
+    const lastFetchTimeRef = useRef<number>(0);
+    const THROTTLE_MS = 1000; // Throttling period in ms
+
+    const opps = useMemo(() => oppsPages?.pages.flatMap((page: any) => page?.data) ?? [], [oppsPages]);
     const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId, activeTab === 'chat');
     const invalidateContactQueries = useInvalidateContactQueries();
 
@@ -2014,10 +1906,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         return transformNotes(notes);
     }, [notes]);
 
-    const taskData = useMemo(() => {
-        if (!tasks) return {};
-        return transformTasks(tasks);
-    }, [tasks]);
+    const oppsData = useMemo(() => {
+        if (!opps) return {};
+        return transformOpportunities(opps);
+    }, [opps]);
 
     const documentsData = useMemo(() => {
         if (!contactData?.documents) return {};
@@ -2127,12 +2019,16 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     React.useEffect(() => {
         const currentRef = loadMoreTasksRef.current;
         const rootRef = scrollContainerRef.current;
-        if (!currentRef || !hasNextTasks || activeTab !== 'task') return;
+        if (!currentRef || !hasNextOpps || activeTab !== 'opportunity') return;
 
         const observer = new IntersectionObserver(
             (entries) => {
-                if (entries[0].isIntersecting && !isFetchingNextTasks) {
-                    fetchNextTasks();
+                if (entries[0].isIntersecting && !isFetchingNextOpps) {
+                    const now = Date.now();
+                    if (now - lastFetchTimeRef.current >= THROTTLE_MS) {
+                        lastFetchTimeRef.current = now;
+                        fetchNextOpps();
+                    }
                 }
             },
             {
@@ -2147,7 +2043,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         return () => {
             observer.disconnect();
         };
-    }, [hasNextTasks, isFetchingNextTasks, fetchNextTasks, activeTab]);
+    }, [hasNextOpps, isFetchingNextOpps, fetchNextOpps, activeTab]);
 
     const { t } = useTranslation();
     const rightButtonConfig: Record<any, IconConfig> = {
@@ -2171,9 +2067,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             icon: "/images/ClientInfoIcons/notes.svg",
             type: "image",
         },
-        task: {
-            text: t('common.add_task'),
-            icon: "/images/ClientInfoIcons/task.svg",
+        opportunity: {
+            text: t('opportunity.add_opportunity.add_opportunity_title', 'Add'),
+            icon: '/images/ClientInfoIcons/task.svg',
             type: "image",
         },
         document: {
@@ -2184,13 +2080,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     };
     const rightButton = rightButtonConfig[activeTab];
 
-    const tabs: { value: TabKey; label: string; icon: React.ReactNode; isImage?: boolean }[] = [
+    const tabs: { value: any; label: string; icon: React.ReactNode; isImage?: boolean }[] = [
         { value: "call", label: t("contact.details.tabs.call"), icon: <Phone className="w-5 h-5" /> },
         { value: "chat", label: t("contact.details.tabs.text"), icon: <MessageSquareMore className="w-5 h-5" /> },
         { value: "email", label: t("contact.details.tabs.email"), icon: <Mail className="w-5 h-5" /> },
         { value: "notes", label: t("contact.details.tabs.notes"), icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
-        { value: "task", label: t("contact.details.tabs.tasks"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
         { value: "document", label: t("contact.details.tabs.docs"), icon: "/images/clientdetail/folder.svg", isImage: true },
+        { value: "opportunity", label: t("contact.details.tabs.opportunities", "Opportunities"), icon: "/images/Employee/addIcon.svg", isImage: true },
     ];
 
     const refreshData = useCallback(() => {
@@ -2213,9 +2109,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             case "notes":
                 return Object.keys(notesData).length > 0 &&
                     Object.values(notesData).some((notes: any) => notes.length > 0);
-            case "task":
-                return Object.keys(taskData).length > 0 &&
-                    Object.values(taskData).some((tasks: any) => tasks.length > 0);
+            case "opportunity":
+                return Object.keys(oppsData).length > 0 &&
+                    Object.values(oppsData).some((opps: any) => opps.length > 0);
             case "document":
                 return Object.keys(documentsData).length > 0 &&
                     Object.values(documentsData).some((docs: any) => docs.length > 0);
@@ -2224,81 +2120,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         }
     };
 
-    const [selectedTask, setSelectedTask] = useState<any>(null)
-    const [editMode, setEditMode] = useState(false)
     const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
-    const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask)
-    const openedTaskIdRef = useRef<string | null>(null);
+
 
     const handleCloseNotesModal = () => {
         setShowCreationModel(false);
         setSelectedNoteId(null);
     };
 
-    const scrollActiveTabToTop = () => {
-        const activeTabContent = document.querySelector('[data-state="active"][role="tabpanel"]');
-        if (activeTabContent) {
-            // Scroll the content to top
-            activeTabContent.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        }
-    };
-
-    const handleEditTask = async (task: any) => {
-        try {
-            setFetchingUpdatedTask(true)
-            setEditMode(true)
-            setShowCreationModel(true)
-
-            setTimeout(() => scrollActiveTabToTop(), 50);
-
-            const res = await axios.get(`/tasks/${task.id}`)
-            setSelectedTask(res.data.data)
-        } catch (err) {
-            toast.error("Failed to fetch task details")
-            console.log(err)
-        } finally {
-            setFetchingUpdatedTask(false)
-        }
-    }
-
-    React.useEffect(() => {
-        if (searchParams?.type?.toLowerCase() !== 'task' || !searchParams.id) return;
-        if (openedTaskIdRef.current === searchParams.id) return;
-        openedTaskIdRef.current = searchParams.id;
-        setActiveTab('task');
-        setShowCreationModel(false);
-        setEditMode(false);
-        setSelectedTask(null);
-        setHighlightedTaskId(searchParams.id);
-    }, [searchParams]);
-
-    React.useEffect(() => {
-        if (!highlightedTaskId || activeTab !== 'task') return;
-
-        const scrollToTarget = () => {
-            const target = document.getElementById(`task-${highlightedTaskId}`);
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        };
-
-        // Try scrolling immediately
-        scrollToTarget();
-
-        // Try again after short delays to account for rendering/layout shifts
-        const timeoutId1 = setTimeout(scrollToTarget, 100);
-        const timeoutId2 = setTimeout(scrollToTarget, 500);
-        const timeoutId3 = setTimeout(scrollToTarget, 1000);
-
-        return () => {
-            clearTimeout(timeoutId1);
-            clearTimeout(timeoutId2);
-            clearTimeout(timeoutId3);
-        };
-    }, [highlightedTaskId, activeTab, tasks]);
 
     // Set loading state for chats
     React.useEffect(() => {
@@ -2306,7 +2135,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     }, [showWhatsAppChat, smsLoading, whatsappLoading, setChatsLoading]);
 
     const isLoading = contactLoading || callLogsLoading || emailLogsLoading ||
-        notesLoading || tasksLoading;
+        notesLoading || oppsLoading;
 
     if (isLoading) {
         return <ClientAdditionalInfoSkeleton />
@@ -2318,7 +2147,6 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         <div className="rounded-xl border p-3 h-[calc(100vh-99px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
-                setHighlightedTaskId(null);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);
                 if (value === "chat") {
                     handleSelectText();
@@ -2326,7 +2154,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-6 md:grid-cols-9 lg:grid-cols-9 xl:grid-cols-9 2xl:grid-cols-13 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
+                <TabsList className="grid grid-cols-6 md:grid-cols-9 lg:grid-cols-9 xl:grid-cols-9 2xl:grid-cols-18 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
                     {tabs.map(({ value, label }) => (
                         <TabsTrigger
                             key={value}
@@ -2336,7 +2164,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 "data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white",
                                 "data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB]",
                                 "rounded-md p-2 transition-all border border-gray-300",
-                                label === "Document" ? "col-span-3" : "col-span-3 md:col-span-3 lg:col-span-3 xl:col-span-3 2xl:col-span-2"
+                                label === t("contact.details.tabs.docs") ? "col-span-3" : "col-span-3 md:col-span-3 lg:col-span-3 xl:col-span-3 2xl:col-span-3"
                             )}
                         >
                             <span className="text-xs">{label}</span>
@@ -2354,8 +2182,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 size="sm"
                                 className="items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
                             >
-                                <img src="/images/ClientInfoIcons/filter.svg" alt="filter" className="w-4 h-4" />
-                                <span className="hidden sm:inline">Filters</span>
+                                <img src="/images/ClientInfoIcons/filter.svg" alt={t("common.filters", "Filters")} className="w-4 h-4" />
+                                <span className="hidden sm:inline">{t("common.filters", "Filters")}</span>
                             </Button>
                             <div className="relative">
                                 <Input
@@ -2405,17 +2233,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         </div>
                     ) : (
                         (hasData(activeTab) || showCreationModel) && (
-                            (!['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora"].includes(rightButton.text)) ? (
+                            (activeTab !== 'call') ? (
                                 !showCreationModel ? (
                                     <Button
                                         className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]"
                                         onClick={() => {
-                                            if (['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora"].includes(rightButton.text)) {
-                                                setOpenDialPopover(true)
-                                            } else {
-                                                setShowCreationModel(true)
-                                                setTimeout(() => scrollActiveTabToTop(), 50);
-                                            }
+                                            setShowCreationModel(true)
                                         }}
                                         disabled={(activeTab === 'call' && contactData?.dnd_call) ||
                                             (activeTab === 'email' && contactData?.dnd_mail) ||
@@ -2432,7 +2255,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         )}
                                         {(activeTab === 'call' && contactData?.dnd_call) ||
                                             (activeTab === 'email' && contactData?.dnd_mail) ||
-                                            contactData?.dnd_all ? 'DND' : rightButton.text}
+                                            contactData?.dnd_all ? t("common.dnd", "DND") : rightButton.text}
                                     </Button>
                                 ) : (
                                     <Button
@@ -2440,8 +2263,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         variant="outline"
                                         onClick={() => {
                                             setShowCreationModel(false);
-                                            setEditMode(false);
-                                            setSelectedTask(null);
+                                            // setEditMode(false);
+                                            // setSelectedTask(null);
                                             setSelectedNoteId(null);
                                         }}
                                     >
@@ -2472,7 +2295,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 ) : (
                                                     rightButton.icon
                                                 )}
-                                                {contactData?.dnd_call || contactData?.dnd_all ? 'DND' :
+                                                {contactData?.dnd_call || contactData?.dnd_all ? t("common.dnd", "DND") :
                                                     !twilioStatus ? t("contact.details.calls.connect_twilio") : (!contactData?.phone_no) ? t("contact.details.calls.no_number") : rightButton.text}
                                             </Button>
                                         </PopoverTrigger>
@@ -2487,7 +2310,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                         makeCall("+" + contactData?.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactData?.id, twilioConfig?.TWILIO_FROM)
                                                     }}
                                                 >
-                                                    <span className="text-xs text-muted-foreground font-semibold">Primary No:</span>
+                                                    <span className="text-xs text-muted-foreground font-semibold">{t("common.primary_no", "Primary No")}:</span>
                                                     <span className="text-xs font-semibold">{formatPhoneNumber(contactData?.phone_no)}</span>
                                                 </div>
                                                 {contactData?.office_no && <hr className="mx-4 my-0" />}
@@ -2501,7 +2324,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                             makeCall("+" + contactData?.office_no?.replace(/\D/g, ""), identifier, refreshData, contactData?.id, twilioConfig?.TWILIO_FROM)
                                                         }}
                                                     >
-                                                        <span className="text-xs text-muted-foreground font-semibold">Secondary No:</span>
+                                                        <span className="text-xs text-muted-foreground font-semibold">{t("common.secondary_no", "Secondary No")}:</span>
                                                         <span className="text-xs font-semibold">{formatPhoneNumber(contactData?.office_no)}</span>
                                                     </div>
                                                 )}
@@ -2706,78 +2529,51 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     }} />
                 </TabsContent>
 
-                <TabsContent value="task" className="flex flex-col flex-1 min-h-0 overflow-y-auto pr-1" ref={activeTab === 'task' ? scrollContainerRef : null} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <div className="flex-1">
-                        {showCreationModel ? (
-                            <CreationModel
-                                mode="task"
-                                profileData={profileData}
-                                taskData={selectedTask}
-                                editMode={editMode}
-                                setEditMode={setEditMode}
-                                setSelectedTask={setSelectedTask}
-                                setShowCreationModel={setShowCreationModel}
-                            />
-                        ) : (
+                <TabsContent value="opportunity" className="flex flex-col flex-1 min-h-0 overflow-y-auto pr-1" ref={activeTab === 'opportunity' ? scrollContainerRef : null} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <div className="flex-1 mt-2">
+                        <AddOpportunityDialog
+                            open={showCreationModel}
+                            onOpenChange={setShowCreationModel}
+                            isFromContact={true}
+                            contactId={contactId}
+                        />
+                        {!showCreationModel && (
                             <GroupedListRenderer
-                                data={taskData as any}
-                                search={searchValues.task}
-                                searchFields={["title", "status", "user"]}
+                                data={oppsData as any}
+                                search={searchValues.opportunity}
+                                searchFields={["opportunity_name", "owner.first_name", "opportunity_value", "business_name"]}
                                 emptyAllMessage={!showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoTask}
-                                        title={t("contact.details.task_tab.no_task_title")}
-                                        description={t("contact.details.task_tab.no_task_description")}
+                                        title={t("opportunity.add_opportunity.no_opportunities_found", "No opportunities found")}
+                                        description={t("opportunity.add_opportunity.no_opportunities_description", "Add opportunities to track your pipeline.")}
                                         primaryButton={{
-                                            label: t("contact.details.task_tab.add_task_button"),
+                                            label: t("opportunity.add_opportunity.add_opportunity_title", "Add Opportunity"),
                                             onClick: () => setShowCreationModel(true)
                                         }}
                                     />
                                 )}
-                                renderItem={(task: any, idx: number) => (
-                                    <TaskCard
+                                renderItem={(item: any, idx: number) => (
+                                    <OpportunityCard
                                         key={idx}
-                                        taskId={task.id}
-                                        isHighlighted={highlightedTaskId !== null && String(task.id) === String(highlightedTaskId)}
-                                        title={task.title}
-                                        user={task.user}
-                                        date={{ startDate: task.startDate, dueDate: task.dueDate }}
-                                        status={task.status}
-                                        onDelete={() => {
-                                            setDeleteTaskId(task.id)
-                                            setOpenConfirmDeleteTask(true)
+                                        item={item}
+                                        onClick={() => {
+                                            setSelectedOpportunity(item);
+                                            setShowOpportunitySheet(true);
                                         }}
-                                        onEdit={() => handleEditTask(task)}
-                                        onClickTask={() => setHighlightedTaskId(null)}
-                                        avatar={profileData?.profileUrl}
-                                        description={task.description}
-                                        attachments={task.attachments}
                                     />
                                 )}
                             />
                         )}
                         {/* Trigger for infinite scroll */}
-                        <div ref={loadMoreTasksRef} className="h-10 w-full flex items-center justify-center">
-                            {isFetchingNextTasks && (
-                                <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
-                            )}
-                        </div>
+                        {!showCreationModel && (
+                            <div ref={loadMoreTasksRef} className="h-10 w-full flex items-center justify-center">
+                                {isFetchingNextOpps && (
+                                    <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
+                                )}
+                            </div>
+                        )}
                     </div>
-                    <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={() => {
-                        queryClient.invalidateQueries({
-                            predicate: (query) =>
-                                query.queryKey[0] === 'contacts' &&
-                                query.queryKey[1] === 'tasks' &&
-                                query.queryKey[2] === normalizedContactId
-                        });
-
-                        queryClient.invalidateQueries({
-                            predicate: (query) =>
-                                query.queryKey[0] === 'contacts' &&
-                                query.queryKey[1] === 'activities' &&
-                                query.queryKey[2] === normalizedContactId
-                        });
-                    }} />
                 </TabsContent>
 
                 <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
@@ -2815,6 +2611,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     </div>
                     <ConfirmDeleteDocument open={openConfirmDeleteDocument} setOpen={setOpenConfirmDeleteDocument} deleteDocumentId={deleteDocumentId} contactId={contactId} />
                 </TabsContent>
+                <OpportunityDetailsSheet
+                    open={showOpportunitySheet}
+                    onOpenChange={setShowOpportunitySheet}
+                    opportunity={selectedOpportunity}
+                />
             </Tabs>
             <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
         </div >
