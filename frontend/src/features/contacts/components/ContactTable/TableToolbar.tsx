@@ -27,6 +27,15 @@ import {
 } from "@/components/ui/tooltip"
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Input } from "@/components/ui/input"
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog"
 
 
 export default function TableToolbar({ selectedRowsData, setSelectedRows, searchValue, setSearchValue }: TableToolbarProps) {
@@ -49,6 +58,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
     const setSearchedValue = useContactStore((state) => state.setSearchedValue)
     const [lastCreatedTag, setLastCreatedTag] = useState<string>('')
     const [isSyncing, setIsSyncing] = useState(false)
+    const [isShopifyNotConnected, setIsShopifyNotConnected] = useState(false)
     const queryClient = useQueryClient()
 
     const handleAddContact = () => {
@@ -105,8 +115,12 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
             // Invalidate contacts query to refresh the list
             queryClient.invalidateQueries({ queryKey: ["contacts"] })
         } catch (error: any) {
-            const errorMessage = error?.response?.data?.message || error?.message || t('contact.shopify_sync_failed') || 'Failed to sync contacts from Shopify'
-            toast.error(errorMessage, { duration: 3000 })
+            const errorMessage = error?.response?.data?.message || error?.response?.data?.errorMessage || error?.message || t('contact.shopify_sync_failed') || 'Failed to sync contacts from Shopify'
+            if (errorMessage === "Shopify not connected") {
+                setIsShopifyNotConnected(true)
+            } else {
+                toast.error(errorMessage, { duration: 3000 })
+            }
         } finally {
             setIsSyncing(false)
         }
@@ -283,7 +297,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <Button className="hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4" onClick={handleAddContact} variant={'default'}>
-                                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" /> <span className="hidden sm:block">{t('common.add')}</span>  
+                                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" /> <span className="hidden sm:block">{t('common.add')}</span>
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
@@ -377,10 +391,10 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                             {/* Sync Shopify */}
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button 
-                                        variant="secondary" 
-                                        size="icon" 
-                                        className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' 
+                                    <Button
+                                        variant="secondary"
+                                        size="icon"
+                                        className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
                                         onClick={handleSyncShopify}
                                         disabled={isSyncing}
                                     >
@@ -415,6 +429,27 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                     <TagsDialog open={openTags} setOpen={setOpenTags} mode={mode} tagsData={tags} />
                     <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
                     <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} />
+
+                    <Dialog open={isShopifyNotConnected} onOpenChange={setIsShopifyNotConnected}>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                                <DialogTitle>{t("common.notifications")}</DialogTitle>
+                                <DialogDescription className="text-left text-base py-4 text-gray-500">
+                                    {t("common.shopify_account_not_configured")} <br />{t("common.connect_your_shopify")}
+                                </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter className="flex justify-end gap-2">
+                                <DialogClose asChild>
+                                    <Button variant="outline">{t("common.close")}</Button>
+                                </DialogClose>
+                                <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                                    onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'shopify' } })}
+                                >
+                                    {t("software_integration.connect")} {t("integrations.shopify.name")}
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                 </div>
             </div>
         </div>
