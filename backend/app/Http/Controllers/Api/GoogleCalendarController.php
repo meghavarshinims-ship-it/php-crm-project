@@ -61,10 +61,16 @@ class GoogleCalendarController extends Controller
     public function callback(Request $request)
     {
         try {
-            $code = $request->input('code');
-            $state = $request->input('state');
+            parse_str(parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY), $queryParams);
 
+            $code = $queryParams['code'] ?? null;
+            $state = $queryParams['state'] ?? null;
+    
             if (!$code) {
+                Log::error('Google callback missing code', [
+                    'query' => $request->query(),
+                    'url' => $request->fullUrl()
+                ]);
                 return response()->json(['error' => 'Authorization code missing'], 400);
             }
 
