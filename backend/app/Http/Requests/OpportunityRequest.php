@@ -8,6 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use App\Models\Tenant\Customfields\CustomFolderField;
 use App\Enums\CustomFolderType;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class OpportunityRequest extends FormRequest
 {
@@ -107,15 +109,15 @@ class OpportunityRequest extends FormRequest
             'followers' => ["nullable", "array"],
             "additional_contact_ids" => ["nullable", "array"],
             "additional_contact_ids.*" => ["nullable", Rule::exists("tenant.contacts", "id")->whereNull("deleted_at")],
-            "expected_closing_date" => ["nullable","date"],
-            "estimated_move_in" => ["nullable","date"],
+            "expected_closing_date" => ["nullable", "date"],
+            "estimated_move_in" => ["nullable", "date"],
             'followers.*' => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
             'custom_fields' => ['nullable', 'array'],
         ];
 
         if ($this->isMethod('PUT')) {
 
-            
+
             $rules["attachments.*"] = [
                 "nullable",
                 'file',
@@ -124,7 +126,7 @@ class OpportunityRequest extends FormRequest
         }
 
         // Dynamic Custom Fields Validation
-        $customFields = CustomFolderField::whereHas('customFolder', function($q) {
+        $customFields = CustomFolderField::whereHas('customFolder', function ($q) {
             $q->where('type', CustomFolderType::OPPORTUNITY);
         })->where('deletable', true)->get();
 
@@ -171,15 +173,36 @@ class OpportunityRequest extends FormRequest
         $validated = collect($this->validated());
 
         $nativeFields = [
-            "contact_id", "email", "phone_no", "country_code", "opportunity_name",
-            "opportunity_stage_id", "opportunity_status_id", "owner_id", "business_name",
-            "opportunity_value", "opportunity_source", "date", "time", "meeting_location",
-            "appointment_title", "source_id", "employee_id", "pipline_id", "source",
-            "industry_type_id", "industry_id", "interested_id", "follow_up_id", "priority",
-            "expected_closing_date", "estimated_move_in", "order"
+            "contact_id",
+            "email",
+            "phone_no",
+            "country_code",
+            "opportunity_name",
+            "opportunity_stage_id",
+            "opportunity_status_id",
+            "owner_id",
+            "business_name",
+            "opportunity_value",
+            "opportunity_source",
+            "date",
+            "time",
+            "meeting_location",
+            "appointment_title",
+            "source_id",
+            "employee_id",
+            "pipline_id",
+            "source",
+            "industry_type_id",
+            "industry_id",
+            "interested_id",
+            "follow_up_id",
+            "priority",
+            "expected_closing_date",
+            "estimated_move_in",
+            "order"
         ];
 
-        
+
         // Map validated data and convert empty strings to null for nullable fields
         $payload = $validated->only($nativeFields)->map(function ($value) {
             return $value === "" ? null : $value;
@@ -189,7 +212,7 @@ class OpportunityRequest extends FormRequest
 
 
         // Query which fields are actually defined in the custom folder fields table
-        $definedFields = CustomFolderField::whereHas('customFolder', function($q) {
+        $definedFields = CustomFolderField::whereHas('customFolder', function ($q) {
             $q->where('type', CustomFolderType::OPPORTUNITY);
         })->where('deletable', true)->pluck('key')->toArray();
 
@@ -253,5 +276,25 @@ class OpportunityRequest extends FormRequest
             'email.required_without' => 'Either Email Address or Primary Number is required.',
             'phone_no.required_without' => 'Either Email Address or Primary Number is required.',
         ];
+    }
+
+    /**
+     * Handle a failed validation attempt.
+     *
+     * @param  \Illuminate\Contracts\Validation\Validator  $validator
+     * @return void
+     *
+     * @throws \Illuminate\Http\Exceptions\HttpResponseException
+     */
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'success' => false,
+                'status_code' => 422,
+                'message' => 'Validation failed.',
+                'errors' => $validator->errors(),
+            ], 422)
+        );
     }
 }
