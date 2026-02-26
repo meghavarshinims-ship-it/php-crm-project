@@ -176,7 +176,7 @@ class StoreOpportunityContactRequest extends OpportunityRequest
         $user = $this->user();
         $order = Opportunity::where("opportunity_stage_id", $this->opportunity_stage_id)->latest('id')->value('order') + 1;
 
-        $validated = collect($this->validated());
+        $validated = collect($this->all());
 
         $nativeFields = [
             "contact_id",
