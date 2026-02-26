@@ -15,6 +15,7 @@
     "cancel": "Annuler",
     "edit": "Modifier",
     "delete": "Supprimer",
+    "transfer": "Transférer",
     "apply": "Appliquer",
     "reset": "Réinitialiser",
     "refresh": "Actualiser",
@@ -3177,7 +3178,10 @@
       "opportunity_value_non_negative": "Le montant de l'opportunité ne peut pas être nul",
       "confirm_delete_stage": "Confirmer la suppression",
       "stage_has_opportunities": "Cette étape contient des opportunités. Souhaitez-vous déplacer ces opportunités vers une autre étape ou continuer la suppression ?",
-      "stage_delete_confirm": "Êtes-vous sûr de vouloir supprimer cette étape ?"
+      "stage_delete_confirm": "Êtes-vous sûr de vouloir supprimer cette étape ?",
+      "stage_has_opportunities_transfer_title": "Transférer les opportunités",
+      "stage_has_opportunities_transfer_desc": "Avant la suppression, nous vérifierons s'il existe des transactions associées à cette étape. Dans ce cas, nous transférerons ces transactions vers une autre étape que vous choisirez dans le menu déroulant ci-dessous.",
+      "transfer_to_stage": "Transférer vers l'étape"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",

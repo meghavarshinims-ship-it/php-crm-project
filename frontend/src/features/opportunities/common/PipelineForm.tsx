@@ -8,7 +8,7 @@ import { AxiosError } from "axios";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
-import { checkPipelineNameExists, CreatePiplines, deleteStages, getByIdPipelines, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
+import { bulkTransferOpportunities, checkPipelineNameExists, CreatePiplines, deleteStages, getByIdPipelines, getOpportunitiesByStage, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
 import { useTranslation } from "react-i18next"
 import { Card, CardContent } from '@/components/ui/card'
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -76,7 +76,69 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [confirmCopyOpen, setConfirmCopyOpen] = useState(false);
     const [confirmDeleteStageOpen, setConfirmDeleteStageOpen] = useState(false);
     const [stageToDelete, setStageToDelete] = useState<Stage | null>(null);
+    const [transferStageId, setTransferStageId] = useState<number | null>(null);
+    const [isTransferring, setIsTransferring] = useState(false);
     const [originalStages, setOriginalStages] = useState<Stage[]>([]);
+
+    const fetchStageOpportunityIds = async (stageId: number, stageName: string) => {
+        try {
+            const params: any = {
+                tenantname: identifier,
+                pipeline_id: pipeline_id,
+                stage_id: stageId,
+                view: 'grid',
+            };
+            const response = await getOpportunitiesByStage(params);
+            const stageData = response[stageName];
+            const ids: number[] = [];
+            if (stageData) {
+                Object.keys(stageData).forEach(key => {
+                    if (!isNaN(Number(key)) && stageData[key].opportunity_id) {
+                        ids.push(Number(stageData[key].opportunity_id));
+                    }
+                });
+            }
+            return ids;
+        } catch (error) {
+            console.error("Failed to fetch stage opportunities:", error);
+            return [];
+        }
+    };
+
+    const handleTransferOpportunities = async () => {
+        if (!stageToDelete || !transferStageId) return;
+
+        setIsTransferring(true);
+        try {
+            const opportunityIds = await fetchStageOpportunityIds(stageToDelete.id, stageToDelete.name);
+
+            if (opportunityIds.length > 0) {
+                await bulkTransferOpportunities({
+                    opportunity_ids: opportunityIds,
+                    opportunity_stage_id: transferStageId
+                });
+                toast.success(t("opportunity.add_opportunity.transfer_success", "Opportunities transferred successfully"), { duration: 3000 });
+            } else {
+                toast.info(t("opportunity.add_opportunity.no_opportunities_to_transfer", "No opportunities found to transfer"), { duration: 3000 });
+            }
+
+            // Move counts locally
+            const count = opportunityIds.length || (stageToDelete.opportunities_count ?? 0);
+            setStages(prev => prev.map(s => {
+                if (s.id === transferStageId) return { ...s, opportunities_count: (s.opportunities_count || 0) + count };
+                if (s.id === stageToDelete.id) return { ...s, opportunities_count: 0 };
+                return s;
+            }));
+
+            // Update stageToDelete to 0 count so UI moves to the next step
+            setStageToDelete({ ...stageToDelete, opportunities_count: 0 });
+        } catch (error) {
+            console.error(error);
+            toast.error(t("opportunity.transfer_failed", "Failed to transfer opportunities"), { duration: 3000 });
+        } finally {
+            setIsTransferring(false);
+        }
+    };
 
     const truncate = useCallback(
         (text: string, max = 30) => (text.length > max ? text.slice(0, max) + "..." : text),
@@ -173,7 +235,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     }
                 } catch (error) {
                     console.error("Failed to fetch template stages:", error);
-                    toast.error(t("opportunity.pipeline_load_failed"));
+                    toast.error(t("opportunity.pipeline_load_failed"), { duration: 3000 });
                 } finally {
                     setFetchingStages(false);
                 }
@@ -297,7 +359,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     setOriginalStages(formattedStages);
                     setPersistedStageIds(data.stages?.map((s: any) => s.id) || []);
                 } catch {
-                    toast.error("Failed to load pipeline data");
+                    toast.error("Failed to load pipeline data", { duration: 3000 });
                 } finally {
                     setLoading(false);
                 }
@@ -358,10 +420,12 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         }
 
         const updatedStages = stages.filter((stage) => stage.id !== id);
-        const finalStages = updatedStages.map((stage, index) => ({
-            ...stage,
-            isInitial: index === 0
-        }));
+        const finalStages = updatedStages.map((stage, index) => {
+            return {
+                ...stage,
+                isInitial: index === 0,
+            };
+        });
         setStages(finalStages);
 
         // Remove error for deleted stage
@@ -371,17 +435,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             return newErrors;
         });
         setStageToDelete(null);
+        setTransferStageId(null);
+        setConfirmDeleteStageOpen(false);
     };
 
     const handleDeleteStage = (id: number) => {
         if (stages.length <= 1) {
-            toast.error("At least one stage is required");
+            toast.error("At least one stage is required", { duration: 3000 });
             return;
         }
 
         const stage = stages.find(s => s.id === id);
         if (stage) {
             setStageToDelete(stage);
+            setTransferStageId(null);
             setConfirmDeleteStageOpen(true);
         }
     };
@@ -919,24 +986,60 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             <ConfirmDialog
                 open={confirmDeleteStageOpen}
                 onOpenChange={setConfirmDeleteStageOpen}
-                title={t('opportunity.add_opportunity.confirm_delete_stage')}
+                title={
+                    (stageToDelete?.opportunities_count ?? 0) > 0
+                        ? t('opportunity.add_opportunity.stage_has_opportunities_transfer_title')
+                        : t('opportunity.add_opportunity.confirm_delete_stage')
+                }
                 desc={
                     (stageToDelete?.opportunities_count ?? 0) > 0
-                        ? t('opportunity.add_opportunity.stage_has_opportunities')
+                        ? t('opportunity.add_opportunity.stage_has_opportunities_transfer_desc', "Before deleting, we'll check if there are any Deals associated with this stage. In that case we'll transfer those Deals to another stage you choose from the below drop-down.")
                         : t('opportunity.add_opportunity.stage_delete_confirm')
                 }
                 cancelBtnText={t("common.cancel")}
-                confirmText={t("common.delete", "Delete")}
-                destructive={false}
-                disabled={stageDeleteLoading.loading}
-                isLoading={stageDeleteLoading.loading}
+                confirmText={
+                    (stageToDelete?.opportunities_count ?? 0) > 0
+                        ? t("common.transfer", "Transfer")
+                        : t("common.delete", "Delete")
+                }
+                destructive={(stageToDelete?.opportunities_count ?? 0) === 0}
+                disabled={stageDeleteLoading.loading || isTransferring}
+                isLoading={stageDeleteLoading.loading || isTransferring}
                 handleConfirm={() => {
                     if (stageToDelete) {
-                        executeDeleteStage(stageToDelete.id);
-                        setConfirmDeleteStageOpen(false);
+                        const hasOpportunities = (stageToDelete.opportunities_count ?? 0) > 0;
+                        if (hasOpportunities && !stageToDelete.isNew) {
+                            if (!transferStageId) {
+                                toast.error(t('opportunity.add_opportunity.select_transfer_stage_error', 'Please select a stage to transfer opportunities'), { duration: 3000 });
+                                return;
+                            }
+                            handleTransferOpportunities();
+                        } else {
+                            executeDeleteStage(stageToDelete.id);
+                        }
                     }
                 }}
-            />
+                className="bg-white"
+            >
+                {(stageToDelete?.opportunities_count ?? 0) > 0 && !stageToDelete?.isNew && (
+                    <div className="mt-4">
+                        <Label className="text-sm font-medium mb-2 block">
+                            {t('opportunity.add_opportunity.transfer_to_stage', 'Transfer to Stage')} <span className="text-red-600">*</span>
+                        </Label>
+                        <SearchableSelect
+                            value={transferStageId?.toString() || ""}
+                            onValueChange={(val) => setTransferStageId(Number(val))}
+                            options={stages
+                                .filter(s => String(s.id) !== String(stageToDelete?.id) && !s.isNew)
+                                .map(s => ({ label: s.name, value: s.id.toString() }))}
+                            searchPlaceholder={t("common.search", "Search")}
+                            placeholder={t("opportunity.add_opportunity.select_stage", "Select stage")}
+                            isLoading={false}
+                            className="w-full"
+                        />
+                    </div>
+                )}
+            </ConfirmDialog>
         </div>
     )
 }

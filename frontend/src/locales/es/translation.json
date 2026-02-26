@@ -15,6 +15,7 @@
     "cancel": "Cancelar",
     "edit": "Editar",
     "delete": "Eliminar",
+    "transfer": "Transferir",
     "apply": "Aplicar",
     "reset": "Restablecer",
     "refresh": "Actualizar",
@@ -2100,6 +2101,9 @@
       "confirm_delete_stage": "Confirmar eliminación",
       "stage_has_opportunities": "Esta etapa contiene oportunidades. ¿Desea mover estas oportunidades a otra etapa o continuar con la eliminación?",
       "stage_delete_confirm": "¿Está seguro de que desea eliminar esta etapa?",
+      "stage_has_opportunities_transfer_title": "Transferir Oportunidades",
+      "stage_has_opportunities_transfer_desc": "Antes de eliminarlo, verificamos si hay ofertas asociadas con este escenario. En ese caso transferiremos esas ofertas a otra etapa que elijas en el menú desplegable a continuación",
+      "transfer_to_stage": "Transferir a la etapa",
       "no_opportunities_description": "Agregar oportunidades para acompanhar tu pipeline.",
       "add_opportunity_title": "Agregar Oportunidad"
     },

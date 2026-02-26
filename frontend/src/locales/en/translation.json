@@ -13,6 +13,7 @@
     "cancel": "Cancel",
     "edit": "Edit",
     "delete": "Delete",
+    "transfer": "Transfer",
     "apply": "Apply",
     "reset": "Reset",
     "actions": "Actions",
@@ -3237,7 +3238,10 @@
       "select_at_least_one_stage": "Please select at least one stage to copy",
       "confirm_delete_stage": "Confirm Delete",
       "stage_has_opportunities": "This stage contains opportunities. Would you like to move these opportunities to another stage or continue deleting?",
-      "stage_delete_confirm": "Are you sure you want to delete this stage?"
+      "stage_delete_confirm": "Are you sure you want to delete this stage?",
+      "stage_has_opportunities_transfer_title": "Transfer Opportunities",
+      "stage_has_opportunities_transfer_desc": "Before deleting, we'll check if there are any Deals associated with this stage. In that case we'll transfer those Deals to another stage you choose from the below drop-down",
+      "transfer_to_stage": "Transfer to Stage"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",

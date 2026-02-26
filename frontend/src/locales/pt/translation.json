@@ -15,6 +15,7 @@
     "cancel": "Cancelar",
     "edit": "Editar",
     "delete": "Eliminar",
+    "transfer": "Transferir",
     "apply": "Aplicar",
     "reset": "Repor",
     "refresh": "Atualizar",
@@ -3200,6 +3201,9 @@
       "confirm_delete_stage": "Confirmar Exclusão",
       "stage_has_opportunities": "Esta etapa contém oportunidades. Você gostaria de mover estas oportunidades para outra etapa ou continuar com a exclusão?",
       "stage_delete_confirm": "Tem certeza de que deseja excluir esta etapa?",
+      "stage_has_opportunities_transfer_title": "Transferir Oportunidades",
+      "stage_has_opportunities_transfer_desc": "Antes de excluir, verificaremos se há algum negócio associado a esta etapa. Nesse caso, transferiremos esses negócios para outro estágio que você escolher na lista suspensa abaixo",
+      "transfer_to_stage": "Transferir para a etapa",
       "no_opportunities_description": "Adicione oportunidades para acompanhar seu pipeline.",
       "add_opportunity_title": "Adicionar Oportunidade"
     },

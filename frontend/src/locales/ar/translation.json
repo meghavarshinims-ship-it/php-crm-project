@@ -15,6 +15,7 @@
     "cancel": "إلغاء",
     "edit": "تعديل",
     "delete": "حذف",
+    "transfer": "نقل",
     "apply": "تطبيق",
     "reset": "إعادة تعيين",
     "actions": "الإجراءات",
@@ -3388,6 +3389,9 @@
       "confirm_delete_stage": "تأكيد الحذف",
       "stage_has_opportunities": "تحتوي هذه المرحلة على فرص. هل ترغب في نقل هذه الفرص إلى مرحلة أخرى أو المتابعة في الحذف؟",
       "stage_delete_confirm": "هل أنت متأكد من رغبتك في حذف هذه المرحلة؟",
+      "stage_has_opportunities_transfer_title": "نقل الفرص",
+      "stage_has_opportunities_transfer_desc": "قبل الحذف، سنتحقق مما إذا كانت هناك صفقات مرتبطة بهذه المرحلة. في هذه الحالة، سنقوم بنقل تلك صفقات إلى مرحلة أخرى تختارها من القائمة المنسدلة أدناه.",
+      "transfer_to_stage": "الانتقال إلى المرحلة",
       "no_opportunities_description": "اضافة فرص لتتابع مسارك.",
       "add_opportunity_title": "اضافة فرصة"
     },
