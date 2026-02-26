@@ -15,6 +15,7 @@
     "cancel": "रद्द करें",
     "edit": "संपादित करें",
     "delete": "हटाएं",
+    "transfer": "स्थानांतरित करें",
     "apply": "लागू करें",
     "reset": "रीसेट करें",
     "actions": "क्रियाएँ",
@@ -98,6 +99,7 @@
     "select_date_range": "तिथि सीमा चुनें",
     "placeholder_employee": "कर्मचारी चुनें",
     "clear": "साफ़ करें",
+    "filters": "फ़िल्टर",
     "label_export": "निर्यात",
     "label_excel": "एक्सेल",
     "search_placeholder": "खोजें...",
@@ -121,6 +123,9 @@
     "tasks": "कार्य",
     "whatsapp": "व्हाट्सएप",
     "appointments": "नियुक्तियाँ",
+    "notifications": "सूचनाएं",
+    "shopify_account_not_configured": "आपका Shopify खाता कॉन्फ़िगर नहीं किया गया था।",
+    "connect_your_shopify": "कृपया अपना शॉपिफाई खाता कनेक्ट करें।",
     "buyer": "खरीदार",
     "male": "पुरुष",
     "female": "महिला",
@@ -166,6 +171,8 @@
     "inprogress": "प्रगति में",
     "in_progress": "प्रगति में",
     "done": "पूर्ण",
+    "not_started": "शुरू नहीं हुआ",
+    "on_hold": "रोका गया",
     "select_status": "स्थिति चुनें",
     "priority": "प्राथमिकता",
     "select_priority": "प्राथमिकता चुनें",
@@ -186,6 +193,19 @@
     "dial_now": "अभी कॉल करें",
     "start_chart": "चार्ट शुरू करें",
     "compose": "लिखें",
+    "loading_chats": "चैट लोड हो रहे हैं...",
+    "preview": "पूर्वावलोकन",
+    "unsupported_video": "आपका ब्राउज़र वीडियो टैग का समर्थन नहीं करता है।",
+    "view_pdf": "पीडीएफ देखें",
+    "location_preview": "स्थान पूर्वावलोकन",
+    "no_preview_available": "कोई पूर्वावलोकन उपलब्ध नहीं",
+    "template": "टेम्प्लेट",
+    "configure_twilio": "कृपया ट्विलियो कॉन्फ़िगर करें",
+    "configure_whatsapp": "कृपया व्हाट्सएप कॉन्फ़िगर करें",
+    "upload_from_device": "डिवाइस से अपलोड करें",
+    "collapse_content": "सामग्री को सिकोड़ें",
+    "expand_content": "सामग्री का विस्तार करें",
+    "template_message": "टेम्प्लेट संदेश",
     "add_note": "नोट जोड़ें",
     "add_task": "कार्य जोड़ें",
     "failed_to_save_task": "कार्य सहेजने में विफल",
@@ -279,6 +299,7 @@
     "smart_assist": "स्मार्ट सहायता",
     "note_added_successfully": "नोट सफलतापूर्वक जोड़ा गया",
     "note_updated_successfully": "नोट सफलतापूर्वक अपडेट किया गया",
+    "please_enter_your_note": "कृपया अपना नोट दर्ज करें",
     "failed_to_add_note": "नोट जोड़ने में विफल",
     "notes_updated_successfully": "नोट्स सफलतापूर्वक अपडेट किए गए",
     "failed_to_update_notes": "नोट्स अपडेट करने में विफल",
@@ -295,6 +316,11 @@
     "bcc": "गुप्त प्रतिलिपि",
     "reply_send_success": "उत्तर सफलतापूर्वक भेजा गया!",
     "reply_all": "सभी को उत्तर दें",
+    "secondary_no": "द्वितीयक नंबर",
+    "you": "आप",
+    "recording": "रिकॉर्डिंग",
+    "duration": "अवधि",
+    "dnd": "डीएनडी",
     "delete_mail_log": "मेल लॉग हटाएँ",
     "delete_mail_log_confirmation": "क्या आप वाकई इस मेल लॉग को हटाना चाहते हैं?",
     "excel_dowload_success": "एक्सेल सफलतापूर्वक डाउनलोड हो गया!",
@@ -492,7 +518,11 @@
     },
     "today": "आज",
     "overdue": "अतिदेय",
-    "upcoming": "आगामी"
+    "upcoming": "आगामी",
+    "openTasksTable": {
+      "subject": "विषय",
+      "dueDate": "नियत तारीख"
+    }
   },
   "menu": {
     "main_menu": "मुख्य मेनू",
@@ -667,8 +697,8 @@
     "search_placeholder": "स्रोत खोजें...",
     "delete_confirmation": {
       "title": "संपर्क हटाएं",
-      "msg": "क्या आप वाकई इस संपर्क को हटाना चाहते हैं?",
-      "multiple_delete": "क्या आप वाकई हटाना चाहते हैं",
+      "msg": "इस संपर्क को हटाने से इससे जुड़े सभी अवसर और संबंधित डेटा भी हट जाएंगे। क्या आप आगे बढ़ना चाहते हैं?",
+      "multiple_delete": "इस संपर्क को हटाने से इससे जुड़े सभी अवसर और संबंधित डेटा भी हट जाएंगे। क्या आप आगे बढ़ना चाहते हैं?",
       "single_contact": "संपर्क",
       "multiple_contact": "संपर्क",
       "deleting_multiple_contacts": "संपर्क हटाए जा रहे हैं",
@@ -791,7 +821,9 @@
         "no_number": "कोई नंबर नहीं",
         "call_disconnected": "कॉल डिस्कनेक्ट हो गई है",
         "call_log_delete_success": "कॉल लॉग सफलतापूर्वक हटाया गया",
-        "call_log_delete_failed": "कॉल लॉग हटाने में विफल"
+        "call_log_delete_failed": "कॉल लॉग हटाने में विफल",
+        "delete_title": "कॉल लॉग हटाएं",
+        "delete_confirmation": "क्या आप वाकई इस कॉल लॉग को हटाना चाहते हैं?"
       },
       "sms": {
         "title": "टेक्स्ट",
@@ -894,7 +926,9 @@
         "only_support": "केवल .jpg, .png, .svg, .pdf, .doc, .docx, .csv और .zip फाइलें समर्थित हैं",
         "uploading": "अपलोड हो रहा है",
         "add_document": "दस्तावेज़ जोड़ें",
-        "delete_success": "फाइल सफलतापूर्वक हटा दिया गया है"
+        "delete_success": "फाइल सफलतापूर्वक हटा दिया गया है",
+        "delete_title": "दस्तावेज़ हटाएं",
+        "delete_confirmation": "क्या आप वाकई इस दस्तावेज़ को हटाना चाहते हैं?"
       },
       "activities": {
         "heading": "हाल की गतिविधियाँ"
@@ -996,7 +1030,7 @@
       "remove": "हटाएं",
       "delete_confirmation": {
         "title": "संपर्क हटाएं",
-        "msg": "क्या आप वाकई इस संपर्क को हटाना चाहते हैं?",
+        "msg": "इस संपर्क को हटाने से इससे जुड़े सभी अवसर और संबंधित डेटा भी हट जाएंगे। क्या आप आगे बढ़ना चाहते हैं?",
         "multiple_delete": "क्या आप वाकई हटाना चाहते हैं",
         "single_contact": "संपर्क",
         "multiple_contact": "संपर्क",
@@ -1665,6 +1699,7 @@
     "limitRequired": "सीमा आवश्यक है",
     "sequence_header": "सीक्वेंस",
     "sequence_list": "सीक्वेंस सूची",
+    "sequence_title": "अनुक्रम शीर्षक",
     "sequence_create": "सीक्वेंस बनाएँ",
     "label_title": "शीर्षक",
     "label_total_enrolled": "कुल नामांकित",
@@ -2276,6 +2311,7 @@
       "gmail_connection_failed": "जीमेल कनेक्शन विफल",
       "outlook_connection_failed": "आउटलुक कनेक्शन विफल",
       "outlook_title": "आउटलुक",
+      "emails_not_configured": "ईमेल कॉन्फ़िगर नहीं किए गए हैं। कृपया अपने ईमेल खातों को कनेक्ट करें।",
       "other_accounts": "अन्य खाते",
       "active": "सक्रिय",
       "disconnect": "डिस्कनेक्ट करें",
@@ -3004,9 +3040,12 @@
     "capital_folder_name": "फ़ोल्डर नाम में केवल अक्षर, संख्याएं और रिक्त स्थान हो सकते हैं"
   },
   "opportunity": {
+    "pipeline_stage": "पाइपलाइन स्टेज",
+    "view_activity_log": "अक्टिविटी लॉग देखें",
     "header_opportunity": "अवसर",
     "delete_pipeline": "पाइपलाइन हटाएं",
     "alert_pipeline": "क्या आप वाकई इस पाइपलाइन को हटाना चाहते हैं?",
+    "alert_pipeline_with_opportunities": "इस पाइपलाइन के चरणों में अवसर मौजूद हैं। क्या आप इन अवसरों को किसी अन्य पाइपलाइन में स्थानांतरित करना चाहते हैं या हटाने की प्रक्रिया जारी रखना चाहते हैं?",
     "sucess_pipeline": "पाइपलाइन सफलतापूर्वक हटाई गई",
     "fail_pipeline": "पाइपलाइन हटाने में विफल",
     "share_pipeline": "पाइपलाइन साझा करें",
@@ -3117,7 +3156,15 @@
       "allow_editing_after_copy": "कॉपी करने के बाद चरणों को संपादित करने की अनुमति दें",
       "stages_imported_successfully": "{{name}} से {{count}} चरण आयात किए गए",
       "select_at_least_one_stage": "कृपया कॉपी करने के लिए कम से कम एक चरण चुनें",
-      "opportunity_value_non_negative": "अवसर का मूल्य निकाल सकता है"
+      "opportunity_value_non_negative": "अवसर का मूल्य निकाल सकता है",
+      "confirm_delete_stage": "हटाने की पुष्टि करें",
+      "stage_has_opportunities": "इस चरण में अवसर हैं। क्या आप इन अवसरों को किसी अन्य चरण में ले जाना चाहेंगे या हटाना जारी रखेंगे?",
+      "stage_delete_confirm": "क्या आप वाकई इस चरण को हटाना चाहते हैं?",
+      "stage_has_opportunities_transfer_title": "अवसर स्थानांतरित करें",
+      "stage_has_opportunities_transfer_desc": "हटाने से पहले, हम जाँच करेंगे कि क्या इस चरण से संबंधित कोई सौदे हैं। उस स्थिति में हम उन सौदों को आपके द्वारा नीचे दिए गए ड्रॉप-डाउन से चुने गए किसी अन्य चरण में स्थानांतरित कर देंगे।",
+      "transfer_to_stage": "चरण में स्थानांतरित करें",
+      "add_opportunity_title": "अवसर जोड़ें",
+      "no_opportunities_description": "अवसर जोड़ने के लिए कृपया चरणों में कॉलेज खोलें।"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",

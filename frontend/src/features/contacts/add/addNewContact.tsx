@@ -236,7 +236,7 @@ function AddContact(): React.ReactElement {
         if (data && data.length > 0 && !form.getValues('custom_fields.owner_id')) {
           form.setValue(
             'custom_fields.owner_id',
-             String(user?.id) || String(data[data.length - 1].id),
+            String(user?.id) || String(data[data.length - 1].id),
             { shouldValidate: true }
           )
         }
@@ -707,6 +707,51 @@ function AddContact(): React.ReactElement {
           options={relationshipOptions}
           form={form}
           rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Handle Zip Code with minLength validation
+    if (field.key === 'zip_code' || field.key === 'zip') {
+      const zipRules: any = {};
+      if (typeof isRequired === 'object' && (isRequired as any).required_without) {
+        zipRules.validate = {
+          requiredWithout: (value: string) => {
+            const otherFieldKey = (isRequired as any).required_without;
+            const otherValue = form.getValues(`custom_fields.${otherFieldKey}` as any);
+            if (!value && !otherValue) {
+              return `${fieldLabel} is required`;
+            }
+            return true;
+          }
+        };
+      } else if (isRequired === true) {
+        zipRules.required = { value: true, message: `${fieldLabel} is required` };
+      }
+
+      zipRules.minLength = {
+        value: 5,
+        message: t('common.validation_5_digts')
+      };
+
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          showAsterisk={!!(isRequired === true || (typeof isRequired === 'object' && (isRequired as any).required_without))}
+          placeholder={fieldPlaceholder}
+          type="text"
+          form={form}
+          rules={zipRules}
+          handleInputTrim={handleInputTrim}
+          onKeyDown={(e) => {
+            const isValidKey = /^[A-Za-z0-9 -]$/.test(e.key);
+            const isSpecialKey = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter', 'Home', 'End'].includes(e.key);
+            if (!isValidKey && !isSpecialKey) {
+              e.preventDefault();
+            }
+          }}
         />
       )
     }

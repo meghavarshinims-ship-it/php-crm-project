@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next"
 type Pipeline = {
     id: number | string;
     name: string;
+    opportunities_count?: number;
 };
 
 function DeletePipline(props: {
@@ -28,7 +29,9 @@ function DeletePipline(props: {
                 <DialogHeader>
                     <DialogTitle> {t("opportunity.delete_pipeline")}</DialogTitle>
                     <DialogDescription>
-                        {t("opportunity.alert_pipeline")} "{pipeline?.name ?? 'No Name'}"?
+                        {(pipeline?.opportunities_count ?? 0) > 0
+                            ? t("opportunity.alert_pipeline_with_opportunities")
+                            : `${t("opportunity.alert_pipeline")} "${pipeline?.name ?? 'No Name'}"?`}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex justify-end gap-2 mt-4">

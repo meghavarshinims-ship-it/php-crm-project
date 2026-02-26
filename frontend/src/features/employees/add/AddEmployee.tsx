@@ -1326,7 +1326,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             </h2>
             <div className='grid gap-0 md:gap-6 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
               <div className='space-y-2'>
-                <Label>
+                <Label className='pb-0.5'>
                   {t('employee.job_title')}<span className='text-destructive'></span>
                 </Label>
                 <Input
@@ -1389,7 +1389,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               </div>
 
               <div className='space-y-2'>
-                <Label>
+                <Label className='pb-0.5'>
                   {t('employee.allocated_phone')}<span className='text-destructive'></span>
                 </Label>
                 <Select

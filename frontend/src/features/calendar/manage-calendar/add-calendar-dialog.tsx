@@ -278,7 +278,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
         {permission.includes('settings.calendar_master.add') && (
           <Button>
             <CirclePlus className='h-4 w-4' />
-            {t('calendar.add_calendar')}
+            {t('common.add')}
           </Button>
         )}
       </DialogTrigger>

@@ -1,4 +1,4 @@
-import { getAllCalendars, getAllLanguages, getAllTime, getLoginEmployee, updateProfile, deleteProfilePictureApi } from '@/api/profile';
+import { getAllLanguages, getAllTime, getLoginEmployee, updateProfile, deleteProfilePictureApi } from '@/api/profile';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,7 @@ import { calender, language } from "@/types/profile";
 import { Separator } from "@radix-ui/react-separator";
 import { AlertCircle, ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { toast } from 'sonner';
 import { Upload, Trash2 } from "lucide-react"
 import PhoneInput from 'react-phone-input-2'
@@ -19,14 +19,17 @@ import {
     AlertDialogFooter, AlertDialogCancel, AlertDialogAction
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
-import { useTranslation } from "react-i18next"
+import { useNavigate, useParams } from '@tanstack/react-router';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
+import { getAllCalendarsList } from '@/features/calendar-event-v2/api/get-calendar';
+import { useDebounce } from '@/features/media-storage/hooks/useDebounce';
+import { useTranslation } from "react-i18next"
 import { Label } from "@/components/ui/label";
 
 const MyProfile = () => {
@@ -46,13 +49,14 @@ const MyProfile = () => {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [signature, setSignature] = useState("");
-    const [attachements, setAttachements] = useState<{ file: File | null; preview: string | null } | null>(null);
+    //const [attachements, setAttachements] = useState<{ file: File | null; preview: string | null } | null>(null);
+    const [attachements, setAttachements] = useState<string | null>(null);
     console.log(attachements);
     const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string }>({});
     const { user, updateUser } = useAuth()
     const [loading, setLoading] = useState(false)
     const [timeZones, setTimeZones] = useState<any[]>([]);
-    const [time ] = useState(localStorage.getItem('current_time_zone_name') || '');
+    const [time] = useState(localStorage.getItem('current_time_zone_name') || '');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
@@ -72,18 +76,98 @@ const MyProfile = () => {
     const [telephone, settelePhone] = useState<string>("");
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
     const [confirmDialog, setConfirmDialog] = useState(false);
-    const { t } = useTranslation();
+    const { t, i18n  } = useTranslation();
+    const navigate = useNavigate();
+    const { identifier } = useParams({ strict: false });
     const [defaultMobileCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
     const [defaultTelephoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
 
     const [calendarSelectOpen, setCalendarSelectOpen] = useState(false);
     const [calendarSearchTerm, setCalendarSearchTerm] = useState('');
     const calendarSearchRef = useRef<HTMLInputElement>(null);
-    const filteredCalendars = calendars.filter((c) =>
-        c.name.toLowerCase().includes(calendarSearchTerm.toLowerCase())
-    );
+
+    const [calendarPage, setCalendarPage] = useState(1);
+    const [hasMoreCalendars, setHasMoreCalendars] = useState(true);
+    const [isFetchingMoreCalendars, setIsFetchingMoreCalendars] = useState(false);
+    const [isLoadingCalendars, setIsLoadingCalendars] = useState(false);
+    const debouncedCalendarSearch = useDebounce(calendarSearchTerm, 500);
+
+    const observer = useRef<IntersectionObserver | null>(null)
+
+    async function fetchCalendars(page = 1) {
+        try {
+            if (page > 1) setIsFetchingMoreCalendars(true);
+            else setIsLoadingCalendars(true);
+
+            const items: any = await getAllCalendarsList(i18n.language, "asc", page, 10, debouncedCalendarSearch);
+
+            let newCalendars: any[] = [];
+            let meta: any = null;
+
+            if (Array.isArray(items)) {
+                newCalendars = items;
+            } else if (items.data) {
+                newCalendars = items.data;
+                meta = items.meta;
+            }
+
+            setCalendars(prev => {
+                if (page === 1) {
+                    // Preserve selected item if not in new list
+                    if (selectedCalendar?.id) {
+                        const selectedId = selectedCalendar.id.toString();
+                        const selectedInNew = newCalendars.some(c => c.id?.toString() === selectedId);
+                        if (!selectedInNew) {
+                            return [selectedCalendar, ...newCalendars];
+                        }
+                    }
+                    return newCalendars;
+                }
+                const newIds = new Set(newCalendars.map(c => c.id));
+                const filteredPrev = prev.filter(c => !newIds.has(c.id));
+                return [...filteredPrev, ...newCalendars];
+            });
+            setCalendarPage(page);
+
+            if (meta) {
+                setHasMoreCalendars(meta.current_page < meta.last_page);
+            } else {
+                setHasMoreCalendars(false);
+            }
+
+        } catch (error) {
+            console.error('fetchCalendars error:', error)
+            if (page === 1) setCalendars([]);
+        } finally {
+            setIsFetchingMoreCalendars(false);
+            setIsLoadingCalendars(false);
+        }
+    }
+
+    const lastCalendarElementRef = useCallback((node: HTMLDivElement) => {
+        if (isFetchingMoreCalendars) return
+        if (observer.current) observer.current.disconnect()
+
+        observer.current = new IntersectionObserver(entries => {
+            if (entries[0].isIntersecting && hasMoreCalendars) {
+                fetchCalendars(calendarPage + 1)
+            }
+        })
+
+        if (node) observer.current.observe(node)
+    }, [isFetchingMoreCalendars, hasMoreCalendars, calendarPage, debouncedCalendarSearch])
+
+    useEffect(() => {
+        if (calendarSelectOpen) {
+            setCalendarPage(1);
+            setHasMoreCalendars(true);
+            fetchCalendars(1);
+        }
+    }, [debouncedCalendarSearch, calendarSelectOpen]);
+
     const [languageSelectOpen, setLanguageSelectOpen] = useState(false);
     const [languageSearchTerm, setLanguageSearchTerm] = useState('');
+    const [isLoadingLanguages, setIsLoadingLanguages] = useState(false);
     const languageSearchRef = useRef<HTMLInputElement>(null);
     const filteredLanguages = languages.filter((l) =>
         l.name.toLowerCase().includes(languageSearchTerm.toLowerCase())
@@ -235,15 +319,34 @@ const MyProfile = () => {
         setSignature(user_details?.signature_description || "");
         setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
         setAttachements(user_details?.signature || "")
-        setSelectedCalendar({
+        const selectedCal = {
             id: user_details?.calendar_id ? Number(user_details?.calendar_id) : 0,
-            name: user_details?.preferred_calendar || "Default Calendar",
+            name: user_details?.calendar?.name || user_details?.preferred_calendar || "Default Calendar",
+        };
+        setSelectedCalendar(selectedCal);
+        setSelectedCalendarName(selectedCal.name);
+        setCalendars(prev => {
+            const idToMatch = selectedCal.id;
+            if (idToMatch && !prev.some(c => c.id === idToMatch)) {
+                return [selectedCal, ...prev];
+            }
+            return prev;
         });
-        setSelectedLanguage({
+
+        const selectedLang = {
             id: user_details?.language_id ? Number(user_details?.language_id) : 0,
-            name: user_details?.language_id,
-        })
-        
+            name: user_details?.language?.name || user_details?.preferred_language || "",
+        };
+        setSelectedLanguage(selectedLang);
+        setSelectedLanguageName(selectedLang.name);
+        setLanguages(prev => {
+            const idToMatch = selectedLang.id;
+            if (idToMatch && idToMatch !== 0 && !prev.some(l => l.id === idToMatch)) {
+                return [selectedLang, ...prev];
+            }
+            return prev;
+        });
+
         // Detect location defaults if needed
         // const fetchLocationDefaults = async () => {
         //     try {
@@ -287,20 +390,19 @@ const MyProfile = () => {
         }
     }
 
-    const getAllApis = async (calendarSort?: any) => {
+    const getAllApis = async () => {
+        fetchCalendars(1);
+        setIsLoadingLanguages(true);
         getAllLanguages().then((langs) => {
             setLanguages(langs);
+        }).finally(() => {
+            setIsLoadingLanguages(false);
         });
-
-        getAllCalendars(calendarSort).then((fetchedCalendars) => {
-            setCalendars(fetchedCalendars);
-        });
-
         getAllTime().then(setTimeZones);
     }
 
     useEffect(() => {
-        getAllApis({sort_by: "asc"});
+        getAllApis();
     }, []);
 
     // Password validation function - returns only ONE error at a time
@@ -309,19 +411,19 @@ const MyProfile = () => {
             return '' // No error when empty
         }
         if (password.length < 8) {
-            return 'Password must be at least 8 characters long.'
+            return t('employee.validation.password_min')
         }
         if (password.length > 15) {
-            return 'Password must be 8 to 15 characters long.'
+            return t('employee.validation.password_length')
         }
         if (!/(?=.*[A-Z])/.test(password)) {
-            return 'Password should contain upper case, lower case and a special character.'
+            return t('employee.validation.password_upper')
         }
         if (!/(?=.*[a-z])/.test(password)) {
-            return 'Password should contain upper case, lower case and a special character.'
+            return t('employee.validation.password_lower')
         }
         if (!/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(password)) {
-            return 'Password should contain upper case, lower case and a special character.'
+            return t('employee.validation.password_special')
         }
         return '' // No errors - all requirements met
     }
@@ -336,17 +438,21 @@ const MyProfile = () => {
             newPassword: ''
         }));
         if (confirmPassword && password !== confirmPassword) {
-            setConfirmPasswordError('Confirm password must match new password.')
+            setConfirmPasswordError(t('employee.validation.password_match'))
+        } else if (confirmPassword && (password.length < 8 || password.length > 15)) {
+            setConfirmPasswordError(password.length < 8 ? t('employee.validation.password_min') : t('employee.validation.password_length'))
         } else {
             setConfirmPasswordError('')
         }
     }
-    
+
     // Handle confirm password change
     const handleConfirmPasswordChange = (password: string) => {
         setConfirmPassword(password)
         if (newPassword !== password) {
-            setConfirmPasswordError('Confirm password must match new password.')
+            setConfirmPasswordError(t('employee.validation.password_match'))
+        } else if (password.length > 0 && (password.length < 8 || password.length > 15)) {
+            setConfirmPasswordError(password.length < 8 ? t('employee.validation.password_min') : t('employee.validation.password_length'))
         } else {
             setConfirmPasswordError('')
         }
@@ -372,36 +478,13 @@ const MyProfile = () => {
         const isFirstNameValid = validateField("firstName", firstName);
         // const isLastNameValid = validateField("lastName", lastName);
         if (!isFirstNameValid) {
-           // toast.error("First name and last name are required", { duration: 3000 });
+            // toast.error("First name and last name are required", { duration: 3000 });
 
-           setTimeout(() => {
+            setTimeout(() => {
                 setLoading(false)
             }, 2000);
             return;
         }
-
-        // if(!validatePassword(newPassword)){
-        //     toast.error("password neee ", { duration: 3000 });
-        // }
-
-        // if (newPassword && !currentPassword) {
-        //     toast.error("Current password is required to set a new password.", { duration: 3000 });
-        //     setLoading(false);
-        //     return;
-        // }
-
-        // const phoneDigits = phone.replace(/\D/g, '');
-        // if (phoneDigits.length > 0 && phoneDigits.length !== 15) {
-        //     setPhoneError(true);
-        //     isValid = false;
-        // } else {
-        //     setPhoneError(false);
-        // }
-
-        // if (!isValid) {
-        //     setLoading(false);
-        //     return;
-        // }
 
         const phoneRegex = /^\+?[0-9\s\-()]{7,15}$/
 
@@ -412,19 +495,10 @@ const MyProfile = () => {
         } else {
             setPhoneError(false)
         }
-        // if (telephone?.trim()) {
-        //     setTelePhoneError(false)
-        // } else if (!phoneRegex.test(telephone)) {
-        //     setTelePhoneError(true)
-        // } else {
-        //     setTelePhoneError(false)
-        // }
 
         const formData = new FormData();
 
         formData.append("id", String(profileData.id));
-        //formData.append("first_name", firstName);
-        //formData.append("last_name", lastName);
         formData.append("first_name", firstName.trim());
         formData.append("last_name", lastName.trim());
         formData.append("personal_email", email);
@@ -461,25 +535,35 @@ const MyProfile = () => {
             if (confirmPassword) formData.append("password_confirmation", String(confirmPassword));
         }
 
-        if (toggleSignatureEnabled) {
-            formData.append("signature_description", signature ?? "");
-            formData.append("is_signature_enabled", "1");
-        } else {
-            formData.append("is_signature_enabled", "0");
+        // Always save description (whether toggle ON or OFF)
+        formData.append("signature_description", signature ?? "");
+
+        // Save toggle state
+        formData.append("is_signature_enabled", toggleSignatureEnabled ? "1" : "0");
+
+        // Attachment Handling
+        if (attachedFileData.length > 0) {
+            // New file uploaded
+            if (attachedFileData.length > 1) {
+                toast.error(t('user_profile.attachment_error'), { duration: 3000 })
+                setLoading(false);
+                return;
+            }
+
+            attachedFileData.forEach((file) => {
+                formData.append("signature", file);
+            });
+
+            formData.append("remove_signature", "0");
+        }
+        else if (attachements === null) {
+            // User explicitly removed the file
+            formData.append("remove_signature", "1");
         }
 
         formData.append("include_signature_in_replies", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_include_signature_enabled", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_signature_quoted", toggleIncludeSignatureEnabled ? "1" : "0");
-        // formData.append("signature", signature);
-        // if (attachements?.file) {
-        //     formData.append("signature", attachements.file);
-        //     formData.append("remove_signature", "0");
-        // } else if (!selectedImage) {
-        //     formData.append("remove_signature", "1");
-        // } else {
-        //     formData.append("remove_signature", "0");
-        // }
 
         try {
             const updated = await updateProfile(formData);
@@ -489,17 +573,21 @@ const MyProfile = () => {
                     ...prev,
                     ...updated,
                 }));
-                
+
                 updateUser({
                     name: `${firstName} ${lastName}`,
                     email: email,
                     timezone: selectedTimeZoneName,
                 });
 
-                toast.success("User Profile Updated", {
-                    duration: 3000,
-                });
+                toast.success(t('user_profile.user_profile_updated'), { duration: 3000 })
                 getLoginApi();
+                setAttachedFileData([]);
+
+                // Redirect to dashboard after successful update
+                setTimeout(() => {
+                    navigate({ to: `/${identifier}` });
+                }, 1500); // 1.5s delay to allow user to see the success message
             }
         } catch (err: any) {
             const message = err?.response?.data?.message;
@@ -522,16 +610,6 @@ const MyProfile = () => {
         fileInputRef.current?.click();
     };
 
-    // const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    //     const file = event.target.files?.[0];
-    //     if (file && file.size <= 2 * 1024 * 1024) {
-    //         setSelectedImage({
-    //             file,
-    //             preview: URL.createObjectURL(file),
-    //         });
-    //     }
-    // };
-
     const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
@@ -541,14 +619,14 @@ const MyProfile = () => {
 
         // ✅ Validate file type
         if (!allowedTypes.includes(file.type)) {
-            toast.error("Only JPG or PNG files are allowed.", { duration: 3000 });
+            toast.error(t('product_list.validation.image_type'), { duration: 3000 })
             event.target.value = ""; // reset the input
             return;
         }
 
         // ✅ Validate file size (<= 2MB)
         if (file.size > 2 * 1024 * 1024) {
-            toast.error("File size must be under 2MB.", { duration: 3000 });
+            toast.error(t('product_list.validation.image_size'), { duration: 3000 })
             event.target.value = "";
             return;
         }
@@ -566,37 +644,6 @@ const MyProfile = () => {
         setEmail(value);
         setEmailError(validateEmail(value) ? "" : t("user_profile.email_required"));
     };
-
-    // const formatPhoneValue = (value: any) => {
-    //     value = value?.replace(/\D/g, '');
-    //     if (value?.length > 10) value = value?.slice(0, 10);
-    //     let formatted = value;
-    //     if (value?.length > 6) {
-    //         formatted = `(${value?.slice(0, 3)}) ${value?.slice(3, 6)}-${value.slice(6)}`;
-    //     } else if (value?.length > 3) {
-    //         formatted = `(${value?.slice(0, 3)}) ${value?.slice(3)}`;
-    //     } else if (value?.length > 0) {
-    //         formatted = `(${value}`;
-    //     }
-    //     return formatted;
-    // }
-
-    // const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    //     let value = e.target.value.replace(/\D/g, "");
-    //     if (value.length > 10) {
-    //         value = value.slice(0, 10);
-    //     }
-    //     setPhoneError(value.length > 0 && value.length !== 10);
-    //     setPhone(formatPhoneValue(value));
-    // };
-    // const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    //     let value = e.target.value.replace(/\D/g, "");
-    //     if (value.length > 10) {
-    //         value = value.slice(0, 10);
-    //     }
-    //     setTelePhoneError(value.length > 0 && value.length !== 10);
-    //     settelePhone((value));
-    // };
 
     const validateField = (field: "firstName" | "lastName", value: string) => {
         if (!value.trim()) {
@@ -620,11 +667,11 @@ const MyProfile = () => {
         switch (fieldNameValidate) {
             case "firstName":
                 if (!value.trim()) {
-                    newErrors.firstName = "First name is required";
+                    newErrors.firstName = t('email_account.validation.first_name_required');
                 } else if (!/^[A-Za-z\s]+$/.test(value)) {
-                    newErrors.firstName = "First name should contain only alphabetic characters";
+                    newErrors.firstName = t('email_account.validation.first_name_alphabetic_characters');
                 } else if (value.length > 50) {
-                    newErrors.firstName = "First name cannot exceed 50 characters";
+                    newErrors.firstName = t('email_account.validation.first_name_50_characters');
                 } else {
                     delete newErrors.firstName;
                 }
@@ -632,11 +679,11 @@ const MyProfile = () => {
 
             case "lastName":
                 if (!value.trim()) {
-                    newErrors.lastName = "Last name is required";
+                    newErrors.lastName = t('email_account.validation.last_name_required');
                 } else if (!/^[A-Za-z\s]+$/.test(value)) {
-                    newErrors.lastName = "Last name should contain only alphabetic characters";
+                    newErrors.lastName = t('email_account.validation.last_name_alphabetic_characters');
                 } else if (value.length > 50) {
-                    newErrors.lastName = "Last name cannot exceed 50 characters";
+                    newErrors.lastName = t('email_account.validation.last_name_50_characters');
                 } else {
                     delete newErrors.lastName;
                 }
@@ -660,7 +707,7 @@ const MyProfile = () => {
             if (fileInputRef.current) {
                 fileInputRef.current.value = ""
             }
-            toast.success("Profile removed successfully", { duration: 3000 });
+            toast.success(t('user_profile.profile_removed'), { duration: 3000 })
         } catch (error: any) {
             toast.error(error?.response?.data?.message || "Failed to delete profile picture", { duration: 3000 });
         }
@@ -742,7 +789,7 @@ const MyProfile = () => {
                         <div className="flex flex-col sm:flex-row gap-3">
                             <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white  hover:bg-[#455DE4]">
                                 <Upload className="h-4 w-4" />
-                                {t("user_profile.upload")} 
+                                {t("user_profile.upload")}
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
                             <AlertDialog>  <AlertDialogTrigger asChild>
@@ -877,7 +924,7 @@ const MyProfile = () => {
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                                         !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500 focus-visible:ring-red-200" : " "}`}
                         />
-                        {emailError && 
+                        {emailError &&
                             <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
                                 <AlertCircle className='h-4 w-4' />
                                 {emailError}
@@ -995,20 +1042,34 @@ const MyProfile = () => {
                                 </div>
                                 {/* 📋 List */}
                                 <div className="max-h-64 overflow-y-auto">
-                                    {filteredCalendars.length > 0 ? (
-                                        filteredCalendars.map((cal) => (
-                                            <SelectItem
-                                                key={cal.id}
-                                                value={cal.id.toString()}
-                                                className="text-xs sm:text-sm cursor-pointer"
-                                            >
-                                                {cal.name}
-                                            </SelectItem>
-                                        ))
+                                    {calendars.length > 0 ? (
+                                        <>
+                                            {calendars.map((cal, index) => (
+                                                <SelectItem
+                                                    key={cal.id}
+                                                    value={cal.id.toString()}
+                                                    className="text-xs sm:text-sm cursor-pointer"
+                                                    ref={index === calendars.length - 1 ? lastCalendarElementRef : null}
+                                                >
+                                                    {cal.name}
+                                                </SelectItem>
+                                            ))}
+                                            {isFetchingMoreCalendars && (
+                                                <div className="flex justify-center p-2">
+                                                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                                                </div>
+                                            )}
+                                        </>
                                     ) : (
-                                    <div className="px-4 py-2 text-sm text-muted-foreground">
-                                        {t("common.no_data_found")}
-                                    </div>
+                                        <div className="px-4 py-2 text-sm text-muted-foreground">
+                                            {isLoadingCalendars ? (
+                                                <div className="flex justify-center">
+                                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                                </div>
+                                            ) : (
+                                                t("common.no_data_found")
+                                            )}
+                                        </div>
                                     )}
                                 </div>
                             </SelectContent>
@@ -1047,8 +1108,8 @@ const MyProfile = () => {
 
                             {isCalendarDropdownOpen && (
                                 <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
-                                    {filteredCalendars.length > 0 ? (
-                                        filteredCalendars.map((cal) => (
+                                    {calendars.length > 0 ? (
+                                        calendars.map((cal: any) => (
                                             <div
                                                 key={cal.id}
                                                 className={`px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between items-center ${selectedCalendar?.id === cal.id ? "bg-blue-50" : ""
@@ -1071,7 +1132,7 @@ const MyProfile = () => {
                             )}
                         </div>
                     </div>
-                    
+
                     <div className="space-y-2">
                         <Label className="text-sm font-medium">
                             {t("user_profile.label_platform")}
@@ -1121,9 +1182,15 @@ const MyProfile = () => {
                                             </SelectItem>
                                         ))
                                     ) : (
-                                    <div className="px-4 py-2 text-sm text-muted-foreground">
-                                        {t("common.no_data_found")}
-                                    </div>
+                                        <div className="px-4 py-2 text-sm text-muted-foreground">
+                                            {isLoadingLanguages ? (
+                                                <div className="flex justify-center">
+                                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                                </div>
+                                            ) : (
+                                                t("common.no_data_found")
+                                            )}
+                                        </div>
                                     )}
                                 </div>
                             </SelectContent>
@@ -1237,9 +1304,9 @@ const MyProfile = () => {
                                             </SelectItem>
                                         ))
                                     ) : (
-                                    <div className="px-4 py-2 text-sm text-muted-foreground">
-                                        {t("common.no_data_found")}
-                                    </div>
+                                        <div className="px-4 py-2 text-sm text-muted-foreground">
+                                            {t("common.no_data_found")}
+                                        </div>
                                     )}
                                 </div>
                             </SelectContent>
@@ -1379,7 +1446,7 @@ const MyProfile = () => {
                                     value={confirmPassword}
                                     ref={confirmPasswordRef}
                                     onChange={(e) => handleConfirmPasswordChange(e.target.value)}
-                                    className={`pr-12  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
+                                    className={`pr-12  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${confirmPasswordError ? 'border-red-500' : (confirmPassword.length > 0 && !confirmPasswordError && !passwordError) ? 'border-green-500' : 'border-gray-300'}`}
                                 />
                                 <button
                                     type='button'
@@ -1430,7 +1497,7 @@ const MyProfile = () => {
                             className={`relative w-[28px] h-[16px] rounded-full transition-colors ${toggleSignatureEnabled ? 'bg-[#455DE4]' : 'bg-gray-300'}`}
                         >
                             <span
-                                className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
+                                className={`absolute top-[2px] left-0.5 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleSignatureEnabled ? 'translate-x-[12px]' : 'translate-x-[0px]'}`}
                             />
                         </button>
                         <span className="text-xs  text-[#030712]"> {t("user_profile.enable_all")}</span>
@@ -1455,35 +1522,69 @@ const MyProfile = () => {
                                 overflow-y-auto overflow-x-auto
                                 whitespace-pre-wrap break-words
                                 border rounded-md p-2
-                                ${!toggleSignatureEnabled 
-                                ? "bg-gray-100 cursor-not-allowed opacity-60" 
-                                : "bg-white"}
+                                ${!toggleSignatureEnabled
+                                    ? "bg-gray-100 cursor-not-allowed opacity-60"
+                                    : "bg-white"}
                             `}
                             suppressContentEditableWarning
                             data-placeholder={t("user_profile.body_text")}
                         />
-                        {toggleSignatureEnabled && (
-                            <div className="mt-2 flex flex-wrap gap-2">
+                        {/* Attachments Preview Area */}
+                        {((attachements && typeof attachements === 'string' && attachements.length > 0) || attachedFileData.length > 0) && (
+                            <div className="mt-3 flex flex-wrap gap-2 px-1">
+                                {/* Existing saved attachment */}
+                                {toggleSignatureEnabled && attachements && typeof attachements === 'string' && attachements.length > 0 && (
+                                    <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-md px-3 py-1.5 text-sm shadow-sm animate-in fade-in slide-in-from-bottom-1">
+                                        <div className="flex items-center gap-2 text-blue-700">
+                                            <span className="truncate max-w-[180px] font-medium">
+                                                {attachements.split('/').pop()}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-1 ml-1 border-l border-blue-200 pl-2">
+                                            <a
+                                                href={attachements}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="p-1 hover:bg-blue-100 rounded-full transition-colors text-blue-600"
+                                                title="View File"
+                                            >
+                                                <Eye className="h-4 w-4" />
+                                            </a>
+                                            <button
+                                                onClick={() => setAttachements(null)}
+                                                className="p-1 hover:bg-red-100 rounded-full transition-colors text-red-500"
+                                                title="Remove File"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* New unsaved uploads */}
                                 {attachedFileData.map((file, index) => (
-                                <div
-                                    key={index}
-                                    className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
-                                >
-                                    <span className="truncate max-w-[150px]">{file.name}</span>
-                                    <span className="text-gray-500 text-xs">
-                                        ({Math.round(file.size / 1024)} KB)
-                                    </span>
-                                    <button
-                                        onClick={() =>
-                                            setAttachedFileData((prev) =>
-                                            prev.filter((_, i) => i !== index)
-                                            )
-                                        }
-                                        className="ml-1 text-gray-500 hover:text-red-500"
+                                    <div
+                                        key={`new-${index}`}
+                                        className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-md px-3 py-1.5 text-sm shadow-sm animate-in fade-in slide-in-from-bottom-1"
                                     >
-                                    ✕
-                                    </button>
-                                </div>
+                                        <div className="flex items-center gap-2 text-gray-700">
+                                            <span className="truncate max-w-[180px] font-medium">{file.name}</span>
+                                            <span className="text-[10px] text-gray-400">
+                                                ({Math.round(file.size / 1024)} KB)
+                                            </span>
+                                        </div>
+                                        <button
+                                            onClick={() =>
+                                                setAttachedFileData((prev) =>
+                                                    prev.filter((_, i) => i !== index)
+                                                )
+                                            }
+                                            className="ml-1 p-1 hover:bg-gray-200 rounded-full transition-colors text-gray-500 hover:text-red-500 border-l border-gray-200"
+                                            title="Remove"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
+                                    </div>
                                 ))}
                             </div>
                         )}
@@ -1492,6 +1593,7 @@ const MyProfile = () => {
                             <TextEditorToolbar
                                 targetRef={textRef}
                                 setFile={setAttachedFileData}
+                                onContentChange={() => setSignature(textRef.current?.innerHTML || "")}
                             />
                         )}
                     </div>
@@ -1501,7 +1603,7 @@ const MyProfile = () => {
                             className={`relative w-[28px] h-[16px] rounded-full transition-colors ${toggleIncludeSignatureEnabled ? 'bg-[#455DE4]' : 'bg-gray-300'}`}
                         >
                             <span
-                                className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleIncludeSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
+                                className={`absolute top-[2px] left-0.5 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleIncludeSignatureEnabled ? 'translate-x-[12px]' : 'translate-x-[0px]'}`}
                             />
                         </button>
                         <span className="text-xs  text-[#030712]">{t("user_profile.include_before_quoted")}</span>
@@ -1563,5 +1665,6 @@ const MyProfile = () => {
                 </DialogContent>
             </Dialog>
         </>
-    )}
+    )
+}
 export default MyProfile;

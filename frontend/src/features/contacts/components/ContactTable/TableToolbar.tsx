@@ -27,6 +27,15 @@ import {
 } from "@/components/ui/tooltip"
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Input } from "@/components/ui/input"
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog"
 
 
 export default function TableToolbar({ selectedRowsData, setSelectedRows, searchValue, setSearchValue }: TableToolbarProps) {
@@ -49,6 +58,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
     const setSearchedValue = useContactStore((state) => state.setSearchedValue)
     const [lastCreatedTag, setLastCreatedTag] = useState<string>('')
     const [isSyncing, setIsSyncing] = useState(false)
+    const [isShopifyNotConnected, setIsShopifyNotConnected] = useState(false)
     const queryClient = useQueryClient()
 
     const handleAddContact = () => {
@@ -105,8 +115,12 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
             // Invalidate contacts query to refresh the list
             queryClient.invalidateQueries({ queryKey: ["contacts"] })
         } catch (error: any) {
-            const errorMessage = error?.response?.data?.message || error?.message || t('contact.shopify_sync_failed') || 'Failed to sync contacts from Shopify'
-            toast.error(errorMessage, { duration: 3000 })
+            const errorMessage = error?.response?.data?.message || error?.response?.data?.errorMessage || error?.message || t('contact.shopify_sync_failed') || 'Failed to sync contacts from Shopify'
+            if (errorMessage === "Shopify not connected") {
+                setIsShopifyNotConnected(true)
+            } else {
+                toast.error(errorMessage, { duration: 3000 })
+            }
         } finally {
             setIsSyncing(false)
         }
@@ -214,7 +228,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
     return (
         <div className='pt-1'>
 
-            <div className="flex justify-start items-start lg:justify-between lg:items-top w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
+            {/* <div className="flex justify-start items-start lg:justify-between lg:items-top w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0"> */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 pb-3 pt-3 gap-3 sm:gap-0">
                 <div className='flex gap-3 flex-wrap'>
                     <div className="relative mr-3 md:mr-0">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
@@ -228,7 +243,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                             // onKeyDown={e => {
                             //     if (e.key === "Enter") handleSearchContact(searchInput)
                             // }}
-                            className="pl-10 pr-4 py-1.5 border border-gray-300 rounded-md w-full sm:w-72"
+                            className="pl-10 pr-4 py-1.5 border border-gray-300 rounded-md w-full sm:w-56 lg:w-72"
                         />
                     </div>
                     <div className='flex gap-1 sm:gap-2'>
@@ -256,7 +271,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                     </div>
                 </div>
                 {/* Right: Icon Buttons */}
-                <div className="flex justify-end items-center gap-1.5 md:gap-3 rctlButtonSvgHeightWidth w-full lg:w-1/2 xl:w-auto flex-wrap lg:justify-end">
+                {/* <div className="flex justify-end items-center gap-1.5 md:gap-3 rctlButtonSvgHeightWidth w-full lg:w-1/2 xl:w-auto flex-wrap lg:justify-end"> */}
+                <div className="flex justify-end items-center gap-1.5 md:gap-3 rctlButtonSvgHeightWidth w-full flex-wrap lg:justify-end pl-3 md:pl-0">
                     {/* <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow bg-[var(--crm-btn-color)]' onClick={handleAddContact}>
                         <svg
                             width="14"
@@ -280,8 +296,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                             {permission.includes('contacts.add') &&
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-md hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
-                                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                                        <Button className="hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4" onClick={handleAddContact} variant={'default'}>
+                                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" /> <span className="hidden sm:block">{t('common.add')}</span>
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
@@ -375,10 +391,10 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                             {/* Sync Shopify */}
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button 
-                                        variant="secondary" 
-                                        size="icon" 
-                                        className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' 
+                                    <Button
+                                        variant="secondary"
+                                        size="icon"
+                                        className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
                                         onClick={handleSyncShopify}
                                         disabled={isSyncing}
                                     >
@@ -413,6 +429,27 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                     <TagsDialog open={openTags} setOpen={setOpenTags} mode={mode} tagsData={tags} />
                     <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
                     <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} />
+
+                    <Dialog open={isShopifyNotConnected} onOpenChange={setIsShopifyNotConnected}>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                                <DialogTitle>{t("common.notifications")}</DialogTitle>
+                                <DialogDescription className="text-left text-base py-4 text-gray-500">
+                                    {t("common.shopify_account_not_configured")} <br />{t("common.connect_your_shopify")}
+                                </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter className="flex justify-end gap-2">
+                                <DialogClose asChild>
+                                    <Button variant="outline">{t("common.close")}</Button>
+                                </DialogClose>
+                                <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                                    onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'shopify' } })}
+                                >
+                                    {t("software_integration.connect")} {t("integrations.shopify.name")}
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
                 </div>
             </div>
         </div>

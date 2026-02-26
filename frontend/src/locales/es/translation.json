@@ -15,6 +15,7 @@
     "cancel": "Cancelar",
     "edit": "Editar",
     "delete": "Eliminar",
+    "transfer": "Transferir",
     "apply": "Aplicar",
     "reset": "Restablecer",
     "refresh": "Actualizar",
@@ -99,6 +100,7 @@
     "select_date_range": "Seleccionar rango de fechas",
     "placeholder_employee": "Seleccionar Empleado",
     "clear": "Limpiar",
+    "filters": "Filtros",
     "label_export": "Exportar",
     "label_excel": "Excel",
     "search_placeholder": "Buscar...",
@@ -122,6 +124,9 @@
     "tasks": "Tareas",
     "whatsapp": "WhatsApp",
     "appointments": "Citas",
+    "notifications": "Notificaciones",
+    "shopify_account_not_configured": "Tu cuenta de Shopify no fue configurada.",
+    "connect_your_shopify": "¿Podrías conectar tu cuenta de Shopify?",
     "buyer": "Comprador",
     "male": "Masculino",
     "female": "Femenino",
@@ -166,6 +171,8 @@
     "to_do": "Por Hacer",
     "inprogress": "En Progreso",
     "done": "Completado",
+    "not_started": "No iniciado",
+    "on_hold": "En espera",
     "select_status": "Seleccionar Estado",
     "priority": "Prioridad",
     "select_priority": "Seleccionar Prioridad",
@@ -186,6 +193,19 @@
     "dial_now": "Marcar Ahora",
     "start_chart": "Iniciar Gráfico",
     "compose": "Redactar",
+    "loading_chats": "Cargando chats...",
+    "preview": "Previsualizar",
+    "unsupported_video": "Tu navegador no admite la etiqueta de video.",
+    "view_pdf": "Ver PDF",
+    "location_preview": "Previsualización de Ubicación",
+    "no_preview_available": "Sin previsualización disponible",
+    "template": "PLANTILLA",
+    "configure_twilio": "Por favor configura Twilio",
+    "configure_whatsapp": "Por favor configura WhatsApp",
+    "upload_from_device": "Subir desde dispositivo",
+    "collapse_content": "Contraer contenido",
+    "expand_content": "Expandir contenido",
+    "template_message": "Mensaje de plantilla",
     "add_note": "Agregar Nota",
     "add_task": "Agregar Tarea",
     "failed_to_save_task": "Error al Guardar Tarea",
@@ -281,6 +301,7 @@
     "smart_assist": "Asistencia inteligente",
     "note_added_successfully": "Nota agregada con éxito",
     "note_updated_successfully": "Nota actualizada con éxito",
+    "please_enter_your_note": "Por favor ingresa tu nota",
     "failed_to_add_note": "Error al agregar la nota",
     "notes_updated_successfully": "Notas actualizadas con éxito",
     "failed_to_update_notes": "Error al actualizar las notas",
@@ -309,6 +330,11 @@
     "start_typing": "Empieza a escribir...",
     "attachments": "Adjuntos",
     "primary_no": "Número Primario",
+    "secondary_no": "Número Secundario",
+    "you": "Tú",
+    "recording": "Grabación",
+    "duration": "Duración",
+    "dnd": "DND",
     "list_view": "Vista de lista",
     "grid_view": "Vista de cuadrícula",
     "address": "Dirección",
@@ -440,7 +466,11 @@
     },
     "today": "Hoy",
     "overdue": "Atrasado",
-    "upcoming": "Próximo"
+    "upcoming": "Próximo",
+    "openTasksTable": {
+      "subject": "Asunto",
+      "dueDate": "Fecha de vencimiento"
+    }
   },
   "menu": {
     "main_menu": "Menú Principal",
@@ -551,8 +581,8 @@
     "filtered_by": "Filtrado por {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Eliminar contacto",
-      "msg": "¿Está seguro de que desea eliminar este contacto?",
-      "multiple_delete": "¿Está seguro de que desea eliminar",
+      "msg": "Eliminar este contacto también eliminará todas las oportunidades asociadas y los datos relacionados. ¿Desea continuar?",
+      "multiple_delete": "Eliminar este contacto también eliminará todas las oportunidades asociadas y los datos relacionados. ¿Desea continuar?",
       "single_contact": "contacto",
       "multiple_contact": "contactos",
       "cancelButton": "Cancelar",
@@ -673,7 +703,9 @@
         "no_number": "Sin número",
         "call_disconnected": "La llamada se ha desconectado",
         "call_log_delete_success": "Registro de llamada eliminado correctamente",
-        "call_log_delete_failed": "Error al eliminar el registro de llamada"
+        "call_log_delete_failed": "Error al eliminar el registro de llamada",
+        "delete_title": "Eliminar registro de llamadas",
+        "delete_confirmation": "¿Estás seguro de que deseas eliminar este registro de llamadas?"
       },
       "sms": {
         "title": "Mensaje",
@@ -777,7 +809,9 @@
         "only_support": "Solo se admiten archivos .jpg, .png, .svg, .pdf, .doc, .docx, .csv y .zip",
         "uploading": "Subiendo",
         "add_document": "Agregar Documento(s)",
-        "delete_success": "Archivo eliminado correctamente"
+        "delete_success": "Archivo eliminado correctamente",
+        "delete_title": "Eliminar Documento",
+        "delete_confirmation": "¿Estás seguro de que deseas eliminar este documento?"
       },
       "activities": {
         "heading": "Actividades Recientes"
@@ -876,7 +910,7 @@
       "remove": "Eliminar",
       "delete_confirmation": {
         "title": "Eliminar Contacto",
-        "msg": "¿Está seguro de que desea eliminar este contacto?",
+        "msg": "Eliminar este contacto también eliminará todas las oportunidades asociadas y los datos relacionados. ¿Desea continuar?",
         "multiple_delete": "¿Está seguro de que desea eliminar",
         "single_contact": "contacto",
         "multiple_contact": "contactos",
@@ -984,12 +1018,15 @@
       "invalid_email": "Ingrese un {{label}} válido.",
       "email_duplicate": "El correo primario y secundario deben ser diferentes.",
       "invalid_phone": "Ingrese un {{label}} válido.",
-      "password_no_space": "La contraseña no puede contener espacios.",
-      "password_min": "La contraseña debe tener al menos 8 caracteres.",
-      "password_upper": "La contraseña debe incluir al menos una letra mayúscula.",
-      "password_lower": "La contraseña debe incluir al menos una letra minúscula.",
-      "password_number": "La contraseña debe incluir al menos un número.",
-      "password_special": "La contraseña debe incluir al menos un carácter especial."
+      "password_no_space": "La contraseña no puede contener espacios",
+      "password_min": "La contraseña debe tener al menos 8 caracteres",
+      "password_length": "La contraseña debe tener entre 8 y 15 caracteres",
+      "password_upper": "La contraseña debe incluir al menos una letra mayúscula",
+      "password_lower": "La contraseña debe incluir al menos una letra minúscula",
+      "password_number": "La contraseña debe incluir al menos un número",
+      "password_special": "La contraseña debe incluir al menos un carácter especial",
+      "password_lower_upper_special": "La contraseña debe contener mayúsculas, minúsculas y un carácter especial",
+      "password_match": "Confirmar contraseña debe coincidir con la nueva contraseña"
     }
   },
   "calendar": {
@@ -1558,6 +1595,7 @@
     "limitRequired": "El límite es obligatorio",
     "sequence_header": "Secuencias",
     "sequence_list": "Lista de Secuencias",
+    "sequence_title": "Título de la secuencia",
     "sequence_create": "Crear Secuencia",
     "label_title": "Título",
     "label_total_enrolled": "Total Inscritos",
@@ -1943,9 +1981,12 @@
     "capital_folder_name": "El nombre de la carpeta solo puede contener letras, números y espacios"
   },
   "opportunity": {
+    "pipeline_stage": "Etapa de la Tubería",
+    "view_activity_log": "Ver Registro de Actividad",
     "header_opportunity": "Oportunidad",
     "delete_pipeline": "Eliminar Tubería",
     "alert_pipeline": "¿Estás seguro de que quieres eliminar el Tubería?",
+    "alert_pipeline_with_opportunities": "Este pipeline contiene oportunidades en sus etapas. ¿Desea mover estas oportunidades a otro pipeline o continuar con la eliminación?",
     "sucess_pipeline": "Pipeline eliminado correctamente",
     "fail_pipeline": "Error al eliminar el Tubería",
     "share_pipeline": "Compartir Tubería",
@@ -2056,7 +2097,15 @@
       "allow_editing_after_copy": "Permitir editar las etapas después de copiar",
       "stages_imported_successfully": "Importadas {{count}} etapas de {{name}}",
       "select_at_least_one_stage": "Por favor, selecciona al menos una etapa para copiar",
-      "opportunity_value_non_negative": "El valor de la oportunidad no puede ser negativo"
+      "opportunity_value_non_negative": "El valor de la oportunidad no puede ser negativo",
+      "confirm_delete_stage": "Confirmar eliminación",
+      "stage_has_opportunities": "Esta etapa contiene oportunidades. ¿Desea mover estas oportunidades a otra etapa o continuar con la eliminación?",
+      "stage_delete_confirm": "¿Está seguro de que desea eliminar esta etapa?",
+      "stage_has_opportunities_transfer_title": "Transferir Oportunidades",
+      "stage_has_opportunities_transfer_desc": "Antes de eliminarlo, verificamos si hay ofertas asociadas con este escenario. En ese caso transferiremos esas ofertas a otra etapa que elijas en el menú desplegable a continuación",
+      "transfer_to_stage": "Transferir a la etapa",
+      "no_opportunities_description": "Agregar oportunidades para acompanhar tu pipeline.",
+      "add_opportunity_title": "Agregar Oportunidad"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
@@ -2829,6 +2878,7 @@
       "gmail_connection_failed": "Error de conexión con Gmail",
       "outlook_connection_failed": "Error de conexión con Outlook",
       "outlook_title": "Outlook",
+      "emails_not_configured": "Los correos electrónicos no están configurados. ¿Podrías conectar tus cuentas de correo electrónico?",
       "other_accounts": "Otras cuentas",
       "active": "ACTIVO",
       "disconnect": "Desconectar",
@@ -3368,7 +3418,10 @@
     "all": "Todo",
     "unread": "No leído",
     "unread_notifcation": "No hay notificaciones no leídas",
-    "no_notification": "Aún no hay notificaciones"
+    "no_notification": "Aún no hay notificaciones",
+    "attachment_error": "Solo se permite un archivo adjunto para la firma. Por favor, elimine el archivo adjunto existente.",
+    "user_profile_updated": "Perfil de usuario actualizado",
+    "profile_removed": "Perfil eliminado exitosamente"
   },
   "reseller_billing": {
     "add_billing": "Agregar Facturación",
@@ -4439,6 +4492,10 @@
       "imap_password_required": "La contraseña IMAP es obligatoria",
       "first_name_required": "El nombre es obligatorio",
       "last_name_required": "El apellido es obligatorio",
+      "first_name_alphabetic_characters": "El nombre debe contener solo caracteres alfabéticos",
+      "first_name_50_characters": "El nombre no puede exceder los 50 caracteres",
+      "last_name_alphabetic_characters": "El apellido debe contener sólo caracteres alfabéticos",
+      "last_name_50_characters": "El apellido no puede exceder los 50 caracteres",
       "invalid_email": "Dirección de correo inválida",
       "imap_host_required": "El host IMAP es obligatorio",
       "imap_port_required": "El puerto IMAP es obligatorio",

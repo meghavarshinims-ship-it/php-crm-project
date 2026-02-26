@@ -1369,8 +1369,15 @@ export default function AddScheduleModal({
                           <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link', 'A Google Meet link will be generated automatically.')}</p>
                         </div>
                       ) : (
-                        <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
-                          {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
+                        <div className="flex gap-3 flex-wrap">
+                          <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                            {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
+                          </div>
+                          <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                              onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'google_meet' } })}
+                          >
+                              {t("software_integration.connect")} {t("integrations.google_meet.name")}
+                          </Button>
                         </div>
                       )}
                     </div>
@@ -1443,8 +1450,15 @@ export default function AddScheduleModal({
                             <p className="text-[10px] text-muted-foreground mt-1 ml-1">{t('calendar.messages.will_generate_link_teams', 'A Teams meeting link will be generated automatically.')}</p>
                           </div>
                         ) : (
-                          <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
-                            {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
+                          <div className="flex gap-3 flex-wrap">
+                            <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                              {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
+                            </div>
+                            <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                                onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'teams' } })}
+                            >
+                                {t("software_integration.connect")} {t("integrations.teams.name")}
+                            </Button>
                           </div>
                         )}
                       </div>
@@ -2148,8 +2162,15 @@ export default function AddScheduleModal({
                             <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1"><Info className="w-[11px] h-[11px]" />{t('calendar.messages.will_generate_link', 'Meeting invitations will be sent from the selected connected account.')}</p>
                           </div>
                         ) : (
-                          <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
-                            {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
+                          <div className="flex gap-3 flex-wrap">
+                            <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                              {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
+                            </div>
+                            <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                                onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'google_meet' } })}
+                            >
+                                {t("software_integration.connect")} {t("integrations.google_meet.name")}
+                            </Button>
                           </div>
                         )}
                       </div>
@@ -2222,8 +2243,15 @@ export default function AddScheduleModal({
                               <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1"><Info className="w-[11px] h-[11px]" />{t('calendar.messages.will_generate_link_teams', 'Meeting invitations will be sent from the selected connected account.')}</p>
                             </div>
                           ) : (
-                            <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
-                              {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
+                            <div className="flex gap-3 flex-wrap">
+                              <div className="text-sm text-gray-500 border border-dashed rounded-md px-3 py-2 bg-gray-50">
+                                {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
+                              </div>
+                              <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                                  onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'teams' } })}
+                              >
+                                  {t("software_integration.connect")} {t("integrations.teams.name")}
+                              </Button>
                             </div>
                           )}
                         </div>

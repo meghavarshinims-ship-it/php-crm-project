@@ -1811,7 +1811,6 @@ export const BusinessProfile = () => {
               <h3 className='text-md  text-[#111322] font-semibold'>
                 {t("bussiness_profile.label_authorized_representative")}
               </h3>
-              {/* Row 1 */}
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
                 <div className='space-y-2'>
                   <Label className=' text-sm'>{t("contact.first_name")}</Label>
@@ -1857,7 +1856,6 @@ export const BusinessProfile = () => {
                   />
                 </div>
               </div>
-              {/* Row 2 */}
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
                 <div className='translate-y-[-8px] space-y-2'>
                   <Label className=' text-sm text-nowrap'>
@@ -1889,27 +1887,6 @@ export const BusinessProfile = () => {
                       disabled={!hasAccess}
                     />
                   </div>
-                  {/* <div
-                  className={`flex items-center overflow-hidden rounded-md border bg-white ${error ? 'border-red-500' : 'border-[#D1D5DB]'} focus-within:ring-2 focus-within:ring-blue-500`}
-                > */}
-                  {/* Country code selector */}
-                  {/* <div className='flex min-w-[60px] items-center gap-1 border-r border-[#e2e8f0] bg-[#f8fafc] px-3 py-2'>
-                    <span className='text-sm'>
-                      <span>+</span>
-                      {business?.company?.country_code}
-                    </span>
-                  </div> */}
-
-                  {/* Phone input */}
-                  {/* <input
-                    type='tel'
-                    inputMode='numeric'
-                    placeholder='Enter Primary Phone No'
-                    className=' w-full border-none px-3 py-2 text-sm text-gray-800 placeholder:text-sm placeholder:text-gray-400 focus:outline-none'
-                    value={formatPhone(selectedWorkPhone)}
-                    onChange={handlePhoneCoChange}
-                  />
-                </div> */}
                   {error && (
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />

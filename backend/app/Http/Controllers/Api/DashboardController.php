@@ -120,7 +120,7 @@ class DashboardController extends Controller
             $user = $request->user();
             $roleSlug = $user?->role?->slug;
 
-            $query = Task::query()->select(['id', 'title', 'description', 'due_date', 'created_at', 'contact_id', 'status']);
+            $query = Task::query()->select(['id', 'title', 'description', 'due_date', 'created_at', 'contact_id']);
 
             // Role Access
             if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
@@ -167,7 +167,6 @@ class DashboardController extends Controller
                     'title' => DynamicTranslator::auto_translate($task['title'], $lang),
                     'description' => DynamicTranslator::auto_translate($task['description'], $lang),
                     'formatted_created_at' => DynamicTranslator::auto_translate($formattedDate, $lang),
-                    'status' => $task->status,
                 ];
             });
 

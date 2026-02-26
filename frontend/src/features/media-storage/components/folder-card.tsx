@@ -132,14 +132,14 @@ export const FolderCard = ({
               {!isTrashEnabled ? (
                 <>
                   <button
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-[#F3F4F8]"
                     onClick={openRenameDialog}
                   >
                     <PencilLine className="h-4 w-4" /> {t('common.rename')}
                   </button>
 
                   <button
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-[#F3F4F8]"
                     onClick={handleRemove}
                     disabled={isLoading}
                   >
@@ -154,7 +154,7 @@ export const FolderCard = ({
               ) : (
                 <>
                   <button
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-[#F3F4F8]"
                     onClick={handleRestore}
                     disabled={loadingRestore}
                   >
@@ -167,7 +167,7 @@ export const FolderCard = ({
                   </button>
 
                   <button
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-500 hover:bg-gray-50"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-500 hover:bg-[#F3F4F8]"
                     onClick={() => setConfirmDeleteDialog(true)}
                   >
                     <Trash2 className="h-4 w-4" /> {t('common.delete')}

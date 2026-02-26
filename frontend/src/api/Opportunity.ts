@@ -108,8 +108,15 @@ export const updatePipelineStages = async (payload: any) => {
   return data;
 };
 
-export const deleteStages = async (id: number) => {
-  const { data } = await axios.delete(`/opportunity-stages/${id}`);
+export const deleteStages = async (id: number, transfer_stage_id?: number) => {
+  const { data } = await axios.delete(`/opportunity-stages/${id}`, {
+    data: transfer_stage_id ? { transfer_stage_id } : undefined
+  });
+  return data;
+};
+
+export const bulkTransferOpportunities = async (payload: { opportunity_ids: (number | string)[], opportunity_stage_id: number }) => {
+  const { data } = await axios.post(`/opportunities-bulk-transfer`, payload);
   return data;
 };
 

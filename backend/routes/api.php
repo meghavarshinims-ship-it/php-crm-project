@@ -1001,6 +1001,8 @@ Route::prefix('v1')->group(function () {
         // Opportunities
         //----------------------------------
         Route::apiResource("opportunities", OpportunityController::class);
+        Route::post('/opportunities-with-contact', [OpportunityController::class, 'storeWithContact']);
+        Route::get('/get-priority-list', [OpportunityController::class, 'getPriorityList']);
         Route::get('/opportunities_list', [OpportunityController::class, 'opportunitiesList']);
         Route::get('/edit-opportunity/{opportunity}', [OpportunityController::class, 'editOpportunity']);
 

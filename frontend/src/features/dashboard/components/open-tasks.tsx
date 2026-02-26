@@ -1,17 +1,19 @@
-//import { Checkbox } from '@/components/ui/checkbox'
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
+import { Download } from 'lucide-react';
 
 import { getTasks } from '@/api/Dashboard';
 import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
 import showEmptyIconTask from "@/assets/dashboard_emptytask.svg"
 import { useTranslation } from "react-i18next";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 type TaskItem = {
   id: number;
@@ -20,6 +22,8 @@ type TaskItem = {
   description: string;
   date: string;
   status?: string;
+  priority?: string;
+  attachments?: any[];
 };
 
 interface OpenTasksProps {
@@ -29,13 +33,7 @@ interface OpenTasksProps {
 export function OpenTasks({ filter }: OpenTasksProps) {
   const { t, i18n } = useTranslation();
   const [tasks, setTasks] = useState<TaskItem[]>([]);
-  const navigate = useNavigate();
   const { identifier } = useParams({ strict: false });
-
-  const handleTaskClick = (task: TaskItem) => {
-    if (!task.contactId) return;
-    navigate({ to: `/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` });
-  };
 
   useEffect(() => {
 
@@ -50,6 +48,8 @@ export function OpenTasks({ filter }: OpenTasksProps) {
           description: task.description ?? "",
           date: task?.formatted_created_at ?? "",
           status: task?.status ?? "In Progress",
+          priority: task?.priority ?? "medium",
+          attachments: task?.attachments ?? [],
         }));
 
         setTasks(formatted);
@@ -63,8 +63,20 @@ export function OpenTasks({ filter }: OpenTasksProps) {
   }, [i18n.language, filter]);
 
 
+  const handleDownload = (e: React.MouseEvent, url: string, name: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name || 'attachment';
+    link.target = "_blank";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col w-full overflow-x-auto overflow-y-auto min-h-[250px] max-h-[400px] pr-2 2xl:max-h-[500px]">
 
       {tasks?.length === 0 ? (
         <EmptyCardState
@@ -73,70 +85,105 @@ export function OpenTasks({ filter }: OpenTasksProps) {
         />
       ) : (
 
-        <>
-          {tasks.map((task, index) => {
-            // Determine date color
-            let dateColor = 'text-[#3B82F6]'; // default blue for dates like "Sep 18"
-            if (task.date === 'Today') dateColor = 'text-[#EF4444]';
-            else if (task.date === 'Tomorrow' || task.date === 'Tommorrow') dateColor = 'text-[#F59E0B]';
+        <div className="min-w-[550px] border-y border-gray-200 overflow-hidden bg-white">
+          <Table className="border-collapse overflow-hidden">
+            <TableHeader className="overflow-hidden">
+              <TableRow className="border-b border-gray-200 hover:bg-transparent">
+                <TableHead className="font-semibold text-[#1f2937] w-[35%] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.subject")}</TableHead>
+                <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.dueDate")}</TableHead>
+                <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("common.status")}</TableHead>
+                <TableHead className="font-semibold text-[#1f2937] py-4 px-3">{t("common.priority")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="overflow-hidden">
+              {tasks.map((task, index) => {
+                // Determine status text
+                const rawStatus = task.status;
+                let displayStatus = t('common.inprogress');
+                if (rawStatus === 'done' || rawStatus === 'Completed') {
+                  displayStatus = t('common.done');
+                } else if (rawStatus === 'todo' || rawStatus === 'On Hold' || rawStatus === 'Not Started') {
+                  displayStatus = rawStatus === 'todo' ? t('common.to_do') : (rawStatus === 'Not Started' ? t('common.not_started') : t('common.on_hold'));
+                } else if (rawStatus === 'in_progress' || rawStatus === 'In Progress') {
+                  displayStatus = t('common.inprogress');
+                }
 
-            // Determine status color and display text
-            const rawStatus = task.status;
-            let displayStatus = 'In Progress';
-            let statusColor = 'text-[#22C55E]'; // Vibrant Green
-            let dotColor = 'bg-[#22C55E]';
+                // Determine priority text
+                const priority = (task.priority || 'medium').toLowerCase();
+                let displayPriority = t('common.medium');
+                if (priority === 'low') {
+                  displayPriority = t('common.low');
+                } else if (priority === 'high') {
+                  displayPriority = t('common.high');
+                }
 
-            if (rawStatus === 'done' || rawStatus === 'Completed') {
-              displayStatus = 'Completed';
-              statusColor = 'text-[#1D4ED8]'; // Deep Blue
-              dotColor = 'bg-[#1D4ED8]';
-            } else if (rawStatus === 'todo' || rawStatus === 'On Hold') {
-              displayStatus = 'To Do';
-              statusColor = 'text-[#DC2626]'; // Exact Red
-              dotColor = 'bg-[#DC2626]';
-            } else if (rawStatus === 'in_progress' || rawStatus === 'In Progress') {
-              displayStatus = 'In Progress';
-              statusColor = 'text-[#22C55E]';
-              dotColor = 'bg-[#22C55E]';
-            }
+                // Determine date color
+                const isToday = task.date === t("dashboard.today");
+                const dateColor = isToday ? 'text-[#EF4444]' : 'text-[#334155]';
 
-            return (
-              <div
-                key={task.id ?? index}
-                className={`flex items-center justify-between py-4 border-b border-gray-100 last:border-0 ${task.contactId ? "cursor-pointer hover:bg-gray-50/50 transition-colors" : ""}`}
-                onClick={() => handleTaskClick(task)}
-              >
-                {/* Optional wrapper for title/subtitle if we also included a checkbox space, but keeping it clean here */}
-                <div className="flex flex-col gap-1 overflow-hidden pr-4 flex-1">
-                  <p className="text-[14px] font-semibold text-[#1F2937] truncate">{task.title}</p>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <p className="text-[13px] text-[#6B7280] cursor-pointer truncate max-w-[280px]">
-                          {task.description}
-                        </p>
-                      </TooltipTrigger>
-                      <TooltipContent side="top" align="start" className="max-w-[350px] break-words">
-                        {task.description}
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
+                return (
+                  <TableRow
+                    key={task.id ?? index}
+                    className="border-b border-gray-200 last:border-0 hover:bg-gray-50/30 transition-colors"
+                  >
+                    <TableCell className="py-4 px-3 border-r border-gray-100">
+                      <div className="flex flex-col gap-1">
+                        {task.contactId && identifier ? (
+                          <Link
+                            to={`/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` as any}
+                            className="text-[14px] font-medium text-[#2563EB] hover:underline block truncate max-w-[195px]"
+                          >
+                            {task.title}
+                          </Link>
+                        ) : (
+                          <span className="text-[14px] font-medium text-[#2563EB] block truncate max-w-[195px]">
+                            {task.title}
+                          </span>
+                        )}
+                        {task.attachments && task.attachments.length > 0 && (
+                          <div className="flex flex-wrap gap-2 mt-1">
+                            {task.attachments.slice(0, 2).map((file: any, i: number) => (
+                              <button
+                                key={i}
+                                onClick={(e) => handleDownload(e, file.url, file.name)}
+                                title={file.name}
+                                className="flex items-center gap-1 text-[10px] text-gray-500 hover:text-blue-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100 transition-colors"
+                              >
+                                <Download className="w-2.5 h-2.5" />
+                                <span className="truncate max-w-[80px]">{file.name}</span>
+                              </button>
+                            ))}
+                            {task.attachments.length > 2 && (
+                              <span className="text-[10px] text-gray-400 mt-0.5">+{task.attachments.length - 2}</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </TableCell>
 
-                {/* Status and Date columns perfectly aligned and responsive */}
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2">
-                  <div className="flex items-center gap-1.5 sm:gap-2 w-[80px] sm:w-[100px]">
-                    <div className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 ${dotColor}`}></div>
-                    <span className={`text-xs font-medium ${statusColor} whitespace-nowrap`}>{displayStatus}</span>
-                  </div>
-                  <div className={`text-xs font-medium w-[65px] sm:w-[75px] text-right ${dateColor} whitespace-nowrap`}>
-                    {task.date}
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        </>
+                    <TableCell className="py-4 px-3 border-r border-gray-100">
+                      <div className={`text-[14px] ${dateColor}`}>
+                        {task.date}
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="py-4 px-3 border-r border-gray-100">
+                      <div className="text-[14px] text-[#334155]">
+                        {displayStatus}
+                      </div>
+                    </TableCell>
+
+                    <TableCell className="py-4 px-3">
+                      <div className="text-[14px] text-[#334155]">
+                        {displayPriority}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </div>
       )}
 
     </div>
