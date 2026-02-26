@@ -84,9 +84,9 @@ export default function SequenceTableList() {
     try {
       await axios.delete(`/email-sequences/${id}/force`);
       setData((prev) => prev.filter((seq) => seq.id !== id));
-      toast.success(("Sequence deleted successfully"), {duration: 3000});
+      toast.success(("Sequence deleted successfully"), { duration: 3000 });
     } catch {
-      toast.error(("Failed to delete sequence"), {duration: 3000});
+      toast.error(("Failed to delete sequence"), { duration: 3000 });
     } finally {
       setDeleteTarget(null);
     }
@@ -229,10 +229,10 @@ export default function SequenceTableList() {
       accessorKey: "created_at",
       header: t("sequence.label_created_on"),
       enableSorting: true,
-     cell: ({ getValue }) => {
-  const value = getValue<string>();
-  return value ? value.replace(/:\d{2}$/, "") : "-";
-}
+      cell: ({ getValue }) => {
+        const value = getValue<string>();
+        return value ? value.replace(/:\d{2}$/, "") : "-";
+      }
 
 
     },
@@ -277,7 +277,7 @@ export default function SequenceTableList() {
           </DropdownMenuTrigger>
 
           <DropdownMenuContent side="left" align="start" sideOffset={0}>
-            <DropdownMenuItem className="cursor-pointer text-muted-foreground font-medium"
+            <DropdownMenuItem className="cursor-pointer text-muted-foreground font-medium hover:text-muted-foreground"
               data-no-nav
               onClick={() =>
                 navigate({
@@ -287,7 +287,7 @@ export default function SequenceTableList() {
                 })
               }
             >
-              <Pencil className="w-5 h-5 text-muted-foreground" /> {t("sequence.button_edit")}
+              <Pencil className="w-5 h-5 text-muted-foreground hover:text-muted-foreground" /> {t("sequence.button_edit")}
             </DropdownMenuItem>
 
             <DropdownMenuItem
@@ -318,11 +318,12 @@ export default function SequenceTableList() {
         <table className="min-w-full border border-gray-200 text-sm">
           <thead className="bg-[#F3F4F8]">
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id}>
+              <tr key={headerGroup.id} className="group">
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className={`text-black font-bold py-[14px] px-5 text-left border-b whitespace-nowrap ${header.column.getCanSort() ? "cursor-pointer" : ""
+                    className={`text-black font-bold py-[14px] px-5 text-left border-b whitespace-nowrap transition-colors duration-150 group-hover:bg-[#E7EBF5] ${header.column.id === "name" ? "sticky left-0 z-20 bg-[#F3F4F8]" : "bg-[#F3F4F8]"
+                      } ${header.column.getCanSort() ? "cursor-pointer" : ""
                       }`}
                     onClick={
                       header.column.getCanSort()
@@ -358,7 +359,7 @@ export default function SequenceTableList() {
               table.getRowModel().rows.map((row) => (
                 <tr
                   key={row.id}
-                  className="border-b hover:bg-[#E7EBF5] cursor-pointer"
+                  className="border-b hover:bg-[#E7EBF5] cursor-pointer group"
                   onClick={(e) => {
                     if ((e.target as HTMLElement).closest("th")) return;
                     if ((e.target as HTMLElement).closest("[data-no-nav]")) return;
@@ -372,7 +373,10 @@ export default function SequenceTableList() {
                   }}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="py-2 px-5 truncate">
+                    <td
+                      key={cell.id}
+                      className={`py-2 px-5 truncate transition-colors duration-150 group-hover:bg-[#E7EBF5] ${cell.column.id === 'name' ? 'sticky left-0 z-10 bg-white' : ''}`}
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}

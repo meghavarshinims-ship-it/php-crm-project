@@ -987,10 +987,12 @@ class OpportunityController extends Controller
                 $request->merge(['contact_id' => $contact_id]);
             }
         }
+
         $request->merge(['contact_id' => $contact_id]);
         $request->merge(['source_id' => $this->getLeadSourceId($request)]);
 
         $opportunity = Opportunity::createFromRequest($request);
+
 
         $opportunity = new OpportunityResource($opportunity);
         try {

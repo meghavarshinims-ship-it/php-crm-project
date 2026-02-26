@@ -27,7 +27,7 @@ import { getSequenceById, gettimezones, PushToLive, sendSequence, sequenceSteps,
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
-import { AlertCircle, Check, ChevronDown, Clock, Edit } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Clock, Edit, PencilLine } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import React from "react";
@@ -253,13 +253,14 @@ const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) 
                     {actionMenuOpen && (
                         <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg border border-gray-200 w-32 py-1">
                             <div
-                                className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                                className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition flex gap-2 items-center"
                                 onClick={() => {
                                     // console.log("index=====", index);
                                     handleOpenSequenceDrawer(triggerId, index, seq);
                                     setActionMenuOpen(false); // ✅ use null, not false
                                 }}
                             >
+                                <PencilLine className="w-4 h-4 text-gray-800" />
                                 {t("common.edit")}
                             </div>
                             {/* <div

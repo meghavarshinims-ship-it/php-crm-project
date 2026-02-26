@@ -54,17 +54,12 @@ export default function AddTrigger({
     useEffect(() => {
         if (open) {
             setError("");
-            if (existingTrigger) {
-                // 1️⃣ Set module
-                setSelectedModule(existingTrigger.trigger_model);
-                setSelectedTrigger(existingTrigger.name)
+            setErrors({ module: "", trigger: "" }); // ✅ reset validation errors
 
-                // 2️⃣ Load triggers for the module, then set selected trigger
-                // fetchTriggers(existingTrigger.trigger_model).then(() => {
-                //     setSelectedTrigger(existingTrigger.name.toLowerCase);
-                // });
+            if (existingTrigger) {
+                setSelectedModule(existingTrigger.trigger_model);
+                setSelectedTrigger(existingTrigger.name);
             } else {
-                // If adding new one
                 setSelectedModule("");
                 setSelectedTrigger("");
             }
@@ -140,7 +135,17 @@ export default function AddTrigger({
 
 
     return (
-        <Dialog.Root open={open} onOpenChange={onClose}>
+        <Dialog.Root 
+            open={open} 
+            onOpenChange={(value) => {
+                if (!value) {
+                    setErrors({ module: "", trigger: "" });
+                    setSelectedModule("");
+                    setSelectedTrigger("");
+                }
+                onClose(value);
+            }}
+        >
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
 
