@@ -107,7 +107,7 @@ export default function ProductTable() {
                 disableRowClick 
                 emptyState={
                   <p className="text-center text-gray-500 py-6 text-[15px]">
-                      {t('common.no_results_found')} "{search}"
+                      {t('common.no_results_found')} {search}
                   </p>
                 }
               />

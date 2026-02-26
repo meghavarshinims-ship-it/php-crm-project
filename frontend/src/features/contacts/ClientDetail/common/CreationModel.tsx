@@ -526,7 +526,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 });
             }
 
-            if(note.length < 1) {
+            if (note.length < 1) {
                 toast.error(t('common.please_enter_your_note'), { duration: 3000 });
             } else {
                 await addNotes(formData);
@@ -586,7 +586,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 });
             }
 
-            if(note.length < 1) {
+            if (note.length < 1) {
                 toast.error(t('common.please_enter_your_note'), { duration: 3000 });
             } else {
                 await axios.post(`/notes/${noteId}`, formData);
@@ -757,7 +757,8 @@ export function TaskDatePicker({
         ? format(date, "MM/dd/yyyy")
         : t("contact.details.task_tab.start_date")
 
-    const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
+    //const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
+    const years = Array.from({ length: 11 }, (_, i) => today.getFullYear() + i)
     const months = [
         "january", "february", "march", "april", "may", "june",
         "july", "august", "september", "october", "november", "december"
@@ -923,7 +924,8 @@ export function TimePicker({
     const { t } = useTranslation()
     // Close popover when clicking outside
     useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
+        //function handleClickOutside(event: MouseEvent) {
+        function handleClickOutside(event: PointerEvent) {
             if (
                 popoverRef.current &&
                 buttonRef.current &&
@@ -935,8 +937,10 @@ export function TimePicker({
         }
 
         if (open) {
-            document.addEventListener('mousedown', handleClickOutside)
-            return () => document.removeEventListener('mousedown', handleClickOutside)
+            //document.addEventListener('mousedown', handleClickOutside)
+            //return () => document.removeEventListener('mousedown', handleClickOutside)
+            document.addEventListener('pointerdown', handleClickOutside, true)
+            return () => document.removeEventListener('pointerdown', handleClickOutside, true)
         }
     }, [open])
 
@@ -1267,7 +1271,7 @@ const TaskModel = ({
             setErrors(newErrors)
             return
         }
-        
+
         const startTime = extractTime(taskReq.slot.start_time);
         const endTime = extractTime(taskReq.slot.end_time);
         if (startTime && endTime) {
@@ -1547,7 +1551,7 @@ const TaskModel = ({
                         setFieldError('start_time')
                         setFieldError('end_time')
                     }}
-                    
+
 
                 />
 

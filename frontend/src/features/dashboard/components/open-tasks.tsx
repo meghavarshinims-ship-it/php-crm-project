@@ -14,6 +14,43 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function OpenTasksSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <div className="min-w-[550px] border-y border-gray-200 overflow-hidden bg-white">
+      <Table className="border-collapse overflow-hidden">
+        <TableHeader className="overflow-hidden">
+          <TableRow className="border-b border-gray-200 hover:bg-transparent">
+            <TableHead className="font-semibold text-[#1f2937] w-[35%] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.subject")}</TableHead>
+            <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.dueDate")}</TableHead>
+            <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("common.status")}</TableHead>
+            <TableHead className="font-semibold text-[#1f2937] py-4 px-3">{t("common.priority")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody className="divide-y overflow-hidden">
+          {[...Array(3)].map((_, row) => (
+            <TableRow key={row} className="border-b border-gray-200 last:border-0 hover:bg-transparent transition-colors">
+              <TableCell className="py-4 px-3 border-r border-gray-100">
+                <Skeleton className="h-4 w-40 bg-gray-200 rounded" />
+              </TableCell>
+              <TableCell className="py-4 px-3 border-r border-gray-100">
+                <Skeleton className="h-4 w-24 bg-gray-200 rounded" />
+              </TableCell>
+              <TableCell className="py-4 px-3 border-r border-gray-100">
+                <Skeleton className="h-4 w-20 bg-gray-200 rounded" />
+              </TableCell>
+              <TableCell className="py-4 px-3">
+                <Skeleton className="h-4 w-20 bg-gray-200 rounded" />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
 
 type TaskItem = {
   id: number;
@@ -33,12 +70,14 @@ interface OpenTasksProps {
 export function OpenTasks({ filter }: OpenTasksProps) {
   const { t, i18n } = useTranslation();
   const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const { identifier } = useParams({ strict: false });
 
   useEffect(() => {
 
     async function fetchTasks() {
       try {
+        setLoading(true);
         const data = await getTasks(i18n.language, filter); // pass language and filter
 
         const formatted: TaskItem[] = data.open_tasks.map((task: any) => ({
@@ -55,6 +94,8 @@ export function OpenTasks({ filter }: OpenTasksProps) {
         setTasks(formatted);
       } catch (error) {
         console.error('Failed to fetch tasks', error)
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -78,7 +119,9 @@ export function OpenTasks({ filter }: OpenTasksProps) {
   return (
     <div className="flex flex-col w-full overflow-x-auto overflow-y-auto min-h-[250px] max-h-[400px] pr-2 2xl:max-h-[500px]">
 
-      {tasks?.length === 0 ? (
+      {loading ? (
+        <OpenTasksSkeleton />
+      ) : tasks?.length === 0 ? (
         <EmptyCardState
           imageSrc={showEmptyIconTask}
           title={t("dashboard.noTasksFound")}
