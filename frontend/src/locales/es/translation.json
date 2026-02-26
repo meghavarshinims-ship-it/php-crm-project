@@ -4505,5 +4505,18 @@
       "smtp_host_required": "El host SMTP es obligatorio",
       "smtp_port_required": "El puerto SMTP es obligatorio"
     }
+  },
+  "service_request": {
+    "title": "Solicitudes de servicio",
+    "create_title": "Crear solicitud de servicio",
+    "email": "Correo electrónico",
+    "summary": "Resumen",
+    "description": "Descripción",
+    "category": "Categoría",
+    "priority": "Prioridad",
+    "attachments": "Adjuntos",
+    "success_msg": "Solicitud de servicio creada con éxito",
+    "failed_msg": "No se pudo crear la solicitud de servicio",
+    "no_data_description": "No se encontraron solicitudes de servicio. Haga clic en el botón de arriba para crear uno."
   }
 }

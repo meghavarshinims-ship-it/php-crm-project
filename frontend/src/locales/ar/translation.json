@@ -4769,5 +4769,18 @@
       "smtp_host_required": "مضيف SMTP مطلوب",
       "smtp_port_required": "منفذ SMTP مطلوب"
     }
+  },
+  "service_request": {
+    "title": "طلبات الخدمة",
+    "create_title": "إنشاء طلب خدمة",
+    "email": "البريد الإلكتروني",
+    "summary": "ملخص",
+    "description": "وصف",
+    "category": "فئة",
+    "priority": "أولوية",
+    "attachments": "مرفقات",
+    "success_msg": "تم إنشاء طلب الخدمة بنجاح",
+    "failed_msg": "فشل في إنشاء طلب الخدمة",
+    "no_data_description": "لم يتم العثور على طلبات خدمة. انقر فوق الزر أعلاه للإنشاء."
   }
 }

@@ -4579,5 +4579,18 @@
       "smtp_host_required": "L’hôte SMTP est requis",
       "smtp_port_required": "Le port SMTP est requis"
     }
+  },
+  "service_request": {
+    "title": "Demandes de service",
+    "create_title": "Créer une demande de service",
+    "email": "E-mail",
+    "summary": "Résumé",
+    "description": "Description",
+    "category": "Catégorie",
+    "priority": "Priorité",
+    "attachments": "Pièces jointes",
+    "success_msg": "Demande de service créée avec succès",
+    "failed_msg": "Échec de la création de la demande de service",
+    "no_data_description": "Aucune demande de service trouvée. Cliquez sur le bouton ci-dessus pour en créer une."
   }
 }

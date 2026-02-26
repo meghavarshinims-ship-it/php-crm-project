@@ -4497,5 +4497,18 @@
         "smtp_port_required": "SMTP पोर्ट आवश्यक है"
       }
     }
+  },
+  "service_request": {
+    "title": "सेवा अनुरोध",
+    "create_title": "सेवा अनुरोध बनाएं",
+    "email": "ईमेल",
+    "summary": "सारांश",
+    "description": "विवरण",
+    "category": "श्रेणी",
+    "priority": "प्राथमिकता",
+    "attachments": "संलग्नक",
+    "success_msg": "सेवा अनुरोध सफलतापूर्वक बनाया गया",
+    "failed_msg": "सेवा अनुरोध बनाने में विफल",
+    "no_data_description": "कोई सेवा अनुरोध नहीं मिला। बनाने के लिए ऊपर दिए गए बटन पर क्लिक करें।"
   }
 }
