@@ -16,6 +16,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as React.CSSProperties
       }
       {...props}
+      position='top-right'
     />
   )
 }

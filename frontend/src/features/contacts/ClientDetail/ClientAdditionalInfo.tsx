@@ -1980,7 +1980,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     React.useEffect(() => {
         if (searchParams?.type && searchParams?.id) {
             const messageType = searchParams.type.toLowerCase();
-            if (messageType === 'sms' || messageType === 'whatsapp') {
+            if (messageType === 'sms' || messageType === 'whatsapp' || messageType === 'chat') {
                 setActiveTab('chat');
                 if (messageType === 'whatsapp') {
                     setShowWhatsAppChat(true);
@@ -1989,8 +1989,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 }
             } else if (messageType === 'email') {
                 setActiveTab('email');
-            } else if (messageType === 'task') {
-                setActiveTab('task');
+            } else if (messageType === 'task' || messageType === 'appointment') {
+                setActiveTab('call');
             }
         }
     }, [searchParams]);

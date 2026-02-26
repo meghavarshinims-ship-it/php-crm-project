@@ -15,6 +15,9 @@ use DB;
 use App\Models\Tenant\Contact;
 use App\Services\EmailSequenceService;
 use App\Helpers\DynamicTranslator;
+use App\Models\Tenant\LeadSource;
+use App\Enums\PriorityEnum;
+use App\Http\Requests\StoreOpportunityContactRequest;
 
 use Illuminate\Validation\Rule;
 
@@ -234,7 +237,6 @@ class OpportunityController extends Controller
                         ->values(),
                 ]
             );
-
         } catch (\Throwable $e) {
             \Log::error('Edit opportunity failed', [
                 'error' => $e->getMessage(),
@@ -403,7 +405,6 @@ class OpportunityController extends Controller
                 'Opportunities retrieved successfully',
                 $opportunities
             );
-
         } catch (\Throwable $e) {
             \Log::error('Opportunity list failed', [
                 'error' => $e->getMessage(),
@@ -640,8 +641,8 @@ class OpportunityController extends Controller
                             $q->where('owner_id', $user->id)
                                 // 2️⃣ OR if user is one of the followers
                                 ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                $followerQuery->where('employees.id', $user->id);
-                            });
+                                    $followerQuery->where('employees.id', $user->id);
+                                });
                         });
                     })
                     ->when(!empty($stage_ids), function ($q) use ($stage_ids) {
@@ -695,8 +696,8 @@ class OpportunityController extends Controller
                         $q->where('owner_id', $user->id)
                             // 2️⃣ OR if user is one of the followers
                             ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                            $followerQuery->where('employees.id', $user->id);
-                        });
+                                $followerQuery->where('employees.id', $user->id);
+                            });
                     });
                 })
                 ->when(!empty($stage_id), function ($q) use ($stage_id) {
@@ -919,5 +920,133 @@ class OpportunityController extends Controller
             }
         }
         return $row;
+    }
+    public function storeWithContact(StoreOpportunityContactRequest $request)
+    {
+        $contact_id = $request->contact_id;
+        $contact = null;
+
+        if (empty($contact_id)) {
+            // Find existing contact by email or phone if provided
+            $query = Contact::query();
+            if ($request->email || $request->phone_no) {
+                $query->where(function ($q) use ($request) {
+                    if ($request->email) {
+                        $q->where('email', $request->email);
+                    }
+                    if ($request->phone_no) {
+                        $q->orWhere('phone_no', $request->phone_no);
+                    }
+                });
+                $contact = $query->whereNull('deleted_at')->first();
+            }
+
+            if ($contact) {
+                $contact_id = $contact->id;
+                $request->merge(['contact_id' => $contact_id]);
+            } else {
+                $source_id = $this->getLeadSourceId($request);
+                $contactData = [
+                    'first_name' => $request->first_name,
+                    'last_name' => $request->last_name,
+                    'full_name' => $request->first_name . ' ' . $request->last_name,
+                    'email' => $request->email,
+                    'phone_no' => $request->phone_no,
+                    'source_id' => $source_id,
+                    'record_status' => 1,
+                    'created_by' => auth()->user()->id,
+                ];
+                $contact = Contact::create($contactData);
+                $contact_id = $contact->id;
+                $request->merge(['contact_id' => $contact_id]);
+            }
+        } else {
+            $contact = Contact::find($contact_id);
+            if ($contact) {
+                $contact_update = [];
+                if ($request->email && $request->email !== $contact->email) {
+                    $exists = Contact::where('email', $request->email)->where('id', '!=', $contact_id)->whereNull('deleted_at')->exists();
+                    if (!$exists) {
+                        $contact_update['email'] = $request->email;
+                    }
+                }
+                if ($request->phone_no && $request->phone_no !== $contact->phone_no) {
+                    $exists = Contact::where('phone_no', $request->phone_no)->where('id', '!=', $contact_id)->whereNull('deleted_at')->exists();
+                    if (!$exists) {
+                        $contact_update['phone_no'] = $request->phone_no;
+                    }
+                }
+                $source_id = $this->getLeadSourceId($request);
+                if ($source_id) {
+                    $contact_update['source_id'] = $source_id;
+                }
+                if (!empty($contact_update)) {
+                    $contact->update($contact_update);
+                }
+                $contact_id = $contact->id;
+                $request->merge(['contact_id' => $contact_id]);
+            }
+        }
+
+        $request->merge(['contact_id' => $contact_id]);
+        $request->merge(['source_id' => $this->getLeadSourceId($request)]);
+
+        $opportunity = Opportunity::createFromRequest($request);
+
+
+        $opportunity = new OpportunityResource($opportunity);
+        try {
+            $this->emailSequenceService->triggerWelcomeEmails('Opportunity Created', 'Opportunity', $opportunity->id);
+        } catch (\Exception $e) {
+        }
+
+        return apiResponse(200, "Opportunity saved successfully", $opportunity);
+    }
+    private function getLeadSourceId($request)
+    {
+        $sourceValue = $request->source_id ?? $request->opportunity_source;
+
+        if (empty($sourceValue)) {
+            return null;
+        }
+
+        // If it's a numeric ID, check if it exists
+        if (is_numeric($sourceValue)) {
+            $source = LeadSource::find($sourceValue);
+            if ($source) {
+                return $source->id;
+            }
+        }
+
+        // Otherwise, treat as a name and find-or-create
+        $source = LeadSource::where('name', $sourceValue)->whereNull('deleted_at')->first();
+
+        if (!$source) {
+            $source = LeadSource::create([
+                'name' => $sourceValue,
+                'status' => 'active', // Assuming default status
+                'record_status' => 1,
+            ]);
+        }
+
+        return $source->id;
+    }
+    public function getPriorityList(Request $request)
+    {
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
+        $priorities = collect(PriorityEnum::cases())->map(function ($case) use ($lang) {
+            return [
+                'key'   => $case->value,
+                'label' => DynamicTranslator::auto_translate(
+                    ucfirst(strtolower(explode('-', $case->value)[1] ?? $case->value)),
+                    $lang
+                ),
+            ];
+        });
+        return apiResponse(200, 'Opportunity priorities fetched successfully.', $priorities);
     }
 }

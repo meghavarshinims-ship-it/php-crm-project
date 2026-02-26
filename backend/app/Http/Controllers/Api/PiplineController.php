@@ -14,6 +14,7 @@ use App\Models\Tenant\PipelineShare;
 use App\Models\Tenant\OpportunityFollowers;
 use App\Helpers\DynamicTranslator;
 use Illuminate\Support\Facades\Log;
+
 class PiplineController extends Controller
 {
     /**
@@ -26,79 +27,73 @@ class PiplineController extends Controller
         $role = auth()->user()->role->slug;
         $loggedin_id = Auth::id();
         $lang = $request->input('lang', 'en');
- 
+
         if ($lang !== 'en' && !$request->has('translation')) {
             $request->merge(['translation' => true]);
         }
- 
+
         // Build base query for counting
         $baseQuery = Pipline::query()
             ->applyFilters($request->all())
-            ->when($role, function ($q) use($role, $loggedin_id) {
-                if($role=='super_admin' || $role=='administrator'){
-                }
-                else{
+            ->when($role, function ($q) use ($role, $loggedin_id) {
+                if ($role == 'super_admin' || $role == 'administrator') {
+                } else {
                     return $q->where(function ($query) use ($loggedin_id) {
                         $query->where('piplines.created_by', $loggedin_id)
-                              ->orWhereHas('shares', function ($shareQuery) use ($loggedin_id) {
-                                  $shareQuery->where('user_id', $loggedin_id);
-                              })
-                              ->orWhereHas('opportunities', function ($oppQuery) use ($loggedin_id) {
-                                  $oppQuery->where('owner_id', $loggedin_id)
-                                           ->orWhereHas('followers', function ($followerQuery) use ($loggedin_id) {
-                                               $followerQuery->where('employees.id', $loggedin_id);
-                                           });
-                              });
+                            ->orWhereHas('shares', function ($shareQuery) use ($loggedin_id) {
+                                $shareQuery->where('user_id', $loggedin_id);
+                            })
+                            ->orWhereHas('opportunities', function ($oppQuery) use ($loggedin_id) {
+                                $oppQuery->where('owner_id', $loggedin_id)
+                                    ->orWhereHas('followers', function ($followerQuery) use ($loggedin_id) {
+                                        $followerQuery->where('employees.id', $loggedin_id);
+                                    });
+                            });
                     });
                 }
             });
-        
-        // Execute data query with cursor pagination
-        $piplines = (clone $baseQuery)
+
+        // Execute data query
+        $query = (clone $baseQuery)
             ->with(['shares' => function ($q) use ($loggedin_id) {
                 $q->where('user_id', $loggedin_id)
-                ->where('record_status', 1)
-                ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
+                    ->where('record_status', 1)
+                    ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
             }])
             ->when($request->boolean('count'), function ($q) {
                 $q->withCount(['stages', 'opportunities']);
             })
-            ->orderBy('id', 'desc')
-            ->cursorPaginate($limit);
-        
+            ->orderBy('id', 'desc');
+
+        $piplines = $limit === 'all' ? $query->get() : $query->cursorPaginate($limit);
+
         // Calculate total count
-        $totalPipelines = 0;
-        $isFirstPage = empty($request->cursor);
-        
-        if ($isFirstPage && !$piplines->hasMorePages()) {
-            // Optimization: If results fit on one page, just count the array
-            $totalPipelines = $piplines->count();
-        } else {
-            // Count using base query
-            $totalPipelines = $baseQuery->count();
-        }
-        
-        $items = collect($piplines->items())->map(function ($item) {
-            return new PiplineResource($item);
+        $totalPipelines = $baseQuery->count();
+
+        $view = $request->get('view');
+        $items = ($limit === 'all' ? $piplines : collect($piplines->items()))->map(function ($item) use ($view) {
+            return new PiplineResource($item, $view);
         });
+
+        $meta = [
+            'per_page' => $limit === 'all' ? $totalPipelines : $piplines->perPage(),
+            'next_cursor' => $limit === 'all' ? null : $piplines->nextCursor()?->encode(),
+            'prev_cursor' => $limit === 'all' ? null : $piplines->previousCursor()?->encode(),
+            'has_more' => $limit === 'all' ? false : $piplines->hasMorePages(),
+            'total_pipelines' => (int) $totalPipelines,
+            'total' => (int) $totalPipelines,
+            'current_page' => null,
+            'last_page' => null,
+        ];
 
         return response()->json([
             'code' => 200,
             'message' => "Piplines retrived successfully",
             'data' => $items,
-            'meta' => [
-                'per_page' => $piplines->perPage(),
-                'next_cursor' => $piplines->nextCursor()?->encode(),
-                'prev_cursor' => $piplines->previousCursor()?->encode(),
-                'has_more' => $piplines->hasMorePages(),
-                'total_pipelines' => (int) $totalPipelines,
-                'total' => (int) $totalPipelines,
-                'current_page' => null,
-                'last_page' => null,
-            ],
+            'meta' => $meta,
             'links' => [
-                'next' => $piplines->nextPageUrl(),
-                'prev' => $piplines->previousPageUrl(),
+                'next' => $limit === 'all' ? null : $piplines->nextPageUrl(),
+                'prev' => $limit === 'all' ? null : $piplines->previousPageUrl(),
             ],
         ], 200);
     }
@@ -109,20 +104,19 @@ class PiplineController extends Controller
         //\Log::info('Invalid credentials',[auth()->user()->role->slug]);
         $role = auth()->user()->role->slug;
         $loggedin_id = Auth::id();
-       
+
         $piplines = Pipline::with(['shares' => function ($q) use ($loggedin_id) {
             $q->where('user_id', $loggedin_id)
-            ->where('record_status', 1)
-            ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
+                ->where('record_status', 1)
+                ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
         }])->applyFilters($request->all())
-            ->when($role, function ($q) use($role, $loggedin_id) {
-                if($role=='super_admin' || $role=='administrator'){
-                }
-                else{
-                    return $q->where('piplines.created_by',$loggedin_id)
-                    ->orWhereHas('shares', function ($shareQuery) use ($loggedin_id) {
-                      $shareQuery->where('user_id', $loggedin_id);
-                    });
+            ->when($role, function ($q) use ($role, $loggedin_id) {
+                if ($role == 'super_admin' || $role == 'administrator') {
+                } else {
+                    return $q->where('piplines.created_by', $loggedin_id)
+                        ->orWhereHas('shares', function ($shareQuery) use ($loggedin_id) {
+                            $shareQuery->where('user_id', $loggedin_id);
+                        });
                 }
             })
             ->paginateData($limit);
@@ -164,13 +158,13 @@ class PiplineController extends Controller
             if (!in_array($role, ['super_admin', 'administrator'])) {
                 $query->where(function ($q) use ($userId) {
                     $q->where('piplines.created_by', $userId)
-                    ->orWhereExists(function ($sub) use ($userId) {
-                        $sub->selectRaw(1)
-                            ->from('pipeline_shares')
-                            ->whereColumn('pipeline_shares.pipeline_id', 'piplines.id')
-                            ->where('pipeline_shares.user_id', $userId)
-                            ->where('pipeline_shares.record_status', 1);
-                    });
+                        ->orWhereExists(function ($sub) use ($userId) {
+                            $sub->selectRaw(1)
+                                ->from('pipeline_shares')
+                                ->whereColumn('pipeline_shares.pipeline_id', 'piplines.id')
+                                ->where('pipeline_shares.user_id', $userId)
+                                ->where('pipeline_shares.record_status', 1);
+                        });
                 });
             }
 
@@ -180,8 +174,8 @@ class PiplineController extends Controller
             $query->with([
                 'shares' => function ($q) use ($userId) {
                     $q->select('id', 'pipeline_id', 'user_id', 'permission', 'record_status')
-                    ->where('user_id', $userId)
-                    ->where('record_status', 1);
+                        ->where('user_id', $userId)
+                        ->where('record_status', 1);
                 }
             ]);
 
@@ -207,7 +201,7 @@ class PiplineController extends Controller
                             'id'           => $share->id,
                             'user_id'      => $share->user_id,
                             'permission'   => $share->permission,
-                            'record_status'=> $share->record_status,
+                            'record_status' => $share->record_status,
                         ];
                     })->values(),
                 ];
@@ -226,9 +220,8 @@ class PiplineController extends Controller
                 'Pipelines retrieved successfully',
                 $pipelines
             );
-
         } catch (\Throwable $e) {
-            
+
             \Log::error('Failed fetching pipeline list', [
                 'error' => $e->getMessage(),
                 'user_id' => auth()->id(),
@@ -253,14 +246,15 @@ class PiplineController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Pipline $pipline)
+    public function show(Request $request, Pipline $pipline)
     {
         $pipline->load([
             'stages' => function ($q) {
                 $q->withCount('opportunities')->orderBy('order');
             }
         ]);
-        $pipline = new PiplineResource($pipline);
+        $view = $request->get('view');
+        $pipline = new PiplineResource($pipline, $view);
 
         return apiResponse(200, "Pipline retrived successfully", $pipline);
     }
@@ -278,61 +272,63 @@ class PiplineController extends Controller
     }
     public function share(Request $request)
     {
-        $id=$request->id;
+        $id = $request->id;
         $loggedin_id = Auth::id();
         $pipeline = Pipeline::on('tenant')->findOrFail($id);
         $validated = $request->validate([
-           // 'user_ids' => 'required|array',
+            // 'user_ids' => 'required|array',
             'user_ids.*' => 'exists:tenant.employees,id',
             'permission' => 'nullable|in:view,edit,owner'
-          //  'permission' => 'required|in:view,edit,owner',
+            //  'permission' => 'required|in:view,edit,owner',
         ]);
-       $employee_list = [0];
-       if(!empty($validated['user_ids'])){
-        foreach ($validated['user_ids'] as $employeeId) {
-                $employee_list[]=$employeeId;
+        $employee_list = [0];
+        if (!empty($validated['user_ids'])) {
+            foreach ($validated['user_ids'] as $employeeId) {
+                $employee_list[] = $employeeId;
+            }
         }
-       }
-       PipelineShare::on('tenant')->where('pipeline_id',$pipeline->id)->whereNotIn('user_id',$employee_list)->update(
-                   ['record_status' => 0
-                ]
+        PipelineShare::on('tenant')->where('pipeline_id', $pipeline->id)->whereNotIn('user_id', $employee_list)->update(
+            [
+                'record_status' => 0
+            ]
         );
-        if(!empty($validated['user_ids'])){
+        if (!empty($validated['user_ids'])) {
             foreach ($validated['user_ids'] as $employeeId) {
                 PipelineShare::on('tenant')->updateOrCreate(
                     [
                         'pipeline_id' => $pipeline->id,
                         'user_id' => $employeeId
                     ],
-                    ['permission' => $request->permission ?? 'view',
-                    'record_status'=>1,
-                    'added_by'=>$loggedin_id
-                    // 'created_at' => now()
+                    [
+                        'permission' => $request->permission ?? 'view',
+                        'record_status' => 1,
+                        'added_by' => $loggedin_id
+                        // 'created_at' => now()
                     ]
                 );
-                
-                $get_opportunities = Opportunity::where('pipline_id',$pipeline->id)->where('record_status',1)->get();
+
+                $get_opportunities = Opportunity::where('pipline_id', $pipeline->id)->where('record_status', 1)->get();
                 $opportunity_l = [];
-                foreach($get_opportunities as $k=>$v){
+                foreach ($get_opportunities as $k => $v) {
                     $opportunity_id = $v->id;
                     $follower_id  = $employeeId;
-                    try{
+                    try {
                         OpportunityFollowers::on('tenant')->updateOrCreate(
                             [
                                 'opportunity_id' => $opportunity_id,
                                 'follower_id' => $follower_id
-                            ],[
+                            ],
+                            [
                                 'created_at' => now()
                             ]
                         );
-                    }catch(\Exception $e){
+                    } catch (\Exception $e) {
                         dd($e->getMessage());
                     }
-                    
                 }
             }
         }
-        Pipeline::on('tenant')->where('id',$id)->update(['is_shared' => true]);
+        Pipeline::on('tenant')->where('id', $id)->update(['is_shared' => true]);
         return apiResponse(200, "Pipline shared successfully");
     }
 
