@@ -14,6 +14,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Tag;
 use Carbon\Carbon;
+use App\Models\Tenant\LeadSource;
 
 class ItMatrixController extends Controller
 {
@@ -69,7 +70,7 @@ class ItMatrixController extends Controller
             // Check against username or work_email
             $employee = Employee::where(function ($query) use ($email) {
                 $query->where('username', $email)
-                      ->orWhere('work_email', $email);
+                    ->orWhere('work_email', $email);
             })->first();
 
             // 5. Verify User and Password
@@ -107,7 +108,6 @@ class ItMatrixController extends Controller
                     ]
                 ]
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -132,8 +132,8 @@ class ItMatrixController extends Controller
         ]);
 
         if ($validator->fails()) {
-             return response()->json([
-                'success' => false, 
+            return response()->json([
+                'success' => false,
                 'message' => 'Validation failed',
                 'errors' => $validator->errors() // e.g. "leads field is required"
             ], 422);
@@ -143,8 +143,8 @@ class ItMatrixController extends Controller
         $items = $request->input('leads');
 
         if (empty($items)) {
-             return response()->json([
-                'success' => false, 
+            return response()->json([
+                'success' => false,
                 'message' => 'No leads provided'
             ], 400);
         }
@@ -172,7 +172,7 @@ class ItMatrixController extends Controller
                 if ($token) {
                     $accessToken = PersonalAccessToken::findToken($token);
                     if ($accessToken) {
-                         $user = $accessToken->tokenable;
+                        $user = $accessToken->tokenable;
                     }
                 }
             }
@@ -192,7 +192,16 @@ class ItMatrixController extends Controller
             foreach ($items as $index => $item) {
                 // Extract contact fields
                 $contactData = collect($item)->only([
-                    'first_name', 'last_name', 'email', 'phone_no', 'phone_number_country_code', 'address', 'dob', 'owner_id', 'tags'
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'phone_no',
+                    'phone_number_country_code',
+                    'address',
+                    'dob',
+                    'owner_id',
+                    'tags',
+                    'source_name'
                 ])->toArray();
 
                 // Validate Item
@@ -211,11 +220,13 @@ class ItMatrixController extends Controller
                 }
 
                 try {
-                     // PRE-PROCESS Logic (Phone, DOB, Name)
-                     if (!empty($contactData['dob'])) {
+                    // PRE-PROCESS Logic (Phone, DOB, Name)
+                    if (!empty($contactData['dob'])) {
                         try {
-                             $contactData['dob'] = Carbon::parse($contactData['dob'])->format('Y-m-d');
-                        } catch (\Exception $e) { unset($contactData['dob']); }
+                            $contactData['dob'] = Carbon::parse($contactData['dob'])->format('Y-m-d');
+                        } catch (\Exception $e) {
+                            unset($contactData['dob']);
+                        }
                     }
 
                     if (!empty($contactData['phone_number_country_code']) && !empty($contactData['phone_no'])) {
@@ -223,7 +234,7 @@ class ItMatrixController extends Controller
                         $number = preg_replace('/[^0-9]/', '', $contactData['phone_no']);
                         $contactData['phone_no'] = $code . $number;
                     } elseif (!empty($contactData['phone_no'])) {
-                         $contactData['phone_no'] = preg_replace('/[^0-9]/', '', $contactData['phone_no']);
+                        $contactData['phone_no'] = preg_replace('/[^0-9]/', '', $contactData['phone_no']);
                     }
 
                     $fullName = trim(($contactData['first_name'] ?? '') . ' ' . ($contactData['last_name'] ?? ''));
@@ -241,7 +252,7 @@ class ItMatrixController extends Controller
                         'updated_at' => now(),
                     ];
 
-    
+
                     $validFields = ['first_name', 'last_name', 'email', 'phone_no', 'address', 'dob', 'owner_id'];
                     $payload = [];
                     foreach ($validFields as $field) {
@@ -253,10 +264,23 @@ class ItMatrixController extends Controller
                     if (array_key_exists('phone_number_country_code', $contactData)) {
                         $payload['country_code'] = $contactData['phone_number_country_code'];
                     }
+
+                    if (!empty($contactData['source_name'])) {
+                        $source = LeadSource::where('name', $contactData['source_name'])->whereNull('deleted_at')->first();
+                        if (!$source) {
+                            $source = LeadSource::create([
+                                'name' => $contactData['source_name'],
+                                'status' => 'active',
+                                'record_status' => 1,
+                            ]);
+                        }
+                        $payload['source_id'] = $source->id;
+                    }
+
                     $payload['updated_at'] = now();
 
                     // Check Duplicate (Email OR Phone) - AFTER normalization
-                    $contact = Contact::where(function($query) use ($contactData) {
+                    $contact = Contact::where(function ($query) use ($contactData) {
                         $query->where('email', $contactData['email']);
                         if (!empty($contactData['phone_no'])) {
                             $query->orWhere('phone_no', $contactData['phone_no']);
@@ -278,7 +302,7 @@ class ItMatrixController extends Controller
                         ];
                         // Payload overrides defaults (e.g. if owner_id is provided)
                         $createPayload = array_merge($defaults, $payload);
-                        
+
                         $contact = Contact::create($createPayload);
                         $status = 'Created';
                     }
@@ -292,9 +316,8 @@ class ItMatrixController extends Controller
                         'message' => "Contact successfully $status"
                     ];
                     $successCount++;
-
                 } catch (\Exception $e) {
-                     $errors[] = [
+                    $errors[] = [
                         'index' => $index,
                         'email' => $contactData['email'] ?? null,
                         'error' => $e->getMessage()
@@ -322,7 +345,6 @@ class ItMatrixController extends Controller
                     'errors' => $errors
                 ]
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -351,26 +373,26 @@ class ItMatrixController extends Controller
         $tagNames = array_unique($tagNames);
 
         if (!empty($tagNames)) {
-             $tagIds = [];
-             foreach ($tagNames as $tagName) {
-                 if (is_string($tagName)) {
-                     $tagName = trim($tagName);
-                     if (empty($tagName)) continue;
-                     if (str_starts_with(strtolower($tagName), 'http')) continue;
-                     if (strlen($tagName) > 50) $tagName = mb_substr($tagName, 0, 50);
+            $tagIds = [];
+            foreach ($tagNames as $tagName) {
+                if (is_string($tagName)) {
+                    $tagName = trim($tagName);
+                    if (empty($tagName)) continue;
+                    if (str_starts_with(strtolower($tagName), 'http')) continue;
+                    if (strlen($tagName) > 50) $tagName = mb_substr($tagName, 0, 50);
 
-                     // Find or Create Tag (Case-insensitive check)
-                     $tag = Tag::whereRaw('LOWER(name) = ?', [strtolower($tagName)])->first();
-                     if (!$tag) {
-                         $tag = Tag::create(['name' => $tagName]);
-                     }
-                     $tagIds[] = $tag->id;
-                 }
-             }
+                    // Find or Create Tag (Case-insensitive check)
+                    $tag = Tag::whereRaw('LOWER(name) = ?', [strtolower($tagName)])->first();
+                    if (!$tag) {
+                        $tag = Tag::create(['name' => $tagName]);
+                    }
+                    $tagIds[] = $tag->id;
+                }
+            }
 
-             if (!empty($tagIds) && method_exists($contact, 'tags')) {
-                 $contact->tags()->syncWithoutDetaching($tagIds);
-             }
+            if (!empty($tagIds) && method_exists($contact, 'tags')) {
+                $contact->tags()->syncWithoutDetaching($tagIds);
+            }
         }
     }
 }
