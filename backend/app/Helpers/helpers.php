@@ -1061,6 +1061,7 @@ function generateICS(array $data)
 
 function createCalendarAppointmentFromTask(Task $task, $timezone = null)
 {
+    $timezone = $timezone ?: getUserOrCompanyTimezone();
     try {
         $employee = Employee::find($task->agent_id);
         if (!$employee) {
@@ -1239,6 +1240,7 @@ function createCalendarAppointmentFromTask(Task $task, $timezone = null)
 
 function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
 {
+    $timezone = $timezone ?: getUserOrCompanyTimezone();
     try {
 
         $appointment = CalendarAppointment::where('task_id', $task->id)->first();
@@ -1359,6 +1361,55 @@ function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
             'success' => false,
             'message' => $e->getMessage(),
             'data'    => null
+        ];
+    }
+}
+
+function updateTaskFromCalendarAppointment(CalendarAppointment $appointment)
+{
+    if (!$appointment->task_id) {
+        return [
+            'success' => false,
+            'message' => 'Appointment task does not exist'
+        ];
+    }
+
+    $task = Task::find($appointment->task_id);
+    if (!$task) {
+        return [
+            'success' => false,
+            'message' => 'Task does not exist'
+        ];
+    }
+
+    try {
+        $timezone = $appointment->user_timezone ?: getUserOrCompanyTimezone();
+
+        // Convert UTC times from appointment to local for task fields
+        $startDateTimeUser = Carbon::parse($appointment->start_time)->setTimezone($timezone);
+        $endDateTimeUser = Carbon::parse($appointment->end_time)->setTimezone($timezone);
+
+        $task->update([
+            'title'       => $appointment->appointment_title,
+            'description' => $appointment->additional_info,
+            'start_date'  => $startDateTimeUser->format('Y-m-d'),
+            'start_time'  => $startDateTimeUser->format('H:i'),
+            'due_date'    => $endDateTimeUser->format('Y-m-d'),
+            'end_time'    => $endDateTimeUser->format('H:i'),
+            'assigned_to' => $appointment->team_member,
+            'agent_id'    => $appointment->team_member,
+            'contact_id'  => $appointment->contact_id,
+            'opportunity_id' => $appointment->opportunity_id,
+        ]);
+
+        return [
+            'success' => true,
+            'message' => 'Task updated successfully'
+        ];
+    } catch (\Exception $e) {
+        return [
+            'success' => false,
+            'message' => 'Task update failed: ' . $e->getMessage()
         ];
     }
 }

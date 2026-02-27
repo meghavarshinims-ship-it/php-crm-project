@@ -111,6 +111,7 @@ class DashboardController extends Controller
             $limit = $request->get('limit', 5);
             $lang = $request->get('lang', 'en');
             $filter = $request->get('task_filter', 'today');
+            $timezone = getUserOrCompanyTimezone();
 
             $request->merge([
                 'translation' => true,
@@ -120,7 +121,10 @@ class DashboardController extends Controller
             $user = $request->user();
             $roleSlug = $user?->role?->slug;
 
-            $query = Task::query()->select(['id', 'title', 'description', 'due_date', 'created_at', 'contact_id', 'status', 'priority']);
+            $query = Task::query()->select(['id', 'title', 'description', 'due_date', 'end_time', 'created_at', 'contact_id', 'status', 'priority']);
+
+            // Exclude completed tasks from pending dashboard lists
+            $query->onlyPending();
 
             // Role Access
             if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
@@ -128,36 +132,48 @@ class DashboardController extends Controller
             }
 
             // Date Filters (Scoped to This Month)
-            $now = Carbon::now();
-            $startOfMonth = $now->copy()->startOfMonth();
-            $endOfMonth = $now->copy()->endOfMonth();
+            $query->whereTaskFilter($filter);
 
-            if ($filter == 'today') {
-                $query->whereDate('due_date', Carbon::today());
+            // Determine ordering based on filter
+            if ($filter == 'overdue') {
+                $query->orderBy('due_date', 'desc')
+                      ->orderBy('end_time', 'desc');
             } elseif ($filter == 'upcoming') {
-                $query->whereDate('due_date', '>', Carbon::today())
-                      ->whereDate('due_date', '<=', $endOfMonth);
-            } elseif ($filter == 'overdue') {
-                $query->whereDate('due_date', '<', Carbon::today())
-                      ->whereDate('due_date', '>=', $startOfMonth);
+                $query->orderBy('due_date', 'asc')
+                      ->orderBy('end_time', 'asc');
+            } else {
+                // Today: show earliest remaining tasks first
+                $query->orderBy('due_date', 'asc')
+                      ->orderBy('end_time', 'asc');
             }
 
-            $tasks = $query->orderBy('due_date', 'asc')
-                           ->limit($limit)
+            $tasks = $query->limit($limit)
                            ->get();
 
-            $formattedTasks = $tasks->map(function($task) use ($lang) {
-                $dueDate = $task->due_date;
-                
-                if (!$dueDate) {
-                     $formattedDate = 'No Due Date';
+            $now = Carbon::now($timezone);
+            $todayDate = $now->toDateString();
+            $tomorrowDate = $now->copy()->addDay()->toDateString();
+
+            $formattedTasks = $tasks->map(function($task) use ($lang, $timezone, $now, $todayDate, $tomorrowDate) {
+                $dueDateRaw = $task->getRawOriginal('due_date');
+
+                if (!$dueDateRaw) {
+                    $formattedDate = 'No Due Date';
+                } elseif ($dueDateRaw === $todayDate) {
+                    $formattedDate = 'Today';
+                } elseif ($dueDateRaw === $tomorrowDate) {
+                    $formattedDate = 'Tomorrow';
                 } else {
-                    if ($dueDate->isToday()) {
-                        $formattedDate = 'Today';
-                    } elseif ($dueDate->isTomorrow()) {
-                        $formattedDate = 'Tomorrow';
-                    } else {
-                        $formattedDate = $dueDate->format('M d'); 
+                    $formattedDate = Carbon::parse($dueDateRaw, $timezone)->format('M d');
+                }
+
+                $isOverdue = false;
+                if ($dueDateRaw) {
+                    if ($dueDateRaw < $todayDate) {
+                        $isOverdue = true;
+                    } elseif ($dueDateRaw === $todayDate && $task->end_time) {
+                        $endDateTime = Carbon::parse($dueDateRaw.' '.$task->end_time, $timezone);
+                        $isOverdue = $endDateTime->lt($now);
                     }
                 }
 
@@ -168,7 +184,8 @@ class DashboardController extends Controller
                     'description' => DynamicTranslator::auto_translate($task['description'], $lang),
                     'formatted_created_at' => DynamicTranslator::auto_translate($formattedDate, $lang),
                     'status' => $task->status,
-                    'priority' => $task->priority
+                    'priority' => $task->priority,
+                    'is_overdue' => $isOverdue
                 ];
             });
 

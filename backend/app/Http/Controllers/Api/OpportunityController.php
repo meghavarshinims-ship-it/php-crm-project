@@ -6,6 +6,7 @@ use App\Constants\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OpportunityRequest;
 use App\Http\Requests\ReorderOpportunititesRequest;
+use App\Http\Requests\BulkTransferOpportunitiesRequest;
 use App\Http\Resources\OpportunityResource;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\OpportunityFollowers;
@@ -418,6 +419,32 @@ class OpportunityController extends Controller
             );
         }
     }
+    public function bulkTransfer(BulkTransferOpportunitiesRequest $request)
+  {
+    $ids = $request->opportunity_ids;
+    $targetStageId = $request->opportunity_stage_id;
+
+    $opportunities = Opportunity::whereIn('id', $ids)->get();
+
+    $count = 0;
+
+    foreach ($opportunities as $opportunity) {
+        $oldStage = $opportunity->opportunity_stage_id;
+
+        if ($oldStage != $targetStageId) {
+
+            // Update stage
+            $opportunity->opportunity_stage_id = $targetStageId;
+
+            $opportunity->save();
+
+            $count++;
+        }
+    }
+
+    return apiResponse(200, "Successfully transferred {$count} opportunities to the new stage.");
+}
+
     public function opportunity_data(Request $request)
     {
         $user = $request->user();

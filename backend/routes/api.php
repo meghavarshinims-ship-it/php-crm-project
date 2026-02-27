@@ -1015,6 +1015,7 @@ Route::prefix('v1')->group(function () {
         // Reorder Opportunities
         //----------------------------------
         Route::post('/opportunities-reorder', [OpportunityController::class, 'reorderOpportunities']);
+                Route::post('/opportunities-bulk-transfer', [OpportunityController::class, 'bulkTransfer']);
 
         // Export Opportunities
         //----------------------------------

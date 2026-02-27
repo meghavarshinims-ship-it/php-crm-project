@@ -8,112 +8,152 @@ import { Loader2, CheckCircle, XCircle, AlertCircle } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { cn } from '@/lib/utils'
 import { Helmet } from 'react-helmet-async'
+import StepSymbol from '@/assets/StepSymbol.svg'
 
 /**
  * CircularProgress Component
  * Creates an animated bricks loader with percentage and status message
  */
-const CircularProgress = ({ progress, message }: { progress: number; message: string }) => {
+/**
+ * WorkspaceSetup Component
+ * Displays a step-by-step setup progress as per design requirements
+ */
+const WorkspaceSetup = ({ progress }: { progress: number }) => {
+  const steps = [
+    {
+      title: 'Setting up your company environment',
+      progressingSubtitle: 'Company setup is progressing...',
+      completedSubtitle: 'Company setup has been successfully completed',
+      range: [0, 25],
+    },
+    {
+      title: 'Configuring data sources & dashboards',
+      progressingSubtitle: 'Data sources and dashboards are being configuring',
+      completedSubtitle: 'Data sources and dashboards are being configured',
+      range: [25, 50],
+    },
+    {
+      title: 'Connecting email & system integrations',
+      progressingSubtitle: 'Email and system connections are pending setup',
+      completedSubtitle: 'Email and system connections setup has been completed',
+      range: [50, 75],
+    },
+    {
+      title: 'Securing data & access controls',
+      progressingSubtitle: 'Security configuration is pending',
+      completedSubtitle: 'Security configuration has been completed',
+      range: [75, 100],
+    },
+  ]
+
   return (
-    <div className="flex flex-col items-center justify-center space-y-8 py-6 animate-in fade-in zoom-in duration-500">
-      <div className="relative flex items-center justify-center">
-        {/* Animated Bricks SVG based on loading.io design */}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="xMidYMid"
-          width="140"
-          height="140"
-          className="drop-shadow-xl"
-          style={{ shapeRendering: 'auto', display: 'block', background: 'transparent' }}
+    <div className='animate-in fade-in px-5 py-2 space-y-8 duration-700 ease-out'>
+      <div className='space-y-1 text-center'>
+        <h2
+          className='text-xl sm:text-2xl font-semibold text-slate-900'
+          style={{ fontFamily: 'Inter' }}
         >
-          <style>{`
-            .brick {
-              animation: brick-rotate 2s infinite cubic-bezier(0.4, 0, 0.2, 1);
-            }
-            @keyframes brick-rotate {
-              0%, 18% { transform: translate(15px, 15px); }
-              25%, 43% { transform: translate(55px, 15px); }
-              50%, 68% { transform: translate(55px, 55px); }
-              75%, 93% { transform: translate(15px, 55px); }
-              100% { transform: translate(15px, 15px); }
-            }
-          `}</style>
-
-          {/* Brick TR (Initially at TR, so delay of 1/4 cycle) */}
-          <rect
-            className="brick"
-            ry="3"
-            rx="3"
-            height="28"
-            width="28"
-            fill="#4ca3ff"
-            style={{ animationDelay: '-0.5s' }}
-          />
-          {/* Brick TL (Initially at TL, delay 0) */}
-          <rect
-            className="brick"
-            ry="3"
-            rx="3"
-            height="28"
-            width="28"
-            fill="#444ce7"
-            style={{ animationDelay: '0s' }}
-          />
-          {/* Brick BL (Initially at BL, delay 3/4 cycle) */}
-          <rect
-            className="brick"
-            ry="3"
-            rx="3"
-            height="28"
-            width="28"
-            fill="#3538cd"
-            style={{ animationDelay: '-1.5s' }}
-          />
-        </svg>
-
-        {/* Center Percentage Display */}
-        <div className="absolute flex flex-col items-center text-center select-none pointer-events-none hidden">
-          <div className="flex items-baseline">
-            <span className="text-4xl font-extrabold text-[#444ce7]" style={{ fontFamily: "Funnel Display" }}>
-              {Math.round(progress)}
-            </span>
-            <span className="text-xl font-bold text-[#4ca3ff] ml-0.5" style={{ fontFamily: "Funnel Display" }}>
-              %
-            </span>
-          </div>
-        </div>
+          Setting up your workspace
+        </h2>
+        <p className='text-[14px] font-light text-[#64748B]' style={{ fontFamily: 'Inter' }}>
+          We’re tailoring the experience for your team
+        </p>
       </div>
 
-      {/* Progress Info and Title */}
-      <div className="flex flex-col items-center space-y-4">
-        <div className="flex flex-col items-center">
-          <span className="text-slate-400 text-[10px] font-bold tracking-[0.3em] uppercase mb-1" style={{ fontFamily: "Funnel Display" }}>
-            Workspace Setup
-          </span>
-          <div className="h-1 w-12 bg-slate-100 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-primary transition-all duration-500 ease-out"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
+      <div className='relative space-y-0'>
+        {steps.map((step, index) => {
+          const isCompleted = progress >= step.range[1]
+          const isActive = progress >= step.range[0] && progress < step.range[1]
+          const isUpcoming = progress < step.range[0]
+          const isLast = index === steps.length - 1
 
-        {/* Dynamic Status Message */}
-        <div className="min-h-[60px] flex flex-col items-center justify-center px-6">
-          <p className="text-center text-sm font-medium text-slate-700 max-w-[320px] leading-relaxed animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out" style={{ fontFamily: "Funnel Display" }}>
-            {message}
-          </p>
-          <div className="flex space-x-1 mt-4">
-            <div className="w-1.5 h-1.5 bg-blue-400/30 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-            <div className="w-1.5 h-1.5 bg-blue-500/50 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-            <div className="w-1.5 h-1.5 bg-blue-600/70 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+          return (
+            <div
+              key={index}
+              className={cn(
+                'flex items-start space-x-5 pb-9 last:pb-0 transition-opacity duration-500 relative',
+                isUpcoming ? 'opacity-30' : 'opacity-100'
+              )}
+            >
+              {/* Connector Line */}
+              {!isLast && (
+                <div
+                  className={cn(
+                    'absolute left-[12px] top-7 bottom-0 w-[0px] border-l-2',
+                    isCompleted ? 'border-blue-600 border-dotted' : 'border-slate-100'
+                  )}
+                />
+              )}
+
+              <div className='relative z-10'>
+                {isCompleted ? (
+                  <div className='flex h-6 w-6 items-center justify-center rounded-full shadow-lg shadow-blue-200'>
+                    <CheckCircle className='h-[32px] w-[32px] text-white hidden' strokeWidth={2.5} />
+                    <img src={StepSymbol} alt="Step Symbol" className='h-6 w-6' />
+                  </div>
+                ) : isActive ? (
+                  <div className='relative flex h-6 w-6 items-center justify-center'>
+                    <div className='absolute inset-0 rounded-full border-[1.5px] border-blue-600 opacity-20' />
+                    <div className='absolute inset-0 rounded-full border-[1.5px] border-blue-600' />
+                    <div className='h-4 w-4 animate-spin rounded-full border-[2.5px] border-blue-600 border-t-transparent' />
+                  </div>
+                ) : (
+                  <div className='flex h-8 w-8 items-center justify-center rounded-full border border-slate-100 bg-slate-50'>
+                    <div className='h-2 w-2 rounded-full bg-slate-200' />
+                  </div>
+                )}
+              </div>
+
+              <div className='flex flex-col space-y-0.5'>
+                <span
+                  className={cn(
+                    'text-[14px] font-semibold transition-colors duration-500',
+                    isCompleted || isActive ? 'text-slate-900' : 'text-slate-400'
+                  )}
+                  style={{ fontFamily: 'Inter' }}
+                >
+                  {step.title}
+                </span>
+                <span
+                  className={cn(
+                    'text-xs font-medium transition-colors duration-500',
+                    isCompleted ? 'text-[#64748B]' : isActive ? 'text-blue-600' : 'text-slate-300'
+                  )}
+                  style={{ fontFamily: 'Inter' }}
+                >
+                  {isCompleted ? step.completedSubtitle : step.progressingSubtitle}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className='flex flex-col items-center space-y-4 pt-4'>
+        <p
+          className='text-center text-[15px] font-bold text-blue-600'
+          style={{ fontFamily: 'Inter' }}
+        >
+          In Progress...
+        </p>
+        <div className='relative h-12 w-full overflow-hidden rounded-lg bg-slate-100'>
+          <div
+            className='h-full bg-blue-600 transition-all duration-300 ease-out flex items-center justify-center'
+            style={{ width: `${progress}%` }}
+          >
+            <span
+              className='text-white text-lg font-bold'
+              style={{ fontFamily: 'Inter' }}
+            >
+              {Math.round(progress)}%
+            </span>
           </div>
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
+
 
 export default function ActivateAccount() {
   const navigate = useNavigate()
@@ -129,24 +169,24 @@ export default function ActivateAccount() {
   // Workspace setup progress state
   const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [progressMessage, setProgressMessage] = useState('Initializing workspace configuration...')
+  //const [progressMessage, setProgressMessage] = useState('Initializing workspace configuration...')
 
   /**
    * Update progress message based on ranges
    */
-  useEffect(() => {
-    if (progress <= 20) {
-      setProgressMessage('Setting up your Arches CRM instance and creating your company environment.')
-    } else if (progress <= 40) {
-      setProgressMessage('Mapping data sources and enabling key visualization components.')
-    } else if (progress <= 60) {
-      setProgressMessage('Establishing secure connections for email and system communications.')
-    } else if (progress <= 80) {
-      setProgressMessage('Applying encryption protocols and configuring access controls to ensure data protection.')
-    } else {
-      setProgressMessage('Finalizing system optimization and preparing your dashboard experience.')
-    }
-  }, [progress])
+  // useEffect(() => {
+  //   if (progress <= 20) {
+  //     setProgressMessage('Setting up your Arches CRM instance and creating your company environment.')
+  //   } else if (progress <= 40) {
+  //     setProgressMessage('Mapping data sources and enabling key visualization components.')
+  //   } else if (progress <= 60) {
+  //     setProgressMessage('Establishing secure connections for email and system communications.')
+  //   } else if (progress <= 80) {
+  //     setProgressMessage('Applying encryption protocols and configuring access controls to ensure data protection.')
+  //   } else {
+  //     setProgressMessage('Finalizing system optimization and preparing your dashboard experience.')
+  //   }
+  // }, [progress])
 
   /**
    * Handle Token Verification on Mount
@@ -226,9 +266,8 @@ export default function ActivateAccount() {
         if (prev >= 95) {
           return 95 // Hold at 95% until API finishes
         }
-        // Small random increments for a natural progress feel (Approx 20-30 seconds to reach 95%)
-        //const step = Math.random() * 0.2 + 0.1
-        const step = Math.random() * 0.6 + 0.2
+        // Small random increments for a natural progress feel (Approx 45-50 seconds to reach 95%)
+        const step = Math.random() * 0.2 + 0.2
         return Math.min(prev + step, 95)
       })
     }, 150)
@@ -254,7 +293,7 @@ export default function ActivateAccount() {
 
           setTimeout(() => {
             navigate({ to: `/${company.identifier}` })
-          }, 1500)
+          }, 800)
         } else {
           toast.success('Account setup complete! Please log in.')
           setTimeout(() => {
@@ -296,61 +335,80 @@ export default function ActivateAccount() {
       />
 
       {/* Dark Overlay for depth and text readability */}
-      <div className="absolute inset-0 z-[1] bg-slate-900/40 backdrop-blur-[1px]" />
+      <div className="absolute inset-0 z-[1] bg-slate-900/20 backdrop-blur-[1px]" />
 
       {/* Main Container Card */}
-      <Card className="relative z-10 w-full max-w-md bg-white rounded-xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.25)] border-none overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out">
-        <CardContent className="p-2">
-          {!isCreatingWorkspace ? (
+      <Card className="relative z-10 w-full max-w-md bg-white rounded-xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.25)] border-none overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out py-4">
+        <CardContent className='p-2'>
+          {isCreatingWorkspace ? (
+            /* Workspace Creation UI with Step Progress */
+            <WorkspaceSetup progress={progress} />
+          ) : (
             /* Initial Status UI */
-            <div className="flex flex-col items-center text-center space-y-5 py-4">
-              <div className="relative">
-                <div className={cn(
-                  "h-24 w-24 flex items-center justify-center rounded-3xl transition-all duration-500",
-                  status === 'loading' && "bg-blue-50 text-blue-600",
-                  (status === 'success' || status === 'fully_activated') && "bg-green-50 text-green-500",
-                  status === 'error' && "bg-red-50 text-red-500",
-                  status === 'expired' && "bg-orange-50 text-orange-500"
-                )}>
-                  {status === 'loading' && <Loader2 className="h-12 w-12 animate-spin" />}
-                  {(status === 'success' || status === 'fully_activated') && <CheckCircle className="h-12 w-12" />}
-                  {status === 'error' && <XCircle className="h-12 w-12" />}
-                  {status === 'expired' && <AlertCircle className="h-12 w-12" />}
+            <div className='flex flex-col items-center space-y-5 py-4 text-center'>
+              <div className='relative'>
+                <div
+                  className={cn(
+                    'flex h-24 w-24 items-center justify-center transition-all duration-500 rounded-3xl',
+                    status === 'loading' && 'bg-blue-50 text-blue-600',
+                    (status === 'success' || status === 'fully_activated') &&
+                    'bg-green-50 text-green-500',
+                    status === 'error' && 'bg-red-50 text-red-500',
+                    status === 'expired' && 'bg-orange-50 text-orange-500'
+                  )}
+                >
+                  {status === 'loading' && <Loader2 className='h-12 w-12 animate-spin' />}
+                  {(status === 'success' || status === 'fully_activated') && (
+                    <CheckCircle className='h-12 w-12' />
+                  )}
+                  {status === 'error' && <XCircle className='h-12 w-12' />}
+                  {status === 'expired' && <AlertCircle className='h-12 w-12' />}
                 </div>
                 {status === 'loading' && (
-                  <div className="absolute -bottom-1 -right-1 h-8 w-8 bg-blue-600 rounded-full border-4 border-white flex items-center justify-center hidden">
-                    <div className="h-3 w-3 bg-white rounded-full animate-pulse" />
+                  <div className='absolute -bottom-1 -right-1 hidden h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-blue-600'>
+                    <div className='h-3 w-3 animate-pulse rounded-full bg-white' />
                   </div>
                 )}
               </div>
 
-              <div className="space-y-3">
-                <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight" style={{ fontFamily: "Funnel Display" }}>
+              <div className='space-y-3'>
+                <h2
+                  className='text-3xl font-extrabold tracking-tight text-slate-900'
+                  style={{ fontFamily: 'Inter' }}
+                >
                   {status === 'loading' && 'Activating...'}
                   {status === 'success' && 'Verified!'}
                   {status === 'fully_activated' && 'Account Activated'}
                   {status === 'error' && 'Failed'}
                   {status === 'expired' && 'Expired'}
                 </h2>
-                <p className="text-slate-500 text-base leading-relaxed font-medium" style={{ fontFamily: "Funnel Display" }}>
+                <p
+                  className='text-base font-medium leading-relaxed text-slate-500'
+                  style={{ fontFamily: 'Inter' }}
+                >
                   {message}
                 </p>
               </div>
 
-              <div className="w-full pt-4">
+              <div className='w-full pt-4'>
                 {status === 'success' && (
-                  <div className="flex flex-col items-center space-y-5 animate-in fade-in duration-500">
-                    <div className="h-0.5 w-12 bg-slate-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-blue-600 w-1/2 animate-[shimmer_2s_infinite]" />
+                  <div className='animate-in fade-in flex flex-col items-center space-y-5 duration-500'>
+                    <div className='h-0.5 w-12 overflow-hidden rounded-full bg-slate-200'>
+                      <div className='h-full w-1/2 animate-[shimmer_2s_infinite] bg-blue-600' />
                     </div>
-                    <p className="text-xs font-bold text-slate-400 tracking-widest" style={{ fontFamily: "Funnel Display" }}>Initializing Environment</p>
+                    <p
+                      className='text-xs font-bold tracking-widest text-slate-400'
+                      style={{ fontFamily: 'Inter' }}
+                    >
+                      Initializing Environment
+                    </p>
                   </div>
                 )}
 
                 {status === 'expired' && (
                   <Button
                     onClick={handleResendActivation}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-2xl h-14 text-base font-bold transition-all shadow-lg shadow-blue-200 hover:shadow-xl hover:-translate-y-0.5"
+                    className='h-14 w-full rounded-2xl bg-blue-600 text-base font-bold text-white shadow-lg shadow-blue-200 transition-all hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-xl'
                   >
                     Resend Activation Email
                   </Button>
@@ -358,19 +416,16 @@ export default function ActivateAccount() {
 
                 {(status === 'error' || status === 'expired') && (
                   <Button
-                    variant="outline"
+                    variant='outline'
                     onClick={() => navigate({ to: '/sign-in' })}
-                    className="w-auto h-12 text-gray-800 font-bold hover:bg-slate-50 rounded-xl"
-                    style={{ fontFamily: "Funnel Display" }}
+                    className='h-12 w-auto rounded-xl font-bold text-gray-800 hover:bg-slate-50'
+                    style={{ fontFamily: 'Inter' }}
                   >
                     Back to Login
                   </Button>
                 )}
               </div>
             </div>
-          ) : (
-            /* Workspace Creation UI with Circular Progress */
-            <CircularProgress progress={progress} message={progressMessage} />
           )}
         </CardContent>
       </Card>

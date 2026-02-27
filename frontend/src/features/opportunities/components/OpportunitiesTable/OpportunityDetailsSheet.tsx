@@ -88,12 +88,12 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
             >
                 <div className="p-6">
                     <SheetHeader className="flex flex-row items-center justify-between space-y-0 p-0 pb-6">
-                        <SheetTitle className="text-2xl font-bold">{pipelineName || t("opportunity.add_opportunity.label_pipeline", "Pipeline")}</SheetTitle>
+                        <SheetTitle className="text-2xl font-semibold">{pipelineName || t("opportunity.add_opportunity.label_pipeline", "Pipeline")}</SheetTitle>
                     </SheetHeader>
 
                     <div className="space-y-8">
                         {/* Pipeline Stage */}
-                        <div className="space-y-4">
+                        <div className="space-y-4 hidden">
                             <div className="flex justify-between items-center">
                                 <h3 className="text-sm font-medium text-gray-500">{t("opportunity.pipeline_stage", "Pipeline Stage")}</h3>
                                 {/* <span className="text-sm font-bold text-[#5D5BD4]">{opportunity.opportunity_name}</span> */}
@@ -127,14 +127,14 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
 
                         {/* Contact Details */}
                         <div className="space-y-4">
-                            <h3 className="text-sm font-bold border-b pb-2">{t("opportunity.add_opportunity.header_contact_details", "Contact Details")}</h3>
+                            <h3 className="text-sm sm:text-[16px] font-semibold border-b pb-2">{t("opportunity.add_opportunity.header_contact_details", "Contact Details")}</h3>
                             <div className="space-y-3">
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_name", "Contact Name")}</Label>
                                     <Input
                                         value={opportunity.contact_name || (opportunity.contact ? `${opportunity.contact.first_name} ${opportunity.contact.last_name || ''}`.trim() : t("common.na", "N/A"))}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -142,7 +142,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                     <Input
                                         value={opportunity.phone_no || opportunity.contact?.phone_no || t("common.na", "N/A")}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -150,7 +150,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                     <Input
                                         value={opportunity.email || opportunity.contact?.email || t("common.na", "N/A")}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                             </div>
@@ -158,14 +158,14 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
 
                         {/* Opportunity Details */}
                         <div className="space-y-4">
-                            <h3 className="text-sm font-bold border-b pb-2">{t("opportunity.add_opportunity.header_opportunity_details", "Opportunity Details")}</h3>
+                            <h3 className="text-sm sm:text-[16px] font-semibold border-b pb-2">{t("opportunity.add_opportunity.header_opportunity_details", "Opportunity Details")}</h3>
                             <div className="space-y-3">
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.opportunity_name", "Opportunity Name")}</Label>
                                     <Input
                                         value={opportunity.opportunity_name || t("common.na", "N/A")}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -173,7 +173,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                     <Input
                                         value={opportunity.opportunityStage?.name || t("common.na", "N/A")}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -181,7 +181,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                     <Input
                                         value={opportunity.opportunityStatus?.status || t("dashboard.table.open", "Open")}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -189,7 +189,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                     <Input
                                         value={`$${Number(opportunity.opportunity_value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -197,7 +197,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                     <Input
                                         value={ownerName}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -205,7 +205,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                     <Input
                                         value={opportunity.followers?.map((f: any) => f.name).join(', ') || "Wilson Press"}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -213,7 +213,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                     <Input
                                         value={opportunity.business_name || t("common.na", "N/A")}
                                         readOnly
-                                        className="font-bold h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                             </div>
@@ -224,7 +224,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                 <div className="sticky bottom-0 bg-white p-4 border-t flex justify-end">
                     <Button
                         variant="outline"
-                        className="text-gray-600 font-medium hover:bg-gray-100 bg-white"
+                        className="font-medium bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white focus:outline-none"
                         onClick={handleViewActivityLog}
                     >
                         {t("opportunity.view_activity_log", "View Activity Log")}
