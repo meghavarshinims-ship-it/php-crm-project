@@ -8,6 +8,7 @@ import { Loader2, CheckCircle, XCircle, AlertCircle } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { cn } from '@/lib/utils'
 import { Helmet } from 'react-helmet-async'
+import StepSymbol from '@/assets/StepSymbol.svg'
 
 /**
  * CircularProgress Component
@@ -78,7 +79,7 @@ const WorkspaceSetup = ({ progress }: { progress: number }) => {
               {!isLast && (
                 <div
                   className={cn(
-                    'absolute left-[15px] top-10 bottom-0 w-[0px] border-l-2',
+                    'absolute left-[12px] top-7 bottom-0 w-[0px] border-l-2',
                     isCompleted ? 'border-blue-600 border-dotted' : 'border-slate-100'
                   )}
                 />
@@ -86,14 +87,15 @@ const WorkspaceSetup = ({ progress }: { progress: number }) => {
 
               <div className='relative z-10'>
                 {isCompleted ? (
-                  <div className='flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 shadow-lg shadow-blue-200'>
-                    <CheckCircle className='h-5 w-5 text-white' strokeWidth={2.5} />
+                  <div className='flex h-6 w-6 items-center justify-center rounded-full shadow-lg shadow-blue-200'>
+                    <CheckCircle className='h-[32px] w-[32px] text-white hidden' strokeWidth={2.5} />
+                    <img src={StepSymbol} alt="Step Symbol" className='h-6 w-6' />
                   </div>
                 ) : isActive ? (
-                  <div className='relative flex h-7 w-7 items-center justify-center'>
+                  <div className='relative flex h-6 w-6 items-center justify-center'>
                     <div className='absolute inset-0 rounded-full border-[1.5px] border-blue-600 opacity-20' />
                     <div className='absolute inset-0 rounded-full border-[1.5px] border-blue-600' />
-                    <div className='h-5 w-5 animate-spin rounded-full border-[3px] border-blue-600 border-t-transparent' />
+                    <div className='h-4 w-4 animate-spin rounded-full border-[2.5px] border-blue-600 border-t-transparent' />
                   </div>
                 ) : (
                   <div className='flex h-8 w-8 items-center justify-center rounded-full border border-slate-100 bg-slate-50'>
@@ -264,9 +266,8 @@ export default function ActivateAccount() {
         if (prev >= 95) {
           return 95 // Hold at 95% until API finishes
         }
-        // Small random increments for a natural progress feel (Approx 20-30 seconds to reach 95%)
-        //const step = Math.random() * 0.2 + 0.1
-        const step = Math.random() * 0.6 + 0.2
+        // Small random increments for a natural progress feel (Approx 45-50 seconds to reach 95%)
+        const step = Math.random() * 0.2 + 0.2
         return Math.min(prev + step, 95)
       })
     }, 150)
@@ -292,7 +293,7 @@ export default function ActivateAccount() {
 
           setTimeout(() => {
             navigate({ to: `/${company.identifier}` })
-          }, 1500)
+          }, 800)
         } else {
           toast.success('Account setup complete! Please log in.')
           setTimeout(() => {
@@ -334,7 +335,7 @@ export default function ActivateAccount() {
       />
 
       {/* Dark Overlay for depth and text readability */}
-      <div className="absolute inset-0 z-[1] bg-slate-900/40 backdrop-blur-[1px]" />
+      <div className="absolute inset-0 z-[1] bg-slate-900/20 backdrop-blur-[1px]" />
 
       {/* Main Container Card */}
       <Card className="relative z-10 w-full max-w-md bg-white rounded-xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.25)] border-none overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out py-4">
