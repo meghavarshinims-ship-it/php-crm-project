@@ -1026,14 +1026,14 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         setLoading(true);
         try {
             await sendMail(formData);
-            toast.success(t("software_integration.qmi.mail_dialog.email_sent_success"), { duration: 3000 });
+            toast.success(t("qmi.mail_dialog.email_sent_success"), { duration: 3000 });
             setRequestEmailObj(prev => resetObj(prev));
             setAttachedFileData([]);
             setBodyText("");
             if (textRef.current) textRef.current.textContent = "";
             refreshData();
         } catch (error) {
-            toast.error(t("software_integration.qmi.mail_dialog.email_send_failed"), { duration: 3000 });
+            toast.error(t("qmi.mail_dialog.email_send_failed"), { duration: 3000 });
             console.log(error);
         } finally {
             setLoading(false);
