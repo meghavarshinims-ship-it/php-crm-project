@@ -1653,7 +1653,7 @@ function OpportunityCard({ item, onClick }: { item: Opportunity, onClick?: () =>
                 </span>
             </div>
 
-            <div className="text-xs text-[#667085] mb-1">
+            <div className="text-xs text-[#667085] mb-1 hidden">
                 {item.opportunityStage?.name || t("opportunity.add_opportunity.label_pipeline", "Pipeline")}
             </div>
 
