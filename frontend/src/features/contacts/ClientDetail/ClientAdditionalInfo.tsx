@@ -87,11 +87,11 @@ import {
     useUpdateEmailLog,
     useInvalidateContactQueries,
 } from "@/hooks/queries/useContactQueries";
-import { useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query"
+import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query"
 import { DocumentViewer } from "@/components/DocumentViewer"
 import i18next, { t } from "i18next"
 import { formatPhoneNumber } from "@/utils/numberFormat"
-import { getConnectedAccounts } from "@/api/emailApi"
+// import { getConnectedAccounts } from "@/api/emailApi"
 
 type CallRecord = {
     id: number;
@@ -1324,15 +1324,15 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
         }
     }
 
-    const { data: fromEmailAccounts = [], isLoading } = useQuery({
-        queryKey: ['connected-account'],
-        queryFn: async () => {
-            const response = await getConnectedAccounts();
-            return response?.data ?? [];
-        },
-    });
-    const navigate = useNavigate()
-    const { identifier } = useParams({ strict: false })
+    // const { data: fromEmailAccounts = [], isLoading } = useQuery({
+    //     queryKey: ['connected-account'],
+    //     queryFn: async () => {
+    //         const response = await getConnectedAccounts();
+    //         return response?.data ?? [];
+    //     },
+    // });
+    // const navigate = useNavigate()
+    // const { identifier } = useParams({ strict: false })
 
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
@@ -1341,7 +1341,20 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     if (isEmpty) {
         return (
             <div className="flex flex-col py-12">
-                {isLoading ? (
+                <div>
+                    {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
+                    {!showCreationModel && (
+                        <div className="text-center">
+                            <EmptyCardState
+                                imageSrc={EmptyNoEmail}
+                                title={t("contact.details.email_tab.no_inbox")}
+                                description={t("contact.details.email_tab.no_inbox_description")}
+                                primaryButton={{ label: t("contact.details.email_tab.compose_button"), onClick: () => setShowCreationModel(!showCreationModel) }}
+                            />
+                        </div>
+                    )}
+                </div>
+                {/* {isLoading ? (
                     <div></div>
                 ) : fromEmailAccounts.length > 0 ? (
                     // Show compose empty inbox UI
@@ -1376,7 +1389,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                             </Button>
                         </div>
                     </div>
-                )}
+                )} */}
             </div>
         )
     }
