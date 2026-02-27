@@ -1,35 +1,32 @@
-import axios from 'axios'
 import { ServiceRequestListResponse, TicketCategory } from '@/types/serviceRequest'
 
-const ninjaAxios = axios.create({
-    headers: {
-        'Accept': 'application/json',
-    }
-})
+const BASE_URL = 'https://ninjasupport.net/api'
 
-export const getServiceRequests = async (apiKey: string): Promise<ServiceRequestListResponse> => {
-    const { data } = await ninjaAxios.get<ServiceRequestListResponse>(`https://ninjasupport.net/api/list_tickets`, {
+const ninjaFetch = async (endpoint: string, apiKey: string, options: RequestInit = {}) => {
+    const res = await fetch(`${BASE_URL}${endpoint}`, {
+        ...options,
         headers: {
-            'X-API-KEY': apiKey
+            'Accept': 'application/json',
+            'X-Api-Key': apiKey,
+            ...options.headers,
         }
     })
-    return data
+    return res.json()
+}
+
+export const getServiceRequests = async (apiKey: string, params: any = {}): Promise<ServiceRequestListResponse> => {
+    const queryParams = new URLSearchParams(params).toString()
+    const endpoint = `/list_tickets${queryParams ? `?${queryParams}` : ''}`
+    return ninjaFetch(endpoint, apiKey)
 }
 
 export const getTicketCategories = async (apiKey: string): Promise<TicketCategory[]> => {
-    const { data } = await ninjaAxios.get<TicketCategory[]>(`https://ninjasupport.net/api/ticket_category_list`, {
-        headers: {
-            'X-API-KEY': apiKey
-        }
-    })
-    return data
+    return ninjaFetch('/ticket_category_list', apiKey)
 }
 
 export const createServiceRequest = async ({ formData, apiKey }: { formData: FormData, apiKey: string }) => {
-    const { data } = await ninjaAxios.post(`https://ninjasupport.net/api/create_ticket`, formData, {
-        headers: {
-            'X-API-KEY': apiKey
-        },
+    return ninjaFetch('/create_ticket', apiKey, {
+        method: 'POST',
+        body: formData,
     })
-    return data
 }

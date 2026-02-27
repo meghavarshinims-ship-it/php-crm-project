@@ -16,6 +16,7 @@ interface Props<T extends FieldValues> {
     required?: { value: boolean; message: string }
     minLength?: { value: number; message: string }
     maxLength?: { value: number; message: string }
+    pattern?: { value: RegExp; message: string }
     validate?: Record<string, (value: unknown) => boolean | string>
   }
   form: UseFormReturn<T>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getServiceRequests } from '@/api/serviceRequest'
 import { CommonTable } from '@/components/common-table/CommonTable'
@@ -8,10 +8,14 @@ import { useTranslation } from 'react-i18next'
 import { Card, CardContent } from '@/components/ui/card'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import { useAuth } from '@/context/AuthContext'
+import { useServiceRequestStore } from '@/stores/serviceRequestStore'
+import { DataTableNewPagination } from '@/features/contacts/components/ContactTable/TableToolbar/DataTableNewPagination'
+import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export function ServiceRequestTableSkeleton() {
     return (
-        <Card className="w-full rounded-none shadow-none border-none mt-4">
+        <Card className="w-full rounded-none shadow-none border-none">
             <CardContent className="pl-1 md:pl-3 pr-0">
                 <div className="space-y-4 animate-pulse">
                     <div className="flex justify-between items-center">
@@ -40,9 +44,43 @@ export function ServiceRequestTableSkeleton() {
                             </div>
                         ))}
                     </div>
+                    <div className="flex justify-between items-center mt-3">
+                        <div className="h-4 w-32 bg-gray-200 rounded" />
+                        <div className="flex gap-2">
+                            {Array.from({ length: 4 }).map((_, i) => (
+                                <div
+                                    key={i}
+                                    className="h-8 w-8 bg-gray-200 rounded-md"
+                                />
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </CardContent>
         </Card>
+    );
+}
+
+function ServiceRequestContentSkeleton() {
+    return (
+        <div className="divide-y pr-2 md:pr-3">
+            <div className="border rounded-md">
+                <div className="bg-[#F3F4F8] h-[50px] border-b">
+                    <div className="grid grid-cols-6 gap-4 px-6 py-3">
+                        {[...Array(6)].map((_, i) => (
+                            <Skeleton key={i} className="h-4 w-20" />
+                        ))}
+                    </div>
+                </div>
+                {[...Array(6)].map((_, row) => (
+                    <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
+                        {[...Array(6)].map((_, col) => (
+                            <Skeleton key={col} className="h-4 w-24 bg-gray-200 rounded" />
+                        ))}
+                    </div>
+                ))}
+            </div>
+        </div>
     );
 }
 
@@ -52,63 +90,134 @@ const extractApiKey = (url?: string) => {
         const queryString = url.split('?')[1];
         const searchParams = new URLSearchParams(queryString);
         return searchParams.get('access_key') || '';
+        // return "uK8Z57pYE3rC9aXPbhijsdHqRTUNfAlOWv6c0zVI";
     } catch (e) {
         return '';
     }
 }
 
 export default function ServiceRequestTable() {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const { company, loading: authLoading } = useAuth()
-    const [searchValue, setSearchValue] = useState('')
+    const {
+        searchValue,
+        cursor,
+        setCursor,
+        offset,
+        setOffset,
+        limit,
+        setLimit,
+        resetState
+    } = useServiceRequestStore()
+
     const columns = useServiceRequestColumns()
-
     const apiKey = extractApiKey(company?.tickets_url || undefined)
+    const isFirstRender = useRef(true)
 
-    const { data: response, isLoading, isError, error } = useQuery({
-        queryKey: ['serviceRequests', apiKey],
-        queryFn: () => getServiceRequests(apiKey),
-        // We always enable the query if auth is not loading, 
-        // to ensure the API call is visible in the Network tab for debugging.
-        enabled: !authLoading
+    const [debouncedSearchValue, setDebouncedSearchValue] = useState(searchValue)
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearchValue(searchValue)
+        }, 500)
+        return () => clearTimeout(timer)
+    }, [searchValue])
+
+    const currentPage = Math.floor(offset / limit) + 1;
+
+    const { data: response, isLoading, isFetching, isError, error } = useQuery({
+        queryKey: ['serviceRequests', apiKey, cursor, currentPage, limit, debouncedSearchValue, i18n.language],
+        queryFn: () => getServiceRequests(apiKey, {
+            search: debouncedSearchValue,
+            cursor: cursor,
+            page: currentPage,
+            limit: limit,
+            lang: i18n.language
+        }),
+        enabled: !authLoading && !!apiKey,
+        placeholderData: (previousData) => previousData,
     })
 
-    if (isLoading || authLoading) {
+    // Reset pagination when search changes
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
+        setCursor(null);
+        setOffset(0);
+    }, [searchValue, setCursor, setOffset]);
+
+    // Reset store when unmounting
+    useEffect(() => {
+        return () => {
+            if (!window.location.pathname.includes('/service-request')) {
+                resetState();
+            }
+        };
+    }, [resetState]);
+
+    const records = useMemo(() => {
+        return Array.isArray(response) ? response : (response?.data || [])
+    }, [response])
+
+    const meta = response?.meta || {
+        total: records.length,
+        per_page: limit,
+        current_page: currentPage
+    }
+
+    const table = useReactTable({
+        data: records,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        manualPagination: true,
+    })
+
+    if (isLoading && !records.length) {
         return <ServiceRequestTableSkeleton />
     }
 
-    // Handing API error or empty data
     if (isError) {
         console.error("Service Request API Error:", error);
     }
 
-    const records = Array.isArray(response) ? response : (response?.data || [])
-
-    const filteredRecords = records.filter((record: any) =>
-        (record.email || '').toLowerCase().includes(searchValue.toLowerCase()) ||
-        (record.summary || '').toLowerCase().includes(searchValue.toLowerCase()) ||
-        (record.description || '').toLowerCase().includes(searchValue.toLowerCase())
-    )
-
     return (
-        <div className='flex flex-col h-full bg-white rounded-lg mt-4 px-2 sm:px-4 text-left'>
-            <ServiceRequestToolbar
-                searchValue={searchValue}
-                setSearchValue={setSearchValue}
-            />
-            <div className='flex-1 overflow-auto'>
-                <CommonTable
-                    columns={columns}
-                    data={filteredRecords}
-                    disableRowClick={true}
-                    emptyState={
-                        <EmptyCardState
-                            title={t('common.no_data_found')}
-                            description={t('service_request.no_data_description')}
+        <Card className="w-full rounded-none shadow-none border-none">
+            <CardContent className="pl-1 md:pl-3 pr-0">
+                <ServiceRequestToolbar />
+
+                {isFetching && records.length > 0 ? (
+                    <ServiceRequestContentSkeleton />
+                ) : (
+                    <div className='pr-2 md:pr-3'>
+                        <CommonTable
+                            columns={columns}
+                            data={records}
+                            disableRowClick={true}
+                            emptyState={
+                                <EmptyCardState
+                                    title={t('common.no_data_found')}
+                                    description={t('service_request.no_data_description')}
+                                />
+                            }
                         />
-                    }
+                    </div>
+                )}
+
+                <DataTableNewPagination
+                    table={table}
+                    cursor={cursor}
+                    setCursor={setCursor}
+                    offset={offset}
+                    setOffset={setOffset}
+                    meta={meta}
+                    isLoading={isLoading || isFetching}
+                    limit={limit}
+                    setLimit={setLimit}
                 />
-            </div>
-        </div>
+            </CardContent>
+        </Card>
     )
 }

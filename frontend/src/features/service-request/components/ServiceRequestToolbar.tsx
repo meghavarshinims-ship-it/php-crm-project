@@ -6,12 +6,10 @@ import { Search } from 'lucide-react'
 import { CreateServiceRequestDialog } from './CreateServiceRequestDialog'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 
-interface ServiceRequestToolbarProps {
-    searchValue: string
-    setSearchValue: (value: string) => void
-}
+import { useServiceRequestStore } from '@/stores/serviceRequestStore'
 
-export function ServiceRequestToolbar({ searchValue, setSearchValue }: ServiceRequestToolbarProps) {
+export function ServiceRequestToolbar() {
+    const { searchValue, setSearchValue } = useServiceRequestStore()
     const { t } = useTranslation()
     const [open, setOpen] = useState(false)
 
@@ -26,7 +24,7 @@ export function ServiceRequestToolbar({ searchValue, setSearchValue }: ServiceRe
                     className='pl-8'
                 />
             </div>
-            <div className='flex items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0'>
+            <div className='flex items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0 mr-2.5'>
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>

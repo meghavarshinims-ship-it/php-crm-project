@@ -41,6 +41,7 @@ const extractApiKey = (url?: string) => {
         const queryString = url.split('?')[1];
         const searchParams = new URLSearchParams(queryString);
         return searchParams.get('access_key') || '';
+        // return "uK8Z57pYE3rC9aXPbhijsdHqRTUNfAlOWv6c0zVI";
     } catch (e) {
         return '';
     }
@@ -80,12 +81,12 @@ export function CreateServiceRequestDialog({ open, setOpen }: CreateServiceReque
     const mutation = useMutation({
         mutationFn: (formData: FormData) => createServiceRequest({ formData, apiKey }),
         onSuccess: () => {
-            toast.success(t('service_request.success_msg'))
+            toast.success(t('service_request.success_msg'), { duration: 3000 })
             queryClient.invalidateQueries({ queryKey: ['serviceRequests'] })
             handleClose()
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.message || t('service_request.failed_msg'))
+            toast.error(error.response?.data?.message || t('service_request.failed_msg'), { duration: 3000 })
         },
     })
 
@@ -116,7 +117,7 @@ export function CreateServiceRequestDialog({ open, setOpen }: CreateServiceReque
                 if (!isAllowedFileType(file.name)) {
                     toast.error(
                         `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
-                        { duration: 4000 }
+                        { duration: 3000 }
                     );
                     setDisabled(true);
                     return Object.assign(file, { invalid: true });
@@ -125,7 +126,7 @@ export function CreateServiceRequestDialog({ open, setOpen }: CreateServiceReque
                 // Check file size
                 const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB;
                 if (isTooLarge) {
-                    toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 });
+                    toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 3000 });
                     setDisabled(true);
                     return Object.assign(file, { invalid: true });
                 }
@@ -207,6 +208,10 @@ export function CreateServiceRequestDialog({ open, setOpen }: CreateServiceReque
                                 form={form}
                                 rules={{
                                     required: { value: true, message: t('contact.add_contact_form.validation_email') },
+                                    pattern: {
+                                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                                        message: t('user_profile.email_required') || 'Invalid email address'
+                                    }
                                 }}
                             />
 
@@ -245,9 +250,14 @@ export function CreateServiceRequestDialog({ open, setOpen }: CreateServiceReque
                                                     </SelectTrigger>
                                                 </FormControl>
                                                 <SelectContent>
-                                                    {categories?.map((cat) => (
+                                                    {Array.isArray(categories) && categories.map((cat) => (
                                                         <SelectItem key={cat.id} value={cat.id.toString()}>
-                                                            {cat.name}
+                                                            {cat.category_name || cat.name || `Category ${cat.id}`}
+                                                        </SelectItem>
+                                                    ))}
+                                                    {(!Array.isArray(categories) && (categories as any)?.data) && (categories as any).data.map((cat: any) => (
+                                                        <SelectItem key={cat.id} value={cat.id.toString()}>
+                                                            {cat.category_name || cat.name || `Category ${cat.id}`}
                                                         </SelectItem>
                                                     ))}
                                                 </SelectContent>
