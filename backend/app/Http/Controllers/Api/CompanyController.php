@@ -260,7 +260,7 @@ class CompanyController extends Controller
         return response()->json([
             'available' => $available,
             'email' => $email,
-            'message' => $available ? null : 'Email already in use. Please use another.'
+            'message' => $available ? null : 'An account with this email already exists'
         ]);
     }
 
@@ -1029,7 +1029,7 @@ class CompanyController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'name' => 'required|string|unique:companies,name|max:255',
-                'email' => 'required|email|unique:companies,email',
+                'email' => 'required|email|unique:companies,email|unique:users,email|unique:employees,work_email',
                 'phone' => 'required|string|max:20',
                 'address' => 'nullable|string',
                 'identifier' => 'nullable|string|unique:companies,identifier|alpha_dash|max:50',
@@ -1043,12 +1043,15 @@ class CompanyController extends Controller
                 'password' => 'required|string',
                 'logo' => 'nullable|image',
                 'favicon' => 'nullable|image'
+            ], [
+                'email.unique' => 'An account with this email already exists',
+                'name.unique' => 'Company name taken. Try a different one',
             ]);
 
             if ($validator->fails()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Validation failed',
+                    'message' => $validator->errors()->first(),
                     'errors' => $validator->errors()->toArray()
                 ], 422);
             }
