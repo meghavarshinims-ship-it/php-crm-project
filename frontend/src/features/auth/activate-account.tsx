@@ -266,9 +266,8 @@ export default function ActivateAccount() {
         if (prev >= 95) {
           return 95 // Hold at 95% until API finishes
         }
-        // Small random increments for a natural progress feel (Approx 20-30 seconds to reach 95%)
-        //const step = Math.random() * 0.2 + 0.1
-        const step = Math.random() * 0.6 + 0.3
+        // Small random increments for a natural progress feel (Approx 45-50 seconds to reach 95%)
+        const step = Math.random() * 0.2 + 0.2
         return Math.min(prev + step, 95)
       })
     }, 150)
@@ -336,7 +335,7 @@ export default function ActivateAccount() {
       />
 
       {/* Dark Overlay for depth and text readability */}
-      <div className="absolute inset-0 z-[1] bg-slate-900/40 backdrop-blur-[1px]" />
+      <div className="absolute inset-0 z-[1] bg-slate-900/20 backdrop-blur-[1px]" />
 
       {/* Main Container Card */}
       <Card className="relative z-10 w-full max-w-md bg-white rounded-xl shadow-[0_32px_64px_-12px_rgba(0,0,0,0.25)] border-none overflow-hidden animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out py-4">
