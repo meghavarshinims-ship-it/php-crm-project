@@ -203,12 +203,18 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
             accessorKey: 'message',
             header: () => <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.message')}</p>,
             cell: ({ row }) => (
-                <span
-                    className="text-sm text-gray-900 truncate block max-w-xs"
-                    title={row.original.message}
-                >
-                    {row.original.message}
-                </span>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span
+                            className="text-sm text-gray-900 truncate block max-w-xs w-fit"
+                        >
+                            {row.original.message}
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        {row.original.message}
+                    </TooltipContent>
+                </Tooltip>
             ),
         },
         {

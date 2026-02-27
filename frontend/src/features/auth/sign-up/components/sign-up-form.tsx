@@ -147,6 +147,19 @@ export function SignUpForm({
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
   const [isResending, setIsResending] = useState(false)
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
+  const [resendCountdown, setResendCountdown] = useState(45)
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout | null = null
+    if (isSuccess && resendCountdown > 0) {
+      timer = setInterval(() => {
+        setResendCountdown((prev) => prev - 1)
+      }, 1000)
+    }
+    return () => {
+      if (timer) clearInterval(timer)
+    }
+  }, [isSuccess, resendCountdown])
 
   const handleResendEmail = async () => {
     const email = submittedEmail || form.getValues('email')
@@ -156,6 +169,7 @@ export function SignUpForm({
       setIsResending(true)
       await api.company.resendActivation(email, 'signup')
       toast.success('Activation email sent! Please check your inbox.', { duration: 3000 })
+      setResendCountdown(45)
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Failed to resend email. Please try again.', { duration: 3000 })
     } finally {
@@ -479,50 +493,51 @@ export function SignUpForm({
 
   if (isSuccess) {
     return (
-      <div className={cn('animate-in fade-in zoom-in duration-200 flex flex-col items-center justify-center py-8 sm:py-6 2xl:py-12', className)}>
+      <div className={cn('animate-in fade-in zoom-in duration-200 flex flex-col items-center justify-center py-4 sm:py-2 2xl:py-12', className)}>
         <div className="w-full max-w-xl">
-          <Card className="border-none shadow-[0_8px_40px_rgba(0,0,0,0.08)] rounded-[20px] overflow-hidden bg-white px-5 sm:px-6 2xl:px-8 pt-6 pb-7">
+          <Card className="border-none shadow-[0_8px_40px_rgba(0,0,0,0.08)] rounded-[20px] overflow-hidden bg-white px-5 sm:px-6 2xl:px-8 pt-5 pb-5">
             <div className="flex flex-col items-center text-center">
               {/* Animation/Icon Section */}
               <div className="relative mb-2">
-                <img src={AccountCreatedIcon} alt="Image" className='w-full' />
+                <img src={AccountCreatedIcon} alt="Image" className='w-full sm:w-[180px] md:w-[220px] 2xl:w-full' />
               </div>
 
               {/* Progress Steps */}
-              <div className="flex flex-col sm:flex-row items-center gap-3 bg-[#F9FAFB] rounded-lg sm:rounded-full px-4 py-2 mb-6 border border-[#F2F4F7]">
+              <div className="flex flex-col sm:flex-row items-center gap-3 bg-[#F9FAFB] rounded-lg sm:rounded-full px-4 py-2 mb-3 border border-[#F2F4F7]">
                 <div className="flex items-center gap-2 text-[#027A48] text-xs font-semibold">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span className='text-[#475467]'>Step 1 · Account Created</span>
+                  <span className='text-[#475467] text-xs sm:text-[11px] 2xl:text-[14px]'>Step 1 · Account Created</span>
                 </div>
                 <div className="w-1 h-1 bg-[#D0D5DD] rounded-full hidden sm:block" />
                 <div className="flex items-center gap-2 text-[#2E90FA] text-xs font-semibold">
                   <div className="w-3.5 h-3.5 rounded-full border-2 border-[#2E90FA] bg-[#2E90FA] flex items-center justify-center">
                     <div className="w-1 h-1 bg-[#FFFFFF] rounded-full" />
                   </div>
-                  <span className='text-[#475467]'>Step 2 · Email Verification</span>
+                  <span className='text-[#475467] text-xs sm:text-[11px] 2xl:text-[14px]'>Step 2 · Email Verification</span>
                 </div>
               </div>
 
               {/* Text Content */}
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#101828] mb-3">You're almost there!</h2>
-              <p className="text-[#475467] text-sm leading-relaxed mb-4">
+              <h2 className="text-xl sm:text-xl 2xl:text-3xl font-bold text-[#101828] mb-3">You're almost there!</h2>
+              <p className="text-[#475467] text-xs sm:text-[13px] 2xl:text-[14px] leading-relaxed mb-4">
                 Check your email and click the verification link to activate your account.
               </p>
 
               <div className="mb-4 text-sm">
-                <span className="text-[#475467]">Still not received? </span>
+                <span className="text-[#475467] text-xs sm:text-[13px] 2xl:text-[14px]">Still not received? </span>
                 <button
                   type="button"
-                  disabled={isResending}
+                  disabled={isResending || resendCountdown > 0}
                   onClick={handleResendEmail}
-                  className="text-[#2E90FA] hover:text-[#1570EF] font-semibold transition-colors disabled:opacity-50"
+                  className="text-[#2E90FA] hover:text-[#1570EF] font-semibold transition-colors disabled:opacity-50 text-xs sm:text-[13px] 2xl:text-[14px]"
                 >
                   {isResending ? "Resending..." : "Resend Email"}
                 </button>
+                {resendCountdown > 0 && <span className="text-[#475467] text-xs sm:text-[13px] 2xl:text-[14px] font-medium mr-1"> {resendCountdown}s</span>}
               </div>
 
               {/* Why verify box */}
-              <div className="w-full bg-[#F9FAFB] rounded-2xl p-4 sm:p-5 text-left border border-[#F2F4F7]">
+              <div className="w-full bg-[#F9FAFB] rounded-2xl p-4 sm:p-4 text-left border border-[#F2F4F7]">
                 <div className="flex gap-4 flex-col sm:flex-row items-center sm:items-start">
                   <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
                     <ShieldCheck className="w-6 h-6 text-[#2E90FA] hidden" />
@@ -531,14 +546,14 @@ export function SignUpForm({
                     </span>
                   </div>
                   <div>
-                    <h3 className="font-bold text-[#101828] mb-3">Why verify your email?</h3>
+                    <h3 className="font-bold text-[#101828] mb-3 text-xs sm:text-[13px] 2xl:text-[14px]">Why verify your email?</h3>
                     <ul className="space-y-2.5">
                       {[
                         "Secure your account",
                         "Enable login access",
                         "Protect your company data"
                       ].map((item, i) => (
-                        <li key={i} className="flex items-center gap-3 text-sm text-[#475467]">
+                        <li key={i} className="flex items-center gap-3 text-xs sm:text-[13px] 2xl:text-[14px] text-[#475467]">
                           <CheckCircle2 className="w-4 h-4 text-[#12B76A] flex-shrink-0" />
                           <span>{item}</span>
                         </li>
@@ -551,10 +566,10 @@ export function SignUpForm({
           </Card>
 
           {/* Bottom links */}
-          <div className="mt-6 flex justify-center items-center gap-4 text-sm font-medium">
-            <span className="text-[#475467]">Need help?</span>
-            <a href='https://archescrm.com/contact-us.php' target='_blank' className="text-[#2E90FA] hover:text-[#1570EF] transition-colors">Contact support</a>
-            <a href='https://archescrm.com/faq.php' target='_blank' className="text-[#2E90FA] hover:text-[#1570EF] transition-colors">FAQ</a>
+          <div className="mt-4 flex justify-center items-center gap-4 text-sm font-medium">
+            <span className="text-[#475467] text-xs sm:text-[13px] 2xl:text-[14px]">Need help?</span>
+            <a href='https://archescrm.com/contact-us.php' target='_blank' className="text-[#2E90FA] hover:text-[#1570EF] transition-colors text-xs sm:text-[13px] 2xl:text-[14px]">Contact support</a>
+            <a href='https://archescrm.com/faq.php' target='_blank' className="text-[#2E90FA] hover:text-[#1570EF] transition-colors text-xs sm:text-[13px] 2xl:text-[14px]">FAQ</a>
           </div>
         </div>
       </div>

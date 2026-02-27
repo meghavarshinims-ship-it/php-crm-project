@@ -33,65 +33,28 @@ class TaskBuilder extends Builder
         });
     }
 
- public function whereTaskFilter($filter)
+public function whereTaskFilter($filter)
 {
     $timezone = getUserOrCompanyTimezone();
-
-    Log::info('User Timezone', [
-        'timezone' => $timezone
-    ]);
-
-    $now = Carbon::now($timezone);
-
-    $todayDate = $now->toDateString();
-    $currentTimeString = $now->format('H:i:s');
-    $startOfMonthDate = $now->copy()->startOfMonth()->toDateString();
-    $endOfMonthDate = $now->copy()->endOfMonth()->toDateString();
-
-    Log::info('Task Filter Debug', [
-        'filter' => $filter,
-        'timezone' => $timezone,
-        'current_time' => $currentTimeString,
-        'today_date' => $todayDate,
-        'start_of_month' => $startOfMonthDate,
-        'end_of_month' => $endOfMonthDate,
-    ]);
+    $today = Carbon::now($timezone)->toDateString();
 
     if ($filter == 'today') {
 
-        Log::info('Today Filter Triggered', [
-            'today_date' => $todayDate,
-            'current_time' => $currentTimeString,
-        ]);
-
-        $this->whereDate('due_date', $todayDate)
-            ->where(function ($q) use ($currentTimeString) {
-                $q->whereNull('end_time')
-                  ->orWhere('end_time', '>=', $currentTimeString);
-            });
+        $this->whereDate('due_date', $today);
 
     } elseif ($filter == 'upcoming') {
-        $this->whereDate('due_date', '>', $todayDate)
-            ->whereDate('due_date', '<=', $endOfMonthDate);
+
+        $this->whereDate('due_date', '>', $today);
 
     } elseif ($filter == 'overdue') {
-        $this->where(function ($q) use ($startOfMonthDate, $todayDate, $currentTimeString) {
 
-            $q->where(function ($q2) use ($startOfMonthDate, $todayDate) {
-                $q2->whereDate('due_date', '<', $todayDate)
-                   ->whereDate('due_date', '>=', $startOfMonthDate);
-            });
+        $this->whereDate('due_date', '<', $today);
 
-            $q->orWhere(function ($q2) use ($todayDate, $currentTimeString) {
-                $q2->whereDate('due_date', $todayDate)
-                   ->whereNotNull('end_time')
-                   ->where('end_time', '<', $currentTimeString);
-            });
-        });
     }
 
     return $this;
 }
+
 
 
     public function applyFilters(array $filters)
@@ -106,9 +69,8 @@ class TaskBuilder extends Builder
             $this->where('status', $filters->get('status'));
         }
 
-        if ($filters->has('task_filter')) {
-            $filter = $filters->get('task_filter');
-            $this->whereTaskFilter($filter);
+       if ($filters->has('task_filter')) {
+            $this->whereTaskFilter($filters->get('task_filter'));
         }
 
         return $this;

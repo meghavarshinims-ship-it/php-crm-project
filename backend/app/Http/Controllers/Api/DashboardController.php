@@ -159,12 +159,15 @@ class DashboardController extends Controller
 
                 if (!$dueDateRaw) {
                     $formattedDate = 'No Due Date';
-                } elseif ($dueDateRaw === $todayDate) {
-                    $formattedDate = 'Today';
-                } elseif ($dueDateRaw === $tomorrowDate) {
-                    $formattedDate = 'Tomorrow';
                 } else {
-                    $formattedDate = Carbon::parse($dueDateRaw, $timezone)->format('M d');
+                    $parsedDate = Carbon::parse($dueDateRaw, $timezone)->toDateString();
+                    if ($parsedDate === $todayDate) {
+                        $formattedDate = 'Today';
+                    } elseif ($parsedDate === $tomorrowDate) {
+                        $formattedDate = 'Tomorrow';
+                    } else {
+                        $formattedDate = Carbon::parse($dueDateRaw, $timezone)->format('M d');
+                    }
                 }
 
                 $isOverdue = false;
