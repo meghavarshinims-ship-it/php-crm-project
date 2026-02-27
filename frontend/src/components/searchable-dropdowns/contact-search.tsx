@@ -20,6 +20,7 @@ type Props = {
   allowAdd?: boolean
   disabled?: boolean
   open?: boolean
+  autoCreate?: boolean
 }
 
 const useListContacts = (params: any, lang?: string, options?: any) => {
@@ -44,6 +45,7 @@ export const ContactSearch = ({
   allowAdd = false,
   open: controlledOpen,
   disabled = false,
+  autoCreate = true,
 }: Props) => {
   const [open, setOpen] = useState(false)
   const isDropdownOpen = controlledOpen !== undefined ? controlledOpen : open
@@ -68,6 +70,14 @@ export const ContactSearch = ({
   useEffect(() => {
     if (!value) {
       setSelectedContact(null)
+      return
+    }
+
+    if (value.startsWith('NEW_CONTACT:')) {
+      setSelectedContact({
+        label: value.substring(12),
+        value: value,
+      })
       return
     }
 
@@ -124,6 +134,12 @@ export const ContactSearch = ({
   }
 
   const handleAddNewContact = async (searchQuery: string) => {
+    if (!autoCreate) {
+      onValueChange(`NEW_CONTACT:${searchQuery}`)
+      setOpen(false)
+      return
+    }
+
     try {
       // Parse the search query - assume format is "FirstName LastName"
       const nameParts = searchQuery.trim().split(' ')

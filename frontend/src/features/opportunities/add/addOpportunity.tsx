@@ -70,6 +70,7 @@ export interface PhoneInputFieldProps {
   required?: boolean
   disabled?: boolean
   defaultCountry?: string
+  rules?: any
 }
 
 export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -80,6 +81,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   required = false,
   disabled = false,
   defaultCountry = 'in',
+  rules = {},
 }) => {
   const { control } = useFormContext()
   const { t } = useTranslation()
@@ -94,14 +96,18 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
         control={control}
         name={name}
         rules={{
-          required: required ? t('common.phone_no_required') : false,
-          validate: (value) => {
-            if (!value) return true
-            const phoneRegex = /^[0-9]{7,15}$/
-            return (
-              phoneRegex.test(value.replace(/\D/g, '')) ||
-              t('common.invalid_phone_number')
-            )
+          ...rules,
+          required: required ? t('common.phone_no_required') : rules.required,
+          validate: {
+            ...rules.validate,
+            internal: (value: any) => {
+              if (!value) return true
+              const phoneRegex = /^[0-9]{7,15}$/
+              return (
+                phoneRegex.test(value.replace(/\D/g, '')) ||
+                t('common.invalid_phone_number')
+              )
+            },
           },
         }}
         render={({ field, fieldState }) => (

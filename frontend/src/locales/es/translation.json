@@ -2028,6 +2028,7 @@
       "label_primary_phone_no": "Número de Teléfono Principal",
       "placeholder_primary_phone_no": "Ingrese el Número de Teléfono Principal",
       "header_opportunity_details": "Detalles de la Oportunidad",
+      "email_phone_required": "No se requiere correo electrónico ni teléfono",
       "opportunity_name": "Nombre de la Oportunidad",
       "placeholder_opportunity_name": "Ingrese el Nombre de la Oportunidad",
       "label_pipeline": "Pipeline",
