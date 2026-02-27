@@ -894,7 +894,8 @@
         "title": "Título",
         "enter_title": "Introduzir Título",
         "description": "Descrição",
-        "enter_description": "Introduzir Descrição"
+        "enter_description": "Introduzir Descrição",
+        "no_employees_found":"Nenhum funcionário encontrado"
       },
       "docs_tab": {
         "no_file_title": "Nenhum ficheiro encontrado",

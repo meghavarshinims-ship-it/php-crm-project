@@ -902,7 +902,8 @@
         "title": "Title",
         "enter_title": "Enter Title",
         "description": "Enter Description",
-        "enter_description": "Enter Description"
+        "enter_description": "Enter Description",
+        "no_employees_found":"No Employee Found"
       },
       "docs_tab": {
         "no_file_title": "No files found",
