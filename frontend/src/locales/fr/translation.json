@@ -889,7 +889,8 @@
         "title": "Titre",
         "enter_title": "Entrer le Titre",
         "description": "Description",
-        "enter_description": "Entrer la Description"
+        "enter_description": "Entrer la Description",
+        "no_employees_found":"Aucun employé trouvé"
       },
       "docs_tab": {
         "no_file_title": "Aucun fichier trouvé",

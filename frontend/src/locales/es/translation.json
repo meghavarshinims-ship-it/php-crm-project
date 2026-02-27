@@ -790,7 +790,8 @@
         "title": "Título",
         "enter_title": "Ingresar Título",
         "description": "Descripción",
-        "enter_description": "Ingresar Descripción"
+        "enter_description": "Ingresar Descripción",
+        "no_employees_found":"No se encontraron empleados"
       },
       "docs_tab": {
         "no_file_title": "No se encontraron archivos",

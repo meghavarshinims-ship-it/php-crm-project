@@ -120,7 +120,10 @@ class DashboardController extends Controller
             $user = $request->user();
             $roleSlug = $user?->role?->slug;
 
-            $query = Task::query()->select(['id', 'title', 'description', 'due_date', 'created_at', 'contact_id', 'status', 'priority']);
+            $query = Task::query()->select(['id', 'title', 'description', 'due_date', 'end_time', 'created_at', 'contact_id', 'status', 'priority']);
+
+            // Exclude completed tasks from pending dashboard lists
+            $query->onlyPending();
 
             // Role Access
             if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
@@ -128,22 +131,59 @@ class DashboardController extends Controller
             }
 
             // Date Filters (Scoped to This Month)
-            $now = Carbon::now();
+            $timezone = request()->header('timezone') ?? request()->timezone;
+            if (!$timezone) {
+                $timezone = function_exists('getUserOrCompanyTimezone') ? getUserOrCompanyTimezone() : 'Asia/Kolkata';
+            }
+            if (empty($timezone) || $timezone === 'UTC') {
+                $timezone = 'Asia/Kolkata';
+            }
+            $now = Carbon::now($timezone);
+            $today = $now->copy()->startOfDay();
+            $currentTimeString = $now->toTimeString();
             $startOfMonth = $now->copy()->startOfMonth();
             $endOfMonth = $now->copy()->endOfMonth();
 
             if ($filter == 'today') {
-                $query->whereDate('due_date', Carbon::today());
+                $query->whereDate('due_date', $today)
+                      ->where(function($q) use ($currentTimeString) {
+                          $q->whereNull('end_time')
+                            ->orWhereTime('end_time', '>=', $currentTimeString);
+                      });
             } elseif ($filter == 'upcoming') {
-                $query->whereDate('due_date', '>', Carbon::today())
+                $query->whereDate('due_date', '>', $today)
                       ->whereDate('due_date', '<=', $endOfMonth);
             } elseif ($filter == 'overdue') {
-                $query->whereDate('due_date', '<', Carbon::today())
-                      ->whereDate('due_date', '>=', $startOfMonth);
+                $query->where(function($q) use ($startOfMonth, $today, $currentTimeString) {
+                    // Strictly before today
+                    $q->where(function($q2) use ($startOfMonth, $today) {
+                        $q2->whereDate('due_date', '<', $today)
+                           ->whereDate('due_date', '>=', $startOfMonth);
+                    });
+                    
+                    // Today but time has passed
+                    $q->orWhere(function($q2) use ($today, $currentTimeString) {
+                        $q2->whereDate('due_date', $today)
+                           ->whereNotNull('end_time')
+                           ->whereTime('end_time', '<', $currentTimeString);
+                    });
+                });
             }
 
-            $tasks = $query->orderBy('due_date', 'asc')
-                           ->limit($limit)
+            // Determine ordering based on filter
+            if ($filter == 'overdue') {
+                $query->orderBy('due_date', 'desc')
+                      ->orderBy('end_time', 'desc');
+            } elseif ($filter == 'upcoming') {
+                $query->orderBy('due_date', 'asc')
+                      ->orderBy('end_time', 'asc');
+            } else {
+                // Today: show earliest remaining tasks first
+                $query->orderBy('due_date', 'asc')
+                      ->orderBy('end_time', 'asc');
+            }
+
+            $tasks = $query->limit($limit)
                            ->get();
 
             $formattedTasks = $tasks->map(function($task) use ($lang) {
@@ -161,6 +201,16 @@ class DashboardController extends Controller
                     }
                 }
 
+                $isOverdue = false;
+                if ($dueDate) {
+                    if ($dueDate->isPast() && !$dueDate->isToday()) {
+                        $isOverdue = true;
+                    } elseif ($dueDate->isToday() && $task->end_time) {
+                        // Check if current time is past the end_time
+                        $isOverdue = Carbon::parse($task->end_time)->isPast();
+                    }
+                }
+
                 return [
                     'id' => $task->id,
                     'contact_id' => $task->contact_id,
@@ -168,7 +218,8 @@ class DashboardController extends Controller
                     'description' => DynamicTranslator::auto_translate($task['description'], $lang),
                     'formatted_created_at' => DynamicTranslator::auto_translate($formattedDate, $lang),
                     'status' => $task->status,
-                    'priority' => $task->priority
+                    'priority' => $task->priority,
+                    'is_overdue' => $isOverdue
                 ];
             });
 
