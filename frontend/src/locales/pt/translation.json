@@ -15,6 +15,7 @@
     "cancel": "Cancelar",
     "edit": "Editar",
     "delete": "Eliminar",
+    "transfer": "Transferir",
     "apply": "Aplicar",
     "reset": "Repor",
     "refresh": "Atualizar",
@@ -3205,6 +3206,9 @@
       "confirm_delete_stage": "Confirmar Exclusão",
       "stage_has_opportunities": "Esta etapa contém oportunidades. Você gostaria de mover estas oportunidades para outra etapa ou continuar com a exclusão?",
       "stage_delete_confirm": "Tem certeza de que deseja excluir esta etapa?",
+      "stage_has_opportunities_transfer_title": "Transferir Oportunidades",
+      "stage_has_opportunities_transfer_desc": "Antes de excluir, verificaremos se há algum negócio associado a esta etapa. Nesse caso, transferiremos esses negócios para outro estágio que você escolher na lista suspensa abaixo",
+      "transfer_to_stage": "Transferir para a etapa",
       "no_opportunities_description": "Adicione oportunidades para acompanhar seu pipeline.",
       "add_opportunity_title": "Adicionar Oportunidade"
     },
@@ -4532,5 +4536,18 @@
       "smtp_host_required": "O host SMTP é obrigatório",
       "smtp_port_required": "A porta SMTP é obrigatória"
     }
+  },
+  "service_request": {
+    "title": "Solicitações de serviço",
+    "create_title": "Criar solicitação de serviço",
+    "email": "E-mail",
+    "summary": "Resumo",
+    "description": "Descrição",
+    "category": "Categoria",
+    "priority": "Prioridade",
+    "attachments": "Anexos",
+    "success_msg": "Solicitação de serviço criada com sucesso",
+    "failed_msg": "Falha ao criar solicitação de serviço",
+    "no_data_description": "Nenhuma solicitação de serviço encontrada. Clique no botão acima para criar uma."
   }
 }

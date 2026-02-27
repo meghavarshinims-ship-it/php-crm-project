@@ -19,6 +19,7 @@ import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-password'
 import { Route as authOtpRouteImport } from './routes/(auth)/otp'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
+import { Route as authActivateAccountRouteImport } from './routes/(auth)/activate-account'
 import { Route as IdentifierClerkRouteRouteImport } from './routes/$identifier/clerk/route'
 import { Route as IdentifierAuthenticatedRouteRouteImport } from './routes/$identifier/_authenticated/route'
 import { Route as authPrivacyPolicyIndexRouteImport } from './routes/(auth)/privacy-policy/index'
@@ -95,6 +96,7 @@ import { Route as IdentifierAuthenticatedSettingsDisplayRouteImport } from './ro
 import { Route as IdentifierAuthenticatedSettingsAppearanceRouteImport } from './routes/$identifier/_authenticated/settings/appearance'
 import { Route as IdentifierAuthenticatedSettingsAccountRouteImport } from './routes/$identifier/_authenticated/settings/account'
 import { Route as IdentifierAuthenticatedSequenceSwitchTabsRouteImport } from './routes/$identifier/_authenticated/sequence/switchTabs'
+import { Route as IdentifierAuthenticatedSequenceCreateRouteImport } from './routes/$identifier/_authenticated/sequence/create'
 import { Route as IdentifierAuthenticatedLotEditLotRouteImport } from './routes/$identifier/_authenticated/lot/editLot'
 import { Route as IdentifierAuthenticatedContactsClientDetailRouteImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactRouteImport } from './routes/$identifier/_authenticated/contacts/addContact'
@@ -102,6 +104,7 @@ import { Route as IdentifierWidgetBookingCalendarNameIndexRouteImport } from './
 import { Route as IdentifierAuthenticatedResellerIdIndexRouteImport } from './routes/$identifier/_authenticated/reseller/$id/index'
 import { Route as IdentifierAuthenticatedProductsAddIndexRouteImport } from './routes/$identifier/_authenticated/products/add/index'
 import { Route as IdentifierAuthenticatedHomeDesignsAddIndexRouteImport } from './routes/$identifier/_authenticated/home-designs/add/index'
+import { Route as IdentifierAuthenticatedDetailsParamsIndexRouteImport } from './routes/$identifier/_authenticated/details/params/index'
 import { Route as IdentifierAuthenticatedContactsUploadIndexRouteImport } from './routes/$identifier/_authenticated/contacts/upload/index'
 import { Route as IdentifierAuthenticatedContactsBulkActionsIndexRouteImport } from './routes/$identifier/_authenticated/contacts/bulk-actions/index'
 import { Route as IdentifierAuthenticatedCompanyIdIndexRouteImport } from './routes/$identifier/_authenticated/company/$id/index'
@@ -170,6 +173,11 @@ const authOtpRoute = authOtpRouteImport.update({
 const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
   id: '/(auth)/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const authActivateAccountRoute = authActivateAccountRouteImport.update({
+  id: '/(auth)/activate-account',
+  path: '/activate-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IdentifierClerkRouteRoute = IdentifierClerkRouteRouteImport.update({
@@ -613,6 +621,12 @@ const IdentifierAuthenticatedSequenceSwitchTabsRoute =
     path: '/sequence/switchTabs',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedSequenceCreateRoute =
+  IdentifierAuthenticatedSequenceCreateRouteImport.update({
+    id: '/sequence/create',
+    path: '/sequence/create',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedLotEditLotRoute =
   IdentifierAuthenticatedLotEditLotRouteImport.update({
     id: '/lot/editLot',
@@ -653,6 +667,12 @@ const IdentifierAuthenticatedHomeDesignsAddIndexRoute =
   IdentifierAuthenticatedHomeDesignsAddIndexRouteImport.update({
     id: '/home-designs/add/',
     path: '/home-designs/add/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedDetailsParamsIndexRoute =
+  IdentifierAuthenticatedDetailsParamsIndexRouteImport.update({
+    id: '/details/params/',
+    path: '/details/params/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const IdentifierAuthenticatedContactsUploadIndexRoute =
@@ -792,6 +812,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$identifier': typeof IdentifierAuthenticatedRouteRouteWithChildren
   '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
+  '/activate-account': typeof authActivateAccountRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
   '/reset-password': typeof authResetPasswordRoute
@@ -818,6 +839,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
+  '/$identifier/sequence/create': typeof IdentifierAuthenticatedSequenceCreateRoute
   '/$identifier/sequence/switchTabs': typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
@@ -894,6 +916,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/contacts/bulk-actions': typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
   '/$identifier/contacts/upload': typeof IdentifierAuthenticatedContactsUploadIndexRoute
+  '/$identifier/details/params': typeof IdentifierAuthenticatedDetailsParamsIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -905,6 +928,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$identifier': typeof IdentifierAuthenticatedIndexRoute
   '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
+  '/activate-account': typeof authActivateAccountRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
   '/reset-password': typeof authResetPasswordRoute
@@ -929,6 +953,7 @@ export interface FileRoutesByTo {
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
+  '/$identifier/sequence/create': typeof IdentifierAuthenticatedSequenceCreateRoute
   '/$identifier/sequence/switchTabs': typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
@@ -1005,6 +1030,7 @@ export interface FileRoutesByTo {
   '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/contacts/bulk-actions': typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
   '/$identifier/contacts/upload': typeof IdentifierAuthenticatedContactsUploadIndexRoute
+  '/$identifier/details/params': typeof IdentifierAuthenticatedDetailsParamsIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -1018,6 +1044,7 @@ export interface FileRoutesById {
   '/$identifier': typeof IdentifierRouteWithChildren
   '/$identifier/_authenticated': typeof IdentifierAuthenticatedRouteRouteWithChildren
   '/$identifier/clerk': typeof IdentifierClerkRouteRouteWithChildren
+  '/(auth)/activate-account': typeof authActivateAccountRoute
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/otp': typeof authOtpRoute
   '/(auth)/reset-password': typeof authResetPasswordRoute
@@ -1046,6 +1073,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/_authenticated/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/_authenticated/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
+  '/$identifier/_authenticated/sequence/create': typeof IdentifierAuthenticatedSequenceCreateRoute
   '/$identifier/_authenticated/sequence/switchTabs': typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   '/$identifier/_authenticated/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
   '/$identifier/_authenticated/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
@@ -1122,6 +1150,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/company/$id/': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/_authenticated/contacts/bulk-actions/': typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
   '/$identifier/_authenticated/contacts/upload/': typeof IdentifierAuthenticatedContactsUploadIndexRoute
+  '/$identifier/_authenticated/details/params/': typeof IdentifierAuthenticatedDetailsParamsIndexRoute
   '/$identifier/_authenticated/home-designs/add/': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/_authenticated/products/add/': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/_authenticated/reseller/$id/': typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -1135,6 +1164,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$identifier'
     | '/$identifier/clerk'
+    | '/activate-account'
     | '/forgot-password'
     | '/otp'
     | '/reset-password'
@@ -1161,6 +1191,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
     | '/$identifier/lot/editLot'
+    | '/$identifier/sequence/create'
     | '/$identifier/sequence/switchTabs'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
@@ -1237,6 +1268,7 @@ export interface FileRouteTypes {
     | '/$identifier/company/$id'
     | '/$identifier/contacts/bulk-actions'
     | '/$identifier/contacts/upload'
+    | '/$identifier/details/params'
     | '/$identifier/home-designs/add'
     | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
@@ -1248,6 +1280,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$identifier'
     | '/$identifier/clerk'
+    | '/activate-account'
     | '/forgot-password'
     | '/otp'
     | '/reset-password'
@@ -1272,6 +1305,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
     | '/$identifier/lot/editLot'
+    | '/$identifier/sequence/create'
     | '/$identifier/sequence/switchTabs'
     | '/$identifier/settings/account'
     | '/$identifier/settings/appearance'
@@ -1348,6 +1382,7 @@ export interface FileRouteTypes {
     | '/$identifier/company/$id'
     | '/$identifier/contacts/bulk-actions'
     | '/$identifier/contacts/upload'
+    | '/$identifier/details/params'
     | '/$identifier/home-designs/add'
     | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
@@ -1360,6 +1395,7 @@ export interface FileRouteTypes {
     | '/$identifier'
     | '/$identifier/_authenticated'
     | '/$identifier/clerk'
+    | '/(auth)/activate-account'
     | '/(auth)/forgot-password'
     | '/(auth)/otp'
     | '/(auth)/reset-password'
@@ -1388,6 +1424,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/contacts/addContact'
     | '/$identifier/_authenticated/contacts/clientDetail'
     | '/$identifier/_authenticated/lot/editLot'
+    | '/$identifier/_authenticated/sequence/create'
     | '/$identifier/_authenticated/sequence/switchTabs'
     | '/$identifier/_authenticated/settings/account'
     | '/$identifier/_authenticated/settings/appearance'
@@ -1464,6 +1501,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/company/$id/'
     | '/$identifier/_authenticated/contacts/bulk-actions/'
     | '/$identifier/_authenticated/contacts/upload/'
+    | '/$identifier/_authenticated/details/params/'
     | '/$identifier/_authenticated/home-designs/add/'
     | '/$identifier/_authenticated/products/add/'
     | '/$identifier/_authenticated/reseller/$id/'
@@ -1475,6 +1513,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   IdentifierRoute: typeof IdentifierRouteWithChildren
+  authActivateAccountRoute: typeof authActivateAccountRoute
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authOtpRoute: typeof authOtpRoute
   authResetPasswordRoute: typeof authResetPasswordRoute
@@ -1549,6 +1588,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof authForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(auth)/activate-account': {
+      id: '/(auth)/activate-account'
+      path: '/activate-account'
+      fullPath: '/activate-account'
+      preLoaderRoute: typeof authActivateAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$identifier/clerk': {
@@ -2083,6 +2129,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedSequenceSwitchTabsRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/sequence/create': {
+      id: '/$identifier/_authenticated/sequence/create'
+      path: '/sequence/create'
+      fullPath: '/$identifier/sequence/create'
+      preLoaderRoute: typeof IdentifierAuthenticatedSequenceCreateRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/lot/editLot': {
       id: '/$identifier/_authenticated/lot/editLot'
       path: '/lot/editLot'
@@ -2130,6 +2183,13 @@ declare module '@tanstack/react-router' {
       path: '/home-designs/add'
       fullPath: '/$identifier/home-designs/add'
       preLoaderRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/details/params/': {
+      id: '/$identifier/_authenticated/details/params/'
+      path: '/details/params'
+      fullPath: '/$identifier/details/params'
+      preLoaderRoute: typeof IdentifierAuthenticatedDetailsParamsIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
     '/$identifier/_authenticated/contacts/upload/': {
@@ -2323,6 +2383,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
+  IdentifierAuthenticatedSequenceCreateRoute: typeof IdentifierAuthenticatedSequenceCreateRoute
   IdentifierAuthenticatedSequenceSwitchTabsRoute: typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   IdentifierAuthenticatedStripeConnect_responseRoute: typeof IdentifierAuthenticatedStripeConnect_responseRoute
   IdentifierAuthenticatedDefaultTemplateIndexRoute: typeof IdentifierAuthenticatedDefaultTemplateIndexRoute
@@ -2391,6 +2452,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedCompanyIdIndexRoute: typeof IdentifierAuthenticatedCompanyIdIndexRoute
   IdentifierAuthenticatedContactsBulkActionsIndexRoute: typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
   IdentifierAuthenticatedContactsUploadIndexRoute: typeof IdentifierAuthenticatedContactsUploadIndexRoute
+  IdentifierAuthenticatedDetailsParamsIndexRoute: typeof IdentifierAuthenticatedDetailsParamsIndexRoute
   IdentifierAuthenticatedHomeDesignsAddIndexRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   IdentifierAuthenticatedProductsAddIndexRoute: typeof IdentifierAuthenticatedProductsAddIndexRoute
   IdentifierAuthenticatedResellerIdIndexRoute: typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -2410,6 +2472,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsClientDetailRoute,
     IdentifierAuthenticatedLotEditLotRoute:
       IdentifierAuthenticatedLotEditLotRoute,
+    IdentifierAuthenticatedSequenceCreateRoute:
+      IdentifierAuthenticatedSequenceCreateRoute,
     IdentifierAuthenticatedSequenceSwitchTabsRoute:
       IdentifierAuthenticatedSequenceSwitchTabsRoute,
     IdentifierAuthenticatedStripeConnect_responseRoute:
@@ -2544,6 +2608,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsBulkActionsIndexRoute,
     IdentifierAuthenticatedContactsUploadIndexRoute:
       IdentifierAuthenticatedContactsUploadIndexRoute,
+    IdentifierAuthenticatedDetailsParamsIndexRoute:
+      IdentifierAuthenticatedDetailsParamsIndexRoute,
     IdentifierAuthenticatedHomeDesignsAddIndexRoute:
       IdentifierAuthenticatedHomeDesignsAddIndexRoute,
     IdentifierAuthenticatedProductsAddIndexRoute:
@@ -2650,6 +2716,7 @@ const IdentifierRouteWithChildren = IdentifierRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   IdentifierRoute: IdentifierRouteWithChildren,
+  authActivateAccountRoute: authActivateAccountRoute,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authOtpRoute: authOtpRoute,
   authResetPasswordRoute: authResetPasswordRoute,
