@@ -28,7 +28,6 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-    TooltipProvider,
 } from "@/components/ui/tooltip"
 import {
     EmailCard,
@@ -54,7 +53,6 @@ import { WhatsAppTemplatePopup } from "./dialogs/WhatsAppTemplatePopup";
 import { Input } from "@/components/ui/input";
 import clearSvg from '@/assets/clearFilter.svg'
 import { Skeleton } from "@/components/ui/skeleton";
-import { PhoneCallPopup } from "./dialogs/PhoneCallPopup";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import MediaPreview from "./dialogs/MediaPreview";
 import { useTwilioClient } from "@/hooks/useTwilioClient";
@@ -92,27 +90,6 @@ import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query"
 import { DocumentViewer } from "@/components/DocumentViewer"
 import i18next, { t } from "i18next"
 import { formatPhoneNumber } from "@/utils/numberFormat"
-// import { getConnectedAccounts } from "@/api/emailApi"
-
-import MessageSquareMoreIcon from '@/assets/Opportunity/MessageSquareMoreIcon.svg'
-import TaskIcon from '@/assets/Opportunity/TaskIcon.svg'
-import NotesIcon from '@/assets/Opportunity/NotesIcon.svg'
-import EmailIcon from '@/assets/Opportunity/EmailIcon.svg'
-import BusinessName from '@/assets/Opportunity/businessName.svg'
-import BusinessSource from '@/assets/Opportunity/businessSource.svg'
-import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
-import { Card } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { SearchableSelect } from "@/components/ui/searchable-dropdown"
-import { AddOpportunityDialog } from "@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog"
-
-function formatAmount(value: number) {
-    if (isNaN(value)) return "0.00";
-    return new Intl.NumberFormat('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    }).format(value);
-}
 
 type CallRecord = {
     id: number;
@@ -1610,6 +1587,8 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
 
 import { getOpportunityByPage } from '@/api/Opportunity';
 import { Opportunity } from '@/types/opportunities';
+import { PhoneCallPopup } from "./dialogs/PhoneCallPopup"
+import { AddOpportunityDialog } from "@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog"
 
 function transformOpportunities(rawOpps: Opportunity[]) {
     const sorted = [...rawOpps].sort(
@@ -1694,8 +1673,6 @@ function OpportunityCard({ item, onClick }: { item: Opportunity, onClick?: () =>
 
 // Intentionally overriding this section to avoid unused definition
 // function transformTasks() {}
-
-import { AddOpportunityDialog } from "@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog";
 
 
 type DocumentCardProps = { file: any; onDelete?: () => void };
@@ -1859,7 +1836,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         notes: "",
         task: "",
         document: "",
-        opportunities: "",
+        opportunity: "",
     })
 
     const [showOpportunitySheet, setShowOpportunitySheet] = useState(false);
@@ -1968,7 +1945,6 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const opps = useMemo(() => oppsPages?.pages.flatMap((page: any) => page?.data) ?? [], [oppsPages]);
     const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId, activeTab === 'chat');
     const invalidateContactQueries = useInvalidateContactQueries();
-    const navigate = useNavigate();
 
     // Transform data
     const callLogsData = useMemo(() => {
@@ -2131,38 +2107,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         };
     }, [hasNextOpps, isFetchingNextOpps, fetchNextOpps, activeTab]);
 
-    const loadMoreOppsRef = useRef<HTMLDivElement>(null);
-    React.useEffect(() => {
-        const currentRef = loadMoreOppsRef.current;
-        const rootRef = scrollContainerRef.current;
-        if (!currentRef || !hasNextOpp || activeTab !== 'opportunities') return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting && !isFetchingNextOpp) {
-                    fetchNextOpp();
-                }
-            },
-            {
-                root: rootRef,
-                threshold: 0,
-                rootMargin: '100px'
-            }
-        );
-
-        observer.observe(currentRef);
-
-        return () => {
-            observer.disconnect();
-        };
-    }, [hasNextOpp, isFetchingNextOpp, fetchNextOpp, activeTab]);
-
     const { t } = useTranslation();
 
-    const mergedPipelineOptions = useMemo(() => {
-        const base = pipelinesData?.map((p: any) => ({ label: p.name, value: p.id.toString() })) || [];
-        return [{ label: t("common.all_pipelines", { defaultValue: "All Pipelines" }), value: "all" }, ...base];
-    }, [pipelinesData, t]);
     const rightButtonConfig: Record<any, IconConfig> = {
         call: {
             text: t('common.dial_now'),
@@ -2188,11 +2134,6 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             text: t('opportunity.add_opportunity.add_opportunity_title', 'Add'),
             icon: '/images/Employee/AddIcon.svg',
             type: "image",
-        },
-        opportunities: {
-            text: "+ Add",
-            icon: <MessageSquareMore className="w-5 h-5 hidden" />,
-            type: "component",
         },
         document: {
             text: t('common.upload'),
@@ -2311,25 +2252,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 <Input
                                     type="text"
                                     className="w-full placeholder:p-0 pl-[30px] "
-                                    placeholder={activeTab === 'opportunities' ? "Search opportunities..." : (t("contact.details.calls.search") as string)}
+                                    placeholder={activeTab === 'opportunity' ? t("contact.details.opportunities.search", "Search opportunities...") : (t("contact.details.calls.search") as string)}
                                     value={searchValues[activeTab] || ""}
                                     onChange={(e) => handleSearchChange(e.target.value)}
                                 />
                                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                             </div>
-                            {activeTab === 'opportunities' && (
-                                <div className="ml-3 hidden sm:block">
-                                    <SearchableSelect
-                                        value={selectedOppPipeline}
-                                        onValueChange={setSelectedOppPipeline}
-                                        searchResults={mergedPipelineOptions}
-                                        isLoading={false}
-                                        placeholder={t("opportunity.switch_tab.select_a_pipeline")}
-                                        searchPlaceholder={t("common.search_pipeline")}
-                                        className="w-[180px]"
-                                    />
-                                </div>
-                            )}
                         </div>
                     )}
 
@@ -2753,7 +2681,6 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 />
             </Tabs>
             <TwilioConnectPopup open={openTwilioPopup} onOpenChange={setOpenTwilioPopup} />
-            <AddOpportunityDialog open={isAddOpportunityDialogOpen} onOpenChange={setIsAddOpportunityDialogOpen} isFromContact={true} contactId={contactId} pipeline={pipelinesData?.find((p: any) => p.id?.toString() === selectedOppPipeline)} />
         </div >
     )
 }
