@@ -129,15 +129,23 @@ class ContactsController extends Controller
         // 1. Prepare Base Query (Filters only, NO sorting/eager loading yet)
         // We clone this BASE query for counting to avoid overhead of sorts/joins/selects
         $baseQuery = Contact::query()
-            // Base Conditions
+            ->with('followers')
             ->where('contacts.record_status', 1)
-            // Role Scoping
             ->when(
-                $roleSlug === 'general_user',
-                fn($q) => $q->where('contacts.owner_id', $user->id)
-            )->when($request->has('has_email') && $request->has_email == 'true', function ($query) {
-                $query->whereNotNull('email')->where('email', '!=', '');
-            });
+                !in_array($roleSlug, ['super_admin', 'administrator']),
+                function ($q) use ($user) {
+                    $q->where(function ($subQuery) use ($user) {
+                        $subQuery->where('contacts.owner_id', $user->id)
+                            ->orWhereHas('followers', function ($followerQuery) use ($user) {
+                                $followerQuery->where('employees.id', $user->id);
+                            });
+                    });
+                }
+            )
+            ->when(
+                $request->has('has_email') && $request->has_email == 'true',
+                fn($query) => $query->whereNotNull('email')->where('email', '!=', '')
+            );
 
         // Apply Filters to Base Query
         $baseQuery->applyFilters($data);

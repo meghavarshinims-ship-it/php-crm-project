@@ -3125,6 +3125,7 @@
       "label_primary_phone_no": "Telefone Principal",
       "placeholder_primary_phone_no": "Introduzir Telefone Principal",
       "header_opportunity_details": "Detalhes da Oportunidade",
+      "email_phone_required": "E-mail ou telefone, qualquer pessoa é necessária",
       "opportunity_name": "Nome da Oportunidade",
       "placeholder_opportunity_name": "Introduzir Nome da Oportunidade",
       "label_pipeline": "Gasoduto",
