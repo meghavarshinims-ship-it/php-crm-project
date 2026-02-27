@@ -160,8 +160,9 @@ export const SourceSearch = ({
   const mergedOptions = () => {
     const optionsMap = new Map<string, { label: string; value: string }>()
 
-    // Add selectedSource first (if present) so it stays at top
-    if (selectedSource?.value) {
+    // Add selectedSource first (if present and not searching) so it stays at top
+    //if (selectedSource?.value) {
+    if (selectedSource?.value && !sourceSearch.trim()) {
       optionsMap.set(selectedSource.value, selectedSource)
     }
 
@@ -207,7 +208,7 @@ export const SourceSearch = ({
         onValueChange={onValueChange}
         placeholder={t("contact.select_source")}
         searchPlaceholder={t("contact.search_placeholder")}
-        emptyMessage='No sources found.'
+        emptyMessage={t('common.no_data_found')}
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {
           setSourceSearch(searchValue)
@@ -262,15 +263,15 @@ export const SourceSearch = ({
                 }
               }}
               className={`${error
-                  ? 'border-red-500 focus-visible:ring-red-500'
-                  : 'focus-within:ring-2 focus-within:ring-ring/90'
+                ? 'border-red-500 focus-visible:ring-red-500'
+                : 'focus-within:ring-2 focus-within:ring-ring/90'
                 }`}
             />
 
-            {error && 
+            {error &&
               <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
-                  <AlertCircle className='h-4 w-4' />
-                  {error}
+                <AlertCircle className='h-4 w-4' />
+                {error}
               </p>
             }
           </div>

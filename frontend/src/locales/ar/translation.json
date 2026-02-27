@@ -896,7 +896,8 @@
         "title": "العنوان",
         "enter_title": "أدخل العنوان",
         "description": "الوصف",
-        "enter_description": "أدخل الوصف"
+        "enter_description": "أدخل الوصف",
+        "no_employees_found":"لم يتم العثور على موظفين"
       },
       "docs_tab": {
         "no_file_title": "لا يوجد ملفات",
@@ -3317,6 +3318,7 @@
       "label_primary_phone_no": "رقم الهاتف الأساسي",
       "placeholder_primary_phone_no": "أدخل رقم الهاتف الأساسي",
       "header_opportunity_details": "تفاصيل الفرصة",
+      "email_phone_required": "البريد الإلكتروني أو رقم الهاتف مطلوبان",
       "opportunity_name": "اسم الفرصة",
       "placeholder_opportunity_name": "أدخل اسم الفرصة",
       "label_pipeline": "مسار المبيعات",

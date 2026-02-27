@@ -118,7 +118,7 @@ class TasksController extends Controller
         try {
             $task = Task::createFromRequest($request);
            
-            $timezone = $request->timezone ?? config('app.timezone');
+            $timezone = $request->timezone ?: getUserOrCompanyTimezone();
             $taskResource = new TaskResource($task);
             try {
                 $this->emailSequenceService->triggerWelcomeEmails('Task Created', 'Task', $taskResource->id);
@@ -176,7 +176,7 @@ class TasksController extends Controller
     {
 
         $task->updateFromRequest($request);
-        $timezone = $request->timezone ?? config('app.timezone');
+        $timezone = $request->timezone ?: getUserOrCompanyTimezone();
         
         $appointmentResult = updateCalendarAppointmentFromTask($task,$timezone);
 

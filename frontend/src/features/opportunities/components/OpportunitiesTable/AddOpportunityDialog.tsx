@@ -1,6 +1,7 @@
 // Refactored AddOpportunityDialog
 import { useNavigate, useParams } from '@tanstack/react-router'
 import {
+  AlertCircle,
   CirclePlus,
   Loader2,
 } from 'lucide-react'
@@ -33,6 +34,7 @@ import {
   getStatuses,
   getIndustryTypes,
 } from '@/api/Opportunity'
+import { createContact } from '@/api/contact'
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
 import { Pipeline } from '@/types/opportunities'
@@ -137,7 +139,7 @@ export function AddOpportunityDialog({
     }
   })
 
-  const { watch, setValue, reset, handleSubmit } = form
+  const { watch, setValue, reset, handleSubmit, trigger } = form
 
   const mergedPipelineOptions = useMemo(() => {
     const optionsMap = new Map<string, { label: string; value: string }>()
@@ -251,6 +253,15 @@ export function AddOpportunityDialog({
       }
     }
   }, [open, stageId, pipeline, selectedPipelineId, setValue, reset, isFromContact, contactId])
+
+  useEffect(() => {
+    const subscription = watch((_value, { name }) => {
+      if (name === 'phone_no' || name === 'email') {
+        trigger(['phone_no', 'email']);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, trigger]);
 
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
     if (dynamicOptions[fieldKey]) return
@@ -374,6 +385,42 @@ export function AddOpportunityDialog({
         payload.custom_fields = customFieldsPayload
       }
 
+      let contact_id = payload.contact_id || data.contact_id
+      if (contact_id && contact_id.toString().startsWith('NEW_CONTACT:')) {
+        const name = contact_id.toString().substring(12)
+        const nameParts = name.trim().split(' ')
+        const firstName = nameParts[0] || name
+        const lastName = nameParts.slice(1).join(' ') || ''
+
+        const formData = new FormData()
+        formData.append('first_name', firstName)
+        if (lastName) {
+          formData.append('last_name', lastName)
+        }
+        if (data.email) {
+          formData.append('email', data.email)
+        } else {
+          formData.append('email', '')
+        }
+
+        const phoneValue = data.phone_no ? data.phone_no.toString().trim() : ''
+        // If it's just a dial code (e.g. "1" for US), treat it as empty
+        const digitsOnly = phoneValue.replace(/\D/g, '')
+        if (digitsOnly.length > 3) {
+          formData.append('phone_no', phoneValue)
+        } else {
+          formData.append('phone_no', '')
+        }
+        formData.append('contact_created_from_opportunity', '1')
+
+        const newContact = await createContact(formData)
+        contact_id = newContact.id
+        //toast.success(t("common.contact_created_success", { name: `${firstName} ${lastName}`.trim() }) || `Contact "${`${firstName} ${lastName}`.trim()}" created successfully!`, { duration: 3000 })
+        toast.success(t('common.contact_created_success'), { duration: 3000 })
+      }
+
+      payload.contact_id = contact_id
+
       await createOpportunity(payload)
       toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"), { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] })
@@ -397,6 +444,10 @@ export function AddOpportunityDialog({
     const isRequired = field.fields?.required || false
     const isLoading = loadingOptions[fieldKey]
 
+    const contactIdValue = watch('contact_id')
+    const isExistingContact = !!contactIdValue && !contactIdValue.toString().startsWith('NEW_CONTACT:')
+    const fieldsDisabled = isExistingContact || isFromContact
+
     if (fieldKey === 'primaryContactName' || fieldKey === 'contact_id') {
       return (
         <Controller
@@ -409,12 +460,21 @@ export function AddOpportunityDialog({
               value={value}
               onValueChange={async (val) => {
                 onChange(val)
-                fillContactDetails(val)
+                if (val && !val.toString().startsWith('NEW_CONTACT:')) {
+                  fillContactDetails(val)
+                } else {
+                  setValue('email', '')
+                  setValue('phone_no', '')
+                  // Also clear custom field versions if they exist
+                  setValue('custom_fields.primaryEmail' as any, '')
+                  setValue('custom_fields.phone_no' as any, '')
+                }
               }}
               errorMessage={error?.message}
               allowAdd={true}
               required={isRequired}
               disabled={isFromContact}
+              autoCreate={false}
             />
           )}
         />
@@ -448,8 +508,22 @@ export function AddOpportunityDialog({
         <PhoneInputField
           name="phone_no"
           label={label}
-          disabled={false}
+          disabled={fieldsDisabled}
           defaultCountry={defaultCountry}
+          rules={{
+            validate: {
+              eitherRequired: (val: any) => {
+                if (fieldsDisabled) return true;
+                const emailValue = form.getValues('email');
+                const digitsOnly = val ? val.toString().replace(/\D/g, '') : '';
+                const isPhoneProvided = digitsOnly.length > 3;
+                if (!emailValue && !isPhoneProvided) {
+                  return t("opportunity.add_opportunity.email_phone_required");
+                }
+                return true;
+              }
+            }
+          }}
         />
       )
     }
@@ -461,7 +535,21 @@ export function AddOpportunityDialog({
           label={label + "*"}
           placeholder={placeholder || t("opportunity.add_opportunity.placeholder_primary_email")}
           form={form}
-          rules={{ required: { value: true, message: t("opportunity.add_opportunity.email_required") } }}
+          rules={{
+            validate: {
+              eitherRequired: (val: any) => {
+                if (fieldsDisabled) return true;
+                const phoneValue = form.getValues('phone_no');
+                const digitsOnly = phoneValue ? phoneValue.toString().replace(/\D/g, '') : '';
+                const isPhoneProvided = digitsOnly.length > 3;
+                if (!val && !isPhoneProvided) {
+                  return t("opportunity.add_opportunity.email_phone_required");
+                }
+                return true;
+              }
+            }
+          }}
+          disabled={fieldsDisabled}
         />
       )
     }
@@ -499,10 +587,11 @@ export function AddOpportunityDialog({
                 isLoading={isSearchingPipelines}
                 placeholder={placeholder || t("opportunity.add_opportunity.placeholder_pipeline")}
                 searchPlaceholder={t("common.search_pipeline")}
-                className="w-full"
+                className={`w-full ${error && 'border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30'}`}
               />
               {error && (
-                <p className="text-sm font-medium text-destructive">
+                <p className="flex items-center gap-1 text-xs font-normal text-destructive">
+                  <AlertCircle className="w-4 h-4" />
                   {error.message}
                 </p>
               )}
@@ -679,7 +768,7 @@ export function AddOpportunityDialog({
             <PhoneInputField
               name={name as any}
               label={label}
-              disabled={false}
+              disabled={fieldsDisabled}
               defaultCountry={defaultCountry}
             />
           )
@@ -692,6 +781,7 @@ export function AddOpportunityDialog({
             type={inputType === 'number' || inputType === 'monetary' ? 'number' : 'text'}
             form={form}
             rules={isRequired ? { required: { value: true, message: `${label} is required` } } : {}}
+            disabled={fieldsDisabled && (fieldKey === 'email' || fieldKey === 'phone_no')}
           />
         )
       case 'multi_line':
@@ -823,7 +913,7 @@ export function AddOpportunityDialog({
           </TooltipProvider>
         </DialogTrigger>
       )}
-      <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[500px] md:w-[600px] sm:max-w-xl bg-white'>
+      <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:max-w-[700px] bg-white'>
         <FormProvider {...form}>
           <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col h-full max-h-[85vh]'>
             <div className='px-4 sm:px-6 pt-6 pb-2 border-b'>

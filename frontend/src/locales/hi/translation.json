@@ -908,7 +908,8 @@
         "title": "शीर्षक",
         "enter_title": "शीर्षक दर्ज करें",
         "description": "विवरण दर्ज करें",
-        "enter_description": "विवरण दर्ज करें"
+        "enter_description": "विवरण दर्ज करें",
+        "no_employees_found":"कोई कर्मचारी नहीं मिला"
       },
       "docs_tab": {
         "no_file_title": "कोई फाइल नहीं मिली",
@@ -3088,6 +3089,7 @@
       "label_primary_phone_no": "प्राथमिक फोन नंबर",
       "placeholder_primary_phone_no": "प्राथमिक फोन नंबर दर्ज करें",
       "header_opportunity_details": "अवसर विवरण",
+      "email_phone_required": "किसी को भी ईमेल या फोन नंबर की आवश्यकता नहीं है।",
       "opportunity_name": "अवसर का नाम",
       "placeholder_opportunity_name": "अवसर का नाम दर्ज करें",
       "label_pipeline": "पाइपलाइन",

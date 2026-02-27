@@ -8,6 +8,7 @@ use App\Http\Resources\CalendarAppointmentResource;
 use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Task;
 use App\Mail\CalendarAppointmentScheduleMail;
 use App\Mail\CalendarAppointmentForContactMail;
 use Illuminate\Support\Facades\Http;
@@ -749,6 +750,9 @@ class CalendarAppointmentController extends Controller
             // Refresh appointment to get updated data
             $appointment->refresh();
 
+            // Sync related task
+            updateTaskFromCalendarAppointment($appointment);
+
             // Update Google Calendar event if integration exists
             try {
                 $platform = strtolower($validated['meeting_platform'] ?? '');
@@ -946,6 +950,9 @@ class CalendarAppointmentController extends Controller
             // Refresh appointment to get updated data
             $appointment->refresh();
 
+            // Sync with related task
+            updateTaskFromCalendarAppointment($appointment);
+
             // Update Google Calendar event if integration exists
             if ($appointment->google_event_id !== null) {
                 try {
@@ -1126,7 +1133,12 @@ class CalendarAppointmentController extends Controller
                 ]);
             }
 
-            $appointment->delete(); // This is soft-delete. For hard delete, use forceDelete:
+            // Delete associated task if exists
+        if ($appointment->task_id) {
+            Task::where('id', $appointment->task_id)->delete();
+        }
+
+        $appointment->delete(); // This is soft-delete. For hard delete, use forceDelete:
             // $appointment->forceDelete();
 
             return apiResponse(200, "Appointment deleted successfully");

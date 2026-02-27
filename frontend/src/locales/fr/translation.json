@@ -890,7 +890,8 @@
         "title": "Titre",
         "enter_title": "Entrer le Titre",
         "description": "Description",
-        "enter_description": "Entrer la Description"
+        "enter_description": "Entrer la Description",
+        "no_employees_found":"Aucun employé trouvé"
       },
       "docs_tab": {
         "no_file_title": "Aucun fichier trouvé",
@@ -3104,6 +3105,7 @@
       "label_primary_phone_no": "Numéro de Téléphone Principal",
       "placeholder_primary_phone_no": "Entrez le Numéro de Téléphone Principal",
       "header_opportunity_details": "Détails de l'Opportunité",
+      "email_phone_required": "Nul besoin d'adresse e-mail ou de numéro de téléphone",
       "opportunity_name": "Nom de l'Opportunité",
       "placeholder_opportunity_name": "Entrez le Nom de l'Opportunité",
       "label_pipeline": "Pipeline",
