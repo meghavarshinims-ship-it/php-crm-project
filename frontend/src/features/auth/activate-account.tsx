@@ -11,10 +11,6 @@ import { Helmet } from 'react-helmet-async'
 import StepSymbol from '@/assets/StepSymbol.svg'
 
 /**
- * CircularProgress Component
- * Creates an animated bricks loader with percentage and status message
- */
-/**
  * WorkspaceSetup Component
  * Displays a step-by-step setup progress as per design requirements
  */
@@ -169,24 +165,6 @@ export default function ActivateAccount() {
   // Workspace setup progress state
   const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false)
   const [progress, setProgress] = useState(0)
-  //const [progressMessage, setProgressMessage] = useState('Initializing workspace configuration...')
-
-  /**
-   * Update progress message based on ranges
-   */
-  // useEffect(() => {
-  //   if (progress <= 20) {
-  //     setProgressMessage('Setting up your Arches CRM instance and creating your company environment.')
-  //   } else if (progress <= 40) {
-  //     setProgressMessage('Mapping data sources and enabling key visualization components.')
-  //   } else if (progress <= 60) {
-  //     setProgressMessage('Establishing secure connections for email and system communications.')
-  //   } else if (progress <= 80) {
-  //     setProgressMessage('Applying encryption protocols and configuring access controls to ensure data protection.')
-  //   } else {
-  //     setProgressMessage('Finalizing system optimization and preparing your dashboard experience.')
-  //   }
-  // }, [progress])
 
   /**
    * Handle Token Verification on Mount
@@ -279,28 +257,32 @@ export default function ActivateAccount() {
       // API call completed successfully
       clearInterval(animationInterval)
 
-      // Force completion to 100%
-      setProgress(100)
+      // Gradually increase from 96 to 100 after API is done
+      // This ensures the user sees the final steps and total time is approx 50-55s
+      for (let p = 96; p <= 100; p++) {
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        setProgress(p)
+      }
 
-      // Delay slightly so user sees the 100% state before redirect
-      setTimeout(() => {
-        if (response.data.success && response.data.data) {
-          const { token, user, company } = response.data.data
-          loginDirectly(token, user, company)
-          setMessage('Please wait a few moments. Redirecting to your dashboard…')
-          setIsCreatingWorkspace(false)
-          setStatus('fully_activated')
+      // Small delay at 100% for visual confirmation
+      await new Promise(resolve => setTimeout(resolve, 500))
 
-          setTimeout(() => {
-            navigate({ to: `/${company.identifier}` })
-          }, 800)
-        } else {
-          toast.success('Account setup complete! Please log in.')
-          setTimeout(() => {
-            navigate({ to: '/sign-in' })
-          }, 800)
-        }
-      }, 500)
+      if (response.data.success && response.data.data) {
+        const { token, user, company } = response.data.data
+        loginDirectly(token, user, company)
+        setMessage('Please wait a few moments. Redirecting to your dashboard…')
+        setIsCreatingWorkspace(false)
+        setStatus('fully_activated')
+
+        setTimeout(() => {
+          navigate({ to: `/${company.identifier}` })
+        }, 800)
+      } else {
+        toast.success('Account setup complete! Please log in.')
+        setTimeout(() => {
+          navigate({ to: '/sign-in' })
+        }, 800)
+      }
 
     } catch (error) {
       clearInterval(animationInterval)
