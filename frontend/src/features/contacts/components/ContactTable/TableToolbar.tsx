@@ -434,7 +434,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                         <DialogContent className="sm:max-w-[425px]">
                             <DialogHeader>
                                 <DialogTitle>{t("common.notifications")}</DialogTitle>
-                                <DialogDescription className="text-left text-base py-4 text-gray-500">
+                                <DialogDescription className="text-left text-[15px] py-4 text-gray-500">
                                     {t("common.shopify_account_not_configured")} <br />{t("common.connect_your_shopify")}
                                 </DialogDescription>
                             </DialogHeader>

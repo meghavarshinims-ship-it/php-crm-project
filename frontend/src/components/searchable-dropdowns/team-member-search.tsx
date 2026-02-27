@@ -23,6 +23,7 @@ type Props = {
   placeholder?: string // 👈 NEW prop
   className?: string
   disabled?: boolean
+  excludeIds?: string[]
 }
 
 import { TeamMemberResponse } from '@/features/calendar/types'
@@ -44,6 +45,7 @@ export const TeamMemberSearch = ({
   hideLabel = false, // 👈 default: show label
   placeholder = 'Select..', // 👈 default: show label
   disabled = false,
+  excludeIds = [],
 }: Props) => {
   const { t } = useTranslation();
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
@@ -120,10 +122,12 @@ export const TeamMemberSearch = ({
       selectedTeamMember &&
       !searchOptions.some((opt) => opt.value === selectedTeamMember.value)
     ) {
-      return [selectedTeamMember, ...searchOptions]
+      //return [selectedTeamMember, ...searchOptions]
+      return [selectedTeamMember, ...searchOptions].filter(opt => !excludeIds.includes(opt.value))
     }
 
-    return searchOptions
+    //return searchOptions
+    return searchOptions.filter(opt => !excludeIds.includes(opt.value))
   }
 
   return (
@@ -177,6 +181,7 @@ export const TeamMemberMultiSelect = ({
   hideLabel = false,
   className,
   disabled = false,
+  excludeIds = [],
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [cachedMembers, setCachedMembers] = useState<
@@ -278,8 +283,10 @@ export const TeamMemberMultiSelect = ({
       }
     })
 
-    return [...missingSelected, ...searchOptions]
-  }, [value, cachedMembers, searchOptions])
+    // / [...missingSelected, ...searchOptions]
+    return [...missingSelected, ...searchOptions].filter(opt => !excludeIds.includes(opt.value))
+  }, [value, cachedMembers, searchOptions, excludeIds])
+  //}, [value, cachedMembers, searchOptions])
 
   // Normalize the value before passing to SearchableMultiSelect
   const normalizedValue = useMemo(() => {

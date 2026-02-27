@@ -4,6 +4,7 @@ import { HTMLAttributes, useState } from "react"
 import { z } from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -41,13 +42,51 @@ type ResetFormProps = HTMLAttributes<HTMLFormElement>
 // Component
 // ---------------------------
 export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
+  const { t } = useTranslation()
   const [isLoading, setIsLoading] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [success, setSuccess] = useState(false)
 
+  const validatePassword = (password: string) => {
+    if (password.length === 0) {
+      return '' // No error when empty
+    }
+    if (password.length < 8) {
+      return t('employee.validation.password_min')
+    }
+    if (!/(?=.*[A-Z])/.test(password)) {
+      return t('employee.validation.password_upper')
+    }
+    if (!/(?=.*[a-z])/.test(password)) {
+      return t('employee.validation.password_lower')
+    }
+    if (!/(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(password)) {
+      return t('employee.validation.password_special')
+    }
+    return '';
+  }
+
+  const dynamicPasswordSchema = z
+    .object({
+      newPassword: z.string().superRefine((val, ctx) => {
+        const error = validatePassword(val);
+        if (error) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: error,
+          });
+        }
+      }),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      message: "Confirm password must match new password",
+      path: ["confirmPassword"],
+    })
+
   const form = useForm<PasswordFormData>({
-    resolver: zodResolver(passwordSchema),
+    resolver: zodResolver(dynamicPasswordSchema),
     defaultValues: { newPassword: "", confirmPassword: "" },
   })
 
@@ -190,7 +229,7 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
           //    Password updated successfully!
           // </div>
           <div className="mt-4 p-3 bg-green-50 border border-green-200 text-green-700 text-center rounded-md">
-             Password updated successfully! You can now{" "}
+            Password updated successfully! You can now{" "}
             <a href="/login" className="underline font-medium text-[#444CE7]">
               login
             </a>

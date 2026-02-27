@@ -997,7 +997,7 @@ export default function AddScheduleModal({
   if (inlineMode) {
     return (
       <div className="w-full mx-auto bg-white">
-        <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-1 py-2">
+        <div className={`space-y-5 ${popOpen ? "overflow-hidden" : "overflow-y-auto"} max-h-[65vh] mb-0 px-1 py-2`}>
 
           {/* Calendar selector */}
           <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
@@ -1060,7 +1060,7 @@ export default function AddScheduleModal({
                 disabled={!selectedCalendarId}
                 className={`w-full ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
               />
-              {errors.title && 
+              {errors.title &&
                 <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                   <AlertCircle className='h-4 w-4' />
                   {errors.title}
@@ -1255,7 +1255,7 @@ export default function AddScheduleModal({
                     <SelectItem value="In Person">{t("calendar.in_person")}</SelectItem>
                   </SelectContent>
                 </Select>
-                {errors.location && 
+                {errors.location &&
                   <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.location}
@@ -1374,9 +1374,9 @@ export default function AddScheduleModal({
                             {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
                           </div>
                           <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
-                              onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'google_meet' } })}
+                            onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'google_meet' } })}
                           >
-                              {t("software_integration.connect")} {t("integrations.google_meet.name")}
+                            {t("software_integration.connect")} {t("integrations.google_meet.name")}
                           </Button>
                         </div>
                       )}
@@ -1455,9 +1455,9 @@ export default function AddScheduleModal({
                               {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
                             </div>
                             <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
-                                onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'teams' } })}
+                              onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'teams' } })}
                             >
-                                {t("software_integration.connect")} {t("integrations.teams.name")}
+                              {t("software_integration.connect")} {t("integrations.teams.name")}
                             </Button>
                           </div>
                         )}
@@ -1545,7 +1545,7 @@ export default function AddScheduleModal({
                         />
                       </div>
                     </div>
-                    {errors.meetingUrl && 
+                    {errors.meetingUrl &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
                         {errors.meetingUrl}
@@ -1578,7 +1578,7 @@ export default function AddScheduleModal({
                     />
                   </div>
                 </div>
-                {errors.person_address && 
+                {errors.person_address &&
                   <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.person_address}
@@ -1604,7 +1604,7 @@ export default function AddScheduleModal({
                 aria-disabled={!selectedCalendarId}
                 className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
               />
-              {errors.description && 
+              {errors.description &&
                 <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                   <AlertCircle className='h-4 w-4' />
                   {errors.description}
@@ -1803,7 +1803,7 @@ export default function AddScheduleModal({
                   </>
                 ) : null}
               </div>
-              {errors.date && 
+              {errors.date &&
                 <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                   <AlertCircle className='h-4 w-4' />
                   {errors.date}
@@ -1924,7 +1924,7 @@ export default function AddScheduleModal({
             </DialogTitle>
           </div>
 
-          <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-5 pt-1">
+          <div className={`space-y-5 ${popOpen ? "overflow-hidden" : "overflow-y-auto"} max-h-[65vh] mb-0 px-5 pt-1`}>
 
             {/* Calendar selector */}
             <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
@@ -1971,7 +1971,7 @@ export default function AddScheduleModal({
                     </SelectContent>
                   </Select>
                 )}
-                {errors.calendarId && 
+                {errors.calendarId &&
                   <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.calendarId}
@@ -1996,7 +1996,7 @@ export default function AddScheduleModal({
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
                   disabled={!selectedCalendarId}
                 />
-                {errors.title && 
+                {errors.title &&
                   <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.title}
@@ -2048,7 +2048,7 @@ export default function AddScheduleModal({
                       <SelectItem value="In Person">{t('calendar.in_person')}</SelectItem>
                     </SelectContent>
                   </Select>
-                  {errors.location && 
+                  {errors.location &&
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.location}
@@ -2167,9 +2167,9 @@ export default function AddScheduleModal({
                               {t('calendar.errors.no_google_accounts', 'No Google Calendar accounts connected.')}
                             </div>
                             <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
-                                onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'google_meet' } })}
+                              onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'google_meet' } })}
                             >
-                                {t("software_integration.connect")} {t("integrations.google_meet.name")}
+                              {t("software_integration.connect")} {t("integrations.google_meet.name")}
                             </Button>
                           </div>
                         )}
@@ -2248,9 +2248,9 @@ export default function AddScheduleModal({
                                 {t('calendar.errors.no_outlook_accounts', 'No Outlook accounts connected.')}
                               </div>
                               <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
-                                  onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'teams' } })}
+                                onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'teams' } })}
                               >
-                                  {t("software_integration.connect")} {t("integrations.teams.name")}
+                                {t("software_integration.connect")} {t("integrations.teams.name")}
                               </Button>
                             </div>
                           )}
@@ -2338,7 +2338,7 @@ export default function AddScheduleModal({
                           />
                         </div>
                       </div>
-                      {errors.meetingUrl && 
+                      {errors.meetingUrl &&
                         <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                           <AlertCircle className='h-4 w-4' />
                           {errors.meetingUrl}
@@ -2371,7 +2371,7 @@ export default function AddScheduleModal({
                       />
                     </div>
                   </div>
-                  {errors.person_address && 
+                  {errors.person_address &&
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.person_address}
@@ -2397,7 +2397,7 @@ export default function AddScheduleModal({
                   aria-disabled={!selectedCalendarId}
                   className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
                 />
-                {errors.description && 
+                {errors.description &&
                   <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.description}
@@ -2441,7 +2441,7 @@ export default function AddScheduleModal({
                           </div>
                         </PopoverTrigger>
 
-                        <PopoverContent side="bottom" align="start" className="w-[300px] p-3 rounded-lg">
+                        <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
                           <div className="space-y-3">
                             <div className="text-xs font-medium mb-[6px]">{t('calendar.select_date_time')}</div>
                             <div className="grid grid-cols-1 gap-3">
@@ -2616,7 +2616,7 @@ export default function AddScheduleModal({
                     </div>
                   </div>
                 </div> */}
-                {errors.date && 
+                {errors.date &&
                   <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.date}

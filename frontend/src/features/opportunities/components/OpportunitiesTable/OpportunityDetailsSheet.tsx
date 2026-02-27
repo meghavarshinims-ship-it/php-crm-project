@@ -82,7 +82,10 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="sm:max-w-[450px] overflow-y-auto p-0 bg-white">
+            <SheetContent
+                className="sm:max-w-[450px] overflow-y-auto p-0 bg-white"
+                onOpenAutoFocus={(e) => e.preventDefault()}
+            >
                 <div className="p-6">
                     <SheetHeader className="flex flex-row items-center justify-between space-y-0 p-0 pb-6">
                         <SheetTitle className="text-2xl font-bold">{pipelineName || t("opportunity.add_opportunity.label_pipeline", "Pipeline")}</SheetTitle>

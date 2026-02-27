@@ -606,6 +606,7 @@ export function AddOpportunityDialog({
     }
 
     if (fieldKey === 'followers') {
+      const selectedOwnerId = watch('owner_id');
       return (
         <Controller
           control={form.control}
@@ -616,6 +617,7 @@ export function AddOpportunityDialog({
               value={value}
               onValueChange={onChange}
               placeholder={placeholder || t("contact.details.followers")}
+              excludeIds={selectedOwnerId ? [selectedOwnerId.toString()] : []}
             />
           )}
         />
