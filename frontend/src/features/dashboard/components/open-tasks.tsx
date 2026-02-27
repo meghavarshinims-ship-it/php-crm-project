@@ -162,7 +162,7 @@ export function OpenTasks({ filter }: OpenTasksProps) {
 
                 // Determine date color
                 const isToday = task.date === t("dashboard.today");
-                const dateColor = isToday ? 'text-[#EF4444]' : 'text-[#334155]';
+                const dateColor = isToday ? 'text-destructive' : 'text-[#334155]';
 
                 return (
                   <TableRow
