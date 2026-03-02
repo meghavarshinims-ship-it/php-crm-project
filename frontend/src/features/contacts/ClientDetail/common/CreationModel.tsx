@@ -725,15 +725,21 @@ export function TaskDatePicker({
     taskReq,
     setTaskReq,
     error,
-    onValid
+    onValid,
+    setPopOpen
 }: {
     taskReq: any
     setTaskReq: any
     error?: string
     onValid?: () => void
+    setPopOpen?: (open: boolean) => void
 }) {
     const today = new Date()
     const [open, setOpen] = useState(false)
+
+    useEffect(() => {
+        setPopOpen?.(open)
+    }, [open])
 
     const initialDate = taskReq.start_date ? new Date(taskReq.start_date) : undefined
 
@@ -905,6 +911,7 @@ type TimePickerProps = {
     disabled?: boolean
     startTimeForValidation?: string
     error?: string
+    setPopOpen?: (open: boolean) => void
 }
 
 export function TimePicker({
@@ -914,8 +921,13 @@ export function TimePicker({
     disabled,
     startTimeForValidation,
     error,
+    setPopOpen,
 }: TimePickerProps) {
     const [open, setOpen] = useState(false)
+
+    useEffect(() => {
+        setPopOpen?.(open)
+    }, [open])
     const [selectedHour, setSelectedHour] = useState("00")
     const [selectedMinute, setSelectedMinute] = useState("00")
     const popoverRef = useRef<HTMLDivElement>(null)
@@ -1158,6 +1170,8 @@ const TaskModel = ({
     })
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
+    const [popOpen, setPopOpen] = useState(false)
+    const [assignedToOpen, setAssignedToOpen] = useState(false)
     const [attachedFileData, setAttachedFileData] = useState([])
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
     const queryClient = useQueryClient()
@@ -1495,7 +1509,7 @@ const TaskModel = ({
     }
 
     return (
-        <div className="pt-0 pb-0 flex flex-col gap-4">
+        <div className={`pt-0 pb-0 flex flex-col gap-4 ${popOpen ? "overflow-hidden" : "overflow-y-auto"} max-h-[65vh] mb-0 px-1 pt-1`}>
             <div>
                 <p className="font-semibold text-sm rounded-lg mb-1">{t("contact.details.task_tab.assigned_to")} <span className="text-red-500">*</span></p>
                 <SearchableSelect
@@ -1515,6 +1529,11 @@ const TaskModel = ({
                         setTeamMemberSearch(value)
                         return []
                     }}
+                    open={assignedToOpen}
+                    onOpenChange={(val) => {
+                        setAssignedToOpen(val)
+                        setPopOpen(val)
+                    }}
                     searchResults={
                         teamMembersResponse?.data?.map((el) => ({
                             label: `${el.first_name ?? ""} ${el.last_name ?? ""}`.trim(),
@@ -1532,11 +1551,12 @@ const TaskModel = ({
                 )}
             </div>
             <div className="flex flex-col w-full gap-2 sm:flex-row sm:items-start">
-                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} error={errors.start_date} onValid={() => setFieldError('start_date')} />
+                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} error={errors.start_date} onValid={() => setFieldError('start_date')} setPopOpen={setPopOpen} />
                 <TimePicker
                     label={t("contact.details.task_tab.start_time")}
                     value={taskReq.slot.start_time}
                     error={errors.start_time}
+                    setPopOpen={setPopOpen}
                     onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
@@ -1559,6 +1579,7 @@ const TaskModel = ({
                     label={t("contact.details.task_tab.end_time")}
                     value={taskReq.slot.end_time}
                     error={errors.end_time}
+                    setPopOpen={setPopOpen}
                     // onChange={(time) =>
                     //     setTaskReq(prev => ({
                     //         ...prev,

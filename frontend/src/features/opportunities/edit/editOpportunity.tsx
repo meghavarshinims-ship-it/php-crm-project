@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { getConnectedAccounts } from '@/api/emailApi'
 import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
@@ -1655,11 +1657,11 @@ function ChatSection({
                           onClick={() => {
                             if (!isWhatsApp) {
                               setOpenTwilioPopup(true);
-                              } else {
-                                navigate({ to: `/${identifier}/integrations`, search: { highlight: 'whatsapp' } });
-                              }
-                            }}
-                          >
+                            } else {
+                              navigate({ to: `/${identifier}/integrations`, search: { highlight: 'whatsapp' } });
+                            }
+                          }}
+                        >
                           {t("contact.details.calls.connect_twilio")}
                         </Button>
                       </div>
@@ -1693,10 +1695,10 @@ function ChatSection({
                       <Button
                         variant='default'
                         className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                          onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'whatsapp' } })}
-                        >
-                          {t("contact.details.whatsapp_messanger.connect_whatsapp")}
-                        </Button>
+                        onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'whatsapp' } })}
+                      >
+                        {t("contact.details.whatsapp_messanger.connect_whatsapp")}
+                      </Button>
                     </div>
                   )}
               </>
@@ -1836,8 +1838,17 @@ function EmailHistory({
   searchEmailLogs,
   toEmail,
   setEmailLogsData,
-  // setShowCreationModel,
+  setShowCreationModel,
 }: EmailHistoryProps) {
+  const navigate = useNavigate()
+  const { identifier } = useParams({ strict: false })
+  const { data: fromEmailAccounts = [], isLoading } = useQuery({
+    queryKey: ['connected-account'],
+    queryFn: async () => {
+      const response = await getConnectedAccounts();
+      return response ?? [];
+    },
+  });
 
   // 🔥 Star handler using common component's interface
   const handleStar = async (id: any, isStarred: boolean | number) => {
@@ -1884,27 +1895,50 @@ function EmailHistory({
     const { t } = useTranslation();
 
     return (
-      <div>
-        {showCreationModel && (
-          <CreationModel
-            mode={editOpportunityActiveTab}
-            refreshData={refreshData}
-            profileData={toEmail}
-          />
+      <div className="flex flex-col py-12">
+        {isLoading ? (
+          <div></div>
+        ) : fromEmailAccounts.some((acc: any) => acc.isActive > 0) ? (
+          <div>
+            {showCreationModel && (
+              <CreationModel
+                mode={editOpportunityActiveTab}
+                refreshData={refreshData}
+                profileData={toEmail}
+              />
+            )}
+            <div className='rounded-xl p-4 text-center text-sm text-gray-500'>
+              {!showCreationModel && (
+                <EmptyCardState
+                  imageSrc={EmptyNoEmail}
+                  title={t("opportunity.email.clear_inbox")}
+                  description={t("opportunity.email.no_email_message")}
+                  primaryButton={{
+                    label: t("contact.details.email_tab.compose_button"),
+                    onClick: () => setShowCreationModel(!showCreationModel),
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4 items-center">
+            <img src={EmptyNoEmail} alt="Image" />
+            <p className="text-gray-500 text-center text-sm">{t("software_integration.gmail_outlook.emails_not_configured")}</p>
+            <div className="flex gap-3 flex-wrap">
+              <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'gmail' } })}
+              >
+                {t("software_integration.connect")} {t("software_integration.gmail_outlook.name")}
+              </Button>
+              <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'outlook' } })}
+              >
+                {t("software_integration.connect")} {t("software_integration.gmail_outlook.outlook_title")}
+              </Button>
+            </div>
+          </div>
         )}
-        <div className='rounded-xl p-4 text-center text-sm text-gray-500'>
-          {!showCreationModel && (
-            <EmptyCardState
-              imageSrc={EmptyNoEmail}
-              title={t("opportunity.email.clear_inbox")}
-              description={t("opportunity.email.no_email_message")}
-            // primaryButton={{
-            //   label: 'Compose',
-            //   onClick: () => setShowCreationModel(!showCreationModel),
-            // }}
-            />
-          )}
-        </div>
       </div>
     )
   }
@@ -2790,6 +2824,13 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 onValueChange={(val) => {
                   controllerField.onChange(val)
                   form.setValue('owner_id', val)
+
+                  // Remove the new owner from followers if they are selected as a follower
+                  const currentFollowers = form.getValues('followers') ?? []
+                  const updatedFollowers = currentFollowers.filter((f: any) => f.toString() !== val?.toString())
+                  if (updatedFollowers.length !== currentFollowers.length) {
+                    form.setValue('followers', updatedFollowers)
+                  }
                 }}
                 placeholder={fieldPlaceholder}
                 errorMessage={fieldState.error?.message}
@@ -2801,6 +2842,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
 
     if (field.key === 'followers') {
+      const selectedOwnerId = form.watch('owner_id')
       return (
         <Controller
           key={field.id}
@@ -2816,6 +2858,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               className="bg-white"
               placeholder={fieldPlaceholder}
+              excludeIds={selectedOwnerId ? [selectedOwnerId.toString()] : []}
             />
           )}
         />
@@ -3226,6 +3269,31 @@ const EditOpportunities = ({ }) => {
     (state) => state.twilioConnectionStatus
   )
   const { i18n, t } = useTranslation();
+
+  const { data: fromEmailAccounts = [] } = useQuery({
+    queryKey: ['connected-account'],
+    queryFn: async () => {
+      const response = await getConnectedAccounts();
+      return response ?? [];
+    },
+  });
+
+  const hasData = (tab: TabKey): boolean => {
+    switch (tab) {
+      case 'notes':
+        return notesData.length > 0;
+      case 'tasks':
+        return Object.keys(taskData).length > 0;
+      case 'calls':
+        return callLogsData.length > 0;
+      case 'text':
+        return messageLogsData.length > 0;
+      case 'email':
+        return Object.keys(emailLogsData).length > 0;
+      default:
+        return false;
+    }
+  };
 
   const refreshData = () => setReloadFlag((prev) => prev + 1)
 
@@ -3868,28 +3936,30 @@ const EditOpportunities = ({ }) => {
                 <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
                 {/* )} */}
               </div>
-              {!showCreationModel ? (
-                <Button
-                  className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                  onClick={() => setShowCreationModel(true)}
-                >
-                  <Mail className='h-5 w-5' />
-                  {t("opportunity.email.compose")}
-                </Button>
-              ) : (
-                <Button
-                  className='border-[1.5px] border-gray-400 px-6'
-                  variant='outline'
-                  onClick={() => setShowCreationModel(false)}
-                >
-                  <XCircle className='h-4 w-4 text-black-500' />
-                  {t("common.discard")}
-                </Button>
+              {(hasData('email') || showCreationModel) && fromEmailAccounts.some((acc: any) => acc.isActive > 0) && (
+                !showCreationModel ? (
+                  <Button
+                    className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                    onClick={() => setShowCreationModel(true)}
+                  >
+                    <Mail className='h-5 w-5' />
+                    {t("opportunity.email.compose")}
+                  </Button>
+                ) : (
+                  <Button
+                    className='border-[1.5px] border-gray-400 px-6'
+                    variant='outline'
+                    onClick={() => setShowCreationModel(false)}
+                  >
+                    <XCircle className='h-4 w-4 text-black-500' />
+                    {t("common.discard")}
+                  </Button>
+                )
               )}
             </div>
             <div className='flex-1 pr-1'>
               <div className='flex flex-col gap-4'>
-                <div className='mt-3 max-h-full space-y-6 rounded-xl px-1'>
+                <div className=' max-h-full space-y-6 rounded-xl px-1'>
                   <EmailHistory
                     groupedEmails={emailLogsData}
                     onDelete={(id) => setDeleteMailId(id)}

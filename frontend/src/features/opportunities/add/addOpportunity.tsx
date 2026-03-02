@@ -124,7 +124,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                 }}
                 placeholder={placeholder}
                 //inputClass={`flex h-[37px] min-h-[36px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 !w-full ${fieldState.error ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/20 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
-                inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${fieldState.error ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                inputClass={`flex items-center ${disabled ? 'opacity-50' : ''} border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${fieldState.error ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                 containerClass='!w-full'
                 disabled={disabled}
               />

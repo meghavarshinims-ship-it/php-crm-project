@@ -644,6 +644,11 @@
     "placeholder_address": "Introduzir Morada",
     " price_range": "Intervalo de Preços",
     "placeholder_price_range": "Selecionar Intervalo de Preços",
+    "missing_contact_id": "ID de contato ausente. Atualize a página e tente novamente",
+    "failed_to_upload_profile_picture": "Não foi possível carregar a foto de perfil",
+    "failed_to_remove_profile_picture": "Falha ao remover a foto do perfil",
+    "profile_picture_updated_successfully": "Foto do perfil atualizada com sucesso",
+    "profile_picture_removed_successfully": "Foto do perfil removida com sucesso",
     "secondary_contact": "Contacto Secundário",
     "relationship": "Relação",
     "placeholder_relationship": "Selecionar Relação",
@@ -896,7 +901,7 @@
         "enter_title": "Introduzir Título",
         "description": "Descrição",
         "enter_description": "Introduzir Descrição",
-        "no_employees_found":"Nenhum funcionário encontrado"
+        "no_employees_found": "Nenhum funcionário encontrado"
       },
       "docs_tab": {
         "no_file_title": "Nenhum ficheiro encontrado",

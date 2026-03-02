@@ -551,6 +551,11 @@
     "sync_shopify": "Sincronizar desde Shopify",
     "shopify_sync_success": "Contactos sincronizados desde Shopify exitosamente",
     "shopify_sync_failed": "Error al sincronizar contactos desde Shopify",
+    "missing_contact_id": "Falta el ID de contacto, actualice y vuelva a intentarlo",
+    "failed_to_upload_profile_picture": "No se pudo cargar la foto de perfil",
+    "failed_to_remove_profile_picture": "No se pudo eliminar la foto de perfil",
+    "profile_picture_updated_successfully": "Imagen de perfil actualizada exitosamente",
+    "profile_picture_removed_successfully": "Imagen de perfil eliminada exitosamente",
     "bulk_actions": "Acciones en masa",
     "filters": "Filtros",
     "advanced_filters": "Filtro avanzado",
@@ -792,7 +797,7 @@
         "enter_title": "Ingresar Título",
         "description": "Descripción",
         "enter_description": "Ingresar Descripción",
-        "no_employees_found":"No se encontraron empleados"
+        "no_employees_found": "No se encontraron empleados"
       },
       "docs_tab": {
         "no_file_title": "No se encontraron archivos",

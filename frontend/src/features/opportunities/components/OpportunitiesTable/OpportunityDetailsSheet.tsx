@@ -11,10 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useState, useEffect } from 'react';
-import { getOpportunityStages } from '@/api/Opportunity';
+import { getOpportunityStages, getOpportunityById } from '@/api/Opportunity';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore';
+import { formatPhoneNumber } from '@/utils/numberFormat';
 import { Loader2 } from 'lucide-react';
 
 interface OpportunityDetailsSheetProps {
@@ -36,28 +37,40 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
     const [stages, setStages] = useState<any[]>([]);
     const [loadingStages, setLoadingStages] = useState(false);
     const [pipelineName, setPipelineName] = useState<string>("");
+    const [detailedOpportunity, setDetailedOpportunity] = useState<any>(null);
+
+    const displayOpp = detailedOpportunity || opportunity;
 
     const handleViewActivityLog = () => {
         setEditOpportunityActiveTab('notes');
-        const contactId = opportunity.contact_id || opportunity.contact?.id;
+        const contactId = displayOpp.contact_id || displayOpp.contact?.id;
         navigate({
-            to: `/${identifier}/opportunities/edit/opportunity?id=${opportunity.id}&contact_id=${contactId}&tab=opportunity details`
+            to: `/${identifier}/opportunities/edit/opportunity?id=${displayOpp.id}&contact_id=${contactId}&tab=opportunity details`
         });
     };
 
     useEffect(() => {
         const fetchStagesAndPipeline = async () => {
-            if (opportunity?.pipline_id) {
+            if (opportunity?.id) {
                 setLoadingStages(true);
                 try {
-                    const [stagesData, pipelineData] = await Promise.all([
-                        getOpportunityStages(opportunity.pipline_id, 'all', i18n.language),
-                        axios.get(`/piplines/${opportunity.pipline_id}`).then(res => res.data.data)
-                    ]);
-                    setStages(stagesData);
-                    setPipelineName(pipelineData?.name || "");
+                    const promises: any[] = [getOpportunityById(opportunity.id)];
+
+                    if (opportunity.pipline_id) {
+                        promises.push(getOpportunityStages(opportunity.pipline_id, 'all', i18n.language));
+                        promises.push(axios.get(`/piplines/${opportunity.pipline_id}`).then(res => res.data.data));
+                    }
+
+                    const [fullOpp, stagesData, pipelineData] = await Promise.all(promises);
+
+                    if (fullOpp) {
+                        setDetailedOpportunity(fullOpp);
+                    }
+
+                    if (stagesData) setStages(stagesData);
+                    if (pipelineData) setPipelineName(pipelineData?.name || "");
                 } catch (error) {
-                    console.error("Failed to fetch stages or pipeline", error);
+                    console.error("Failed to fetch opportunity details, stages or pipeline", error);
                 } finally {
                     setLoadingStages(false);
                 }
@@ -69,16 +82,18 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
 
         if (open && opportunity) {
             fetchStagesAndPipeline();
+        } else if (!open) {
+            setDetailedOpportunity(null);
         }
-    }, [open, opportunity, i18n.language]);
+    }, [open, opportunity?.id, opportunity?.pipline_id, i18n.language]);
 
-    if (!opportunity) return null;
+    if (!displayOpp) return null;
 
     // Logic to determine active stage index
-    const currentStageId = opportunity.opportunityStage?.id;
+    const currentStageId = displayOpp.opportunityStage?.id;
     const activeIndex = stages.findIndex(s => s.id === currentStageId);
 
-    const ownerName = opportunity.owner ? `${opportunity.owner.first_name} ${opportunity.owner.last_name || ''}`.trim() : "Rafix";
+    const ownerName = displayOpp.owner ? `${displayOpp.owner.first_name} ${displayOpp.owner.last_name || ''}`.trim() : t("common.na", "N/A");
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
@@ -132,23 +147,40 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_name", "Contact Name")}</Label>
                                     <Input
-                                        value={opportunity.contact_name || (opportunity.contact ? `${opportunity.contact.first_name} ${opportunity.contact.last_name || ''}`.trim() : t("common.na", "N/A"))}
+                                        value={displayOpp.contact_name || (displayOpp.contact ? `${displayOpp.contact.first_name} ${displayOpp.contact.last_name || ''}`.trim() : t("common.na", "N/A"))}
                                         readOnly
                                         className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
                                 </div>
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_primary_phone_no", "Contact Number")}</Label>
-                                    <Input
-                                        value={opportunity.phone_no || opportunity.contact?.phone_no || t("common.na", "N/A")}
-                                        readOnly
-                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
-                                    />
+                                    {(() => {
+                                        const phone = displayOpp.phone_no || displayOpp.contact?.phone_no;
+
+                                        if (!phone || phone === "N/A") {
+                                            return (
+                                                <Input
+                                                    value={t("common.na", "N/A")}
+                                                    readOnly
+                                                    className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                                />
+                                            );
+                                        }
+
+                                        const phoneNumber = phone.replace(/\s+/g, "");
+                                        return (
+                                            <Input
+                                                value={formatPhoneNumber(phoneNumber)}
+                                                readOnly
+                                                className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                            />
+                                        );
+                                    })()}
                                 </div>
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("common.email", "Email")}</Label>
                                     <Input
-                                        value={opportunity.email || opportunity.contact?.email || t("common.na", "N/A")}
+                                        value={displayOpp.email || displayOpp.contact?.email || t("common.na", "N/A")}
                                         readOnly
                                         className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
@@ -163,7 +195,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.opportunity_name", "Opportunity Name")}</Label>
                                     <Input
-                                        value={opportunity.opportunity_name || t("common.na", "N/A")}
+                                        value={displayOpp.opportunity_name || t("common.na", "N/A")}
                                         readOnly
                                         className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
@@ -171,7 +203,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_stage", "Stage")}</Label>
                                     <Input
-                                        value={opportunity.opportunityStage?.name || t("common.na", "N/A")}
+                                        value={displayOpp.opportunityStage?.name || t("common.na", "N/A")}
                                         readOnly
                                         className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
@@ -179,7 +211,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_status", "Status")}</Label>
                                     <Input
-                                        value={opportunity.opportunityStatus?.status || t("dashboard.table.open", "Open")}
+                                        value={displayOpp.opportunityStatus?.status || t("dashboard.table.open", "Open")}
                                         readOnly
                                         className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
@@ -187,7 +219,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_opportunity_amount", "Opportunity Value")}</Label>
                                     <Input
-                                        value={`$${Number(opportunity.opportunity_value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                                        value={`$${Number(displayOpp.opportunity_value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                                         readOnly
                                         className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
@@ -203,7 +235,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_followers", "Followers")}</Label>
                                     <Input
-                                        value={opportunity.followers?.map((f: any) => f.name).join(', ') || "Wilson Press"}
+                                        value={displayOpp.followers?.map((f: any) => (typeof f === 'string' ? f : (f.name || `${f.first_name || ''} ${f.last_name || ''}`.trim()))).filter(Boolean).join(', ') || t("common.na", "N/A")}
                                         readOnly
                                         className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />
@@ -211,7 +243,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                 <div className="space-y-1">
                                     <Label className="text-xs text-gray-500">{t("contact.details.business_name", "Business Name")}</Label>
                                     <Input
-                                        value={opportunity.business_name || t("common.na", "N/A")}
+                                        value={displayOpp.business_name || t("common.na", "N/A")}
                                         readOnly
                                         className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     />

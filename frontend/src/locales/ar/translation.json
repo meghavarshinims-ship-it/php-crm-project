@@ -663,6 +663,11 @@
     "placeholder_address": "أدخل العنوان",
     "price_range": "نطاق السعر",
     "placeholder_price_range": "اختر نطاق السعر",
+    "missing_contact_id": "رقم الاتصال مفقود، يرجى تحديث الصفحة والمحاولة مرة أخرى",
+    "failed_to_upload_profile_picture": "فشل تحميل صورة الملف الشخصي",
+    "failed_to_remove_profile_picture": "فشل في إزالة صورة الملف الشخصي",
+    "profile_picture_updated_successfully": "تم تحديث الصورة الشخصية بنجاح",
+    "profile_picture_removed_successfully": "تمت إزالة الصورة الشخصية بنجاح",
     "secondary_contact": "جهة الاتصال الثانوية",
     "relationship": "العلاقة",
     "placeholder_relationship": "اختر العلاقة",
@@ -897,7 +902,7 @@
         "enter_title": "أدخل العنوان",
         "description": "الوصف",
         "enter_description": "أدخل الوصف",
-        "no_employees_found":"لم يتم العثور على موظفين"
+        "no_employees_found": "لم يتم العثور على موظفين"
       },
       "docs_tab": {
         "no_file_title": "لا يوجد ملفات",

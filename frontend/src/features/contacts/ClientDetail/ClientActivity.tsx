@@ -313,7 +313,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
   return (
     <Card className='w-full h-1/2 overflow-y-auto border-[#E2E4E9] px-0 pb-4 pt-0 shadow-none block'>
       <CardContent className='px-4'>
-        <div className='sticky top-0 z-1 bg-white py-4 flex items-center justify-between'>
+        <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <img src={calendar} alt='' />
             <CardTitle>{t("common.appointments")}</CardTitle>
@@ -511,7 +511,7 @@ function TasksCards({ contactId }: { contactId: number }) {
   return (
     <Card className='w-full h-1/2 overflow-y-auto border-[#E2E4E9] px-0 pb-4 pt-0 shadow-none block'>
       <CardContent className='px-4'>
-        <div className='sticky top-0 z-1 bg-white py-4 flex items-center justify-between'>
+        <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <img src="/images/ClientInfoIcons/task.svg" alt='' className="w-4 h-4" />
             <CardTitle>{t("common.tasks", "Tasks")}</CardTitle>
@@ -759,11 +759,11 @@ function RecentActivities({ contactId }: { contactId: number }) {
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='text-lg font-medium sticky top-0 z-1 bg-white py-4'>{t("contact.details.activities.heading")}</h2>
+        <h2 className='text-sm md:text-[16px] 2xl:text-lg font-medium sticky top-0 z-1 bg-white pt-3 pb-1'>{t("contact.details.activities.heading")}</h2>
         <div className='sticky top-10 space-y-6 overflow-y-auto'>
           {Object.entries(groupedActivities).map(([date, events]: any) => (
             <div key={date}>
-              <p className='mb-4 text-sm text-[#455DE4]'>{date}</p>
+              <p className='mb-4 text-xs 2xl:text-sm text-[#455DE4]'>{date}</p>
               <div
                 className='relative space-y-6'
                 style={{
@@ -788,7 +788,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
                       <p className='text-muted-foreground text-xs'>
                         {date} {event.time}
                       </p>
-                      <p className='text-sm font-medium'>{event.message}</p>
+                      <p className='text-xs 2xl:text-sm font-medium'>{event.message}</p>
                     </div>
                   </div>
                 ))}

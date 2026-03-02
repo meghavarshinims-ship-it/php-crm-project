@@ -47,7 +47,7 @@ export default function AuthLayout({ children }: Props) {
       <Helmet>
         <title>{company?.company_name || "Arches CRM"}</title>
       </Helmet>
-      <div className={`flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen ${isSignup ? 'overflow-y-auto scrollbar-hide' : ''}`}>
+      <div className={`flex w-full flex-col px-6 py-6 sm:px-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen ${isSignup ? 'overflow-y-auto scrollbar-hide' : ''}`}>
         {company?.logo && <img src={company?.logo} alt="Logo" className="w-[150px] sm:w-[200px] mb-4" />}
         {children}
       </div>

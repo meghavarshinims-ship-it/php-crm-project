@@ -86,7 +86,7 @@ import {
     useUpdateEmailLog,
     useInvalidateContactQueries,
 } from "@/hooks/queries/useContactQueries";
-import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query"
+import { useQueryClient, useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { DocumentViewer } from "@/components/DocumentViewer"
 import i18next, { t } from "i18next"
 import { formatPhoneNumber } from "@/utils/numberFormat"
@@ -1329,15 +1329,15 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
         }
     }
 
-    // const { data: fromEmailAccounts = [], isLoading } = useQuery({
-    //     queryKey: ['connected-account'],
-    //     queryFn: async () => {
-    //         const response = await getConnectedAccounts();
-    //         return response?.data ?? [];
-    //     },
-    // });
-    // const navigate = useNavigate()
-    // const { identifier } = useParams({ strict: false })
+    const { data: fromEmailAccounts = [], isLoading } = useQuery({
+        queryKey: ['connected-account'],
+        queryFn: async () => {
+            const response = await getConnectedAccounts();
+            return response ?? [];
+        },
+    });
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
 
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
@@ -1346,7 +1346,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     if (isEmpty) {
         return (
             <div className="flex flex-col py-12">
-                <div>
+                {/* <div>
                     {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
                     {!showCreationModel && (
                         <div className="text-center">
@@ -1358,10 +1358,10 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                             />
                         </div>
                     )}
-                </div>
-                {/* {isLoading ? (
+                </div> */}
+                {isLoading ? (
                     <div></div>
-                ) : fromEmailAccounts.length > 0 ? (
+                ) : fromEmailAccounts.some((acc: any) => acc.isActive > 0) ? (
                     // Show compose empty inbox UI
                     <div>
                         {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
@@ -1380,7 +1380,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                     // Show connect gmail/outlook UI
                     <div className="flex flex-col gap-4 items-center">
                         <img src={EmptyNoEmail} alt="Image" />
-                        <p className="text-gray-500">Emails are not configured. Could you please connect your email accounts</p>
+                        <p className="text-gray-500 text-center">{t("software_integration.gmail_outlook.emails_not_configured")}</p>
                         <div className="flex gap-3 flex-wrap">
                             <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
                                 onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'gmail' } })}
@@ -1394,7 +1394,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                             </Button>
                         </div>
                     </div>
-                )} */}
+                )}
             </div>
         )
     }
@@ -1589,6 +1589,7 @@ import { getOpportunityByPage } from '@/api/Opportunity';
 import { Opportunity } from '@/types/opportunities';
 import { PhoneCallPopup } from "./dialogs/PhoneCallPopup"
 import { AddOpportunityDialog } from "@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog"
+import { getConnectedAccounts } from "@/api/emailApi"
 
 function transformOpportunities(rawOpps: Opportunity[]) {
     const sorted = [...rawOpps].sort(
@@ -1634,7 +1635,7 @@ function OpportunityCard({ item, onClick }: { item: Opportunity, onClick?: () =>
             className="border border-[#E2E4E9] rounded-xl p-4 flex flex-col gap-2 shadow-sm mb-4 bg-white cursor-pointer hover:border-blue-400 transition-colors"
         >
             <div className="flex justify-between items-center">
-                <h5 className="font-bold text-sm text-[#101828] flex gap-2 items-center">
+                <h5 className="font-semibold text-sm text-[#101828] flex gap-2 items-center">
                     {item.opportunity_name}
                     <Tooltip>
                         <TooltipTrigger asChild>
@@ -1660,11 +1661,11 @@ function OpportunityCard({ item, onClick }: { item: Opportunity, onClick?: () =>
             <div className="flex justify-between items-center mt-1 text-[11px]">
                 <div className="flex gap-1 items-center">
                     <span className="text-[#667085]">{t("opportunity.add_opportunity.label_owner", "Opportunity Owner")}:</span>
-                    <span className="font-bold text-[#101828]">{ownerName}</span>
+                    <span className="font-semibold">{ownerName}</span>
                 </div>
                 <div className="flex gap-1 items-center">
                     <span className="text-[#667085]">{t("opportunity.add_opportunity.label_opportunity_amount", "Opportunity Value")}:</span>
-                    <span className="font-bold text-[#101828]">${item.opportunity_value || '0'}</span>
+                    <span className="font-semibold">${item.opportunity_value || '0'}</span>
                 </div>
             </div>
         </div>

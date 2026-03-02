@@ -293,7 +293,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             setProfileData({ name: fullName, profileUrl });
         }
 
-      
+
 
         // Populate custom_fields from contact data
         const customFieldsData: Record<string, any> = {};
@@ -510,15 +510,28 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const allowedTypes = ["image/jpeg", "image/png"];
+        // ✅ Allowed types
+        const allowedTypes = ['image/jpeg', 'image/png']
         if (!allowedTypes.includes(file.type)) {
-            toast.error('Only JPG or PNG files are allowed', { duration: 3000 });
-            return;
+            toast.error(t('product_list.validation.image_type') || 'Only JPG or PNG files are allowed.', {
+                duration: 3000,
+            })
+            e.target.value = ''
+            return
+        }
+
+        // ✅ Max size 2MB
+        if (file.size > 2 * 1024 * 1024) {
+            toast.error(t('bussiness_profile.logo_upload_size') || 'Image size must be under 2MB.', {
+                duration: 3000,
+            })
+            e.target.value = ''
+            return
         }
 
         const normalizedContactId = Number(contactId);
         if (!normalizedContactId) {
-            toast.error('Missing contact id, please refresh and try again', { duration: 3000 });
+            toast.error(t('contact.missing_contact_id') || 'Missing contact id, please refresh and try again', { duration: 3000 });
             return;
         }
 
@@ -527,15 +540,37 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             {
                 onSuccess: async (_) => {
                     await queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
-                    toast.success('Profile picture updated successfully', { duration: 3000 });
+                    toast.success(t('contact.profile_picture_updated_successfully') || 'Profile picture updated successfully', { duration: 3000 });
                     queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
                 },
                 onError: (error: any) => {
-                    toast.error('Failed to upload profile picture', { duration: 3000 });
+                    toast.error(t('contact.failed_to_upload_profile_picture') || 'Failed to upload profile picture', { duration: 3000 });
                     console.error("Upload failed:", error.response?.data || error.message);
+                }
+            }
+        );
+    };
+
+    const handleProfileRemove = async () => {
+        const normalizedContactId = Number(contactId);
+        if (!normalizedContactId) {
+            toast.error(t('contact.missing_contact_id') || 'Missing contact id, please refresh and try again', { duration: 3000 });
+            return;
+        }
+
+        updateProfilePictureMutation.mutate(
+            { contactId: normalizedContactId, data: { file: null, type: "Remove" } },
+            {
+                onSuccess: async (_) => {
+                    await queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
+                    toast.success(t('contact.profile_picture_removed_successfully') || 'Profile picture removed successfully', { duration: 3000 });
+                },
+                onError: (error: any) => {
+                    toast.error(t('contact.failed_to_remove_profile_picture') || 'Failed to remove profile picture', { duration: 3000 });
+                    console.error("Removal failed:", error.response?.data || error.message);
                 }
             }
         );
@@ -1104,6 +1139,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 collapsedAll={collapsedAll}
                 setCollapsedAll={setCollapsedAll}
                 onProfileUpload={handleProfileUpload}
+                onProfileRemove={handleProfileRemove}
                 isUploading={updateProfilePictureMutation.isPending}
             />
 

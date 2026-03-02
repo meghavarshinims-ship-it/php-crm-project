@@ -652,6 +652,11 @@
     "placeholder_address": "Entrer l'adresse",
     "price_range": "Tranche de prix",
     "placeholder_price_range": "Sélectionner la tranche de prix",
+    "missing_contact_id": "Identifiant de contact manquant, veuillez actualiser la page et réessayer",
+    "failed_to_upload_profile_picture": "Impossible de télécharger la photo de profil",
+    "failed_to_remove_profile_picture": "Impossible de supprimer la photo de profil",
+    "profile_picture_updated_successfully": "Photo de profil mise à jour avec succès",
+    "profile_picture_removed_successfully": "Photo de profil supprimée avec succès",
     "secondary_contact": "Contact secondaire",
     "relationship": "Relation",
     "placeholder_relationship": "Sélectionner la relation",
@@ -891,7 +896,7 @@
         "enter_title": "Entrer le Titre",
         "description": "Description",
         "enter_description": "Entrer la Description",
-        "no_employees_found":"Aucun employé trouvé"
+        "no_employees_found": "Aucun employé trouvé"
       },
       "docs_tab": {
         "no_file_title": "Aucun fichier trouvé",

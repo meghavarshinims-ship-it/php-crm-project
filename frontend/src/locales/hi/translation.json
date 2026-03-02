@@ -669,6 +669,11 @@
     "placeholder_address": "पता दर्ज करें",
     "price_range": "मूल्य सीमा",
     "placeholder_price_range": "मूल्य सीमा चुनें",
+    "missing_contact_id": "संपर्क आईडी उपलब्ध नहीं है, कृपया पेज को रीफ़्रेश करके पुनः प्रयास करें।",
+    "failed_to_upload_profile_picture": "प्रोफ़ाइल चित्र अपलोड करने में विफल",
+    "failed_to_remove_profile_picture": "प्रोफ़ाइल चित्र हटाने में विफल",
+    "profile_picture_updated_successfully": "प्रोफ़ाइल चित्र सफलतापूर्वक अपडेट किया गया",
+    "profile_picture_removed_successfully": "प्रोफ़ाइल चित्र सफलतापूर्वक हटा दिया गया",
     "secondary_contact": "द्वितीयक संपर्क",
     "relationship": "रिश्ता",
     "placeholder_relationship": "रिश्ता चुनें",
@@ -909,7 +914,7 @@
         "enter_title": "शीर्षक दर्ज करें",
         "description": "विवरण दर्ज करें",
         "enter_description": "विवरण दर्ज करें",
-        "no_employees_found":"कोई कर्मचारी नहीं मिला"
+        "no_employees_found": "कोई कर्मचारी नहीं मिला"
       },
       "docs_tab": {
         "no_file_title": "कोई फाइल नहीं मिली",

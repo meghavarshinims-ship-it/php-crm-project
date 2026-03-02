@@ -60,7 +60,7 @@ export const IconsRow: React.FC<IconsRowProps> = ({
                             <TooltipTrigger asChild>
                                 <div
                                     className="brounded-md cursor-pointer flex justify-center items-center"
-                                    style={{ width: '60px', height: '60px' }}
+                                    style={{ width: '40px', height: '60px' }}
                                     onClick={() => {
                                         switch (Icon) {
                                             case MessageSquareMore:
