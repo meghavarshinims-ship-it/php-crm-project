@@ -780,7 +780,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             placeholder={fieldPlaceholder}
                             errorMessage={error?.message}
                             required={isRequired}
-                            hideLabel={true}
+                            hideLabel={false}
                         />
                     )}
                 />
@@ -816,7 +816,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             className="bg-white"
                             errorMessage={error?.message}
                             required={isRequired}
-                            hideLabel={true}
+                            hideLabel={false}
                         />
                     )}
                 />
