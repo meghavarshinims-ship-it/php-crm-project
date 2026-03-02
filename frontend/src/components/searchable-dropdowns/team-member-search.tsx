@@ -149,7 +149,8 @@ export const TeamMemberSearch = ({
         disabled={disabled}
         placeholder={placeholder}
         searchPlaceholder={t('common.search')}
-        emptyMessage={t('common.no_team_member_found')}
+        //emptyMessage={t('common.no_team_member_found')}
+        emptyMessage={value && teamMemberSearch ? "No data found" : t('common.no_team_member_found')}
         className={cn('w-full', errorMessage && 'border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30')}
         onSearch={async (searchValue) => {
           setTeamMemberSearch(searchValue)
