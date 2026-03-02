@@ -576,6 +576,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/auth/logout-all', [AuthController::class, 'logoutAll']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::get('/auth/check', [AuthController::class, 'check']);
         Route::post('/auth/refresh-token', [AuthController::class, 'refreshToken']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
         // Route::get('/dashboard', [\App\Http\Controllers\Api\DashboardController::class, 'index']);
@@ -910,9 +911,9 @@ Route::prefix('v1')->group(function () {
         Route::delete("note-attachments/{note}", [NoteAttachmentsController::class, "removeAttachments"]);
 
 
+        Route::delete('tasks/delete-by-contact', [TasksController::class, "deleteByContact"]);
         Route::apiResource("tasks", TasksController::class)->except(['update']);
         Route::post("tasks/{task}", [TasksController::class, "update"]);
-
 
         // Add Task Attachments
         //----------------------------------
