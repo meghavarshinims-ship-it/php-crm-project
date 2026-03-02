@@ -497,15 +497,24 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     form.setValue('phone_no', '')
                     form.setValue('custom_fields.primaryEmail' as any, '')
                     form.setValue('custom_fields.phone_no' as any, '')
+                    setFormDataVal((prev: any) => ({
+                      ...prev,
+                      mobile_no: '',
+                    }))
                     return;
                   }
                   try {
                     const contact = await getContactById(parseInt(value, 10))
                     form.setValue('email', contact.email || '')
                     form.setValue('phone_no', contact.phone_no || '')
-                    // Also update the fields in custom_fields if they exist
                     form.setValue('custom_fields.primaryEmail' as any, contact.email || '')
                     form.setValue('custom_fields.phone_no' as any, contact.phone_no || '')
+
+                    setFormDataVal((prev: any) => ({
+                      ...prev,
+                      mobile_no: contact.phone_no || '',
+                    }))
+                    clearError('mobile_no')
                   } catch (error) {
                     console.error('Failed to fill contact details', error)
                   }
