@@ -98,10 +98,9 @@ function apiResponse($code, $message, $data = [], $customMeta = [])
 function getAuditTitle($audit)
 {
     $classBaseName = class_basename($audit->auditable_type);
-    // Only prettify the label for CalendarAppointment; keep other classes unchanged
-    $classLabel = $classBaseName;
+    // $classLabel = $classBaseName;
     if ($classBaseName === class_basename(CalendarAppointment::class)) {
-        $classLabel = \Illuminate\Support\Str::headline($classBaseName);
+        $classBaseName = \Illuminate\Support\Str::headline($classBaseName);
     }
     $modified = $audit->getModified(); // ['field' => ['old' => ..., 'new' => ...]]
 
@@ -111,7 +110,7 @@ function getAuditTitle($audit)
         } elseif ($classBaseName === class_basename(EmailLog::class)) {
             return "Email Sent";
         } else {
-            return 'New ' . $classLabel . ' Added';
+            return 'New ' . $classBaseName . ' Added';
         }
     }
 
@@ -215,11 +214,11 @@ function getAuditTitle($audit)
             return is_string($msg) ? $msg : 'Item removed';
         }
 
-        return $classLabel . ' Removed';
+        return $classBaseName  . ' Removed';
     }
 
     if ($audit->event === 'deleted') {
-        return $classLabel . ' Deleted';
+        return $classBaseName  . ' Deleted';
     }
 
     return ucfirst($audit->event);
