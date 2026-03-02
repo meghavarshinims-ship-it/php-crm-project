@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from "react-i18next";
 import { FormField, FormControl, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -67,7 +67,7 @@ export const FormInput: React.FC<FormInputProps> = ({
                             {...field}
                             // maxLength={50}
                             value={typeof field.value === "string" ? field.value : ""}
-                            className={`w-full ${error ? "border-destructive focus:border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
+                            className={`w-full`}
                             // onChange={(e) => {
                             //     field.onChange(e);
                             //     onChangeFn?.();
@@ -106,13 +106,15 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     label,
     placeholder,
     onCountryCodeChange,
+    onIsoChange,
+    onChangeOverride,
+    validatorError,
+    lastCountry,
+    validatorKey,
+    setLastCountry,
+    clearError,
     defaultCountry = 'in'
 }) => {
-    // Default country is set to 'in' by default
-    useEffect(() => {
-        // onCountryCodeChange can still be used if needed, but we remove the automatic detection
-    }, [onCountryCodeChange]);
-
     return (
         <FormField
             control={control}
@@ -124,34 +126,50 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                     <FormItem>
                         <FormLabel>{label}</FormLabel>
                         <FormControl>
-                            <PhoneInput
-                                country={defaultCountry}
-                                enableSearch
-                                inputProps={{
-                                    name,
-                                    //required: true,
-                                    placeholder,
-                                    autoFocus: false,
-                                }}
-                                inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
-                                containerClass="w-full"
-                                value={typeof value === "string" ? value : ""}
-                                onChange={(value, data) => {
-                                    // When clearing the phone number, also clear the country code
-                                    if (value === "") {
-                                        onChange("");
-                                        if (onCountryCodeChange) {
-                                            onCountryCodeChange("");
+                            <div className="flex flex-col gap-1 w-full relative">
+                                <PhoneInput
+                                    country={defaultCountry}
+                                    enableSearch
+                                    inputProps={{
+                                        name,
+                                        placeholder,
+                                        autoFocus: false,
+                                    }}
+                                    inputClass={`w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none`}
+                                    containerClass={`w-full`}
+                                    value={typeof value === "string" ? value : ""}
+                                    onChange={(val, data) => {
+                                        const dialCode = (data as any)?.dialCode || "";
+                                        const isoCode = (data as any)?.countryCode || "";
+
+                                        if (lastCountry && lastCountry !== isoCode) {
+                                            if (clearError && validatorKey) {
+                                                clearError(validatorKey);
+                                            }
                                         }
-                                    } else {
-                                        onChange(value);
-                                        if (onCountryCodeChange && data && typeof data === "object") {
-                                            const dialCode = (data as any).dialCode || "";
-                                            onCountryCodeChange(dialCode);
+                                        if (setLastCountry) {
+                                            setLastCountry(isoCode);
                                         }
-                                    }
-                                }}
-                            />
+
+                                        if (val === "") {
+                                            onChange("");
+                                            if (onChangeOverride) onChangeOverride("");
+                                            if (onCountryCodeChange) onCountryCodeChange("");
+                                            if (onIsoChange) onIsoChange("");
+                                        } else {
+                                            onChange(val);
+                                            if (onChangeOverride) onChangeOverride(val);
+                                            if (onCountryCodeChange) onCountryCodeChange(dialCode);
+                                            if (onIsoChange) onIsoChange(isoCode);
+                                        }
+                                    }}
+                                />
+                                {validatorError && (
+                                    <p className="text-destructive text-xs mt-1">
+                                        {validatorError}
+                                    </p>
+                                )}
+                            </div>
                         </FormControl>
                     </FormItem>
                 );

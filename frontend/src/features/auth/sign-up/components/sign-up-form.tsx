@@ -24,6 +24,8 @@ import { getUserLocation } from '@/api/Employee'
 import AccountCreatedIcon from '@/assets/account-created-icon.png'
 import { Card } from '@/components/ui/card'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
+import { useEmployeeFormValidator } from '@/features/employees/add/validators';
+import { useRef } from 'react';
 
 export interface SignUpFormProps extends HTMLAttributes<HTMLFormElement> {
   onLoadingChange?: (loading: boolean) => void
@@ -148,6 +150,8 @@ export function SignUpForm({
   const [isResending, setIsResending] = useState(false)
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null)
   const [resendCountdown, setResendCountdown] = useState(45)
+  const [phoneIso, setPhoneIso] = useState<string>('in');
+  const lastCountry = useRef<string | null>(null);
 
   useEffect(() => {
     let timer: NodeJS.Timeout | null = null
@@ -230,6 +234,20 @@ export function SignUpForm({
 
     },
   })
+
+  const { errors: validatorErrors, validateForm, handleChange, clearError } = useEmployeeFormValidator(
+    form ? form.getValues() : {},
+    (data: Record<string, string>) => {
+      Object.keys(data).forEach((key) => {
+        form.setValue(key as keyof FormData, data[key]);
+      });
+    },
+    undefined,
+    phoneCountryCode,
+    '',
+    phoneIso,
+    ''
+  );
 
 
 
@@ -385,6 +403,10 @@ export function SignUpForm({
 
 
   async function onSubmit(data: FormData) {
+    if (!validateForm()) {
+      toast.error('Please fix the errors in the form.');
+      return;
+    }
     setIsLoading(true)
     setSubmitStatus({ type: null, message: '' })
     try {
@@ -436,7 +458,7 @@ export function SignUpForm({
                   setSubdomainAvailable(null)
                   hasFieldError = true
                 } else if (['name', 'email', 'phone', 'industry', 'address', 'password', 'password_confirmation'].includes(key)) {
-                  form.setError(key as any, {
+                  form.setError(key as keyof FormData, {
                     type: 'server',
                     message: message
                   })
@@ -666,30 +688,47 @@ export function SignUpForm({
                         Phone Number <span className="text-destructive">*</span>
                       </FormLabel>
                       <FormControl>
-                        <PhoneInput
-                          placeholder='Enter Phone Number'
-                          country={defaultCountry}
-                          value={field.value}
-                          onChange={(value, data) => {
-                            field.onChange(value)
-                            if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
-                              setPhoneCountryCode(data.dialCode)
-                            }
-                          }}
-                          inputProps={{
-                            name: "phone",
-                            required: true,
-                            autoFocus: false,
-                            onBlur: field.onBlur,
-                            className: "w-full h-[40px] pl-12 py-2 pr-2 text-sm bg-white text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                          }}
-                          containerClass="w-full"
-                          inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                          buttonClass="border-gray-300 bg-background border-r h-[40px] px-3"
-                          dropdownClass="border border-gray-300 bg-background text-foreground z-50"
-                          enableSearch
-                          searchPlaceholder="Search countries..."
-                        />
+                        <div className="flex flex-col gap-1 w-full relative">
+                          <PhoneInput
+                            placeholder='Enter Phone Number'
+                            country={defaultCountry}
+                            value={field.value}
+                            onChange={(value, data: any) => {
+                              const isoCode = data?.countryCode || "";
+
+                              if (lastCountry.current && lastCountry.current !== isoCode) {
+                                clearError('phone');
+                              }
+                              lastCountry.current = isoCode;
+
+                              field.onChange(value)
+                              setPhoneIso(isoCode);
+                              handleChange('phone', value);
+
+                              if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
+                                setPhoneCountryCode(data.dialCode)
+                              }
+                            }}
+                            inputProps={{
+                              name: "phone",
+                              required: true,
+                              autoFocus: false,
+                              onBlur: field.onBlur,
+                              className: `w-full h-[40px] pl-12 py-2 pr-2 text-sm bg-white text-foreground border rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 ${validatorErrors.phone ? "border-red-500" : "border-gray-300"}`
+                            }}
+                            containerClass={`w-full ${validatorErrors.phone ? "ring-1 ring-red-500 rounded-md" : ""}`}
+                            inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            buttonClass={`border-r h-[40px] px-3 ${validatorErrors.phone ? "border-red-500" : "border-gray-300"}`}
+                            dropdownClass="border border-gray-300 bg-background text-foreground z-50"
+                            enableSearch
+                            searchPlaceholder="Search countries..."
+                          />
+                          {validatorErrors.phone && (
+                            <p className="text-destructive text-xs mt-1">
+                              {validatorErrors.phone}
+                            </p>
+                          )}
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
