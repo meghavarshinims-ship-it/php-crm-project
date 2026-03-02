@@ -184,7 +184,7 @@ export default function ServiceRequestTable() {
     }
 
     return (
-        <Card className="w-full rounded-none shadow-none border-none">
+        <Card className="w-full rounded-none shadow-none border-none py-0">
             <CardContent className="pl-1 md:pl-3 pr-0">
                 <ServiceRequestToolbar />
 
