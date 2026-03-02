@@ -129,6 +129,7 @@ class DashboardController extends Controller
             // Role Access
             if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
                 $query->where('created_by', $user->id);
+                $query->orWhere('assigned_to', $user->id);
             }
 
             // Date Filters (Scoped to This Month)
