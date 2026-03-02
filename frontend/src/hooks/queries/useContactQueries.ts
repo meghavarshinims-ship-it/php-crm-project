@@ -75,7 +75,7 @@ export const useContactAppointments = (contactId: number, lang?: string) => {
     return useQuery({
         queryKey: contactKeys.appointments(contactId, lang),
         queryFn: () => getContactAppointments(contactId, lang),
-        staleTime: 2 * 60 * 1000,
+        staleTime: 0,
         enabled: !!contactId,
     });
 };
@@ -85,7 +85,7 @@ export const useRecentActivities = (contactId: number, lang?: string) => {
     return useQuery({
         queryKey: contactKeys.activities(contactId, lang),
         queryFn: () => getRecentActivities(contactId, lang),
-        staleTime: 2 * 60 * 1000,
+        staleTime: 0,
         enabled: !!contactId,
     });
 };
@@ -189,7 +189,7 @@ export const useInfiniteTasks = (contactId: number, lang?: string, enabled = tru
             return undefined;
         },
         initialPageParam: 1,
-        staleTime: 2 * 60 * 1000,
+        staleTime: 0,
         enabled: !!contactId && enabled,
     });
 };

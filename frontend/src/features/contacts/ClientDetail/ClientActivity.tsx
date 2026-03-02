@@ -279,7 +279,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
   const [openAddAppointment, setOpenAddAppointment] = useState(false);
   const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
-  const { data: appointmentData = [], isLoading } = useContactAppointments(contactId, i18n.language);
+  const { data: appointmentData = [], isLoading, isFetching } = useContactAppointments(contactId, i18n.language);
 
   const searchParams: any = useSearch({ strict: false });
   const openedApptIdRef = useRef<string | null>(null);
@@ -306,7 +306,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
     }
   }, [searchParams, isLoading, appointmentData]);
 
-  if (isLoading) {
+  if (isLoading || isFetching) {
     return <AppointmentsSkeleton />;
   }
 
@@ -435,7 +435,7 @@ function TasksCards({ contactId }: { contactId: number }) {
   const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask);
   const invalidateQueries = useInvalidateContactQueries();
 
-  const { data: tasksPages, isLoading } = useInfiniteTasks(contactId, i18n.language, true);
+  const { data: tasksPages, isLoading, isFetching } = useInfiniteTasks(contactId, i18n.language, true);
   const tasks = tasksPages?.pages.flatMap(page => page.data) ?? [];
   const groupedTasks = transformTasks(tasks);
 
@@ -443,6 +443,10 @@ function TasksCards({ contactId }: { contactId: number }) {
   const openedTaskIdRef = useRef<string | null>(null);
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | number | null>(null);
   const fetchingUpdatedTask = useOpportunitiesStore((state) => state.fetchingUpdatedTask);
+
+  useEffect(() => {
+    invalidateQueries(contactId);
+  }, [contactId]);
 
   const handleEditTask = async (task: any) => {
     // Unhighlight if a different task is being edited
@@ -504,7 +508,7 @@ function TasksCards({ contactId }: { contactId: number }) {
     invalidateQueries(contactId);
   };
 
-  if (isLoading) {
+  if (isLoading || isFetching) {
     return <AppointmentsSkeleton />;
   }
 
@@ -743,10 +747,10 @@ function TaskItem({
 function RecentActivities({ contactId }: { contactId: number }) {
   const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
-  const { data: activities = [], isLoading } = useRecentActivities(contactId, i18n.language);
+  const { data: activities = [], isLoading, isFetching } = useRecentActivities(contactId, i18n.language);
   const groupedActivities = groupByDate(activities);
 
-  if (isLoading) {
+  if (isLoading || isFetching) {
     return <RecentActivitiesSkeleton />;
   }
 
