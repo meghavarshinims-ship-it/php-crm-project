@@ -59,6 +59,7 @@ class TasksController extends Controller
         // 🔐 Role-based access
         if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
             $query->where('created_by', $user->id);
+            $query->orWhere('assigned_to', $user->id);
         }
 
        
