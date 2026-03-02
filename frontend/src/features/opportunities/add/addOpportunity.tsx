@@ -34,6 +34,9 @@ import axios from 'axios'
 import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { getUserLocation } from '@/api/Employee'
+import { useEmployeeFormValidator } from '@/features/employees/add/validators'
+import { useRef } from 'react'
 
 
 export type Pipeline = {
@@ -71,6 +74,13 @@ export interface PhoneInputFieldProps {
   disabled?: boolean
   defaultCountry?: string
   rules?: any
+  onIsoChange?: (iso: string) => void
+  onChangeOverride?: (value: string, data: any) => void
+  validatorError?: string
+  lastCountry?: string | null
+  setLastCountry?: (country: string | null) => void
+  clearError?: (field: string) => void
+  validatorKey?: string | null
 }
 
 export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -82,6 +92,13 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   disabled = false,
   defaultCountry = 'in',
   rules = {},
+  onIsoChange,
+  onChangeOverride,
+  validatorError,
+  lastCountry,
+  setLastCountry,
+  clearError,
+  validatorKey,
 }) => {
   const { control } = useFormContext()
   const { t } = useTranslation()
@@ -97,7 +114,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
         name={name}
         rules={{
           ...rules,
-          required: required ? t('common.phone_no_required') : rules.required,
+          required: required ? t('common.phone_no_required') : (rules.required || false),
           validate: {
             ...rules.validate,
             internal: (value: any) => {
@@ -117,9 +134,25 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                 country={defaultCountry}
                 value={field.value || ''}
                 onChange={(phone: string, data: any) => {
+                  const newCountry = data?.countryCode;
+                  const isCountryChanged = newCountry && lastCountry && newCountry !== lastCountry;
+
+                  if (isCountryChanged && validatorError && validatorKey) {
+                    clearError?.(validatorKey)
+                  }
+
                   field.onChange(phone)
                   if (data?.dialCode) {
                     onCountryCodeChange?.(data.dialCode)
+                  }
+                  if (data?.countryCode) {
+                    onIsoChange?.(data.countryCode)
+                  }
+                  if (onChangeOverride) {
+                    onChangeOverride(phone, data)
+                  }
+                  if (newCountry) {
+                    setLastCountry?.(newCountry);
                   }
                 }}
                 placeholder={placeholder}
@@ -129,10 +162,10 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                 disabled={disabled}
               />
             </div>
-            {fieldState.error && (
+            {(fieldState.error || validatorError) && (
               <div className='text-destructive absolute bottom-[-20px] flex items-center gap-1 text-[12px]'>
                 <AlertCircle className='h-4 w-4' />
-                <span>{fieldState.error.message}</span>
+                <span>{fieldState.error?.message || validatorError}</span>
               </div>
             )}
           </>
@@ -185,7 +218,23 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
 
-  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  // Validator states
+  const [formDataVal, setFormDataVal] = useState<any>({
+    mobile_no: '',
+    work_phone_no: '',
+  })
+  const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
+  const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
+  const [phoneIsoMobile, setPhoneIsoMobile] = useState("in")
+  const [phoneIsoWork, setPhoneIsoWork] = useState("in")
+  const [lastCountry, setLastCountry] = useState<string | null>(null)
+
+  const { errors: validatorErrors, validateForm, handleChange, clearError } =
+    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
+
+  const fieldLabelsRef = useRef<Record<string, string>>({})
 
   const rawUserData = localStorage.getItem('user_data');
   const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
@@ -285,6 +334,29 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   }, [i18n.language])
 
   useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        const res = await getUserLocation()
+        if (res?.country?.iso_code) {
+          const iso = String(res.country.iso_code).toLowerCase()
+          setDefaultCountry(iso)
+          setPhoneIsoMobile(iso)
+          setPhoneIsoWork(iso)
+          setLastCountry(iso)
+        }
+        if (res?.country?.phone_code) {
+          setPhoneCountryCodeMobile(String(res.country.phone_code))
+          setPhoneCountryCodeWork(String(res.country.phone_code))
+        }
+      } catch (error) {
+        console.warn('Failed to detect user location', error)
+        setDefaultCountry('in')
+      }
+    }
+    detectUserCountry()
+  }, [])
+
+  useEffect(() => {
     if (stageId) {
       setValue('opportunity_stage_id', stageId)
     }
@@ -299,6 +371,10 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   }, [stageId, pipeline, selectedPipelineId, setValue])
 
   const onSubmit = async (data: any) => {
+    if (!validateForm(fieldLabelsRef.current)) {
+      toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+      return
+    }
     setIsSubmitting(true)
     try {
       const payload: Record<string, any> = {
@@ -416,6 +492,13 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 onValueChange={async (value) => {
                   form.setValue('contact_id', value)
                   controllerField.onChange(value)
+                  if (!value || value.toString().startsWith('NEW_CONTACT:')) {
+                    form.setValue('email', '')
+                    form.setValue('phone_no', '')
+                    form.setValue('custom_fields.primaryEmail' as any, '')
+                    form.setValue('custom_fields.phone_no' as any, '')
+                    return;
+                  }
                   try {
                     const contact = await getContactById(parseInt(value, 10))
                     form.setValue('email', contact.email || '')
@@ -661,13 +744,39 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     }
 
     if (inputType === 'phone') {
+      const isMobile = field.key === 'phone_no' || field.key === 'mobile_no';
+      const isWork = field.key === 'home_phone_no' || field.key === 'work_phone_no' || field.key === 'work_phone';
+      const validatorKey = isMobile ? 'mobile_no' : (isWork ? 'work_phone_no' : null);
+
+      if (validatorKey) {
+        fieldLabelsRef.current[validatorKey] = fieldLabel;
+      }
+
       return (
         <PhoneInputField
           key={field.id}
           name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
-          onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
+          onCountryCodeChange={(code) => {
+            if (isMobile) setPhoneCountryCodeMobile(code)
+            if (isWork) setPhoneCountryCodeWork(code)
+            form.setValue(`${fieldName}_country_code` as any, code)
+          }}
+          onIsoChange={(iso) => {
+            if (isMobile) setPhoneIsoMobile(iso)
+            if (isWork) setPhoneIsoWork(iso)
+          }}
+          onChangeOverride={(value) => {
+            if (validatorKey) {
+              handleChange(validatorKey, value, fieldLabel)
+            }
+          }}
+          validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
+          lastCountry={lastCountry}
+          setLastCountry={setLastCountry}
+          clearError={clearError}
+          validatorKey={validatorKey}
           defaultCountry={defaultCountry}
         />
       )

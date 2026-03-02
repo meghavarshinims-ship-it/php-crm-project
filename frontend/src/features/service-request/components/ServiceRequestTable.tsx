@@ -12,6 +12,7 @@ import { useServiceRequestStore } from '@/stores/serviceRequestStore'
 import { DataTableNewPagination } from '@/features/contacts/components/ContactTable/TableToolbar/DataTableNewPagination'
 import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { Skeleton } from '@/components/ui/skeleton'
+import NoDataFound from "@/assets/dashboard_emptyactivitites.svg"
 
 export function ServiceRequestTableSkeleton() {
     return (
@@ -184,7 +185,7 @@ export default function ServiceRequestTable() {
     }
 
     return (
-        <Card className="w-full rounded-none shadow-none border-none">
+        <Card className="w-full rounded-none shadow-none border-none py-0">
             <CardContent className="pl-1 md:pl-3 pr-0">
                 <ServiceRequestToolbar />
 
@@ -199,6 +200,7 @@ export default function ServiceRequestTable() {
                             emptyState={
                                 <EmptyCardState
                                     title={t('common.no_data_found')}
+                                    imageSrc={NoDataFound}
                                     description={t('service_request.no_data_description')}
                                 />
                             }

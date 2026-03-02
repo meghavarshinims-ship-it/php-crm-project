@@ -4624,6 +4624,6 @@
     "attachments": "Attachments",
     "success_msg": "Service request created successfully",
     "failed_msg": "Failed to create service request",
-    "no_data_description": "No service requests found. Click the button above to create one."
+    "no_data_description": "Click the button above to create one."
   }
 }

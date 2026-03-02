@@ -34,6 +34,9 @@ import userPlaceholder from '@/assets/user.png';
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { useCategories, Category } from "@/lib/api"
+import { useEmployeeFormValidator } from "@/features/employees/add/validators"
+import { getUserLocation } from "@/api/Employee"
+import { useRef } from "react"
 import {
   Tooltip,
   TooltipContent,
@@ -296,6 +299,42 @@ const AddCompanyForm: React.FC = () => {
     },
   })
 
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91')
+  const [phoneIso, setPhoneIso] = useState<string>('in')
+  const lastCountry = useRef<string | null>(null)
+
+  const { errors: validatorErrors, validateForm, handleChange, clearError } = useEmployeeFormValidator(
+    form ? form.getValues() : {},
+    (data: Record<string, string>) => {
+      Object.keys(data).forEach((key) => {
+        form.setValue(key as any, data[key]);
+      });
+    },
+    undefined,
+    phoneCountryCode,
+    '',
+    phoneIso,
+    ''
+  )
+
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        const data = await getUserLocation()
+        if (data?.country) {
+          const detectedCountry = data.country.iso_code?.toLowerCase() || 'in'
+          setPhoneIso(detectedCountry)
+          if (data.country.phone_code) {
+            setPhoneCountryCode(String(data.country.phone_code).replace('+', ''))
+          }
+        }
+      } catch (error) {
+        // Silently fail country detection
+      }
+    }
+    detectUserCountry()
+  }, [])
+
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
@@ -378,6 +417,10 @@ const AddCompanyForm: React.FC = () => {
 
 
   const onSubmit = async (data: CompanyFormValues) => {
+    if (!validateForm()) {
+      toast.error('Please fix the errors in the form.')
+      return
+    }
     try {
 
       let payload: CompanyCreatePayload | FormData;
@@ -725,20 +768,40 @@ const AddCompanyForm: React.FC = () => {
                             <FormItem>
                               <FormLabel className="gap-1">{t("company.form.fields.phone.label", { defaultValue: "Phone Number" })} <span className="text-red-500">*</span></FormLabel>
                               <FormControl>
-                                <PhoneInput
-                                  country={localStorage.getItem('country_code')?.toLowerCase() || 'in'}
-                                  enableSearch
-                                  inputProps={{
-                                    name: field.name,
-                                    required: true,
-                                    placeholder: t("company.form.fields.phone.placeholder", { defaultValue: "Enter Phone Number" }),
-                                    autoFocus: false,
-                                  }}
-                                  inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
-                                  containerClass="w-full"
-                                  value={field.value}
-                                  onChange={(phone) => field.onChange(phone)}
-                                />
+                                <div className="flex flex-col gap-1 w-full relative">
+                                  <PhoneInput
+                                    country={phoneIso}
+                                    enableSearch
+                                    inputProps={{
+                                      name: field.name,
+                                      required: true,
+                                      placeholder: t("company.form.fields.phone.placeholder", { defaultValue: "Enter Phone Number" }),
+                                      autoFocus: false,
+                                    }}
+                                    inputClass={`w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none ${validatorErrors.phone ? "!border-red-500" : ""}`}
+                                    containerClass={`w-full ${validatorErrors.phone ? "border-red-500 ring-1 ring-red-500 rounded-md" : ""}`}
+                                    value={field.value}
+                                    onChange={(phone, data: any) => {
+                                      const isoCode = data?.countryCode || ""
+                                      const dialCode = data?.dialCode || ""
+
+                                      if (lastCountry.current && lastCountry.current !== isoCode) {
+                                        clearError('phone')
+                                      }
+                                      lastCountry.current = isoCode
+
+                                      field.onChange(phone)
+                                      setPhoneIso(isoCode)
+                                      setPhoneCountryCode(dialCode)
+                                      handleChange('phone', phone)
+                                    }}
+                                  />
+                                  {validatorErrors.phone && (
+                                    <p className="text-destructive text-xs mt-1">
+                                      {validatorErrors.phone}
+                                    </p>
+                                  )}
+                                </div>
                               </FormControl>
                               {fieldError && <FormMessage className="text-xs" />}
                             </FormItem>
