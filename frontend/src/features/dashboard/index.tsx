@@ -40,6 +40,7 @@ import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
 import { TooltipProvider, Tooltip as ShadTooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { getLoginEmployee } from '@/api/profile'
+import { useAuth } from '@/context/AuthContext'
 
 import {
   // Form,
@@ -321,6 +322,7 @@ const checkWhatsAppStatus = async () => {
 export default function Dashboard() {
 
   const { t, i18n } = useTranslation();
+  const { company } = useAuth();
 
   const [leadData, setLeadData] = useState<HomeModel[]>([]);
   const [filterType, setFilterType] = useState<string>("");
@@ -776,6 +778,8 @@ export default function Dashboard() {
 
     fetchEmployee();
   }, []);
+  const displayName =
+    (company?.is_reseller || company?.reseller_id) ? (company?.name ?? employeeName) : employeeName;
 
   // Set page title
   usePageTitle(t("common.dashboard_title"))
@@ -796,7 +800,7 @@ export default function Dashboard() {
               <p className='text-slate-500'>{t("dashboard.welcome")}</p>
               {/* <LanguageSwitcher /> */}
               {/* <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{dashMetrics?.user?.name ?? ''}</h1> */}
-              <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{employeeLoading ? "Loading..." : employeeName}</h1>
+              <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{employeeLoading ? "Loading..." : displayName}</h1>
             </div>
 
           </div>
