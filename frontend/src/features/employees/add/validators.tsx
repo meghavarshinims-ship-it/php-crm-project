@@ -121,8 +121,8 @@ export const useEmployeeFormValidator = (
   employeeId: any,
   phoneCountryCodeMobile: string,
   phoneCountryCodeWork: string,
-  phoneIsoMobile:string,
-  phoneIsoWork:string
+  phoneIsoMobile: string,
+  phoneIsoWork: string
 ) => {
   const { t } = useTranslation();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -145,7 +145,7 @@ export const useEmployeeFormValidator = (
   // -------------------------------------------
   // FULL FORM VALIDATION
   // -------------------------------------------
-  const validateForm = (): boolean => {
+  const validateForm = (fieldLabels?: Record<string, string>): boolean => {
     let isValid = true;
     const newErrors: Record<string, string> = {};
 
@@ -155,17 +155,18 @@ export const useEmployeeFormValidator = (
       "first_name",
       "work_email",
       "mobile_no",
+      "phone_no",
       "role_id",
     ];
 
-    if (formData.username) {
-      //requiredFields.push("employee_id");
+    if (formData.username || employeeId) {
       requiredFields = requiredFields.filter((f) => f !== "password");
     }
 
     requiredFields.forEach((field) => {
-      if (!formData[field]?.trim()) {
-        newErrors[field] = fieldRequiredMessages[field];
+      const val = field.split('.').reduce((o, i) => o?.[i], formData);
+      if (Object.keys(formData).includes(field) && !val?.trim()) {
+        newErrors[field] = fieldRequiredMessages[field] || t("form.validation.required", { field: fieldLabels?.[field] || field });
         isValid = false;
       }
     });
@@ -191,52 +192,50 @@ export const useEmployeeFormValidator = (
     }
 
     // Emails
-    const wErr = validateEmail(t("common.primary_email"), formData.work_email, t);
+    const wErr = validateEmail(t("common.primary_email"), formData.work_email || formData.email, t);
     if (wErr) {
       newErrors.work_email = wErr;
+      newErrors.email = wErr;
       isValid = false;
     }
 
-    const pErr = validateEmail(t("common.secondary_email"), formData.personal_email, t);
+    const pErr = validateEmail(t("common.secondary_email"), formData.personal_email || formData.business_email, t);
     if (pErr) {
       newErrors.personal_email = pErr;
-      isValid = false;
-    }
-
-    // Duplicate email check
-    if (
-      formData.work_email?.trim() &&
-      formData.personal_email?.trim() &&
-      formData.work_email.trim() === formData.personal_email.trim()
-    ) {
-      newErrors.work_email = t("employee.validation.email_duplicate");
-      newErrors.personal_email = t("employee.validation.email_duplicate");
+      newErrors.business_email = pErr;
       isValid = false;
     }
 
     // Phones
-    const mobErr = validatePhone(
-      t("common.primary_number"),
-      formData.mobile_no,
-      phoneCountryCodeMobile,
-      phoneIsoMobile,
-      t
-    );
-    if (mobErr) {
-      newErrors.mobile_no = mobErr;
-      isValid = false;
+    const mobileField = formData.mobile_no !== undefined ? "mobile_no" : "phone_no";
+    const workField = formData.work_phone_no !== undefined ? "work_phone_no" : "home_phone_no";
+
+    if (formData[mobileField] !== undefined) {
+      const mobErr = validatePhone(
+        fieldLabels?.[mobileField] || t("common.primary_number"),
+        formData[mobileField],
+        phoneCountryCodeMobile,
+        phoneIsoMobile,
+        t
+      );
+      if (mobErr) {
+        newErrors[mobileField] = mobErr;
+        isValid = false;
+      }
     }
 
-    const wpErr = validatePhone(
-      t("common.secondary_phone_number"),
-      formData.work_phone_no,
-      phoneCountryCodeWork,
-      phoneIsoWork,
-      t
-    );
-    if (wpErr) {
-      newErrors.work_phone_no = wpErr;
-      isValid = false;
+    if (formData[workField] !== undefined) {
+      const wpErr = validatePhone(
+        fieldLabels?.[workField] || t("common.secondary_phone_number"),
+        formData[workField],
+        phoneCountryCodeWork,
+        phoneIsoWork,
+        t
+      );
+      if (wpErr) {
+        newErrors[workField] = wpErr;
+        isValid = false;
+      }
     }
 
     // Password
@@ -255,7 +254,7 @@ export const useEmployeeFormValidator = (
   // -------------------------------------------
   // LIVE VALIDATION
   // -------------------------------------------
-  const handleChange = (field: string, value: string) => {
+  const handleChange = (field: string, value: string, customLabel?: string) => {
     setFormData((prev: any) => ({ ...prev, [field]: value }));
 
     let error: string | null = null;
@@ -265,23 +264,34 @@ export const useEmployeeFormValidator = (
         error = validateUsername(value, t);
         break;
       case "first_name":
-        error = validateNameField(t("common.first_name"), value, 3, t);
+        error = validateNameField(customLabel || t("common.first_name"), value, 3, t);
         break;
       case "last_name":
-        error = validateNameField(t("common.last_name"), value, 1, t);
+        error = validateNameField(customLabel || t("common.last_name"), value, 1, t);
         break;
       case "work_email":
-        error = validateEmail(t("common.primary_email"), value, t);
+      case "email":
+        error = validateEmail(customLabel || t("common.primary_email"), value, t);
         break;
       case "personal_email":
-        error = validateEmail(t("common.secondary_email"), value, t);
+      case "business_email":
+        error = validateEmail(customLabel || t("common.secondary_email"), value, t);
         break;
       case "mobile_no":
-        error = validatePhone(t("common.primary_number"), value, phoneCountryCodeMobile, phoneIsoMobile, t);
+      case "phone_no":
+      case "phone":
+      case "phone_number":
+        error = validatePhone(customLabel || t("common.primary_number"), value, phoneCountryCodeMobile, phoneIsoMobile, t);
         break;
       case "work_phone_no":
+      case "home_phone_no":
+      case "office_no":
+      case "business_phone":
+      case "secondary_no":
+      case "secondary_contact_no":
+      case "secondaryContactNo":
         error = validatePhone(
-          t('common.secondary_phone_number'),
+          customLabel || t('common.secondary_phone_number'),
           value,
           phoneCountryCodeWork,
           phoneIsoWork,
@@ -299,19 +309,19 @@ export const useEmployeeFormValidator = (
       if (error) next[field] = error;
       else delete next[field];
 
-      const w = field === "work_email" ? value : formData.work_email;
-      const p =
-        field === "personal_email" ? value : formData.personal_email;
+      const w = field === "work_email" || field === "email" ? value : (formData.work_email || formData.email);
+      const p = field === "personal_email" || field === "business_email" ? value : (formData.personal_email || formData.business_email);
 
       if (w?.trim() && p?.trim() && w.trim() === p.trim()) {
-        next.work_email = t("employee.validation.email_duplicate");
-        next.personal_email = t("employee.validation.email_duplicate");
+        if (next.work_email !== undefined) next.work_email = t("employee.validation.email_duplicate");
+        if (next.email !== undefined) next.email = t("employee.validation.email_duplicate");
+        if (next.personal_email !== undefined) next.personal_email = t("employee.validation.email_duplicate");
+        if (next.business_email !== undefined) next.business_email = t("employee.validation.email_duplicate");
       } else {
-        if (next.work_email === t("employee.validation.email_duplicate"))
-          delete next.work_email;
-
-        if (next.personal_email === t("employee.validation.email_duplicate"))
-          delete next.personal_email;
+        if (next.work_email === t("employee.validation.email_duplicate")) delete next.work_email;
+        if (next.email === t("employee.validation.email_duplicate")) delete next.email;
+        if (next.personal_email === t("employee.validation.email_duplicate")) delete next.personal_email;
+        if (next.business_email === t("employee.validation.email_duplicate")) delete next.business_email;
       }
 
       return next;
