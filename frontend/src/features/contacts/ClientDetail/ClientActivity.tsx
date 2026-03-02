@@ -662,14 +662,14 @@ function TaskItem({
             {statusLabel}
           </span>
           <Edit2
-            className="w-3 h-3 text-gray-400 cursor-pointer hover:text-blue-500"
+            className="w-4 h-4 text-gray-500 cursor-pointer hover:text-blue-500"
             onClick={(e) => {
               e.stopPropagation();
               handleEditTask(task);
             }}
           />
           <Trash2
-            className="w-3 h-3 text-gray-400 cursor-pointer hover:text-red-500"
+            className="w-4 h-4 text-gray-500 cursor-pointer hover:text-red-500"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(task.id);
