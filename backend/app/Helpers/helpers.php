@@ -98,7 +98,11 @@ function apiResponse($code, $message, $data = [], $customMeta = [])
 function getAuditTitle($audit)
 {
     $classBaseName = class_basename($audit->auditable_type);
-    $classLabel = \Illuminate\Support\Str::headline($classBaseName);
+    // Only prettify the label for CalendarAppointment; keep other classes unchanged
+    $classLabel = $classBaseName;
+    if ($classBaseName === class_basename(CalendarAppointment::class)) {
+        $classLabel = \Illuminate\Support\Str::headline($classBaseName);
+    }
     $modified = $audit->getModified(); // ['field' => ['old' => ..., 'new' => ...]]
 
     if ($audit->event === 'created') {
