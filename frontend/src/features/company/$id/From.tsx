@@ -793,7 +793,10 @@ const AddCompanyForm: React.FC = () => {
                                       field.onChange(phone)
                                       setPhoneIso(isoCode)
                                       setPhoneCountryCode(dialCode)
-                                      handleChange('phone', phone)
+                                      //handleChange('phone', phone)
+                                    }}
+                                    onBlur={() => {
+                                      handleChange('phone', field.value, t("company.form.fields.phone.label", { defaultValue: "Phone Number" }))
                                     }}
                                   />
                                   {validatorErrors.phone && (

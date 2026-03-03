@@ -851,9 +851,13 @@ const AddResellerForm: React.FC = () => {
                                 clearError={clearError}
                                 onChangeOverride={(val) => {
                                   field.onChange(val);
-                                  handleChange('phone_number', val);
+                                  // handleChange('phone_number', val);
+                                }}
+                                onBlurOverride={(val) => {
+                                  handleChange('phone_number', val, t("reseller.form.fields.phone.label", { defaultValue: "Phone Number" }))
                                 }}
                                 onIsoChange={(iso) => setPhoneIsoMobile(iso)}
+                                onCountryCodeChange={(code) => setPhoneCountryCodeMobile(code)}
                                 lastCountry={lastCountryMobile.current}
                                 setLastCountry={(iso: string) => lastCountryMobile.current = iso}
                                 defaultCountry={phoneIsoMobile}
@@ -1081,9 +1085,13 @@ const AddResellerForm: React.FC = () => {
                                 clearError={clearError}
                                 onChangeOverride={(val) => {
                                   field.onChange(val);
-                                  handleChange('business_phone', val);
+                                  // handleChange('business_phone', val);
+                                }}
+                                onBlurOverride={(val) => {
+                                  handleChange('business_phone', val, t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" }))
                                 }}
                                 onIsoChange={(iso) => setPhoneIsoWork(iso)}
+                                onCountryCodeChange={(code) => setPhoneCountryCodeWork(code)}
                                 lastCountry={lastCountryWork.current}
                                 setLastCountry={(iso: string) => lastCountryWork.current = iso}
                                 defaultCountry={phoneIsoWork}

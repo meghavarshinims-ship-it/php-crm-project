@@ -135,6 +135,7 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
                                 onChange={(values: string[]) => setSelectedUsers(values)}
                                 searchValue={search}
                                 setSearch={setSearch}
+                                autoClose={true}
                                 placeholder={t("opportunity.search_users")}
                             />
                         </div>
