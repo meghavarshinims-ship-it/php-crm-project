@@ -909,7 +909,9 @@
         "enter_title": "أدخل العنوان",
         "description": "الوصف",
         "enter_description": "أدخل الوصف",
-        "no_employees_found": "لم يتم العثور على موظفين"
+        "no_employees_found": "لم يتم العثور على موظفين",
+        "loading_tasks": "جارٍ تحميل المهام...",
+        "locating_task": "جارٍ جلب التفاصيل..."
       },
       "docs_tab": {
         "no_file_title": "لا يوجد ملفات",

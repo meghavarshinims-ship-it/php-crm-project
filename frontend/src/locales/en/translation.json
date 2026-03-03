@@ -920,7 +920,7 @@
         "enter_description": "Enter Description",
         "no_employees_found": "No Employee Found",
         "loading_tasks": "Loading tasks...",
-        "locating_task": "Fetching your task details — gathering everything you need so nothing gets missed. This will just take a moment."
+        "locating_task": "Locating task details..."
       },
       "docs_tab": {
         "no_file_title": "No files found",

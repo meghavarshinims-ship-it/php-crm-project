@@ -905,7 +905,7 @@
         "enter_description": "Entrer la Description",
         "no_employees_found": "Aucun employé trouvé",
         "loading_tasks": "Chargement des tâches...",
-        "locating_task": "Localisation de la tâche et chargement des détails..."
+        "locating_task": "Chargement des détails..."
       },
       "docs_tab": {
         "no_file_title": "Aucun fichier trouvé",

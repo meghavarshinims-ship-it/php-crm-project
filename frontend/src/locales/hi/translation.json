@@ -923,7 +923,7 @@
         "enter_description": "विवरण दर्ज करें",
         "no_employees_found": "कोई कर्मचारी नहीं मिला",
         "loading_tasks": "कार्य लोड हो रहे हैं...",
-        "locating_task": "कार्य ढूँढना और विवरण लोड करना..."
+        "locating_task": "विवरण ढूँढ रहे हैं..."
       },
       "docs_tab": {
         "no_file_title": "कोई फाइल नहीं मिली",
