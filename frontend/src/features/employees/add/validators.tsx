@@ -91,7 +91,10 @@ const validatePhone = (
   const expectedLength = countryPhoneRules[iso2?.toUpperCase() || ""];
 
   if (digitsWithoutCountry.length > 0 && digitsWithoutCountry.length !== expectedLength) {
-    return t("employee.validation.invalid_phone", { label, expectedLength });
+    return t("employee.validation.invalid_phone", {
+      label: label.toLowerCase(),
+      expectedLength
+    });
   }
 
   return null;

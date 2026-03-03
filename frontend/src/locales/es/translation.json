@@ -4191,7 +4191,12 @@
         "uploaded": "Subido",
         "failed": "Fallido",
         "processing": "Procesando",
-        "queued": "En cola"
+        "queued": "En cola",
+        "completed_small": "terminada",
+        "uploaded_small": "subido",
+        "failed_small": "fallido",
+        "processing_small": "tratamiento",
+        "queued_small": "en cola"
       },
       "type": {
         "create": "Crear",
@@ -4200,7 +4205,9 @@
       },
       "empty": {
         "title": "No se encontraron acciones en masa",
-        "description": "Comienza importando o exportando contactos"
+        "description": "Comienza importando o exportando contactos",
+        "filter_description": "No se encontraron acciones masivas para el filtro seleccionado",
+        "filter_description_with_status": "No se encontraron acciones masivas para el seleccionado {{status}} filtrar."
       }
     },
     "stats": {

@@ -2533,7 +2533,7 @@ export default function AddScheduleModal({
                                     <SelectTrigger className="h-10 w-full">
                                       <SelectValue placeholder={t('calendar.select_start_time')} />
                                     </SelectTrigger>
-                                    <SelectContent className="z-[1051]">
+                                    <SelectContent className="z-[1051] h-80">
                                       {STATIC_TIMES.map((t, idx) => (
                                         <SelectItem key={idx} value={t}>
                                           {t}
@@ -2561,7 +2561,7 @@ export default function AddScheduleModal({
                                     <SelectTrigger className="h-10 w-full">
                                       <SelectValue placeholder={t('calendar.select_end_time')} />
                                     </SelectTrigger>
-                                    <SelectContent className="z-[1051]">
+                                    <SelectContent className="z-[1051] h-80">
                                       {getEndTimes(popSelectedStartTime).map((t, idx) => (
                                         <SelectItem key={idx} value={t}>
                                           {t}

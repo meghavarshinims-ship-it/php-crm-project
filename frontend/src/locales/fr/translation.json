@@ -4280,7 +4280,12 @@
         "uploaded": "Téléversé",
         "failed": "Échec",
         "processing": "En cours",
-        "queued": "En file d'attente"
+        "queued": "En file d'attente",
+        "completed_small": "terminé",
+        "uploaded_small": "téléchargé",
+        "failed_small": "Échec",
+        "processing_small": "traitement",
+        "queued_small": "en file d'attente"
       },
       "type": {
         "create": "Créer",
@@ -4289,7 +4294,9 @@
       },
       "empty": {
         "title": "Aucune action en masse trouvée",
-        "description": "Commencez par importer ou exporter des contacts"
+        "description": "Commencez par importer ou exporter des contacts",
+        "filter_description": "Aucune action groupée n'a été trouvée pour le filtre sélectionné.",
+        "filter_description_with_status": "Aucune action groupée trouvée pour la sélection {{status}} filtre."
       }
     },
     "stats": {

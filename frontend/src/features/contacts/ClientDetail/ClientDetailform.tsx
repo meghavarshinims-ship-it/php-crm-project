@@ -1081,6 +1081,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (inputType === 'phone') {
             const isPersonal = field.key === 'personalNo' || field.key === 'phone_no';
             const isWork = field.key === 'workNo' || field.key === 'office_no' || field.key === 'business_phone' || field.key === 'home_phone_no' || field.key === 'secondary_no' || field.key === 'secondary_contact_no' || field.key === 'secondaryContactNo';
+            const validatorKey = isPersonal ? 'mobile_no' : (isWork ? 'work_phone_no' : null);
 
             return (
                 <PhoneInputField
@@ -1098,13 +1099,15 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                         if (isPersonal) setPhoneIsoMobile(iso);
                         if (isWork) setPhoneIsoWork(iso);
                     }}
-                    validatorError={validatorErrors[field.key]}
+                    validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
                     lastCountry={lastCountry.current}
                     setLastCountry={(iso) => { lastCountry.current = iso; }}
-                    validatorKey={field.key}
+                    validatorKey={validatorKey || undefined}
                     clearError={clearError}
-                    onChangeOverride={(val) => {
-                        handleChange(field.key, val);
+                    onBlurOverride={(val) => {
+                        if (validatorKey) {
+                            handleChange(validatorKey, val, fieldLabel);
+                        }
                     }}
                     defaultCountry={isPersonal ? phoneIsoMobile : (isWork ? phoneIsoWork : defaultCountry)}
                 />

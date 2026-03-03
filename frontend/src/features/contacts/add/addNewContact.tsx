@@ -57,6 +57,7 @@ interface PhoneInputFieldProps {
   required?: boolean
   defaultCountry?: string
   onChangeOverride?: (value: string, data: any) => void
+  onBlurOverride?: (value: string, data: any) => void
   validatorError?: string
   lastCountry?: string | null
   setLastCountry?: (country: string | null) => void
@@ -73,13 +74,14 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   required = false,
   defaultCountry = 'in',
   onChangeOverride,
+  onBlurOverride,
   validatorError,
   lastCountry,
   setLastCountry,
   clearError,
   validatorKey
 }) => {
-  const { control, getValues } = useFormContext()
+  const { control, getValues, formState: { isSubmitted } } = useFormContext()
   const { t } = useTranslation()
 
   // Default country is set to 'in' by default
@@ -112,66 +114,75 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
             }
 
             if (!value) return true;
-            const phoneRegex = /^[0-9]{7,15}$/;
+            const phoneRegex = /^[0-9]{0,15}$/;
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
               t('common.invalid_phone_number')
             );
           },
         }}
-        render={({ field, fieldState }) => (
-          <>
-            <div>
-              <PhoneInput
-                country={defaultCountry}
-                value={field.value || ''}
-                onChange={(phone: string, data: any) => {
-                  const newCountry = data?.countryCode;
+        render={({ field, fieldState }) => {
+          const showError = (fieldState.error || validatorError) && (fieldState.isTouched || isSubmitted);
+          return (
+            <>
+              <div>
+                <PhoneInput
+                  country={defaultCountry}
+                  value={field.value || ''}
+                  onChange={(phone: string, data: any) => {
+                    const newCountry = data?.countryCode;
 
-                  const isCountryChanged =
-                    newCountry && lastCountry && newCountry !== lastCountry;
+                    const isCountryChanged =
+                      newCountry && lastCountry && newCountry !== lastCountry;
 
-                  if (isCountryChanged && validatorError && validatorKey) {
-                    clearError?.(validatorKey)
-                  }
+                    if (isCountryChanged && validatorError && validatorKey) {
+                      clearError?.(validatorKey)
+                    }
 
-                  field.onChange(phone)
+                    field.onChange(phone)
 
-                  if (data?.dialCode) {
-                    onCountryCodeChange?.(data.dialCode)
-                  }
-                  if (data?.countryCode) {
-                    onIsoChange?.(data.countryCode)
-                  }
-                  if (onChangeOverride) {
-                    onChangeOverride(phone, data)
-                  }
-                  if (newCountry) {
-                    setLastCountry?.(newCountry);
-                  }
-                }}
-                inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${(fieldState.error || validatorError) ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
-                buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-                dropdownClass='overflow-auto top-8'
-                inputStyle={{ width: '100% !important' }}
-                containerClass='w-full'
-                containerStyle={{ width: '100%' }}
-                inputProps={{
-                  name,
-                  placeholder,
-                  autoFocus: false,
-                }}
-                enableSearch
-              />
-            </div>
-            {(fieldState.error || validatorError) && (
-              <div className='text-destructive absolute bottom-[-20px] flex items-center gap-1 text-[12px]'>
-                <AlertCircle className='h-4 w-4' />
-                <span>{fieldState.error?.message || validatorError}</span>
+                    if (data?.dialCode) {
+                      onCountryCodeChange?.(data.dialCode)
+                    }
+                    if (data?.countryCode) {
+                      onIsoChange?.(data.countryCode)
+                    }
+                    if (onChangeOverride) {
+                      onChangeOverride(phone, data)
+                    }
+                    if (newCountry) {
+                      setLastCountry?.(newCountry);
+                    }
+                  }}
+                  inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${showError ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                  buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                  dropdownClass='overflow-auto top-8'
+                  inputStyle={{ width: '100% !important' }}
+                  containerClass='w-full'
+                  containerStyle={{ width: '100%' }}
+                  inputProps={{
+                    name,
+                    placeholder,
+                    autoFocus: false,
+                  }}
+                  onBlur={(_event: any, data: any) => {
+                    field.onBlur()
+                    if (onBlurOverride) {
+                      onBlurOverride(field.value || '', data)
+                    }
+                  }}
+                  enableSearch
+                />
               </div>
-            )}
-          </>
-        )}
+              {showError && (
+                <div className='text-destructive absolute bottom-[-20px] flex items-center gap-1 text-[12px]'>
+                  <AlertCircle className='h-4 w-4' />
+                  <span>{fieldState.error?.message || validatorError}</span>
+                </div>
+              )}
+            </>
+          )
+        }}
       />
     </div>
   )
@@ -922,7 +933,7 @@ function AddContact(): React.ReactElement {
             if (isMobile) setPhoneIsoMobile(iso)
             if (isWork) setPhoneIsoWork(iso)
           }}
-          onChangeOverride={(value) => {
+          onBlurOverride={(value) => {
             if (validatorKey) {
               handleChange(validatorKey, value, fieldLabel)
             }
