@@ -675,7 +675,7 @@ function TaskItem({
     <div
       id={`task-${task.id}`}
       className={cn(
-        "flex justify-between items-center py-3 border-b border-[#D0D5DD] hover:bg-gray-50 transition-colors",
+        "flex justify-between items-center py-3 border-b border-[#D0D5DD] hover:bg-gray-50 transition-colors px-2",
         isHighlighted && "bg-blue-50"
       )}
     >
@@ -690,7 +690,7 @@ function TaskItem({
         </div>
       </div>
 
-      <div className="flex items-center gap-4 flex-shrink-0">
+      <div className="flex items-center gap-2 flex-shrink-0">
         <span className={cn(
           "text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded font-medium whitespace-nowrap",
           statusColor
@@ -719,7 +719,7 @@ function TaskItem({
   );
 }
 
-function TaskPreviewDialog({ task, open, onOpenChange, onEdit, onDelete }: any) {
+function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
   const { t } = useTranslation();
 
   const handleDownload = (e: React.MouseEvent, url: string, name: string) => {
@@ -798,7 +798,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit, onDelete }: any) 
                 </TooltipContent>
               </Tooltip>
 
-              <Tooltip>
+              {/* <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
@@ -812,7 +812,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit, onDelete }: any) 
                 <TooltipContent side="top">
                   <p>{t("common.delete_task", "Delete Task")}</p>
                 </TooltipContent>
-              </Tooltip>
+              </Tooltip> */}
 
               <Tooltip>
                 <TooltipTrigger asChild>

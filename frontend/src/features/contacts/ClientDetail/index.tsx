@@ -14,6 +14,8 @@ import { transformContactData } from '../components/ContactTable/table';
 import { PageHeader } from '@/components/ui/page-header';
 import { usePermissionStore } from '@/stores/permissionStore';
 import { useTranslation } from "react-i18next";
+import { useIsFetching } from '@tanstack/react-query';
+import CommonLoader from '@/components/common-table/commonLoader/CommonLoader';
 type TabKey = "call" | "chat" | "email" | "notes" | "opportunity" | "tags" | "document" | "task";
 
 function ClientDetail() {
@@ -34,6 +36,8 @@ function ClientDetail() {
   });
 
   const industryType = usePermissionStore((state) => state.industryType)
+  const isFetching = useIsFetching();
+  const [isContactLoaded, setIsContactLoaded] = useState(false);
 
 
   const toggleActivity = () => setShowActivity(!showActivity);
@@ -42,19 +46,34 @@ function ClientDetail() {
     if (!isValidContactId) return;
 
     const fetchContactById = async () => {
-      const response = await getContactEditById(contactId, i18n.language);
-      const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
-      setSelectedRowsState(data)
+      try {
+        const response = await getContactEditById(contactId, i18n.language);
+        const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
+        setSelectedRowsState(data)
+      } finally {
+        setIsContactLoaded(true)
+      }
     }
     fetchContactById()
   }, [contactId, isValidContactId, setSelectedRowsState, i18n.language]);
 
   const searchParams: any = useSearch({ strict: false });
+  const isRedirection = searchParams?.type?.toLowerCase() === 'task' || searchParams?.type?.toLowerCase() === 'appointment';
+  const [showInitialLoader, setShowInitialLoader] = useState(isRedirection);
+
   useEffect(() => {
-    if (searchParams?.type?.toLowerCase() === 'task' || searchParams?.type?.toLowerCase() === 'appointment') {
+    if (isRedirection) {
       setShowActivity(true);
     }
-  }, [searchParams]);
+  }, [isRedirection]);
+
+  useEffect(() => {
+    if (showInitialLoader && isContactLoaded && isFetching === 0) {
+      setShowInitialLoader(false);
+    }
+  }, [isContactLoaded, isFetching, showInitialLoader]);
+
+  const showPageLoader = showInitialLoader;
 
   if (!isValidContactId) {
     return (
@@ -76,6 +95,7 @@ function ClientDetail() {
 
   return (
     <>
+      {showPageLoader && <CommonLoader message={t("contact.details.task_tab.locating_task")} />}
       <Header fixed>
         <h2 className='text-2xl font-bold tracking-tight'>{t("contact.details.page_title")}</h2>
         <div className='ml-auto flex items-center space-x-4'>

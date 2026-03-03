@@ -101,6 +101,7 @@ class TasksController extends Controller
                 // ] : null,
 
                 'attachments' => $task->attachments ?? [],
+                'priority'    => $task->priority,
             ];
         });
 

@@ -189,8 +189,8 @@
     "select_time": "Sélectionner l'Heure",
     "hour": "Heure",
     "minute": "Minute",
-    "delete_title": "Supprimer la Tâche",
-    "delete_confirmation": "Êtes-vous sûr de vouloir supprimer cette tâche ?",
+    "delete_title": "Êtes-vous sûr de vouloir supprimer cette tâche ?",
+    "delete_confirmation": "Une fois supprimée, cette tâche disparaîtra de partout, y compris de votre tableau de bord et de tous les rendez-vous associés dans votre calendrier. Cette action est définitive et irréversible. Veuillez vous assurer que vous n'avez plus besoin de cette tâche avant de continuer.",
     "delete_success": "Tâche supprimée avec succès",
     "delete_error": "Échec de la suppression de la tâche",
     "delete_note_title": "Supprimer la Note",
@@ -903,7 +903,9 @@
         "enter_title": "Entrer le Titre",
         "description": "Description",
         "enter_description": "Entrer la Description",
-        "no_employees_found": "Aucun employé trouvé"
+        "no_employees_found": "Aucun employé trouvé",
+        "loading_tasks": "Chargement des tâches...",
+        "locating_task": "Localisation de la tâche et chargement des détails..."
       },
       "docs_tab": {
         "no_file_title": "Aucun fichier trouvé",
