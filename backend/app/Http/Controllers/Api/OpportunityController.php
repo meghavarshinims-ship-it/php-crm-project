@@ -129,19 +129,7 @@ class OpportunityController extends Controller
                 'tags:id,name',
             ])
             ->orderBy('created_at', 'desc')
-            ->cursorPaginate($limit);
-
-        // Calculate total count
-        $totalOpportunities = 0;
-        $isFirstPage = empty($request->cursor);
-
-        if ($isFirstPage && !$opportunities->hasMorePages()) {
-            // Optimization: If results fit on one page, just count the array
-            $totalOpportunities = $opportunities->count();
-        } else {
-            // Count using base query
-            $totalOpportunities = $baseQuery->count();
-        }
+            ->paginate($limit);
 
         $items = collect($opportunities->items())->map(function ($item) {
             return new OpportunityResource($item, 'list');
@@ -153,13 +141,13 @@ class OpportunityController extends Controller
             'data' => $items,
             'meta' => [
                 'per_page' => $opportunities->perPage(),
-                'next_cursor' => $opportunities->nextCursor()?->encode(),
-                'prev_cursor' => $opportunities->previousCursor()?->encode(),
+                'next_cursor' => null,
+                'prev_cursor' => null,
                 'has_more' => $opportunities->hasMorePages(),
-                'total_opportunities' => (int) $totalOpportunities,
-                'total' => (int) $totalOpportunities,
-                'current_page' => null,
-                'last_page' => null,
+                'total_opportunities' => (int) $opportunities->total(),
+                'total' => (int) $opportunities->total(),
+                'current_page' => $opportunities->currentPage(),
+                'last_page' => $opportunities->lastPage(),
             ],
             'links' => [
                 'next' => $opportunities->nextPageUrl(),
