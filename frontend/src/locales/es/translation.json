@@ -806,7 +806,7 @@
         "enter_description": "Ingresar Descripción",
         "no_employees_found": "No se encontraron empleados",
         "loading_tasks": "Cargando tareas...",
-        "locating_task": "Localizando tarea y cargando detalles..."
+        "locating_task": "Localizando detalles..."
       },
       "docs_tab": {
         "no_file_title": "No se encontraron archivos",

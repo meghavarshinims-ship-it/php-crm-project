@@ -298,7 +298,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
   const openedApptIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (searchParams?.type?.toLowerCase() === 'appointment' && searchParams.id && !isLoading && appointmentData.length > 0) {
+    if (searchParams?.type?.toLowerCase() === 'appointment' && searchParams.id && !isLoading && !isFetching && appointmentData.length > 0) {
       if (openedApptIdRef.current === String(searchParams.id)) return;
       openedApptIdRef.current = String(searchParams.id);
 
@@ -317,7 +317,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
 
       setTimeout(attemptScroll, 100);
     }
-  }, [searchParams, isLoading, appointmentData]);
+  }, [searchParams, isLoading, isFetching, appointmentData]);
 
   if (isLoading || isFetching) {
     return <AppointmentsSkeleton />;
@@ -501,7 +501,7 @@ function TasksCards({ contactId }: { contactId: number }) {
   };
 
   useEffect(() => {
-    if (searchParams?.type?.toLowerCase() === 'task' && searchParams.id && !isLoading && tasks.length > 0) {
+    if (searchParams?.type?.toLowerCase() === 'task' && searchParams.id && !isLoading && !isFetching && tasks.length > 0) {
       if (openedTaskIdRef.current === String(searchParams.id)) return;
       openedTaskIdRef.current = String(searchParams.id);
       setHighlightedTaskId(searchParams.id);
@@ -523,7 +523,7 @@ function TasksCards({ contactId }: { contactId: number }) {
       // Initial delay to allow list rendering
       setTimeout(attemptScroll, 100);
     }
-  }, [searchParams, isLoading, tasks]);
+  }, [searchParams, isLoading, isFetching, tasks]);
 
   const refreshData = () => {
     invalidateQueries(contactId);
