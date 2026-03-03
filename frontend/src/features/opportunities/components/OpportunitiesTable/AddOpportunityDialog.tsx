@@ -248,6 +248,12 @@ export function AddOpportunityDialog({
       // Also update the fields in custom_fields if they exist
       setValue('custom_fields.primaryEmail' as any, contact.email || '')
       setValue('custom_fields.phone_no' as any, contact.phone_no || '')
+
+      setFormDataVal((prev: any) => ({
+        ...prev,
+        mobile_no: contact.phone_no || '',
+      }))
+      clearError('mobile_no')
     } catch (error) {
       console.error('Failed to fill contact details', error)
     }
@@ -497,6 +503,10 @@ export function AddOpportunityDialog({
                   // Also clear custom field versions if they exist
                   setValue('custom_fields.primaryEmail' as any, '')
                   setValue('custom_fields.phone_no' as any, '')
+                  setFormDataVal((prev: any) => ({
+                    ...prev,
+                    mobile_no: '',
+                  }))
                 }
               }}
               errorMessage={error?.message}

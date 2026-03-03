@@ -31,6 +31,7 @@ export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, logout, company } = useAuth()
   const { t } = useTranslation()
+  const isReseller = !!(company?.is_reseller || company?.reseller_id)
 
 
 
@@ -80,6 +81,9 @@ export function ProfileDropdown() {
   });
   const ismobile = useIsMobile();
   const [companyName, setCompanyName] = useState<string | null>(() => {
+    if (isReseller) {
+      return company?.name ?? null;
+    }
     const stored = localStorage.getItem("user_display_name");
     if (stored && stored !== 'undefined' && stored !== 'null') {
       return stored;
@@ -152,6 +156,11 @@ export function ProfileDropdown() {
   // })
 
   useEffect(() => {
+    if (isReseller) {
+      // For reseller we display company details; skip employee fetch
+      setProfile(null);
+      return;
+    }
     // Load from API if not found in state (which is init from localStorage)
     if (!profile && company?.crm_type !== 'admin') {
       getEmployeeProfile().then((data) => {
@@ -175,11 +184,16 @@ export function ProfileDropdown() {
     return () => {
       window.removeEventListener("profile-updated", handleProfileChange);
     };
-  }, [profile, company?.crm_type]);
+  }, [profile, company?.crm_type, isReseller]);
 
 
   useEffect(() => {
     // If the user changes (e.g. re-login with different account), ensure we don't show stale data
+    if (isReseller) {
+      setCompanyName(company?.name ?? null);
+      return;
+    }
+
     const storedName = localStorage.getItem("user_display_name");
     const storedProfile = localStorage.getItem("profile_picture");
 
@@ -187,10 +201,18 @@ export function ProfileDropdown() {
 
     setCompanyName(storedName ?? null);
     setProfile(storedProfile ?? null);
-  }, [user?.id]);
+  }, [user?.id, isReseller, company?.name]);
 
   useEffect(() => {
     console.log('ProfileDropdown: Name Effect Running. Current companyName:', companyName);
+    if (isReseller) {
+      setCompanyName(company?.name ?? null);
+      if (company?.name) {
+        localStorage.setItem("user_display_name", company.name);
+      }
+      return;
+    }
+
     if (!companyName &&  company?.crm_type !== 'admin') {
       console.log('ProfileDropdown: fetching employee profile for name');
       getLoginEmployee()
@@ -208,7 +230,7 @@ export function ProfileDropdown() {
         });
     }
 
-  }, [companyName, user?.id]);
+  }, [companyName, user?.id, isReseller, company?.name]);
 
   return (
     <DropdownMenu modal={false}>

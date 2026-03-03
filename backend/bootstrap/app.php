@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // API middleware group
         $middleware->api(prepend: [
             \App\Http\Middleware\IdentifyTenant::class, // Custom middleware to identify tenant
+            \App\Http\Middleware\ExtendTokenExpiration::class, // Extend token life on request
            // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
 
