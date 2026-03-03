@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Trash, UploadCloud, FileIcon, FileDown, FileText } from 'lucide-react'
-import { getOpportunityData,uploadOpportunity } from "@/api/Opportunity"
+import { getOpportunityData, uploadOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { downloadOpportunity } from "@/api/Opportunity"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
@@ -30,6 +30,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   const { t } = useTranslation();
   const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
   const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
+  const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
     if (selected) {
@@ -46,16 +47,43 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
     }
   }
 
+  const getKeysOfFilter = (key: string) => {
+    let filterKey = '';
+
+    if (key?.toLowerCase()?.includes("source")) {
+      filterKey = 'opportunity_source[]'
+    } else if (key?.toLowerCase()?.includes("owner")) {
+      filterKey = 'owner_id[]'
+    } else if (key?.toLowerCase()?.includes("status")) {
+      filterKey = 'opportunity_status_id[]'
+    } else if (key?.toLowerCase()?.includes("follower")) {
+      filterKey = 'followers_id[]'
+    }
+    return filterKey;
+  }
+
   const handleExport = async (format: 'csv' | 'pdf') => {
     setLoading(true)
+    const queryParams: any = {}
+    if (selectedPipeline) {
+      queryParams['pipline_id'] = selectedPipeline
+    }
+    if (searchedValue && typeof searchedValue === 'object') {
+      if (searchedValue.opportunity_name) queryParams['opportunity_name'] = searchedValue.opportunity_name;
+      if (searchedValue.opportunity_source) queryParams['opportunity_source'] = searchedValue.opportunity_source;
+    }
+
+    for (const key in activeFilters) {
+      const filterKey = getKeysOfFilter(key)
+      if (filterKey && activeFilters[key]) {
+        queryParams[filterKey] = activeFilters[key]
+      }
+    }
     try {
-      const opportunityName =
-        typeof searchedValue === 'object' ? searchedValue.opportunity_name : undefined;
       const blob = await downloadOpportunity(
         { type: format.toUpperCase() },
         { responseType: 'blob' },
-        selectedPipeline,
-        opportunityName
+        queryParams
       );
       const mimeType =
         format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';

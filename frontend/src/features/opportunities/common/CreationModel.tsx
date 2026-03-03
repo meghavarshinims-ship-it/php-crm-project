@@ -230,7 +230,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.email.smart_assist")} />
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
-                    disabled={loading || !bodyText}
+                    disabled={loading}
                     onClick={noteId ? handleUpdateNote : handleAddNote}
                 >
                     {loading ? (
