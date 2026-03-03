@@ -168,13 +168,21 @@ export const CreatePiplines = async (payload: any) => {
   }
 };
 
-export const downloadOpportunity = async (body: any, config?: any, pipline_id?: number | string, opportunity_name?: string) => {
+export const downloadOpportunity = async (body: any, config?: any, params?: any) => {
   const queryParams = new URLSearchParams();
-  if (pipline_id) {
-    queryParams.append('pipline_id', pipline_id.toString());
-  }
-  if (opportunity_name) {
-    queryParams.append('opportunity_name', opportunity_name);
+  if (params) {
+    Object.keys(params).forEach(key => {
+      const value = params[key];
+      if (Array.isArray(value)) {
+        value.forEach(val => {
+          if (val !== undefined && val !== null) {
+            queryParams.append(key, val.toString());
+          }
+        });
+      } else if (value !== undefined && value !== null) {
+        queryParams.append(key, value.toString());
+      }
+    });
   }
   const { data } = await axios.post(`/export-opportunities?${queryParams.toString()}`, body, config)
   return data

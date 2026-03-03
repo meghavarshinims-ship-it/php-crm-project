@@ -104,7 +104,7 @@
         </div>
 
         <div class="button-container">
-            <a href="{{ $activationUrl }}" class="activate-button">Activate My Account</a>
+            <a href="{{ $activationUrl }}" class="activate-button" target="_blank" rel="noopener noreferrer">Activate My Account</a>
         </div>
 
         <div class="info-box">
