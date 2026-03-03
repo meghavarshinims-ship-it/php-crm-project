@@ -804,7 +804,9 @@
         "enter_title": "Ingresar Título",
         "description": "Descripción",
         "enter_description": "Ingresar Descripción",
-        "no_employees_found": "No se encontraron empleados"
+        "no_employees_found": "No se encontraron empleados",
+        "loading_tasks": "Cargando tareas...",
+        "locating_task": "Localizando tarea y cargando detalles..."
       },
       "docs_tab": {
         "no_file_title": "No se encontraron archivos",
