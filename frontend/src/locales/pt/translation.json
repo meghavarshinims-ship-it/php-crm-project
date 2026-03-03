@@ -4242,7 +4242,12 @@
         "uploaded": "Enviado",
         "failed": "Falhou",
         "processing": "Processando",
-        "queued": "Na fila"
+        "queued": "Na fila",
+        "completed_small": "concluído",
+        "uploaded_small": "enviado",
+        "failed_small": "falhou",
+        "processing_small": "em processamento",
+        "queued_small": "na fila"
       },
       "type": {
         "create": "Criar",
@@ -4251,7 +4256,9 @@
       },
       "empty": {
         "title": "Nenhuma ação em massa encontrada",
-        "description": "Comece importando ou exportando contatos"
+        "description": "Comece importando ou exportando contatos",
+        "filter_description": "Nenhuma ação em massa encontrada para o filtro selecionado.",
+        "filter_description_with_status": "Nenhuma ação em massa encontrada para o selecionado {{status}} filtro."
       }
     },
     "stats": {

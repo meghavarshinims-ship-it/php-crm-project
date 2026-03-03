@@ -4486,7 +4486,12 @@
         "uploaded": "تم الرفع",
         "failed": "فشل",
         "processing": "جارٍ المعالجة",
-        "queued": "في قائمة الانتظار"
+        "queued": "في قائمة الانتظار",
+        "completed_small": "مكتمل",
+        "uploaded_small": "تم التحميل",
+        "failed_small": "فشل",
+        "processing_small": "جارٍ المعالجة",
+        "queued_small": "في قائمة الانتظار"
       },
       "type": {
         "create": "إنشاء",
@@ -4495,7 +4500,9 @@
       },
       "empty": {
         "title": "لم يتم العثور على إجراءات جماعية",
-        "description": "ابدأ باستيراد أو تصدير جهات الاتصال"
+        "description": "ابدأ باستيراد أو تصدير جهات الاتصال",
+        "filter_description": "لم يتم العثور على أي إجراءات مجمعة للفلتر المحدد",
+        "filter_description_with_status": "لم يتم العثور على أي إجراءات جماعية للعنصر المحدد {{status}} فلتر."
       }
     },
     "stats": {

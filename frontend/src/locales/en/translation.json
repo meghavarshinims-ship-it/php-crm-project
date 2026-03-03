@@ -4308,7 +4308,12 @@
         "uploaded": "Uploaded",
         "failed": "Failed",
         "processing": "Processing",
-        "queued": "Queued"
+        "queued": "Queued",
+        "completed_small": "completed",
+        "uploaded_small": "uploaded",
+        "failed_small": "failed",
+        "processing_small": "processing",
+        "queued_small": "queued"
       },
       "type": {
         "create": "Create",
@@ -4317,7 +4322,9 @@
       },
       "empty": {
         "title": "No bulk actions found",
-        "description": "Start by importing or exporting contacts"
+        "description": "Start by importing or exporting contacts",
+        "filter_description": "No bulk actions found for the selected filter.",
+        "filter_description_with_status": "No bulk actions found for the selected {{status}} filter."
       }
     },
     "stats": {

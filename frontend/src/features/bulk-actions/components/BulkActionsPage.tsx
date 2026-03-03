@@ -318,37 +318,37 @@ const BulkActionsPage: React.FC = () => {
                 );
             },
         },
-{
-    accessorKey: 'created_at',
-    header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.created_at')}</p>,
-    cell: ({ row }) => {
-        // Use the formatted date directly from backend
-        return (
-            <div className="flex flex-col text-sm">
-                <span className="text-gray-900">
-                    {row.original.formatted_created_at || '-'}
-                </span>
-            </div>
-        );
-    },
-},
-{
-    accessorKey: 'completed_at',
-    header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.completed_at')}</p>,
-    cell: ({ row }) => {
-        if (!row.original.completed_at) {
-            return <span className="text-sm text-gray-400">-</span>;
-        }
-        // Use the formatted date directly from backend
-        return (
-            <div className="flex flex-col text-sm">
-                <span className="text-gray-900">
-                    {row.original.formatted_completed_at || '-'}
-                </span>
-            </div>
-        );
-    },
-},
+        {
+            accessorKey: 'created_at',
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.created_at')}</p>,
+            cell: ({ row }) => {
+                // Use the formatted date directly from backend
+                return (
+                    <div className="flex flex-col text-sm">
+                        <span className="text-gray-900">
+                            {row.original.formatted_created_at || '-'}
+                        </span>
+                    </div>
+                );
+            },
+        },
+        {
+            accessorKey: 'completed_at',
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.completed_at')}</p>,
+            cell: ({ row }) => {
+                if (!row.original.completed_at) {
+                    return <span className="text-sm text-gray-400">-</span>;
+                }
+                // Use the formatted date directly from backend
+                return (
+                    <div className="flex flex-col text-sm">
+                        <span className="text-gray-900">
+                            {row.original.formatted_completed_at || '-'}
+                        </span>
+                    </div>
+                );
+            },
+        },
         {
             id: 'statistics',
             header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.statistics')}</p>,
@@ -416,7 +416,7 @@ const BulkActionsPage: React.FC = () => {
                                         initialFocus
                                         showOutsideDays={false}
                                         classNames={{
-                                          months: 'flex flex-col sm:flex-row gap-4',
+                                            months: 'flex flex-col sm:flex-row gap-4',
                                         }}
                                     />
                                 </PopoverContent>
@@ -498,8 +498,25 @@ const BulkActionsPage: React.FC = () => {
                         data={bulkActionsData}
                         emptyState={
                             <EmptyCardState
-                                title={t('bulk_actions.table.empty.title')}
-                                description={t('bulk_actions.table.empty.description')}
+                                title={
+                                    filters.status
+                                        ? t('bulk_actions.table.empty.filter_description_with_status', {
+                                            status: (
+                                                filters.status === 'completed' ? t('bulk_actions.table.status.completed_small') :
+                                                    filters.status === 'processing' ? t('bulk_actions.table.status.processing_small') :
+                                                        filters.status === 'failed' ? t('bulk_actions.table.status.failed_small') :
+                                                            filters.status === 'queued' ? t('bulk_actions.table.status.queued_small') : filters.status
+                                            )
+                                        })
+                                        : (filters.date_from || filters.date_to)
+                                            ? t('bulk_actions.table.empty.filter_description')
+                                            : t('bulk_actions.table.empty.title')
+                                }
+                                description={
+                                    (filters.status || filters.date_from || filters.date_to)
+                                        ? ""
+                                        : t('bulk_actions.table.empty.description')
+                                }
                                 imageSrc={showEmptyIcon}
                             />
                         }

@@ -108,6 +108,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     onCountryCodeChange,
     onIsoChange,
     onChangeOverride,
+    onBlurOverride,
     validatorError,
     lastCountry,
     validatorKey,
@@ -135,7 +136,8 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                                         placeholder,
                                         autoFocus: false,
                                     }}
-                                    inputClass={`w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none`}
+                                    inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${validatorError ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                                    // inputClass={`w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none`}
                                     containerClass={`w-full`}
                                     value={typeof value === "string" ? value : ""}
                                     onChange={(val, data) => {
@@ -161,6 +163,12 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                                             if (onChangeOverride) onChangeOverride(val);
                                             if (onCountryCodeChange) onCountryCodeChange(dialCode);
                                             if (onIsoChange) onIsoChange(isoCode);
+                                        }
+                                    }}
+                                    onBlur={() => {
+                                        field.onBlur();
+                                        if (onBlurOverride) {
+                                            onBlurOverride(typeof value === "string" ? value : "");
                                         }
                                     }}
                                 />

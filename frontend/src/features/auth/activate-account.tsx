@@ -9,6 +9,7 @@ import { toast } from '@/lib/toast-utils'
 import { cn } from '@/lib/utils'
 import { Helmet } from 'react-helmet-async'
 import StepSymbol from '@/assets/StepSymbol.svg'
+import actionBG from '@/assets/loading.png'
 
 /**
  * WorkspaceSetup Component
@@ -313,7 +314,7 @@ export default function ActivateAccount() {
       {/* Full Screen Background Image */}
       <div
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1000"
-        style={{ backgroundImage: "url('../../public/images/loading.png')" }}
+        style={{ backgroundImage: `url(${actionBG})` }}
       />
 
       {/* Dark Overlay for depth and text readability */}

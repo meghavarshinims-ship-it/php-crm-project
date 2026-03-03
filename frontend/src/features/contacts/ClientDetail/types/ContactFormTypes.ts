@@ -114,6 +114,7 @@ export interface PhoneInputProps {
     onCountryCodeChange?: (code: string) => void;
     onIsoChange?: (iso: string) => void;
     onChangeOverride?: (value: string) => void;
+    onBlurOverride?: (value: string) => void;
     validatorError?: string;
     lastCountry?: string | null;
     validatorKey?: string;

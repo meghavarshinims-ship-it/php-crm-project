@@ -282,7 +282,7 @@ export function DataTableNewPagination<TRow = any>({
                     </Select>
                 </div>
                 {/* Right: showing count or loading */}
-                <div className="text-[#64748B] font-semibold text-xs lg:text-sm">
+                <div className="text-[#64748B] font-semibold text-xs lg:text-sm pr-1">
                     {isLoading ? (
                         <div className="flex items-center gap-2">
                             <Loader2 className="h-4 w-4 animate-spin" />

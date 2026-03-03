@@ -4208,7 +4208,12 @@
           "uploaded": "अपलोड किया गया",
           "failed": "असफल",
           "processing": "प्रसंस्करण",
-          "queued": "कतार में"
+          "queued": "कतार में",
+          "completed_small": "पूरा हुआ",
+          "uploaded_small": "अपलोड किया गया",
+          "failed_small": "असफल रहा",
+          "processing_small": "प्रक्रियाधीन",
+          "queued_small": "कतार में है"
         },
         "type": {
           "create": "बनाएँ",
@@ -4217,7 +4222,9 @@
         },
         "empty": {
           "title": "कोई थोक कार्रवाई नहीं मिली",
-          "description": "संपर्कों को आयात या निर्यात करके प्रारंभ करें"
+          "description": "संपर्कों को आयात या निर्यात करके प्रारंभ करें",
+          "filter_description": "चयनित फ़िल्टर के लिए कोई बल्क एक्शन नहीं मिला।",
+          "filter_description_with_status": "चयनित के लिए कोई बल्क एक्शन नहीं मिला {{status}} फ़िल्टर."
         }
       },
       "stats": {

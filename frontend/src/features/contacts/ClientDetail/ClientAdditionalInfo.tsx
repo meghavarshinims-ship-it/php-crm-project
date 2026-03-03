@@ -1632,14 +1632,14 @@ function OpportunityCard({ item, onClick }: { item: Opportunity, onClick?: () =>
 
     return (
         <div
-            className="border border-[#E2E4E9] rounded-xl p-4 flex flex-col gap-2 shadow-sm mb-4 bg-white cursor-pointer hover:border-blue-400 transition-colors"
+            className="border border-[#E2E4E9] rounded-xl p-4 flex flex-col gap-2 shadow-sm mb-4 bg-white hover:border-blue-400 transition-colors"
         >
             <div className="flex justify-between items-center">
                 <h5 className="font-semibold text-sm text-[#101828] flex gap-2 items-center">
                     {item.opportunity_name}
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Eye className="w-5 h-5 text-primary" onClick={onClick} />
+                            <Eye className="w-5 h-5 text-primary cursor-pointer" onClick={onClick} />
                         </TooltipTrigger>
                         <TooltipContent>
                             {t("common.quick_preview", "Quick Preview")}
