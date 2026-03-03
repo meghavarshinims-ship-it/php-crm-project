@@ -908,7 +908,9 @@
         "enter_title": "Introduzir Título",
         "description": "Descrição",
         "enter_description": "Introduzir Descrição",
-        "no_employees_found": "Nenhum funcionário encontrado"
+        "no_employees_found": "Nenhum funcionário encontrado",
+        "loading_tasks": "Carregando tarefas...",
+        "locating_task": "Localizando tarefa e carregando detalhes..."
       },
       "docs_tab": {
         "no_file_title": "Nenhum ficheiro encontrado",
