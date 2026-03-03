@@ -1,6 +1,7 @@
 // src/components/contact/ClientActivity.tsx (REFACTORED)
 
 import { useState, useEffect, useRef } from 'react';
+import { format, addMinutes, parseISO } from 'date-fns';
 import { useSearch } from '@tanstack/react-router';
 import GMeet from '@/assets/GMeet.svg';
 import zoomIcon from "@/assets/zoomIcon.svg";
@@ -15,10 +16,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog';
-import { Trash2, Edit2, ChevronDown, ChevronUp, Paperclip, Download } from 'lucide-react';
+import { Trash2, Edit2, Download, CalendarIcon, FileText, X, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useInfiniteTasks } from '@/hooks/queries/useContactQueries';
-import CreationModel from './common/CreationModel';
+import CreationModel, { getFileIcons } from './common/CreationModel';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore';
@@ -29,6 +30,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import ConfirmDeleteTask from './dialogs/ConfirmDeleteTask';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // Import TanStack Query hooks
 import { useContactAppointments, useRecentActivities, useInvalidateContactQueries } from '@/hooks/queries/useContactQueries';
@@ -103,10 +109,11 @@ function transformTasks(rawTasks: any[]) {
 
   return sorted.reduce((acc, task) => {
     const dateObj = new Date(task.start_date ?? task.created_at);
+    // Modified to match Image 2 format: "Jan, 2025"
     const monthYear = dateObj.toLocaleString("en-US", {
       month: "short",
       year: "numeric",
-    });
+    }).replace(' ', ', ');
 
     const formattedTask = {
       id: task.id,
@@ -118,6 +125,12 @@ function transformTasks(rawTasks: any[]) {
       description: task.description,
       attachments: task.attachments,
       avatar: task.contact?.profile || "",
+      assigned_to_name: task.contact ? `${task.contact.first_name} ${task.contact.last_name}` : 'Unassigned',
+      priority: task.priority || 'low',
+      startTime: task.start_time,
+      endTime: task.end_time,
+      created_at: task.created_at,
+      start_date: task.start_date,
     };
 
     if (!acc[monthYear]) {
@@ -311,7 +324,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
   }
 
   return (
-    <Card className='w-full h-1/2 overflow-y-auto border-[#E2E4E9] px-0 pb-4 pt-0 shadow-none block'>
+    <Card className='w-full h-1/2 overflow-y-auto border-[#D0D5DD] px-0 pb-4 pt-0 shadow-none block'>
       <CardContent className='px-4'>
         <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
@@ -347,7 +360,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
             appointmentData.map((item: any) => {
               const meetingPlatformIcon = identifyMeetingPlatform(item.meeting_url);
               return (
-                <div key={item.id} id={`appointment-${item.id}`} className='border-b-[1px] border-[#E2E4E9] py-3'>
+                <div key={item.id} id={`appointment-${item.id}`} className='border-b-[1px] border-[#D0D5DD] py-3'>
                   <div className='mb-3'>
                     <p className='font-semibold'>{item.appointment_title}</p>
                     {item.additional_info && <p className='text-xs'>
@@ -430,6 +443,8 @@ function TasksCards({ contactId }: { contactId: number }) {
   const [showCreationModel, setShowCreationModel] = useState(false);
   const [selectedTask, setSelectedTask] = useState<any>(null);
   const [editMode, setEditMode] = useState(false);
+  const [showPreviewDialog, setShowPreviewDialog] = useState(false);
+  const [previewTask, setPreviewTask] = useState<any>(null);
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false);
   const [deleteTaskId, setDeleteTaskId] = useState<number | null>(null);
   const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask);
@@ -454,11 +469,12 @@ function TasksCards({ contactId }: { contactId: number }) {
       setHighlightedTaskId(null);
     }
 
+    // Close preview if open
+    setShowPreviewDialog(false);
+
     // Open dialog immediately to show loading if it takes time
     setEditMode(true);
     setShowCreationModel(true);
-    // If we only have task ID, we need to fetch details. 
-    // If we have full task object, we might still want to fetch for most up-to-date data.
     try {
       setFetchingUpdatedTask(true);
       const res = await axios.get(`/tasks/${task.id}`);
@@ -470,6 +486,11 @@ function TasksCards({ contactId }: { contactId: number }) {
     } finally {
       setFetchingUpdatedTask(false);
     }
+  };
+
+  const handleTaskClick = (task: any) => {
+    setPreviewTask(task);
+    setShowPreviewDialog(true);
   };
 
   const handleAddTask = () => {
@@ -513,22 +534,21 @@ function TasksCards({ contactId }: { contactId: number }) {
   }
 
   return (
-    <Card className='w-full h-1/2 overflow-y-auto border-[#E2E4E9] px-0 pb-4 pt-0 shadow-none block'>
+    <Card className='w-full h-1/2 overflow-y-auto border-[#D0D5DD] px-0 pb-4 pt-0 shadow-none block'>
       <CardContent className='px-4'>
         <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
-            <img src="/images/ClientInfoIcons/task.svg" alt='' className="w-4 h-4" />
-            <CardTitle>{t("common.tasks", "Tasks")}</CardTitle>
+            <FileText className="w-4 h-4 text-gray-500" />
+            <CardTitle className="text-lg font-semibold">{t("common.tasks", "Tasks")}</CardTitle>
           </div>
           <Button
             className='flex items-center'
             variant='ghost'
-            size={'sm'}
             onClick={handleAddTask}
           >
             <img
               src={addIcon}
-              alt='Add Task'
+              alt='Add Tasks'
               className='h-5 w-5 cursor-pointer'
             />
           </Button>
@@ -578,23 +598,37 @@ function TasksCards({ contactId }: { contactId: number }) {
             </div>
           ) : (
             Object.entries(groupedTasks).map(([monthYear, monthTasks]: any) => (
-              <div key={monthYear} className="mb-4">
-                <p className="text-xs text-[#455DE4] mb-3">{monthYear}</p>
-                {monthTasks.map((task: any) => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    isHighlighted={highlightedTaskId == task.id}
-                    handleEditTask={handleEditTask}
-                    onDelete={(id) => {
-                      setDeleteTaskId(id);
-                      setOpenConfirmDeleteTask(true);
-                    }}
-                  />
-                ))}
+              <div key={monthYear} className="mb-6">
+                <p className="text-xs font-medium text-[#62748e] mb-2">{monthYear}</p>
+                <div className="space-y-0">
+                  {monthTasks.map((task: any) => (
+                    <TaskItem
+                      key={task.id}
+                      task={task}
+                      isHighlighted={highlightedTaskId == task.id}
+                      onClick={() => handleTaskClick(task)}
+                      onDelete={(id) => {
+                        setDeleteTaskId(id);
+                        setOpenConfirmDeleteTask(true);
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
             ))
           )}
+
+          <TaskPreviewDialog
+            task={previewTask}
+            open={showPreviewDialog}
+            onOpenChange={setShowPreviewDialog}
+            onEdit={handleEditTask}
+            onDelete={(id: number) => {
+              setDeleteTaskId(id);
+              setOpenConfirmDeleteTask(true);
+              setShowPreviewDialog(false);
+            }}
+          />
 
           <ConfirmDeleteTask
             open={openConfirmDeleteTask}
@@ -610,16 +644,82 @@ function TasksCards({ contactId }: { contactId: number }) {
 
 function TaskItem({
   task,
-  handleEditTask,
+  onClick,
   onDelete,
   isHighlighted = false
 }: {
   task: any,
-  handleEditTask: (t: any) => void,
+  onClick: () => void,
   onDelete: (id: number) => void,
   isHighlighted?: boolean
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const { t } = useTranslation();
+
+  const statusColorMap: any = {
+    todo: 'bg-[#FEF9C3] text-[#713F12]', // Yellow for To Do
+    in_progress: 'bg-[#F3E8FF] text-[#6B21A8]', // Purple for In Progress
+    done: 'bg-[#DCFCE7] text-[#166534]', // Green for Completed
+    upcoming: 'bg-[#F3E8FF] text-[#6B21A8]', // Purple for Upcoming (if applicable)
+    overdue: 'bg-[#FEE2E2] text-[#991B1B]', // Red for Overdue
+  };
+  const statusColor = statusColorMap[task.status] ?? 'bg-gray-100 text-gray-600';
+  const statusLabelMap: any = {
+    todo: t('common.to_do', 'To Do'),
+    in_progress: t('common.inprogress', 'In Progress'),
+    done: t('common.done', 'Completed'),
+    upcoming: t('common.upcoming', 'Upcoming'),
+  };
+  const statusLabel = statusLabelMap[task.status] ?? task.status;
+
+  return (
+    <div
+      id={`task-${task.id}`}
+      className={cn(
+        "flex justify-between items-center py-3 border-b border-[#D0D5DD] hover:bg-gray-50 transition-colors",
+        isHighlighted && "bg-blue-50"
+      )}
+    >
+      <div className="flex flex-col gap-1.5 flex-1 min-w-0 pr-4">
+        <p className="font-semibold text-[14px] text-[#1D2939] truncate">{task.title}</p>
+        <div className="flex items-center gap-2">
+          <Avatar className="w-5 h-5">
+            <AvatarImage src={task.avatar} />
+            <AvatarFallback className="text-[8px] font-bold bg-[#F2F4F7]">{task.user?.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <p className="text-[12px] text-[#667085] truncate">{task.user}</p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-4 flex-shrink-0">
+        <span className={cn(
+          "text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded font-medium whitespace-nowrap",
+          statusColor
+        )}>
+          {statusLabel}
+        </span>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Eye className="w-4 h-4 cursor-pointer text-[#98A2B3] hover:text-primary" onClick={onClick} />
+          </TooltipTrigger>
+          <TooltipContent>
+            {t("common.quick_preview", "Quick Preview")}
+          </TooltipContent>
+        </Tooltip>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(task.id);
+          }}
+          className="text-[#98A2B3] hover:text-red-600 transition-colors p-1"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function TaskPreviewDialog({ task, open, onOpenChange, onEdit, onDelete }: any) {
   const { t } = useTranslation();
 
   const handleDownload = (e: React.MouseEvent, url: string, name: string) => {
@@ -633,109 +733,188 @@ function TaskItem({
     document.body.removeChild(link);
   };
 
+  if (!task) return null;
   const statusColorMap: any = {
-    todo: 'bg-yellow-100 text-yellow-600',
-    in_progress: 'bg-purple-100 text-purple-600',
-    done: 'bg-green-100 text-green-600',
+    todo: 'bg-[#FEF9C3] text-[#713F12]', // Yellow for To Do
+    in_progress: 'bg-[#F3E8FF] text-[#6B21A8]', // Purple for In Progress
+    done: 'bg-[#DCFCE7] text-[#166534]', // Green for Completed
+    upcoming: 'bg-[#F3E8FF] text-[#6B21A8]', // Purple for Upcoming (if applicable)
+    overdue: 'bg-[#FEE2E2] text-[#991B1B]', // Red for Overdue
   };
   const statusColor = statusColorMap[task.status] ?? 'bg-gray-100 text-gray-600';
   const statusLabelMap: any = {
-    todo: t('common.to_do', 'Upcoming'),
+    todo: t('common.to_do', 'To Do'),
     in_progress: t('common.inprogress', 'In Progress'),
     done: t('common.done', 'Completed'),
+    upcoming: t('common.upcoming', 'Upcoming'),
   };
   const statusLabel = statusLabelMap[task.status] ?? task.status;
 
+  // Formatting logic for date and time
+  let formattedDate = 'N/A';
+  let startTimeStr = 'N/A';
+  let endTimeStr = 'N/A';
+
+  try {
+    if (task.created_at) {
+      formattedDate = format(parseISO(task.created_at), "MM/dd/yyyy");
+    }
+    if (task.start_date) {
+      const startDate = parseISO(task.start_date);
+      startTimeStr = format(startDate, "hh:mm aa");
+      endTimeStr = format(addMinutes(startDate, 30), "hh:mm aa");
+    }
+  } catch (error) {
+    console.error("Error formatting task dates:", error);
+  }
+
   return (
-    <div
-      id={`task-${task.id}`}
-      className={cn(
-        "border rounded-xl p-3 mb-3 shadow-sm transition-all duration-300",
-        isHighlighted ? "border-blue-500 bg-blue-50 ring-blue-200 ring-opacity-50" : "border-[#E2E4E9] bg-white"
-      )}
-      onClick={() => setExpanded(!expanded)}
-    >
-      <div className="flex justify-between items-start mb-2">
-        <p className="font-semibold text-sm flex-1 truncate">{task.title}</p>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <span className={`text-[10px] px-2 py-0.5 rounded ${statusColor} font-semibold`}>
-            {statusLabel}
-          </span>
-          <Edit2
-            className="w-4 h-4 text-gray-500 cursor-pointer hover:text-blue-500"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEditTask(task);
-            }}
-          />
-          <Trash2
-            className="w-4 h-4 text-gray-500 cursor-pointer hover:text-red-500"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(task.id);
-            }}
-          />
-        </div>
-      </div>
-      <div className="flex items-center gap-2 mb-2">
-        <Avatar className="w-6 h-6">
-          <AvatarImage src={task.avatar} />
-          <AvatarFallback className="text-[10px] font-bold">{task.user?.charAt(0)}</AvatarFallback>
-        </Avatar>
-        <p className="text-xs text-gray-500">{task.user}</p>
-      </div>
-      <div className="flex items-center gap-4 text-[10px] text-gray-500 mb-2">
-        {task.startDate && (
-          <div className="flex items-center gap-1">
-            <img src="/images/ClientInfoIcons/calender.svg" alt="" className="w-3 h-3" />
-            <span>Start: <span className="text-black">{task.startDate}</span></span>
-          </div>
-        )}
-        {task.dueDate && (
-          <div className="flex items-center gap-1">
-            <img src="/images/ClientInfoIcons/calender.svg" alt="" className="w-3 h-3" />
-            <span>Due: <span className="text-black">{task.dueDate}</span></span>
-          </div>
-        )}
-      </div>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="sm:max-w-[650px] sm:max-h-[580px] p-0 overflow-hidden bg-white border-none rounded-[24px] shadow-2xl [&>button.absolute.top-4.right-4]:hidden"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
+        <div className="p-6">
+          {/* Header */}
+          <div className="flex justify-between items-start mb-4">
+            <div className="flex gap-3 items-center">
+              <FileText className="w-6 h-6 text-gray-400 stroke-[1.5px]" />
+              <DialogTitle className="text-lg font-bold text-[#101828]">{task.title}</DialogTitle>
+            </div>
+            <div className="flex items-center gap-1">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-[#667085] hover:bg-blue-50 hover:text-blue-500 rounded-full transition-colors"
+                    onClick={() => onEdit(task)}
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                  <p>{t("common.edit_task", "Edit Task")}</p>
+                </TooltipContent>
+              </Tooltip>
 
-      {(task.description || (task.attachments && task.attachments.length > 0)) && (
-        <div className="mt-2 border-t pt-2">
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="text-[10px] text-blue-500 font-medium flex items-center gap-1"
-          >
-            {expanded ? t('common.see_less', 'See less') : t('common.see_more', 'See more')}
-            {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-          </button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-[#667085] hover:bg-red-50 hover:text-red-500 rounded-full transition-colors"
+                    onClick={() => onDelete(task.id)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                  <p>{t("common.delete_task", "Delete Task")}</p>
+                </TooltipContent>
+              </Tooltip>
 
-          {expanded && (
-            <div className="mt-2 space-y-2">
-              {task.description && (
-                <div
-                  className="text-[11px] text-gray-600 bg-gray-50 p-2 rounded prose max-w-none"
-                  dangerouslySetInnerHTML={{ __html: task.description }}
-                />
-              )}
-              {task.attachments && task.attachments.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-[#101828] hover:bg-gray-100 rounded-full flex items-center justify-center p-0 ml-1 border border-gray-200"
+                    onClick={() => onOpenChange(false)}
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                  <p>{t("common.close", "Close")}</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {/* Description */}
+            <div className="text-sm leading-relaxed max-h-[100px] overflow-y-auto pr-2 custom-scrollbar">
+              <span className="text-[#62748e] font-normal">{t("common.description", "Description")}: </span>
+              <span className="text-[#101828] font-semibold text-xs" dangerouslySetInnerHTML={{ __html: task.description || t("common.no_description_provided", "No description provided.") }} />
+            </div>
+
+            {/* Assignee */}
+            <div className="flex items-center gap-2">
+              <Avatar className="w-8 h-8">
+                <AvatarImage src={task.avatar} />
+                <AvatarFallback className="font-bold bg-[#F2F4F7] text-[#101828] text-xs">{task.user?.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <span className="text-base font-bold text-[#101828]">{task.user}</span>
+            </div>
+
+            {/* Badges Section */}
+            <div className="flex items-center justify-between py-1">
+              <div className="flex items-center gap-3">
+                <span className="text-[#62748e] font-normal text-sm">{t("common.priority", "Priority")}</span>
+                <span className={cn(
+                  "px-4 py-1.5 rounded-md font-medium text-xs capitalize",
+                  task.priority === 'high' ? 'bg-[#FEE2E2] text-[#991B1B]' :
+                    task.priority === 'medium' ? 'bg-[#FEF9C3] text-[#713F12]' :
+                      'bg-[#F0FDF4] text-[#166534]'
+                )}>
+                  {task.priority || t("common.low", "Low")}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-[#62748e] font-normal text-sm">{t("common.status", "Status")}</span>
+                <span className={cn(
+                  "px-4 py-1.5 rounded-md font-medium text-xs capitalize",
+                  statusColor
+                )}>
+                  {statusLabel || t("common.upcoming", "Upcoming")}
+                </span>
+              </div>
+            </div>
+
+            {/* Schedule Section */}
+            <div className="flex items-center justify-between flex-wrap gap-x-6 gap-y-3 py-1 border-[#EAECF0]">
+              <div className="flex items-center gap-1.5">
+                <CalendarIcon className="w-5 h-5 text-[#98A2B3] stroke-[1.5px]" />
+                <span className="text-[#62748e] text-xs font-normal">{t("common.date", "Date")}:</span>
+                <span className="text-[#101828] text-xs font-semibold ml-1">{formattedDate}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#62748e] text-xs">{t("common.start_time", "Start Time")}:</span>
+                <span className="text-[#101828] text-xs font-semibold ml-1">{startTimeStr}</span>
+                <span className="text-[#62748e] text-xs ml-2">{t("common.end_time", "End Time")}:</span>
+                <span className="text-[#101828] text-xs font-semibold ml-1">{endTimeStr}</span>
+              </div>
+            </div>
+
+            {/* Attachments Section */}
+            {task.attachments && task.attachments.length > 0 && (
+              <div className="space-y-3">
+                <p className="text-[#62748e] text-sm font-normal">{t("common.attachments", "Attachments")}:</p>
+                <div className="space-y-2 max-h-[180px] overflow-y-auto pr-2 custom-scrollbar">
                   {task.attachments.map((file: any, i: number) => (
-                    <div key={i} className="flex items-center gap-2 bg-white border border-gray-200 rounded px-2 py-1 text-[10px] text-gray-600">
-                      <Paperclip className="w-2.5 h-2.5" />
-                      <span className="truncate max-w-[100px]">{file.name || 'Attachment'}</span>
-                      <Download
-                        className="w-3 h-3 cursor-pointer hover:text-blue-500"
-                        onClick={(e) => handleDownload(e, file.url, file.name)}
-                      />
+                    <div key={i} className="flex justify-between items-center bg-white border border-[#D0D5DD] rounded-[12px] p-3 hover:bg-gray-50 transition-colors">
+                      <div className="flex items-center gap-3">
+                        <div className="p-1 bg-white border border-gray-100 rounded-lg">
+                          <img src={getFileIcons(file.file_name || 'document.pdf')} className="w-8 h-8 object-contain" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-xs text-[#101828]">{file.file_name || 'Site_report.pdf'}</p>
+                          {/* <p className="text-xs text-[#667085]">{file.size || '300 KB'}</p> */}
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="icon" onClick={(e) => handleDownload(e, file.url, file.file_name)} className="h-8 w-8 text-[#98A2B3] hover:text-[#444CE7]">
+                        <Download className="w-5 h-5" />
+                      </Button>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
-      )}
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
