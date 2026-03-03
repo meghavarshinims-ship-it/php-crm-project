@@ -274,6 +274,7 @@ class OpportunityController extends Controller
              * 🔥 BASE QUERY (ONLY REQUIRED DATA)
              */
             $query = Opportunity::query()
+                ->orderBy('created_at', 'desc')
                 ->select([
                     'id',
                     'opportunity_name',
@@ -529,7 +530,7 @@ class OpportunityController extends Controller
                             DB::raw("
                                 ROW_NUMBER() OVER (
                                     PARTITION BY opportunity_stage_id
-                                    ORDER BY `order` = 0, `order` ASC, updated_at DESC, id DESC
+                                    ORDER BY created_at DESC, id DESC
                                 ) AS row_num
                             ")
                         );
@@ -584,9 +585,9 @@ class OpportunityController extends Controller
                     $sub->from(DB::raw("({$filterQuery->toSql()}) as t"))
                         ->mergeBindings($filterQuery->getQuery());
                 }, 'opportunities')
-                    ->where('row_num', '<=', $limit)
+                    ->whereBetween('row_num', [($page - 1) * $limit + 1, $page * $limit])
                     ->orderBy('opportunity_stage_id')
-                    ->orderByRaw('opportunities.order = 0, opportunities.order asc')
+                    ->orderBy('created_at', 'desc')
                     ->get();
                 foreach ($opportunities as $k => $v) {
 
@@ -664,7 +665,7 @@ class OpportunityController extends Controller
                         $q->whereIn('opportunity_stage_id', $stage_ids);
                     })
                     ->reorder()
-                    ->orderBy('updated_at', 'desc')
+                    ->orderBy('created_at', 'desc')
                     ->orderBy('id', 'desc')
                     ->paginate($limit);
                 //dd($opportunities);
