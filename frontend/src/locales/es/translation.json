@@ -44,7 +44,14 @@
     "close": "Cerrar",
     "ok": "OK",
     "add": "Agregar",
+    "quick_preview": "Vista rápida",
+    "edit_task": "Editar tarea",
+    "delete_task": "Eliminar tarea",
+    "date": "Fecha",
+    "start_time": "Hora de inicio",
+    "end_time": "Hora de finalización",
     "searching": "Buscando...",
+    "no_description_provided": "No se proporcionó ninguna descripción.",
     "update": "Actualizar",
     "view": "Ver",
     "details": "Detalles",
@@ -797,7 +804,9 @@
         "enter_title": "Ingresar Título",
         "description": "Descripción",
         "enter_description": "Ingresar Descripción",
-        "no_employees_found": "No se encontraron empleados"
+        "no_employees_found": "No se encontraron empleados",
+        "loading_tasks": "Cargando tareas...",
+        "locating_task": "Localizando tarea y cargando detalles..."
       },
       "docs_tab": {
         "no_file_title": "No se encontraron archivos",

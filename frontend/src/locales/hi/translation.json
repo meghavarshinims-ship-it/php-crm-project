@@ -43,7 +43,14 @@
     "close": "बंद करें",
     "ok": "ठीक है",
     "add": "जोड़ें",
+    "quick_preview": "त्वरित पूर्वावलोकन",
+    "edit_task": "कार्य संपादित करें",
+    "delete_task": "कार्य हटाएं",
+    "date": "तारीख",
+    "start_time": "प्रारंभ समय",
+    "end_time": "समाप्ति समय",
     "searching": "खोज रहे हैं...",
+    "no_description_provided": "कोई विवरण प्रदान नहीं किया गया।",
     "update": "अपडेट करें",
     "view": "देखें",
     "details": "विवरण",
@@ -914,7 +921,9 @@
         "enter_title": "शीर्षक दर्ज करें",
         "description": "विवरण दर्ज करें",
         "enter_description": "विवरण दर्ज करें",
-        "no_employees_found": "कोई कर्मचारी नहीं मिला"
+        "no_employees_found": "कोई कर्मचारी नहीं मिला",
+        "loading_tasks": "कार्य लोड हो रहे हैं...",
+        "locating_task": "कार्य ढूँढना और विवरण लोड करना..."
       },
       "docs_tab": {
         "no_file_title": "कोई फाइल नहीं मिली",

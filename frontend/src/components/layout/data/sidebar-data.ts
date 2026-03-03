@@ -37,7 +37,7 @@ import {
   SequencesidebarIcon,
   LostDealsReportsidebarIcon,
   DollorIcon,
-  ProductHubIcon,
+  // ProductHubIcon,
   RoutePlannerIcon,
   CustomFieldsIcon,
   AttendanceIcon,
@@ -223,12 +223,12 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: RoutePlannerIcon,
             permission: 'route_planner.view',
           },
-          {
-            title: t("menu.products"),
-            url: `/${identifier}/products`,
-            icon: ProductHubIcon,
-            permission: 'products.view',
-          },
+          // {
+          //   title: t("menu.products"),
+          //   url: `/${identifier}/products`,
+          //   icon: ProductHubIcon,
+          //   permission: 'products.view',
+          // },
           {
             title: t("menu.sites"),
             url: `/${identifier}/Sites`,

@@ -46,9 +46,10 @@ const formSchema = z
       .min(2, { message: 'Email must be at least 2 characters long' })
       .max(64, { message: 'Email must be at most 64 characters long' })
       .email({ message: 'Invalid email address' }),
-    phone: z
-      .string()
-      .min(1, { message: 'Please enter your phone number' }),
+    phone: z.string(),
+    // phone: z
+    //   .string()
+    //   .min(0, { message: 'Please enter your phone number' }),
     industry: z.string(),
     address: z
       .string()
@@ -72,13 +73,13 @@ const formSchema = z
     message: "Passwords don't match",
     path: ['password_confirmation'],
   })
-  .refine((data) => {
-    const cleaned = data.phone.replace(/\D/g, '')
-    return cleaned.length >= 7 && cleaned.length <= 15
-  }, {
-    message: 'Please enter a valid phone number (7 to 15 digits)',
-    path: ['phone'],
-  })
+  // .refine((data) => {
+  //   const cleaned = data.phone.replace(/\D/g, '')
+  //   return cleaned.length >= 7 && cleaned.length <= 15
+  // }, {
+  //   message: 'Please enter a valid phone number (7 to 15 digits)',
+  //   path: ['phone'],
+  // })
   .superRefine(async (data, ctx) => {
     // Check Company Name
     if (data.name.length >= 2) {
@@ -693,27 +694,54 @@ export function SignUpForm({
                             placeholder='Enter Phone Number'
                             country={defaultCountry}
                             value={field.value}
+                            // onChange={(value, data: any) => {
+                            //   const isoCode = data?.countryCode || "";
+
+                            //   if (lastCountry.current && lastCountry.current !== isoCode) {
+                            //     clearError('phone');
+                            //   }
+                            //   lastCountry.current = isoCode;
+
+                            //   field.onChange(value)
+                            //   setPhoneIso(isoCode);
+
+                            //   if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
+                            //     setPhoneCountryCode(data.dialCode)
+                            //   }
+                            // }}
+                            // onBlur={(_event: any, _data: any) => {
+                            //   field.onBlur();
+                            //   handleChange('phone', field.value || '', 'Phone Number');
+                            // }}
                             onChange={(value, data: any) => {
                               const isoCode = data?.countryCode || "";
+                              const dialCode = data?.dialCode || "";
 
+                              // If country changed → clear error
                               if (lastCountry.current && lastCountry.current !== isoCode) {
-                                clearError('phone');
+                                clearError("phone");
                               }
+
                               lastCountry.current = isoCode;
 
-                              field.onChange(value)
+                              field.onChange(value);
                               setPhoneIso(isoCode);
-                              handleChange('phone', value);
+                              setPhoneCountryCode(dialCode);
+                            }}
+                            onBlur={() => {
+                              field.onBlur();
 
-                              if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
-                                setPhoneCountryCode(data.dialCode)
-                              }
+                              // 🔥 Validate using your custom validator
+                              handleChange(
+                                "phone",
+                                field.value || "",
+                                "Phone Number"
+                              );
                             }}
                             inputProps={{
                               name: "phone",
                               required: true,
                               autoFocus: false,
-                              onBlur: field.onBlur,
                               className: `w-full h-[40px] pl-12 py-2 pr-2 text-sm bg-white text-foreground border rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 ${validatorErrors.phone ? "border-red-500" : "border-gray-300"}`
                             }}
                             containerClass={`w-full ${validatorErrors.phone ? "ring-1 ring-red-500 rounded-md" : ""}`}

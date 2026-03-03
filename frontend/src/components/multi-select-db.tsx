@@ -27,6 +27,7 @@ interface MultiSelectProps {
   width?: string
   searchValue?: string
   setSearch?: (value: string) => void
+  autoClose?: boolean
 }
 
 const MultiSelect = ({
@@ -39,8 +40,10 @@ const MultiSelect = ({
   placeholder,
   width = "w-fit",
   searchValue,
-  setSearch
+  setSearch,
+  autoClose = false
 }: MultiSelectProps) => {
+  const [open, setOpen] = useState(false)
   // Internal search state if parent doesn't provide
   const [internalSearch, setInternalSearch] = useState('')
   const currentSearch = searchValue !== undefined ? searchValue : internalSearch
@@ -55,6 +58,9 @@ const MultiSelect = ({
       ? value.filter((v) => v !== id)
       : [...value, id]
     onChange(next)
+    if (autoClose) {
+      setOpen(false)
+    }
   }
 
   const removeItem = (id: string, e?: any) => {
@@ -78,26 +84,25 @@ const MultiSelect = ({
         </Label>
       )}
 
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             variant='outline'
             role='combobox'
-            className={`min-h-[36px] max-h-[80px] h-auto overflow-auto w-full flex-wrap justify-start gap-2 py-1 min-w-[-webkit-fill-available] ${
-              !label ? `rounded-[5px] border-[1.5px] border-gray-300 ${width} min-h-[40px] overflow-auto` : ''
-            }`}
+            className={`min-h-[36px] max-h-[80px] h-auto overflow-auto w-full flex-wrap justify-start gap-2 py-1 min-w-[-webkit-fill-available] ${!label ? `rounded-[5px] border-[1.5px] border-gray-300 ${width} min-h-[40px] overflow-auto` : ''
+              }`}
           >
             {value.length > 0 ? (
-             
-                value.map((id) => {
-                  const opt = options.find((o) => String(o.id) === id)
-                  return (
+
+              value.map((id) => {
+                const opt = options.find((o) => String(o.id) === id)
+                return (
+                  <span
+                    key={id}
+                    className='flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-sm text-blue-800'
+                  >
+                    {opt?.name}
                     <span
-                      key={id}
-                      className='flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-sm text-blue-800'
-                    >
-                      {opt?.name}
-                      <span
                       role="button"
                       tabIndex={0}
                       onClick={(e) => removeItem(id, e)}
@@ -109,10 +114,10 @@ const MultiSelect = ({
                     >
                       <X className="h-3 w-3" />
                     </span>
-                    </span>
-                  )
-                })
-       
+                  </span>
+                )
+              })
+
             ) : (
               <span
                 className={

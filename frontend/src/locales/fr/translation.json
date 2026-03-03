@@ -44,7 +44,14 @@
     "close": "Fermer",
     "ok": "OK",
     "add": "Ajouter",
+    "quick_preview": "Aperçu rapide",
+    "edit_task": "Modifier la tâche",
+    "delete_task": "Supprimer la tâche",
+    "date": "Date",
+    "start_time": "Heure de début",
+    "end_time": "Heure de fin",
     "searching": "Recherche...",
+    "no_description_provided": "Aucune description fournie.",
     "update": "Mettre à jour",
     "view": "Voir",
     "details": "Détails",
@@ -896,7 +903,9 @@
         "enter_title": "Entrer le Titre",
         "description": "Description",
         "enter_description": "Entrer la Description",
-        "no_employees_found": "Aucun employé trouvé"
+        "no_employees_found": "Aucun employé trouvé",
+        "loading_tasks": "Chargement des tâches...",
+        "locating_task": "Localisation de la tâche et chargement des détails..."
       },
       "docs_tab": {
         "no_file_title": "Aucun fichier trouvé",
