@@ -15,6 +15,7 @@ import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
 import { Label } from '@radix-ui/react-label';
+import { countryPhoneRules } from '@/features/employees/add/phoneRules';
 
 export const FormInput: React.FC<FormInputProps> = ({
     control,
@@ -140,7 +141,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                                     // inputClass={`w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none`}
                                     containerClass={`w-full`}
                                     value={typeof value === "string" ? value : ""}
-                                    onChange={(val, data) => {
+                                    onChange={(phoneStr, data) => {
                                         const dialCode = (data as any)?.dialCode || "";
                                         const isoCode = (data as any)?.countryCode || "";
 
@@ -153,16 +154,41 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                                             setLastCountry(isoCode);
                                         }
 
-                                        if (val === "") {
-                                            onChange("");
-                                            if (onChangeOverride) onChangeOverride("");
-                                            if (onCountryCodeChange) onCountryCodeChange("");
-                                            if (onIsoChange) onIsoChange("");
+                                        let newPhone = phoneStr;
+                                        if (isoCode) {
+                                            const rules = countryPhoneRules[isoCode.toUpperCase()];
+                                            if (rules) {
+                                                const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                                                const maxLen = dialCode.length + maxDigits;
+                                                if (phoneStr.length > maxLen) {
+                                                    newPhone = phoneStr.substring(0, maxLen);
+                                                }
+                                            }
+                                        }
+
+                                        if (newPhone !== phoneStr) {
+                                            onChange(phoneStr);
+                                            setTimeout(() => onChange(newPhone), 0);
                                         } else {
-                                            onChange(val);
-                                            if (onChangeOverride) onChangeOverride(val);
-                                            if (onCountryCodeChange) onCountryCodeChange(dialCode);
-                                            if (onIsoChange) onIsoChange(isoCode);
+                                            onChange(newPhone);
+                                        }
+
+                                        if (onChangeOverride) {
+                                            if (newPhone !== phoneStr) {
+                                                onChangeOverride(phoneStr);
+                                                setTimeout(() => onChangeOverride && onChangeOverride(newPhone), 0);
+                                            } else {
+                                                onChangeOverride(newPhone);
+                                            }
+                                        }
+
+                                        if (onCountryCodeChange) {
+                                            if (newPhone === "") onCountryCodeChange("");
+                                            else onCountryCodeChange(dialCode);
+                                        }
+                                        if (onIsoChange) {
+                                            if (newPhone === "") onIsoChange("");
+                                            else onIsoChange(isoCode);
                                         }
                                     }}
                                     onBlur={() => {

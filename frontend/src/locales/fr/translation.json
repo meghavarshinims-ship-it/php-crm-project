@@ -30,6 +30,7 @@
     "employee": "Employé",
     "users": "Utilisateurs",
     "are_you_sure_u_want_to": "Êtes-vous sûr de vouloir",
+    "super_admin_is_not_editable": "Super Admin n'est pas modifiable",
     "activating": "Activation...",
     "inactivating": "Désactivation...",
     "enter": "Entrer",
@@ -240,6 +241,7 @@
     "pipeline_data": "données du pipeline...",
     "initial_stage": "Étape Initiale",
     "contact": "Contact",
+    "appointment": "Rendez-vous",
     "task": "Tâche",
     "more": "Plus",
     "dashboard_title": "Tableau de Bord",
@@ -905,7 +907,7 @@
         "enter_description": "Entrer la Description",
         "no_employees_found": "Aucun employé trouvé",
         "loading_tasks": "Chargement des tâches...",
-        "locating_task": "Localisation de la tâche et chargement des détails..."
+        "locating_task": "Chargement des détails..."
       },
       "docs_tab": {
         "no_file_title": "Aucun fichier trouvé",
@@ -3072,6 +3074,7 @@
   "opportunity": {
     "pipeline_stage": "Etape du pipeline",
     "view_activity_log": "Voir le journal d'activité",
+    "view_opportunity_details": "Voir les détails de l'opportunité",
     "header_opportunity": "Opportunité",
     "loading_users": "Chargement des utilisateurs...",
     "delete_pipeline": "Supprimer le pipeline",

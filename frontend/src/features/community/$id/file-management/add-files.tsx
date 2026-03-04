@@ -31,7 +31,7 @@ type FileManagementFormProps = {
   editData?: FileItem | null
   onCancelEdit?: () => void
   mode: 'add' | 'edit'
-  type:string
+  type: string
   formID: string
 }
 
@@ -43,7 +43,7 @@ export function AddFileForm({
   type,
   formID
 }: FileManagementFormProps) {
- 
+
   const [formData, setFormData] = useState({
     id: null as number | null,
     title: '',
@@ -54,8 +54,8 @@ export function AddFileForm({
   })
   const [errors, setErrors] = useState<Errors>({})
   const [loading, setLoading] = useState(false)
-   const [fileUploadError, setFileUploadError] = useState('') // NEW
-  const {t} = useTranslation()
+  const [fileUploadError, setFileUploadError] = useState('') // NEW
+  const { t } = useTranslation()
 
 
   useEffect(() => {
@@ -65,18 +65,18 @@ export function AddFileForm({
         ...formData,
         ...editData,
         sort_order: editData.sort_order ? String(editData.sort_order) : '',
-        is_online: editData.is_online ==='1'?  true :false,
-         category: String(editData.category_id),
+        is_online: editData.is_online === '1' ? true : false,
+        category: String(editData.category_id),
       })
-    }  else if (mode === 'add') {
-        setFormData({
-      id: null,
-      title: '',
-      category: '',
-      is_online: false,
-      files: [],
-      sort_order: '',
-    });
+    } else if (mode === 'add') {
+      setFormData({
+        id: null,
+        title: '',
+        category: '',
+        is_online: false,
+        files: [],
+        sort_order: '',
+      });
     }
   }, [mode, editData])
 
@@ -111,7 +111,7 @@ export function AddFileForm({
       newErrors.category = 'Category is required'
     }
 
-  if (!fileUploadError && mode === 'add' && formData.files.length === 0) {
+    if (!fileUploadError && mode === 'add' && formData.files.length === 0) {
       newErrors.files = 'Please upload at least one file'
     }
 
@@ -178,7 +178,7 @@ export function AddFileForm({
       console.error(`${mode === 'edit' ? 'Update' : 'Upload'} failed:`, error)
       toast.error(
         error.response?.data?.message ||
-          `Error ${mode === 'edit' ? 'updating' : 'saving'} file`,
+        `Error ${mode === 'edit' ? 'updating' : 'saving'} file`,
         { duration: 3000 }
       )
     } finally {
@@ -188,7 +188,7 @@ export function AddFileForm({
 
   const renderError = (field: keyof Errors) =>
     errors[field] ? (
-      <p className='flex items-center space-x-1 text-sm text-red-500'>
+      <p className='flex items-center space-x-1 text-xs text-red-500'>
         <AlertCircle className='h-4 w-4' />
         <span>{errors[field]}</span>
       </p>
@@ -211,7 +211,7 @@ export function AddFileForm({
           </Label>
           <Input
             id='title'
-            placeholder='Enter title'
+            placeholder='Enter Title'
             value={formData.title}
             onChange={(e) => handleChange('title', e.target.value)}
             onBlur={(e) => {
@@ -221,24 +221,22 @@ export function AddFileForm({
                 handleChange('title', trimmed)
               }
             }}
-          className={` w-full outline-none ${
-              errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
-            }`}
+            className={` w-full outline-none ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+              }`}
           />
           {renderError('title')}
         </div>
 
         <div className='space-y-2'>
           <Label htmlFor='category' className='gap-1'>
-           {t('community.fileManagement.category')} <span className='text-destructive'>*</span>
+            {t('community.fileManagement.category')} <span className='text-destructive'>*</span>
           </Label>
           <Select
             value={formData.category}
             onValueChange={(value) => handleChange('category', value)}
           >
             <SelectTrigger id='category'
-              className={`w-full ${
-                  errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+              className={`w-full ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
                 }`}>
               <SelectValue placeholder={getDisplayCategoryName()} />
             </SelectTrigger>
@@ -285,7 +283,7 @@ export function AddFileForm({
             handleChange('is_online', Boolean(checked))
           }
         />
-        <Label htmlFor='is_online'>{t('community.fileManagement.online')}</Label>
+        <Label htmlFor='is_online' className='cursor-pointer'>{t('community.fileManagement.online')}</Label>
       </div>
 
       <div className='space-y-2'>
@@ -294,12 +292,12 @@ export function AddFileForm({
           onChange={(files: UploadedFile[]) => handleChange('files', files)}
           hideUploadedHeader={mode === 'edit'}
           multiple={mode === 'add'} // Multiple files only in add mode
-          maxFiles={mode === 'add' ? 10 : 1} 
-            onError={(msg) => setFileUploadError(msg)} 
+          maxFiles={mode === 'add' ? 10 : 1}
+          onError={(msg) => setFileUploadError(msg)}
         />
-       {fileUploadError ? (
+        {fileUploadError ? (
           <p className='flex items-center space-x-1 text-sm text-red-500'>
-                <AlertCircle className='h-4 w-4' /> <span>{fileUploadError}</span></p>
+            <AlertCircle className='h-4 w-4' /> <span>{fileUploadError}</span></p>
         ) : (
           renderError('files') // Only show form validation errors if no file error
         )}

@@ -90,11 +90,22 @@ const validatePhone = (
   const digitsWithoutCountry = stripCountryCode(value.trim(), countryCode ?? "");
   const expectedLength = countryPhoneRules[iso2?.toUpperCase() || ""];
 
-  if (digitsWithoutCountry.length > 0 && digitsWithoutCountry.length !== expectedLength) {
-    return t("employee.validation.invalid_phone", {
-      label: label.toLowerCase(),
-      expectedLength
-    });
+  if (digitsWithoutCountry.length > 0 && expectedLength !== undefined) {
+    if (Array.isArray(expectedLength)) {
+      if (!expectedLength.includes(digitsWithoutCountry.length)) {
+        return t("employee.validation.invalid_phone", {
+          label: label.toLowerCase(),
+          expectedLength: expectedLength.join(" or ")
+        });
+      }
+    } else {
+      if (digitsWithoutCountry.length !== expectedLength) {
+        return t("employee.validation.invalid_phone", {
+          label: label.toLowerCase(),
+          expectedLength
+        });
+      }
+    }
   }
 
   return null;

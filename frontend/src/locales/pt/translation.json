@@ -30,6 +30,7 @@
     "employee": "Funcionário",
     "users": "Utilizadores",
     "are_you_sure_u_want_to": "Tem a certeza de que pretende",
+    "super_admin_is_not_editable": "O Super Administrador não é editável",
     "activating": "A ativar...",
     "inactivating": "A desativar...",
     "enter": "Introduzir",
@@ -239,6 +240,7 @@
     "pipeline_data": "dados do Gasoduto...",
     "initial_stage": "Fase Inicial",
     "contact": "Contacto",
+    "appointment": "Encontro",
     "task": "Tarefa",
     "more": "Mais",
     "dashboard_title": "Painel",
@@ -910,7 +912,7 @@
         "enter_description": "Introduzir Descrição",
         "no_employees_found": "Nenhum funcionário encontrado",
         "loading_tasks": "Carregando tarefas...",
-        "locating_task": "Localizando tarefa e carregando detalhes..."
+        "locating_task": "Localizando detalhes..."
       },
       "docs_tab": {
         "no_file_title": "Nenhum ficheiro encontrado",
@@ -3094,6 +3096,7 @@
   "opportunity": {
     "pipeline_stage": "Etapa do Gasoduto",
     "view_activity_log": "Ver Log de Atividades",
+    "view_opportunity_details": "Veja os detalhes da oportunidade",
     "header_opportunity": "Oportunidade",
     "loading_users": "A carregar utilizadores...",
     "delete_pipeline": "Eliminar Gasoduto",

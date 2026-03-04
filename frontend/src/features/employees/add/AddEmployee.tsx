@@ -52,6 +52,7 @@ import {
   WhatsAppBusinessIcon,
 } from '@/components/icons/custom-icons'
 import { addNewRoles, addRole, addRolesPermission } from '@/api/userRole'
+import { countryPhoneRules } from './phoneRules'
 
 function AddEmployeeSkeleton() {
   return (
@@ -986,8 +987,26 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                             }
                           }
 
-                          // 3️⃣ Only update value in state without validating on typing
-                          setFormData((prev: any) => ({ ...prev, [field]: phone }));
+                          // 3️⃣ Enforce length format using countryPhoneRules
+                          let newPhone = phone;
+                          if (data?.countryCode) {
+                            const rules = countryPhoneRules[data.countryCode.toUpperCase()];
+                            if (rules) {
+                              const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                              const dialCodeLen = data.dialCode ? data.dialCode.length : 0;
+                              if (phone.length > dialCodeLen + maxDigits) {
+                                newPhone = phone.substring(0, dialCodeLen + maxDigits);
+                              }
+                            }
+                          }
+
+                          // 4️⃣ Update value in state (wrapped in setTimeout if constrained)
+                          if (newPhone !== phone) {
+                            setFormData((prev: any) => ({ ...prev, [field]: phone }));
+                            setTimeout(() => setFormData((prev: any) => ({ ...prev, [field]: newPhone })), 0);
+                          } else {
+                            setFormData((prev: any) => ({ ...prev, [field]: newPhone }));
+                          }
                         }}
                         onBlur={() => {
                           handleChange(field, formData[field] || '');

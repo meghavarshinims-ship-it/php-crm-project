@@ -76,7 +76,7 @@ class TasksController extends Controller
         $tasks = $query
             ->with([
                 'contact:id,first_name,last_name',
-                // 'agent:id,username,first_name,last_name',
+                'agent:id,username,first_name,last_name',
             ])
             ->latest('created_at')
             ->paginate($limit);
@@ -94,11 +94,11 @@ class TasksController extends Controller
                     'profile'    => $task->contact->profile ?? null,
                 ] : null,
                 "created_at" => $task->created_at,
-                // 'agent'       => $task->agent ? [
-                //     'id'         => $task->agent->id,
-                //     'first_name' => $task->agent->first_name,
-                //     'profile'    => $task->agent->profile ?? null,
-                // ] : null,
+                'agent'       => $task->agent ? [
+                    'id'         => $task->agent->id,
+                    'first_name' => $task->agent->first_name,
+                    'profile'    => $task->agent->profile ?? null,
+                ] : null,
 
                 'attachments' => $task->attachments ?? [],
                 'priority'    => $task->priority,

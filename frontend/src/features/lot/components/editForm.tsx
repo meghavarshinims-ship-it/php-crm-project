@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef,useMemo } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
@@ -23,12 +23,12 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { FormDatePicker } from './FormDatePicker'
+import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Separator } from '@/components/ui/separator'
 import { AlertCircle } from 'lucide-react'
-
+import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
 
 
@@ -100,18 +100,18 @@ interface HomeDesign {
 
 const schema = z.object({
   lot_number: z
-  .string({
-    required_error: "Lot number is required",
-  })
-  .trim() // removes leading/trailing spaces before validation
-  .min(1, { message: "Lot number is required" }) // no empty string
-  .max(10, { message: "Lot number must be at most 10 characters" })
-  .refine((val) => !/^0+(\.0+)?$/.test(val), {
-    message: "Lot number cannot be zero",
-  })
-  .refine((val) => !/\s/.test(val), {
-    message: "Lot number cannot contain spaces",
-  }),
+    .string({
+      required_error: "Lot number is required",
+    })
+    .trim() // removes leading/trailing spaces before validation
+    .min(1, { message: "Lot number is required" }) // no empty string
+    .max(10, { message: "Lot number must be at most 10 characters" })
+    .refine((val) => !/^0+(\.0+)?$/.test(val), {
+      message: "Lot number cannot be zero",
+    })
+    .refine((val) => !/\s/.test(val), {
+      message: "Lot number cannot contain spaces",
+    }),
   community_id: z.number().optional(),
   community_name: z.string().optional(),
   home_design_id: z.string().optional(),
@@ -159,25 +159,25 @@ const schema = z.object({
   visiting_hours: z.string().optional(),
   marketing_description: z.string().optional(),
   virtual_tour_url: z
-  .string()
-  .optional()
-  .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
+    .string()
+    .optional()
+    .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
   video_url: z
     .string()
     .optional()
     .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
-    is_model_home: z.coerce.number().optional(),
-  }).refine((data) => {
-    if (data.contract_date && data.closing_date) {
-      return new Date(data.closing_date) >= new Date(data.contract_date);
-    }
-    return true; // skip check if one of the dates is missing
-  }, {
-    message: "Closing date must be after contract date",
-    path: ["closing_date"], // attach error to closing_date field
-  });
+  is_model_home: z.coerce.number().optional(),
+}).refine((data) => {
+  if (data.contract_date && data.closing_date) {
+    return new Date(data.closing_date) >= new Date(data.contract_date);
+  }
+  return true; // skip check if one of the dates is missing
+}, {
+  message: "Closing date must be after contract date",
+  path: ["closing_date"], // attach error to closing_date field
+});
 
- type FormValues = z.infer<typeof schema>
+type FormValues = z.infer<typeof schema>
 
 interface Option {
   label: string
@@ -237,17 +237,17 @@ const EditForm: React.FC = () => {
     Option[]
   >([])
   const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([])
- 
+
   const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>([])
   const [loadingStatic, setLoadingStatic] = useState(true)
   const [agents, setAgents] = useState<Option[]>([])
   const [searchAgent, setAgentSearch] = useState('')
-   const [searchAgentChanged, setSearchAgentChanged] = useState(false)
+  const [searchAgentChanged, setSearchAgentChanged] = useState(false)
   const [searchHomeDesign, setSearchHomeDesign] = useState('')
 
 
 
-   const userInteractedRef = useRef(false);
+  const userInteractedRef = useRef(false);
 
 
   const toApiDate = (date?: Date | string | null) => {
@@ -264,7 +264,7 @@ const EditForm: React.FC = () => {
   const normalizeNumber = (value: string | number | undefined): number =>
     value === '' || value === undefined ? 0 : Number(value)
 
-  const onSubmit = async (data:any) => {
+  const onSubmit = async (data: any) => {
     const payload = {
       ...data,
       home_design_story_id: data.home_design_story_id
@@ -290,14 +290,14 @@ const EditForm: React.FC = () => {
       await updateLot(id, payload)
       toast.success('Lot updated successfully', { duration: 3000 })
       navigate({ to: `/${identifier}/community/${community_id}?tab=lot` })
-    } catch (err:any) {
-      
-       const errorData = err?.response?.data
-                if (errorData?.message) {
-                  toast.error(errorData.message, { duration: 3000 })
-                } else {
-                  toast.error('Something went wrong', { duration: 3000 })
-                }
+    } catch (err: any) {
+
+      const errorData = err?.response?.data
+      if (errorData?.message) {
+        toast.error(errorData.message, { duration: 3000 })
+      } else {
+        toast.error('Something went wrong', { duration: 3000 })
+      }
 
     }
   }
@@ -310,76 +310,76 @@ const EditForm: React.FC = () => {
     }
   }
 
-useEffect(() => {
- 
-  const fetchAll = async () => {
-    try {
-    
-      // Fetch dropdowns in parallel
-      const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData] =
-        await Promise.all([
-          getHomeDesign(),
-          getHomeDesignStories(),
-          getLotStatus(),
-          getSalesAgent(''),
-         
-        ])
+  useEffect(() => {
 
-      // Format and set Home Designs
-      const formattedHomeDesigns = [
-        { label: 'Select Home Design', value: null },
-        ...homeDesignData.map((item: any) => ({
+    const fetchAll = async () => {
+      try {
+
+        // Fetch dropdowns in parallel
+        const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData] =
+          await Promise.all([
+            getHomeDesign(),
+            getHomeDesignStories(),
+            getLotStatus(),
+            getSalesAgent(''),
+
+          ])
+
+        // Format and set Home Designs
+        const formattedHomeDesigns = [
+          { label: 'Select Home Design', value: null },
+          ...homeDesignData.map((item: any) => ({
+            label: item.name,
+            value: String(item.id),
+          })),
+        ]
+        setHomeDesigns(homeDesignData)
+        setHomeDesignOptions(formattedHomeDesigns)
+
+        // Format and set Home Design Stories
+        const formattedStories = [
+          { label: 'Choose Stories', value: null },
+          ...homeDesignStoriesData.map((item: any) => ({
+            label: item.title,
+            value: String(item.id),
+          })),
+        ]
+        setHomeDesignOptionsStories(formattedStories)
+
+        // Format and set Lot Status
+        const formattedLotStatus = lotStatusData.map((item: any) => ({
           label: item.name,
           value: String(item.id),
-        })),
-      ]
-      setHomeDesigns(homeDesignData)
-      setHomeDesignOptions(formattedHomeDesigns)
-
-      // Format and set Home Design Stories
-      const formattedStories = [
-        { label: 'Choose Stories', value: null },
-        ...homeDesignStoriesData.map((item: any) => ({
-          label: item.title,
-          value: String(item.id),
-        })),
-      ]
-      setHomeDesignOptionsStories(formattedStories)
-
-      // Format and set Lot Status
-      const formattedLotStatus = lotStatusData.map((item: any) => ({
-  label: item.name,
-  value: String(item.id),
-}));
-      setLotStatusOptions(formattedLotStatus)
+        }));
+        setLotStatusOptions(formattedLotStatus)
 
         setAgents([
-        { label: 'Select Sales Agent', value: null },
-        ...agentsData.map((item: any) => ({
-          label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
-          value: String(item.id),
-        })),
-      ])
+          { label: 'Select Sales Agent', value: null },
+          ...agentsData.map((item: any) => ({
+            label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+            value: String(item.id),
+          })),
+        ])
 
-      
-       await loadLotData()
 
-  
-    //  setLoadingStatic(false)
-    } catch (error) {
-      handleApiError(error, 'Failed to fetch lot data')
+        await loadLotData()
+
+
+        //  setLoadingStatic(false)
+      } catch (error) {
+        handleApiError(error, 'Failed to fetch lot data')
+      }
     }
-  }
 
-  fetchAll()
-}, [id])
+    fetchAll()
+  }, [id])
 
 
- const loadLotData = async () => {
-   
+  const loadLotData = async () => {
+
     try {
 
-     const lotInfoData = await getLotInfo(id)
+      const lotInfoData = await getLotInfo(id)
 
       // Set Lot Info values in the form
       form.setValue('lot_number', lotInfoData.lot_number || '')
@@ -387,52 +387,52 @@ useEffect(() => {
       form.setValue('home_design_id', lotInfoData.home_design_id || '')
       form.setValue('lot_status_id', lotInfoData.lot_status_id || '')
       form.setValue('sales_agent_id', lotInfoData.sales_agent_id || '')
-      
+
       form.setValue('address', lotInfoData.address || '')
 
       form.setValue('lot_size', lotInfoData.lot_size == 0 ? "" : formatFloatValue(lotInfoData.lot_size) || '')
-    
 
-       const bedrooms = parseFloat(lotInfoData.bedrooms as any) || 0;
-        if (bedrooms > 0) {
-          // Allow 0.1, 1, 2.5, etc.
-          form.setValue('bedrooms', formatFloatValue(bedrooms));
+
+      const bedrooms = parseFloat(lotInfoData.bedrooms as any) || 0;
+      if (bedrooms > 0) {
+        // Allow 0.1, 1, 2.5, etc.
+        form.setValue('bedrooms', formatFloatValue(bedrooms));
+      } else {
+        // bathrooms is exactly zero
+        if (lotInfoData.home_design) {
+          form.setValue('bedrooms', formatFloatValue(lotInfoData.home_design.number_of_bedrooms));
         } else {
-          // bathrooms is exactly zero
-          if (lotInfoData.home_design) {
-            form.setValue('bedrooms', formatFloatValue(lotInfoData.home_design.number_of_bedrooms));
-          } else {
-            form.setValue('bedrooms', ''); // fallback
-          }
+          form.setValue('bedrooms', ''); // fallback
         }
+      }
 
       const bathrooms = parseFloat(lotInfoData.bathrooms as any) || 0;
-        if (bathrooms > 0) {
-          // Allow 0.1, 1, 2.5, etc.
-          form.setValue('bathrooms', formatFloatValue(bathrooms));
+      if (bathrooms > 0) {
+        // Allow 0.1, 1, 2.5, etc.
+        form.setValue('bathrooms', formatFloatValue(bathrooms));
+      } else {
+        // bathrooms is exactly zero
+        if (lotInfoData.home_design) {
+          form.setValue('bathrooms', formatFloatValue(lotInfoData.home_design.number_of_bathrooms));
         } else {
-          // bathrooms is exactly zero
-          if (lotInfoData.home_design) {
-            form.setValue('bathrooms', formatFloatValue(lotInfoData.home_design.number_of_bathrooms));
-          } else {
-            form.setValue('bathrooms', ''); // fallback
-          }
+          form.setValue('bathrooms', ''); // fallback
         }
+      }
 
-          const garageCapacity = parseFloat(lotInfoData.garage_capacity as any) || 0;
-        if (garageCapacity > 0) {
-          // Allow 0.1, 1, 2.5, etc.
-          form.setValue('garage_capacity', formatFloatValue(garageCapacity));
+      const garageCapacity = parseFloat(lotInfoData.garage_capacity as any) || 0;
+      if (garageCapacity > 0) {
+        // Allow 0.1, 1, 2.5, etc.
+        form.setValue('garage_capacity', formatFloatValue(garageCapacity));
+      } else {
+        // bathrooms is exactly zero
+        if (lotInfoData.home_design) {
+          form.setValue('garage_capacity', formatFloatValue(lotInfoData.home_design.garage_capacity));
         } else {
-          // bathrooms is exactly zero
-          if (lotInfoData.home_design) {
-            form.setValue('garage_capacity', formatFloatValue(lotInfoData.home_design.garage_capacity));
-          } else {
-            form.setValue('garage_capacity', ''); // fallback
-          }
+          form.setValue('garage_capacity', ''); // fallback
         }
+      }
 
-    
+
 
 
       form.setValue(
@@ -441,7 +441,7 @@ useEffect(() => {
       )
       form.setValue('contract_date', lotInfoData.contract_date || '')
       form.setValue('closing_date', lotInfoData.closing_date || '')
-      form.setValue('base_price', lotInfoData.base_price == 0 ? "": formatFloatValue(lotInfoData.base_price))
+      form.setValue('base_price', lotInfoData.base_price == 0 ? "" : formatFloatValue(lotInfoData.base_price))
       form.setValue('lot_facing', lotInfoData.lot_facing || '')
       form.setValue('is_qmi', lotInfoData.is_qmi || 0)
       form.setValue('visiting_hours', lotInfoData.visiting_hours || '')
@@ -463,38 +463,38 @@ useEffect(() => {
           .join(', ')
       )
 
-      } catch (error) {
-            toast.error('Failed to load community data.', { duration: 3000 })
-          } finally {
-         
-            setLoadingStatic(false)
-     }
+    } catch (error) {
+      toast.error('Failed to load community data.', { duration: 3000 })
+    } finally {
 
+      setLoadingStatic(false)
     }
 
-        
-
-
-useEffect(() => {
-  if(searchAgentChanged)
-  fetchAgents(searchAgent)
-}, [searchAgent])
-
-
-const fetchAgents = async (search = '') => {
-  try {
-    const data = await getSalesAgent(search)
-    setAgents([
-      { label: 'Select Sales Agent', value: null },
-      ...data.map((item: any) => ({
-        label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
-        value: String(item.id),
-      })),
-    ])
-  } catch (error) {
-    handleApiError(error, 'Failed to fetch agent')
   }
-}
+
+
+
+
+  useEffect(() => {
+    if (searchAgentChanged)
+      fetchAgents(searchAgent)
+  }, [searchAgent])
+
+
+  const fetchAgents = async (search = '') => {
+    try {
+      const data = await getSalesAgent(search)
+      setAgents([
+        { label: 'Select Sales Agent', value: null },
+        ...data.map((item: any) => ({
+          label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+          value: String(item.id),
+        })),
+      ])
+    } catch (error) {
+      handleApiError(error, 'Failed to fetch agent')
+    }
+  }
 
   const filteredHomeOptions = useMemo(() => {
     return homeDesignOptions.filter(option =>
@@ -503,56 +503,55 @@ const fetchAgents = async (search = '') => {
   }, [homeDesignOptions, searchHomeDesign])
 
   //  if (loadingStatic) return <FormSkeleton />
-  
+
 
   return (
     <Form {...form}>
       <div style={{ display: loadingStatic ? 'none' : 'block' }}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className='grid grid-cols-12 gap-4 mt-5'
-      >
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className='grid grid-cols-12 gap-4 mt-5'
+        >
           <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">General Information</h2>
-          <Separator />
-        </div>
-      
+            <h2 className="text-md font-semibold text-[#111322] my-3">General Information</h2>
+            <Separator />
+          </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Lot No.</FormLabel>
-            <FormControl>
-              <Controller
-                name='lot_number'
-                control={form.control}
-                //rules={{ required: 'Lot number is required' }}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    placeholder='Enter Lot No.'
-                     onChange={(e) => {
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Lot No.<span className='text-destructive'>*</span></FormLabel>
+              <FormControl>
+                <Controller
+                  name='lot_number'
+                  control={form.control}
+                  //rules={{ required: 'Lot number is required' }}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      placeholder='Enter Lot No.'
+                      onChange={(e) => {
                         const value = e.target.value.replace(/^\s+/, '');
                         field.onChange(value);
                       }}
-                    className={` w-full outline-none ${
-                      form.formState.errors.lot_number
+                      className={` w-full outline-none ${form.formState.errors.lot_number
                         ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                         : ""
-                    }`}
-                  />
-                )}
-              />
-            </FormControl>
+                        }`}
+                    />
+                  )}
+                />
+              </FormControl>
               {form.formState.errors.lot_number && (
-                  <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                                    <AlertCircle className='h-4 w-4' />
-                    {form.formState.errors.lot_number.message}
-                  </p>
-                )}
-          </FormItem>
-        </div>
+                <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                  <AlertCircle className='h-4 w-4' />
+                  {form.formState.errors.lot_number.message}
+                </p>
+              )}
+            </FormItem>
+          </div>
 
-        {/*<div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          {/*<div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
             <FormLabel>Community Name</FormLabel>
             <FormControl>
@@ -571,373 +570,373 @@ const fetchAgents = async (search = '') => {
           </FormItem>
         </div> */}
 
-        {/* Home Design */}
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Home Design</FormLabel>
-            <FormControl>
-              <Controller
-                name='home_design_id'
-                control={form.control}
-                //  rules={{ required: 'Please choose a home design' }}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                   
-                    value={field.value || ''}
-                    onOpenChange={(isOpen) => {
+          {/* Home Design */}
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Home Design</FormLabel>
+              <FormControl>
+                <Controller
+                  name='home_design_id'
+                  control={form.control}
+                  //  rules={{ required: 'Please choose a home design' }}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+
+                      value={field.value || ''}
+                      onOpenChange={(isOpen) => {
                         if (isOpen) userInteractedRef.current = true;
                       }}
-                  onValueChange={(value) => {
-                    field.onChange(value);
-                    if (!userInteractedRef.current) return;
-                    const selectedId = Number(value);
-                    const selectedDesign = homeDesigns.find(d => d.id === selectedId);
-                    if (selectedDesign) {
-                      form.setValue('bedrooms', formatFloatValue(selectedDesign.number_of_bedrooms));
-                      form.setValue('bathrooms', formatFloatValue(selectedDesign.number_of_bathrooms));
-                      form.setValue('garage_capacity', formatFloatValue(selectedDesign.garage_capacity));
-                    } 
-                  }}
-                  >
-                    <SelectTrigger className='w-[100%]'>
-                      <SelectValue placeholder='Select Home Design' />
-                    </SelectTrigger>
-                    <SelectContent>
-                          <div className='p-2'>
-                        <input
-                          placeholder='Search Home Designs...'
-                          value={searchHomeDesign}
-                          onChange={(e) =>  setSearchHomeDesign(e.target.value) }
-                           className='w-full rounded border p-1 text-sm'
-                        />
-                      </div>
-
-
-                      {  filteredHomeOptions.length > 0 ? (
-                      filteredHomeOptions?.map((option:any) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))
-                            ) : (
-                    <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      No data found
-                    </div>
-                  )}
-
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Base Price</FormLabel>
-            <FormControl>
-              <Controller
-                name='base_price'
-                control={form.control}
-                render={({ field }) => (
-                   <>
-                    <Input
-                      {...field}
-                      className={` w-full outline-none ${
-                        form.formState.errors.base_price
-                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
-                          : ""
-                      }`}
-                      type='number'
-                      onKeyDown={(e) => {
-                        if (['e', 'E', '+', '-',].includes(e.key)) {
-                          e.preventDefault();
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        if (!userInteractedRef.current) return;
+                        const selectedId = Number(value);
+                        const selectedDesign = homeDesigns.find(d => d.id === selectedId);
+                        if (selectedDesign) {
+                          form.setValue('bedrooms', formatFloatValue(selectedDesign.number_of_bedrooms));
+                          form.setValue('bathrooms', formatFloatValue(selectedDesign.number_of_bathrooms));
+                          form.setValue('garage_capacity', formatFloatValue(selectedDesign.garage_capacity));
                         }
                       }}
-                      placeholder="Enter Base Price"
-                    />
-                    {form.formState.errors.base_price && (
-                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
-                        {form.formState.errors.base_price.message}
-                      </p>
-                    )}
-                  </>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
+                    >
+                      <SelectTrigger className='w-[100%]'>
+                        <SelectValue placeholder='Select Home Design' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <div className='p-2'>
+                          <input
+                            placeholder='Search Home Designs...'
+                            value={searchHomeDesign}
+                            onChange={(e) => setSearchHomeDesign(e.target.value)}
+                            className='w-full rounded border p-1 text-sm'
+                          />
+                        </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Status</FormLabel>
-            <FormControl>
-              <Controller
-                name='lot_status_id'
-                control={form.control}
-                rules={{ required: 'Please choose a lot status' }}
-                render={({ field, fieldState }) => (
-                  <>
+
+                        {filteredHomeOptions.length > 0 ? (
+                          filteredHomeOptions?.map((option: any) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <div className='text-muted-foreground px-4 py-2 text-sm'>
+                            No data found
+                          </div>
+                        )}
+
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Base Price</FormLabel>
+              <FormControl>
+                <Controller
+                  name='base_price'
+                  control={form.control}
+                  render={({ field }) => (
+                    <>
+                      <Input
+                        {...field}
+                        className={` w-full outline-none ${form.formState.errors.base_price
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                          }`}
+                        type='number'
+                        onKeyDown={(e) => {
+                          if (['e', 'E', '+', '-',].includes(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        placeholder="Enter Base Price"
+                      />
+                      {form.formState.errors.base_price && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                          {form.formState.errors.base_price.message}
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Status</FormLabel>
+              <FormControl>
+                <Controller
+                  name='lot_status_id'
+                  control={form.control}
+                  rules={{ required: 'Please choose a lot status' }}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <Select
+                        {...field}
+                        onValueChange={field.onChange}
+                        value={field.value || ''}
+                      >
+                        <SelectTrigger className='w-full'>
+                          <SelectValue placeholder='Choose Status' />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {lotStatusOptions?.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+
+                      {fieldState?.error && (
+                        <p className='text-sm text-red-500'>
+                          {fieldState.error.message}
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Sales Agent</FormLabel>
+              <FormControl>
+                <Controller
+                  name='sales_agent_id'
+                  control={form.control}
+                  render={({ field }) => (
                     <Select
                       {...field}
                       onValueChange={field.onChange}
                       value={field.value || ''}
                     >
                       <SelectTrigger className='w-full'>
-                        <SelectValue placeholder='Choose Status' />
+                        <SelectValue placeholder='Select Sales Agent' />
                       </SelectTrigger>
+
                       <SelectContent>
-                        {lotStatusOptions?.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
+                        <div className='p-2'>
+                          <input
+                            placeholder='Search Agents...'
+                            value={searchAgent}
+                            onChange={(e) => {
+                              setAgentSearch(e.target.value)
+                              setSearchAgentChanged(true)
+                            }
+                            }
+                            className='w-full rounded border p-1 text-sm'
+                          />
+                        </div>
+
+
+                        {
+                          agents.length > 1 ? (
+                            agents.map((option) => (
+                              <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                              </SelectItem>
+                            ))
+                          ) : (
+                            <div className='text-muted-foreground px-4 py-2 text-sm'>
+                              No data found
+                            </div>
+                          )}
                       </SelectContent>
                     </Select>
-
-                    {fieldState?.error && (
-                      <p className='text-sm text-red-500'>
-                        {fieldState.error.message}
-                      </p>
-                    )}
-                  </>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
- 
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Sales Agent</FormLabel>
-            <FormControl>
-              <Controller
-                name='sales_agent_id'
-                control={form.control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    onValueChange={field.onChange}
-                    value={field.value || ''}
-                  >
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Select Sales Agent' />
-                    </SelectTrigger>
-
-                    <SelectContent>
-                      <div className='p-2'>
-                        <input
-                          placeholder='Search Agents...'
-                          value={searchAgent}
-                          onChange={(e) => {
-                            setAgentSearch(e.target.value)
-                            setSearchAgentChanged(true)}
-                          }
-                           className='w-full rounded border p-1 text-sm'
-                        />
-                      </div>
-
-                     
-                      {
-                      agents.length > 1 ? (
-                      agents.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                         ))
-                  ) : (
-                    <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      No data found
-                    </div>
                   )}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
+                />
+              </FormControl>
+            </FormItem>
+          </div>
 
           <div className="col-span-12 sm:col-span-12 md:col-span-4 lg:col-span-4">
-  <FormItem>
-    <FormLabel>Home Types</FormLabel>
-    <div className="flex items-center space-x-6 mt-2">
-      {/* Available Home */}
-      <FormControl className="flex items-center space-x-2">
-        <Controller
-          name="is_qmi"
-          control={form.control}
-          render={({ field }) => (
-            <>
-              <Checkbox className='me-2'
-                checked={field.value === 1}
-                onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
-              />
-              <span className="text-sm ml-1">Available Home</span>
-            </>
-          )}
-        />
-      </FormControl>
-
-      {/* Model Home */}
-      <FormControl className="flex items-center space-x-2">
-        <Controller
-          name="is_model_home"
-          control={form.control}
-          render={({ field }) => (
-            <>
-              <Checkbox className='me-2'
-                checked={field.value === 1}
-                onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
-              />
-              <span className="text-sm ml-1">Model Home</span>
-            </>
-          )}
-        />
-      </FormControl>
-    </div>
-  </FormItem>
-</div>
-
-
-
-            <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attributes</h2>
-          <Separator />
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormDatePicker
-            name='contract_date'
-            label='Contract Date'
-            placeholder='Choose a Date'
-            control={form.control}
-          />
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormDatePicker
-            name='closing_date'
-            label='Closing Date'
-            placeholder='Choose a Date'
-            control={form.control}
-          />
-        </div>
-
-  
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Square Footage</FormLabel>
-            <FormControl>
-              <Controller
-                name='lot_size'
-                control={form.control}
-                render={({ field }) => (
-                   <>
-                    <Input
-                      {...field}
-                      className={` w-full outline-none ${
-                        form.formState.errors.lot_size
-                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
-                          : ""
-                      }`}
-                      type='number'
-                      placeholder='Enter Square Footage'
-                    />
-                    {form.formState.errors.lot_size && (
-                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
-                        {form.formState.errors.lot_size.message}
-                      </p>
+            <FormItem>
+              <FormLabel>Home Types</FormLabel>
+              <div className="flex items-center space-x-6 mt-2">
+                {/* Available Home */}
+                <FormControl className="flex items-center space-x-2">
+                  <Controller
+                    name="is_qmi"
+                    control={form.control}
+                    render={({ field }) => (
+                      <>
+                        <Checkbox className='me-2'
+                          checked={field.value === 1}
+                          onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
+                          id='available_home'
+                        />
+                        <Label htmlFor='available_home' className="text-sm cursor-pointer">Available Home</Label>
+                      </>
                     )}
-                  </>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Bedrooms</FormLabel>
-            <FormControl>
-              <Controller
-                name='bedrooms'
-                control={form.control}
-                render={({ field }) => (
-                   <>
-                    <Input
-                      {...field}
-                      className={` w-full outline-none ${
-                        form.formState.errors.bedrooms
-                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
-                          : ""
-                      }`}
-                      type='number'
-                      placeholder='Enter Bedrooms'
-                    />
-                    {form.formState.errors.bedrooms && (
-                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
-                        {form.formState.errors.bedrooms.message}
-                      </p>
-                    )}
-                  </>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Bathrooms</FormLabel>
-            <FormControl>
-              <Controller
-                name='bathrooms'
-                control={form.control}
-                render={({ field }) => (
-                 <>
-                  <Input
-                    {...field}
-                    className={` w-full outline-none ${
-                      form.formState.errors.bathrooms
-                        ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
-                        : ""
-                    }`}
-                    type='number'
-                    placeholder='Enter Bathrooms'
                   />
-                  {form.formState.errors.bathrooms && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
-                      {form.formState.errors.bathrooms.message}
-                    </p>
-                  )}
-                </> 
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
+                </FormControl>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Garage Capacity</FormLabel>
-            <FormControl>
-              <Controller
-                name='garage_capacity'
-                control={form.control}
-                render={({ field }) => (
-                   <>
+                {/* Model Home */}
+                <FormControl className="flex items-center space-x-2">
+                  <Controller
+                    name="is_model_home"
+                    control={form.control}
+                    render={({ field }) => (
+                      <>
+                        <Checkbox className='me-2'
+                          checked={field.value === 1}
+                          onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
+                          id='model_home'
+                        />
+                        <Label htmlFor='model_home' className="text-sm cursor-pointer">Model Home</Label>
+                      </>
+                    )}
+                  />
+                </FormControl>
+              </div>
+            </FormItem>
+          </div>
+
+
+
+          <div className="col-span-12">
+            <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attributes</h2>
+            <Separator />
+          </div>
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <DatePickerDOBForm
+              name='contract_date'
+              label='Contract Date'
+              placeholder='Choose a Date'
+              control={form.control}
+              usecase="page"
+            />
+          </div>
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <DatePickerDOBForm
+              name='closing_date'
+              label='Closing Date'
+              placeholder='Choose a Date'
+              control={form.control}
+              usecase="page"
+            />
+          </div>
+
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Square Footage</FormLabel>
+              <FormControl>
+                <Controller
+                  name='lot_size'
+                  control={form.control}
+                  render={({ field }) => (
+                    <>
                       <Input
                         {...field}
-                        className={` w-full outline-none ${
-                          form.formState.errors.garage_capacity
-                            ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
-                            : ""
-                        }`}
+                        className={` w-full outline-none ${form.formState.errors.lot_size
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                          }`}
+                        type='number'
+                        placeholder='Enter Square Footage'
+                      />
+                      {form.formState.errors.lot_size && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                          {form.formState.errors.lot_size.message}
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Bedrooms</FormLabel>
+              <FormControl>
+                <Controller
+                  name='bedrooms'
+                  control={form.control}
+                  render={({ field }) => (
+                    <>
+                      <Input
+                        {...field}
+                        className={` w-full outline-none ${form.formState.errors.bedrooms
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                          }`}
+                        type='number'
+                        placeholder='Enter Bedrooms'
+                      />
+                      {form.formState.errors.bedrooms && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                          {form.formState.errors.bedrooms.message}
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Bathrooms</FormLabel>
+              <FormControl>
+                <Controller
+                  name='bathrooms'
+                  control={form.control}
+                  render={({ field }) => (
+                    <>
+                      <Input
+                        {...field}
+                        className={` w-full outline-none ${form.formState.errors.bathrooms
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                          }`}
+                        type='number'
+                        placeholder='Enter Bathrooms'
+                      />
+                      {form.formState.errors.bathrooms && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                          {form.formState.errors.bathrooms.message}
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Garage Capacity</FormLabel>
+              <FormControl>
+                <Controller
+                  name='garage_capacity'
+                  control={form.control}
+                  render={({ field }) => (
+                    <>
+                      <Input
+                        {...field}
+                        className={` w-full outline-none ${form.formState.errors.garage_capacity
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                          }`}
                         type='number'
                         placeholder='Enter Garage Capacity'
                       />
@@ -947,278 +946,278 @@ const fetchAgents = async (search = '') => {
                         </p>
                       )}
                     </>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Stories</FormLabel>
-            <FormControl>
-              <Controller
-                name='home_design_story_id'
-                control={form.control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    onValueChange={field.onChange}
-                    value={field.value || ''}
-                  >
-                    <SelectTrigger className='w-[100%]'>
-                      <SelectValue placeholder='Choose Stories' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {homeDesignOptionsStories?.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Stories</FormLabel>
+              <FormControl>
+                <Controller
+                  name='home_design_story_id'
+                  control={form.control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      onValueChange={field.onChange}
+                      value={field.value || ''}
+                    >
+                      <SelectTrigger className='w-[100%]'>
+                        <SelectValue placeholder='Choose Stories' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {homeDesignOptionsStories?.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
 
 
 
-            <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Location Info</h2>
-          <Separator />
-        </div>
+          <div className="col-span-12">
+            <h2 className="text-md font-semibold text-[#111322] my-3">Location Info</h2>
+            <Separator />
+          </div>
 
-        
-        
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>
-               <span>Street Address</span>
-              <span className="text-xs text-gray-500">
-                (Max 500 characters)
-              </span>
-            </FormLabel>
-            <FormControl>
-              <Controller
-                name='address'
-                control={form.control}
-                render={({ field }) => (
-                  <Input
-                    className=' w-full'
-                    {...field}
-                    placeholder='Enter Street Address'
-                    maxLength={500}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/^\s+/, '');
-                      field.onChange(value);
-                    }}
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>City/ State/ Zip</FormLabel>
-            <FormControl>
-              <Controller
-                name='ct_st_city'
-                control={form.control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    placeholder='Enter City/ State/ Zip'
-                   className="
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>
+                <span>Street Address</span>
+                <span>&nbsp;</span>
+                <span className="text-xs text-gray-500">
+                  (Max 500 characters)
+                </span>
+              </FormLabel>
+              <FormControl>
+                <Controller
+                  name='address'
+                  control={form.control}
+                  render={({ field }) => (
+                    <Input
+                      className=' w-full'
+                      {...field}
+                      placeholder='Enter Street Address'
+                      maxLength={500}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/^\s+/, '');
+                        field.onChange(value);
+                      }}
+                    />
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>City / State / Zip</FormLabel>
+              <FormControl>
+                <Controller
+                  name='ct_st_city'
+                  control={form.control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      placeholder='Enter City/ State/ Zip'
+                      className="
                         bg-gray-100 text-gray-700 cursor-not-allowed
                         disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed
                       "
-                    disabled
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
+                      disabled
+                    />
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Lot Facing</FormLabel>
-            <FormControl>
-              <Controller
-                name='lot_facing'
-                control={form.control}
-                render={({ field }) => (
-                  <Select
-                    {...field}
-                    onValueChange={field.onChange}
-                    value={field.value || ''}
-                  >
-                    <SelectTrigger className='w-[100%]'>
-                      <SelectValue placeholder='Choose Lot Facing' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value='null'>Choose Lot Facing</SelectItem>
-                      {lotFacingOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-  
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Lot Facing</FormLabel>
+              <FormControl>
+                <Controller
+                  name='lot_facing'
+                  control={form.control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      onValueChange={field.onChange}
+                      value={field.value || ''}
+                    >
+                      <SelectTrigger className='w-[100%]'>
+                        <SelectValue placeholder='Choose Lot Facing' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value='null'>Choose Lot Facing</SelectItem>
+                        {lotFacingOptions.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
 
- <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Sales & Marketing</h2>
-          <Separator />
-        </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Visiting Hours</FormLabel>
-            <FormControl>
-              <Controller
-                name='visiting_hours'
-                control={form.control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    className=' w-full'
-                    placeholder='Mon - 10 AM to 4 PM, Tue - 10 AM to 4 PM'
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/^\s+/, '');
-                      field.onChange(value);
-                    }}
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
+          <div className="col-span-12">
+            <h2 className="text-md font-semibold text-[#111322] my-3">Sales & Marketing</h2>
+            <Separator />
+          </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Virtual Tour URL</FormLabel>
-            <FormControl>
-             <Controller
-                name="virtual_tour_url"
-                control={form.control}
-                render={({ field }) => (
-                  <>
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Visiting Hours</FormLabel>
+              <FormControl>
+                <Controller
+                  name='visiting_hours'
+                  control={form.control}
+                  render={({ field }) => (
                     <Input
                       {...field}
-                      className={` w-full outline-none ${
-                        form.formState.errors.virtual_tour_url
-                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
-                          : ""
-                      }`}
-                      placeholder="Paste the Virtual Tour URL"
+                      className=' w-full'
+                      placeholder='Mon - 10 AM to 4 PM, Tue - 10 AM to 4 PM'
                       onChange={(e) => {
                         const value = e.target.value.replace(/^\s+/, '');
                         field.onChange(value);
                       }}
                     />
-                    {form.formState.errors.virtual_tour_url && (
-                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
-                        {form.formState.errors.virtual_tour_url.message}
-                      </p>
-                    )}
-                  </>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
 
-        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
-          <FormItem>
-            <FormLabel>Video URL</FormLabel>
-            <FormControl>
-              <Controller
-                name="video_url"
-                control={form.control}
-                render={({ field }) => (
-                  <>
-                    <Input
-                      {...field}
-                     className={` w-full outline-none ${
-                        form.formState.errors.video_url
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Virtual Tour URL</FormLabel>
+              <FormControl>
+                <Controller
+                  name="virtual_tour_url"
+                  control={form.control}
+                  render={({ field }) => (
+                    <>
+                      <Input
+                        {...field}
+                        className={` w-full outline-none ${form.formState.errors.virtual_tour_url
                           ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                           : ""
-                      }`}
-                      placeholder="Paste the video URL"
+                          }`}
+                        placeholder="Paste the Virtual Tour URL"
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/^\s+/, '');
+                          field.onChange(value);
+                        }}
+                      />
+                      {form.formState.errors.virtual_tour_url && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                          {form.formState.errors.virtual_tour_url.message}
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+          <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+            <FormItem>
+              <FormLabel>Video URL</FormLabel>
+              <FormControl>
+                <Controller
+                  name="video_url"
+                  control={form.control}
+                  render={({ field }) => (
+                    <>
+                      <Input
+                        {...field}
+                        className={` w-full outline-none ${form.formState.errors.video_url
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                          }`}
+                        placeholder="Paste the video URL"
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/^\s+/, '');
+                          field.onChange(value);
+                        }}
+                      />
+                      {form.formState.errors.video_url && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                          {form.formState.errors.video_url.message}
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+          <div className='col-span-12 sm:col-span-12 md:col-span-12 lg:col-span-12'>
+            <FormItem>
+              <FormLabel>
+                <span>Marketing Description</span>
+                <span>&nbsp;</span>
+                <span className="text-xs text-gray-500">
+                  (Max 1500-2000 characters)
+                </span>
+              </FormLabel>
+              <FormControl>
+                <Controller
+                  name='marketing_description'
+                  control={form.control}
+                  render={({ field }) => (
+                    <Textarea
+                      {...field}
+                      maxLength={2000}
+                      className=' w-full'
+                      placeholder='Enter Marketing Description'
                       onChange={(e) => {
                         const value = e.target.value.replace(/^\s+/, '');
                         field.onChange(value);
                       }}
                     />
-                    {form.formState.errors.video_url && (
-                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
-                        {form.formState.errors.video_url.message}
-                      </p>
-                    )}
-                  </>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
+                  )}
+                />
+              </FormControl>
+            </FormItem>
+          </div>
 
-        <div className='col-span-12 sm:col-span-12 md:col-span-12 lg:col-span-12'>
-          <FormItem>
-            <FormLabel>
-              <span>Marketing Description</span>
-              <span className="text-xs text-gray-500">
-                (Max 1500-2000 characters)
-              </span>
-            </FormLabel>
-            <FormControl>
-              <Controller
-                name='marketing_description'
-                control={form.control}
-                render={({ field }) => (
-                  <Textarea
-                    {...field}
-                    maxLength={2000}
-                    className=' w-full'
-                    placeholder='Enter Marketing Description'
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/^\s+/, '');
-                      field.onChange(value);
-                    }}
-                  />
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className='col-span-12 mt-4 text-right'>
-          <div className='mt-5 flex flex-col items-center justify-end gap-3 pt-2 sm:flex-row'>
-            <Button
-              type='reset'
-              variant='outline'
-              className='w-full sm:w-auto'
-              onClick={() =>
-                navigate({
-                  to: `/${identifier}/community/${community_id}?tab=lot`,
-                })
-              }
-            >
-              Cancel
-            </Button>
-            <Button
+          <div className='col-span-12 mt-4 text-right'>
+            <div className='mt-5 flex flex-col items-center justify-end gap-3 pt-2 sm:flex-row'>
+              <Button
+                type='reset'
+                variant='outline'
+                className='w-full sm:w-auto'
+                onClick={() =>
+                  navigate({
+                    to: `/${identifier}/community/${community_id}?tab=lot`,
+                  })
+                }
+              >
+                Cancel
+              </Button>
+              <Button
                 type="submit"
                 disabled={form.formState.isSubmitting}
-                
+
               >
                 {form.formState.isSubmitting
                   ? id
@@ -1228,11 +1227,11 @@ const fetchAgents = async (search = '') => {
                     ? 'Update'
                     : 'Submit'}
               </Button>
+            </div>
           </div>
-        </div>
-      </form>
+        </form>
       </div>
-      {loadingStatic && <FormSkeleton/>}
+      {loadingStatic && <FormSkeleton />}
     </Form>
   )
 }

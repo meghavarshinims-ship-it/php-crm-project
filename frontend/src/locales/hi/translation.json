@@ -29,6 +29,7 @@
     "employee": "कर्मचारी",
     "users": "उपयोगकर्ता",
     "are_you_sure_u_want_to": "क्या आप वाकई चाहते हैं",
+    "super_admin_is_not_editable": "सुपर एडमिन संपादन योग्य नहीं है",
     "activating": "सक्रिय किया जा रहा है...",
     "inactivating": "निष्क्रिय किया जा रहा है...",
     "enter": "दर्ज करें",
@@ -240,6 +241,7 @@
     "pipeline_data": "पाइपलाइन डेटा...",
     "initial_stage": "प्रारंभिक चरण",
     "contact": "संपर्क",
+    "appointment": "नियुक्ति",
     "task": "कार्य",
     "more": "अधिक",
     "dashboard_title": "डैशबोर्ड",
@@ -923,7 +925,7 @@
         "enter_description": "विवरण दर्ज करें",
         "no_employees_found": "कोई कर्मचारी नहीं मिला",
         "loading_tasks": "कार्य लोड हो रहे हैं...",
-        "locating_task": "कार्य ढूँढना और विवरण लोड करना..."
+        "locating_task": "विवरण ढूँढ रहे हैं..."
       },
       "docs_tab": {
         "no_file_title": "कोई फाइल नहीं मिली",
@@ -3057,6 +3059,7 @@
   "opportunity": {
     "pipeline_stage": "पाइपलाइन स्टेज",
     "view_activity_log": "अक्टिविटी लॉग देखें",
+    "view_opportunity_details": "अवसर के विवरण देखें",
     "header_opportunity": "अवसर",
     "delete_pipeline": "पाइपलाइन हटाएं",
     "alert_pipeline": "क्या आप वाकई इस पाइपलाइन को हटाना चाहते हैं?",

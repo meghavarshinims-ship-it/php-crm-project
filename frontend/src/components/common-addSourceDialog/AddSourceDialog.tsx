@@ -7,8 +7,13 @@ import { toast } from "sonner"
 import { createSource } from "@/api/Opportunity"
 import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 export function formatSourceResponse(res: any): any {
-    
+
     return {
         id: res.id,
         source: res.name,
@@ -30,7 +35,7 @@ export function AddSourceDialog({ setLeadData }: any) {
     const [newSource, setNewSource] = useState("")
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("");
-    
+
     const handleAddSource = async () => {
         // if (!newSource.trim()) {
         //     toast.error("Enter the Source", {duration:300})
@@ -49,38 +54,48 @@ export function AddSourceDialog({ setLeadData }: any) {
             setNewSource("")
             setOpen(false)
             toast.success("Source created successfully", { duration: 3000 })
-        } catch(err: any)  {
+        } catch (err: any) {
             const errorData = err?.response?.data
             if (errorData?.message) {
-            toast.error(errorData.message, { duration: 3000 })
+                toast.error(errorData.message, { duration: 3000 })
             } else {
-            toast.error('Something went wrong', { duration: 3000 })
+                toast.error('Something went wrong', { duration: 3000 })
             }
-        }  finally{
+        } finally {
             setLoading(false)
         }
     }
-    
+
     return (
         <>
             {/* 👉 Button to open the dialog */}
-            <Button
+            {/* <Button
                 variant="outline"
                 onClick={() => setOpen(true)}
                 className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white"
             >
                  {t("dashboard.addNew")}
-            </Button>
+            </Button> */}
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button className="hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4" onClick={() => setOpen(true)} variant={'default'}>
+                        <img src="/images/Employee/AddIcon.svg" alt="AddIcon" /> <span className="hidden sm:block">{t('common.add')}</span>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>{t("dashboard.addNew")}</p>
+                </TooltipContent>
+            </Tooltip>
 
             {/* 👉 Dialog */}
             <Dialog open={open} onOpenChange={(isOpen) => {
-                    setOpen(isOpen);
-                    if (!isOpen) {
-                        setNewSource("");
-                        setError(""); // clear the input when dialog closes
-                    }
-                    }}>
-               <DialogContent className="!w-full !max-w-full p-4 md:!max-w-[425px] md:p-6 md:my-auto bg-white">
+                setOpen(isOpen);
+                if (!isOpen) {
+                    setNewSource("");
+                    setError(""); // clear the input when dialog closes
+                }
+            }}>
+                <DialogContent className="!w-full !max-w-full p-4 md:!max-w-[425px] md:p-6 md:my-auto bg-white">
 
 
                     <DialogHeader>
@@ -113,15 +128,15 @@ export function AddSourceDialog({ setLeadData }: any) {
                         <Button
                             onClick={handleAddSource}
                             className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
-                       disabled={loading}
-                       >
+                            disabled={loading}
+                        >
                             {loading ? (
-                            <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {t("dashboard.addingButton")}
-                            </>
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    {t("dashboard.addingButton")}
+                                </>
                             ) : (
-                             <>{t("dashboard.addButton")}</>
+                                <>{t("dashboard.addButton")}</>
                             )}
 
                         </Button>

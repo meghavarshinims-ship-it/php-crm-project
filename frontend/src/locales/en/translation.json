@@ -30,6 +30,7 @@
     "employee": "Employee",
     "users": "Users",
     "are_you_sure_u_want_to": "Are you sure you want to",
+    "super_admin_is_not_editable": "Super Admin is not editable",
     "activating": "Activating...",
     "inactivating": "Inactivating...",
     "enter": "Enter",
@@ -243,6 +244,7 @@
     "pipeline_data": "pipeline data...",
     "initial_stage": "Initial Stage",
     "contact": "Contact",
+    "appointment": "Appointment",
     "task": "Task",
     "more": "More",
     "dashboard_title": "Dashboard",
@@ -920,7 +922,7 @@
         "enter_description": "Enter Description",
         "no_employees_found": "No Employee Found",
         "loading_tasks": "Loading tasks...",
-        "locating_task": "Fetching your task details — gathering everything you need so nothing gets missed. This will just take a moment."
+        "locating_task": "Locating task details..."
       },
       "docs_tab": {
         "no_file_title": "No files found",
@@ -2665,9 +2667,9 @@
       "disclaimer": "*Information is reliable, but not guaranteed. Buyer to verify all information."
     },
     "placeholders": {
-      "community": "Choose community",
-      "home_design": "Choose home design",
-      "status": "Choose status"
+      "community": "Choose Community",
+      "home_design": "Choose Home Design",
+      "status": "Choose Status"
     },
     "all_home_designs": "All Home Designs",
     "all_statuses": "All Statuses",
@@ -2734,7 +2736,7 @@
       "communityName": "Community Name",
       "enterCommunityName": "Enter Community Name",
       "price": "Price",
-      "enterPrice": "Enter price",
+      "enterPrice": "Enter Price",
       "salesAgent": "Sales Agent",
       "selectSalesAgent": "Select Sales Agent",
       "searchAgents": "Search Agents...",
@@ -2792,7 +2794,7 @@
       "fileDeleted": "File deleted successfully",
       "deleteFailed": "Failed to delete file",
       "title": "Title",
-      "enterTitle": "Enter title",
+      "enterTitle": "Enter Title",
       "category": "Category",
       "selectCategory": "Select category",
       "online": "Online",
@@ -3142,7 +3144,7 @@
     "sucess_pipeline": "Pipeline deleted successfully",
     "fail_pipeline": "Failed to delete pipeline",
     "pipeline_stage": "Pipeline Stage",
-    "view_activity_log": "View Activity Log",
+    "view_opportunity_details": "View Opportunity Details",
     "alert_pipeline_with_opportunities": "This pipeline has active opportunities. Please transfer them to another pipeline/stage before deleting.",
     "share_pipeline": "Share Pipeline",
     "pipeline_added_successfully": "Pipeline added successfully",

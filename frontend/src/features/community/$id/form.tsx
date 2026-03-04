@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { AlertCircle } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
+import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 
 import {
   getAllCommunityHomeDesigns,
@@ -66,8 +67,9 @@ interface PhoneInputFieldProps {
   onChange: (value: string) => void
   onCountryCodeChange?: (code: string) => void
   required?: boolean
+  error?: boolean
+  onBlurOverride?: (phone: string, isoCode: string, dialCode: string) => void
 }
-
 
 const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   name,
@@ -76,8 +78,11 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   onChange,
   onCountryCodeChange,
   required = false,
+  error = false,
+  onBlurOverride,
 }) => {
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const lastCountryRef = useRef<{ isoCode: string; dialCode: string }>({ isoCode: '', dialCode: '' })
 
   useEffect(() => {
     const detectUserLocation = async () => {
@@ -93,21 +98,48 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
     }
     detectUserLocation()
   }, [])
+
   return (
     <PhoneInput
       country={defaultCountry}
       value={value}
-      onChange={(_val, data, _event, formattedValue) => {
+      onChange={(_val, data: any, _event) => {
+        const isoCode = data?.countryCode || "";
+        const dialCode = data?.dialCode || "";
+        lastCountryRef.current = { isoCode, dialCode }
 
-        onChange(formattedValue)
+        let newPhone = _val;
+        if (isoCode) {
+          const rules = countryPhoneRules[isoCode.toUpperCase()];
+          if (rules) {
+            const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+            const dialCodeLen = dialCode ? dialCode.length : 0;
+            if (_val.length > dialCodeLen + maxDigits) {
+              newPhone = _val.substring(0, dialCodeLen + maxDigits);
+            }
+          }
+        }
+
+        if (newPhone !== _val) {
+          onChange(_val);
+          setTimeout(() => onChange(newPhone), 0);
+        } else {
+          onChange(newPhone);
+        }
+
         if (onCountryCodeChange) {
-          onCountryCodeChange((data as any)?.dialCode || '')
+          onCountryCodeChange(dialCode || '');
         }
       }}
-      inputClass='flex items-center rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+      onBlur={() => {
+        if (onBlurOverride && value) {
+          onBlurOverride(value, lastCountryRef.current.isoCode, lastCountryRef.current.dialCode)
+        }
+      }}
+      inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${error ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-      dropdownClass='overflow-auto top-8'
-      containerClass='w-full'
+      dropdownClass='overflow-auto top-8 z-[90]'
+      containerClass={`w-full relative ${error ? 'rounded-md' : ''}`}
       inputProps={{
         name,
         placeholder,
@@ -153,8 +185,6 @@ const preventLeadingSpace = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.target.value = e.target.value.trimStart()
   }
 }
-
-
 
 const schema = z.object({
   communityName: z.string().trim().min(1, 'Community name is required').min(3, 'Minimum 3 characters required').max(50, 'Maximum 50 characters allowed').regex(/^[A-Za-z0-9 ]+$/, 'Only letters, numbers, and spaces are allowed'),
@@ -330,13 +360,9 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
 
-
-
-
   const [prefilledFile, setPrefilledFile] = useState<{ name: string; size: number } | null>(
     initialFile ? { name: initialFile.name, size: initialFile.size } : null
   )
-
 
   useEffect(() => {
     if (watchedName != null) {
@@ -373,8 +399,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           getCommunities()
         ])
 
-
-
         setCommunityHomeDesign(homeDesignRes)
 
         setCountries(
@@ -388,7 +412,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
           setCommunitiesRelated(filtered)
         }
-
 
         await fetchAgents(searchAgent || '')
 
@@ -447,8 +470,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       if (res.state_id) setInitialStateId(String(res.state_id))
       if (res.city_id) setInitialCityId(String(res.city_id))
 
-
-
       // Populate home designs
       if (Array.isArray(res.homeDesigns) && res.homeDesigns.length > 0) {
         setValue(
@@ -463,7 +484,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           res.otherCommunities.map((d: any) => String(d.id))
         )
       }
-
 
     } catch (error) {
       toast.error('Failed to load community data.', { duration: 3000 })
@@ -505,8 +525,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     }
 
     const fetchStates = async () => {
-
-
       try {
         const res = await getStatesByCountry(Number(selectedCountryId))
         const statesData = res.map((s: any) => ({
@@ -576,7 +594,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     c.label.toLowerCase().includes(citySearch.toLowerCase())
   )
 
-
   const handleDeleteConfirm = async () => {
     try {
       setLoading(true)
@@ -591,7 +608,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       setOpen(false)
     }
   }
-
 
   const onSubmit = async (data: any) => {
     const formData = new FormData()
@@ -786,8 +802,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               </Select>
             </div>
 
-
-
             <div className='space-y-2'>
               <Label>{t('community.form.contactNumber')}</Label>
 
@@ -804,18 +818,50 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                       }
                       placeholder={t('community.form.enterContactNumber')}
                       required
+                      error={!!error?.message}
+                      onBlurOverride={(val, iso, dialCode) => {
+                        let errorMsg: string | undefined = undefined;
+                        if (iso) {
+                          const rules = countryPhoneRules[iso.toUpperCase()];
+                          if (rules) {
+                            const digitsStr = val.substring(dialCode.length);
+                            if (Array.isArray(rules)) {
+                              if (!rules.includes(digitsStr.length) && digitsStr.length > 0) {
+                                errorMsg = t("employee.validation.invalid_phone", {
+                                  label: t('community.form.contactNumber').toLowerCase(),
+                                  expectedLength: rules.join(" or ")
+                                });
+                              }
+                            } else {
+                              if (digitsStr.length !== rules && digitsStr.length > 0) {
+                                errorMsg = t("employee.validation.invalid_phone", {
+                                  label: t('community.form.contactNumber').toLowerCase(),
+                                  expectedLength: rules
+                                });
+                              }
+                            }
+                          }
+                        }
+
+                        if (errorMsg) {
+                          form.setError('phoneNumber', { type: 'manual', message: errorMsg })
+                        } else {
+                          form.clearErrors('phoneNumber')
+                          field.onBlur();
+                          form.trigger('phoneNumber')
+                        }
+                      }}
                     />
                     {error && (
-                      <p className="text-destructive mt-1 text-xs">{error.message}</p>
+                      <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {error.message}
+                      </p>
                     )}
                   </div>
                 )}
               />
             </div>
-
-
-
-
 
             <Controller
               control={form.control}
@@ -856,9 +902,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 </div>
               )}
             />
-
-
-
           </div>
 
           <h3 className='text-md mb-3 font-semibold text-[#111322]'>
@@ -867,11 +910,10 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           <Separator className='mb-5' />
 
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
-
-
             <div className='space-y-2'>
               <Label>
                 <span>{t('community.form.address')}</span>
+                <span>&nbsp;</span>
                 <span className="text-xs text-gray-500">
                   ({t('community.form.maxCharacters', { count: 500 })})
                 </span>
@@ -1028,6 +1070,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             <div className='space-y-2'>
               <Label>
                 <span>{t('community.form.nearbyLandmarks')}</span>
+                <span>&nbsp;</span>
                 <span className="text-xs text-gray-500">
                   ({t('community.form.maxCharacters', { count: 150 })})
                 </span>
@@ -1071,12 +1114,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 className=' w-full'
               />
             </div>
-
-
           </div>
-
-
-
 
           <div className='space-y-6'>
             <h3 className='text-md mt-7 mb-3 font-semibold text-[#111322]'>
@@ -1132,18 +1170,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             </div>
           </div>
 
-
-
-
           <h3 className='text-md mt-5 mb-3 font-semibold text-[#111322]'>
             {t('community.form.salesMarketing')}
           </h3>
           <Separator />
 
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
-
-
-
             <div className='space-y-2'>
 
               <Controller
@@ -1187,8 +1219,6 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 readOnly
               />
             </div>
-
-
 
             <div className='space-y-2'>
               <Label>{t('community.form.communityWebsiteUrl')}</Label>
@@ -1291,22 +1321,15 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 }}
               />
 
-
-
             </div>
-
           </div>
-
-
         </div>
-
-
-
 
         {/* Description */}
         <div className='mt-4 space-y-2'>
           <Label>
             <span>{t('community.form.description')}</span>
+            <span>&nbsp;</span>
             <span className="text-xs text-gray-500">
               ({t('community.form.maxCharactersRange', { min: 1500, max: 2000 })})
             </span>
