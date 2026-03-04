@@ -18,8 +18,8 @@ import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { getPipelines } from "@/api/Opportunity";
 import { AddSourceDialog } from '@/components/common-addSourceDialog/AddSourceDialog';
 import { usePermissionStore } from '@/stores/permissionStore';
-import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState';
-import showEmptyIconLeadSource from "@/assets/dashboard_emptyleadsourcereport.svg"
+// import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState';
+// import showEmptyIconLeadSource from "@/assets/dashboard_emptyleadsourcereport.svg"
 
 
 interface CalendarFormValues {
@@ -190,17 +190,16 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
           {/* 🌀 Spinner */}
           <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
         </div>
-      ) : data.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-4">
-          {/* <p className="text-sm mt-2">No data found.</p> */}
-          <EmptyCardState
-            imageSrc={showEmptyIconLeadSource}
-            title={t("dashboard.noDataFound")}
-          />
-
-        </div>
       ) : (
-        <CommonTable columns={columns} data={data} disableRowClick={true} />
+        <CommonTable
+          columns={columns}
+          data={data}
+          disableRowClick={true}
+          emptyState={
+            <p className="text-center text-gray-500 py-6 text-[15px]">
+              {t('common.no_results_found')}
+            </p>
+          } />
       )}
 
       {!loading && !leadsourceLoading && data.length > 0 && setOffset && setCursor && setLimit && (

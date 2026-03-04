@@ -30,6 +30,7 @@
     "employee": "Empleado",
     "users": "Usuarios",
     "are_you_sure_u_want_to": "¿Está seguro de que desea",
+    "super_admin_is_not_editable": "El superadministrador no es editable",
     "activating": "Activando...",
     "inactivating": "Desactivando...",
     "enter": "Ingresar",
@@ -240,6 +241,7 @@
     "pipeline_data": "datos de Tubería...",
     "initial_stage": "Etapa Inicial",
     "contact": "Contacto",
+    "appointment": "Cita",
     "task": "Tarea",
     "more": "Más",
     "dashboard_title": "Panel de Control",
@@ -1998,6 +2000,7 @@
   "opportunity": {
     "pipeline_stage": "Etapa de la Tubería",
     "view_activity_log": "Ver Registro de Actividad",
+    "view_opportunity_details": "Ver detalles de la oportunidad",
     "header_opportunity": "Oportunidad",
     "delete_pipeline": "Eliminar Tubería",
     "alert_pipeline": "¿Estás seguro de que quieres eliminar el Tubería?",

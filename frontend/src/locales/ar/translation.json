@@ -29,6 +29,7 @@
     "employee": "الموظف",
     "users": "المستخدمون",
     "are_you_sure_u_want_to": "هل أنت متأكد من أنك تريد",
+    "super_admin_is_not_editable": "لا يمكن تعديل بيانات المشرف الرئيسي",
     "activating": "جارٍ التفعيل...",
     "inactivating": "جارٍ إلغاء التفعيل...",
     "enter": "إدخال",
@@ -41,6 +42,7 @@
     "yes": "نعم",
     "no": "لا",
     "close": "إغلاق",
+    "appointment": "ميعاد",
     "ok": "موافق",
     "add": "إضافة",
     "quick_preview": "معاينة سريعة",
@@ -3286,6 +3288,7 @@
   "opportunity": {
     "pipeline_stage": "مرحلة خط الأنابيب",
     "view_activity_log": "عرض سجل النشاط",
+    "view_opportunity_details": "عرض تفاصيل الفرصة",
     "header_opportunity": "الفرصة",
     "delete_pipeline": "حذف خط الأنابيب",
     "alert_pipeline": "هل أنت متأكد أنك تريد حذف خط الأنابيب؟",

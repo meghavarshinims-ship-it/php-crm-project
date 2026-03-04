@@ -103,7 +103,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
             >
                 <div className="p-6">
                     <SheetHeader className="flex flex-row items-center justify-between space-y-0 p-0 pb-6">
-                        <SheetTitle className="text-2xl font-semibold">{pipelineName || t("opportunity.add_opportunity.label_pipeline", "Pipeline")}</SheetTitle>
+                        <SheetTitle className="text-sm sm:text-xl font-semibold">{pipelineName || t("opportunity.add_opportunity.label_pipeline", "Pipeline")}</SheetTitle>
                     </SheetHeader>
 
                     <div className="space-y-8">
@@ -259,7 +259,7 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                         className="font-medium bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white focus:outline-none"
                         onClick={handleViewActivityLog}
                     >
-                        {t("opportunity.view_activity_log", "View Activity Log")}
+                        {t("opportunity.view_opportunity_details", "View Activity Log")}
                     </Button>
                 </div>
             </SheetContent>
