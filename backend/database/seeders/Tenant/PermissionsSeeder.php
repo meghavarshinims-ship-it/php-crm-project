@@ -347,11 +347,11 @@ class PermissionsSeeder extends Seeder
             ['name' => 'reports.opportunity_conversion.access', 'display_name' => 'Contact to Opportunity Conversion Report', 'module' => 'reports.opportunity_conversion', 'action' => 'access'],
             ['name' => 'reports.opportunity_conversion.view', 'display_name' => 'Contact to Opportunity Conversion Report View', 'module' => 'reports.opportunity_conversion', 'action' => 'view'],
 
-            ['name' => 'products.access', 'display_name' => 'Products', 'module' => 'products', 'action' => 'access'],
-            ['name' => 'products.add', 'display_name' => 'Create Product', 'module' => 'products', 'action' => 'add'],
-            ['name' => 'products.edit', 'display_name' => 'Edit Product', 'module' => 'products', 'action' => 'edit'],
-            ['name' => 'products.view', 'display_name' => 'View Product', 'module' => 'products', 'action' => 'view'],
-            ['name' => 'products.delete', 'display_name' => 'Delete Product', 'module' => 'products', 'action' => 'delete'],           
+            // ['name' => 'products.access', 'display_name' => 'Products', 'module' => 'products', 'action' => 'access'],
+            // ['name' => 'products.add', 'display_name' => 'Create Product', 'module' => 'products', 'action' => 'add'],
+            // ['name' => 'products.edit', 'display_name' => 'Edit Product', 'module' => 'products', 'action' => 'edit'],
+            // ['name' => 'products.view', 'display_name' => 'View Product', 'module' => 'products', 'action' => 'view'],
+            // ['name' => 'products.delete', 'display_name' => 'Delete Product', 'module' => 'products', 'action' => 'delete'],           
 
             // Route Planner
             ['name' => 'route_planner.access', 'display_name' => 'Route Planner', 'module' => 'route_planner', 'action' => 'access'],
