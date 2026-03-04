@@ -1,6 +1,6 @@
 // src/components/contact/ClientActivity.tsx (REFACTORED)
 
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { format, addMinutes, parseISO } from 'date-fns';
 import { useSearch } from '@tanstack/react-router';
 import GMeet from '@/assets/GMeet.svg';
@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog';
-import { Trash2, Edit2, Download, CalendarIcon, FileText, X, Eye } from 'lucide-react';
+import { Trash2, Edit2, Download, CalendarIcon, FileText, X, Eye, Flag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useInfiniteTasks } from '@/hooks/queries/useContactQueries';
 import CreationModel, { getFileIcons } from './common/CreationModel';
@@ -119,13 +119,13 @@ function transformTasks(rawTasks: any[]) {
     const formattedTask = {
       id: task.id,
       title: task.title,
-      user: `${task.contact?.first_name || ""} ${task.contact?.last_name || ""}`.trim(),
+      user: `${task.agent?.first_name || ""}`.trim(),
       startDate: task.formatted_start_date,
       dueDate: task.formatted_due_date,
       status: task.status || "Upcoming",
       description: task.description,
       attachments: task.attachments,
-      avatar: task.contact?.profile || "",
+      avatar: task.agent?.profile || "",
       assigned_to_name: task.contact ? `${task.contact.first_name} ${task.contact.last_name}` : 'Unassigned',
       priority: task.priority || 'low',
       startTime: task.start_time,
@@ -448,7 +448,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
 // TASKS COMPONENT
 // ============================================
 
-function TasksCards({ contactId }: { contactId: number }) {
+function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedTaskIdRef: React.RefObject<string | null> }) {
   const { t, i18n } = useTranslation();
   const [showCreationModel, setShowCreationModel] = useState(false);
   const [selectedTask, setSelectedTask] = useState<any>(null);
@@ -462,10 +462,9 @@ function TasksCards({ contactId }: { contactId: number }) {
 
   const { data: tasksPages, isLoading, isFetching } = useInfiniteTasks(contactId, i18n.language, true);
   const tasks = tasksPages?.pages.flatMap(page => page.data) ?? [];
-  const groupedTasks = transformTasks(tasks);
+  const groupedTasks = useMemo(() => transformTasks(tasks), [tasks]);
 
   const searchParams: any = useSearch({ strict: false });
-  const openedTaskIdRef = useRef<string | null>(null);
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | number | null>(null);
   const fetchingUpdatedTask = useOpportunitiesStore((state) => state.fetchingUpdatedTask);
 
@@ -498,7 +497,8 @@ function TasksCards({ contactId }: { contactId: number }) {
     }
   };
 
-  const handleTaskClick = (task: any) => {
+  const handleTaskClick = (e: React.MouseEvent | undefined, task: any) => {
+    e?.stopPropagation();
     setPreviewTask(task);
     setShowPreviewDialog(true);
   };
@@ -625,7 +625,7 @@ function TasksCards({ contactId }: { contactId: number }) {
                       key={task.id}
                       task={task}
                       isHighlighted={highlightedTaskId == task.id}
-                      onClick={() => handleTaskClick(task)}
+                      onClick={(e) => handleTaskClick(e, task)}
                       onDelete={(id) => {
                         setDeleteTaskId(id);
                         setOpenConfirmDeleteTask(true);
@@ -668,7 +668,7 @@ function TaskItem({
   isHighlighted = false
 }: {
   task: any,
-  onClick: () => void,
+  onClick: (e: React.MouseEvent) => void,
   onDelete: (id: number) => void,
   isHighlighted?: boolean
 }) {
@@ -689,36 +689,52 @@ function TaskItem({
     upcoming: t('common.upcoming', 'Upcoming'),
   };
   const statusLabel = statusLabelMap[task.status] ?? task.status;
+  const priorityConfig: any = {
+    high: { bg: 'bg-red-100', color: 'text-red-600' },
+    medium: { bg: 'bg-orange-100', color: 'text-orange-600' },
+    low: { bg: 'bg-yellow-100', color: 'text-yellow-600' },
+  };
+  const config = priorityConfig[task.priority] || priorityConfig.low;
 
   return (
     <div
       id={`task-${task.id}`}
       className={cn(
-        "flex justify-between items-center py-3 border-b border-[#D0D5DD] hover:bg-gray-50 transition-colors px-2",
+        "flex justify-between items-center py-3 border-b hover:bg-gray-50 transition-colors px-2",
         isHighlighted && "bg-blue-50"
       )}
     >
       <div className="flex flex-col gap-1.5 flex-1 min-w-0 pr-4">
-        <p className="font-semibold text-[14px] text-[#1D2939] truncate">{task.title}</p>
+        <p className="font-semibold text-[14px] text-[#1D2939] truncate capitalize">{task.title}</p>
         <div className="flex items-center gap-2">
-          <Avatar className="w-5 h-5">
+          <Avatar className="w-8 h-8">
             <AvatarImage src={task.avatar} />
-            <AvatarFallback className="text-[8px] font-bold bg-[#F2F4F7]">{task.user?.charAt(0)}</AvatarFallback>
+            <AvatarFallback className="text-md bg-[#F2F4F7]">{task.user?.charAt(0)}</AvatarFallback>
           </Avatar>
-          <p className="text-[12px] text-[#667085] truncate">{task.user}</p>
+          <p className="truncate">{task.user}</p>
         </div>
       </div>
 
       <div className="flex items-center gap-2 flex-shrink-0">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className={cn("flex items-center justify-center w-6 h-6 rounded-md", config.bg)}>
+              <Flag className={cn("w-3.5 h-3.5", config.color)} />
+            </div>
+          </TooltipTrigger>
+          <TooltipContent className='capitalize'>
+            {task.priority}
+          </TooltipContent>
+        </Tooltip>
         <span className={cn(
-          "text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded font-medium whitespace-nowrap",
+          "text-[10px] sm:text-[11px] px-2.5 py-1 rounded font-medium whitespace-nowrap",
           statusColor
         )}>
           {statusLabel}
         </span>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Eye className="w-4 h-4 cursor-pointer text-[#98A2B3] hover:text-primary" onClick={onClick} />
+            <Eye className="w-4 h-4 cursor-pointer text-[#98A2B3] hover:text-primary" onClick={(e) => onClick(e)} />
           </TooltipTrigger>
           <TooltipContent>
             {t("common.quick_preview", "Quick Preview")}
@@ -798,7 +814,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
           <div className="flex justify-between items-start mb-4">
             <div className="flex gap-3 items-center">
               <FileText className="w-6 h-6 text-gray-400 stroke-[1.5px]" />
-              <DialogTitle className="text-lg font-bold text-[#101828]">{task.title}</DialogTitle>
+              <DialogTitle className="text-lg font-bold text-[#101828] capitalize">{task.title}</DialogTitle>
             </div>
             <div className="flex items-center gap-1">
               <Tooltip>
@@ -807,7 +823,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-[#667085] hover:bg-blue-50 hover:text-blue-500 rounded-full transition-colors"
-                    onClick={() => onEdit(task)}
+                    onClick={(e) => { e.stopPropagation(); onEdit(task); }}
                   >
                     <Edit2 className="w-4 h-4" />
                   </Button>
@@ -839,7 +855,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-[#101828] hover:bg-gray-100 rounded-full flex items-center justify-center p-0 ml-1 border border-gray-200"
-                    onClick={() => onOpenChange(false)}
+                    onClick={(e) => { e.stopPropagation(); onOpenChange(false); }}
                   >
                     <X className="w-4 h-4" />
                   </Button>
@@ -858,39 +874,6 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
               <span className="text-[#101828] font-semibold text-xs" dangerouslySetInnerHTML={{ __html: task.description || t("common.no_description_provided", "No description provided.") }} />
             </div>
 
-            {/* Assignee */}
-            <div className="flex items-center gap-2">
-              <Avatar className="w-8 h-8">
-                <AvatarImage src={task.avatar} />
-                <AvatarFallback className="font-bold bg-[#F2F4F7] text-[#101828] text-xs">{task.user?.charAt(0)}</AvatarFallback>
-              </Avatar>
-              <span className="text-base font-bold text-[#101828]">{task.user}</span>
-            </div>
-
-            {/* Badges Section */}
-            <div className="flex items-center justify-between py-1">
-              <div className="flex items-center gap-3">
-                <span className="text-[#62748e] font-normal text-sm">{t("common.priority", "Priority")}</span>
-                <span className={cn(
-                  "px-4 py-1.5 rounded-md font-medium text-xs capitalize",
-                  task.priority === 'high' ? 'bg-[#FEE2E2] text-[#991B1B]' :
-                    task.priority === 'medium' ? 'bg-[#FEF9C3] text-[#713F12]' :
-                      'bg-[#F0FDF4] text-[#166534]'
-                )}>
-                  {task.priority || t("common.low", "Low")}
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-[#62748e] font-normal text-sm">{t("common.status", "Status")}</span>
-                <span className={cn(
-                  "px-4 py-1.5 rounded-md font-medium text-xs capitalize",
-                  statusColor
-                )}>
-                  {statusLabel || t("common.upcoming", "Upcoming")}
-                </span>
-              </div>
-            </div>
-
             {/* Schedule Section */}
             <div className="flex items-center justify-between flex-wrap gap-x-6 gap-y-3 py-1 border-[#EAECF0]">
               <div className="flex items-center gap-1.5">
@@ -903,6 +886,40 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
                 <span className="text-[#101828] text-xs font-semibold ml-1">{startTimeStr}</span>
                 <span className="text-[#62748e] text-xs ml-2">{t("common.end_time", "End Time")}:</span>
                 <span className="text-[#101828] text-xs font-semibold ml-1">{endTimeStr}</span>
+              </div>
+            </div>
+
+            {/* Assignee */}
+            <div className="flex items-center gap-2">
+              <Avatar className="w-8 h-8">
+                <AvatarImage src={task.avatar} />
+                <AvatarFallback className="font-bold bg-[#F2F4F7] text-[#101828] text-md">{task.user?.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <span className="text-base font-bold text-[#101828]">{task.user}</span>
+            </div>
+
+            {/* Badges Section */}
+            <div className="flex items-center justify-between py-1">
+              <div className="flex items-center gap-3">
+                <span className="text-[#62748e] font-normal text-sm">{t("common.priority", "Priority")}</span>
+                <span className={cn(
+                  "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md font-medium text-xs capitalize",
+                  task.priority === 'high' ? 'bg-red-100 text-red-600' :
+                    task.priority === 'medium' ? 'bg-orange-100 text-orange-600' :
+                      'bg-yellow-100 text-yellow-600'
+                )}>
+                  <Flag className="w-3 h-3" />
+                  {task.priority || t("common.low", "Low")}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-[#62748e] font-normal text-sm">{t("common.status", "Status")}</span>
+                <span className={cn(
+                  "px-4 py-1.5 rounded-md font-medium text-xs capitalize",
+                  statusColor
+                )}>
+                  {statusLabel || t("common.upcoming", "Upcoming")}
+                </span>
               </div>
             </div>
 
@@ -1008,6 +1025,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
 // ============================================
 
 function ClientActivity({ contactId }: { contactId: number }) {
+  const openedTaskIdRef = useRef<string | null>(null);
   return (
     <div
       className='flex h-[calc(100vh-95px)] flex-col gap-4'
@@ -1017,7 +1035,7 @@ function ClientActivity({ contactId }: { contactId: number }) {
       }}
     >
       <AppointmentsCards contactId={contactId} />
-      <TasksCards contactId={contactId} />
+      <TasksCards contactId={contactId} openedTaskIdRef={openedTaskIdRef} />
       <RecentActivities contactId={contactId} />
     </div>
   );

@@ -577,6 +577,24 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
     return (
         <div className="p-4 flex flex-col gap-4">
             <div>
+                <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.title")}<span className="text-red-500">*</span></p>
+                <Input
+                    placeholder={t("opportunity.tasks.placeholder_title")}
+                    value={taskReq.title}
+                    onChange={(e) => {
+                        setTaskReq({ ...taskReq, title: e.target.value })
+                        clearError("title")
+                    }}
+                    className={errors.title ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                />
+                {errors.title && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.title}
+                    </p>
+                )}
+            </div>
+            <div>
                 <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.assigned_to")}<span className="text-red-500">*</span></p>
                 <SearchableSelect
                     value={taskReq.assigned_to}
@@ -730,24 +748,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                         </Select>
                     </div>
                 </div>
-            </div>
-            <div>
-                <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.title")}<span className="text-red-500">*</span></p>
-                <Input
-                    placeholder={t("opportunity.tasks.placeholder_title")}
-                    value={taskReq.title}
-                    onChange={(e) => {
-                        setTaskReq({ ...taskReq, title: e.target.value })
-                        clearError("title")
-                    }}
-                    className={errors.title ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
-                />
-                {errors.title && (
-                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
-                        <AlertCircle className='h-4 w-4' />
-                        {errors.title}
-                    </p>
-                )}
             </div>
             <div>
                 <p className="font-medium text-sm rounded-lg translate-y-1">{t("opportunity.tasks.description")}<span className="text-red-500">*</span></p>
