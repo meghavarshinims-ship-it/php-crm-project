@@ -146,7 +146,8 @@ class CalendarAppointmentController extends Controller
                 ])
                 ->with([
                     'contact:id,first_name,last_name,latitude,longitude,geo_status,address',
-                ]);
+                ])
+                ->whereNotIn('appointment_source', ['Task Creation', 'Task Update']);
 
             if ($request->filled('contact')) {
                 $query->where('contact_id', $request->contact);
