@@ -1011,7 +1011,7 @@ export function AddOpportunityDialog({
                 </div>
               ) : (
                 <div className="space-y-6 pb-4">
-                  {Object.values(groupedFields).map((group, idx) => (
+                  {Object.values(groupedFields).reverse().map((group, idx) => (
                     <Card key={idx} className="p-4 sm:p-6">
                       <div className="space-y-4">
                         {group.name && (
