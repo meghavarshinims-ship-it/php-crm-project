@@ -189,8 +189,8 @@
     "select_time": "Selecionar Hora",
     "hour": "Hora",
     "minute": "Minuto",
-    "delete_title": "Eliminar Tarefa",
-    "delete_confirmation": "Tem a certeza de que pretende eliminar esta tarefa?",
+    "delete_title": "Tem certeza de que deseja excluir esta tarefa?",
+    "delete_confirmation": "Após ser excluída, esta tarefa será removida de todos os lugares — incluindo a visão geral do seu painel e quaisquer compromissos de calendário associados. Esta ação é permanente e não pode ser revertida. Certifique-se de que não precisa mais desta tarefa antes de prosseguir.",
     "delete_success": "Tarefa eliminada com sucesso",
     "delete_error": "Falha ao eliminar tarefa",
     "delete_note_title": "Eliminar Nota",
@@ -910,7 +910,7 @@
         "enter_description": "Introduzir Descrição",
         "no_employees_found": "Nenhum funcionário encontrado",
         "loading_tasks": "Carregando tarefas...",
-        "locating_task": "Localizando tarefa e carregando detalhes..."
+        "locating_task": "Localizando detalhes..."
       },
       "docs_tab": {
         "no_file_title": "Nenhum ficheiro encontrado",

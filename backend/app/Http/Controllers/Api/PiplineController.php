@@ -307,25 +307,25 @@ class PiplineController extends Controller
                     ]
                 );
 
-                $get_opportunities = Opportunity::where('pipline_id', $pipeline->id)->where('record_status', 1)->get();
-                $opportunity_l = [];
-                foreach ($get_opportunities as $k => $v) {
-                    $opportunity_id = $v->id;
-                    $follower_id  = $employeeId;
-                    try {
-                        OpportunityFollowers::on('tenant')->updateOrCreate(
-                            [
-                                'opportunity_id' => $opportunity_id,
-                                'follower_id' => $follower_id
-                            ],
-                            [
-                                'created_at' => now()
-                            ]
-                        );
-                    } catch (\Exception $e) {
-                        dd($e->getMessage());
-                    }
-                }
+                // $get_opportunities = Opportunity::where('pipline_id', $pipeline->id)->where('record_status', 1)->get();
+                // $opportunity_l = [];
+                // foreach ($get_opportunities as $k => $v) {
+                //     $opportunity_id = $v->id;
+                //     $follower_id  = $employeeId;
+                //     try {
+                //         OpportunityFollowers::on('tenant')->updateOrCreate(
+                //             [
+                //                 'opportunity_id' => $opportunity_id,
+                //                 'follower_id' => $follower_id
+                //             ],
+                //             [
+                //                 'created_at' => now()
+                //             ]
+                //         );
+                //     } catch (\Exception $e) {
+                //         dd($e->getMessage());
+                //     }
+                // }
             }
         }
         Pipeline::on('tenant')->where('id', $id)->update(['is_shared' => true]);
