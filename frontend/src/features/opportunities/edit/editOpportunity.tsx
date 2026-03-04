@@ -62,6 +62,7 @@ import { ContactMultiSearch, ContactSearch } from '@/components/searchable-dropd
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
+import { useEmployeeFormValidator } from '@/features/employees/add/validators'
 import { useConnectionStatusStore } from '@/stores/connectionStatus'
 import { useContactStore } from '@/stores/contactStore'
 import { usePermissionStore } from '@/stores/permissionStore'
@@ -2483,6 +2484,22 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [files, setFiles] = useState<File[]>([])
   const { t, i18n } = useTranslation()
 
+  // Validator states
+  const [formDataVal, setFormDataVal] = useState<any>({
+    mobile_no: '',
+    work_phone_no: '',
+  })
+  const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
+  const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
+  const [phoneIsoMobile, setPhoneIsoMobile] = useState("in")
+  const [phoneIsoWork, setPhoneIsoWork] = useState("in")
+  const [lastCountry, setLastCountry] = useState<string | null>(null)
+
+  const { errors: validatorErrors, validateForm, handleChange, clearError } =
+    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
+
+  const fieldLabelsRef = useRef<Record<string, string>>({})
+
   // Fetch custom fields
   useEffect(() => {
     const fetchFields = async () => {
@@ -2607,6 +2624,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     // This ensures all custom field values are properly initialized on first load
     if (data && !selectDataLoading && !isLoadingFields && !formState.isDirty) {
       reset(normalizeOpportunityData(data))
+      setFormDataVal((prev: any) => ({
+        ...prev,
+        mobile_no: data.phone_no || data.custom_fields?.phone_no || '',
+        work_phone_no: data.custom_fields?.work_phone_no || '',
+      }))
     }
   }, [data, selectDataLoading, isLoadingFields, customFields.length])
 
@@ -2639,6 +2661,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
   // Submit handler
   const onSubmit = async (dataValues: FormValues) => {
+    if (!validateForm(fieldLabelsRef.current)) {
+      toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+      return
+    }
     try {
       setLoading(true)
       const customFieldsData = dataValues.custom_fields || {}
@@ -3025,13 +3051,44 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
 
     if (inputType === 'phone') {
+      const isMobile = field.key === 'phone_no' || field.key === 'mobile_no';
+      const isWork = field.key === 'home_phone_no' || field.key === 'work_phone_no' || field.key === 'work_phone';
+      const validatorKey = isMobile ? 'mobile_no' : (isWork ? 'work_phone_no' : null);
+
+      if (validatorKey) {
+        fieldLabelsRef.current[validatorKey] = fieldLabel;
+      }
+
       return (
         <PhoneInputField
           key={field.id}
           name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
-          onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
+          onCountryCodeChange={(code) => {
+            if (isMobile) setPhoneCountryCodeMobile(code)
+            if (isWork) setPhoneCountryCodeWork(code)
+            form.setValue(`${fieldName}_country_code` as any, code)
+          }}
+          onIsoChange={(iso) => {
+            if (isMobile) setPhoneIsoMobile(iso)
+            if (isWork) setPhoneIsoWork(iso)
+          }}
+          onChangeOverride={(value) => {
+            if (validatorKey) {
+              handleChange(validatorKey, value, fieldLabel)
+            }
+          }}
+          onBlurOverride={(value) => {
+            if (validatorKey) {
+              handleChange(validatorKey, value, fieldLabel)
+            }
+          }}
+          validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
+          lastCountry={lastCountry}
+          setLastCountry={setLastCountry}
+          clearError={clearError}
+          validatorKey={validatorKey}
           defaultCountry={defaultCountry}
         />
       )

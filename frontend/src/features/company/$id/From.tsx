@@ -44,6 +44,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { SearchableSelectField } from "@/components/searchable-dropdowns/SearchableSelectField"
+import { countryPhoneRules } from "@/features/employees/add/phoneRules"
 //import { useQuery } from "@tanstack/react-query"
 //import { getCompanyContacts, getCompanyLoginUrl } from "../api/companyApi"
 
@@ -790,10 +791,26 @@ const AddCompanyForm: React.FC = () => {
                                       }
                                       lastCountry.current = isoCode
 
-                                      field.onChange(phone)
+                                      let newPhone = phone;
+                                      if (isoCode) {
+                                        const rules = countryPhoneRules[isoCode.toUpperCase()];
+                                        if (rules) {
+                                          const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                                          const dialCodeLen = dialCode ? dialCode.length : 0;
+                                          if (phone.length > dialCodeLen + maxDigits) {
+                                            newPhone = phone.substring(0, dialCodeLen + maxDigits);
+                                          }
+                                        }
+                                      }
+
+                                      if (newPhone !== phone) {
+                                        field.onChange(phone)
+                                        setTimeout(() => field.onChange(newPhone), 0)
+                                      } else {
+                                        field.onChange(newPhone)
+                                      }
                                       setPhoneIso(isoCode)
                                       setPhoneCountryCode(dialCode)
-                                      //handleChange('phone', phone)
                                     }}
                                     onBlur={() => {
                                       handleChange('phone', field.value, t("company.form.fields.phone.label", { defaultValue: "Phone Number" }))

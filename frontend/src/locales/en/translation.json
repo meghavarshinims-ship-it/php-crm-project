@@ -2665,9 +2665,9 @@
       "disclaimer": "*Information is reliable, but not guaranteed. Buyer to verify all information."
     },
     "placeholders": {
-      "community": "Choose community",
-      "home_design": "Choose home design",
-      "status": "Choose status"
+      "community": "Choose Community",
+      "home_design": "Choose Home Design",
+      "status": "Choose Status"
     },
     "all_home_designs": "All Home Designs",
     "all_statuses": "All Statuses",
@@ -2734,7 +2734,7 @@
       "communityName": "Community Name",
       "enterCommunityName": "Enter Community Name",
       "price": "Price",
-      "enterPrice": "Enter price",
+      "enterPrice": "Enter Price",
       "salesAgent": "Sales Agent",
       "selectSalesAgent": "Select Sales Agent",
       "searchAgents": "Search Agents...",
@@ -2792,7 +2792,7 @@
       "fileDeleted": "File deleted successfully",
       "deleteFailed": "Failed to delete file",
       "title": "Title",
-      "enterTitle": "Enter title",
+      "enterTitle": "Enter Title",
       "category": "Category",
       "selectCategory": "Select category",
       "online": "Online",

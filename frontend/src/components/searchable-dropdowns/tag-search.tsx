@@ -395,11 +395,11 @@ export const TagMultiSelect = ({
                             }}
                             className={
                                 error
-                                    ? "border-red-500 focus-visible:ring-red-500"
+                                    ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30"
                                     : "focus-within:ring-2 focus-within:ring-ring/90"
                             }
                         />
-                        {error && 
+                        {error &&
                             <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                                 <AlertCircle className='h-4 w-4' />
                                 {error}

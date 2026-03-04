@@ -1,4 +1,6 @@
 import { getAllLanguages, getAllTime, getLoginEmployee, updateProfile, deleteProfilePictureApi } from '@/api/profile';
+import { useEmployeeFormValidator } from '@/features/employees/add/validators';
+import { countryPhoneRules } from '@/features/employees/add/phoneRules';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,11 +74,28 @@ const MyProfile = () => {
     const [isCalendarDropdownOpen, setIsCalendarDropdownOpen] = useState(false);
     const [, setFilteredCalendars] = useState(calendars);
     const calendarDropdownRef = useRef<HTMLDivElement>(null);
+
+    // Validator hook for phone numbers
+    const [formDataVal, setFormDataVal] = useState<any>({
+        mobile_no: '',
+        work_phone_no: '',
+    })
+    const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
+    const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
+    const [phoneIsoMobile, setPhoneIsoMobile] = useState("in")
+    const [phoneIsoWork, setPhoneIsoWork] = useState("in")
+    const lastCountryMobile = useRef<string | null>(null)
+    const lastCountryWork = useRef<string | null>(null)
+
+    const { errors: validatorErrors, handleChange, clearError } = useEmployeeFormValidator(
+        formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork
+    )
+
     const [phone, setPhone] = useState<string>('')
     const [telephone, settelePhone] = useState<string>("");
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
     const [confirmDialog, setConfirmDialog] = useState(false);
-    const { t, i18n  } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
     const [defaultMobileCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
@@ -941,12 +960,43 @@ const MyProfile = () => {
                         </label>
                         <div>
                             <PhoneInput
-                                country={defaultMobileCountry}
+                                country={phoneIsoMobile || defaultMobileCountry}
                                 value={phone}
-                                onChange={(_, __, ___, formattedValue) => {
-                                    setPhone(formattedValue)
+                                onChange={(phoneVal, data: any) => {
+                                    const isoCode = data?.countryCode || ""
+                                    const dialCode = data?.dialCode || ""
+                                    if (lastCountryMobile.current && lastCountryMobile.current !== isoCode) {
+                                        clearError('mobile_no')
+                                    }
+                                    lastCountryMobile.current = isoCode
+
+                                    let newPhone = phoneVal;
+                                    if (isoCode) {
+                                        const rules = countryPhoneRules[isoCode.toUpperCase()];
+                                        if (rules) {
+                                            const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                                            const dialCodeLen = dialCode ? dialCode.length : 0;
+                                            if (phoneVal.length > dialCodeLen + maxDigits) {
+                                                newPhone = phoneVal.substring(0, dialCodeLen + maxDigits);
+                                            }
+                                        }
+                                    }
+
+                                    if (newPhone !== phoneVal) {
+                                        setPhone(phoneVal)
+                                        setTimeout(() => setPhone(newPhone), 0)
+                                    } else {
+                                        setPhone(newPhone)
+                                    }
+
+                                    setPhoneError(false)
+                                    setPhoneIsoMobile(isoCode)
+                                    setPhoneCountryCodeMobile(dialCode)
                                 }}
-                                inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]'
+                                onBlur={() => {
+                                    handleChange('mobile_no', phone, t("user_profile.label_mobile"))
+                                }}
+                                inputClass={`flex items-center border ${phoneError || validatorErrors.mobile_no ? 'border-red-500 focus-visible:ring-red-500/30' : 'border-[#D1D5DB]'} rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]`}
                                 buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white '
                                 dropdownClass='overflow-auto top-8'
                                 inputStyle={{ width: '100% !important' }}
@@ -960,10 +1010,10 @@ const MyProfile = () => {
                                 enableSearch
                             />
                         </div>
-                        {phoneError && (
+                        {(phoneError || validatorErrors.mobile_no) && (
                             <p className="text-destructive mt-1.5 flex items-start gap-1 text-xs">
                                 <AlertCircle className='h-4 w-4' />
-                                {t("user_profile.placeholder_mobile_required")}
+                                {phoneError ? t("user_profile.placeholder_mobile_required") : validatorErrors.mobile_no}
                             </p>
                         )}
                     </div>
@@ -976,12 +1026,42 @@ const MyProfile = () => {
                             {t("user_profile.label_phone")}
                         </label>
                         <PhoneInput
-                            country={defaultTelephoneCountry}
+                            country={phoneIsoWork || defaultTelephoneCountry}
                             value={telephone}
-                            onChange={(_, __, ___, formattedValue) => {
-                                settelePhone(formattedValue)
+                            onChange={(phoneVal, data: any) => {
+                                const isoCode = data?.countryCode || ""
+                                const dialCode = data?.dialCode || ""
+                                if (lastCountryWork.current && lastCountryWork.current !== isoCode) {
+                                    clearError('work_phone_no')
+                                }
+                                lastCountryWork.current = isoCode
+
+                                let newPhone = phoneVal;
+                                if (isoCode) {
+                                    const rules = countryPhoneRules[isoCode.toUpperCase()];
+                                    if (rules) {
+                                        const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                                        const dialCodeLen = dialCode ? dialCode.length : 0;
+                                        if (phoneVal.length > dialCodeLen + maxDigits) {
+                                            newPhone = phoneVal.substring(0, dialCodeLen + maxDigits);
+                                        }
+                                    }
+                                }
+
+                                if (newPhone !== phoneVal) {
+                                    settelePhone(phoneVal)
+                                    setTimeout(() => settelePhone(newPhone), 0)
+                                } else {
+                                    settelePhone(newPhone)
+                                }
+
+                                setPhoneIsoWork(isoCode)
+                                setPhoneCountryCodeWork(dialCode)
                             }}
-                            inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]'
+                            onBlur={() => {
+                                handleChange('work_phone_no', telephone, t("user_profile.label_phone"))
+                            }}
+                            inputClass={`flex items-center border ${validatorErrors.work_phone_no ? 'border-red-500 focus-visible:ring-red-500/30' : 'border-[#D1D5DB]'} rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]`}
                             buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                             dropdownClass='overflow-auto top-8'
                             inputStyle={{ width: '100% !important' }}
@@ -994,9 +1074,12 @@ const MyProfile = () => {
                             }}
                             enableSearch
                         />
-                        {/* {telephoneError && (
-                            <p className="text-red-500  text-sm mt-1">Enter a valid 10-digit Telephone Number</p>
-                        )} */}
+                        {validatorErrors.work_phone_no && (
+                            <p className="text-destructive mt-1.5 flex items-start gap-1 text-xs">
+                                <AlertCircle className='h-4 w-4' />
+                                {validatorErrors.work_phone_no}
+                            </p>
+                        )}
                     </div>
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />

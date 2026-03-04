@@ -25,6 +25,7 @@ import AccountCreatedIcon from '@/assets/account-created-icon.png'
 import { Card } from '@/components/ui/card'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 import { useEmployeeFormValidator } from '@/features/employees/add/validators';
+import { countryPhoneRules } from '@/features/employees/add/phoneRules';
 import { useRef } from 'react';
 
 export interface SignUpFormProps extends HTMLAttributes<HTMLFormElement> {
@@ -694,25 +695,6 @@ export function SignUpForm({
                             placeholder='Enter Phone Number'
                             country={defaultCountry}
                             value={field.value}
-                            // onChange={(value, data: any) => {
-                            //   const isoCode = data?.countryCode || "";
-
-                            //   if (lastCountry.current && lastCountry.current !== isoCode) {
-                            //     clearError('phone');
-                            //   }
-                            //   lastCountry.current = isoCode;
-
-                            //   field.onChange(value)
-                            //   setPhoneIso(isoCode);
-
-                            //   if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
-                            //     setPhoneCountryCode(data.dialCode)
-                            //   }
-                            // }}
-                            // onBlur={(_event: any, _data: any) => {
-                            //   field.onBlur();
-                            //   handleChange('phone', field.value || '', 'Phone Number');
-                            // }}
                             onChange={(value, data: any) => {
                               const isoCode = data?.countryCode || "";
                               const dialCode = data?.dialCode || "";
@@ -724,7 +706,25 @@ export function SignUpForm({
 
                               lastCountry.current = isoCode;
 
-                              field.onChange(value);
+                              let newPhone = value;
+                              if (isoCode) {
+                                const rules = countryPhoneRules[isoCode.toUpperCase()];
+                                if (rules) {
+                                  const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                                  const dialCodeLen = dialCode ? dialCode.length : 0;
+                                  if (value.length > dialCodeLen + maxDigits) {
+                                    newPhone = value.substring(0, dialCodeLen + maxDigits);
+                                  }
+                                }
+                              }
+
+                              if (newPhone !== value) {
+                                field.onChange(value);
+                                setTimeout(() => field.onChange(newPhone), 0);
+                              } else {
+                                field.onChange(newPhone);
+                              }
+
                               setPhoneIso(isoCode);
                               setPhoneCountryCode(dialCode);
                             }}

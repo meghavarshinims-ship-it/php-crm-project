@@ -47,6 +47,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useEmployeeFormValidator } from '../../employees/add/validators'
+import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 
 interface PhoneInputFieldProps {
   name: string
@@ -139,7 +140,25 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                       clearError?.(validatorKey)
                     }
 
-                    field.onChange(phone)
+                    // Enforce length format using countryPhoneRules
+                    let newPhone = phone;
+                    if (data?.countryCode) {
+                      const rules = countryPhoneRules[data.countryCode.toUpperCase()];
+                      if (rules) {
+                        const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                        const dialCodeLen = data.dialCode ? data.dialCode.length : 0;
+                        if (phone.length > dialCodeLen + maxDigits) {
+                          newPhone = phone.substring(0, dialCodeLen + maxDigits);
+                        }
+                      }
+                    }
+
+                    if (newPhone !== phone) {
+                      field.onChange(phone)
+                      setTimeout(() => field.onChange(newPhone), 0)
+                    } else {
+                      field.onChange(newPhone)
+                    }
 
                     if (data?.dialCode) {
                       onCountryCodeChange?.(data.dialCode)
@@ -148,7 +167,12 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                       onIsoChange?.(data.countryCode)
                     }
                     if (onChangeOverride) {
-                      onChangeOverride(phone, data)
+                      if (newPhone !== phone) {
+                        onChangeOverride(phone, data)
+                        setTimeout(() => onChangeOverride && onChangeOverride(newPhone, data), 0)
+                      } else {
+                        onChangeOverride(newPhone, data)
+                      }
                     }
                     if (newCountry) {
                       setLastCountry?.(newCountry);

@@ -36,8 +36,8 @@ import { SearchableSelectField } from '@/components/searchable-dropdowns/Searcha
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { getUserLocation } from '@/api/Employee'
 import { useEmployeeFormValidator } from '@/features/employees/add/validators'
+import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 import { useRef } from 'react'
-
 
 export type Pipeline = {
   id: number
@@ -76,6 +76,7 @@ export interface PhoneInputFieldProps {
   rules?: any
   onIsoChange?: (iso: string) => void
   onChangeOverride?: (value: string, data: any) => void
+  onBlurOverride?: (value: string, data: any) => void
   validatorError?: string
   lastCountry?: string | null
   setLastCountry?: (country: string | null) => void
@@ -94,6 +95,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   rules = {},
   onIsoChange,
   onChangeOverride,
+  onBlurOverride,
   validatorError,
   lastCountry,
   setLastCountry,
@@ -119,7 +121,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
             ...rules.validate,
             internal: (value: any) => {
               if (!value) return true
-              const phoneRegex = /^[0-9]{7,15}$/
+              const phoneRegex = /^[0-9]{0,15}$/
               return (
                 phoneRegex.test(value.replace(/\D/g, '')) ||
                 t('common.invalid_phone_number')
@@ -141,7 +143,26 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                     clearError?.(validatorKey)
                   }
 
-                  field.onChange(phone)
+                  // Enforce length format using countryPhoneRules
+                  let newPhone = phone;
+                  if (data?.countryCode) {
+                    const rules = countryPhoneRules[data.countryCode.toUpperCase()];
+                    if (rules) {
+                      const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                      const dialCodeLen = data.dialCode ? data.dialCode.length : 0;
+                      if (phone.length > dialCodeLen + maxDigits) {
+                        newPhone = phone.substring(0, dialCodeLen + maxDigits);
+                      }
+                    }
+                  }
+
+                  if (newPhone !== phone) {
+                    field.onChange(phone)
+                    setTimeout(() => field.onChange(newPhone), 0)
+                  } else {
+                    field.onChange(newPhone)
+                  }
+
                   if (data?.dialCode) {
                     onCountryCodeChange?.(data.dialCode)
                   }
@@ -149,7 +170,12 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                     onIsoChange?.(data.countryCode)
                   }
                   if (onChangeOverride) {
-                    onChangeOverride(phone, data)
+                    if (newPhone !== phone) {
+                      onChangeOverride(phone, data)
+                      setTimeout(() => onChangeOverride && onChangeOverride(newPhone, data), 0)
+                    } else {
+                      onChangeOverride(newPhone, data)
+                    }
                   }
                   if (newCountry) {
                     setLastCountry?.(newCountry);
@@ -157,9 +183,15 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                 }}
                 placeholder={placeholder}
                 //inputClass={`flex h-[37px] min-h-[36px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 !w-full ${fieldState.error ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/20 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
-                inputClass={`flex items-center ${disabled ? 'opacity-50 !cursor-default' : ''} border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${fieldState.error ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                inputClass={`flex items-center ${disabled ? 'opacity-50 !cursor-default' : ''} border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${fieldState.error || validatorError ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                 containerClass='!w-full'
                 disabled={disabled}
+                onBlur={(_event: any, data: any) => {
+                  field.onBlur()
+                  if (onBlurOverride) {
+                    onBlurOverride(field.value || '', data)
+                  }
+                }}
               />
             </div>
             {(fieldState.error || validatorError) && (
@@ -777,6 +809,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             if (isWork) setPhoneIsoWork(iso)
           }}
           onChangeOverride={(value) => {
+            if (validatorKey) {
+              handleChange(validatorKey, value, fieldLabel)
+            }
+          }}
+          onBlurOverride={(value) => {
             if (validatorKey) {
               handleChange(validatorKey, value, fieldLabel)
             }

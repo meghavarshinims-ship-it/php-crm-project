@@ -45,6 +45,8 @@ import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-searc
 // import { getUserLocation } from '@/api/Employee'
 import { useAuth } from '@/context/AuthContext'
 import { useBrandingStore } from '@/stores/brandingStore'
+import { useEmployeeFormValidator } from '@/features/employees/add/validators'
+import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 
 export const BusinessProfile = () => {
   const { updateCompany, updateUser } = useAuth()
@@ -184,6 +186,24 @@ export const BusinessProfile = () => {
 
   const [defaultCompanyPhoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
   const [defaultWorkPhoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91')
+  const [phoneIso, setPhoneIso] = useState<string>(defaultCompanyPhoneCountry)
+  const lastCountry = useRef<string | null>(null)
+
+  const [workPhoneCountryCode, setWorkPhoneCountryCode] = useState<string>('91')
+  const [workPhoneIso, setWorkPhoneIso] = useState<string>(defaultWorkPhoneCountry)
+  const workLastCountry = useRef<string | null>(null)
+
+  const { errors: validatorErrors, handleChange, clearError } = useEmployeeFormValidator(
+    {},
+    () => { },
+    null,
+    phoneCountryCode,
+    workPhoneCountryCode,
+    phoneIso,
+    workPhoneIso
+  )
 
   const handleCountrySearch = (value: string) => {
     setSelectedCountryName(value)
@@ -1436,13 +1456,43 @@ export const BusinessProfile = () => {
                   </Label>
                   <div>
                     <PhoneInput
-                      country={defaultCompanyPhoneCountry}
+                      country={phoneIso}
                       value={selectedPhone}
-                      onChange={(_, __, ___, formattedValue) => {
-                        setSelectedPhone(formattedValue)
+                      onChange={(phone, data: any) => {
+                        const isoCode = data?.countryCode || ""
+                        const dialCode = data?.dialCode || ""
+                        if (lastCountry.current && lastCountry.current !== isoCode) {
+                          clearError('phone_no')
+                        }
+                        lastCountry.current = isoCode
+
+                        let newPhone = phone;
+                        if (isoCode) {
+                          const rules = countryPhoneRules[isoCode.toUpperCase()];
+                          if (rules) {
+                            const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                            const dialCodeLen = dialCode ? dialCode.length : 0;
+                            if (phone.length > dialCodeLen + maxDigits) {
+                              newPhone = phone.substring(0, dialCodeLen + maxDigits);
+                            }
+                          }
+                        }
+
+                        if (newPhone !== phone) {
+                          setSelectedPhone(phone)
+                          setTimeout(() => setSelectedPhone(newPhone), 0)
+                        } else {
+                          setSelectedPhone(newPhone)
+                        }
+
                         setPhoneError('')
+                        setPhoneIso(isoCode)
+                        setPhoneCountryCode(dialCode)
                       }}
-                      inputClass={`flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${phoneError ? 'ring-1 ring-destructive border-red-500 focus-within:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                      onBlur={() => {
+                        handleChange('phone_no', selectedPhone, t("bussiness_profile.label_company_phone"))
+                      }}
+                      inputClass={`flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${phoneError || validatorErrors.phone_no ? 'ring-1 ring-destructive border-red-500 focus-within:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       inputStyle={{ width: '100% !important' }}
@@ -1457,10 +1507,10 @@ export const BusinessProfile = () => {
                       disabled={!hasAccess}
                     />
                   </div>
-                  {phoneError && (
+                  {(phoneError || validatorErrors.phone_no) && (
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
-                      {phoneError}
+                      {phoneError || validatorErrors.phone_no}
                     </p>
                   )}
                 </div>
@@ -1863,15 +1913,43 @@ export const BusinessProfile = () => {
                   </Label>
                   <div>
                     <PhoneInput
-                      country={defaultWorkPhoneCountry}
+                      country={workPhoneIso}
                       value={selectedWorkPhone}
-                      onChange={(_, __, ___, formattedValue) => {
-                        setSelectedWorkPhone(formattedValue)
-                        // if (onCountryCodeChange) {
-                        //   onCountryCodeChange((data as any)?.dialCode || "");
-                        // }
+                      onChange={(phone, data: any) => {
+                        const isoCode = data?.countryCode || ""
+                        const dialCode = data?.dialCode || ""
+                        if (workLastCountry.current && workLastCountry.current !== isoCode) {
+                          clearError('work_phone_no')
+                        }
+                        workLastCountry.current = isoCode
+
+                        let newPhone = phone;
+                        if (isoCode) {
+                          const rules = countryPhoneRules[isoCode.toUpperCase()];
+                          if (rules) {
+                            const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                            const dialCodeLen = dialCode ? dialCode.length : 0;
+                            if (phone.length > dialCodeLen + maxDigits) {
+                              newPhone = phone.substring(0, dialCodeLen + maxDigits);
+                            }
+                          }
+                        }
+
+                        if (newPhone !== phone) {
+                          setSelectedWorkPhone(phone)
+                          setTimeout(() => setSelectedWorkPhone(newPhone), 0)
+                        } else {
+                          setSelectedWorkPhone(newPhone)
+                        }
+
+                        setError('')
+                        setWorkPhoneIso(isoCode)
+                        setWorkPhoneCountryCode(dialCode)
                       }}
-                      inputClass={`flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${error ? 'ring-1 ring-destructive border-red-500 focus-within:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                      onBlur={() => {
+                        handleChange('work_phone_no', selectedWorkPhone, t("bussiness_profile.label_phone_number"))
+                      }}
+                      inputClass={`flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${(error || validatorErrors.work_phone_no) ? 'ring-1 ring-destructive border-red-500 focus-within:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       inputStyle={{ width: '100% !important' }}
@@ -1887,10 +1965,10 @@ export const BusinessProfile = () => {
                       disabled={!hasAccess}
                     />
                   </div>
-                  {error && (
+                  {(error || validatorErrors.work_phone_no) && (
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
-                      {error}
+                      {error || validatorErrors.work_phone_no}
                     </p>
                   )}
                 </div>

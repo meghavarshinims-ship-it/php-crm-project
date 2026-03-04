@@ -252,7 +252,12 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     }, [i18n.language]); // Trigger when language changes
     const validateForm = () => {
         let hasError = false;
-        const newNameError = !pipelineName.trim() ? t("opportunity.add_opportunity.pipeline_required") : null;
+        let newNameError: string | null = null;
+        if (!pipelineName.trim()) {
+            newNameError = t("opportunity.add_opportunity.pipeline_required");
+        } else if (!/^[a-zA-Z0-9\s]+$/.test(pipelineName.trim())) {
+            newNameError = "No special characters and emojis are allowed";
+        }
         const newStageErrors: Record<number, string> = {};
 
         if (newNameError) {
@@ -511,6 +516,9 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         // Validate pipeline name
         if (!pipelineName.trim()) {
             setNameError(t("opportunity.add_opportunity.pipeline_required"));
+            hasError = true;
+        } else if (!/^[a-zA-Z0-9\s]+$/.test(pipelineName.trim())) {
+            setNameError("No special characters and emojis are allowed");
             hasError = true;
         } else {
             setNameError(null);

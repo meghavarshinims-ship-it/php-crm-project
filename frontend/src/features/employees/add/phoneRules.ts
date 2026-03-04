@@ -1,5 +1,5 @@
-export const countryPhoneRules: Record<string, number> = {
-    AF: 9, //Afghanistan
+export const countryPhoneRules: Record<string, number | number[]> = {
+    AF: [9, 10], //Afghanistan
     AL: 9, //Albania
     DZ: 9, //Algeria
     AD: 6, //Andorra
