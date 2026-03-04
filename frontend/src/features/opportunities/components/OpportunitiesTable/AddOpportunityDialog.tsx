@@ -91,7 +91,7 @@ export function AddOpportunityDialog({
 
   // Validator states
   const [formDataVal, setFormDataVal] = useState<any>({
-    mobile_no: '',
+    phone_number: '',
     work_phone_no: '',
   })
   const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
@@ -251,9 +251,9 @@ export function AddOpportunityDialog({
 
       setFormDataVal((prev: any) => ({
         ...prev,
-        mobile_no: contact.phone_no || '',
+        phone_number: contact.phone_no || '',
       }))
-      clearError('mobile_no')
+      clearError('phone_number')
     } catch (error) {
       console.error('Failed to fill contact details', error)
     }
@@ -505,7 +505,7 @@ export function AddOpportunityDialog({
                   setValue('custom_fields.phone_no' as any, '')
                   setFormDataVal((prev: any) => ({
                     ...prev,
-                    mobile_no: '',
+                    phone_number: '',
                   }))
                 }
               }}
@@ -543,7 +543,7 @@ export function AddOpportunityDialog({
     }
 
     if (fieldKey === 'phone_no') {
-      const validatorKey = 'mobile_no'
+      const validatorKey = 'phone_number'
       fieldLabelsRef.current[validatorKey] = label
 
       return (
@@ -557,7 +557,7 @@ export function AddOpportunityDialog({
             setPhoneCountryCodeMobile(code)
           }}
           onIsoChange={(iso) => setPhoneIsoMobile(iso)}
-          onChangeOverride={(value) => handleChange(validatorKey, value, label)}
+          onBlurOverride={(value) => handleChange(validatorKey, value, label)}
           validatorError={validatorErrors[validatorKey]}
           lastCountry={lastCountry}
           setLastCountry={setLastCountry}
@@ -819,7 +819,7 @@ export function AddOpportunityDialog({
         if (inputType === 'phone') {
           const isMobile = field.key === 'phone_no' || field.key === 'mobile_no';
           const isWork = field.key === 'home_phone_no' || field.key === 'work_phone_no' || field.key === 'work_phone';
-          const validatorKey = isMobile ? 'mobile_no' : (isWork ? 'work_phone_no' : null);
+          const validatorKey = isMobile ? 'phone_number' : (isWork ? 'work_phone_no' : null);
 
           if (validatorKey) {
             fieldLabelsRef.current[validatorKey] = label;
@@ -839,7 +839,7 @@ export function AddOpportunityDialog({
                 if (isMobile) setPhoneIsoMobile(iso)
                 if (isWork) setPhoneIsoWork(iso)
               }}
-              onChangeOverride={(value) => {
+              onBlurOverride={(value) => {
                 if (validatorKey) {
                   handleChange(validatorKey, value, label)
                 }

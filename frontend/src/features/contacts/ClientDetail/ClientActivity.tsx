@@ -23,6 +23,8 @@ import CreationModel, { getFileIcons } from './common/CreationModel';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore';
+
+let lastAutoOpenedTaskInfo = { id: '', timestamp: 0 };
 import {
   Dialog,
   DialogContent,
@@ -516,6 +518,22 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
       openedTaskIdRef.current = String(searchParams.id);
       setHighlightedTaskId(searchParams.id);
 
+      const targetTask = Object.values(groupedTasks).flat().find((t: any) => String(t.id) === String(searchParams.id)) as any;
+      if (targetTask) {
+        const now = Date.now();
+        const { id, timestamp } = lastAutoOpenedTaskInfo;
+
+        // Only auto-open if it's a different task, or it has been more than 2 seconds since the last auto-open.
+        if (id !== String(targetTask.id) || (now - timestamp) > 2000) {
+          lastAutoOpenedTaskInfo = { id: String(targetTask.id), timestamp: now };
+
+          // Small timeout to let React finish its render phase before triggering dialog state
+          setTimeout(() => {
+            handleTaskClick(undefined, targetTask);
+          }, 10);
+        }
+      }
+
       // Robust auto scroll logic with retries
       let retryCount = 0;
       const maxRetries = 10;
@@ -533,7 +551,7 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
       // Initial delay to allow list rendering
       setTimeout(attemptScroll, 100);
     }
-  }, [searchParams, isLoading, isFetching, tasks]);
+  }, [searchParams, isLoading, isFetching, tasks, groupedTasks]);
 
   const refreshData = () => {
     invalidateQueries(contactId);
@@ -814,7 +832,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
           <div className="flex justify-between items-start mb-4">
             <div className="flex gap-3 items-center">
               <FileText className="w-6 h-6 text-gray-400 stroke-[1.5px]" />
-              <DialogTitle className="text-lg font-bold text-[#101828] capitalize">{task.title}</DialogTitle>
+              <DialogTitle className="text-lg font-semibold text-[#101828] capitalize">{task.title}</DialogTitle>
             </div>
             <div className="flex items-center gap-1">
               <Tooltip>
@@ -893,9 +911,9 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
             <div className="flex items-center gap-2">
               <Avatar className="w-8 h-8">
                 <AvatarImage src={task.avatar} />
-                <AvatarFallback className="font-bold bg-[#F2F4F7] text-[#101828] text-md">{task.user?.charAt(0)}</AvatarFallback>
+                <AvatarFallback className="font-normal bg-[#F2F4F7] text-[#101828] text-md">{task.user?.charAt(0)}</AvatarFallback>
               </Avatar>
-              <span className="text-base font-bold text-[#101828]">{task.user}</span>
+              <span className="text-base font-semibold text-[#101828]">{task.user}</span>
             </div>
 
             {/* Badges Section */}
