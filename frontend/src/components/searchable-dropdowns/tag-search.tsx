@@ -20,6 +20,11 @@ import {
 import { Input } from "@/components/ui/input"
 import { Button } from '../ui/button'
 import { toast } from 'sonner'
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type Props = {
     value: any;
@@ -342,10 +347,17 @@ export const TagMultiSelect = ({
                             {required && <span className="text-destructive">*</span>}
                         </Label>
                     ))}
-                <PlusCircle
-                    className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
-                    onClick={() => setOpen(true)}
-                />
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <PlusCircle
+                            className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
+                            onClick={() => setOpen(true)}
+                        />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{t("contact.add_tags")}</p>
+                    </TooltipContent>
+                </Tooltip>
             </div>
 
             <SearchableMultiSelect

@@ -33,6 +33,7 @@ import ConfirmDeleteTask from './dialogs/ConfirmDeleteTask';
 import {
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
@@ -325,35 +326,44 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
 
   return (
     <Card className='w-full h-1/2 overflow-y-auto border-[#D0D5DD] px-0 pb-4 pt-0 shadow-none block'>
-      <CardContent className='px-4'>
+      <CardContent className='px-4 h-full'>
         <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <img src={calendar} alt='' />
             <CardTitle>{t("common.appointments")}</CardTitle>
           </div>
-          <Button
-            className='flex items-center'
-            variant='ghost'
-            size={'sm'}
-            onClick={() => setOpenAddAppointment(true)}
-          >
-            <img
-              src={addIcon}
-              alt='Add Appointment'
-              className='h-5 w-5 cursor-pointer'
-            />
-          </Button>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  className='flex items-center'
+                  variant='ghost'
+                  size={'sm'}
+                  onClick={() => setOpenAddAppointment(true)}
+                >
+                  <img
+                    src={addIcon}
+                    alt='Add Appointment'
+                    className='h-5 w-5 cursor-pointer'
+                  />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <p>{t("common.add") + " " + t("common.appointment")}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
 
         <div
-          className='overflow-y-auto'
+          className={`overflow-y-auto ${appointmentData.length === 0 ? 'h-[calc(100%-28px)]' : ''}`}
           style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
           }}
         >
           {appointmentData.length === 0 ? (
-            <div className='py-6 text-center text-sm text-gray-500'>
+            <div className='py-6 text-center text-sm text-gray-500 h-full flex items-center justify-center'>
               {t("calendar.no_appointment_found")}
             </div>
           ) : (
@@ -535,23 +545,32 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
 
   return (
     <Card className='w-full h-1/2 overflow-y-auto border-[#D0D5DD] px-0 pb-4 pt-0 shadow-none block'>
-      <CardContent className='px-4'>
+      <CardContent className='px-4 h-full'>
         <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <FileText className="w-4 h-4 text-gray-500" />
-            <CardTitle className="text-lg font-semibold">{t("common.tasks", "Tasks")}</CardTitle>
+            <CardTitle className="font-semibold">{t("common.tasks", "Tasks")}</CardTitle>
           </div>
-          <Button
-            className='flex items-center'
-            variant='ghost'
-            onClick={handleAddTask}
-          >
-            <img
-              src={addIcon}
-              alt='Add Tasks'
-              className='h-5 w-5 cursor-pointer'
-            />
-          </Button>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  className='flex items-center'
+                  variant='ghost'
+                  onClick={handleAddTask}
+                >
+                  <img
+                    src={addIcon}
+                    alt='Add Tasks'
+                    className='h-5 w-5 cursor-pointer'
+                  />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                <p>{t("common.add") + " " + t("common.task")}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
 
         <Dialog open={showCreationModel} onOpenChange={setShowCreationModel}>
@@ -586,14 +605,14 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
         </Dialog>
 
         <div
-          className='overflow-y-auto'
+          className={`overflow-y-auto ${tasks.length === 0 ? 'h-[calc(100%-32px)]' : ''}`}
           style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
           }}
         >
           {tasks.length === 0 ? (
-            <div className='py-6 text-center text-sm text-gray-500'>
+            <div className='py-6 text-center text-sm text-gray-500 h-full flex items-center justify-center'>
               No tasks found
             </div>
           ) : (
@@ -959,7 +978,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='text-sm md:text-[16px] 2xl:text-lg font-medium sticky top-0 z-1 bg-white pt-3 pb-1'>{t("contact.details.activities.heading")}</h2>
+        <h2 className='text-sm md:text-[14px] font-medium sticky top-0 z-1 bg-white pt-3 pb-1'>{t("contact.details.activities.heading")}</h2>
         <div className='sticky top-10 space-y-6 overflow-y-auto'>
           {Object.entries(groupedActivities).map(([date, events]: any) => (
             <div key={date}>

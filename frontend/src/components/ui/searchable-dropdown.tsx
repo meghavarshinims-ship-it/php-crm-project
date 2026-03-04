@@ -257,6 +257,7 @@ export function SearchableSelect({
                     <CommandGroup>
                       {finalDisplayOptions.map((option) => (
                         <CommandItem
+                          className={`cursor-pointer ${option.value === value ? 'bg-[#F3F4F8] data-[selected=true]:bg-[#F3F4F8]' : ''}`}
                           key={option.value}
                           value={option.label}
                           onSelect={() => {
@@ -271,8 +272,9 @@ export function SearchableSelect({
                         >
                           <Check
                             className={cn(
-                              'mr-2 h-4 w-4',
-                              value === option.value ? 'opacity-100' : 'opacity-0'
+                              'mr-2 h-4 w-4 hidden',
+                              value === option.value ? 'opacity-0' : 'opacity-0'
+                              //value === option.value ? 'opacity-100' : 'opacity-0'
                             )}
                           />
                           {option.label}

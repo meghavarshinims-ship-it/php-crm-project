@@ -20,7 +20,11 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useTranslation } from "react-i18next";
-
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type Props = {
   value: string
@@ -197,10 +201,17 @@ export const SourceSearch = ({
             {t("contact.source")} {required && <span className='text-destructive'>*</span>}
           </Label>
         )}
-        <PlusCircle
-          className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
-          onClick={() => setOpen(true)}
-        />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <PlusCircle
+              className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
+              onClick={() => setOpen(true)}
+            />
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{t("contact.add_contact_form.source_modal.title")}</p>
+          </TooltipContent>
+        </Tooltip>
       </div>
 
       <SearchableSelect

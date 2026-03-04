@@ -113,7 +113,7 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[425px] bg-white">
                 <DialogHeader>
                     <DialogTitle>{t("opportunity.share_pipeline")}</DialogTitle>
                 </DialogHeader>
@@ -135,7 +135,7 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
                                 onChange={(values: string[]) => setSelectedUsers(values)}
                                 searchValue={search}
                                 setSearch={setSearch}
-                                autoClose={true}
+                                //autoClose={true}
                                 placeholder={t("opportunity.search_users")}
                             />
                         </div>
