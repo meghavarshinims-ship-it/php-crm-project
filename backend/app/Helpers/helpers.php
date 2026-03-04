@@ -1198,7 +1198,7 @@ function createCalendarAppointmentFromTask(Task $task, $timezone = null)
         try {
             Notification::create([
                 'title'               => 'New Calendar Appointment Created from task '.$task->title,
-                'description'         => "A calendar event was created for '{$task->title}'.",
+                'description'         => "A task was created for this  '{$task->title}'.",
                 'related_model'       => 'CalendarAppointment',
                 'related_model_id'    => $appointment->id,
                 'type'                => 'in_app',
@@ -1343,7 +1343,7 @@ function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
          */
         Notification::create([
             'title'               => 'Calendar Appointment Updated from Task '.$task->title,
-            'description'         => "The calendar event for '{$task->title}' was updated.",
+            'description'         => "The task for '{$task->title}' was updated.",
             'related_model'       => 'CalendarAppointment',
             'related_model_id'    => $appointment->id,
             'type'                => 'in_app',
