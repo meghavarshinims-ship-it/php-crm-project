@@ -630,11 +630,17 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'Task':
-            $contactName = $contact ? ucwords($contact->full_name ?: $contact->first_name) : '';
+            $assignedToId = $newValues['assigned_to'] ?? $oldValues['assigned_to'] ?? $newValues['agent_id'] ?? $oldValues['agent_id'] ?? ($audit->auditable->assigned_to ?? ($audit->auditable->agent_id ?? null));
+            $assignedName = '';
+            if ($assignedToId && isset($lookups['employees'][$assignedToId])) {
+                $assignedName = $lookups['employees'][$assignedToId];
+            } elseif ($contact) {
+                $assignedName = $contact->full_name ?: $contact->first_name;
+            }
+            $assignedName = trim(ucwords($assignedName));
+
             if ($audit->event === "created") {
-                $title = $newValues['title'] ?? 'Task';
-                $taskTitle = ($title === 'Task') ? '' : " {$title}";
-                return "Task{$taskTitle} added" . ($contactName ? " for {$contactName}" : '');
+                return "Task has been created for " . $assignedName . ".";
             }
             if ($audit->event === "updated") {
                 $title = $newValues['title'] ?? $oldValues['title'] ?? 'Task';
@@ -647,7 +653,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 
                 // Simplified message for Task updates
                 $taskTitle = ($title === 'Task') ? '' : " {$title}";
-                return "Task{$taskTitle} was updated" . ($contactName ? " for {$contactName}" : '');
+                return "Task{$taskTitle} was updated" . ($assignedName ? " for {$assignedName}" : '') . ".";
             }
             if ($audit->event === "deleted") {
                 $title = $oldValues['title'] ?? 'Task';
@@ -678,7 +684,7 @@ function preloadAuditLookups()
     return [
         'tags'      => Tag::pluck('name', 'id')->toArray(),
         'cities'    => City::pluck('name', 'id')->toArray(),
-        'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT(first_name, ' ', last_name)"), 'id')->toArray(),
+        'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT_WS(' ', first_name, last_name)"), 'id')->toArray(),
         'stages'    => \App\Models\Tenant\OpportunityStage::pluck('name', 'id')->toArray(),
         'statuses'  => \App\Models\Tenant\OpportunityStatus::pluck('status', 'id')->toArray(),
         'homeRequirements'=> \App\Models\Tenant\HomeRequirement::pluck('name', 'id')->toArray(),
