@@ -372,7 +372,14 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
             appointmentData.map((item: any) => {
               const meetingPlatformIcon = identifyMeetingPlatform(item.meeting_url);
               return (
-                <div key={item.id} id={`appointment-${item.id}`} className='border-b-[1px] border-[#D0D5DD] py-3'>
+                <div
+                  key={item.id}
+                  id={`appointment-${item.id}`}
+                  className={cn(
+                    "py-3",
+                    appointmentData.length !== 1 && "border-b-[1px] border-[#D0D5DD]"
+                  )}
+                >
                   <div className='mb-3'>
                     <p className='font-semibold'>{item.appointment_title}</p>
                     {item.additional_info && <p className='text-xs'>
@@ -643,6 +650,7 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
                       key={task.id}
                       task={task}
                       isHighlighted={highlightedTaskId == task.id}
+                      hideBorder={monthTasks.length === 1}
                       onClick={(e) => handleTaskClick(e, task)}
                       onDelete={(id) => {
                         setDeleteTaskId(id);
@@ -683,12 +691,14 @@ function TaskItem({
   task,
   onClick,
   onDelete,
-  isHighlighted = false
+  isHighlighted = false,
+  hideBorder = false
 }: {
   task: any,
   onClick: (e: React.MouseEvent) => void,
   onDelete: (id: number) => void,
-  isHighlighted?: boolean
+  isHighlighted?: boolean,
+  hideBorder?: boolean
 }) {
   const { t } = useTranslation();
 
@@ -718,7 +728,8 @@ function TaskItem({
     <div
       id={`task-${task.id}`}
       className={cn(
-        "flex justify-between items-center py-3 border-b hover:bg-gray-50 transition-colors px-2",
+        "flex justify-between items-center py-3 hover:bg-gray-50 transition-colors px-2",
+        !hideBorder && "border-b",
         isHighlighted && "bg-blue-50"
       )}
     >
