@@ -319,9 +319,12 @@ export default function AddScheduleModal({
   const [teamMember, setTeamMember] = useState<string>('')
   const { user } = useAuth()
   const colors = [
-    "#4DB251", "#FFBF00", "#02BCD9", "#DF2D75",
-    "#DE682C", "#A32CDE",
+    "#4DB251"
   ];
+  // const colors = [
+  //   "#4DB251", "#FFBF00", "#02BCD9", "#DF2D75",
+  //   "#DE682C", "#A32CDE",
+  // ];
 
   // const isMeetGenerated = Boolean(meetingLink && selectedGoogleAccountId)
 

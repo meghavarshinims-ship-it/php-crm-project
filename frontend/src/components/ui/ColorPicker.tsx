@@ -21,13 +21,13 @@ export default function ColorPickerPopover({ colors, value, onChange }: ColorPic
             {/* Thumbnail trigger */}
             <PopoverTrigger asChild>
                 <button
-                    className="w-5 h-5 rounded-sm border cursor-pointer"
+                    className="w-5 h-5 rounded-sm border cursor-default"
                     style={{ backgroundColor: selected || "#ccc" }}
                 />
             </PopoverTrigger>
 
             {/* Popover content */}
-            <PopoverContent side="right" align="start" className="rounded-xl p-0 border-0 w-fit">
+            <PopoverContent side="right" align="start" className="rounded-xl p-0 border-0 w-fit hidden">
                 <div className="bg-[#1E1F22] p-3 rounded-xl grid grid-rows-2 grid-cols-2 gap-3 w-auto">
                     {colors.map((color) => (
                         <button

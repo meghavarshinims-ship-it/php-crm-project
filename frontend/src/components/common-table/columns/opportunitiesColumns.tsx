@@ -116,7 +116,10 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
             <DialogContent
                 className="sm:max-w-[425px] bg-white"
                 onInteractOutside={(e) => {
-                    e.preventDefault();
+                    const hasOpenDropdown = document.querySelector('[role="combobox"][aria-expanded="true"]');
+                    if (hasOpenDropdown) {
+                        e.preventDefault();
+                    }
                 }}
             >
                 <DialogHeader>
