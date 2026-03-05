@@ -329,7 +329,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
         'updated_by', 'updated_ip', 'updated_at',
         'deleted_by', 'deleted_ip', 'deleted_at',
         'record_status', 'last_stage_changed_at',
-        'order',
+        'order', 'phone_number_country_code', 'home_phone_number_country_code',
     ];
 
     // 👇 Add Task-specific fields to ignore
@@ -439,6 +439,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
     switch ($classBaseName) {
         case 'Contact':
+            $contactName = $contact ? ucwords($contact->full_name ?: $contact->first_name) : 'Unknown';
             if ($isContact) {
                 if ($audit->event === "created") {
                     return "Contact created";
@@ -460,28 +461,30 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 }
             } else {
                 if ($audit->event === "created") {
-                    return "Contact " . ($newValues['first_name'] ?? 'Unknown') . " was created";
+                    $newName = ucwords(($newValues['full_name'] ?? ($newValues['first_name'] ?? 'Unknown')));
+                    return "Contact " . $newName . " was created";
                 }
                 if ($audit->event === "updated") {
                     $changes = $formatChanges($oldValues, $newValues);
                     if (array_key_exists("message", $newValues)) {
                         if ($newValues["message"] == "Call connected") {
-                            return $newValues["message"] . " for contact " . $contact?->first_name;
+                            return $newValues["message"] . " for contact " . $contactName;
                         }
                         // Check for task-related messages
                         if (strpos($newValues["message"], 'Task Added') !== false) {
-                            return "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated: Task Added";
+                            return "Contact " . $contactName . " was updated: Task Added";
                         }
                         if (strpos($newValues["message"], 'Task updated') !== false) {
-                            return "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated: Task updated";
+                            return "Contact " . $contactName . " was updated: Task updated";
                         }
                     }
                     return !empty($changes)
-                        ? "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated: " . implode(', ', $changes)
-                        : "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated";
+                        ? "Contact " . $contactName . " was updated: " . implode(', ', $changes)
+                        : "Contact " . $contactName . " was updated";
                 }
                 if ($audit->event === "deleted") {
-                    return "Contact " . ($oldValues['first_name'] ?? 'Unknown') . " was deleted";
+                    $oldName = ucwords(($oldValues['full_name'] ?? ($oldValues['first_name'] ?? 'Unknown')));
+                    return "Contact " . $oldName . " was deleted";
                 }
             }
             break;
@@ -523,18 +526,21 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'CalendarAppointment':
+            $contactName = $contact ? ucwords($contact->full_name ?: $contact->first_name) : '';
             if ($audit->event === "created") {
                 $title = $newValues['title'] ?? $newValues['appointment_title'] ?? 'Appointment';
-                return "Calendar appointment {$title} was created";
+                $appTitle = ($title === 'Appointment') ? '' : " {$title}";
+                return "Calendar appointment{$appTitle} was created" . ($contactName ? " for {$contactName}" : '');
             }
             if ($audit->event === "updated") {
                 $title = $newValues['title'] ?? $newValues['appointment_title'] ?? $oldValues['title'] ?? $oldValues['appointment_title'] ?? 'Appointment';
-                // Simplified message for CalendarAppointment updates
-                return "Calendar appointment {$title} was updated";
+                $appTitle = ($title === 'Appointment') ? '' : " {$title}";
+                return "Calendar appointment{$appTitle} was updated" . ($contactName ? " for {$contactName}" : '');
             }
             if ($audit->event === "deleted") {
                 $title = $oldValues['title'] ?? $oldValues['appointment_title'] ?? 'Appointment';
-                return "Calendar appointment {$title} was deleted";
+                $appTitle = ($title === 'Appointment') ? '' : " {$title}";
+                return "Calendar appointment{$appTitle} was deleted";
             }
             break;
 
@@ -624,9 +630,17 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'Task':
+            $assignedToId = $newValues['assigned_to'] ?? $oldValues['assigned_to'] ?? $newValues['agent_id'] ?? $oldValues['agent_id'] ?? ($audit->auditable->assigned_to ?? ($audit->auditable->agent_id ?? null));
+            $assignedName = '';
+            if ($assignedToId && isset($lookups['employees'][$assignedToId])) {
+                $assignedName = $lookups['employees'][$assignedToId];
+            } elseif ($contact) {
+                $assignedName = $contact->full_name ?: $contact->first_name;
+            }
+            $assignedName = trim(ucwords($assignedName));
+
             if ($audit->event === "created") {
-                $title = $newValues['title'] ?? 'Task';
-                return "Task {$title} added for " . ($contact ? " for {$contact->first_name}" : '');
+                return "Task has been created for " . $assignedName . ".";
             }
             if ($audit->event === "updated") {
                 $title = $newValues['title'] ?? $oldValues['title'] ?? 'Task';
@@ -638,11 +652,13 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 }
                 
                 // Simplified message for Task updates
-                return "Task {$title} was updated" . ($contact ? " for {$contact->first_name}" : '');
+                $taskTitle = ($title === 'Task') ? '' : " {$title}";
+                return "Task{$taskTitle} was updated" . ($assignedName ? " for {$assignedName}" : '') . ".";
             }
             if ($audit->event === "deleted") {
                 $title = $oldValues['title'] ?? 'Task';
-                return "Task {$title} was deleted";
+                $taskTitle = ($title === 'Task') ? '' : " {$title}";
+                return "Task{$taskTitle} was deleted";
             }
             break;
 
@@ -668,7 +684,7 @@ function preloadAuditLookups()
     return [
         'tags'      => Tag::pluck('name', 'id')->toArray(),
         'cities'    => City::pluck('name', 'id')->toArray(),
-        'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT(first_name, ' ', last_name)"), 'id')->toArray(),
+        'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT_WS(' ', first_name, last_name)"), 'id')->toArray(),
         'stages'    => \App\Models\Tenant\OpportunityStage::pluck('name', 'id')->toArray(),
         'statuses'  => \App\Models\Tenant\OpportunityStatus::pluck('status', 'id')->toArray(),
         'homeRequirements'=> \App\Models\Tenant\HomeRequirement::pluck('name', 'id')->toArray(),
@@ -1162,6 +1178,8 @@ function createCalendarAppointmentFromTask(Task $task, $timezone = null)
 
       
 
+
+
         // Create Calendar Appointment
         $appointment = CalendarAppointment::create([
             'calendar_id'        => $calendar->id,
@@ -1313,6 +1331,8 @@ function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
                 $contactIds[] = $contact->id;
             }
         }
+
+
 
         /**
          * Update appointment
