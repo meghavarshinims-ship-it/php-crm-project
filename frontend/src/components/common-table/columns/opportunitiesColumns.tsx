@@ -113,7 +113,12 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="sm:max-w-[425px] bg-white">
+            <DialogContent
+                className="sm:max-w-[425px] bg-white"
+                onInteractOutside={(e) => {
+                    e.preventDefault();
+                }}
+            >
                 <DialogHeader>
                     <DialogTitle>{t("opportunity.share_pipeline")}</DialogTitle>
                 </DialogHeader>

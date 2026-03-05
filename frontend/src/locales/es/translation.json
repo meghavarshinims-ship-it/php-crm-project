@@ -4519,6 +4519,8 @@
     "validation": {
       "imap_username_required": "El usuario IMAP es obligatorio",
       "imap_password_required": "La contraseña IMAP es obligatoria",
+      "smtp_username_required": "Se requiere nombre de usuario SMTP",
+      "smtp_password_required": "Un mot de passe SMTP est requis",
       "first_name_required": "El nombre es obligatorio",
       "last_name_required": "El apellido es obligatorio",
       "first_name_alphabetic_characters": "El nombre debe contener solo caracteres alfabéticos",

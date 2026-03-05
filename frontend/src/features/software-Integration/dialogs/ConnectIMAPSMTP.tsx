@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Edit, Trash2, CheckCircle2, Mail, Eye, EyeOff } from "lucide-react"
+import { Edit, Trash2, CheckCircle2, Mail, Eye, EyeOff, AlertCircle } from "lucide-react"
 import { toast } from "sonner"
 
 import {
@@ -53,6 +53,23 @@ const formSchema = z.object({
     mail_port: z.string().min(1, "email_account.validation.smtp_port_required"),
     smtp_encryption: z.boolean(), // SSL/TLS
     status: z.boolean().default(true), // UI toggle, map to active/inactive
+}).superRefine((data, ctx) => {
+    if (!data.use_same_login) {
+        if (data.mail_username.trim() === "") {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "email_account.validation.smtp_username_required",
+                path: ["mail_username"],
+            });
+        }
+        if (data.mail_password.trim() === "") {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "email_account.validation.smtp_password_required",
+                path: ["mail_password"],
+            });
+        }
+    }
 })
 
 type FormValues = z.infer<typeof formSchema>
@@ -269,7 +286,8 @@ export const ConnectIMAPSMTP = ({
         const { t } = useTranslation()
         if (!message) return null
         return (
-            <p className="text-sm font-medium text-destructive">
+            <p className='text-destructive flex items-start gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
                 {t(message)}
             </p>
         )
@@ -279,7 +297,7 @@ export const ConnectIMAPSMTP = ({
     return (
         <>
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto bg-white">
+                <DialogContent className="sm:max-w-[740px] max-h-[90vh] overflow-y-auto bg-white">
                     <DialogHeader>
                         <DialogTitle className="!text-xl">
                             {selectedAccount
@@ -372,7 +390,7 @@ export const ConnectIMAPSMTP = ({
                                             name="mail_username"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.smtp_username")}</FormLabel>
+                                                    <FormLabel>{t("email_account.smtp_username")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <Input placeholder="user@domain.com" {...field} />
                                                     </FormControl>
@@ -387,7 +405,7 @@ export const ConnectIMAPSMTP = ({
                                             name="mail_password"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>{t("email_account.smtp_password")}</FormLabel>
+                                                    <FormLabel>{t("email_account.smtp_password")}<span className="text-red-500">*</span></FormLabel>
                                                     <FormControl>
                                                         <div className="relative">
                                                             <Input
@@ -513,11 +531,11 @@ export const ConnectIMAPSMTP = ({
                                         <FormField
                                             name="imap_encryption"
                                             render={({ field }) => (
-                                                <FormItem className="flex flex-row items-center space-x-2 space-y-0 pt-8">
+                                                <FormItem className="flex flex-row items-center space-x-0 space-y-0 pt-8">
                                                     <FormControl>
-                                                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                                        <Checkbox id="imap_encryption" checked={field.value} onCheckedChange={field.onChange} />
                                                     </FormControl>
-                                                    <FormLabel>{t("email_account.enable_tls")}</FormLabel>
+                                                    <FormLabel htmlFor="imap_encryption" className="cursor-pointer">{t("email_account.enable_tls")}</FormLabel>
                                                 </FormItem>
                                             )}
                                         />
@@ -564,11 +582,11 @@ export const ConnectIMAPSMTP = ({
                                         <FormField
                                             name="smtp_encryption"
                                             render={({ field }) => (
-                                                <FormItem className="flex flex-row items-center space-x-2 space-y-0 pt-8">
+                                                <FormItem className="flex flex-row items-center space-x-0 space-y-0 pt-8">
                                                     <FormControl>
-                                                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                                        <Checkbox id="smtp_encryption" checked={field.value} onCheckedChange={field.onChange} />
                                                     </FormControl>
-                                                    <FormLabel>{t("email_account.enable_tls")}</FormLabel>
+                                                    <FormLabel htmlFor="smtp_encryption" className="cursor-pointer">{t("email_account.enable_tls")}</FormLabel>
                                                 </FormItem>
                                             )}
                                         />

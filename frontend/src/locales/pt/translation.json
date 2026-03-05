@@ -4548,6 +4548,8 @@
     "validation": {
       "imap_username_required": "O nome de usuário IMAP é obrigatório",
       "imap_password_required": "A senha IMAP é obrigatória",
+      "smtp_username_required": "O nome de usuário SMTP é obrigatório",
+      "smtp_password_required": "A senha SMTP é obrigatória",
       "first_name_required": "O nome é obrigatório",
       "last_name_required": "O sobrenome é obrigatório",
       "first_name_alphabetic_characters": "O primeiro nome deve conter apenas caracteres alfabéticos",

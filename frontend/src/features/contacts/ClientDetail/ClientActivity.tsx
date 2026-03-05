@@ -23,6 +23,8 @@ import CreationModel, { getFileIcons } from './common/CreationModel';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore';
+
+let lastAutoOpenedTaskInfo = { id: '', timestamp: 0 };
 import {
   Dialog,
   DialogContent,
@@ -370,7 +372,14 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
             appointmentData.map((item: any) => {
               const meetingPlatformIcon = identifyMeetingPlatform(item.meeting_url);
               return (
-                <div key={item.id} id={`appointment-${item.id}`} className='border-b-[1px] border-[#D0D5DD] py-3'>
+                <div
+                  key={item.id}
+                  id={`appointment-${item.id}`}
+                  className={cn(
+                    "py-3",
+                    appointmentData.length !== 1 && "border-b-[1px] border-[#D0D5DD]"
+                  )}
+                >
                   <div className='mb-3'>
                     <p className='font-semibold'>{item.appointment_title}</p>
                     {item.additional_info && <p className='text-xs'>
@@ -516,6 +525,22 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
       openedTaskIdRef.current = String(searchParams.id);
       setHighlightedTaskId(searchParams.id);
 
+      const targetTask = Object.values(groupedTasks).flat().find((t: any) => String(t.id) === String(searchParams.id)) as any;
+      if (targetTask) {
+        const now = Date.now();
+        const { id, timestamp } = lastAutoOpenedTaskInfo;
+
+        // Only auto-open if it's a different task, or it has been more than 2 seconds since the last auto-open.
+        if (id !== String(targetTask.id) || (now - timestamp) > 2000) {
+          lastAutoOpenedTaskInfo = { id: String(targetTask.id), timestamp: now };
+
+          // Small timeout to let React finish its render phase before triggering dialog state
+          setTimeout(() => {
+            handleTaskClick(undefined, targetTask);
+          }, 10);
+        }
+      }
+
       // Robust auto scroll logic with retries
       let retryCount = 0;
       const maxRetries = 10;
@@ -533,7 +558,7 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
       // Initial delay to allow list rendering
       setTimeout(attemptScroll, 100);
     }
-  }, [searchParams, isLoading, isFetching, tasks]);
+  }, [searchParams, isLoading, isFetching, tasks, groupedTasks]);
 
   const refreshData = () => {
     invalidateQueries(contactId);
@@ -625,6 +650,7 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
                       key={task.id}
                       task={task}
                       isHighlighted={highlightedTaskId == task.id}
+                      hideBorder={monthTasks.length === 1}
                       onClick={(e) => handleTaskClick(e, task)}
                       onDelete={(id) => {
                         setDeleteTaskId(id);
@@ -665,12 +691,14 @@ function TaskItem({
   task,
   onClick,
   onDelete,
-  isHighlighted = false
+  isHighlighted = false,
+  hideBorder = false
 }: {
   task: any,
   onClick: (e: React.MouseEvent) => void,
   onDelete: (id: number) => void,
-  isHighlighted?: boolean
+  isHighlighted?: boolean,
+  hideBorder?: boolean
 }) {
   const { t } = useTranslation();
 
@@ -700,7 +728,8 @@ function TaskItem({
     <div
       id={`task-${task.id}`}
       className={cn(
-        "flex justify-between items-center py-3 border-b hover:bg-gray-50 transition-colors px-2",
+        "flex justify-between items-center py-3 hover:bg-gray-50 transition-colors px-2",
+        !hideBorder && "border-b",
         isHighlighted && "bg-blue-50"
       )}
     >
@@ -814,7 +843,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
           <div className="flex justify-between items-start mb-4">
             <div className="flex gap-3 items-center">
               <FileText className="w-6 h-6 text-gray-400 stroke-[1.5px]" />
-              <DialogTitle className="text-lg font-bold text-[#101828] capitalize">{task.title}</DialogTitle>
+              <DialogTitle className="text-lg font-semibold text-[#101828] capitalize">{task.title}</DialogTitle>
             </div>
             <div className="flex items-center gap-1">
               <Tooltip>
@@ -893,9 +922,9 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
             <div className="flex items-center gap-2">
               <Avatar className="w-8 h-8">
                 <AvatarImage src={task.avatar} />
-                <AvatarFallback className="font-bold bg-[#F2F4F7] text-[#101828] text-md">{task.user?.charAt(0)}</AvatarFallback>
+                <AvatarFallback className="font-normal bg-[#F2F4F7] text-[#101828] text-md">{task.user?.charAt(0)}</AvatarFallback>
               </Avatar>
-              <span className="text-base font-bold text-[#101828]">{task.user}</span>
+              <span className="text-base font-semibold text-[#101828]">{task.user}</span>
             </div>
 
             {/* Badges Section */}
