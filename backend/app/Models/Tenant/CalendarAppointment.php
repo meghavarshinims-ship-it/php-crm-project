@@ -58,6 +58,7 @@ class CalendarAppointment extends Model implements AuditableContract
         'google_event_id',
         'zoom_meeting_id',
         'outlook_meeting_id',
+
     ];
     
 
@@ -80,7 +81,12 @@ class CalendarAppointment extends Model implements AuditableContract
         'deleted_ip',
         'created_ip',
         'created_by',
-        'created_at'
+        'created_at',
+        'meeting_url',
+        'google_event_id',
+        'zoom_meeting_id',
+        'outlook_meeting_id'
+
     ];
     public function contacts()
     {
