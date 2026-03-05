@@ -209,7 +209,8 @@ export default function ViewScheduleModal({
                             <>
                                 {(data.start_time || data.end_time) && (
                                     <div className="flex items-center gap-2 flex-1 min-w-0">
-                                        <div className="w-[14px] h-[14px] rounded-[4px] shrink-0" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div>
+                                        {/* <div className="w-[14px] h-[14px] rounded-[4px] shrink-0" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div> */}
+                                        <div className="w-[14px] h-[14px] rounded-[4px] shrink-0" style={{ backgroundColor: data?.appointment_source === "Task Creation" ? "#fae7cd" : (data?.appointment_color || "#4DB251") }}></div>
                                         {/* <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" /> */}
                                         {/* <div className="font-medium mb-0 text-sm">Time</div> */}
                                         <div className="text-lg font-medium truncate">{data?.appointment_title || t("calendar.meeting_details")}</div>
