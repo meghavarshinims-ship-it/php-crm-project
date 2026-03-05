@@ -175,7 +175,7 @@ public function index(Request $request)
 
           if ($item->created_by_user_id == $user->id) {
     // ✅ creator view
-            $description = 'Task has been created for "' . $assignedName . '.';
+            $description = 'Task has been created for ' . $assignedName . '.';
             } elseif ($item->assigned_to_user_id == $user->id) {
                 // ✅ assigned user view
                 $description = $creatorName . ' assigned a task to you: ' . $taskTitle;
