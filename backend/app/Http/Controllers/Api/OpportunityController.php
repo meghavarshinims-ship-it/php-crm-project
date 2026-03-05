@@ -35,6 +35,35 @@ class OpportunityController extends Controller
         $this->emailSequenceService = $emailSequenceService;
     }
 
+    /**
+     * Return distinct opportunity values (for filters/dropdowns).
+     */
+    public function values(Request $request)
+    {
+        $limit = $request->integer('limit', 50);
+        $lang = $request->get('lang', 'en');
+        $translate = $request->boolean('translation', false);
+
+        $values = Opportunity::query()
+            ->whereNotNull('opportunity_value')
+            ->select('opportunity_value')
+            ->distinct()
+            ->orderByDesc('opportunity_value')
+            ->limit($limit)
+            ->get()
+            ->map(function ($item) use ($translate, $lang) {
+                $value = $item->opportunity_value;
+                return [
+                    'id' => (string) $value,
+                    'value' => $translate
+                        ? DynamicTranslator::auto_translate((string)$value, $lang)
+                        : (string)$value,
+                ];
+            });
+
+        return apiResponse(200, "Opportunity values retrieved successfully", $values);
+    }
+
     public function index(Request $request)
     {
         $user = $request->user();
