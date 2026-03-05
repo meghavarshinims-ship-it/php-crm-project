@@ -4434,8 +4434,10 @@
     "enabled": "Enabled",
     "disabled": "Disabled",
     "validation": {
-      "imap_username_required": "IMAP Username is required",
-      "imap_password_required": "IMAP Password is required",
+      "imap_username_required": "IMAP username is required",
+      "imap_password_required": "IMAP password is required",
+      "smtp_username_required": "SMTP username is required",
+      "smtp_password_required": "SMTP password is required",
       "first_name_required": "First name is required",
       "last_name_required": "Last name is required",
       "invalid_email": "Please enter a valid email address",
@@ -4443,10 +4445,10 @@
       "first_name_50_characters": "First name cannot exceed 50 characters",
       "last_name_alphabetic_characters": "Last name should contain only alphabetic characters",
       "last_name_50_characters": "Last name cannot exceed 50 characters",
-      "imap_host_required": "IMAP Host is required",
-      "imap_port_required": "IMAP Port is required",
-      "smtp_host_required": "SMTP Host is required",
-      "smtp_port_required": "SMTP Port is required"
+      "imap_host_required": "IMAP host is required",
+      "imap_port_required": "IMAP port is required",
+      "smtp_host_required": "SMTP host is required",
+      "smtp_port_required": "SMTP port is required"
     },
     "toast_update_success": "Email account updated successfully",
     "toast_connect_success": "Email account connected successfully",

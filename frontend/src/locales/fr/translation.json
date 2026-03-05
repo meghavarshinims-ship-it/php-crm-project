@@ -4593,6 +4593,8 @@
     "validation": {
       "imap_username_required": "Le nom d’utilisateur IMAP est requis",
       "imap_password_required": "Le mot de passe IMAP est requis",
+      "smtp_username_required": "Un nom d'utilisateur SMTP est requis.",
+      "smtp_password_required": "Un mot de passe SMTP est requis",
       "first_name_required": "Le prénom est requis",
       "last_name_required": "Le nom est requis",
       "first_name_alphabetic_characters": "Le prénom ne doit contenir que des caractères alphabétiques",

@@ -4514,6 +4514,8 @@
       "validation": {
         "imap_username_required": "IMAP उपयोगकर्ता नाम आवश्यक है",
         "imap_password_required": "IMAP पासवर्ड आवश्यक है",
+        "smtp_username_required": "SMTP उपयोगकर्ता नाम आवश्यक है",
+        "smtp_password_required": "SMTP पासवर्ड आवश्यक है",
         "first_name_required": "पहला नाम आवश्यक है",
         "last_name_required": "अंतिम नाम आवश्यक है",
         "invalid_email": "अमान्य ईमेल पता",
