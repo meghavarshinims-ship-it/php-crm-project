@@ -48,8 +48,8 @@ class OpportunityController extends Controller
             ->orderByDesc('opportunity_value')
             ->limit($limit)
             ->get()
-            ->map(function ($item) use ($translate, $lang) {
-                $value = $item->opportunity_value;
+            ->map(function ($item) {
+            $value = $item->opportunity_value;
                 return [
                 'id' => (string) $value,
                 'value' => (string) $value,
