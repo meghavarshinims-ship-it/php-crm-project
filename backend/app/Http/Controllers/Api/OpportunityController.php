@@ -35,6 +35,30 @@ class OpportunityController extends Controller
         $this->emailSequenceService = $emailSequenceService;
     }
 
+    /**
+     * Return distinct opportunity values (for filters/dropdowns).
+     */
+    public function values(Request $request)
+    {
+            $limit = $request->get('limit', config('crm.limit'));
+             $values = Opportunity::query()
+            ->whereNotNull('opportunity_value')
+            ->select('opportunity_value')
+            ->distinct()
+            ->orderByDesc('opportunity_value')
+            ->limit($limit)
+            ->get()
+            ->map(function ($item) use ($translate, $lang) {
+                $value = $item->opportunity_value;
+                return [
+                'id' => (string) $value,
+                'value' => (string) $value,
+            ];
+            });
+
+        return apiResponse(200, "Opportunity values retrieved successfully", $values);
+    }
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -50,6 +74,39 @@ class OpportunityController extends Controller
             $opportunity_status_id[] = null;
         }
         $opportunity_value = $request->has('opportunity_value') ? (array) $request->opportunity_value : [];
+        $opportunity_value_range = $request->has('opportunity_value_range') ? (array) $request->opportunity_value_range : [];
+        $applyValueRange = function ($q) use ($opportunity_value_range) {
+            $q->where(function ($sub) use ($opportunity_value_range) {
+                foreach ($opportunity_value_range as $range) {
+                    if (str_contains($range, '-')) {
+                        [$min, $max] = array_map('floatval', explode('-', $range));
+                        $sub->orWhereBetween('opportunity_value', [$min, $max]);
+                    } elseif (str_ends_with($range, '+')) {
+                        $min = floatval(rtrim($range, '+'));
+                        $sub->orWhere('opportunity_value', '>=', $min);
+                    } else {
+                        $val = floatval($range);
+                        $sub->orWhere('opportunity_value', $val);
+                    }
+                }
+            });
+        };
+        $applyValueRange = function ($q) use ($opportunity_value_range) {
+            $q->where(function ($sub) use ($opportunity_value_range) {
+                foreach ($opportunity_value_range as $range) {
+                    if (str_contains($range, '-')) {
+                        [$min, $max] = array_map('floatval', explode('-', $range));
+                        $sub->orWhereBetween('opportunity_value', [$min, $max]);
+                    } elseif (str_ends_with($range, '+')) {
+                        $min = floatval(rtrim($range, '+'));
+                        $sub->orWhere('opportunity_value', '>=', $min);
+                    } else {
+                        $val = floatval($range);
+                        $sub->orWhere('opportunity_value', $val);
+                    }
+                }
+            });
+        };
         $followers_id = $request->has('followers_id') ? (array) $request->followers_id : [];
         $opportunity_list = [];
         if (!empty($followers_id)) {
@@ -98,6 +155,7 @@ class OpportunityController extends Controller
             ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                 $q->whereIn('opportunity_value', $opportunity_value);
             })
+            ->when(!empty($opportunity_value_range), $applyValueRange)
             ->when(!empty($followers_id), function ($q) use ($opportunity_list) {
                 $q->whereIn('id', $opportunity_list);
             });
@@ -456,6 +514,7 @@ class OpportunityController extends Controller
             $opportunity_status_id[] = null;
         }
         $opportunity_value = $request->has('opportunity_value') ? (array) $request->opportunity_value : [];
+        $opportunity_value_range = $request->has('opportunity_value_range') ? (array) $request->opportunity_value_range : [];
         //dd($opportunity_status_id);
         $total = [];
         $count = [];
@@ -495,6 +554,22 @@ class OpportunityController extends Controller
                         ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                             return $q->whereIn('opportunity_value', $opportunity_value);
                         })
+                        ->when(!empty($opportunity_value_range), function ($q) use ($opportunity_value_range) {
+                            $q->where(function ($sub) use ($opportunity_value_range) {
+                                foreach ($opportunity_value_range as $range) {
+                                    if (str_contains($range, '-')) {
+                                        [$min, $max] = array_map('floatval', explode('-', $range));
+                                        $sub->orWhereBetween('opportunity_value', [$min, $max]);
+                                    } elseif (str_ends_with($range, '+')) {
+                                        $min = floatval(rtrim($range, '+'));
+                                        $sub->orWhere('opportunity_value', '>=', $min);
+                                    } else {
+                                        $val = floatval($range);
+                                        $sub->orWhere('opportunity_value', $val);
+                                    }
+                                }
+                            });
+                        })
                         ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
                             return $q->whereIn('source_id', $opportunity_source);
                         })
@@ -522,7 +597,7 @@ class OpportunityController extends Controller
                     $count[$v->id] = $totalAmount->total_count;
                 }
 
-                $opportunities = Opportunity::with('source_details', 'owner', 'single_contact', 'selected_opportunityStatus')->fromSub(function ($sub) use ($request, $roleSlug, $user, $stage_ids, $owner_id, $opportunity_status_id, $opportunity_source, $opportunity_value, $opportunity_list, $followers_id, $opportunity_name) {
+                $opportunities = Opportunity::with('source_details', 'owner', 'single_contact', 'selected_opportunityStatus')->fromSub(function ($sub) use ($request, $roleSlug, $user, $stage_ids, $owner_id, $opportunity_status_id, $opportunity_source, $opportunity_value, $opportunity_value_range, $opportunity_list, $followers_id, $opportunity_name) {
                     $filterQuery = Opportunity::query()
                         //->applyFilters($request->all())
                         ->select(
@@ -573,6 +648,22 @@ class OpportunityController extends Controller
                     if (!empty($opportunity_value)) {
                         $filterQuery->whereIn('opportunity_value', $opportunity_value);
                     }
+                    if (!empty($opportunity_value_range)) {
+                        $filterQuery->where(function ($sub) use ($opportunity_value_range) {
+                            foreach ($opportunity_value_range as $range) {
+                                if (str_contains($range, '-')) {
+                                    [$min, $max] = array_map('floatval', explode('-', $range));
+                                    $sub->orWhereBetween('opportunity_value', [$min, $max]);
+                                } elseif (str_ends_with($range, '+')) {
+                                    $min = floatval(rtrim($range, '+'));
+                                    $sub->orWhere('opportunity_value', '>=', $min);
+                                } else {
+                                    $val = floatval($range);
+                                    $sub->orWhere('opportunity_value', $val);
+                                }
+                            }
+                        });
+                    }
                     if (!empty($opportunity_source)) {
                         $filterQuery->whereIn('source_id', $opportunity_source);
                     }
@@ -620,6 +711,23 @@ class OpportunityController extends Controller
                         ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                             return $q->whereIn('opportunity_value', $opportunity_value);
                         })
+                        ->when(!empty($opportunity_value_range), function ($q) use ($opportunity_value_range) {
+                            $q->where(function ($sub) use ($opportunity_value_range) {
+                                foreach ($opportunity_value_range as $range) {
+                                    if (str_contains($range, '-')) {
+                                        [$min, $max] = array_map('floatval', explode('-', $range));
+                                        $sub->orWhereBetween('opportunity_value', [$min, $max]);
+                                    } elseif (str_ends_with($range, '+')) {
+                                        $min = floatval(rtrim($range, '+'));
+                                        $sub->orWhere('opportunity_value', '>=', $min);
+                                    } else {
+                                        $val = floatval($range);
+                                        $sub->orWhere('opportunity_value', $val);
+                                    }
+                                }
+                            });
+                        })
+                 
                         ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
                             return $q->whereIn('source_id', $opportunity_source);
                         })
@@ -741,7 +849,7 @@ class OpportunityController extends Controller
                 ->paginateData($limit);
         }
         $this->lag_trans($request, $opportunity_list);
-        return apiResponse(200, "Opportunities retrived1 successfully", $this->lag_trans($request, $opportunity_list));
+        return apiResponse(200, "Opportunities retrived successfully", $this->lag_trans($request, $opportunity_list));
     }
 
     /**

@@ -52,7 +52,7 @@ class PiplineResource extends JsonResource
                             'record_status' => $share->record_status,
                         ];
                     });
-                })
+                }),
             ];
         } elseif ($view == 'dropdown') {
             return [
