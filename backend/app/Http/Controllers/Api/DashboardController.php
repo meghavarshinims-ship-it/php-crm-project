@@ -140,8 +140,10 @@ class DashboardController extends Controller
 
             // Role Access
             if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
-                $query->where('created_by', $user->id);
-                $query->orWhere('assigned_to', $user->id);
+                $query->where(function ($q) use ($user) {
+                    $q->where('created_by', $user->id)
+                      ->orWhere('assigned_to', $user->id);
+                });
             }
 
             // Date Filters (Scoped to This Month)
@@ -205,8 +207,7 @@ class DashboardController extends Controller
                     'status' => $task->status,
                     'priority' => $task->priority,
                     'is_overdue' => $isOverdue,
-                    'assigned_to' => $task->assigned_to,
-                    'assigned_to_name' => $assigneeName,
+                    'assignee' => $assigneeName,
                 ];
             });
 
@@ -214,7 +215,20 @@ class DashboardController extends Controller
                 'status' => 'success',
                 'message' => 'Tasks retrieved successfully',
                 'data' => [
-                    'open_tasks' => $formattedTasks
+                    'open_tasks' => $formattedTasks,
+                    // Duplicate pagination inside data for frontend convenience
+                    'meta' => [
+                        'current_page' => $tasks->currentPage(),
+                        'last_page'    => $tasks->lastPage(),
+                        'per_page'     => $tasks->perPage(),
+                        'total'        => $tasks->total(),
+                    ],
+                    'links' => [
+                        'first' => $tasks->url(1),
+                        'last'  => $tasks->url($tasks->lastPage()),
+                        'prev'  => $tasks->previousPageUrl(),
+                        'next'  => $tasks->nextPageUrl(),
+                    ],
                 ],
                 'meta' => [
                     'current_page' => $tasks->currentPage(),

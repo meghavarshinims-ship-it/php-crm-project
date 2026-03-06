@@ -61,7 +61,6 @@ class PiplineController extends Controller
                         ->where('record_status', 1)
                         ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
                 },
-                'agent',
                 'createdBy'
             ])
             ->when($request->boolean('count'), function ($q) {
@@ -115,7 +114,6 @@ class PiplineController extends Controller
                     ->where('record_status', 1)
                     ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
             },
-            'agent',
             'createdBy'
         ])->applyFilters($request->all())
             ->when($role, function ($q) use ($role, $loggedin_id) {
@@ -185,7 +183,6 @@ class PiplineController extends Controller
                         ->where('user_id', $userId)
                         ->where('record_status', 1);
                 },
-                'agent',
                 'createdBy'
             ]);
 
@@ -205,7 +202,6 @@ class PiplineController extends Controller
                     'name' => $translate
                         ? DynamicTranslator::auto_translate($item->name, $lang)
                         : $item->name,
-                    'agent' => $item->agent,
                     'createdBy' => $item->createdBy,
 
                     'shares' => $item->shares->map(function ($share) {
@@ -249,10 +245,10 @@ class PiplineController extends Controller
     public function store(PiplineRequest $request)
     {
         $pipline = Pipline::createFromRequest($request);
-        $pipline->load(['stages', 'agent', 'createdBy']);
-        $piplineResource = new PiplineResource($pipline);
+        $pipline->load(['stages', 'createdBy']);
+        $pipline = new PiplineResource($pipline);
 
-        return apiResponse(200, "Pipline saved successfully", $piplineResource);
+        return apiResponse(200, "Pipline saved successfully", $pipline);
     }
 
     /**
@@ -261,7 +257,6 @@ class PiplineController extends Controller
     public function show(Request $request, Pipline $pipline)
     {
         $pipline->load([
-            'agent',
             'createdBy',
             'stages' => function ($q) {
                 $q->withCount('opportunities')->orderBy('order');
@@ -279,10 +274,10 @@ class PiplineController extends Controller
     public function update(PiplineRequest $request, Pipline $pipline)
     {
         $pipline->updateFromRequest($request);
-        $pipline->load(['stages', 'agent', 'createdBy']);
-        $piplineResource = new PiplineResource($pipline);
+        $pipline->load(['stages', 'createdBy']);
+        $pipline = new PiplineResource($pipline);
 
-        return apiResponse(200, "Pipline updated successfully", $piplineResource);
+        return apiResponse(200, "Pipline updated successfully", $pipline);
     }
     public function share(Request $request)
     {

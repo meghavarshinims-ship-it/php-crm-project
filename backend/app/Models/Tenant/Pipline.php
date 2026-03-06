@@ -43,11 +43,6 @@ class Pipline extends Model implements AuditableContract
     /**
      * Get the employee (agent) who created this pipeline.
      */
-    public function agent()
-    {
-        return $this->belongsTo(Employee::class, "created_by");
-    }
-
     public function createdBy()
     {
         return $this->belongsTo(Employee::class, "created_by");
