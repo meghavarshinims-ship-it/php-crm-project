@@ -394,13 +394,13 @@ const BulkActionsPage: React.FC = () => {
                         <div className="flex items-center gap-2">
                             <Popover>
                                 <PopoverTrigger asChild>
-                                    <Button variant="outline" className="w-[240px] justify-start bg-white">
+                                    <Button variant="outline" className="w-[240px] justify-start bg-white text-[13px] gap-1">
                                         <CalendarIcon className="mr-2 h-4 w-4" />
                                         {dateRange?.from
-                                            ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
+                                            ? `${format(dateRange.from, "dd MMM yyyy").toUpperCase()} - ${format(
                                                 dateRange.to!,
                                                 "dd MMM yyyy"
-                                            )}`
+                                            ).toUpperCase()}`
                                             : t('common.select_date_range')}
                                     </Button>
                                 </PopoverTrigger>
