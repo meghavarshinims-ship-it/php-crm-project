@@ -98,6 +98,7 @@ import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptySt
 import CreationModel from '../common/CreationModel'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
+import { getTaskStatusClass } from '@/lib/task-badge-utils'
 
 
 type Pipeline = {
@@ -242,13 +243,7 @@ function TaskCard({
     }
   }, [description]);
 
-  const statusColorMap = {
-    todo: 'bg-yellow-100 text-yellow-600',
-    in_progress: 'bg-purple-100 text-purple-600',
-    done: 'bg-green-100 text-green-600',
-  } as const
-
-  const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
+  const statusColor = getTaskStatusClass(status);
 
   const statusLabelMap = {
     todo: t('opportunity.tasks.todo'),
