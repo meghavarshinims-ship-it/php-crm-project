@@ -59,6 +59,7 @@ class TasksController extends Controller
         // 🔐 Role-based access
         if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
             $query->where('created_by', $user->id);
+            $query->orWhere('assigned_to', $user->id);
         }
 
        
@@ -75,7 +76,7 @@ class TasksController extends Controller
         $tasks = $query
             ->with([
                 'contact:id,first_name,last_name',
-                // 'agent:id,username,first_name,last_name',
+                'agent:id,username,first_name,last_name',
             ])
             ->latest('created_at')
             ->paginate($limit);
@@ -93,13 +94,14 @@ class TasksController extends Controller
                     'profile'    => $task->contact->profile ?? null,
                 ] : null,
                 "created_at" => $task->created_at,
-                // 'agent'       => $task->agent ? [
-                //     'id'         => $task->agent->id,
-                //     'first_name' => $task->agent->first_name,
-                //     'profile'    => $task->agent->profile ?? null,
-                // ] : null,
+                'agent'       => $task->agent ? [
+                    'id'         => $task->agent->id,
+                    'first_name' => $task->agent->first_name,
+                    'profile'    => $task->agent->profile ?? null,
+                ] : null,
 
                 'attachments' => $task->attachments ?? [],
+                'priority'    => $task->priority,
             ];
         });
 
@@ -118,7 +120,7 @@ class TasksController extends Controller
         try {
             $task = Task::createFromRequest($request);
            
-            $timezone = $request->timezone ?? config('app.timezone');
+            $timezone = $request->timezone ?: getUserOrCompanyTimezone();
             $taskResource = new TaskResource($task);
             try {
                 $this->emailSequenceService->triggerWelcomeEmails('Task Created', 'Task', $taskResource->id);
@@ -176,7 +178,7 @@ class TasksController extends Controller
     {
 
         $task->updateFromRequest($request);
-        $timezone = $request->timezone ?? config('app.timezone');
+        $timezone = $request->timezone ?: getUserOrCompanyTimezone();
         
         $appointmentResult = updateCalendarAppointmentFromTask($task,$timezone);
 
@@ -212,7 +214,7 @@ class TasksController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-   public function destroy(Task $task)
+    public function destroy(Task $task)
     {
         try {
             // Delete related calendar appointment (if exists)
@@ -228,6 +230,84 @@ class TasksController extends Controller
             return apiResponse(200, "Task and related appointment deleted successfully");
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to delete task: " . $e->getMessage());
+        }
+    }
+    public function deleteByContact(Request $request)
+    {
+        try {
+
+            $request->validate([
+                'contact_id'  => 'required|integer',
+                'assigned_to' => 'required'
+            ]);
+
+           
+
+            $user = auth()->user();
+            $roleSlug = $user?->role?->slug;
+
+            /*
+            |--------------------------------------------------------------------------
+            | Normalize assigned_to (array or single)
+            |--------------------------------------------------------------------------
+            */
+
+            $assignedTo = is_array($request->assigned_to)
+                ? $request->assigned_to
+                : [$request->assigned_to];
+
+            /*
+            |--------------------------------------------------------------------------
+            | Base Query
+            |--------------------------------------------------------------------------
+            */
+
+            $query = Task::where('contact_id', $request->contact_id)
+                ->whereIn('assigned_to', $assignedTo);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Role Security
+            |--------------------------------------------------------------------------
+            */
+
+            if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
+                $query->where(function ($q) use ($user) {
+                    $q->where('created_by', $user->id)
+                        ->orWhere('assigned_to', $user->id)
+                        ->orWhere('agent_id', $user->id);
+                });
+            }
+
+            $tasks = $query->get();
+
+            if ($tasks->isEmpty()) {
+                return apiResponse(404, 'No tasks found');
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Delete appointments + tasks
+            |--------------------------------------------------------------------------
+            */
+
+            foreach ($tasks as $task) {
+                CalendarAppointment::where('task_id', $task->id)->delete();
+                $task->delete(); // soft delete
+            }
+
+            return apiResponse(
+                200,
+                'Tasks deleted successfully',
+                ['deleted_count' => $tasks->count()]
+            );
+
+        } catch (\Exception $e) {
+
+            return apiResponse(
+                500,
+                'Failed to delete tasks: ' . $e->getMessage()
+            );
         }
     }
 }

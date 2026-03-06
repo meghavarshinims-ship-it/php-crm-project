@@ -108,10 +108,18 @@ export interface FormInputProps {
 export interface PhoneInputProps {
     control: Control<ContactFormValues>;
     name: FieldPath<ContactFormValues>;
-    label: string;
+    label: any;
     placeholder: string;
     handleInputTrim?: (value: string) => string;
     onCountryCodeChange?: (code: string) => void;
+    onIsoChange?: (iso: string) => void;
+    onChangeOverride?: (value: string) => void;
+    onBlurOverride?: (value: string) => void;
+    validatorError?: string;
+    lastCountry?: string | null;
+    validatorKey?: string;
+    setLastCountry?: (country: string) => void;
+    clearError?: (key: string) => void;
     defaultCountry?: string;
 }
 

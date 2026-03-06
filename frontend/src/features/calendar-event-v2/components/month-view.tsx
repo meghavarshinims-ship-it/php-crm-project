@@ -143,7 +143,8 @@ export default function MonthView({ date }: MonthViewProps) {
                     {/* Events */}
                     <div className="space-y-0.5 md:space-y-1">
                       {visibleEvents.map((event) => {
-                        const colors = getEventColors(event.appointment_color || "#4DB251")
+                        //const colors = getEventColors(event.appointment_color || "#4DB251")
+                        const colors = getEventColors("#4DB251")
 
                         const meetingType =
                           event.meta.meeting_location === "Online" ? "online" : "in-person"
@@ -153,9 +154,12 @@ export default function MonthView({ date }: MonthViewProps) {
                             key={event.id}
                             className="flex items-center cursor-pointer truncate rounded-md px-1 py-0.5 text-xs md:px-2 md:py-1 transition-all hover:scale-[1.02] hover:shadow-md"
                             style={{
-                              background: colors.bg,
-                              border: `1px solid ${colors.border}`,
-                              color: colors.text,
+                              // background: colors.bg,
+                              // border: `1px solid ${colors.border}`,
+                              // color: colors.text,
+                              background: event.meta?.appointment_source === 'Task Creation' ? '#fae7cd' : colors.bg,
+                              border: event.meta?.appointment_source === 'Task Creation' ? `1px solid #e3e1e1` : `1px solid ${colors.border}`,
+                              color: event.meta?.appointment_source === 'Task Creation' ? '#6b6a6a' : colors.text,
                             }}
                             onClick={(e) => {
                               e.stopPropagation() // ✅ THIS IS THE FIX
@@ -166,7 +170,8 @@ export default function MonthView({ date }: MonthViewProps) {
                             {/* 🎯 Icon follows appointment_color */}
                             <MeetingIcon
                               type={meetingType}
-                              color={event.appointment_color ?? "#4DB251"}
+                              //color={event.appointment_color ?? "#4DB251"}
+                              color={event.meta?.appointment_source === 'Task Creation' ? '#6b6a6a' : '#4DB251'}
                               source={event.meta?.appointment_source}
                             />
 
@@ -225,9 +230,12 @@ export default function MonthView({ date }: MonthViewProps) {
                                     key={event.id}
                                     className="flex cursor-pointer mb-[6px] items-center justify-between truncate rounded-[8px] px-2 py-1 text-xs transition hover:bg-gray-100"
                                     style={{
-                                      background: colors.bg,
-                                      color: colors.text,
-                                      border: `1px solid ${colors.border}`
+                                      // background: colors.bg,
+                                      // color: colors.text,
+                                      // border: `1px solid ${colors.border}`
+                                      background: event.meta?.appointment_source === 'Task Creation' ? '#fae7cd' : colors.bg,
+                                      color: event.meta?.appointment_source === 'Task Creation' ? '#6b6a6a' : colors.text,
+                                      border: event.meta?.appointment_source === 'Task Creation' ? `1px solid #e3e1e1` : `1px solid ${colors.border}`
                                     }}
                                     onClick={() => {
                                       setSelectedEventId(event.id)

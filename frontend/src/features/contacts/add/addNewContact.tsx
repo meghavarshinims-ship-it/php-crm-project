@@ -14,6 +14,7 @@ import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { getEmployees, getSourcesById } from '@/api/Opportunity'
+import { getUserLocation } from '@/api/Employee'
 import { useTranslation } from "react-i18next"
 import {
   getCountries,
@@ -45,14 +46,24 @@ import { MultiSelectField } from '../form/Multiselect'
 import { Checkbox } from '@/components/ui/checkbox'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { useEmployeeFormValidator } from '../../employees/add/validators'
+import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 
 interface PhoneInputFieldProps {
   name: string
   label: string
   placeholder?: string
   onCountryCodeChange?: (countryCode: string) => void
+  onIsoChange?: (iso: string) => void
   required?: boolean
   defaultCountry?: string
+  onChangeOverride?: (value: string, data: any) => void
+  onBlurOverride?: (value: string, data: any) => void
+  validatorError?: string
+  lastCountry?: string | null
+  setLastCountry?: (country: string | null) => void
+  clearError?: (field: string) => void
+  validatorKey?: string | null
 }
 
 export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -60,10 +71,18 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   label,
   placeholder,
   onCountryCodeChange,
+  onIsoChange,
   required = false,
-  defaultCountry = 'in'
+  defaultCountry = 'in',
+  onChangeOverride,
+  onBlurOverride,
+  validatorError,
+  lastCountry,
+  setLastCountry,
+  clearError,
+  validatorKey
 }) => {
-  const { control, getValues } = useFormContext()
+  const { control, getValues, formState: { isSubmitted } } = useFormContext()
   const { t } = useTranslation()
 
   // Default country is set to 'in' by default
@@ -96,47 +115,98 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
             }
 
             if (!value) return true;
-            const phoneRegex = /^[0-9]{7,15}$/;
+            const phoneRegex = /^[0-9]{0,15}$/;
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
               t('common.invalid_phone_number')
             );
           },
         }}
-        render={({ field, fieldState }) => (
-          <>
-            <div>
-              <PhoneInput
-                country={defaultCountry}
-                value={field.value || ''}
-                onChange={(phone: string, data: any) => {
-                  field.onChange(phone)
-                  if (data?.dialCode) {
-                    onCountryCodeChange?.(data.dialCode)
-                  }
-                }}
-                inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${fieldState.error ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
-                buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-                dropdownClass='overflow-auto top-8'
-                inputStyle={{ width: '100% !important' }}
-                containerClass='w-full'
-                containerStyle={{ width: '100%' }}
-                inputProps={{
-                  name,
-                  placeholder,
-                  autoFocus: false,
-                }}
-                enableSearch
-              />
-            </div>
-            {fieldState.error && (
-              <div className='text-destructive absolute bottom-[-20px] flex items-center gap-1 text-[12px]'>
-                <AlertCircle className='h-4 w-4' />
-                <span>{fieldState.error.message}</span>
+        render={({ field, fieldState }) => {
+          const showError = (fieldState.error || validatorError) && (fieldState.isTouched || isSubmitted);
+          return (
+            <>
+              <div>
+                <PhoneInput
+                  country={defaultCountry}
+                  value={field.value || ''}
+                  onChange={(phone: string, data: any) => {
+                    const newCountry = data?.countryCode;
+
+                    const isCountryChanged =
+                      newCountry && lastCountry && newCountry !== lastCountry;
+
+                    if (isCountryChanged && validatorError && validatorKey) {
+                      clearError?.(validatorKey)
+                    }
+
+                    // Enforce length format using countryPhoneRules
+                    let newPhone = phone;
+                    if (data?.countryCode) {
+                      const rules = countryPhoneRules[data.countryCode.toUpperCase()];
+                      if (rules) {
+                        const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                        const dialCodeLen = data.dialCode ? data.dialCode.length : 0;
+                        if (phone.length > dialCodeLen + maxDigits) {
+                          newPhone = phone.substring(0, dialCodeLen + maxDigits);
+                        }
+                      }
+                    }
+
+                    if (newPhone !== phone) {
+                      field.onChange(phone)
+                      setTimeout(() => field.onChange(newPhone), 0)
+                    } else {
+                      field.onChange(newPhone)
+                    }
+
+                    if (data?.dialCode) {
+                      onCountryCodeChange?.(data.dialCode)
+                    }
+                    if (data?.countryCode) {
+                      onIsoChange?.(data.countryCode)
+                    }
+                    if (onChangeOverride) {
+                      if (newPhone !== phone) {
+                        onChangeOverride(phone, data)
+                        setTimeout(() => onChangeOverride && onChangeOverride(newPhone, data), 0)
+                      } else {
+                        onChangeOverride(newPhone, data)
+                      }
+                    }
+                    if (newCountry) {
+                      setLastCountry?.(newCountry);
+                    }
+                  }}
+                  inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${showError ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                  buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                  dropdownClass='overflow-auto top-8'
+                  inputStyle={{ width: '100% !important' }}
+                  containerClass='w-full'
+                  containerStyle={{ width: '100%' }}
+                  inputProps={{
+                    name,
+                    placeholder,
+                    autoFocus: false,
+                  }}
+                  onBlur={(_event: any, data: any) => {
+                    field.onBlur()
+                    if (onBlurOverride) {
+                      onBlurOverride(field.value || '', data)
+                    }
+                  }}
+                  enableSearch
+                />
               </div>
-            )}
-          </>
-        )}
+              {showError && (
+                <div className='text-destructive absolute bottom-[-20px] flex items-center gap-1 text-[12px]'>
+                  <AlertCircle className='h-4 w-4' />
+                  <span>{fieldState.error?.message || validatorError}</span>
+                </div>
+              )}
+            </>
+          )
+        }}
       />
     </div>
   )
@@ -199,6 +269,24 @@ function AddContact(): React.ReactElement {
   const [isCitiesLoading, setIsCitiesLoading] = useState(false)
   const [isStateLoading, setIsStateLoading] = useState(false)
   const country = null;
+  // Validator hook for phone numbers
+  const [formDataVal, setFormDataVal] = useState<any>({
+    mobile_no: '',
+    work_phone_no: '',
+  })
+  const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
+  const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
+  const [phoneIsoMobile, setPhoneIsoMobile] = useState("in");
+  const [phoneIsoWork, setPhoneIsoWork] = useState("in");
+  const [lastCountry, setLastCountry] = useState<string | null>(null);
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  const { errors: validatorErrors, validateForm, handleChange, clearError } =
+    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
+
+  const fieldLabelsRef = useRef<Record<string, string>>({})
+
+
   const form = useForm<Contact>({
     defaultValues: {
       profilePicture: null,
@@ -208,7 +296,7 @@ function AddContact(): React.ReactElement {
   })
 
   // Detect user's country from IP first
-  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+  // const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in') // This line was removed as setDefaultCountry is used below
 
   // Effect removed: Default country is now initialized synchronously from localStorage
 
@@ -236,7 +324,7 @@ function AddContact(): React.ReactElement {
         if (data && data.length > 0 && !form.getValues('custom_fields.owner_id')) {
           form.setValue(
             'custom_fields.owner_id',
-             String(user?.id) || String(data[data.length - 1].id),
+            String(user?.id) || String(data[data.length - 1].id),
             { shouldValidate: true }
           )
         }
@@ -361,10 +449,29 @@ function AddContact(): React.ReactElement {
     fetchStaticOptions()
   }, [i18n.language])
 
-  // Removed unnecessary location call
+  // Detect user's country using getUserLocation (similar to AddEmployee.tsx)
   useEffect(() => {
-    // Default country/location handling if any
-  }, [])
+    const detectUserCountry = async () => {
+      try {
+        const res = await getUserLocation();
+        if (res?.country?.iso_code) {
+          const iso = String(res.country.iso_code).toLowerCase();
+          setDefaultCountry(iso);
+          setPhoneIsoMobile(iso);
+          setPhoneIsoWork(iso);
+          setLastCountry(iso);
+        }
+
+        if (res?.country?.phone_code) {
+          setPhoneCountryCodeMobile(String(res.country.phone_code));
+          setPhoneCountryCodeWork(String(res.country.phone_code));
+        }
+      } catch (error) {
+        console.warn('Failed to detect user location', error);
+      }
+    };
+    detectUserCountry();
+  }, []);
 
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
     const file = event.target.files?.[0]
@@ -411,6 +518,10 @@ function AddContact(): React.ReactElement {
   }
 
   const onSubmit = async (data: Contact): Promise<void> => {
+    if (!validateForm(fieldLabelsRef.current)) {
+      toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+      return
+    }
     setIsSubmitting(true)
     try {
       const formData = new FormData()
@@ -477,12 +588,12 @@ function AddContact(): React.ReactElement {
     return () => subscription.unsubscribe();
   }, [form]);
 
-  const CustomFormMessage = ({ error, isFileUpload = false }: { error: FieldError | undefined, isFileUpload?: boolean }) => {
-    if (!error) return null
+  const CustomFormMessage = ({ error, isFileUpload = false, validatorError }: { error?: FieldError | undefined, isFileUpload?: boolean, validatorError?: string }) => {
+    if (!error && !validatorError) return null
     return (
       <div className={`text-destructive flex items-center gap-1 text-[12px] ${isFileUpload ? 'mt-1' : 'absolute bottom-[-20px]'}`}>
         <AlertCircle className='h-4 w-4' />
-        <span>{error.message}</span>
+        <span>{error?.message || validatorError}</span>
       </div>
     )
   }
@@ -711,6 +822,51 @@ function AddContact(): React.ReactElement {
       )
     }
 
+    // Handle Zip Code with minLength validation
+    if (field.key === 'zip_code' || field.key === 'zip') {
+      const zipRules: any = {};
+      if (typeof isRequired === 'object' && (isRequired as any).required_without) {
+        zipRules.validate = {
+          requiredWithout: (value: string) => {
+            const otherFieldKey = (isRequired as any).required_without;
+            const otherValue = form.getValues(`custom_fields.${otherFieldKey}` as any);
+            if (!value && !otherValue) {
+              return `${fieldLabel} is required`;
+            }
+            return true;
+          }
+        };
+      } else if (isRequired === true) {
+        zipRules.required = { value: true, message: `${fieldLabel} is required` };
+      }
+
+      zipRules.minLength = {
+        value: 5,
+        message: t('common.validation_5_digts')
+      };
+
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          showAsterisk={!!(isRequired === true || (typeof isRequired === 'object' && (isRequired as any).required_without))}
+          placeholder={fieldPlaceholder}
+          type="text"
+          form={form}
+          rules={zipRules}
+          handleInputTrim={handleInputTrim}
+          onKeyDown={(e) => {
+            const isValidKey = /^[A-Za-z0-9 -]$/.test(e.key);
+            const isSpecialKey = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter', 'Home', 'End'].includes(e.key);
+            if (!isValidKey && !isSpecialKey) {
+              e.preventDefault();
+            }
+          }}
+        />
+      )
+    }
+
     // Standard field rendering
     if (inputType === 'text') {
       return (
@@ -776,6 +932,14 @@ function AddContact(): React.ReactElement {
     }
 
     if (inputType === 'phone') {
+      const isMobile = field.key === 'phone_no' || field.key === 'mobile_no';
+      const isWork = field.key === 'home_phone_no' || field.key === 'work_phone_no' || field.key === 'work_phone';
+      const validatorKey = isMobile ? 'mobile_no' : (isWork ? 'work_phone_no' : null);
+
+      if (validatorKey) {
+        fieldLabelsRef.current[validatorKey] = fieldLabel;
+      }
+
       return (
         <PhoneInputField
           key={field.id}
@@ -784,7 +948,25 @@ function AddContact(): React.ReactElement {
           placeholder={fieldPlaceholder}
           required={isRequired as any}
           defaultCountry={defaultCountry}
-          onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
+          onCountryCodeChange={(code) => {
+            form.setValue(`${fieldName}_country_code` as any, code)
+            if (isMobile) setPhoneCountryCodeMobile(code)
+            if (isWork) setPhoneCountryCodeWork(code)
+          }}
+          onIsoChange={(iso) => {
+            if (isMobile) setPhoneIsoMobile(iso)
+            if (isWork) setPhoneIsoWork(iso)
+          }}
+          onBlurOverride={(value) => {
+            if (validatorKey) {
+              handleChange(validatorKey, value, fieldLabel)
+            }
+          }}
+          validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
+          lastCountry={lastCountry}
+          setLastCountry={setLastCountry}
+          clearError={clearError}
+          validatorKey={validatorKey}
         />
       )
     }

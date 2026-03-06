@@ -20,6 +20,11 @@ import {
 import { Input } from "@/components/ui/input"
 import { Button } from '../ui/button'
 import { toast } from 'sonner'
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type Props = {
     value: any;
@@ -342,10 +347,17 @@ export const TagMultiSelect = ({
                             {required && <span className="text-destructive">*</span>}
                         </Label>
                     ))}
-                <PlusCircle
-                    className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
-                    onClick={() => setOpen(true)}
-                />
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <PlusCircle
+                            className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
+                            onClick={() => setOpen(true)}
+                        />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{t("contact.add_tags")}</p>
+                    </TooltipContent>
+                </Tooltip>
             </div>
 
             <SearchableMultiSelect
@@ -395,11 +407,11 @@ export const TagMultiSelect = ({
                             }}
                             className={
                                 error
-                                    ? "border-red-500 focus-visible:ring-red-500"
+                                    ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30"
                                     : "focus-within:ring-2 focus-within:ring-ring/90"
                             }
                         />
-                        {error && 
+                        {error &&
                             <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                                 <AlertCircle className='h-4 w-4' />
                                 {error}

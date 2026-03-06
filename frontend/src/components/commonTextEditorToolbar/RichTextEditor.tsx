@@ -123,6 +123,15 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
     updateActiveFormats()
   }
 
+  const normalizeUrl = (rawUrl: string) => {
+    const trimmed = rawUrl.trim()
+    if (!trimmed) return ''
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(trimmed)) {
+      return trimmed
+    }
+    return `https://${trimmed}`
+  }
+
   const insertLink = (url: string, displayText: string) => {
     if (!targetRef?.current) return
 
@@ -166,7 +175,9 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
 
       // Create the link element
       const link = document.createElement('a')
-      link.href = url
+      const finalUrl = normalizeUrl(url)
+      link.href = finalUrl
+      link.title = finalUrl
       link.textContent = displayText || url
       link.style.color = '#0066cc'
       link.style.textDecoration = 'underline'
@@ -237,7 +248,9 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
         const range = selection.getRangeAt(0)
 
         const link = document.createElement('a')
-        link.href = text.trim()
+        const finalUrl = normalizeUrl(text.trim())
+        link.href = finalUrl
+        link.title = finalUrl
         link.textContent = text.trim()
         link.style.color = '#0066cc'
         link.style.textDecoration = 'underline'
@@ -311,19 +324,42 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
   }, [])
 
   const handleLinkButtonClick = (e: React.MouseEvent) => {
+    e.preventDefault()
     e.stopPropagation()
 
-    // Save current selection
     const selection = window.getSelection()
     if (selection && selection.rangeCount > 0) {
       const range = selection.getRangeAt(0)
-      setSavedSelection(range.cloneRange())
+      const isWithinEditor = !!targetRef.current && targetRef.current.contains(range.commonAncestorContainer)
 
-      // Pre-fill display text if there's selected text
-      const selectedText = selection.toString()
-      if (selectedText) {
-        setLinkDisplayText(selectedText)
+      if (isWithinEditor) {
+        setSavedSelection(range.cloneRange())
+
+        const node =
+          range.startContainer instanceof HTMLElement
+            ? range.startContainer
+            : range.startContainer.parentElement
+        const linkEl = node?.closest?.('a') ?? null
+
+        if (linkEl) {
+          setLinkDisplayText(linkEl.textContent || '')
+          setLinkUrl(linkEl.getAttribute('href') || '')
+        } else {
+          const selectedText = selection.toString()
+          setLinkDisplayText(selectedText || '')
+          if (!selectedText) {
+            setLinkUrl('')
+          }
+        }
+      } else {
+        setSavedSelection(null)
+        setLinkDisplayText('')
+        setLinkUrl('')
       }
+    } else {
+      setSavedSelection(null)
+      setLinkDisplayText('')
+      setLinkUrl('')
     }
 
     setShowLinkDialog(true)
@@ -549,7 +585,8 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 variant="ghost"
                 size="icon"
                 disabled={disabled}
-                onClick={handleLinkButtonClick}
+                onMouseDown={handleLinkButtonClick}
+                onClick={(e) => e.preventDefault()}
               >
                 <img src={LinkIcon} alt="Link" className="w-4 h-4" />
               </Button>

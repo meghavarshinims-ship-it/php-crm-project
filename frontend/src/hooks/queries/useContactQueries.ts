@@ -1,5 +1,6 @@
 // src/hooks/queries/useContactQueries.ts (FIXED VERSION)
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
+import axios from 'axios';
 import {
     getContactById,
     getAppointments,
@@ -44,6 +45,7 @@ export const contactKeys = {
     cities: (stateId: number) => ['cities', stateId] as const,
     tags: (lang?: string) => ['tags', lang] as const,
     relationships: (lang?: string) => ['relationships', lang] as const,
+    opportunities: (id: number, lang?: string) => [...contactKeys.all, 'opportunities', id, lang] as const,
 };
 
 // ============================================
@@ -73,7 +75,7 @@ export const useContactAppointments = (contactId: number, lang?: string) => {
     return useQuery({
         queryKey: contactKeys.appointments(contactId, lang),
         queryFn: () => getContactAppointments(contactId, lang),
-        staleTime: 2 * 60 * 1000,
+        staleTime: 0,
         enabled: !!contactId,
     });
 };
@@ -83,7 +85,7 @@ export const useRecentActivities = (contactId: number, lang?: string) => {
     return useQuery({
         queryKey: contactKeys.activities(contactId, lang),
         queryFn: () => getRecentActivities(contactId, lang),
-        staleTime: 2 * 60 * 1000,
+        staleTime: 0,
         enabled: !!contactId,
     });
 };
@@ -126,7 +128,7 @@ export const useMessageLogs = (
     return useQuery({
         queryKey: contactKeys.messageLogs(contactId, type, lang),
         queryFn: () => getMessagesLogs(contactId, type, lang),
-        staleTime: 20 * 1000, 
+        staleTime: 20 * 1000,
         refetchInterval: 20 * 1000, // Poll every 20 seconds
         enabled: !!contactId && enabled,
     });
@@ -178,6 +180,29 @@ export const useInfiniteTasks = (contactId: number, lang?: string, enabled = tru
     return useInfiniteQuery({
         queryKey: contactKeys.tasks(contactId, lang),
         queryFn: ({ pageParam = 1 }) => getTasks(contactId, 'contact_id', { lang, page: pageParam }),
+        getNextPageParam: (lastPage) => {
+            const current = lastPage.current_page || lastPage.meta?.current_page;
+            const last = lastPage.last_page || lastPage.meta?.last_page;
+            if (current && last && Number(current) < Number(last)) {
+                return Number(current) + 1;
+            }
+            return undefined;
+        },
+        initialPageParam: 1,
+        staleTime: 0,
+        enabled: !!contactId && enabled,
+    });
+};
+
+export const useInfiniteContactOpportunities = (contactId: number, lang?: string, enabled = true) => {
+    return useInfiniteQuery({
+        queryKey: contactKeys.opportunities(contactId, lang),
+        queryFn: async ({ pageParam = 1 }) => {
+            const { data } = await axios.get(`/opportunities`, {
+                params: { contact_id: contactId, lang, page: pageParam, pipline_id: 21 },
+            });
+            return data;
+        },
         getNextPageParam: (lastPage) => {
             const current = lastPage.current_page || lastPage.meta?.current_page;
             const last = lastPage.last_page || lastPage.meta?.last_page;

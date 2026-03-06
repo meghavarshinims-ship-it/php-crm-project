@@ -108,8 +108,15 @@ export const updatePipelineStages = async (payload: any) => {
   return data;
 };
 
-export const deleteStages = async (id: number) => {
-  const { data } = await axios.delete(`/opportunity-stages/${id}`);
+export const deleteStages = async (id: number, transfer_stage_id?: number) => {
+  const { data } = await axios.delete(`/opportunity-stages/${id}`, {
+    data: transfer_stage_id ? { transfer_stage_id } : undefined
+  });
+  return data;
+};
+
+export const bulkTransferOpportunities = async (payload: { opportunity_ids: (number | string)[], opportunity_stage_id: number }) => {
+  const { data } = await axios.post(`/opportunities-bulk-transfer`, payload);
   return data;
 };
 
@@ -161,13 +168,21 @@ export const CreatePiplines = async (payload: any) => {
   }
 };
 
-export const downloadOpportunity = async (body: any, config?: any, pipline_id?: number | string, opportunity_name?: string) => {
+export const downloadOpportunity = async (body: any, config?: any, params?: any) => {
   const queryParams = new URLSearchParams();
-  if (pipline_id) {
-    queryParams.append('pipline_id', pipline_id.toString());
-  }
-  if (opportunity_name) {
-    queryParams.append('opportunity_name', opportunity_name);
+  if (params) {
+    Object.keys(params).forEach(key => {
+      const value = params[key];
+      if (Array.isArray(value)) {
+        value.forEach(val => {
+          if (val !== undefined && val !== null) {
+            queryParams.append(key, val.toString());
+          }
+        });
+      } else if (value !== undefined && value !== null) {
+        queryParams.append(key, value.toString());
+      }
+    });
   }
   const { data } = await axios.post(`/export-opportunities?${queryParams.toString()}`, body, config)
   return data
@@ -353,7 +368,7 @@ export const getOpportunitiesByStage = async (params: GetOpportunitiesParams) =>
 export const checkPipelineNameExists = async (name: string) => {
   try {
     const response = await axios.get('/piplines', { params: { name } });
-    const exactName = response.data.data.filter((pipeline: any) => pipeline.name === name);
+    const exactName = response.data.data.filter((pipeline: any) => pipeline.name?.toLowerCase() === name?.toLowerCase());
     return exactName.length > 0; // Assumes API returns { exists: boolean }
   } catch (error) {
     console.error('Error checking pipeline name:', error);

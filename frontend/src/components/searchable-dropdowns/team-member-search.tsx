@@ -23,6 +23,7 @@ type Props = {
   placeholder?: string // 👈 NEW prop
   className?: string
   disabled?: boolean
+  excludeIds?: string[]
 }
 
 import { TeamMemberResponse } from '@/features/calendar/types'
@@ -44,6 +45,7 @@ export const TeamMemberSearch = ({
   hideLabel = false, // 👈 default: show label
   placeholder = 'Select..', // 👈 default: show label
   disabled = false,
+  excludeIds = [],
 }: Props) => {
   const { t } = useTranslation();
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
@@ -120,10 +122,12 @@ export const TeamMemberSearch = ({
       selectedTeamMember &&
       !searchOptions.some((opt) => opt.value === selectedTeamMember.value)
     ) {
-      return [selectedTeamMember, ...searchOptions]
+      //return [selectedTeamMember, ...searchOptions]
+      return [selectedTeamMember, ...searchOptions].filter(opt => !excludeIds.includes(opt.value))
     }
 
-    return searchOptions
+    //return searchOptions
+    return searchOptions.filter(opt => !excludeIds.includes(opt.value))
   }
 
   return (
@@ -145,7 +149,8 @@ export const TeamMemberSearch = ({
         disabled={disabled}
         placeholder={placeholder}
         searchPlaceholder={t('common.search')}
-        emptyMessage={t('common.no_team_member_found')}
+        //emptyMessage={t('common.no_team_member_found')}
+        emptyMessage={value && teamMemberSearch ? "No data found" : t('common.no_team_member_found')}
         className={cn('w-full', errorMessage && 'border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30')}
         onSearch={async (searchValue) => {
           setTeamMemberSearch(searchValue)
@@ -159,7 +164,7 @@ export const TeamMemberSearch = ({
       />
 
       {errorMessage && (
-        <div className='flex items-center gap-1 text-destructive mt-1'>
+        <div className='flex items-center gap-1 text-destructive'>
           <AlertCircle className='h-4 w-4' />
           <p className='text-xs'>{errorMessage}</p>
         </div>
@@ -177,6 +182,7 @@ export const TeamMemberMultiSelect = ({
   hideLabel = false,
   className,
   disabled = false,
+  excludeIds = [],
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [cachedMembers, setCachedMembers] = useState<
@@ -278,8 +284,10 @@ export const TeamMemberMultiSelect = ({
       }
     })
 
-    return [...missingSelected, ...searchOptions]
-  }, [value, cachedMembers, searchOptions])
+    // / [...missingSelected, ...searchOptions]
+    return [...missingSelected, ...searchOptions].filter(opt => !excludeIds.includes(opt.value))
+  }, [value, cachedMembers, searchOptions, excludeIds])
+  //}, [value, cachedMembers, searchOptions])
 
   // Normalize the value before passing to SearchableMultiSelect
   const normalizedValue = useMemo(() => {

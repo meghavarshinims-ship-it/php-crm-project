@@ -40,6 +40,7 @@ import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
 import { TooltipProvider, Tooltip as ShadTooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { getLoginEmployee } from '@/api/profile'
+import { useAuth } from '@/context/AuthContext'
 
 import {
   // Form,
@@ -321,6 +322,7 @@ const checkWhatsAppStatus = async () => {
 export default function Dashboard() {
 
   const { t, i18n } = useTranslation();
+  const { company } = useAuth();
 
   const [leadData, setLeadData] = useState<HomeModel[]>([]);
   const [filterType, setFilterType] = useState<string>("");
@@ -776,6 +778,8 @@ export default function Dashboard() {
 
     fetchEmployee();
   }, []);
+  const displayName =
+    (company?.is_reseller || company?.reseller_id) ? (company?.name ?? employeeName) : employeeName;
 
   // Set page title
   usePageTitle(t("common.dashboard_title"))
@@ -796,7 +800,7 @@ export default function Dashboard() {
               <p className='text-slate-500'>{t("dashboard.welcome")}</p>
               {/* <LanguageSwitcher /> */}
               {/* <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{dashMetrics?.user?.name ?? ''}</h1> */}
-              <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{employeeLoading ? "Loading..." : employeeName}</h1>
+              <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{employeeLoading ? "Loading..." : displayName}</h1>
             </div>
 
           </div>
@@ -1193,7 +1197,7 @@ export default function Dashboard() {
                               <FormItem>
 
                                 <SearchableSelect
-                                  value={field.value}
+                                  value={selectedPipeline}
                                   onValueChange={(val) => {
                                     const newValue = val === '' ? 'all' : val;
                                     field.onChange(newValue);
@@ -1316,11 +1320,11 @@ export default function Dashboard() {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 mb-4">
             {/* Card 1 */}
-            <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader className="px-4 sm:px-6 flex flex-row items-center justify-between pb-2 space-y-0">
+            <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3'>
+              <CardHeader className="px-4 sm:px-6 flex flex-row items-start justify-between pb-2 space-y-0">
                 <CardTitle className='text-slate-500'>{t("dashboard.openTasks")}</CardTitle>
                 <Select value={taskFilter} onValueChange={setTaskFilter}>
-                  <SelectTrigger className="w-[120px] h-8 text-xs">
+                  <SelectTrigger className="w-[120px] data-[size=default]:h-[28px] text-xs">
                     <SelectValue placeholder="Select" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1330,7 +1334,7 @@ export default function Dashboard() {
                   </SelectContent>
                 </Select>
               </CardHeader>
-              <CardContent className="max-h-[350px] overflow-y-auto px-4 sm:px-6" >
+              <CardContent className="max-h-[350px] overflow-auto px-4">
                 <OpenTasks filter={taskFilter} />
               </CardContent>
             </Card>

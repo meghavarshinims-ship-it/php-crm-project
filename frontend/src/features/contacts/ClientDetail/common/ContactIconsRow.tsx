@@ -39,7 +39,7 @@ export const IconsRow: React.FC<IconsRowProps> = ({
     return (
         <TooltipProvider>
             <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 w-auto lg:w-full lg:flex-col lg:items-center">
-                {[Phone, MessageSquareMore, MessageCircle, Mail, NotepadText, Folder, ].map((Icon, i) => {
+                {[Phone, MessageSquareMore, MessageCircle, Mail, NotepadText, Folder,].map((Icon, i) => {
                     const iconMap: Record<any, any> = {
                         MessageSquareMore: MessageSquareMoreIcon,
                         Folder: FolderIcon,
@@ -60,7 +60,7 @@ export const IconsRow: React.FC<IconsRowProps> = ({
                             <TooltipTrigger asChild>
                                 <div
                                     className="brounded-md cursor-pointer flex justify-center items-center"
-                                    style={{ width: '60px', height: '60px' }}
+                                    style={{ width: '40px', height: '60px' }}
                                     onClick={() => {
                                         switch (Icon) {
                                             case MessageSquareMore:
@@ -74,7 +74,7 @@ export const IconsRow: React.FC<IconsRowProps> = ({
                                             //     setOpenShowAllTags(true);
                                             //     break;
                                             case NotepadText:
-                                                setActiveTab("task");
+                                                setActiveTab("call");
                                                 break;
                                             case MessageCircle:
                                                 setActiveTab("chat");

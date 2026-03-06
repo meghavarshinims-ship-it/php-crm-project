@@ -31,40 +31,42 @@ export interface Invoice {
   company_id: number
   company_name: string
   billing_frequency: string
+  billing_frequency_display?: string | null
   total_amount: string
   tax_percentage: string
   status: string
+  status_display?: string | null
   payment_date: string
   paid_amount: string
   due_date: string
 }
 
-const colorMap = {
-  Paid: {
+const statusStyleMap = {
+  paid: {
     bg: "bg-green-100",
     text: "text-green-700",
     dot: "bg-green-500",
   },
-  Pending: {
+  unpaid: {
     bg: "bg-yellow-100",
     text: "text-yellow-700",
     dot: "bg-yellow-500",
   },
-  "Partially Paid": { // ✅ Added
+  partially_paid: {
     bg: "bg-blue-100",
     text: "text-blue-700",
     dot: "bg-blue-500",
   },
-  Overdue: {
+  overdue: {
     bg: "bg-red-100",
     text: "text-red-700",
     dot: "bg-red-500",
   },
-};
+} as const;
 
-const getStatusLabelMap = (t: any): Record<string, keyof typeof colorMap> => ({
-  paid: "Paid",
-  unpaid: t("invoice.pending"), // Translate here
+const getStatusLabelMap = (t: any): Record<string, string> => ({
+  paid: t("invoice.paid"),
+  unpaid: t("invoice.pending"),
   partially_paid: t("invoice.partially_paid"),
   overdue: t("invoice.over_due"),
 });
@@ -315,7 +317,7 @@ export const getInvoiceColumns = (t: any): ColumnDef<Invoice, any>[] => [
     ),
     cell: ({ row }) => (
       <div className="text-gray-600 capitalize">
-        {row.original.billing_frequency ?? "-"}
+        {row.original.billing_frequency_display ?? row.original.billing_frequency ?? "-"}
       </div>
     ),
   },
@@ -378,9 +380,8 @@ export const getInvoiceColumns = (t: any): ColumnDef<Invoice, any>[] => [
     header: () => <div className="w-15 font-semibold">{t("invoice.status")}</div>,
     cell: ({ row }) => {
       const status = row.original.status; // 'paid', 'unpaid', etc.
-
-      const uiStatus = getStatusLabelMap(t)[status] ?? "Pending";
-      const colors = colorMap[uiStatus] ?? colorMap["Pending"];
+      const uiStatus = row.original.status_display ?? getStatusLabelMap(t)[status] ?? t("invoice.pending");
+      const colors = statusStyleMap[status as keyof typeof statusStyleMap] ?? statusStyleMap.unpaid;
 
       return (
         <div

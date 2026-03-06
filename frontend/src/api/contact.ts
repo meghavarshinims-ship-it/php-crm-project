@@ -392,7 +392,7 @@ export const getCallTwilioToken = async () => {
 }
 
 type UpdateProfileParams = {
-  file: File // the actual file
+  file: File | null // the actual file
   type: string // e.g., "Update"
 }
 
@@ -401,7 +401,9 @@ export const updateProfilePicture = async (
   params: UpdateProfileParams
 ) => {
   const formData = new FormData()
-  formData.append('profile_picture', params.file) // ✅ match server field name
+  if (params.file) {
+    formData.append('profile_picture', params.file) // ✅ match server field name
+  }
   formData.append('type', params.type)
 
   const { data } = await axios.post(`/contact-profile-picture/${id}`, formData)

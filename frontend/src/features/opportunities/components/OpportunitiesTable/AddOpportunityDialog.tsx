@@ -1,10 +1,11 @@
 // Refactored AddOpportunityDialog
 import { useNavigate, useParams } from '@tanstack/react-router'
 import {
+  AlertCircle,
   CirclePlus,
   Loader2,
 } from 'lucide-react'
-import { useEffect, useState, useMemo, useCallback } from 'react'
+import { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import axios from 'axios'
 import { useForm, FormProvider, Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -23,7 +24,8 @@ import {
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
-// import { getUserLocation } from '@/api/Employee'
+import { getUserLocation } from '@/api/Employee'
+import { useEmployeeFormValidator } from '@/features/employees/add/validators'
 
 import {
   createOpportunity,
@@ -33,6 +35,7 @@ import {
   getStatuses,
   getIndustryTypes,
 } from '@/api/Opportunity'
+import { createContact } from '@/api/contact'
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
 import { Pipeline } from '@/types/opportunities'
@@ -58,12 +61,16 @@ export function AddOpportunityDialog({
   open,
   onOpenChange,
   isFromContact = false,
+  contactId,
+  hideBtn = true
 }: {
   pipeline?: Pipeline
   stageId?: string | number
   open: boolean
   onOpenChange: (open: boolean) => void
   isFromContact?: boolean
+  contactId?: string | number
+  hideBtn?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -80,7 +87,23 @@ export function AddOpportunityDialog({
   const [stages, setStages] = useState<{ id: number; name: string }[]>([])
   const [statuses, setStatuses] = useState<any[]>([])
   const [industries, setIndustries] = useState<any[]>([])
-  const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'us')
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  // Validator states
+  const [formDataVal, setFormDataVal] = useState<any>({
+    phone_number: '',
+    work_phone_no: '',
+  })
+  const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
+  const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
+  const [phoneIsoMobile, setPhoneIsoMobile] = useState("in")
+  const [phoneIsoWork, setPhoneIsoWork] = useState("in")
+  const [lastCountry, setLastCountry] = useState<string | null>(null)
+
+  const { errors: validatorErrors, validateForm, handleChange, clearError } =
+    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
+
+  const fieldLabelsRef = useRef<Record<string, string>>({})
 
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
@@ -133,7 +156,7 @@ export function AddOpportunityDialog({
     }
   })
 
-  const { watch, setValue, reset, handleSubmit } = form
+  const { watch, setValue, reset, handleSubmit, trigger } = form
 
   const mergedPipelineOptions = useMemo(() => {
     const optionsMap = new Map<string, { label: string; value: string }>()
@@ -185,18 +208,26 @@ export function AddOpportunityDialog({
     if (open) {
       fetchData()
 
-      // const detectUserCountry = async () => {
-      //   try {
-      //     const res = await getUserLocation()
-      //     if (res?.country?.iso_code) {
-      //       setDefaultCountry(String(res.country.iso_code).toLowerCase());
-      //     }
-      //   } catch (error) {
-      //     console.warn('Failed to detect user location', error);
-      //     setDefaultCountry('us')
-      //   }
-      // }
-      // detectUserCountry()
+      const detectUserCountry = async () => {
+        try {
+          const res = await getUserLocation()
+          if (res?.country?.iso_code) {
+            const iso = String(res.country.iso_code).toLowerCase()
+            setDefaultCountry(iso)
+            setPhoneIsoMobile(iso)
+            setPhoneIsoWork(iso)
+            setLastCountry(iso)
+          }
+          if (res?.country?.phone_code) {
+            setPhoneCountryCodeMobile(String(res.country.phone_code))
+            setPhoneCountryCodeWork(String(res.country.phone_code))
+          }
+        } catch (error) {
+          console.warn('Failed to detect user location', error)
+          setDefaultCountry('in')
+        }
+      }
+      detectUserCountry()
     }
   }, [open, i18n.language])
 
@@ -206,6 +237,25 @@ export function AddOpportunityDialog({
       setStages(response)
     } catch (error) {
       console.error('Failed to fetch stages:', error)
+    }
+  }
+
+  const fillContactDetails = async (cid: string) => {
+    try {
+      const contact = await getContactById(parseInt(cid, 10))
+      setValue('email', contact.email || '')
+      setValue('phone_no', contact.phone_no || '')
+      // Also update the fields in custom_fields if they exist
+      setValue('custom_fields.primaryEmail' as any, contact.email || '')
+      setValue('custom_fields.phone_no' as any, contact.phone_no || '')
+
+      setFormDataVal((prev: any) => ({
+        ...prev,
+        phone_number: contact.phone_no || '',
+      }))
+      clearError('phone_number')
+    } catch (error) {
+      console.error('Failed to fill contact details', error)
     }
   }
 
@@ -227,8 +277,22 @@ export function AddOpportunityDialog({
       } else if (selectedPipelineId) {
         setValue('pipline_id', selectedPipelineId.toString())
       }
+
+      if (isFromContact && contactId) {
+        setValue('contact_id', contactId.toString())
+        fillContactDetails(contactId.toString())
+      }
     }
-  }, [open, stageId, pipeline, selectedPipelineId, setValue, reset])
+  }, [open, stageId, pipeline, selectedPipelineId, setValue, reset, isFromContact, contactId])
+
+  useEffect(() => {
+    const subscription = watch((_value, { name }) => {
+      if (name === 'phone_no' || name === 'email') {
+        trigger(['phone_no', 'email']);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, trigger]);
 
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
     if (dynamicOptions[fieldKey]) return
@@ -292,6 +356,10 @@ export function AddOpportunityDialog({
   }, [customFields, t, i18n.language])
 
   const onSubmit = async (data: any) => {
+    if (!validateForm(fieldLabelsRef.current)) {
+      toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+      return
+    }
     setLoading(true)
     try {
       const rawPayload: Record<string, any> = {
@@ -352,13 +420,51 @@ export function AddOpportunityDialog({
         payload.custom_fields = customFieldsPayload
       }
 
+      let contact_id = payload.contact_id || data.contact_id
+      if (contact_id && contact_id.toString().startsWith('NEW_CONTACT:')) {
+        const name = contact_id.toString().substring(12)
+        const nameParts = name.trim().split(' ')
+        const firstName = nameParts[0] || name
+        const lastName = nameParts.slice(1).join(' ') || ''
+
+        const formData = new FormData()
+        formData.append('first_name', firstName)
+        if (lastName) {
+          formData.append('last_name', lastName)
+        }
+        if (data.email) {
+          formData.append('email', data.email)
+        } else {
+          formData.append('email', '')
+        }
+
+        const phoneValue = data.phone_no ? data.phone_no.toString().trim() : ''
+        // If it's just a dial code (e.g. "1" for US), treat it as empty
+        const digitsOnly = phoneValue.replace(/\D/g, '')
+        if (digitsOnly.length > 3) {
+          formData.append('phone_no', phoneValue)
+        } else {
+          formData.append('phone_no', '')
+        }
+        formData.append('contact_created_from_opportunity', '1')
+
+        const newContact = await createContact(formData)
+        contact_id = newContact.id
+        //toast.success(t("common.contact_created_success", { name: `${firstName} ${lastName}`.trim() }) || `Contact "${`${firstName} ${lastName}`.trim()}" created successfully!`, { duration: 3000 })
+        toast.success(t('common.contact_created_success'), { duration: 3000 })
+      }
+
+      payload.contact_id = contact_id
+
       await createOpportunity(payload)
       toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"), { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] })
       queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] })
       onOpenChange(false)
       reset()
-      navigate({ to: `/${identifier}/opportunities` })
+      if (!isFromContact) {
+        navigate({ to: `/${identifier}/opportunities` })
+      }
     } catch (error: any) {
       toast.error(error.response?.data?.message || t("opportunity.add_opportunity.opportunity_add_error"), { duration: 3000 })
     } finally {
@@ -373,6 +479,10 @@ export function AddOpportunityDialog({
     const isRequired = field.fields?.required || false
     const isLoading = loadingOptions[fieldKey]
 
+    const contactIdValue = watch('contact_id')
+    const isExistingContact = !!contactIdValue && !contactIdValue.toString().startsWith('NEW_CONTACT:')
+    const fieldsDisabled = isExistingContact || isFromContact
+
     if (fieldKey === 'primaryContactName' || fieldKey === 'contact_id') {
       return (
         <Controller
@@ -385,20 +495,25 @@ export function AddOpportunityDialog({
               value={value}
               onValueChange={async (val) => {
                 onChange(val)
-                try {
-                  const contact = await getContactById(parseInt(val, 10))
-                  setValue('email', contact.email || '')
-                  setValue('phone_no', contact.phone_no || '')
-                  // Also update the fields in custom_fields if they exist
-                  setValue('custom_fields.primaryEmail' as any, contact.email || '')
-                  setValue('custom_fields.phone_no' as any, contact.phone_no || '')
-                } catch (error) {
-                  console.error('Failed to fill contact details', error)
+                if (val && !val.toString().startsWith('NEW_CONTACT:')) {
+                  fillContactDetails(val)
+                } else {
+                  setValue('email', '')
+                  setValue('phone_no', '')
+                  // Also clear custom field versions if they exist
+                  setValue('custom_fields.primaryEmail' as any, '')
+                  setValue('custom_fields.phone_no' as any, '')
+                  setFormDataVal((prev: any) => ({
+                    ...prev,
+                    phone_number: '',
+                  }))
                 }
               }}
               errorMessage={error?.message}
               allowAdd={true}
               required={isRequired}
+              disabled={isFromContact}
+              autoCreate={false}
             />
           )}
         />
@@ -428,12 +543,40 @@ export function AddOpportunityDialog({
     }
 
     if (fieldKey === 'phone_no') {
+      const validatorKey = 'phone_number'
+      fieldLabelsRef.current[validatorKey] = label
+
       return (
         <PhoneInputField
           name="phone_no"
           label={label}
-          disabled={false}
+          disabled={fieldsDisabled}
           defaultCountry={defaultCountry}
+          onCountryCodeChange={(code) => {
+            form.setValue('phone_country_code', code)
+            setPhoneCountryCodeMobile(code)
+          }}
+          onIsoChange={(iso) => setPhoneIsoMobile(iso)}
+          onBlurOverride={(value) => handleChange(validatorKey, value, label)}
+          validatorError={validatorErrors[validatorKey]}
+          lastCountry={lastCountry}
+          setLastCountry={setLastCountry}
+          clearError={clearError}
+          validatorKey={validatorKey}
+          rules={{
+            validate: {
+              eitherRequired: (val: any) => {
+                if (fieldsDisabled) return true;
+                const emailValue = form.getValues('email');
+                const digitsOnly = val ? val.toString().replace(/\D/g, '') : '';
+                const isPhoneProvided = digitsOnly.length > 3;
+                if (!emailValue && !isPhoneProvided) {
+                  return t("opportunity.add_opportunity.email_phone_required");
+                }
+                return true;
+              }
+            }
+          }}
         />
       )
     }
@@ -445,7 +588,21 @@ export function AddOpportunityDialog({
           label={label + "*"}
           placeholder={placeholder || t("opportunity.add_opportunity.placeholder_primary_email")}
           form={form}
-          rules={{ required: { value: true, message: t("opportunity.add_opportunity.email_required") } }}
+          rules={{
+            validate: {
+              eitherRequired: (val: any) => {
+                if (fieldsDisabled) return true;
+                const phoneValue = form.getValues('phone_no');
+                const digitsOnly = phoneValue ? phoneValue.toString().replace(/\D/g, '') : '';
+                const isPhoneProvided = digitsOnly.length > 3;
+                if (!val && !isPhoneProvided) {
+                  return t("opportunity.add_opportunity.email_phone_required");
+                }
+                return true;
+              }
+            }
+          }}
+          disabled={fieldsDisabled}
         />
       )
     }
@@ -483,10 +640,11 @@ export function AddOpportunityDialog({
                 isLoading={isSearchingPipelines}
                 placeholder={placeholder || t("opportunity.add_opportunity.placeholder_pipeline")}
                 searchPlaceholder={t("common.search_pipeline")}
-                className="w-full"
+                className={`w-full ${error && 'border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30'}`}
               />
               {error && (
-                <p className="text-sm font-medium text-destructive">
+                <p className="flex items-center gap-1 text-xs font-normal text-destructive">
+                  <AlertCircle className="w-4 h-4" />
                   {error.message}
                 </p>
               )}
@@ -590,6 +748,7 @@ export function AddOpportunityDialog({
     }
 
     if (fieldKey === 'followers') {
+      const selectedOwnerId = watch('owner_id');
       return (
         <Controller
           control={form.control}
@@ -600,6 +759,7 @@ export function AddOpportunityDialog({
               value={value}
               onValueChange={onChange}
               placeholder={placeholder || t("contact.details.followers")}
+              excludeIds={selectedOwnerId ? [selectedOwnerId.toString()] : []}
             />
           )}
         />
@@ -657,12 +817,38 @@ export function AddOpportunityDialog({
       case 'email':
       case 'phone':
         if (inputType === 'phone') {
+          const isMobile = field.key === 'phone_no' || field.key === 'mobile_no';
+          const isWork = field.key === 'home_phone_no' || field.key === 'work_phone_no' || field.key === 'work_phone';
+          const validatorKey = isMobile ? 'phone_number' : (isWork ? 'work_phone_no' : null);
+
+          if (validatorKey) {
+            fieldLabelsRef.current[validatorKey] = label;
+          }
+
           return (
             <PhoneInputField
               name={name as any}
               label={label}
-              disabled={false}
+              disabled={fieldsDisabled}
               defaultCountry={defaultCountry}
+              onCountryCodeChange={(code) => {
+                if (isMobile) setPhoneCountryCodeMobile(code)
+                if (isWork) setPhoneCountryCodeWork(code)
+              }}
+              onIsoChange={(iso) => {
+                if (isMobile) setPhoneIsoMobile(iso)
+                if (isWork) setPhoneIsoWork(iso)
+              }}
+              onBlurOverride={(value) => {
+                if (validatorKey) {
+                  handleChange(validatorKey, value, label)
+                }
+              }}
+              validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
+              lastCountry={lastCountry}
+              setLastCountry={setLastCountry}
+              clearError={clearError}
+              validatorKey={validatorKey}
             />
           )
         }
@@ -674,6 +860,7 @@ export function AddOpportunityDialog({
             type={inputType === 'number' || inputType === 'monetary' ? 'number' : 'text'}
             form={form}
             rules={isRequired ? { required: { value: true, message: `${label} is required` } } : {}}
+            disabled={fieldsDisabled && (fieldKey === 'email' || fieldKey === 'phone_no')}
           />
         )
       case 'multi_line':
@@ -784,7 +971,7 @@ export function AddOpportunityDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {permission.includes('opportunities.add') && (
-        <DialogTrigger asChild>
+        hideBtn ? null : <DialogTrigger asChild>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -805,7 +992,7 @@ export function AddOpportunityDialog({
           </TooltipProvider>
         </DialogTrigger>
       )}
-      <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[500px] md:w-[600px] sm:max-w-xl bg-white'>
+      <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:max-w-[700px] bg-white'>
         <FormProvider {...form}>
           <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col h-full max-h-[85vh]'>
             <div className='px-4 sm:px-6 pt-6 pb-2 border-b'>
@@ -824,7 +1011,7 @@ export function AddOpportunityDialog({
                 </div>
               ) : (
                 <div className="space-y-6 pb-4">
-                  {Object.values(groupedFields).map((group, idx) => (
+                  {Object.values(groupedFields).reverse().map((group, idx) => (
                     <Card key={idx} className="p-4 sm:p-6">
                       <div className="space-y-4">
                         {group.name && (

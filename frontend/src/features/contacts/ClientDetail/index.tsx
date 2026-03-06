@@ -3,7 +3,7 @@ import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
 import { X } from 'lucide-react';
-import { useParams } from '@tanstack/react-router';
+import { useParams, useSearch } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
 import { Header } from '@/components/layout/header';
 import { ProfileDropdown } from '@/components/profile-dropdown';
@@ -14,7 +14,9 @@ import { transformContactData } from '../components/ContactTable/table';
 import { PageHeader } from '@/components/ui/page-header';
 import { usePermissionStore } from '@/stores/permissionStore';
 import { useTranslation } from "react-i18next";
-type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
+import { useIsFetching } from '@tanstack/react-query';
+import CommonLoader from '@/components/common-table/commonLoader/CommonLoader';
+type TabKey = "call" | "chat" | "email" | "notes" | "opportunity" | "tags" | "document" | "task";
 
 function ClientDetail() {
   // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
@@ -34,6 +36,8 @@ function ClientDetail() {
   });
 
   const industryType = usePermissionStore((state) => state.industryType)
+  const isFetching = useIsFetching();
+  const [isContactLoaded, setIsContactLoaded] = useState(false);
 
 
   const toggleActivity = () => setShowActivity(!showActivity);
@@ -42,12 +46,34 @@ function ClientDetail() {
     if (!isValidContactId) return;
 
     const fetchContactById = async () => {
-      const response = await getContactEditById(contactId, i18n.language);
-      const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
-      setSelectedRowsState(data)
+      try {
+        const response = await getContactEditById(contactId, i18n.language);
+        const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
+        setSelectedRowsState(data)
+      } finally {
+        setIsContactLoaded(true)
+      }
     }
     fetchContactById()
   }, [contactId, isValidContactId, setSelectedRowsState, i18n.language]);
+
+  const searchParams: any = useSearch({ strict: false });
+  const isRedirection = searchParams?.type?.toLowerCase() === 'task' || searchParams?.type?.toLowerCase() === 'appointment';
+  const [showInitialLoader, setShowInitialLoader] = useState(isRedirection);
+
+  useEffect(() => {
+    if (isRedirection) {
+      setShowActivity(true);
+    }
+  }, [isRedirection]);
+
+  useEffect(() => {
+    if (showInitialLoader && isContactLoaded && isFetching === 0) {
+      setShowInitialLoader(false);
+    }
+  }, [isContactLoaded, isFetching, showInitialLoader]);
+
+  const showPageLoader = showInitialLoader;
 
   if (!isValidContactId) {
     return (
@@ -69,6 +95,7 @@ function ClientDetail() {
 
   return (
     <>
+      {showPageLoader && <CommonLoader message={t("contact.details.task_tab.locating_task")} />}
       <Header fixed>
         <h2 className='text-2xl font-bold tracking-tight'>{t("contact.details.page_title")}</h2>
         <div className='ml-auto flex items-center space-x-4'>
@@ -87,7 +114,7 @@ function ClientDetail() {
               <div></div>
               <div className="flex justify-between items-center gap-4 w-full pt-2">
                 <div className='pl-0 pr-4 pb-0 block sm:hidden'>
-                    <h1 className="text-lg md:text-lg lg:text-xl font-bold">{industryType === 'homeBuilder' ? t("common.buyer") : t("common.contact")} {t('common.details')} </h1>
+                  <h1 className="text-lg md:text-lg lg:text-xl font-bold">{industryType === 'homeBuilder' ? t("common.buyer") : t("common.contact")} {t('common.details')} </h1>
                 </div>
                 {/* <img src="/images/ClientInfoIcons/calendar06.svg" alt="calendar" className="cursor-pointer transition-colors" /> */}
                 <img src="/images/ClientInfoIcons/clockforward.svg" alt="clock" className="cursor-pointer hover:text-blue-600 transition-colors" onClick={toggleActivity} />

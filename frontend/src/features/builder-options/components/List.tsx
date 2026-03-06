@@ -19,7 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox"; // ✅ for gallery types
 import EditIcon from "@/assets/Employee/EditIcon.svg";
 import Pagination from "@/components/pagination/pagination";
-import { CirclePlus, Trash2 } from "lucide-react";
+import { AlertCircle, CirclePlus, Trash2 } from "lucide-react";
 // import { toast } from '@/lib/toast-utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/context/AuthContext";
@@ -81,12 +81,12 @@ const TableSkeleton: React.FC = () => (
 export default function List({ tab, label }: ListProps) {
   const { t, i18n } = useTranslation()
 
-    const { user, company } = useAuth();
- 
-    const isHomeBuilder = company?.crm_type == "homeBuilder";
-    const isPermissionAdd =  user?.permissions?.includes('home_builders.settings.add');
-    const isPermissionEdit =  user?.permissions?.includes('home_builders.settings.edit');
-    const isPermissionDelete =  user?.permissions?.includes('home_builders.settings.delete');
+  const { user, company } = useAuth();
+
+  const isHomeBuilder = company?.crm_type == "homeBuilder";
+  const isPermissionAdd = user?.permissions?.includes('home_builders.settings.add');
+  const isPermissionEdit = user?.permissions?.includes('home_builders.settings.edit');
+  const isPermissionDelete = user?.permissions?.includes('home_builders.settings.delete');
 
   const createMutation = useCreateInfo(tab, label);
   const updateMutation = useUpdateInfo(tab, label);
@@ -120,8 +120,8 @@ export default function List({ tab, label }: ListProps) {
       tab === "statuses"
         ? item.status
         : tab === "home-design-stories" || tab === "home-design-series"
-        ? item.title
-        : item.name;
+          ? item.title
+          : item.name;
 
     setEditName(initialName || "");
     setEditNameError("");
@@ -166,7 +166,7 @@ export default function List({ tab, label }: ListProps) {
       setTypeError(t('builderOptions.errors.selectAtLeastOneType'));
       return;
     }
-    
+
     const payload: UpdatePayload = { id: selected.id };
 
     if (tab === "statuses") {
@@ -252,10 +252,10 @@ export default function List({ tab, label }: ListProps) {
   const galleryTypes = ["community", "model_home", "home_design"];
 
   const typeNameMap: Record<string, string> = {
-  community: t('builderOptions.galleryTypes.community'),
-  home_design: t('builderOptions.galleryTypes.homeDesign'),
-  model_home: t('builderOptions.galleryTypes.modelHome'),
-};
+    community: t('builderOptions.galleryTypes.community'),
+    home_design: t('builderOptions.galleryTypes.homeDesign'),
+    model_home: t('builderOptions.galleryTypes.modelHome'),
+  };
 
 
   const toggleType = (type: string) => {
@@ -265,91 +265,94 @@ export default function List({ tab, label }: ListProps) {
   };
 
 
-    if(isLoading){
+  if (isLoading) {
 
-      return <TableSkeleton />
-    }   
+    return <TableSkeleton />
+  }
 
 
   return (
     <div className=" bg-white">
       <div className="rounded-lg border border-gray-200 bg-white shadow-sm mt-3 px-3 pb-3">
-     
-     {isHomeBuilder && isPermissionAdd && ( <div className="flex justify-between items-center py-4 px-1">
-        <h2 className="font-semibold">{t('builderOptions.listTitle', { label })}</h2>
-        <Dialog open={openCreate} onOpenChange={setOpenCreate}>
-          <DialogTrigger asChild>
-            <Button><CirclePlus className='h-4 w-4' />{label}</Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px] bg-white">
-            <DialogHeader>
-              <DialogTitle>{t('builderOptions.addDialogTitle', { label })}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleCreateSubmit} className="grid gap-4">
-              <div className="grid gap-3">
-                <Label htmlFor="name">{t('common.name')} <span className='text-destructive -ml-1.5'>*</span></Label>
-                <Input
-                  id="name"
-                  name="name"
-                  value={name}
-                  placeholder={`${t('common.enter')} ${label}`}
-                  aria-invalid={!!nameError}
-                  autoComplete="off"
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setName(value);
 
-                    const error = validateName(value);
-                    setNameError(error);
-                  }}
-                  className={nameError ? "border-red-500 focus-visible:ring-red-500" : ""}
-                />
-                {nameError && (
-                  <p className="text-xs text-red-500">{nameError}</p>
+        {isHomeBuilder && isPermissionAdd && (<div className="flex justify-between items-center py-4 px-1">
+          <h2 className="font-semibold">{t('builderOptions.listTitle', { label })}</h2>
+          <Dialog open={openCreate} onOpenChange={setOpenCreate}>
+            <DialogTrigger asChild>
+              <Button><CirclePlus className='h-4 w-4' />{label}</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px] bg-white">
+              <DialogHeader>
+                <DialogTitle>{t('builderOptions.addDialogTitle', { label })}</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleCreateSubmit} className="grid gap-4">
+                <div className="grid gap-3">
+                  <Label htmlFor="name">{t('common.name')} <span className='text-destructive'>*</span></Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    value={name}
+                    placeholder={`${t('common.enter')} ${label}`}
+                    aria-invalid={!!nameError}
+                    autoComplete="off"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setName(value);
+
+                      const error = validateName(value);
+                      setNameError(error);
+                    }}
+                    className={nameError ? "border-red-500 focus-visible:ring-red-500" : ""}
+                  />
+                  {nameError && (
+                    <p className='text-destructive flex items-center gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />{' '}
+                      {nameError}
+                    </p>
+                  )}
+                </div>
+
+                {tab === "gallery-categories" && (
+                  <>
+
+
+                    <div className="grid gap-2">
+                      <Label>{t('builderOptions.typeSelectAtLeastOne')}</Label>
+                      {galleryTypes.map((type) => (
+                        <div key={type} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={type}
+                            checked={selectedTypes.includes(type)}
+                            onCheckedChange={() => {
+                              toggleType(type);
+                              setTypeError(""); // clear error on change
+                            }}
+                          />
+                          <Label className="cursor-pointer" htmlFor={type}>{typeNameMap[type]}</Label>
+                        </div>
+                      ))}
+                      {typeError && (
+                        <p className="text-sm text-red-500">{typeError}</p>
+                      )}
+                    </div>
+                  </>
                 )}
-              </div>
 
-              {tab === "gallery-categories" && (
-                <>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button variant="outline">{t('common.cancel')}</Button>
+                  </DialogClose>
+                  <Button type="submit" disabled={createMutation.isPending}>
+                    {createMutation.isPending ? t('common.saving') : t('common.save')}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>)}
 
-
-                  <div className="grid gap-2">
-                    <Label>{t('builderOptions.typeSelectAtLeastOne')}</Label>
-                    {galleryTypes.map((type) => (
-                      <div key={type} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={type}
-                          checked={selectedTypes.includes(type)}
-                          onCheckedChange={() => {
-                            toggleType(type);
-                            setTypeError(""); // clear error on change
-                          }}
-                        />
-                        <Label className="cursor-pointer" htmlFor={type}>{typeNameMap[type]}</Label>
-                      </div>
-                    ))}
-                    {typeError && (
-                      <p className="text-sm text-red-500">{typeError}</p>
-                    )}
-                  </div>
-                </>
-              )}
-
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="outline">{t('common.cancel')}</Button>
-                </DialogClose>
-                <Button type="submit" disabled={createMutation.isPending}>
-                  {createMutation.isPending ? t('common.saving') : t('common.save')}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div> )}
-
-      {/* --- TABLE --- */}
-      <div className='rounded-lg border border-gray-200 bg-white shadow-sm overflow-auto'>
+        {/* --- TABLE --- */}
+        <div className='rounded-lg border border-gray-200 bg-white shadow-sm overflow-auto'>
           <table className="w-full border-collapse">
             <thead>
               <tr className="bg-gray-100">
@@ -367,8 +370,8 @@ export default function List({ tab, label }: ListProps) {
                     tab === "statuses"
                       ? c.status
                       : tab === "home-design-stories" || tab === "home-design-series"
-                      ? c.title
-                      : c.name;
+                        ? c.title
+                        : c.name;
 
                   const isDefault = tab === "gallery-categories" && !c.is_default || tab !== "gallery-categories" && true;
 
@@ -384,13 +387,13 @@ export default function List({ tab, label }: ListProps) {
                         </td>
                       )}
                       <td className="flex items-center justify-end gap-3 px-6 py-4 text-right">
-                      { isDefault && isHomeBuilder && (isPermissionEdit || isPermissionDelete) ? (
-                        <> 
+                        {isDefault && isHomeBuilder && (isPermissionEdit || isPermissionDelete) ? (
+                          <>
                             <TooltipProvider>
                               {/* Edit Icon */}
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  {isHomeBuilder && isPermissionEdit && ( <img
+                                  {isHomeBuilder && isPermissionEdit && (<img
                                     src={EditIcon}
                                     alt="edit"
                                     className="h-5 w-5 cursor-pointer"
@@ -403,15 +406,15 @@ export default function List({ tab, label }: ListProps) {
                               {/* Delete Icon */}
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                   {isHomeBuilder && isPermissionDelete && ( <button onClick={() => handleDelete(c)}>
+                                  {isHomeBuilder && isPermissionDelete && (<button onClick={() => handleDelete(c)}>
                                     <Trash2 className="h-5 w-5 text-red-500" />
-                                  </button> )}
+                                  </button>)}
                                 </TooltipTrigger>
                                 <TooltipContent>{t('common.delete')}</TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                        </>) :'-'}
-                      </td> 
+                          </>) : '-'}
+                      </td>
                     </tr>
                   );
                 })
@@ -424,12 +427,12 @@ export default function List({ tab, label }: ListProps) {
               )}
             </tbody>
           </table>
-      </div>
+        </div>
       </div>
       {/* --- PAGINATION --- */}
       {data?.meta && data?.data?.length > 0 && (
         <div className="my-5">
-            <Pagination
+          <Pagination
             page={page}
             total={data?.meta?.total ?? 0}
             pageSize={data?.meta?.per_page ?? 10}
@@ -463,14 +466,17 @@ export default function List({ tab, label }: ListProps) {
                 className={editNameError ? "border-red-500 focus-visible:ring-red-500" : ""}
               />
               {editNameError && (
-                <p className="text-xs text-red-500">{editNameError}</p>
+                <p className='text-destructive flex items-center gap-1 text-xs'>
+                  <AlertCircle className='h-4 w-4' />{' '}
+                  {editNameError}
+                </p>
               )}
             </div>
 
             {tab === "gallery-categories" && (
               <>
-                
-    
+
+
                 <div className="grid gap-2">
                   <Label>{t('builderOptions.typeSelectAtLeastOne')}</Label>
                   {galleryTypes.map((type) => (

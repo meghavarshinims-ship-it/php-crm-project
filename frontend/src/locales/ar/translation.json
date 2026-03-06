@@ -15,6 +15,7 @@
     "cancel": "إلغاء",
     "edit": "تعديل",
     "delete": "حذف",
+    "transfer": "نقل",
     "apply": "تطبيق",
     "reset": "إعادة تعيين",
     "actions": "الإجراءات",
@@ -28,6 +29,7 @@
     "employee": "الموظف",
     "users": "المستخدمون",
     "are_you_sure_u_want_to": "هل أنت متأكد من أنك تريد",
+    "super_admin_is_not_editable": "لا يمكن تعديل بيانات المشرف الرئيسي",
     "activating": "جارٍ التفعيل...",
     "inactivating": "جارٍ إلغاء التفعيل...",
     "enter": "إدخال",
@@ -40,14 +42,23 @@
     "yes": "نعم",
     "no": "لا",
     "close": "إغلاق",
+    "appointment": "ميعاد",
     "ok": "موافق",
     "add": "إضافة",
+    "quick_preview": "معاينة سريعة",
+    "edit_task": "تحرير المهمة",
+    "delete_task": "حذف المهمة",
+    "date": "التاريخ",
+    "start_time": "وقت البدء",
+    "end_time": "وقت الانتهاء",
     "searching": "جارٍ البحث...",
+    "no_description_provided": "لم يتم تقديم وصف.",
     "update": "تحديث",
     "view": "عرض",
     "details": "التفاصيل",
     "updating": "جارٍ التحديث...",
     "submitting": "جارٍ الإرسال...",
+    "is_required": "مطلوب",
     "deleting": "جارٍ الحذف...",
     "please_wait": "يرجى الانتظار...",
     "canceling": "جارٍ الإلغاء...",
@@ -99,6 +110,7 @@
     "select_date_range": "اختر نطاق التاريخ",
     "placeholder_employee": "اختر الموظف",
     "clear": "مسح",
+    "filters": "الفلاتر",
     "label_export": "تصدير",
     "label_excel": "إكسل",
     "search_placeholder": "بحث...",
@@ -122,6 +134,9 @@
     "tasks": "المهام",
     "whatsapp": "واتساب",
     "appointments": "المواعيد",
+    "notifications": "إشعارات",
+    "shopify_account_not_configured": "لم يتم إعداد حسابك على Shopify.",
+    "connect_your_shopify": "هل يمكنك ربط حسابك على Shopify؟",
     "buyer": "المشتري",
     "male": "ذكر",
     "female": "أنثى",
@@ -166,6 +181,8 @@
     "to_do": "للقيام به",
     "inprogress": "قيد التنفيذ",
     "done": "منجز",
+    "not_started": "لم يبدأ",
+    "on_hold": "قيد الانتظار",
     "select_status": "اختر الحالة",
     "priority": "الأولوية",
     "select_priority": "اختر الأولوية",
@@ -175,8 +192,8 @@
     "select_time": "اختر الوقت",
     "hour": "ساعة",
     "minute": "دقيقة",
-    "delete_title": "حذف المهمة",
-    "delete_confirmation": "هل أنت متأكد من أنك تريد حذف هذه المهمة؟",
+    "delete_title": "هل أنت متأكد من رغبتك في حذف هذه المهمة؟",
+    "delete_confirmation": "هل أنت متأكد من أنك تريد حذف هذه المهمة؟بمجرد حذف هذه المهمة، ستُزال من جميع الأماكن، بما في ذلك لوحة التحكم وأي مواعيد مرتبطة بها في التقويم. هذا الإجراء نهائي ولا يمكن التراجع عنه. يُرجى التأكد من عدم حاجتك لهذه المهمة قبل المتابعة.",
     "delete_success": "تم حذف المهمة بنجاح",
     "delete_error": "فشل حذف المهمة",
     "delete_note_title": "حذف الملاحظة",
@@ -186,6 +203,19 @@
     "dial_now": "اتصل الآن",
     "start_chart": "ابدأ الرسم البياني",
     "compose": "إنشاء",
+    "loading_chats": "جاري تحميل الدردشات...",
+    "preview": "معاينة",
+    "unsupported_video": "متصفحك لا يدعم علامة الفيديو.",
+    "view_pdf": "عرض ملف PDF",
+    "location_preview": "معاينة الموقع",
+    "no_preview_available": "لا توجد معاينة متاحة",
+    "template": "قالب",
+    "configure_twilio": "يرجى تكوين تويليو",
+    "configure_whatsapp": "يرجى تكوين واتساب",
+    "upload_from_device": "تحميل من الجهاز",
+    "collapse_content": "طي المحتوى",
+    "expand_content": "توسيع المحتوى",
+    "template_message": "رسالة القالب",
     "add_note": "إضافة ملاحظة",
     "add_task": "إضافة مهمة",
     "failed_to_save_task": "فشل حفظ المهمة",
@@ -279,6 +309,7 @@
     "smart_assist": "مساعد ذكي",
     "note_added_successfully": "تمت إضافة الملاحظة بنجاح",
     "note_updated_successfully": "تم تحديث الملاحظة بنجاح",
+    "please_enter_your_note": "الرجاء إدخال ملاحظتك",
     "failed_to_add_note": "فشل في إضافة الملاحظة",
     "notes_updated_successfully": "تم تحديث الملاحظات بنجاح",
     "failed_to_update_notes": "فشل في تحديث الملاحظات",
@@ -295,6 +326,11 @@
     "bcc": "نسخة مخفية",
     "reply_send_success": "تم إرسال الرد بنجاح!",
     "reply_all": "الرد على الكل",
+    "secondary_no": "رقم ثانوي",
+    "you": "أنت",
+    "recording": "تسجيل",
+    "duration": "المدة",
+    "dnd": "عدم الإزعاج",
     "delete_mail_log": "حذف سجل البريد",
     "delete_mail_log_confirmation": "هل أنت متأكد أنك تريد حذف سجل البريد هذا؟",
     "excel_dowload_success": "تم تنزيل ملف إكسل بنجاح!",
@@ -491,7 +527,11 @@
     },
     "today": "اليوم",
     "overdue": "متأخر",
-    "upcoming": "القادمة"
+    "upcoming": "القادمة",
+    "openTasksTable": {
+      "subject": "الموضوع",
+      "dueDate": "تاريخ الاستحقاق"
+    }
   },
   "menu": {
     "main_menu": "القائمة الرئيسية",
@@ -633,6 +673,11 @@
     "placeholder_address": "أدخل العنوان",
     "price_range": "نطاق السعر",
     "placeholder_price_range": "اختر نطاق السعر",
+    "missing_contact_id": "رقم الاتصال مفقود، يرجى تحديث الصفحة والمحاولة مرة أخرى",
+    "failed_to_upload_profile_picture": "فشل تحميل صورة الملف الشخصي",
+    "failed_to_remove_profile_picture": "فشل في إزالة صورة الملف الشخصي",
+    "profile_picture_updated_successfully": "تم تحديث الصورة الشخصية بنجاح",
+    "profile_picture_removed_successfully": "تمت إزالة الصورة الشخصية بنجاح",
     "secondary_contact": "جهة الاتصال الثانوية",
     "relationship": "العلاقة",
     "placeholder_relationship": "اختر العلاقة",
@@ -662,7 +707,7 @@
     "delete_confirmation": {
       "title": "حذف جهة الاتصال",
       "msg": "هل أنت متأكد أنك تريد حذف جهة الاتصال هذه؟",
-      "multiple_delete": "هل أنت متأكد أنك تريد حذف",
+      "multiple_delete": "سيؤدي حذف جهة الاتصال هذه إلى إزالة جميع الفرص والبيانات المرتبطة بها. هل تريد المتابعة؟",
       "single_contact": "جهة اتصال",
       "multiple_contact": "جهات اتصال",
       "cancelButton": "إلغاء",
@@ -771,6 +816,7 @@
         "email": "بريد إلكتروني",
         "notes": "ملاحظات",
         "task": "مهمة",
+        "opportunities": "الفرص",
         "docs": "مستند"
       },
       "calls": {
@@ -780,9 +826,11 @@
         "dial_button": "اتصل الآن",
         "connect_twilio": "ربط تويليو",
         "no_number": "لا يوجد رقم",
-        "call_disconnected": "تم إنهاء المكالمة",
+        "call_disconnected": "تم فصل المكالمة",
         "call_log_delete_success": "تم حذف سجل المكالمة بنجاح",
-        "call_log_delete_failed": "فشل حذف سجل المكالمة"
+        "call_log_delete_failed": "فشل حذف سجل المكالمة",
+        "delete_title": "حذف سجل المكالمات",
+        "delete_confirmation": "هل أنت متأكد من حذف سجل المكالمات هذا؟"
       },
       "sms": {
         "title": "رسالة",
@@ -863,7 +911,10 @@
         "title": "العنوان",
         "enter_title": "أدخل العنوان",
         "description": "الوصف",
-        "enter_description": "أدخل الوصف"
+        "enter_description": "أدخل الوصف",
+        "no_employees_found": "لم يتم العثور على موظفين",
+        "loading_tasks": "جارٍ تحميل المهام...",
+        "locating_task": "جارٍ جلب التفاصيل..."
       },
       "docs_tab": {
         "no_file_title": "لا يوجد ملفات",
@@ -881,7 +932,9 @@
         "only_support": "يدعم فقط ملفات .jpg, .png, .svg, .pdf, .doc, .docx, .csv و .zip",
         "uploading": "جارٍ التحميل...",
         "add_document": "إضافة المستند",
-        "delete_success": "تم حذف المستند بنجاح"
+        "delete_success": "تم حذف المستند بنجاح",
+        "delete_title": "حذف المستند",
+        "delete_confirmation": "هل أنت متأكد من حذف هذا المستند؟"
       },
       "activities": {
         "heading": "الأنشطة الأخيرة"
@@ -1089,12 +1142,15 @@
       "invalid_email": "يرجى إدخال {{label}} صالح.",
       "email_duplicate": "يجب أن يكون البريد الإلكتروني الأساسي والثانوي مختلفين.",
       "invalid_phone": "يرجى إدخال {{label}} صالح.",
-      "password_no_space": "لا يُسمح بالمسافات في كلمة المرور.",
-      "password_min": "يجب أن تكون كلمة المرور 8 أحرف على الأقل.",
-      "password_upper": "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل.",
-      "password_lower": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل.",
-      "password_number": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.",
-      "password_special": "يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل."
+      "password_no_space": "لا يُسمح بالمسافات في كلمة المرور",
+      "password_min": "يجب أن تكون كلمة المرور 8 أحرف على الأقل",
+      "password_length": "يجب أن يتراوح طول كلمة المرور بين 8 و 15 حرفًا",
+      "password_upper": "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل",
+      "password_lower": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل",
+      "password_number": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل",
+      "password_special": "يجب أن تحتوي كلمة المرور على رمز خاص واحد على الأقل",
+      "password_lower_upper_special": "يجب أن تحتوي كلمة المرور على أحرف كبيرة وصغيرة ورمز خاص",
+      "password_match": "يجب أن تتطابق كلمة المرور المؤكدة مع كلمة المرور الجديدة"
     }
   },
   "calendar": {
@@ -1655,6 +1711,7 @@
     "limitRequired": "الحد مطلوب",
     "sequence_header": "التسلسلات",
     "sequence_list": "قائمة التسلسلات",
+    "sequence_title": "عنوان التسلسل",
     "sequence_create": "إنشاء تسلسل",
     "label_title": "العنوان",
     "label_total_enrolled": "إجمالي المسجلين",
@@ -2275,6 +2332,7 @@
       "gmail_connection_failed": "فشل الاتصال بجيميل",
       "outlook_connection_failed": "فشل الاتصال بأوتلوك",
       "outlook_title": "أوتلوك",
+      "emails_not_configured": "لم يتم إعداد البريد الإلكتروني. هل يمكنك ربط حسابات بريدك الإلكتروني؟",
       "other_accounts": "حسابات أخرى",
       "active": "نشط",
       "disconnect": "قطع الاتصال",
@@ -3229,9 +3287,16 @@
     "capital_folder_name": "يمكن أن يحتوي اسم المجلد على أحرف وأرقام ومسافات فقط"
   },
   "opportunity": {
+    "pipeline_stage": "مرحلة خط الأنابيب",
+    "view_activity_log": "عرض سجل النشاط",
+    "view_opportunity_details": "عرض تفاصيل الفرصة",
     "header_opportunity": "الفرصة",
     "delete_pipeline": "حذف خط الأنابيب",
     "alert_pipeline": "هل أنت متأكد أنك تريد حذف خط الأنابيب؟",
+    "alert_pipeline_with_opportunities": "يحتوي هذا المسار على فرص ضمن مراحله. هل ترغب في نقل هذه الفرص إلى مسار آخر أم متابعة الحذف؟",
+    "alert_pipeline_with_permanently": "سيؤدي حذف هذا المسار إلى حذف جميع مراحله والفرص المرتبطة به بشكل دائم.",
+    "alert_pipeline_with_permanently_note": "يمكنك تصدير جميع السجلات في مسار الفريق هذا قبل حذفها.",
+    "alert_pipeline_with_understand": "أتفهم عواقب حذف هذا المسار.",
     "sucess_pipeline": "تم حذف خط الأنابيب بنجاح",
     "fail_pipeline": "فشل حذف خط الأنابيب",
     "share_pipeline": "مشاركة خط الأنابيب",
@@ -3271,6 +3336,7 @@
       "label_primary_phone_no": "رقم الهاتف الأساسي",
       "placeholder_primary_phone_no": "أدخل رقم الهاتف الأساسي",
       "header_opportunity_details": "تفاصيل الفرصة",
+      "email_phone_required": "البريد الإلكتروني أو رقم الهاتف مطلوبان",
       "opportunity_name": "اسم الفرصة",
       "placeholder_opportunity_name": "أدخل اسم الفرصة",
       "label_pipeline": "مسار المبيعات",
@@ -3312,6 +3378,8 @@
       "status_required": "الحالة مطلوبة",
       "owner_required": "اسم المالك مطلوب",
       "pipeline_required": "اسم خط الأنابيب مطلوب",
+      "duplicate_stage_name": "اسم المرحلة مكرر",
+      "duplicate_pipeline_name": "يوجد خط أنابيب بهذا الاسم بالفعل.",
       "opportunity_value_non_negative": "لا يمكن أن تكون قيمة الفرصة سالبة",
       "contact_select": "اختر جهة اتصال",
       "search_placeholder": "بحث في جهات الاتصال...",
@@ -3337,10 +3405,18 @@
       "select_existing_pipeline": "اختر المسار الموجود",
       "copy_warning": "سيتم نسخ المراحل. التغييرات لن تؤثر على المسار الأصلي.",
       "copy_replace_title": "لا يمكن التراجع عن هذا الإجراء",
-    "copy_replace_desc": "سيتم حذف الفرص الحالية إذا قمت باستبدال هذه المراحل. هل تريد المتابعة؟",
+      "copy_replace_desc": "سيتم حذف الفرص الحالية إذا قمت باستبدال هذه المراحل. هل تريد المتابعة؟",
       "allow_editing_after_copy": "السماح بتعديل المراحل بعد النسخ",
       "stages_imported_successfully": "تم استيراد {{count}} من المراحل من {{name}}",
-      "select_at_least_one_stage": "يرجى اختيار مرحلة واحدة على الأقل لنسخها"
+      "select_at_least_one_stage": "يرجى اختيار مرحلة واحدة على الأقل لنسخها",
+      "confirm_delete_stage": "تأكيد الحذف",
+      "stage_has_opportunities": "تحتوي هذه المرحلة على فرص. هل ترغب في نقل هذه الفرص إلى مرحلة أخرى أو المتابعة في الحذف؟",
+      "stage_delete_confirm": "هل أنت متأكد من رغبتك في حذف هذه المرحلة؟",
+      "stage_has_opportunities_transfer_title": "نقل الفرص",
+      "stage_has_opportunities_transfer_desc": "قبل الحذف، سنتحقق مما إذا كانت هناك صفقات مرتبطة بهذه المرحلة. في هذه الحالة، سنقوم بنقل تلك صفقات إلى مرحلة أخرى تختارها من القائمة المنسدلة أدناه.",
+      "transfer_to_stage": "الانتقال إلى المرحلة",
+      "no_opportunities_description": "اضافة فرص لتتابع مسارك.",
+      "add_opportunity_title": "اضافة فرصة"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
@@ -3691,7 +3767,10 @@
     "all": "الكل",
     "unread": "غير مقروء",
     "unread_notifcation": "لا توجد إشعارات غير مقروءة",
-    "no_notification": "لا توجد إشعارات حتى الآن"
+    "no_notification": "لا توجد إشعارات حتى الآن",
+    "attachment_error": "يُسمح بمرفق واحد فقط للتوقيع. يُرجى إزالة المرفق الحالي.",
+    "user_profile_updated": "تم تحديث ملف تعريف المستخدم",
+    "profile_removed": "تمت إزالة الملف الشخصي بنجاح"
   },
   "reseller_billing": {
     "add_billing": "إضافة فاتورة",
@@ -4413,7 +4492,12 @@
         "uploaded": "تم الرفع",
         "failed": "فشل",
         "processing": "جارٍ المعالجة",
-        "queued": "في قائمة الانتظار"
+        "queued": "في قائمة الانتظار",
+        "completed_small": "مكتمل",
+        "uploaded_small": "تم التحميل",
+        "failed_small": "فشل",
+        "processing_small": "جارٍ المعالجة",
+        "queued_small": "في قائمة الانتظار"
       },
       "type": {
         "create": "إنشاء",
@@ -4422,7 +4506,9 @@
       },
       "empty": {
         "title": "لم يتم العثور على إجراءات جماعية",
-        "description": "ابدأ باستيراد أو تصدير جهات الاتصال"
+        "description": "ابدأ باستيراد أو تصدير جهات الاتصال",
+        "filter_description": "لم يتم العثور على أي إجراءات مجمعة للفلتر المحدد",
+        "filter_description_with_status": "لم يتم العثور على أي إجراءات جماعية للعنصر المحدد {{status}} فلتر."
       }
     },
     "stats": {
@@ -4698,13 +4784,32 @@
     "validation": {
       "imap_username_required": "اسم مستخدم IMAP مطلوب",
       "imap_password_required": "كلمة مرور IMAP مطلوبة",
+      "smtp_username_required": "اسم مستخدم SMTP مطلوب",
+      "smtp_password_required": "كلمة مرور SMTP مطلوبة",
       "first_name_required": "الاسم الأول مطلوب",
       "last_name_required": "اسم العائلة مطلوب",
+      "first_name_alphabetic_characters": "يجب أن يحتوي الاسم الأول على أحرف أبجدية فقط",
+      "first_name_50_characters": "لا يجوز أن يتجاوز الاسم الأول 50 حرفًا",
+      "last_name_alphabetic_characters": "يجب أن يحتوي اسم العائلة على أحرف أبجدية فقط",
+      "last_name_50_characters": "لا يجوز أن يتجاوز اسم العائلة 50 حرفًا",
       "invalid_email": "عنوان البريد الإلكتروني غير صالح",
       "imap_host_required": "مضيف IMAP مطلوب",
       "imap_port_required": "منفذ IMAP مطلوب",
       "smtp_host_required": "مضيف SMTP مطلوب",
       "smtp_port_required": "منفذ SMTP مطلوب"
     }
+  },
+  "service_request": {
+    "title": "طلبات الخدمة",
+    "create_title": "إنشاء طلب خدمة",
+    "email": "البريد الإلكتروني",
+    "summary": "ملخص",
+    "description": "وصف",
+    "category": "فئة",
+    "priority": "أولوية",
+    "attachments": "مرفقات",
+    "success_msg": "تم إنشاء طلب الخدمة بنجاح",
+    "failed_msg": "فشل في إنشاء طلب الخدمة",
+    "no_data_description": "لم يتم العثور على طلبات خدمة. انقر فوق الزر أعلاه للإنشاء."
   }
 }

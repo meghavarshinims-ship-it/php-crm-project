@@ -8,7 +8,7 @@ import { AxiosError } from "axios";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
-import { checkPipelineNameExists, CreatePiplines, deleteStages, getByIdPipelines, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
+import { bulkTransferOpportunities, checkPipelineNameExists, CreatePiplines, deleteStages, getByIdPipelines, getOpportunitiesByStage, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
 import { useTranslation } from "react-i18next"
 import { Card, CardContent } from '@/components/ui/card'
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -72,8 +72,73 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [fetchingStages, setFetchingStages] = useState(false);
     const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
     const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+    const [isFetchingInitialPipelines, setIsFetchingInitialPipelines] = useState(true);
     const [confirmCopyOpen, setConfirmCopyOpen] = useState(false);
+    const [confirmDeleteStageOpen, setConfirmDeleteStageOpen] = useState(false);
+    const [stageToDelete, setStageToDelete] = useState<Stage | null>(null);
+    const [transferStageId, setTransferStageId] = useState<number | null>(null);
+    const [isTransferring, setIsTransferring] = useState(false);
     const [originalStages, setOriginalStages] = useState<Stage[]>([]);
+
+    const fetchStageOpportunityIds = async (stageId: number, stageName: string) => {
+        try {
+            const params: any = {
+                tenantname: identifier,
+                pipeline_id: pipeline_id,
+                stage_id: stageId,
+                view: 'grid',
+            };
+            const response = await getOpportunitiesByStage(params);
+            const stageData = response[stageName];
+            const ids: number[] = [];
+            if (stageData) {
+                Object.keys(stageData).forEach(key => {
+                    if (!isNaN(Number(key)) && stageData[key].opportunity_id) {
+                        ids.push(Number(stageData[key].opportunity_id));
+                    }
+                });
+            }
+            return ids;
+        } catch (error) {
+            console.error("Failed to fetch stage opportunities:", error);
+            return [];
+        }
+    };
+
+    const handleTransferOpportunities = async () => {
+        if (!stageToDelete || !transferStageId) return;
+
+        setIsTransferring(true);
+        try {
+            const opportunityIds = await fetchStageOpportunityIds(stageToDelete.id, stageToDelete.name);
+
+            if (opportunityIds.length > 0) {
+                await bulkTransferOpportunities({
+                    opportunity_ids: opportunityIds,
+                    opportunity_stage_id: transferStageId
+                });
+                toast.success(t("opportunity.add_opportunity.transfer_success", "Opportunities transferred successfully"), { duration: 3000 });
+            } else {
+                toast.info(t("opportunity.add_opportunity.no_opportunities_to_transfer", "No opportunities found to transfer"), { duration: 3000 });
+            }
+
+            // Move counts locally
+            const count = opportunityIds.length || (stageToDelete.opportunities_count ?? 0);
+            setStages(prev => prev.map(s => {
+                if (s.id === transferStageId) return { ...s, opportunities_count: (s.opportunities_count || 0) + count };
+                if (s.id === stageToDelete.id) return { ...s, opportunities_count: 0 };
+                return s;
+            }));
+
+            // Update stageToDelete to 0 count so UI moves to the next step
+            setStageToDelete({ ...stageToDelete, opportunities_count: 0 });
+        } catch (error) {
+            console.error(error);
+            toast.error(t("opportunity.transfer_failed", "Failed to transfer opportunities"), { duration: 3000 });
+        } finally {
+            setIsTransferring(false);
+        }
+    };
 
     const truncate = useCallback(
         (text: string, max = 30) => (text.length > max ? text.slice(0, max) + "..." : text),
@@ -82,7 +147,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
     const fetchAllPipelines = useCallback(async () => {
         try {
-            const data = await getPipelines({ limit: "all" }, i18n.language);
+            const data = await getPipelines({ limit: "" }, i18n.language);
             const filteredData = (data || []).filter((p: any) =>
                 !(isEdit && editDataId && p.id?.toString() === editDataId.toString())
             );
@@ -90,6 +155,8 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             setPipelineSearchResults(filteredData.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
         } catch (error) {
             console.error("Failed to fetch pipelines:", error);
+        } finally {
+            setIsFetchingInitialPipelines(false);
         }
     }, [i18n.language, truncate, isEdit, editDataId]);
 
@@ -168,7 +235,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     }
                 } catch (error) {
                     console.error("Failed to fetch template stages:", error);
-                    toast.error(t("opportunity.pipeline_load_failed"));
+                    toast.error(t("opportunity.pipeline_load_failed"), { duration: 3000 });
                 } finally {
                     setFetchingStages(false);
                 }
@@ -185,7 +252,12 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     }, [i18n.language]); // Trigger when language changes
     const validateForm = () => {
         let hasError = false;
-        const newNameError = !pipelineName.trim() ? t("opportunity.add_opportunity.pipeline_required") : null;
+        let newNameError: string | null = null;
+        if (!pipelineName.trim()) {
+            newNameError = t("opportunity.add_opportunity.pipeline_required");
+        } else if (!/^[a-zA-Z0-9\s]+$/.test(pipelineName.trim())) {
+            newNameError = "No special characters and emojis are allowed";
+        }
         const newStageErrors: Record<number, string> = {};
 
         if (newNameError) {
@@ -195,10 +267,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             setNameError(null);
         }
 
+        const seenStageNames = new Set<string>();
+
         stages.forEach(stage => {
             if (!stage.name.trim()) {
                 newStageErrors[stage.id] = t("opportunity.add_opportunity.stage_required");
                 hasError = true;
+            } else {
+                const normalizedName = stage.name.trim().toLowerCase().replace(/\s+/g, ' ');
+                if (seenStageNames.has(normalizedName)) {
+                    newStageErrors[stage.id] = t("opportunity.add_opportunity.duplicate_stage_name") || "Duplicate stage name";
+                    hasError = true;
+                } else {
+                    seenStageNames.add(normalizedName);
+                }
             }
         });
 
@@ -206,10 +288,22 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         return !hasError;
     };
     const validatePipelineName = async (name: string) => {
-        if (isEdit) {
+        if (!name.trim()) {
+            setDuplicateNameError(null);
             return true;
         }
-        if (!name.trim()) {
+
+        const normalizedInput = name.trim().toLowerCase().replace(/\s+/g, ' ');
+        const isDuplicateLocal = allPipelines.some(
+            (p: any) => p.name?.trim().toLowerCase().replace(/\s+/g, ' ') === normalizedInput
+        );
+
+        if (isDuplicateLocal) {
+            setDuplicateNameError(t("opportunity.add_opportunity.duplicate_pipeline_name"));
+            return false;
+        }
+
+        if (isEdit) {
             setDuplicateNameError(null);
             return true;
         }
@@ -219,7 +313,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             const exists = await checkPipelineNameExists(name.trim());
 
             if (exists) {
-                setDuplicateNameError("A pipeline with this name already exists.");
+                setDuplicateNameError(t("opportunity.add_opportunity.duplicate_pipeline_name"));
                 return false;
             } else {
                 setDuplicateNameError(null);
@@ -270,7 +364,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     setOriginalStages(formattedStages);
                     setPersistedStageIds(data.stages?.map((s: any) => s.id) || []);
                 } catch {
-                    toast.error("Failed to load pipeline data");
+                    toast.error("Failed to load pipeline data", { duration: 3000 });
                 } finally {
                     setLoading(false);
                 }
@@ -310,36 +404,33 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         setStages([...stages, newStage]);
     };
 
-    const handleDeleteStage = async (id: number) => {
-        if (stages.length <= 1) {
-            toast.error("At least one stage is required");
-            return;
-        }
-
-        if (id) {
-            const stageToDelete = stages.find(s => s.id === id);
-            const shouldDeleteFromServer =
-                stageToDelete &&
-                !stageToDelete.isNew &&
-                !(setupMode === 'copy' && allowEditingAfterCopy);
-            if (shouldDeleteFromServer) {
-                setStageDeleteLoading({ stageId: id, loading: true })
-                try {
-                    await deleteStages(id)
-                    setPersistedStageIds(prev => prev.filter(pid => pid !== id));
-                } catch (error) {
-                    console.log(error)
-                } finally {
-                    setStageDeleteLoading({ stageId: 0, loading: false })
-                }
+    const executeDeleteStage = async (id: number) => {
+        const stageToDeleteLocal = stages.find(s => s.id === id);
+        const shouldDeleteFromServer =
+            stageToDeleteLocal &&
+            !stageToDeleteLocal.isNew &&
+            !(setupMode === 'copy' && allowEditingAfterCopy);
+        if (shouldDeleteFromServer) {
+            setStageDeleteLoading({ stageId: id, loading: true })
+            try {
+                await deleteStages(id)
+                setPersistedStageIds(prev => prev.filter(pid => pid !== id));
+            } catch (error) {
+                console.log(error);
+                setStageDeleteLoading({ stageId: 0, loading: false });
+                return;
+            } finally {
+                setStageDeleteLoading({ stageId: 0, loading: false })
             }
         }
 
         const updatedStages = stages.filter((stage) => stage.id !== id);
-        const finalStages = updatedStages.map((stage, index) => ({
-            ...stage,
-            isInitial: index === 0
-        }));
+        const finalStages = updatedStages.map((stage, index) => {
+            return {
+                ...stage,
+                isInitial: index === 0,
+            };
+        });
         setStages(finalStages);
 
         // Remove error for deleted stage
@@ -348,6 +439,23 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             delete newErrors[id];
             return newErrors;
         });
+        setStageToDelete(null);
+        setTransferStageId(null);
+        setConfirmDeleteStageOpen(false);
+    };
+
+    const handleDeleteStage = (id: number) => {
+        if (stages.length <= 1) {
+            toast.error("At least one stage is required", { duration: 3000 });
+            return;
+        }
+
+        const stage = stages.find(s => s.id === id);
+        if (stage) {
+            setStageToDelete(stage);
+            setTransferStageId(null);
+            setConfirmDeleteStageOpen(true);
+        }
     };
 
     // Drag and drop handlers
@@ -409,6 +517,9 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         if (!pipelineName.trim()) {
             setNameError(t("opportunity.add_opportunity.pipeline_required"));
             hasError = true;
+        } else if (!/^[a-zA-Z0-9\s]+$/.test(pipelineName.trim())) {
+            setNameError("No special characters and emojis are allowed");
+            hasError = true;
         } else {
             setNameError(null);
         }
@@ -422,11 +533,20 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         const newStageErrors: Record<number, string> = {};
 
-        if (setupMode === 'create') {
+        if (setupMode === 'create' || (setupMode === 'copy' && allowEditingAfterCopy)) {
+            const seenStageNames = new Set<string>();
             stages.forEach(stage => {
                 if (!stage.name.trim()) {
                     newStageErrors[stage.id] = t("opportunity.add_opportunity.stage_required");
                     hasError = true;
+                } else {
+                    const normalizedName = stage.name.trim().toLowerCase().replace(/\s+/g, ' ');
+                    if (seenStageNames.has(normalizedName)) {
+                        newStageErrors[stage.id] = t("opportunity.add_opportunity.duplicate_stage_name") || "Duplicate stage name";
+                        hasError = true;
+                    } else {
+                        seenStageNames.add(normalizedName);
+                    }
                 }
             });
         } else {
@@ -647,9 +767,10 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                         </Label>
                                     </div>
                                     <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="copy" id="r2" />
-                                        <Label htmlFor="r2" className="font-normal cursor-pointer">
+                                        <RadioGroupItem value="copy" id="r2" disabled={!isFetchingInitialPipelines && allPipelines.length === 0} />
+                                        <Label htmlFor="r2" className={cn("font-normal", (!isFetchingInitialPipelines && allPipelines.length === 0) ? "opacity-50 cursor-not-allowed" : "cursor-pointer")}>
                                             {t("opportunity.add_opportunity.copy_stages_from_existing")}
+                                            {isFetchingInitialPipelines && <span className="ml-2 inline-block animate-spin h-3 w-3 border-2 border-gray-400 border-t-transparent rounded-full" />}
                                         </Label>
                                     </div>
                                 </RadioGroup>
@@ -724,6 +845,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                                             setStageErrors(newErrors);
                                                         }
                                                     }}
+                                                    maxLength={50}
                                                 />
                                                 {stageErrors[stage.id] && (
                                                     <p className="text-[10px] text-destructive mt-1 ml-1 font-medium">
@@ -869,6 +991,63 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     handleSubmit({ skipConfirm: true });
                 }}
             />
+            <ConfirmDialog
+                open={confirmDeleteStageOpen}
+                onOpenChange={setConfirmDeleteStageOpen}
+                title={
+                    (stageToDelete?.opportunities_count ?? 0) > 0
+                        ? t('opportunity.add_opportunity.stage_has_opportunities_transfer_title')
+                        : t('opportunity.add_opportunity.confirm_delete_stage')
+                }
+                desc={
+                    (stageToDelete?.opportunities_count ?? 0) > 0
+                        ? t('opportunity.add_opportunity.stage_has_opportunities_transfer_desc', "Before deleting, we'll check if there are any Deals associated with this stage. In that case we'll transfer those Deals to another stage you choose from the below drop-down.")
+                        : t('opportunity.add_opportunity.stage_delete_confirm')
+                }
+                cancelBtnText={t("common.cancel")}
+                confirmText={
+                    (stageToDelete?.opportunities_count ?? 0) > 0
+                        ? t("common.transfer", "Transfer")
+                        : t("common.delete", "Delete")
+                }
+                destructive={(stageToDelete?.opportunities_count ?? 0) === 0}
+                disabled={stageDeleteLoading.loading || isTransferring}
+                isLoading={stageDeleteLoading.loading || isTransferring}
+                handleConfirm={() => {
+                    if (stageToDelete) {
+                        const hasOpportunities = (stageToDelete.opportunities_count ?? 0) > 0;
+                        if (hasOpportunities && !stageToDelete.isNew) {
+                            if (!transferStageId) {
+                                toast.error(t('opportunity.add_opportunity.select_transfer_stage_error', 'Please select a stage to transfer opportunities'), { duration: 3000 });
+                                return;
+                            }
+                            handleTransferOpportunities();
+                        } else {
+                            executeDeleteStage(stageToDelete.id);
+                        }
+                    }
+                }}
+                className="bg-white"
+            >
+                {(stageToDelete?.opportunities_count ?? 0) > 0 && !stageToDelete?.isNew && (
+                    <div className="mt-4">
+                        <Label className="text-sm font-medium mb-2 block">
+                            {t('opportunity.add_opportunity.transfer_to_stage', 'Transfer to Stage')} <span className="text-red-600">*</span>
+                        </Label>
+                        <SearchableSelect
+                            value={transferStageId?.toString() || ""}
+                            onValueChange={(val) => setTransferStageId(Number(val))}
+                            options={stages
+                                .filter(s => String(s.id) !== String(stageToDelete?.id) && !s.isNew)
+                                .map(s => ({ label: s.name, value: s.id.toString() }))}
+                            searchPlaceholder={t("common.search", "Search")}
+                            placeholder={t("opportunity.add_opportunity.select_stage", "Select stage")}
+                            isLoading={false}
+                            className="w-full"
+                        />
+                    </div>
+                )}
+            </ConfirmDialog>
         </div>
     )
 }

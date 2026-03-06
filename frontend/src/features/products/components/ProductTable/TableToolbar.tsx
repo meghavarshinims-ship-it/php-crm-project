@@ -13,6 +13,15 @@ import { Input } from '@/components/ui/input'
 import { syncShopifyProducts, syncCRMToShopify } from '@/api/shopify'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@/lib/toast-utils'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 interface TableToolbarProps {
   selectedRowsData: Record<number, boolean>
@@ -28,6 +37,7 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
   const [searchInput, setSearchInput] = useState('')
   const [isSyncing, setIsSyncing] = useState(false)
   const [isSyncingToShopify, setIsSyncingToShopify] = useState(false)
+  const [isShopifyNotConnected, setIsShopifyNotConnected] = useState(false)
   const navigate = useNavigate()
   const params = useParams({ strict: false })
   const identifier = (params as any)?.identifier
@@ -54,8 +64,12 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
       // Invalidate products query to refresh the list
       queryClient.invalidateQueries({ queryKey: ["products"] })
     } catch (error: any) {
-      const errorMessage = error?.response?.data?.message || error?.message || t('product_list.shopify_sync_failed') || 'Failed to sync products from Shopify'
-      toast.error(errorMessage, { duration: 3000 })
+      const errorMessage = error?.response?.data?.message || error?.response?.data?.errorMessage || error?.message || t('product_list.shopify_sync_failed') || 'Failed to sync products from Shopify'
+      if (errorMessage === "Product not found" || "Shopify not connected") {
+        setIsShopifyNotConnected(true)
+      } else {
+        toast.error(errorMessage, { duration: 3000 })
+      }
     } finally {
       setIsSyncing(false)
     }
@@ -95,10 +109,10 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                  className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-md hover:bg-[var(--crm-btnHover-color)] hover:shadow h-9 w-9"
+                  className="hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4"
                   onClick={handleCreateProduct}
                 >
-                  <CirclePlus className="h-5 w-5" />
+                  <CirclePlus className="h-5 w-5" /> <span className="hidden sm:block">{t('common.add')}</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -130,7 +144,7 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
                 <Button
                   variant="secondary"
                   size="icon"
-                  className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 h-9 w-9'
+                  className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 h-9 w-9 hidden'
                   onClick={handleSyncToShopify}
                   disabled={isSyncing || isSyncingToShopify}
                 >
@@ -162,6 +176,27 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
           </TooltipProvider>
         </div>
       </div>
+
+      <Dialog open={isShopifyNotConnected} onOpenChange={setIsShopifyNotConnected}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>{t("common.notifications")}</DialogTitle>
+            <DialogDescription className="text-left text-[15px] py-4 text-gray-500">
+              {t("common.shopify_account_not_configured")} <br />{t("common.connect_your_shopify")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex justify-end gap-2">
+            <DialogClose asChild>
+              <Button variant="outline">{t("common.close")}</Button>
+            </DialogClose>
+            <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+              onClick={() => navigate({ to: `/${identifier}/integrations`, search: { highlight: 'shopify' } })}
+            >
+              {t("software_integration.connect")} {t("integrations.shopify.name")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

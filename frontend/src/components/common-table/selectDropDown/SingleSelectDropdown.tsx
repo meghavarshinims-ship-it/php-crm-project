@@ -36,7 +36,7 @@ export function SingleSelectDropdown({
   const [selected, setSelected] = useState<Option | null>(value)
   const [popoverOpen, setPopoverOpen] = useState(false)
 
-   useEffect(() => {
+  useEffect(() => {
     setSelected(value ?? null)
   }, [value])
 
@@ -67,7 +67,7 @@ export function SingleSelectDropdown({
       <PopoverTrigger asChild>
         <Button
           variant='outline'
-          className='flex h-10 w-[155px] justify-between border-[1.5px] border-gray-300 font-normal'
+          className='flex h-10 w-[155px] justify-between border-[1.5px] border-gray-300 font-normal bg-transparent'
           style={{ borderRadius: '5px' }}
         >
           <span className='truncate'>
@@ -76,7 +76,7 @@ export function SingleSelectDropdown({
 
           {/* dropdown chevron */}
           <div className='flex items-center gap-2'>
-            <FaChevronDown className='h-3 w-3 opacity-60' />
+            {popoverOpen ? <FaChevronDown className='h-2 w-2 opacity-30 rotate-180' /> : <FaChevronDown className='h-2 w-2 opacity-30' />}
 
             {/* clear button (only show when selected) */}
             {selected && (

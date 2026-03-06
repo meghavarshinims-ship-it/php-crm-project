@@ -59,7 +59,7 @@ export function SearchableSelect({
   onValueChange,
   placeholder = 'Select option...',
   searchPlaceholder = 'Search...',
-  emptyMessage = 'No option found.',
+  emptyMessage = 'No data available',
   className,
   onSearch,
   searchResults = [],
@@ -205,7 +205,7 @@ export function SearchableSelect({
             value={onSearch ? searchQuery : undefined}
             onValueChange={onSearch ? setSearchQuery : undefined}
           />
-          <CommandList>
+          <CommandList className='max-h-40'>
             {showLoading && (
               <div className='flex items-center justify-center p-4'>
                 <Loader2 className='h-4 w-4 animate-spin' />
@@ -251,34 +251,37 @@ export function SearchableSelect({
                       </CommandItem>
                     </div>
                   </div>
-                ) : finalDisplayOptions.length === 0 ? (
-                  <CommandEmpty>{emptyMessage}</CommandEmpty>
                 ) : (
-                  <CommandGroup>
-                    {finalDisplayOptions.map((option) => (
-                      <CommandItem
-                        key={option.value}
-                        value={option.value}
-                        onSelect={() => {
-                          onValueChange?.(
-                            option.value === value ? '' : option.value
-                          )
-                          setOpen(false)
-                          if (onSearch) {
-                            setSearchQuery('')
-                          }
-                        }}
-                      >
-                        <Check
-                          className={cn(
-                            'mr-2 h-4 w-4',
-                            value === option.value ? 'opacity-100' : 'opacity-0'
-                          )}
-                        />
-                        {option.label}
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
+                  <>
+                    <CommandEmpty>{emptyMessage}</CommandEmpty>
+                    <CommandGroup>
+                      {finalDisplayOptions.map((option) => (
+                        <CommandItem
+                          className={`cursor-pointer ${option.value === value ? 'bg-[#F3F4F8] data-[selected=true]:bg-[#F3F4F8]' : ''}`}
+                          key={option.value}
+                          value={option.label}
+                          onSelect={() => {
+                            onValueChange?.(
+                              option.value === value ? '' : option.value
+                            )
+                            setOpen(false)
+                            if (onSearch) {
+                              setSearchQuery('')
+                            }
+                          }}
+                        >
+                          <Check
+                            className={cn(
+                              'mr-2 h-4 w-4 hidden',
+                              value === option.value ? 'opacity-0' : 'opacity-0'
+                              //value === option.value ? 'opacity-100' : 'opacity-0'
+                            )}
+                          />
+                          {option.label}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </>
                 )}
               </>
             )}
@@ -317,7 +320,7 @@ export function SearchableMultiSelect({
   onValueChange,
   placeholder = 'Select options...',
   searchPlaceholder = 'Search...',
-  emptyMessage = 'No option found.',
+  emptyMessage = 'No data available',
   className,
   onSearch,
   searchResults = [],

@@ -11,6 +11,7 @@ use App\Http\Requests\UpdateContactsStatusRequest;
 use App\Http\Resources\ContactResource;
 use App\Http\Resources\ContactEditResource;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Task;
 use App\Models\Tenant\Role as TenantRole;
 use App\Models\Tenant\SystemCount;
 use App\Models\Tenant\CalendarAppointment;
@@ -128,15 +129,23 @@ class ContactsController extends Controller
         // 1. Prepare Base Query (Filters only, NO sorting/eager loading yet)
         // We clone this BASE query for counting to avoid overhead of sorts/joins/selects
         $baseQuery = Contact::query()
-            // Base Conditions
+            ->with('followers')
             ->where('contacts.record_status', 1)
-            // Role Scoping
             ->when(
-                $roleSlug === 'general_user',
-                fn($q) => $q->where('contacts.owner_id', $user->id)
-            )->when($request->has('has_email') && $request->has_email == 'true', function ($query) {
-                $query->whereNotNull('email')->where('email', '!=', '');
-            });
+                !in_array($roleSlug, ['super_admin', 'administrator']),
+                function ($q) use ($user) {
+                    $q->where(function ($subQuery) use ($user) {
+                        $subQuery->where('contacts.owner_id', $user->id)
+                            ->orWhereHas('followers', function ($followerQuery) use ($user) {
+                                $followerQuery->where('employees.id', $user->id);
+                            });
+                    });
+                }
+            )
+            ->when(
+                $request->has('has_email') && $request->has_email == 'true',
+                fn($query) => $query->whereNotNull('email')->where('email', '!=', '')
+            );
 
         // Apply Filters to Base Query
         $baseQuery->applyFilters($data);
@@ -479,6 +488,8 @@ class ContactsController extends Controller
         CalendarAppointment::whereIn('contact_id', $request->ids)->delete();
 
         Contact::whereIn("id", $request->ids)->get()->each->delete();
+
+        Task::whereIn('contact_id', $request->ids)->delete();
 
         return apiResponse(200, "Contacts deleted successfully");
     }

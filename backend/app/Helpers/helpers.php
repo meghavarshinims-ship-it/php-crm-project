@@ -98,6 +98,10 @@ function apiResponse($code, $message, $data = [], $customMeta = [])
 function getAuditTitle($audit)
 {
     $classBaseName = class_basename($audit->auditable_type);
+      $classLabel = $classBaseName;
+    if ($classBaseName === class_basename(CalendarAppointment::class)) {
+        $classLabel = \Illuminate\Support\Str::headline($classBaseName);
+    }
     $modified = $audit->getModified(); // ['field' => ['old' => ..., 'new' => ...]]
 
     if ($audit->event === 'created') {
@@ -106,7 +110,8 @@ function getAuditTitle($audit)
         } elseif ($classBaseName === class_basename(EmailLog::class)) {
             return "Email Sent";
         } else {
-            return 'New ' . $classBaseName . ' Added';
+                 return 'New ' . $classLabel. ' Added';
+
         }
     }
 
@@ -126,6 +131,9 @@ function getAuditTitle($audit)
         }
 
         foreach ($modified as $field => $change) {
+              $rawOld = $change['old'] ?? null;
+            $rawNew = $change['new'] ?? null;
+
             $old = $change['old'] ?? [];
             $new = $change['new'] ?? [];
 
@@ -174,6 +182,23 @@ function getAuditTitle($audit)
                 case 'documents':
                     return 'Documents updated';
                 default:
+                           if ($field === 'is_favorite' && $classBaseName === class_basename(EmailLog::class)) {
+                        $favoriteTrue = [1, '1', true, 'true'];
+                        $favoriteFalse = [0, '0', false, 'false'];
+
+                        if (in_array($rawNew, $favoriteTrue, true)) {
+                            return 'Email marked as Favorite';
+                        }
+                        if (in_array($rawNew, $favoriteFalse, true)) {
+                            return 'Email removed from Favorites';
+                        }
+                        if ($rawOld !== null) {
+                            return in_array($rawOld, $favoriteTrue, true)
+                                ? 'Email removed from Favorites'
+                                : 'Email marked as Favorite';
+                        }
+                        return 'Email removed from Favorites';
+                    }
                     if($classBaseName === class_basename(Contact::class) && $field === 'first_contact_date') {
                         return "Contact ".$audit->event;
                     }
@@ -190,11 +215,11 @@ function getAuditTitle($audit)
             return is_string($msg) ? $msg : 'Item removed';
         }
 
-        return $classBaseName . ' Removed';
+        return $classLabel. ' Removed';
     }
 
     if ($audit->event === 'deleted') {
-        return $classBaseName . ' Deleted';
+        return $classLabel. ' Deleted';
     }
 
     return ucfirst($audit->event);
@@ -304,7 +329,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
         'updated_by', 'updated_ip', 'updated_at',
         'deleted_by', 'deleted_ip', 'deleted_at',
         'record_status', 'last_stage_changed_at',
-        'order',
+        'order', 'phone_number_country_code', 'home_phone_number_country_code',
     ];
 
     // 👇 Add Task-specific fields to ignore
@@ -326,7 +351,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
     }
 
     // Format field changes
-    $formatChanges = function ($oldValues, $newValues) use ($lookups) {
+    $formatChanges = function ($oldValues, $newValues) use ($lookups, $classBaseName) {
         $changes = [];
 
         foreach ($newValues as $field => $new) {
@@ -334,6 +359,25 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
             if (array_key_exists("message", $newValues)) {
                 $changes[] = $new;
+                continue;
+            }
+
+            if ($field === 'is_favorite' && $classBaseName === class_basename(EmailLog::class)) {
+                $favoriteTrue = [1, '1', true, 'true'];
+                $favoriteFalse = [0, '0', false, 'false'];
+                $prefix = 'Email ';
+
+                if (in_array($new, $favoriteTrue, true)) {
+                    $changes[] = "{$prefix}marked as Favorite";
+                } elseif (in_array($new, $favoriteFalse, true)) {
+                    $changes[] = "{$prefix}removed from Favorites";
+                } elseif ($old !== null) {
+                    $changes[] = in_array($old, $favoriteTrue, true)
+                        ? "{$prefix}removed from Favorites"
+                        : "{$prefix}marked as Favorite";
+                } else {
+                    $changes[] = "{$prefix}removed from Favorites";
+                }
                 continue;
             }
 
@@ -395,6 +439,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
     switch ($classBaseName) {
         case 'Contact':
+            $contactName = $contact ? ucwords($contact->full_name ?: $contact->first_name) : 'Unknown';
             if ($isContact) {
                 if ($audit->event === "created") {
                     return "Contact created";
@@ -416,28 +461,30 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 }
             } else {
                 if ($audit->event === "created") {
-                    return "Contact " . ($newValues['first_name'] ?? 'Unknown') . " was created";
+                    $newName = ucwords(($newValues['full_name'] ?? ($newValues['first_name'] ?? 'Unknown')));
+                    return "Contact " . $newName . " was created";
                 }
                 if ($audit->event === "updated") {
                     $changes = $formatChanges($oldValues, $newValues);
                     if (array_key_exists("message", $newValues)) {
                         if ($newValues["message"] == "Call connected") {
-                            return $newValues["message"] . " for contact " . $contact?->first_name;
+                            return $newValues["message"] . " for contact " . $contactName;
                         }
                         // Check for task-related messages
                         if (strpos($newValues["message"], 'Task Added') !== false) {
-                            return "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated: Task Added";
+                            return "Contact " . $contactName . " was updated: Task Added";
                         }
                         if (strpos($newValues["message"], 'Task updated') !== false) {
-                            return "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated: Task updated";
+                            return "Contact " . $contactName . " was updated: Task updated";
                         }
                     }
                     return !empty($changes)
-                        ? "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated: " . implode(', ', $changes)
-                        : "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated";
+                        ? "Contact " . $contactName . " was updated: " . implode(', ', $changes)
+                        : "Contact " . $contactName . " was updated";
                 }
                 if ($audit->event === "deleted") {
-                    return "Contact " . ($oldValues['first_name'] ?? 'Unknown') . " was deleted";
+                    $oldName = ucwords(($oldValues['full_name'] ?? ($oldValues['first_name'] ?? 'Unknown')));
+                    return "Contact " . $oldName . " was deleted";
                 }
             }
             break;
@@ -479,18 +526,21 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'CalendarAppointment':
+            $contactName = $contact ? ucwords($contact->full_name ?: $contact->first_name) : '';
             if ($audit->event === "created") {
                 $title = $newValues['title'] ?? $newValues['appointment_title'] ?? 'Appointment';
-                return "Calendar appointment {$title} was created";
+                $appTitle = ($title === 'Appointment') ? '' : " {$title}";
+                return "Calendar appointment{$appTitle} was created" . ($contactName ? " for {$contactName}" : '');
             }
             if ($audit->event === "updated") {
                 $title = $newValues['title'] ?? $newValues['appointment_title'] ?? $oldValues['title'] ?? $oldValues['appointment_title'] ?? 'Appointment';
-                // Simplified message for CalendarAppointment updates
-                return "Calendar appointment {$title} was updated";
+                $appTitle = ($title === 'Appointment') ? '' : " {$title}";
+                return "Calendar appointment{$appTitle} was updated" . ($contactName ? " for {$contactName}" : '');
             }
             if ($audit->event === "deleted") {
                 $title = $oldValues['title'] ?? $oldValues['appointment_title'] ?? 'Appointment';
-                return "Calendar appointment {$title} was deleted";
+                $appTitle = ($title === 'Appointment') ? '' : " {$title}";
+                return "Calendar appointment{$appTitle} was deleted";
             }
             break;
 
@@ -580,9 +630,17 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'Task':
+            $assignedToId = $newValues['assigned_to'] ?? $oldValues['assigned_to'] ?? $newValues['agent_id'] ?? $oldValues['agent_id'] ?? ($audit->auditable->assigned_to ?? ($audit->auditable->agent_id ?? null));
+            $assignedName = '';
+            if ($assignedToId && isset($lookups['employees'][$assignedToId])) {
+                $assignedName = $lookups['employees'][$assignedToId];
+            } elseif ($contact) {
+                $assignedName = $contact->full_name ?: $contact->first_name;
+            }
+            $assignedName = trim(ucwords($assignedName));
+
             if ($audit->event === "created") {
-                $title = $newValues['title'] ?? 'Task';
-                return "Task {$title} added for " . ($contact ? " for {$contact->first_name}" : '');
+                return "Task has been created for " . $assignedName . ".";
             }
             if ($audit->event === "updated") {
                 $title = $newValues['title'] ?? $oldValues['title'] ?? 'Task';
@@ -594,11 +652,13 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 }
                 
                 // Simplified message for Task updates
-                return "Task {$title} was updated" . ($contact ? " for {$contact->first_name}" : '');
+                $taskTitle = ($title === 'Task') ? '' : " {$title}";
+                return "Task{$taskTitle} was updated" . ($assignedName ? " for {$assignedName}" : '') . ".";
             }
             if ($audit->event === "deleted") {
                 $title = $oldValues['title'] ?? 'Task';
-                return "Task {$title} was deleted";
+                $taskTitle = ($title === 'Task') ? '' : " {$title}";
+                return "Task{$taskTitle} was deleted";
             }
             break;
 
@@ -624,7 +684,7 @@ function preloadAuditLookups()
     return [
         'tags'      => Tag::pluck('name', 'id')->toArray(),
         'cities'    => City::pluck('name', 'id')->toArray(),
-        'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT(first_name, ' ', last_name)"), 'id')->toArray(),
+        'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT_WS(' ', first_name, last_name)"), 'id')->toArray(),
         'stages'    => \App\Models\Tenant\OpportunityStage::pluck('name', 'id')->toArray(),
         'statuses'  => \App\Models\Tenant\OpportunityStatus::pluck('status', 'id')->toArray(),
         'homeRequirements'=> \App\Models\Tenant\HomeRequirement::pluck('name', 'id')->toArray(),
@@ -1022,6 +1082,7 @@ function generateICS(array $data)
 
 function createCalendarAppointmentFromTask(Task $task, $timezone = null)
 {
+    $timezone = $timezone ?: getUserOrCompanyTimezone();
     try {
         $employee = Employee::find($task->agent_id);
         if (!$employee) {
@@ -1117,6 +1178,8 @@ function createCalendarAppointmentFromTask(Task $task, $timezone = null)
 
       
 
+
+
         // Create Calendar Appointment
         $appointment = CalendarAppointment::create([
             'calendar_id'        => $calendar->id,
@@ -1153,7 +1216,7 @@ function createCalendarAppointmentFromTask(Task $task, $timezone = null)
         try {
             Notification::create([
                 'title'               => 'New Calendar Appointment Created from task '.$task->title,
-                'description'         => "A calendar appointment has been created from task '{$task->title}'.",
+                'description'         => "A task was created for this  '{$task->title}'.",
                 'related_model'       => 'CalendarAppointment',
                 'related_model_id'    => $appointment->id,
                 'type'                => 'in_app',
@@ -1200,6 +1263,7 @@ function createCalendarAppointmentFromTask(Task $task, $timezone = null)
 
 function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
 {
+    $timezone = $timezone ?: getUserOrCompanyTimezone();
     try {
 
         $appointment = CalendarAppointment::where('task_id', $task->id)->first();
@@ -1268,6 +1332,8 @@ function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
             }
         }
 
+
+
         /**
          * Update appointment
          */
@@ -1297,7 +1363,7 @@ function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
          */
         Notification::create([
             'title'               => 'Calendar Appointment Updated from Task '.$task->title,
-            'description'         => "The calendar appointment linked to task '{$task->title}' has been updated.",
+            'description'         => "The task for '{$task->title}' was updated.",
             'related_model'       => 'CalendarAppointment',
             'related_model_id'    => $appointment->id,
             'type'                => 'in_app',
@@ -1320,6 +1386,55 @@ function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
             'success' => false,
             'message' => $e->getMessage(),
             'data'    => null
+        ];
+    }
+}
+
+function updateTaskFromCalendarAppointment(CalendarAppointment $appointment)
+{
+    if (!$appointment->task_id) {
+        return [
+            'success' => false,
+            'message' => 'Appointment task does not exist'
+        ];
+    }
+
+    $task = Task::find($appointment->task_id);
+    if (!$task) {
+        return [
+            'success' => false,
+            'message' => 'Task does not exist'
+        ];
+    }
+
+    try {
+        $timezone = $appointment->user_timezone ?: getUserOrCompanyTimezone();
+
+        // Convert UTC times from appointment to local for task fields
+        $startDateTimeUser = Carbon::parse($appointment->start_time)->setTimezone($timezone);
+        $endDateTimeUser = Carbon::parse($appointment->end_time)->setTimezone($timezone);
+
+        $task->update([
+            'title'       => $appointment->appointment_title,
+            'description' => $appointment->additional_info,
+            'start_date'  => $startDateTimeUser->format('Y-m-d'),
+            'start_time'  => $startDateTimeUser->format('H:i'),
+            'due_date'    => $endDateTimeUser->format('Y-m-d'),
+            'end_time'    => $endDateTimeUser->format('H:i'),
+            'assigned_to' => $appointment->team_member,
+            'agent_id'    => $appointment->team_member,
+            'contact_id'  => $appointment->contact_id,
+            'opportunity_id' => $appointment->opportunity_id,
+        ]);
+
+        return [
+            'success' => true,
+            'message' => 'Task updated successfully'
+        ];
+    } catch (\Exception $e) {
+        return [
+            'success' => false,
+            'message' => 'Task update failed: ' . $e->getMessage()
         ];
     }
 }

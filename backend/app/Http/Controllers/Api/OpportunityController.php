@@ -6,6 +6,7 @@ use App\Constants\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OpportunityRequest;
 use App\Http\Requests\ReorderOpportunititesRequest;
+use App\Http\Requests\BulkTransferOpportunitiesRequest;
 use App\Http\Resources\OpportunityResource;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\OpportunityFollowers;
@@ -15,6 +16,9 @@ use DB;
 use App\Models\Tenant\Contact;
 use App\Services\EmailSequenceService;
 use App\Helpers\DynamicTranslator;
+use App\Models\Tenant\LeadSource;
+use App\Enums\PriorityEnum;
+use App\Http\Requests\StoreOpportunityContactRequest;
 
 use Illuminate\Validation\Rule;
 
@@ -114,6 +118,8 @@ class OpportunityController extends Controller
                 'last_stage_changed_at',
                 'created_at',
                 'updated_at',
+                'pipline_id',
+                'phone_no',
             ])
             ->with([
                 'contact:id,first_name,last_name',
@@ -123,19 +129,7 @@ class OpportunityController extends Controller
                 'tags:id,name',
             ])
             ->orderBy('created_at', 'desc')
-            ->cursorPaginate($limit);
-
-        // Calculate total count
-        $totalOpportunities = 0;
-        $isFirstPage = empty($request->cursor);
-
-        if ($isFirstPage && !$opportunities->hasMorePages()) {
-            // Optimization: If results fit on one page, just count the array
-            $totalOpportunities = $opportunities->count();
-        } else {
-            // Count using base query
-            $totalOpportunities = $baseQuery->count();
-        }
+            ->paginate($limit);
 
         $items = collect($opportunities->items())->map(function ($item) {
             return new OpportunityResource($item, 'list');
@@ -147,13 +141,13 @@ class OpportunityController extends Controller
             'data' => $items,
             'meta' => [
                 'per_page' => $opportunities->perPage(),
-                'next_cursor' => $opportunities->nextCursor()?->encode(),
-                'prev_cursor' => $opportunities->previousCursor()?->encode(),
+                'next_cursor' => null,
+                'prev_cursor' => null,
                 'has_more' => $opportunities->hasMorePages(),
-                'total_opportunities' => (int) $totalOpportunities,
-                'total' => (int) $totalOpportunities,
-                'current_page' => null,
-                'last_page' => null,
+                'total_opportunities' => (int) $opportunities->total(),
+                'total' => (int) $opportunities->total(),
+                'current_page' => $opportunities->currentPage(),
+                'last_page' => $opportunities->lastPage(),
             ],
             'links' => [
                 'next' => $opportunities->nextPageUrl(),
@@ -232,7 +226,6 @@ class OpportunityController extends Controller
                         ->values(),
                 ]
             );
-
         } catch (\Throwable $e) {
             \Log::error('Edit opportunity failed', [
                 'error' => $e->getMessage(),
@@ -281,6 +274,7 @@ class OpportunityController extends Controller
              * 🔥 BASE QUERY (ONLY REQUIRED DATA)
              */
             $query = Opportunity::query()
+                ->orderBy('created_at', 'desc')
                 ->select([
                     'id',
                     'opportunity_name',
@@ -401,7 +395,6 @@ class OpportunityController extends Controller
                 'Opportunities retrieved successfully',
                 $opportunities
             );
-
         } catch (\Throwable $e) {
             \Log::error('Opportunity list failed', [
                 'error' => $e->getMessage(),
@@ -415,6 +408,32 @@ class OpportunityController extends Controller
             );
         }
     }
+    public function bulkTransfer(BulkTransferOpportunitiesRequest $request)
+  {
+    $ids = $request->opportunity_ids;
+    $targetStageId = $request->opportunity_stage_id;
+
+    $opportunities = Opportunity::whereIn('id', $ids)->get();
+
+    $count = 0;
+
+    foreach ($opportunities as $opportunity) {
+        $oldStage = $opportunity->opportunity_stage_id;
+
+        if ($oldStage != $targetStageId) {
+
+            // Update stage
+            $opportunity->opportunity_stage_id = $targetStageId;
+
+            $opportunity->save();
+
+            $count++;
+        }
+    }
+
+    return apiResponse(200, "Successfully transferred {$count} opportunities to the new stage.");
+}
+
     public function opportunity_data(Request $request)
     {
         $user = $request->user();
@@ -476,6 +495,9 @@ class OpportunityController extends Controller
                         ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                             return $q->whereIn('opportunity_value', $opportunity_value);
                         })
+                        ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
+                            return $q->whereIn('source_id', $opportunity_source);
+                        })
                         ->when(!empty($owner_id), function ($q) use ($owner_id) {
                             return $q->whereIn('owner_id', $owner_id);
                         })
@@ -508,7 +530,7 @@ class OpportunityController extends Controller
                             DB::raw("
                                 ROW_NUMBER() OVER (
                                     PARTITION BY opportunity_stage_id
-                                    ORDER BY `order` = 0, `order` ASC, updated_at DESC, id DESC
+                                    ORDER BY created_at DESC, id DESC
                                 ) AS row_num
                             ")
                         );
@@ -551,6 +573,9 @@ class OpportunityController extends Controller
                     if (!empty($opportunity_value)) {
                         $filterQuery->whereIn('opportunity_value', $opportunity_value);
                     }
+                    if (!empty($opportunity_source)) {
+                        $filterQuery->whereIn('source_id', $opportunity_source);
+                    }
                     if (!empty($opportunity_name)) {
                         $filterQuery->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
                     }
@@ -560,9 +585,9 @@ class OpportunityController extends Controller
                     $sub->from(DB::raw("({$filterQuery->toSql()}) as t"))
                         ->mergeBindings($filterQuery->getQuery());
                 }, 'opportunities')
-                    ->where('row_num', '<=', $limit)
+                    ->whereBetween('row_num', [($page - 1) * $limit + 1, $page * $limit])
                     ->orderBy('opportunity_stage_id')
-                    ->orderByRaw('opportunities.order = 0, opportunities.order asc')
+                    ->orderBy('created_at', 'desc')
                     ->get();
                 foreach ($opportunities as $k => $v) {
 
@@ -594,6 +619,9 @@ class OpportunityController extends Controller
                         })
                         ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                             return $q->whereIn('opportunity_value', $opportunity_value);
+                        })
+                        ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
+                            return $q->whereIn('source_id', $opportunity_source);
                         })
                         ->when(!empty($owner_id), function ($q) use ($owner_id) {
                             return $q->whereIn('owner_id', $owner_id);
@@ -629,15 +657,15 @@ class OpportunityController extends Controller
                             $q->where('owner_id', $user->id)
                                 // 2️⃣ OR if user is one of the followers
                                 ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                $followerQuery->where('employees.id', $user->id);
-                            });
+                                    $followerQuery->where('employees.id', $user->id);
+                                });
                         });
                     })
                     ->when(!empty($stage_ids), function ($q) use ($stage_ids) {
                         $q->whereIn('opportunity_stage_id', $stage_ids);
                     })
                     ->reorder()
-                    ->orderBy('updated_at', 'desc')
+                    ->orderBy('created_at', 'desc')
                     ->orderBy('id', 'desc')
                     ->paginate($limit);
                 //dd($opportunities);
@@ -684,8 +712,8 @@ class OpportunityController extends Controller
                         $q->where('owner_id', $user->id)
                             // 2️⃣ OR if user is one of the followers
                             ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                            $followerQuery->where('employees.id', $user->id);
-                        });
+                                $followerQuery->where('employees.id', $user->id);
+                            });
                     });
                 })
                 ->when(!empty($stage_id), function ($q) use ($stage_id) {
@@ -908,5 +936,133 @@ class OpportunityController extends Controller
             }
         }
         return $row;
+    }
+    public function storeWithContact(StoreOpportunityContactRequest $request)
+    {
+        $contact_id = $request->contact_id;
+        $contact = null;
+
+        if (empty($contact_id)) {
+            // Find existing contact by email or phone if provided
+            $query = Contact::query();
+            if ($request->email || $request->phone_no) {
+                $query->where(function ($q) use ($request) {
+                    if ($request->email) {
+                        $q->where('email', $request->email);
+                    }
+                    if ($request->phone_no) {
+                        $q->orWhere('phone_no', $request->phone_no);
+                    }
+                });
+                $contact = $query->whereNull('deleted_at')->first();
+            }
+
+            if ($contact) {
+                $contact_id = $contact->id;
+                $request->merge(['contact_id' => $contact_id]);
+            } else {
+                $source_id = $this->getLeadSourceId($request);
+                $contactData = [
+                    'first_name' => $request->first_name,
+                    'last_name' => $request->last_name,
+                    'full_name' => $request->first_name . ' ' . $request->last_name,
+                    'email' => $request->email,
+                    'phone_no' => $request->phone_no,
+                    'source_id' => $source_id,
+                    'record_status' => 1,
+                    'created_by' => auth()->user()->id,
+                ];
+                $contact = Contact::create($contactData);
+                $contact_id = $contact->id;
+                $request->merge(['contact_id' => $contact_id]);
+            }
+        } else {
+            $contact = Contact::find($contact_id);
+            if ($contact) {
+                $contact_update = [];
+                if ($request->email && $request->email !== $contact->email) {
+                    $exists = Contact::where('email', $request->email)->where('id', '!=', $contact_id)->whereNull('deleted_at')->exists();
+                    if (!$exists) {
+                        $contact_update['email'] = $request->email;
+                    }
+                }
+                if ($request->phone_no && $request->phone_no !== $contact->phone_no) {
+                    $exists = Contact::where('phone_no', $request->phone_no)->where('id', '!=', $contact_id)->whereNull('deleted_at')->exists();
+                    if (!$exists) {
+                        $contact_update['phone_no'] = $request->phone_no;
+                    }
+                }
+                $source_id = $this->getLeadSourceId($request);
+                if ($source_id) {
+                    $contact_update['source_id'] = $source_id;
+                }
+                if (!empty($contact_update)) {
+                    $contact->update($contact_update);
+                }
+                $contact_id = $contact->id;
+                $request->merge(['contact_id' => $contact_id]);
+            }
+        }
+
+        $request->merge(['contact_id' => $contact_id]);
+        $request->merge(['source_id' => $this->getLeadSourceId($request)]);
+
+        $opportunity = Opportunity::createFromRequest($request);
+
+
+        $opportunity = new OpportunityResource($opportunity);
+        try {
+            $this->emailSequenceService->triggerWelcomeEmails('Opportunity Created', 'Opportunity', $opportunity->id);
+        } catch (\Exception $e) {
+        }
+
+        return apiResponse(200, "Opportunity saved successfully", $opportunity);
+    }
+    private function getLeadSourceId($request)
+    {
+        $sourceValue = $request->source_id ?? $request->opportunity_source;
+
+        if (empty($sourceValue)) {
+            return null;
+        }
+
+        // If it's a numeric ID, check if it exists
+        if (is_numeric($sourceValue)) {
+            $source = LeadSource::find($sourceValue);
+            if ($source) {
+                return $source->id;
+            }
+        }
+
+        // Otherwise, treat as a name and find-or-create
+        $source = LeadSource::where('name', $sourceValue)->whereNull('deleted_at')->first();
+
+        if (!$source) {
+            $source = LeadSource::create([
+                'name' => $sourceValue,
+                'status' => 'active', // Assuming default status
+                'record_status' => 1,
+            ]);
+        }
+
+        return $source->id;
+    }
+    public function getPriorityList(Request $request)
+    {
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
+        $priorities = collect(PriorityEnum::cases())->map(function ($case) use ($lang) {
+            return [
+                'key'   => $case->value,
+                'label' => DynamicTranslator::auto_translate(
+                    ucfirst(strtolower(explode('-', $case->value)[1] ?? $case->value)),
+                    $lang
+                ),
+            ];
+        });
+        return apiResponse(200, 'Opportunity priorities fetched successfully.', $priorities);
     }
 }

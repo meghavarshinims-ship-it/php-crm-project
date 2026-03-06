@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from "react-i18next";
 import { FormField, FormControl, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -10,11 +10,12 @@ import { Calendar } from '@/components/ui/calendar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { ChevronDown } from 'lucide-react';
+import { AlertCircle, ChevronDown } from 'lucide-react';
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
 import { Label } from '@radix-ui/react-label';
+import { countryPhoneRules } from '@/features/employees/add/phoneRules';
 
 export const FormInput: React.FC<FormInputProps> = ({
     control,
@@ -67,7 +68,7 @@ export const FormInput: React.FC<FormInputProps> = ({
                             {...field}
                             // maxLength={50}
                             value={typeof field.value === "string" ? field.value : ""}
-                            className={`w-full ${error ? "border-destructive focus:border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
+                            className={`w-full`}
                             // onChange={(e) => {
                             //     field.onChange(e);
                             //     onChangeFn?.();
@@ -90,8 +91,9 @@ export const FormInput: React.FC<FormInputProps> = ({
                         />
                     </FormControl>
                     {(error || externalError) && (
-                        <div className="text-destructive text-xs">
-                            {error?.message || externalError}
+                        <div className='flex items-center gap-1 text-destructive'>
+                            <AlertCircle className='h-4 w-4' />
+                            <p className='text-xs'>{error?.message || externalError}</p>
                         </div>
                     )}
                 </FormItem>
@@ -106,13 +108,16 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     label,
     placeholder,
     onCountryCodeChange,
+    onIsoChange,
+    onChangeOverride,
+    onBlurOverride,
+    validatorError,
+    lastCountry,
+    validatorKey,
+    setLastCountry,
+    clearError,
     defaultCountry = 'in'
 }) => {
-    // Default country is set to 'in' by default
-    useEffect(() => {
-        // onCountryCodeChange can still be used if needed, but we remove the automatic detection
-    }, [onCountryCodeChange]);
-
     return (
         <FormField
             control={control}
@@ -124,34 +129,82 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                     <FormItem>
                         <FormLabel>{label}</FormLabel>
                         <FormControl>
-                            <PhoneInput
-                                country={defaultCountry}
-                                enableSearch
-                                inputProps={{
-                                    name,
-                                    //required: true,
-                                    placeholder,
-                                    autoFocus: false,
-                                }}
-                                inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
-                                containerClass="w-full"
-                                value={typeof value === "string" ? value : ""}
-                                onChange={(value, data) => {
-                                    // When clearing the phone number, also clear the country code
-                                    if (value === "") {
-                                        onChange("");
+                            <div className="flex flex-col gap-1 w-full relative">
+                                <PhoneInput
+                                    country={defaultCountry}
+                                    enableSearch
+                                    inputProps={{
+                                        name,
+                                        placeholder,
+                                        autoFocus: false,
+                                    }}
+                                    inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${validatorError ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                                    // inputClass={`w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none`}
+                                    containerClass={`w-full`}
+                                    value={typeof value === "string" ? value : ""}
+                                    onChange={(phoneStr, data) => {
+                                        const dialCode = (data as any)?.dialCode || "";
+                                        const isoCode = (data as any)?.countryCode || "";
+
+                                        if (lastCountry && lastCountry !== isoCode) {
+                                            if (clearError && validatorKey) {
+                                                clearError(validatorKey);
+                                            }
+                                        }
+                                        if (setLastCountry) {
+                                            setLastCountry(isoCode);
+                                        }
+
+                                        let newPhone = phoneStr;
+                                        if (isoCode) {
+                                            const rules = countryPhoneRules[isoCode.toUpperCase()];
+                                            if (rules) {
+                                                const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                                                const maxLen = dialCode.length + maxDigits;
+                                                if (phoneStr.length > maxLen) {
+                                                    newPhone = phoneStr.substring(0, maxLen);
+                                                }
+                                            }
+                                        }
+
+                                        if (newPhone !== phoneStr) {
+                                            onChange(phoneStr);
+                                            setTimeout(() => onChange(newPhone), 0);
+                                        } else {
+                                            onChange(newPhone);
+                                        }
+
+                                        if (onChangeOverride) {
+                                            if (newPhone !== phoneStr) {
+                                                onChangeOverride(phoneStr);
+                                                setTimeout(() => onChangeOverride && onChangeOverride(newPhone), 0);
+                                            } else {
+                                                onChangeOverride(newPhone);
+                                            }
+                                        }
+
                                         if (onCountryCodeChange) {
-                                            onCountryCodeChange("");
+                                            if (newPhone === "") onCountryCodeChange("");
+                                            else onCountryCodeChange(dialCode);
                                         }
-                                    } else {
-                                        onChange(value);
-                                        if (onCountryCodeChange && data && typeof data === "object") {
-                                            const dialCode = (data as any).dialCode || "";
-                                            onCountryCodeChange(dialCode);
+                                        if (onIsoChange) {
+                                            if (newPhone === "") onIsoChange("");
+                                            else onIsoChange(isoCode);
                                         }
-                                    }
-                                }}
-                            />
+                                    }}
+                                    onBlur={() => {
+                                        field.onBlur();
+                                        if (onBlurOverride) {
+                                            onBlurOverride(typeof value === "string" ? value : "");
+                                        }
+                                    }}
+                                />
+                                {validatorError && (
+                                    <p className="text-destructive text-xs mt-1">
+                                        {validatorError}
+                                    </p>
+                                )}
+                            </div>
                         </FormControl>
                     </FormItem>
                 );

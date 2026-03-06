@@ -230,7 +230,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.email.smart_assist")} />
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
-                    disabled={loading || !bodyText}
+                    disabled={loading}
                     onClick={noteId ? handleUpdateNote : handleAddNote}
                 >
                     {loading ? (
@@ -577,6 +577,24 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
     return (
         <div className="p-4 flex flex-col gap-4">
             <div>
+                <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.title")}<span className="text-red-500">*</span></p>
+                <Input
+                    placeholder={t("opportunity.tasks.placeholder_title")}
+                    value={taskReq.title}
+                    onChange={(e) => {
+                        setTaskReq({ ...taskReq, title: e.target.value })
+                        clearError("title")
+                    }}
+                    className={errors.title ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                />
+                {errors.title && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.title}
+                    </p>
+                )}
+            </div>
+            <div>
                 <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.assigned_to")}<span className="text-red-500">*</span></p>
                 <SearchableSelect
                     value={taskReq.assigned_to}
@@ -730,24 +748,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                         </Select>
                     </div>
                 </div>
-            </div>
-            <div>
-                <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.title")}<span className="text-red-500">*</span></p>
-                <Input
-                    placeholder={t("opportunity.tasks.placeholder_title")}
-                    value={taskReq.title}
-                    onChange={(e) => {
-                        setTaskReq({ ...taskReq, title: e.target.value })
-                        clearError("title")
-                    }}
-                    className={errors.title ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
-                />
-                {errors.title && (
-                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
-                        <AlertCircle className='h-4 w-4' />
-                        {errors.title}
-                    </p>
-                )}
             </div>
             <div>
                 <p className="font-medium text-sm rounded-lg translate-y-1">{t("opportunity.tasks.description")}<span className="text-red-500">*</span></p>
@@ -1026,14 +1026,14 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         setLoading(true);
         try {
             await sendMail(formData);
-            toast.success(t("software_integration.qmi.mail_dialog.email_sent_success"), { duration: 3000 });
+            toast.success(t("qmi.mail_dialog.email_sent_success"), { duration: 3000 });
             setRequestEmailObj(prev => resetObj(prev));
             setAttachedFileData([]);
             setBodyText("");
             if (textRef.current) textRef.current.textContent = "";
             refreshData();
         } catch (error) {
-            toast.error(t("software_integration.qmi.mail_dialog.email_send_failed"), { duration: 3000 });
+            toast.error(t("qmi.mail_dialog.email_send_failed"), { duration: 3000 });
             console.log(error);
         } finally {
             setLoading(false);

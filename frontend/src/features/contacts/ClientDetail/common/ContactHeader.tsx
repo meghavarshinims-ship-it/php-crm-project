@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Pencil, Loader2 } from 'lucide-react';
+import { Pencil, Loader2, X } from 'lucide-react';
 import { Tag } from '../types/ContactFormTypes';
 import ShowAllTagsDialog from '../../components/ContactTable/dialogs/ShowAllTagsDialog';
 interface ContactHeaderProps {
@@ -11,6 +11,7 @@ interface ContactHeaderProps {
     collapsedAll: boolean;
     setCollapsedAll: (value: boolean) => void;
     onProfileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    onProfileRemove?: () => void;
     isUploading?: boolean;
 }
 
@@ -26,11 +27,12 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
     collapsedAll,
     setCollapsedAll,
     onProfileUpload,
+    onProfileRemove,
     isUploading = false,
 }) => {
     const [showTagModal, setShowTagModal] = useState(false);
     return (
-        <div className="flex items-center gap-4 px-2 sm:px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
+        <div className="flex items-center gap-4 px-2 sm:px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-9 lg:w-full lg:h-20">
             <div className="relative w-12 h-12 group">
                 <Avatar className='w-12 h-12'>
                     <AvatarImage src={contact?.profile} alt={'User'} className="object-cover" />
@@ -39,9 +41,19 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
                     </AvatarFallback>
                 </Avatar>
                 <div className="absolute bottom-[-5px] right-[-5px] p-[6px] shadow-md bg-white rounded-xl flex items-center justify-center">
-                    <label htmlFor="profile-upload" className="cursor-pointer text-sm">
-                        <Pencil className='w-[18px] h-[18px] bg-transparent' />
-                    </label>
+                    {!contact?.profile ? (
+                        <label htmlFor="profile-upload" className="cursor-pointer text-sm">
+                            <Pencil className='w-[18px] h-[18px] bg-transparent' />
+                        </label>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={onProfileRemove}
+                            className="cursor-pointer text-sm"
+                        >
+                            <X className='w-[18px] h-[18px] text-red-600' />
+                        </button>
+                    )}
                 </div>
                 <input
                     type="file"

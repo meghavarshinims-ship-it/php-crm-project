@@ -29,7 +29,7 @@ import {
   Reportssidebaricon,
   PhonesidebarIcon,
   EmailMarketingsidebaricon,
-  // Helpicon,
+  Helpicon,
   QMIIcon,
   LeadConversionsidebarIcon,
   SalesmonthreportsidebarIcon,
@@ -37,7 +37,7 @@ import {
   SequencesidebarIcon,
   LostDealsReportsidebarIcon,
   DollorIcon,
-  ProductHubIcon,
+  // ProductHubIcon,
   RoutePlannerIcon,
   CustomFieldsIcon,
   AttendanceIcon,
@@ -187,16 +187,12 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: AttendanceIcon,
             permission: 'media_storage.view',
           },
-          ...(user?.email === "mohan@hexagonitsolutions.com"
-            ? [
-              {
-                title: t("menu.service_request"),
-                url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
-                icon: TicketIcon,
-                permission: 'help.bug_reporting.view',
-              },
-            ]
-            : []),
+          {
+            title: t("menu.service_request"),
+            url: `/${identifier}/service-request`,
+            icon: TicketIcon,
+            permission: 'help.bug_reporting.view',
+          },
           {
             title: t("menu.spendio"),
             url: `https://spendio.hexagon.tools/#/auto-login?token=${user?.spendio_token || ''}&email=${encodeURIComponent(user?.email || '')}&name=${encodeURIComponent(user?.name || '')}`,
@@ -225,12 +221,14 @@ export function getSidebarData(identifier: any): SidebarData {
             title: t("menu.route_planner"),
             url: `/${identifier}/route/`,
             icon: RoutePlannerIcon,
+            permission: 'route_planner.view',
           },
-          {
-            title: t("menu.products"),
-            url: `/${identifier}/products`,
-            icon: ProductHubIcon,
-          },
+          // {
+          //   title: t("menu.products"),
+          //   url: `/${identifier}/products`,
+          //   icon: ProductHubIcon,
+          //   permission: 'products.view',
+          // },
           {
             title: t("menu.sites"),
             url: `/${identifier}/Sites`,
@@ -257,12 +255,13 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: t("menu.sequence"),
                 url: `/${identifier}/sequence`,
                 icon: SequencesidebarIcon,
-                permission: 'employees.view',
+                permission: 'automation.sequence.view',
               },
               {
                 title: t("menu.emailtemplates"),
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
+                permission: 'automation.email_templates.view',
               },
               // {
               //   title: t("menu.campaign"),
@@ -285,25 +284,25 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: t("menu.leadconversion"),
                 url: `/${identifier}/lead-conversion-report`,
                 icon: LeadConversionsidebarIcon,
-                permission: 'settings.business_profile.view',
+                permission: 'reports.lead_conversion.view',
               },
               {
                 title: t("menu.salesmonthreport"),
                 url: `/${identifier}/sales-month-report`,
                 icon: SalesmonthreportsidebarIcon,
-                permission: 'settings.business_profile.view',
+                permission: 'reports.sales_month.view',
               },
               {
                 title: t("menu.lostdealsreport"),
                 url: `/${identifier}/lostDealsReport`,
                 icon: LostDealsReportsidebarIcon,
-                permission: 'settings.business_profile.view',
+                permission: 'reports.lost_deals.view',
               },
               {
                 title: t("menu.convertionreport"),
                 url: `/${identifier}/opportunity-conversion-report`,
                 icon: SalesmonthreportsidebarIcon,
-                permission: 'settings.business_profile.view',
+                permission: 'reports.opportunity_conversion.view',
               },
             ],
           },
@@ -346,6 +345,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: t("menu.phone"),
                 url: `/${identifier}/phone`,
                 icon: PhonesidebarIcon,
+                permission: 'settings.phone.view',
               },
               {
                 title: t("menu.whatsapp"),
@@ -364,27 +364,28 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: t("menu.billing"),
                 url: `/${identifier}/billingAccount`,
                 icon: DollorIcon,
-                permission: 'settings.calendar_master.view',
+                permission: 'settings.billing.view',
               },
               {
                 title: t("menu.customFields"),
                 url: `/${identifier}/custom-fields`,
                 icon: CustomFieldsIcon,
+                permission: 'settings.custom_fields.view',
               }
             ],
-          }
-          // {
-          //   title: t("menu.help"),
-          //   icon: Helpicon,
-          //   items: [
-          //     {
-          //       title: t("menu.bug"),
-          //       url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
-          //       icon: TicketIcon,
-          //       permission: 'help.bug_reporting.view',
-          //     },
-          //   ],
-          // },
+          },
+          {
+            title: t("menu.help"),
+            icon: Helpicon,
+            items: [
+              {
+                title: t("menu.bug"),
+                url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
+                icon: TicketIcon,
+                permission: 'help.bug_reporting.view',
+              },
+            ],
+          },
         ],
       },
     ],

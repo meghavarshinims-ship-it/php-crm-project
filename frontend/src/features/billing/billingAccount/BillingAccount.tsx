@@ -28,7 +28,7 @@ const BillingTableSkeleton = () => (
 )
 
 export default function BillingAccount() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState('all')
@@ -39,7 +39,8 @@ export default function BillingAccount() {
     page,
     searchQuery,
     activeTab,
-    company?.id
+    company?.id,
+    i18n.language
   )
 
   const tabs = [

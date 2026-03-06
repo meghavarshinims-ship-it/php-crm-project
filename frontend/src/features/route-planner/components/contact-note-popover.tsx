@@ -16,7 +16,7 @@ interface ContactNotePopoverProps {
 interface NoteItem {
     id: number
     note: string
-    created_at: string
+    date: string
     agent?: {
         first_name?: string
         last_name?: string
@@ -139,9 +139,9 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                                         <p className="text-black-900 dark:text-slate-300 line-clamp-2 text-[14px]">
                                             {stripHtml(noteItem.note)}
                                         </p>
-                                        <p className="text-gray-800 mt-2">
-                                            {noteItem.agent?.first_name} {noteItem.agent?.last_name}
-                                            {noteItem.created_at && format(new Date(noteItem.created_at), 'MMM dd, yyyy h:mm a')}
+                                        <p className="text-gray-800 mt-2 italic">
+                                            {noteItem.date && format(new Date(noteItem.date), 'MMM dd, yyyy | h:mm a')} -&nbsp;
+                                            {noteItem.agent?.first_name} {noteItem.agent?.last_name} 
                                         </p>
                                     </div>
                                 ))}

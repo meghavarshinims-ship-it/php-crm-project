@@ -15,6 +15,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { usePermissionStore } from '@/stores/permissionStore';
 import { avatarPalette } from './contactColumns';
 import { useTranslation } from "react-i18next";
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 export interface Employee {
@@ -40,7 +41,7 @@ export const getEmployeeColumns = ({
 
     return [
         {
-            accessorKey: 'name',
+            accessorKey: 'Employee name',
             header: () => (
                 <div className="pl-2 font-semibold w-[200px]">{t('common.name')}</div>
             ),
@@ -109,21 +110,20 @@ export const getEmployeeColumns = ({
             accessorKey: "is_active",
             header: () => (
                 <div className="font-semibold w-[100px]">
-                {t("common.status")}
+                    {t("common.status")}
                 </div>
             ),
             cell: ({ row }) => {
                 const isActive = row.original.status;
                 return (
-                <div
-                    className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${
-                    (isActive === 'Active')
-                        ? "bg-[#E3F8EA] text-[#2AAE6C]"
-                        : "bg-[#FDE9EA] text-[#ED4C5C]"
-                    }`}
-                >
-                    {(isActive === 'Active') ? t("common.active") : t("common.inactive")}
-                </div>
+                    <div
+                        className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${(isActive === 'Active')
+                            ? "bg-[#E3F8EA] text-[#2AAE6C]"
+                            : "bg-[#FDE9EA] text-[#ED4C5C]"
+                            }`}
+                    >
+                        {(isActive === 'Active') ? t("common.active") : t("common.inactive")}
+                    </div>
                 );
             },
             size: 100,
@@ -144,7 +144,7 @@ export const getEmployeeColumns = ({
                 // Check user permissions
                 const canEdit = permission.includes('employees.edit') && emp.id !== 1;
                 const canDelete = permission.includes('employees.delete') && emp.id !== 1;
-                
+
                 // const canEdit = permission.includes('employees.edit') ;
                 // const canDelete = permission.includes('employees.delete') ;
                 const hasAnyAction = canEdit || canDelete;
@@ -188,7 +188,7 @@ export const getEmployeeColumns = ({
 
                 return (
                     <div className="relative flex items-center w-full">
-                        {hasAnyAction && (
+                        {hasAnyAction ? (
                             <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                                 <PopoverTrigger asChild>
                                     <Button size="icon" variant="ghost" aria-label="Open action menu" onClick={(e) => {
@@ -265,6 +265,19 @@ export const getEmployeeColumns = ({
                                     </div>
                                 </PopoverContent>
                             </Popover>
+                        ) : (
+                            <Tooltip delayDuration={300}>
+                                <TooltipTrigger asChild>
+                                    <span tabIndex={0} className="inline-flex" onClick={(e) => e.stopPropagation()}>
+                                        <Button size="icon" variant="ghost" disabled className="pointer-events-none opacity-50">
+                                            <EllipsisVertical className="w-4 h-4" />
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{t('common.super_admin_is_not_editable')}</p>
+                                </TooltipContent>
+                            </Tooltip>
                         )}
                     </div>
                 );

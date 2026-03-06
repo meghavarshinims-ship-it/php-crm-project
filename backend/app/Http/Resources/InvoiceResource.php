@@ -67,14 +67,14 @@ class InvoiceResource extends JsonResource
             'due_date' => $this->due_date?->toISOString(),
             // 'email_sent_at' => $this->email_sent_at?->toISOString(),
             'status' => $computedStatus,
-            // 'status_display' => $statusTranslation,
+            'status_display' => $statusTranslation,
             // 'payment_method' => $this->payment_method,
             // 'payment_method_display' => $paymentMethodTranslation,
             'payment_date' => $this->payment_date
                             ? $this->payment_date->format('m/d/Y')
                             : '-',
             'tax_percentage' => (string) $this->tax_percentage,
-            'billing_frequency' => $this->$billingFrequencyTranslation,
+            'billing_frequency' => $this->billing_frequency,
             'billing_frequency_display' => $billingFrequencyTranslation,
             // 'billing_type' => $this->billing_type,
             // 'billing_type_display' => $billingTypeTranslation,
@@ -110,7 +110,7 @@ class InvoiceResource extends JsonResource
                                     ? $this->payment_date->format('m/d/Y')
                                     : '-',
                     'tax_percentage' => (string) $this->tax_percentage,
-                    'billing_frequency' => $this->$billingFrequencyTranslation,
+                    'billing_frequency' => $this->billing_frequency,
                     'billing_frequency_display' => $billingFrequencyTranslation,
                     'billing_type' => $this->billing_type,
                     'billing_type_display' => $billingTypeTranslation,

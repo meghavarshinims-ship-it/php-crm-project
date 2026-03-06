@@ -47,7 +47,7 @@ export default function AuthLayout({ children }: Props) {
       <Helmet>
         <title>{company?.company_name || "Arches CRM"}</title>
       </Helmet>
-      <div className={`flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen ${isSignup ? 'overflow-y-auto scrollbar-hide' : ''}`}>
+      <div className={`flex w-full flex-col px-6 py-6 sm:px-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen ${isSignup ? 'overflow-y-auto scrollbar-hide' : ''}`}>
         {company?.logo && <img src={company?.logo} alt="Logo" className="w-[150px] sm:w-[200px] mb-4" />}
         {children}
       </div>
@@ -60,7 +60,7 @@ export default function AuthLayout({ children }: Props) {
             ? '[@media(min-width:1250px)]:h-screen [@media(min-width:1400px)]:h-screen'
             : '[@media(min-width:1250px)]:h-screen'
           }`}
-        style={{ backgroundImage: "url('/images/login-img.png')" }}
+        style={{ backgroundImage: "url('/images/login-img.svg')" }}
       ></div>
       <div className="block [@media(min-width:1250px)]:hidden w-full h-full flex-shrink-0">
         <img

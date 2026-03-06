@@ -415,6 +415,32 @@ public function login(LoginRequest $request): JsonResponse
     /**
      * Refresh token (optional - for token rotation)
      */
+    /**
+     * Check if current session/token is valid
+     */
+    public function check(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Session inactive'
+            ], 401);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Session active',
+            'data' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'token_expires_at' => $user->currentAccessToken()->expires_at
+            ]
+        ], 200);
+    }
+
     public function refreshToken(Request $request): JsonResponse
     {
         try {

@@ -52,9 +52,9 @@ import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search';
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api';
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
-import { useOpportunitiesStore } from '@/stores/opportunitiesStore';
-// import { getUserLocation } from '@/api/Employee';
+import { useEmployeeFormValidator } from '@/features/employees/add/validators';
+import { getUserLocation } from '@/api/Employee';
+import { useRef } from 'react';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -146,11 +146,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
     const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
-    const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
-    const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const country = null;
-    const [defaultCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in');
 
     // Dynamic fields state
     const [customFields, setCustomFields] = useState<CustomField[]>([]);
@@ -267,7 +263,54 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         { value: 'other', label: t('common.other') },
     ];
 
+    const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91');
+    const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91');
+    const [phoneIsoMobile, setPhoneIsoMobile] = useState<string>('in');
+    const [phoneIsoWork, setPhoneIsoWork] = useState<string>('in');
+    const [defaultCountry, setDefaultCountry] = useState<string>('in');
+    const lastCountry = useRef<string | null>(null);
+
+    const { errors: validatorErrors, validateForm, handleChange, clearError } = useEmployeeFormValidator(
+        form.getValues().custom_fields || {},
+        (data: any | ((prev: any) => any)) => {
+            if (typeof data === 'function') {
+                const current = form.getValues().custom_fields || {};
+                const next = data(current);
+                form.setValue('custom_fields', next);
+            } else {
+                const current = form.getValues().custom_fields || {};
+                form.setValue('custom_fields', { ...current, ...data });
+            }
+        },
+        undefined,
+        phoneCountryCodeMobile,
+        phoneCountryCodeWork,
+        phoneIsoMobile,
+        phoneIsoWork
+    );
+
     // ==================== EFFECTS ====================
+
+    useEffect(() => {
+        const detectUserCountry = async () => {
+            try {
+                const data = await getUserLocation();
+                if (data?.country) {
+                    const detectedCountry = data.country.iso_code?.toLowerCase() || 'in';
+                    setDefaultCountry(detectedCountry);
+                    setPhoneIsoMobile(detectedCountry);
+                    setPhoneIsoWork(detectedCountry);
+                    if (data.country.phone_code) {
+                        setPhoneCountryCodeMobile(String(data.country.phone_code).replace('+', ''));
+                        setPhoneCountryCodeWork(String(data.country.phone_code).replace('+', ''));
+                    }
+                }
+            } catch (error) {
+                console.error('Error detecting country:', error);
+            }
+        };
+        detectUserCountry();
+    }, []);
 
     // Removed unnecessary location call
     // Detect user's country
@@ -298,7 +341,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             setProfileData({ name: fullName, profileUrl });
         }
 
-      
+
 
         // Populate custom_fields from contact data
         const customFieldsData: Record<string, any> = {};
@@ -515,15 +558,28 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const allowedTypes = ["image/jpeg", "image/png"];
+        // ✅ Allowed types
+        const allowedTypes = ['image/jpeg', 'image/png']
         if (!allowedTypes.includes(file.type)) {
-            toast.error('Only JPG or PNG files are allowed', { duration: 3000 });
-            return;
+            toast.error(t('product_list.validation.image_type') || 'Only JPG or PNG files are allowed.', {
+                duration: 3000,
+            })
+            e.target.value = ''
+            return
+        }
+
+        // ✅ Max size 2MB
+        if (file.size > 2 * 1024 * 1024) {
+            toast.error(t('bussiness_profile.logo_upload_size') || 'Image size must be under 2MB.', {
+                duration: 3000,
+            })
+            e.target.value = ''
+            return
         }
 
         const normalizedContactId = Number(contactId);
         if (!normalizedContactId) {
-            toast.error('Missing contact id, please refresh and try again', { duration: 3000 });
+            toast.error(t('contact.missing_contact_id') || 'Missing contact id, please refresh and try again', { duration: 3000 });
             return;
         }
 
@@ -532,21 +588,47 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             {
                 onSuccess: async (_) => {
                     await queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
-                    toast.success('Profile picture updated successfully', { duration: 3000 });
+                    toast.success(t('contact.profile_picture_updated_successfully') || 'Profile picture updated successfully', { duration: 3000 });
                     queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
                 },
                 onError: (error: any) => {
-                    toast.error('Failed to upload profile picture', { duration: 3000 });
+                    toast.error(t('contact.failed_to_upload_profile_picture') || 'Failed to upload profile picture', { duration: 3000 });
                     console.error("Upload failed:", error.response?.data || error.message);
                 }
             }
         );
     };
 
+    const handleProfileRemove = async () => {
+        const normalizedContactId = Number(contactId);
+        if (!normalizedContactId) {
+            toast.error(t('contact.missing_contact_id') || 'Missing contact id, please refresh and try again', { duration: 3000 });
+            return;
+        }
+
+        updateProfilePictureMutation.mutate(
+            { contactId: normalizedContactId, data: { file: null, type: "Remove" } },
+            {
+                onSuccess: async (_) => {
+                    await queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
+                    toast.success(t('contact.profile_picture_removed_successfully') || 'Profile picture removed successfully', { duration: 3000 });
+                },
+                onError: (error: any) => {
+                    toast.error(t('contact.failed_to_remove_profile_picture') || 'Failed to remove profile picture', { duration: 3000 });
+                    console.error("Removal failed:", error.response?.data || error.message);
+                }
+            }
+        );
+    };
+
     const onSubmit = async (data: ContactFormValues) => {
+        const isPhoneValid = validateForm();
+        if (!isPhoneValid) {
+            return;
+        }
         const customFieldsData = data.custom_fields || {};
 
         // Construct payload from custom_fields
@@ -646,14 +728,21 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             {
                 onSuccess: () => {
                     toast.success(
-                        `${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")} ${t('common.updated_successfully')}`,
+                        `${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details_small") : t("opportunity.add_opportunity.header_contact_details")} ${t('common.updated_successfully_small')}`,
                         { duration: 3000 }
                     );
                 },
                 onError: (error: any) => {
+                    const errorData = error.response?.data;
+                    if (errorData?.errors) {
+                        Object.entries(errorData.errors).forEach(([key, messages]) => {
+                            const message = Array.isArray(messages) ? messages[0] : (messages as string);
+                            form.setError(`custom_fields.${key}` as any, { message });
+                        });
+                    }
                     toast.error(
                         `Failed to update ${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")}: ` +
-                        (error.response?.data.message || 'Unknown error'),
+                        (errorData?.message || 'Unknown error'),
                         { duration: 3000 }
                     );
                 }
@@ -678,12 +767,22 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         // Owner field
         if (field.key === 'owner_id') {
             return (
-                <TeamMemberSearch
+                <Controller
                     key={field.id}
-                    label={<Label>{fieldLabel}</Label>}
-                    value={form.watch(fieldName as any)}
-                    onValueChange={(val) => form.setValue(fieldName as any, val)}
-                    placeholder={fieldPlaceholder}
+                    control={form.control}
+                    name={fieldName as any}
+                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} ${t("common.is_required")}` } } : {}}
+                    render={({ field: controllerField, fieldState: { error } }) => (
+                        <TeamMemberSearch
+                            label={<Label className="mb-1">{fieldLabel} {isRequired && <span className="text-red-500">*</span>}</Label>}
+                            value={controllerField.value}
+                            onValueChange={(val) => controllerField.onChange(val)}
+                            placeholder={fieldPlaceholder}
+                            errorMessage={error?.message}
+                            required={isRequired}
+                            hideLabel={false}
+                        />
+                    )}
                 />
             );
         }
@@ -691,25 +790,35 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         // Followers field
         if (field.key === 'followers') {
             return (
-                <TeamMemberMultiSelect
+                <Controller
                     key={field.id}
-                    label={<Label>{fieldLabel}</Label>}
-                    value={form.watch(fieldName as any) ?? []}
-                    onValueChange={(newValue) => {
-                        const ownerId = form.getValues("custom_fields.owner_id");
-                        const valueArray = Array.isArray(newValue) ? newValue : [];
-                        const filtered = valueArray
-                            .map((v: any) => {
-                                const num = typeof v === 'string' ? parseInt(v, 10) : Number(v);
-                                return Number.isNaN(num) ? null : num;
-                            })
-                            .filter((v): v is number => v !== null && v !== Number(ownerId));
-                        const uniqueValues = Array.from(new Set(filtered));
-                        const finalValues = uniqueValues.map(v => Number(v));
-                        form.setValue(fieldName as any, finalValues);
-                    }}
-                    placeholder={fieldPlaceholder}
-                    className="bg-white"
+                    control={form.control}
+                    name={fieldName as any}
+                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} ${t("form.validation.is_required_small")}` } } : {}}
+                    render={({ field: controllerField, fieldState: { error } }) => (
+                        <TeamMemberMultiSelect
+                            label={<Label className="mb-1">{fieldLabel} {isRequired && <span className="text-red-500">*</span>}</Label>}
+                            value={controllerField.value ?? []}
+                            onValueChange={(newValue) => {
+                                const ownerId = form.getValues("custom_fields.owner_id");
+                                const valueArray = Array.isArray(newValue) ? newValue : [];
+                                const filtered = valueArray
+                                    .map((v: any) => {
+                                        const num = typeof v === 'string' ? parseInt(v, 10) : Number(v);
+                                        return Number.isNaN(num) ? null : num;
+                                    })
+                                    .filter((v): v is number => v !== null && v !== Number(ownerId));
+                                const uniqueValues = Array.from(new Set(filtered));
+                                const finalValues = uniqueValues.map(v => Number(v));
+                                controllerField.onChange(finalValues);
+                            }}
+                            placeholder={fieldPlaceholder}
+                            className="bg-white"
+                            errorMessage={error?.message}
+                            required={isRequired}
+                            hideLabel={false}
+                        />
+                    )}
                 />
             );
         }
@@ -717,16 +826,26 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         // Tags field
         if (field.key === 'tags' || field.key === 'tag') {
             return (
-                <TagMultiSelect
+                <Controller
                     key={field.id}
-                    label={<Label>{fieldLabel}</Label>}
-                    value={form.watch(fieldName as any) ?? []}
-                    onValueChange={(val) => {
-                        const uniqueValues = Array.from(new Set(val));
-                        form.setValue(fieldName as any, uniqueValues as string[]);
-                    }}
-                    className="bg-white"
-                    placeholder={fieldPlaceholder}
+                    control={form.control}
+                    name={fieldName as any}
+                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} ${t("form.validation.is_required_small")}` } } : {}}
+                    render={({ field: controllerField, fieldState: { error } }) => (
+                        <TagMultiSelect
+                            label={<Label className="mb-1">{fieldLabel} {isRequired && <span className="text-red-500">*</span>}</Label>}
+                            value={controllerField.value ?? []}
+                            onValueChange={(val) => {
+                                const uniqueValues = Array.from(new Set(val));
+                                controllerField.onChange(uniqueValues);
+                            }}
+                            className="bg-white"
+                            placeholder={fieldPlaceholder}
+                            errorMessage={error?.message}
+                            required={isRequired}
+                            hideLabel={false}
+                        />
+                    )}
                 />
             );
         }
@@ -734,19 +853,28 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         // Source field
         if (field.key === 'source_id' || field.key === 'contactSource') {
             return (
-                <SourceSearch
+                <Controller
                     key={field.id}
-                    value={form.watch(fieldName as any) || ''}
-                    label={<Label className='font-semibold'>{fieldLabel}</Label>}
-                    onValueChange={async (value) => {
-                        form.setValue(fieldName as any, value);
-                        try {
-                            const source = await getSourcesById(Number(value));
-                            form.setValue("custom_fields.source" as any, source.name || '');
-                        } catch (error) {
-                            console.error('Failed to fetch source:', error);
-                        }
-                    }}
+                    control={form.control}
+                    name={fieldName as any}
+                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} ${t("form.validation.is_required_small")}` } } : {}}
+                    render={({ field: controllerField, fieldState: { error } }) => (
+                        <SourceSearch
+                            value={controllerField.value || ''}
+                            label={<Label className='font-semibold'>{fieldLabel}</Label>}
+                            onValueChange={async (value) => {
+                                controllerField.onChange(value);
+                                try {
+                                    const source = await getSourcesById(Number(value));
+                                    form.setValue("custom_fields.source" as any, source.name || '');
+                                } catch (error) {
+                                    // fail silently
+                                }
+                            }}
+                            errorMessage={error?.message}
+                            required={isRequired}
+                        />
+                    )}
                 />
             );
         }
@@ -873,8 +1001,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                         name={fieldName as any}
                         label={fieldLabel}
                         placeholder={fieldPlaceholder}
-                        onChangeFn={() => setVerifiedPersonalEmail(false)}
-                        externalError={verifyingPersonalEmailError}
+                        onChangeFn={() => {
+                            setVerifiedPersonalEmail(false);
+                            handleChange(field.key, form.getValues(fieldName as any));
+                        }}
+                        externalError={verifyingPersonalEmailError || validatorErrors[field.key]}
                     />
                     {verifiedPersonalEmail || form.getValues("custom_fields.is_email_verified") ? (
                         <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
@@ -913,8 +1044,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                         name={fieldName as any}
                         label={fieldLabel}
                         placeholder={fieldPlaceholder}
-                        onChangeFn={() => setVerifiedWorkEmail(false)}
-                        externalError={verifyingWorkEmailError}
+                        onChangeFn={() => {
+                            setVerifiedWorkEmail(false);
+                            handleChange(field.key, form.getValues(fieldName as any));
+                        }}
+                        externalError={verifyingWorkEmailError || validatorErrors[field.key]}
                     />
                     {verifiedWorkEmail || form.getValues("custom_fields.is_business_email_verified") ? (
                         <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
@@ -944,8 +1078,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
         // ========== STANDARD FIELD TYPES ==========
 
-        // Phone inputs
         if (inputType === 'phone') {
+            const isPersonal = field.key === 'personalNo' || field.key === 'phone_no';
+            const isWork = field.key === 'workNo' || field.key === 'office_no' || field.key === 'business_phone' || field.key === 'home_phone_no' || field.key === 'secondary_no' || field.key === 'secondary_contact_no' || field.key === 'secondaryContactNo';
+            const validatorKey = isPersonal ? 'mobile_no' : (isWork ? 'work_phone_no' : null);
+
             return (
                 <PhoneInputField
                     key={field.id}
@@ -953,10 +1090,26 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     name={fieldName as any}
                     label={fieldLabel}
                     placeholder={fieldPlaceholder}
-                    onCountryCodeChange={(code) =>
-                        form.setValue(`${fieldName}_country_code` as any, code)
-                    }
-                    defaultCountry={defaultCountry}
+                    onCountryCodeChange={(code) => {
+                        form.setValue(`${fieldName}_country_code` as any, code);
+                        if (isPersonal) setPhoneCountryCodeMobile(code);
+                        if (isWork) setPhoneCountryCodeWork(code);
+                    }}
+                    onIsoChange={(iso) => {
+                        if (isPersonal) setPhoneIsoMobile(iso);
+                        if (isWork) setPhoneIsoWork(iso);
+                    }}
+                    validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
+                    lastCountry={lastCountry.current}
+                    setLastCountry={(iso) => { lastCountry.current = iso; }}
+                    validatorKey={validatorKey || undefined}
+                    clearError={clearError}
+                    onBlurOverride={(val) => {
+                        if (validatorKey) {
+                            handleChange(validatorKey, val, fieldLabel);
+                        }
+                    }}
+                    defaultCountry={isPersonal ? phoneIsoMobile : (isWork ? phoneIsoWork : defaultCountry)}
                 />
             );
         }
@@ -1070,6 +1223,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 name={fieldName as any}
                 label={fieldLabel}
                 placeholder={fieldPlaceholder}
+                onChangeFn={() => handleChange(field.key, form.getValues(fieldName as any))}
+                externalError={validatorErrors[field.key]}
             />
         );
     };
@@ -1093,12 +1248,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <div className='flex items-center justify-between'>
                 <p className='px-2 sm:px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
-                <AddOpportunityDialog
+                {/* <AddOpportunityDialog
                     open={isAddDialogOpen}
                     onOpenChange={setIsAddDialogOpen}
                     pipeline={pipelineData.find((pipeline: any) => pipeline.id == selectedPipeline)}
                     isFromContact={true}
-                />
+                    hideBtn={false}
+                /> */}
             </div>
 
             {/* Contact Header */}
@@ -1108,11 +1264,12 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 collapsedAll={collapsedAll}
                 setCollapsedAll={setCollapsedAll}
                 onProfileUpload={handleProfileUpload}
+                onProfileRemove={handleProfileRemove}
                 isUploading={updateProfilePictureMutation.isPending}
             />
 
             {/* Icons Row */}
-            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full justify-between text-gray-600 flex-shrink-0 px-2 bg-white border-b">
+            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-9 lg:w-full justify-between text-gray-600 flex-shrink-0 px-2 bg-white border-b">
                 <IconsRow setActiveTab={setActiveTab} setOpenShowAllTags={setOpenShowAllTags} />
             </div>
 

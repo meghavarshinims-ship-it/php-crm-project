@@ -184,6 +184,13 @@ class PermissionsSeeder extends Seeder
             ['name' => 'opportunities.view', 'display_name' => 'View Opportunities', 'module' => 'opportunities', 'action' => 'view'],
             ['name' => 'opportunities.delete', 'display_name' => 'Delete Opportunities', 'module' => 'opportunities', 'action' => 'delete'],
 
+            //pipeline
+            ['name' => 'pipeline.access', 'display_name' => 'Pipeline', 'module' => 'pipeline', 'action' => 'access'],
+            ['name' => 'pipeline.add', 'display_name' => 'Create Pipeline', 'module' => 'pipeline', 'action' => 'add'],
+            ['name' => 'pipeline.edit', 'display_name' => 'Edit Pipeline', 'module' => 'pipeline', 'action' => 'edit'],
+            ['name' => 'pipeline.view', 'display_name' => 'View Pipeline', 'module' => 'pipeline', 'action' => 'view'],
+            ['name' => 'pipeline.delete', 'display_name' => 'Delete Pipeline', 'module' => 'pipeline', 'action' => 'delete'],
+
             //calendar
             ['name' => 'calendar.access', 'display_name' => 'Calendar', 'module' => 'calendar', 'action' => 'access'],
             ['name' => 'calendar.add', 'display_name' => 'Create Calendar', 'module' => 'calendar', 'action' => 'add'],
@@ -308,6 +315,13 @@ class PermissionsSeeder extends Seeder
             ['name' => 'settings.billing.view', 'display_name' => 'View Billing Setting', 'module' => 'settings.billing', 'action' => 'view'],
             ['name' => 'settings.billing.delete', 'display_name' => 'Delete Billing Setting', 'module' => 'settings.billing', 'action' => 'delete'],
 
+            // Custom Fields (Settings)
+            ['name' => 'settings.custom_fields.access', 'display_name' => 'Custom Fields', 'module' => 'settings.custom_fields', 'action' => 'access'],
+            ['name' => 'settings.custom_fields.add', 'display_name' => 'Create Custom Field', 'module' => 'settings.custom_fields', 'action' => 'add'],
+            ['name' => 'settings.custom_fields.edit', 'display_name' => 'Edit Custom Field', 'module' => 'settings.custom_fields', 'action' => 'edit'],
+            ['name' => 'settings.custom_fields.view', 'display_name' => 'View Custom Fields', 'module' => 'settings.custom_fields', 'action' => 'view'],
+            ['name' => 'settings.custom_fields.delete', 'display_name' => 'Delete Custom Field', 'module' => 'settings.custom_fields', 'action' => 'delete'],
+
 
             ['name' => 'automation.sequence.access', 'display_name' => 'Sequence', 'module' => 'automation.sequence', 'action' => 'access'],
             ['name' => 'automation.sequence.add', 'display_name' => 'Create Sequence', 'module' => 'automation.sequence', 'action' => 'add'],
@@ -333,11 +347,15 @@ class PermissionsSeeder extends Seeder
             ['name' => 'reports.opportunity_conversion.access', 'display_name' => 'Contact to Opportunity Conversion Report', 'module' => 'reports.opportunity_conversion', 'action' => 'access'],
             ['name' => 'reports.opportunity_conversion.view', 'display_name' => 'Contact to Opportunity Conversion Report View', 'module' => 'reports.opportunity_conversion', 'action' => 'view'],
 
-            ['name' => 'products.access', 'display_name' => 'Products', 'module' => 'products', 'action' => 'access'],
-            ['name' => 'products.add', 'display_name' => 'Create Product', 'module' => 'products', 'action' => 'add'],
-            ['name' => 'products.edit', 'display_name' => 'Edit Product', 'module' => 'products', 'action' => 'edit'],
-            ['name' => 'products.view', 'display_name' => 'View Product', 'module' => 'products', 'action' => 'view'],
-            ['name' => 'products.delete', 'display_name' => 'Delete Product', 'module' => 'products', 'action' => 'delete'],           
+            // ['name' => 'products.access', 'display_name' => 'Products', 'module' => 'products', 'action' => 'access'],
+            // ['name' => 'products.add', 'display_name' => 'Create Product', 'module' => 'products', 'action' => 'add'],
+            // ['name' => 'products.edit', 'display_name' => 'Edit Product', 'module' => 'products', 'action' => 'edit'],
+            // ['name' => 'products.view', 'display_name' => 'View Product', 'module' => 'products', 'action' => 'view'],
+            // ['name' => 'products.delete', 'display_name' => 'Delete Product', 'module' => 'products', 'action' => 'delete'],           
+
+            // Route Planner
+            ['name' => 'route_planner.access', 'display_name' => 'Route Planner', 'module' => 'route_planner', 'action' => 'access'],
+            ['name' => 'route_planner.view', 'display_name' => 'View Route Planner', 'module' => 'route_planner', 'action' => 'view'],
 
             ['name' => 'sites.access', 'display_name' => 'Sites', 'module' => 'sites', 'action' => 'access'],
             ['name' => 'sites.add', 'display_name' => 'Create Sites', 'module' => 'sites', 'action' => 'add'],

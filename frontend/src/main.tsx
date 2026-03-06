@@ -73,12 +73,15 @@ const queryClient = new QueryClient({
   }),
 })
 
+import NotFoundError from '@/features/errors/not-found-error'
+
 // Create a new router instance
 const router = createRouter({
   routeTree,
   context: { queryClient },
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 0,
+  defaultNotFoundComponent: NotFoundError,
 })
 
 // Register the router instance for type safety

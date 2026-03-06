@@ -526,23 +526,27 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 });
             }
 
-            await addNotes(formData);
-            await queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'notes' &&
-                    query.queryKey[2] === normalizedContactId
-            });
+            if (note.length < 1) {
+                toast.error(t('common.please_enter_your_note'), { duration: 3000 });
+            } else {
+                await addNotes(formData);
+                await queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'notes' &&
+                        query.queryKey[2] === normalizedContactId
+                });
 
-            await queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'activities' &&
-                    query.queryKey[2] === normalizedContactId
-            });
-            toast.success(t('common.note_added_successfully'), { duration: 3000 });
-            clearForm();
-            onClose?.();
+                await queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'activities' &&
+                        query.queryKey[2] === normalizedContactId
+                });
+                toast.success(t('common.note_added_successfully'), { duration: 3000 });
+                clearForm();
+                onClose?.();
+            }
         } catch (error) {
             toast.error("Failed to add note", { duration: 3000 });
         } finally {
@@ -582,24 +586,28 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 });
             }
 
-            await axios.post(`/notes/${noteId}`, formData);
-            await queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'notes' &&
-                    query.queryKey[2] === normalizedContactId
-            });
+            if (note.length < 1) {
+                toast.error(t('common.please_enter_your_note'), { duration: 3000 });
+            } else {
+                await axios.post(`/notes/${noteId}`, formData);
+                await queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'notes' &&
+                        query.queryKey[2] === normalizedContactId
+                });
 
-            await queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'activities' &&
-                    query.queryKey[2] === normalizedContactId
-            });
-            toast.success(t('common.note_updated_successfully'), { duration: 3000 });
+                await queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'activities' &&
+                        query.queryKey[2] === normalizedContactId
+                });
+                toast.success(t('common.note_updated_successfully'), { duration: 3000 });
 
-            clearForm();
-            onClose?.();
+                clearForm();
+                onClose?.();
+            }
         } catch (error) {
             toast.error("Failed to update note", { duration: 3000 });
         } finally {
@@ -676,7 +684,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
 
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
-                    disabled={loading || !bodyText}
+                    //disabled={loading || !bodyText}
                     onClick={noteId ? handleUpdateNote : handleAddNote}
                 >
                     {loading ? (
@@ -717,15 +725,21 @@ export function TaskDatePicker({
     taskReq,
     setTaskReq,
     error,
-    onValid
+    onValid,
+    setPopOpen
 }: {
     taskReq: any
     setTaskReq: any
     error?: string
     onValid?: () => void
+    setPopOpen?: (open: boolean) => void
 }) {
     const today = new Date()
     const [open, setOpen] = useState(false)
+
+    useEffect(() => {
+        setPopOpen?.(open)
+    }, [open])
 
     const initialDate = taskReq.start_date ? new Date(taskReq.start_date) : undefined
 
@@ -749,7 +763,8 @@ export function TaskDatePicker({
         ? format(date, "MM/dd/yyyy")
         : t("contact.details.task_tab.start_date")
 
-    const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
+    //const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
+    const years = Array.from({ length: 11 }, (_, i) => today.getFullYear() + i)
     const months = [
         "january", "february", "march", "april", "may", "june",
         "july", "august", "september", "october", "november", "december"
@@ -792,96 +807,100 @@ export function TaskDatePicker({
     }
 
     return (
-        <div className="flex items-center gap-4 w-full sm:w-1/2">
-            <div className="w-full">
-                <p className="mb-2 font-medium text-sm">
-                    {t("contact.details.task_tab.date")}
-                    <span className="text-red-500">*</span>
-                </p>
+        <div className="w-full flex-1">
+            <p className="mb-2 font-medium text-sm">
+                {t("contact.details.task_tab.date")}
+                <span className="text-red-500">*</span>
+            </p>
 
-                <Popover open={open} onOpenChange={setOpen}>
-                    <PopoverTrigger asChild>
-                        <div className="relative w-full">
-                            <Input
-                                value={formattedDate}
-                                readOnly
-                                onClick={() => setOpen(true)}
-                                className={`w-full cursor-pointer pr-10 text-xs text-gray-600
-                                    ${error ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
-                                `}
-                            />
-                            <CalendarIcon
-                                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 cursor-pointer"
-                                onClick={() => setOpen(true)}
-                            />
-                        </div>
-                    </PopoverTrigger>
-
-                    <PopoverContent className="w-auto p-2" align="start">
-                        {/* YEAR & MONTH DROPDOWN */}
-                        <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-[285px]">
-                            {/* Year Select */}
-                            <Select
-                                value={currentMonth.getFullYear().toString()}
-                                onValueChange={(value) => {
-                                    const newYear = parseInt(value)
-                                    const newDate = new Date(newYear, currentMonth.getMonth(), 1)
-                                    setCurrentMonth(newDate)
-                                }}
-                            >
-                                <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px]">
-                                    <SelectValue />
-                                </SelectTrigger>
-
-                                {/* Removed scroll arrows */}
-                                <SelectContent
-                                    className="z-[1051] max-h-[360px]"
-                                >
-                                    {years.map((year) => (
-                                        <SelectItem key={year} value={year.toString()}>
-                                            {year}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-
-                            {/* Month Select */}
-                            <Select
-                                value={currentMonth.getMonth().toString()}
-                                onValueChange={(value) => {
-                                    const newMonth = parseInt(value)
-                                    const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
-                                    setCurrentMonth(newDate)
-                                }}
-                            >
-                                <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px]">
-                                    <SelectValue />
-                                </SelectTrigger>
-
-                                <SelectContent className="z-[1051]">
-                                    {months.map((month, index) => (
-                                        <SelectItem key={month} value={index.toString()}>
-                                            {month}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <Calendar
-                            mode="single"
-                            selected={date}
-                            onSelect={handleSelect}
-                            disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
-                            month={currentMonth}
-                            onMonthChange={handleMonthChangeFromCalendar}
-                            modifiersClassNames={{
-                                today: "bg-[#444ce7] text-white rounded-md hover:!bg-blue-600"
-                            }}
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <div className="relative w-full">
+                        <Input
+                            value={formattedDate}
+                            readOnly
+                            onClick={() => setOpen(true)}
+                            className={`w-full cursor-pointer pr-10 text-xs text-gray-600
+                                ${error ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}
+                            `}
                         />
-                    </PopoverContent>
-                </Popover>
-            </div>
+                        <CalendarIcon
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 cursor-pointer"
+                            onClick={() => setOpen(true)}
+                        />
+                    </div>
+                </PopoverTrigger>
+
+                <PopoverContent className="w-auto p-2" align="start">
+                    {/* YEAR & MONTH DROPDOWN */}
+                    <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-[285px]">
+                        {/* Year Select */}
+                        <Select
+                            value={currentMonth.getFullYear().toString()}
+                            onValueChange={(value) => {
+                                const newYear = parseInt(value)
+                                const newDate = new Date(newYear, currentMonth.getMonth(), 1)
+                                setCurrentMonth(newDate)
+                            }}
+                        >
+                            <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px]">
+                                <SelectValue />
+                            </SelectTrigger>
+
+                            {/* Removed scroll arrows */}
+                            <SelectContent
+                                className="z-[1051] max-h-[360px]"
+                            >
+                                {years.map((year) => (
+                                    <SelectItem key={year} value={year.toString()}>
+                                        {year}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+                        {/* Month Select */}
+                        <Select
+                            value={currentMonth.getMonth().toString()}
+                            onValueChange={(value) => {
+                                const newMonth = parseInt(value)
+                                const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
+                                setCurrentMonth(newDate)
+                            }}
+                        >
+                            <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px]">
+                                <SelectValue />
+                            </SelectTrigger>
+
+                            <SelectContent className="z-[1051]">
+                                {months.map((month, index) => (
+                                    <SelectItem key={month} value={index.toString()}>
+                                        {month}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={handleSelect}
+                        disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
+                        month={currentMonth}
+                        onMonthChange={handleMonthChangeFromCalendar}
+                        modifiersClassNames={{
+                            today: "bg-[#444ce7] text-white rounded-md hover:!bg-blue-600"
+                        }}
+                    />
+                </PopoverContent>
+            </Popover>
+            {error && (
+                <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                    <AlertCircle className="h-4 w-4" />
+                    {error}
+                </p>
+            )}
         </div>
     )
 }
@@ -892,6 +911,7 @@ type TimePickerProps = {
     disabled?: boolean
     startTimeForValidation?: string
     error?: string
+    setPopOpen?: (open: boolean) => void
 }
 
 export function TimePicker({
@@ -901,8 +921,13 @@ export function TimePicker({
     disabled,
     startTimeForValidation,
     error,
+    setPopOpen,
 }: TimePickerProps) {
     const [open, setOpen] = useState(false)
+
+    useEffect(() => {
+        setPopOpen?.(open)
+    }, [open])
     const [selectedHour, setSelectedHour] = useState("00")
     const [selectedMinute, setSelectedMinute] = useState("00")
     const popoverRef = useRef<HTMLDivElement>(null)
@@ -911,7 +936,8 @@ export function TimePicker({
     const { t } = useTranslation()
     // Close popover when clicking outside
     useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
+        //function handleClickOutside(event: MouseEvent) {
+        function handleClickOutside(event: PointerEvent) {
             if (
                 popoverRef.current &&
                 buttonRef.current &&
@@ -923,8 +949,10 @@ export function TimePicker({
         }
 
         if (open) {
-            document.addEventListener('mousedown', handleClickOutside)
-            return () => document.removeEventListener('mousedown', handleClickOutside)
+            //document.addEventListener('mousedown', handleClickOutside)
+            //return () => document.removeEventListener('mousedown', handleClickOutside)
+            document.addEventListener('pointerdown', handleClickOutside, true)
+            return () => document.removeEventListener('pointerdown', handleClickOutside, true)
         }
     }, [open])
 
@@ -1000,7 +1028,7 @@ export function TimePicker({
 
 
     return (
-        <div className="w-full sm:w-1/2 relative">
+        <div className="w-full flex-1 relative">
             <p className="mb-2 font-medium text-sm rounded-lg">
                 {label}<span className="text-red-500">*</span>
             </p>
@@ -1142,6 +1170,8 @@ const TaskModel = ({
     })
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
+    const [popOpen, setPopOpen] = useState(false)
+    const [assignedToOpen, setAssignedToOpen] = useState(false)
     const [attachedFileData, setAttachedFileData] = useState([])
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
     const queryClient = useQueryClient()
@@ -1248,11 +1278,14 @@ const TaskModel = ({
         if (!taskReq.start_date) newErrors.start_date = 'Please select date'
         if (!taskReq.title.trim()) newErrors.title = 'Please enter title'
         if (!textRef.current?.textContent?.trim()) newErrors.description = 'Please enter description'
+        if (!taskReq.slot.start_time) newErrors.start_time = 'Please select start time'
+        if (!taskReq.slot.end_time) newErrors.end_time = 'Please select end time'
+
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors)
             return
         }
-        
+
         const startTime = extractTime(taskReq.slot.start_time);
         const endTime = extractTime(taskReq.slot.end_time);
         if (startTime && endTime) {
@@ -1476,7 +1509,26 @@ const TaskModel = ({
     }
 
     return (
-        <div className="pt-0 pb-0 flex flex-col gap-4">
+        <div className={`pt-0 pb-0 flex flex-col gap-4 ${popOpen ? "overflow-hidden" : "overflow-y-auto"} max-h-[65vh] mb-0 px-1 pt-1`}>
+            <div>
+                <p className="font-semibold text-sm rounded-lg mb-1">{t("contact.details.task_tab.title")} <span className="text-red-500">*</span></p>
+                <Input
+                    placeholder={t("contact.details.task_tab.enter_title")}
+                    value={taskReq.title}
+                    onChange={(e) => {
+                        const value = e.target.value
+                        setTaskReq(prev => ({ ...prev, title: value }))
+                        setFieldError('title', value.trim() ? undefined : 'Please enter title')
+                    }}
+                    className={`w-full ${errors.title ? "border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
+                />
+                {errors.title && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.title}
+                    </p>
+                )}
+            </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg mb-1">{t("contact.details.task_tab.assigned_to")} <span className="text-red-500">*</span></p>
                 <SearchableSelect
@@ -1496,6 +1548,11 @@ const TaskModel = ({
                         setTeamMemberSearch(value)
                         return []
                     }}
+                    open={assignedToOpen}
+                    onOpenChange={(val) => {
+                        setAssignedToOpen(val)
+                        setPopOpen(val)
+                    }}
                     searchResults={
                         teamMembersResponse?.data?.map((el) => ({
                             label: `${el.first_name ?? ""} ${el.last_name ?? ""}`.trim(),
@@ -1512,12 +1569,13 @@ const TaskModel = ({
                     </p>
                 )}
             </div>
-            <div className="flex flex-col w-full gap-2 sm:flex-row sm:items-center">
-                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} error={errors.start_date} onValid={() => setFieldError('start_date')}/>
+            <div className="flex flex-col w-full gap-2 sm:flex-row sm:items-start">
+                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} error={errors.start_date} onValid={() => setFieldError('start_date')} setPopOpen={setPopOpen} />
                 <TimePicker
                     label={t("contact.details.task_tab.start_time")}
                     value={taskReq.slot.start_time}
                     error={errors.start_time}
+                    setPopOpen={setPopOpen}
                     onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
@@ -1532,13 +1590,15 @@ const TaskModel = ({
                         setFieldError('start_time')
                         setFieldError('end_time')
                     }}
-                    
+
 
                 />
 
                 <TimePicker
                     label={t("contact.details.task_tab.end_time")}
                     value={taskReq.slot.end_time}
+                    error={errors.end_time}
+                    setPopOpen={setPopOpen}
                     // onChange={(time) =>
                     //     setTaskReq(prev => ({
                     //         ...prev,
@@ -1596,25 +1656,6 @@ const TaskModel = ({
                         </Select>
                     </div>
                 </div>
-            </div>
-            <div>
-                <p className="font-semibold text-sm rounded-lg mb-1">{t("contact.details.task_tab.title")} <span className="text-red-500">*</span></p>
-                <Input
-                    placeholder={t("contact.details.task_tab.enter_title")}
-                    value={taskReq.title}
-                    onChange={(e) => {
-                        const value = e.target.value
-                        setTaskReq(prev => ({ ...prev, title: value }))
-                        setFieldError('title', value.trim() ? undefined : 'Please enter title')
-                    }}
-                    className={`w-full ${errors.title ? "border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
-                />
-                {errors.title && (
-                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
-                        <AlertCircle className='h-4 w-4' />
-                        {errors.title}
-                    </p>
-                )}
             </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg mb-1">{t("contact.details.task_tab.description")} <span className="text-red-500">*</span></p>
