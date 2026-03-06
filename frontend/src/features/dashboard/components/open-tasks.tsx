@@ -1,235 +1,274 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "@tanstack/react-router";
-import { Download } from 'lucide-react';
-
-import { getTasks } from '@/api/Dashboard';
-import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
-import showEmptyIconTask from "@/assets/dashboard_emptytask.svg"
+import { Calendar, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
+
+import { getTasks } from "@/api/Dashboard";
+import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
+import showEmptyIconTask from "@/assets/dashboard_emptytask.svg";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { DataTableNewPagination } from "@/features/contacts/components/ContactTable/TableToolbar/DataTableNewPagination";
+import { getTaskStatusClass, getTaskPriorityClass } from "@/lib/task-badge-utils";
 
-function OpenTasksSkeleton() {
-  const { t } = useTranslation();
-  return (
-    <div className="min-w-[550px] border-y border-gray-200 overflow-hidden bg-white">
-      <Table className="border-collapse overflow-hidden">
-        <TableHeader className="overflow-hidden">
-          <TableRow className="border-b border-gray-200 hover:bg-transparent">
-            <TableHead className="font-semibold text-[#1f2937] w-[35%] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.subject")}</TableHead>
-            <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.dueDate")}</TableHead>
-            <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("common.status")}</TableHead>
-            <TableHead className="font-semibold text-[#1f2937] py-4 px-3">{t("common.priority")}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody className="divide-y overflow-hidden">
-          {[...Array(3)].map((_, row) => (
-            <TableRow key={row} className="border-b border-gray-200 last:border-0 hover:bg-transparent transition-colors">
-              <TableCell className="py-4 px-3 border-r border-gray-100">
-                <Skeleton className="h-4 w-40 bg-gray-200 rounded" />
-              </TableCell>
-              <TableCell className="py-4 px-3 border-r border-gray-100">
-                <Skeleton className="h-4 w-24 bg-gray-200 rounded" />
-              </TableCell>
-              <TableCell className="py-4 px-3 border-r border-gray-100">
-                <Skeleton className="h-4 w-20 bg-gray-200 rounded" />
-              </TableCell>
-              <TableCell className="py-4 px-3">
-                <Skeleton className="h-4 w-20 bg-gray-200 rounded" />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
-
-type TaskItem = {
+interface TaskItem {
   id: number;
   contactId?: number | null;
   title: string;
   description: string;
   date: string;
-  status?: string;
-  priority?: string;
-  attachments?: any[];
-};
-
-interface OpenTasksProps {
-  filter?: string;
+  status: string;
+  priority: string;
+  assignee?: {
+    name: string;
+    avatar?: string;
+  };
 }
 
-export function OpenTasks({ filter }: OpenTasksProps) {
+const TASKS_PER_PAGE = 5;
+
+function OpenTasksSkeleton() {
+  return (
+    <div className="divide-y divide-gray-100">
+      {[...Array(4)].map((_, i) => (
+        <div key={i} className="flex items-center justify-between py-3">
+          <div className="flex flex-col gap-2 w-full">
+            <Skeleton className="h-4 w-1/2 bg-gray-100" />
+            <div className="flex items-center gap-4">
+              <Skeleton className="h-3 w-24 bg-gray-100 rounded" />
+              <Skeleton className="h-3 w-32 bg-gray-100 rounded" />
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Skeleton className="h-6 w-20 rounded-md bg-gray-100" />
+            <Skeleton className="h-6 w-16 rounded-md bg-gray-100" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function OpenTasks() {
   const { t, i18n } = useTranslation();
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const { identifier } = useParams({ strict: false });
+  const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [totalTasks, setTotalTasks] = useState(0);
+  const [lastPage, setLastPage] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [taskFilter, setTaskFilter] = useState("today");
+
+  // Pagination state compatible with DataTableNewPagination
+  const [offset, setOffset] = useState(0);
+  const [cursor, setCursor] = useState<string | null>(null);
+
+  // Derive current page from offset
+  const currentPage = Math.floor(offset / TASKS_PER_PAGE) + 1;
+
+  const fetchTasks = async (page: number, filter: string) => {
+    setIsLoading(true);
+    try {
+      const apiFilter = filter === "all" ? undefined : filter;
+      const res = await getTasks(i18n.language, apiFilter, page, TASKS_PER_PAGE);
+
+      const rawData = res.open_tasks || res.data || [];
+      const formatted = rawData.map((task: any) => ({
+        id: task.id,
+        contactId: task.contact_id ?? null,
+        title: task.title ?? "",
+        description: task.description ?? "",
+        date: task?.formatted_due_date || task?.formatted_created_at || "",
+        status: task?.status ?? "Upcoming",
+        priority: task?.priority ?? "Medium",
+        assignee: {
+          name: task.agent
+            ? `${task.agent.first_name || ""} ${task.agent.last_name || ""}`.trim()
+            : "Unassigned",
+          avatar: task.agent?.profile || "",
+        },
+      }));
+
+      setTasks(formatted);
+      const lp = res.meta?.last_page || Math.ceil((res.total || 0) / TASKS_PER_PAGE) || 1;
+      const total = res.meta?.total ?? res.total ?? 0;
+      setLastPage(lp);
+      setTotalTasks(total);
+    } catch (error) {
+      console.error("Failed to fetch tasks", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
+    fetchTasks(currentPage, taskFilter);
+  }, [offset, taskFilter, i18n.language]);
 
-    async function fetchTasks() {
-      try {
-        setLoading(true);
-        const data = await getTasks(i18n.language, filter); // pass language and filter
+  const handleFilterChange = (val: string) => {
+    setTaskFilter(val);
+    setOffset(0);
+    setCursor(null);
+  };
 
-        const formatted: TaskItem[] = data.open_tasks.map((task: any) => ({
-          id: task.id,
-          contactId: task.contact_id ?? null,
-          title: task.title ?? "",
-          description: task.description ?? "",
-          date: task?.formatted_created_at ?? "",
-          status: task?.status ?? "In Progress",
-          priority: task?.priority ?? "medium",
-          attachments: task?.attachments ?? [],
-        }));
+  const getStatusBadge = (status: string) => getTaskStatusClass(status);
+  const getPriorityBadge = (priority: string) => getTaskPriorityClass(priority);
 
-        setTasks(formatted);
-      } catch (error) {
-        console.error('Failed to fetch tasks', error)
-      } finally {
-        setLoading(false);
-      }
-    }
+  const getStatusLabel = (status: string) => {
+    const statusLabelMap: Record<string, string> = {
+      todo: t('common.to_do', 'To Do'),
+      in_progress: t('common.inprogress', 'In Progress'),
+      done: t('common.done', 'Completed'),
+      upcoming: t('common.upcoming', 'Upcoming'),
+      overdue: t('common.overdue', 'Overdue'),
+    };
+    return statusLabelMap[status] ?? status;
+  };
 
-    fetchTasks()
+  // useReactTable is required by DataTableNewPagination
+  const table = useReactTable({
+    data: tasks,
+    columns: [],
+    getCoreRowModel: getCoreRowModel(),
+    manualPagination: true,
+  });
 
-  }, [i18n.language, filter]);
-
-
-  const handleDownload = (e: React.MouseEvent, url: string, name: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name || 'attachment';
-    link.target = "_blank";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const paginationMeta = {
+    per_page: TASKS_PER_PAGE,
+    total: totalTasks,
+    last_page: lastPage,
+    next_cursor: null,
+    prev_cursor: null,
   };
 
   return (
-    <div className="flex flex-col w-full overflow-x-auto overflow-y-auto min-h-[250px] max-h-[400px] pr-2 2xl:max-h-[500px]">
+    <Card className="shadow-sm border border-gray-100 rounded-2xl bg-white h-full px-4 sm:px-6 flex flex-col gap-0">
+      {/* Header */}
+      <CardHeader className="px-0 py-3 border-b-0 flex flex-row items-center justify-between space-y-0">
+        <CardTitle className="text-[#64748B] text-lg font-medium">Tasks</CardTitle>
+        <Select value={taskFilter} onValueChange={handleFilterChange}>
+          <SelectTrigger className="w-[120px] data-[size=default]:h-[28px] text-xs">
+            <SelectValue placeholder="Select" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="today" className="text-xs">{t("dashboard.today")}</SelectItem>
+            <SelectItem value="overdue" className="text-xs">{t("dashboard.overdue")}</SelectItem>
+            <SelectItem value="upcoming" className="text-xs">{t("dashboard.upcoming")}</SelectItem>
+          </SelectContent>
+        </Select>
+      </CardHeader>
 
-      {loading ? (
-        <OpenTasksSkeleton />
-      ) : tasks?.length === 0 ? (
-        <EmptyCardState
-          imageSrc={showEmptyIconTask}
-          title={t("dashboard.noTasksFound")}
-        />
-      ) : (
-
-        <div className="min-w-[550px] border-y border-gray-200 overflow-hidden bg-white">
-          <Table className="border-collapse overflow-hidden">
-            <TableHeader className="overflow-hidden">
-              <TableRow className="border-b border-gray-200 hover:bg-transparent">
-                <TableHead className="font-semibold text-[#1f2937] w-[35%] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.subject")}</TableHead>
-                <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("dashboard.openTasksTable.dueDate")}</TableHead>
-                <TableHead className="font-semibold text-[#1f2937] py-4 px-3 border-r border-gray-100">{t("common.status")}</TableHead>
-                <TableHead className="font-semibold text-[#1f2937] py-4 px-3">{t("common.priority")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody className="overflow-hidden">
-              {tasks.map((task, index) => {
-                // Determine status text
-                const rawStatus = task.status;
-                let displayStatus = t('common.inprogress');
-                if (rawStatus === 'done' || rawStatus === 'Completed') {
-                  displayStatus = t('common.done');
-                } else if (rawStatus === 'todo' || rawStatus === 'On Hold' || rawStatus === 'Not Started') {
-                  displayStatus = rawStatus === 'todo' ? t('common.to_do') : (rawStatus === 'Not Started' ? t('common.not_started') : t('common.on_hold'));
-                } else if (rawStatus === 'in_progress' || rawStatus === 'In Progress') {
-                  displayStatus = t('common.inprogress');
-                }
-
-                // Determine priority text
-                const priority = (task.priority || 'medium').toLowerCase();
-                let displayPriority = t('common.medium');
-                if (priority === 'low') {
-                  displayPriority = t('common.low');
-                } else if (priority === 'high') {
-                  displayPriority = t('common.high');
-                }
-
-                // Determine date color
-                const isToday = task.date === t("dashboard.today");
-                const dateColor = isToday ? 'text-destructive' : 'text-[#334155]';
-
-                return (
-                  <TableRow
-                    key={task.id ?? index}
-                    className="border-b border-gray-200 last:border-0 hover:bg-gray-50/30 transition-colors"
-                  >
-                    <TableCell className="py-4 px-3 border-r border-gray-100">
-                      <div className="flex flex-col gap-1">
-                        {task.contactId && identifier ? (
-                          <Link
-                            to={`/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` as any}
-                            className="text-[14px] font-medium text-[#2563EB] hover:underline block truncate max-w-[195px]"
-                          >
-                            {task.title}
-                          </Link>
-                        ) : (
-                          <span className="text-[14px] font-medium text-[#2563EB] block truncate max-w-[195px]">
-                            {task.title}
-                          </span>
-                        )}
-                        {task.attachments && task.attachments.length > 0 && (
-                          <div className="flex flex-wrap gap-2 mt-1">
-                            {task.attachments.slice(0, 2).map((file: any, i: number) => (
-                              <button
-                                key={i}
-                                onClick={(e) => handleDownload(e, file.url, file.name)}
-                                title={file.name}
-                                className="flex items-center gap-1 text-[10px] text-gray-500 hover:text-blue-500 bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100 transition-colors"
-                              >
-                                <Download className="w-2.5 h-2.5" />
-                                <span className="truncate max-w-[80px]">{file.name}</span>
-                              </button>
-                            ))}
-                            {task.attachments.length > 2 && (
-                              <span className="text-[10px] text-gray-400 mt-0.5">+{task.attachments.length - 2}</span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </TableCell>
-
-                    <TableCell className="py-4 px-3 border-r border-gray-100">
-                      <div className={`text-[14px] ${dateColor}`}>
+      {/* Task List */}
+      <CardContent className="px-0 pt-0 pb-2 flex-1 overflow-y-auto">
+        {isLoading ? (
+          <OpenTasksSkeleton />
+        ) : tasks.length === 0 ? (
+          <div className="flex items-center justify-center">
+            <EmptyCardState
+              imageSrc={showEmptyIconTask}
+              title={t("dashboard.noTasksFound")}
+            />
+          </div>
+        ) : (
+          <div className="divide-y divide-gray-300">
+            {tasks.map((task) => (
+              <div
+                key={task.id}
+                className="py-2 flex items-center justify-between gap-3"
+              >
+                {/* Left: Title + Meta */}
+                <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                  <h3 className="text-[13px] font-semibold text-[#1e293b] leading-snug truncate">
+                    {task.contactId && identifier ? (
+                      <Link
+                        to={`/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` as any}
+                        className="hover:text-[#444CE7] transition-colors"
+                      >
+                        {task.title}
+                      </Link>
+                    ) : (
+                      task.title
+                    )}
+                  </h3>
+                  <div className="flex items-center gap-4 flex-wrap">
+                    {/* Assignee */}
+                    <div className="flex items-center gap-1.5">
+                      <Avatar className="h-8 w-8 border border-gray-100">
+                        <AvatarImage src={task.assignee?.avatar} alt={task.assignee?.name} />
+                        <AvatarFallback className="bg-gray-100 text-[#64748B] text-[9px] font-bold uppercase">
+                          {task.assignee?.name?.substring(0, 1) || <User className="h-2.5 w-2.5" />}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="text-[11px]  font-medium">{task.assignee?.name}</span>
+                    </div>
+                    {/* Due Date */}
+                    <div className="flex items-center gap-1 text-[11px]">
+                      <Calendar className="h-3 w-3  flex-shrink-0" />
+                      <span className="">Due Date:</span>
+                      <span
+                        className={
+                          task.date.toLowerCase().includes("today") ||
+                            task.status.toLowerCase() === "overdue"
+                            ? "text-[#EF4444] font-medium"
+                            : "font-medium"
+                        }
+                      >
                         {task.date}
-                      </div>
-                    </TableCell>
+                      </span>
+                    </div>
+                  </div>
+                </div>
 
-                    <TableCell className="py-4 px-3 border-r border-gray-100">
-                      <div className="text-[14px] text-[#334155]">
-                        {displayStatus}
-                      </div>
-                    </TableCell>
+                {/* Right: Badges – fixed width so all rows stay uniform */}
+                <div className="flex items-center gap-2 flex-shrink-0 w-[150px] justify-end">
+                  <Badge
+                    className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold shadow-none border-0 capitalize whitespace-nowrap ${getStatusBadge(task.status)}`}
+                  >
+                    {getStatusLabel(task.status)}
+                  </Badge>
+                  <Badge
+                    className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold shadow-none border-0 capitalize whitespace-nowrap ${getPriorityBadge(task.priority)}`}
+                  >
+                    {task.priority}
+                  </Badge>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
 
-                    <TableCell className="py-4 px-3">
-                      <div className="text-[14px] text-[#334155]">
-                        {displayPriority}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+      {/* Pagination */}
+      {!isLoading && tasks.length > 0 && (
+        <div className="border-t border-gray-100 mt-auto">
+          {/* Wrap with [&>div>div:last-child]:hidden to suppress the 'Showing X results' text */}
+          <div className="[&>div]:flex-row-reverse [&>div>div:last-child]:hidden">
+            <DataTableNewPagination
+              table={table}
+              cursor={cursor}
+              setCursor={setCursor}
+              offset={offset}
+              setOffset={setOffset}
+              meta={paginationMeta}
+              isLoading={isLoading}
+            />
+          </div>
         </div>
       )}
-
-    </div>
-  )
+    </Card>
+  );
 }
-

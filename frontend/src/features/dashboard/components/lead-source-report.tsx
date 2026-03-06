@@ -131,16 +131,13 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
 
   return (
     <>
-      <div className='mb-0 flex flex-col sm:flex-row sm:items-start lg:items-start sm:justify-between gap-4'>
-        <div className='flex flex-col'>
-          <div className='flex items-center gap-2 lg:gap-4 flex-wrap'>
-            <p className='text-[#111322]'>{t("dashboard.leadSourceReport")}</p>
-            {permission.includes('dashboard.add') && <AddSourceDialog setLeadData={setLeadData} />}
-          </div>
-          <h1 className='text-2xl font-bold tracking-tight'>{meta?.total ?? data.length}</h1>
+      <div className='mb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+        <div className='flex flex-col gap-0.5'>
+          <p className='text-[#111322] font-semibold text-base leading-tight'>{t("dashboard.leadSourceReport")}</p>
+          <h1 className='text-3xl font-bold tracking-tight text-[#111322]'>{meta?.total ?? data.length}</h1>
         </div>
 
-        <div className='flex items-center flex-wrap'>
+        <div className='flex items-center flex-wrap gap-3'>
           <FormProvider {...form}>
             <form >
               <FormField
@@ -181,6 +178,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
               />
             </form>
           </FormProvider>
+          {permission.includes('dashboard.add') && <AddSourceDialog setLeadData={setLeadData} />}
         </div>
       </div>
 
@@ -191,29 +189,37 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
           <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
         </div>
       ) : (
-        <CommonTable
-          columns={columns}
-          data={data}
-          disableRowClick={true}
-          emptyState={
-            <p className="text-center text-gray-500 py-6 text-[15px]">
-              {t('common.no_results_found')}
-            </p>
-          } />
+        <div className="rounded-t-xl overflow-hidden">
+          <CommonTable
+            columns={columns}
+            data={data}
+            disableRowClick={true}
+            emptyState={
+              <p className="text-center text-gray-500 py-6 text-[15px]">
+                {t('common.no_results_found')}
+              </p>
+            } />
+        </div>
       )}
 
       {!loading && !leadsourceLoading && data.length > 0 && setOffset && setCursor && setLimit && (
-        <DataTableNewPagination
-          table={table}
-          cursor={cursor}
-          setCursor={setCursor}
-          offset={offset}
-          setOffset={setOffset}
-          meta={meta}
-          isLoading={loading || leadsourceLoading}
-          limit={limit}
-          setLimit={setLimit}
-        />
+        <>
+          {/* Inline style to hide the 'Showing X results' section inside the pagination */}
+          <style>{`.lead-source-pagination > div > div:last-child { display: none !important; }`}</style>
+          <div className="lead-source-pagination">
+            <DataTableNewPagination
+              table={table}
+              cursor={cursor}
+              setCursor={setCursor!}
+              offset={offset}
+              setOffset={setOffset!}
+              meta={meta}
+              isLoading={loading || leadsourceLoading}
+              limit={limit}
+              setLimit={setLimit!}
+            />
+          </div>
+        </>
       )}
     </>
   );
