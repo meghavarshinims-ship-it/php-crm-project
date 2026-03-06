@@ -107,10 +107,6 @@ class Task extends Model implements AuditableContract, HasMedia
         return $this->belongsTo(Employee::class, "agent_id");
     }
 
-    public function assignedTo()
-    {
-        return $this->belongsTo(Employee::class, 'assigned_to');
-    }
 
     // Alias for clarity in eager loading (DashboardController expects 'assignee')
     public function assignee()

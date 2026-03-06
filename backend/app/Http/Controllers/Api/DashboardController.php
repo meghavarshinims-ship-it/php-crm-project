@@ -160,7 +160,7 @@ class DashboardController extends Controller
                       ->orderBy('end_time', 'asc');
             }
 
-            $tasks = $query->paginate($limit, ['*'], 'page', $page);
+            $tasks = $query->paginate($limit);
 
             $now = Carbon::now($timezone);
             $todayDate = $now->toDateString();
