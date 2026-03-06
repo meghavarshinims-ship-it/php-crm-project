@@ -1,7 +1,7 @@
 // src/components/contact/ClientActivity.tsx (REFACTORED)
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { format, addMinutes, parseISO } from 'date-fns';
+import { format, addMinutes, parseISO, parse } from 'date-fns';
 import { useSearch } from '@tanstack/react-router';
 import GMeet from '@/assets/GMeet.svg';
 import zoomIcon from "@/assets/zoomIcon.svg";
@@ -844,8 +844,9 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
     if (task.created_at) {
       formattedDate = format(parseISO(task.created_at), "MM/dd/yyyy");
     }
-    if (task.start_date) {
-      const startDate = parseISO(task.start_date);
+    if (task.startTime) {
+      const startDate = parse(task.startTime, "HH:mm:ss", new Date());
+
       startTimeStr = format(startDate, "hh:mm aa");
       endTimeStr = format(addMinutes(startDate, 30), "hh:mm aa");
     }
