@@ -39,18 +39,18 @@ const formSchema = z.object({
 
     // 3. Connect Your Email
     // 3.1 Sender Info
-    mail_from_name_first: z.string().min(1, "email_account.validation.first_name_required"),
-    mail_from_name_last: z.string().min(1, "email_account.validation.last_name_required"),
+    mail_from_name_first: z.string().min(1, "email_account.validation.first_name_required").max(255, "First name cannot exceed 255 characters"),
+    mail_from_name_last: z.string().min(1, "email_account.validation.last_name_required").max(255, "Last name cannot exceed 255 characters"),
     email: z.string().email("email_account.validation.invalid_email"),
 
     // 3.2 Incoming Server (IMAP)
-    imap_host: z.string().min(1, "email_account.validation.imap_host_required"),
-    imap_port: z.string().min(1, "email_account.validation.imap_port_required"),
+    imap_host: z.string().min(1, "email_account.validation.imap_host_required").max(55, "IMAP host cannot exceed 55 characters"),
+    imap_port: z.string().min(1, "email_account.validation.imap_port_required").max(5, "IMAP port cannot exceed 5 characters"),
     imap_encryption: z.boolean(), // SSL/TLS
 
     // 3.3 Outgoing Server (SMTP)
-    mail_host: z.string().min(1, "email_account.validation.smtp_host_required"),
-    mail_port: z.string().min(1, "email_account.validation.smtp_port_required"),
+    mail_host: z.string().min(1, "email_account.validation.smtp_host_required").max(55, "SMTP host cannot exceed 55 characters"),
+    mail_port: z.string().min(1, "email_account.validation.smtp_port_required").max(5, "SMTP port cannot exceed 5 characters"),
     smtp_encryption: z.boolean(), // SSL/TLS
     status: z.boolean().default(true), // UI toggle, map to active/inactive
 }).superRefine((data, ctx) => {
@@ -297,7 +297,7 @@ export const ConnectIMAPSMTP = ({
     return (
         <>
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-[740px] max-h-[90vh] overflow-y-auto bg-white">
+                <DialogContent className="sm:max-w-[800px] lg:max-w-[900px] max-h-[90vh] overflow-y-auto bg-white">
                     <DialogHeader>
                         <DialogTitle className="!text-xl">
                             {selectedAccount

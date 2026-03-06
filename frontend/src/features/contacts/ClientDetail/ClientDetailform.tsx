@@ -771,7 +771,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     key={field.id}
                     control={form.control}
                     name={fieldName as any}
-                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} ${t("form.validation.is_required_small")}` } } : {}}
+                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} ${t("common.is_required")}` } } : {}}
                     render={({ field: controllerField, fieldState: { error } }) => (
                         <TeamMemberSearch
                             label={<Label className="mb-1">{fieldLabel} {isRequired && <span className="text-red-500">*</span>}</Label>}
