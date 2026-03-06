@@ -40,7 +40,7 @@ class OpportunityController extends Controller
      */
     public function values(Request $request)
     {
-        $limit = $request->integer('limit', 50);
+            $limit = $request->get('limit', config('crm.limit'));
         $lang = $request->get('lang', 'en');
         $translate = $request->boolean('translation', false);
 
@@ -54,11 +54,9 @@ class OpportunityController extends Controller
             ->map(function ($item) use ($translate, $lang) {
                 $value = $item->opportunity_value;
                 return [
-                    'id' => (string) $value,
-                    'value' => $translate
-                        ? DynamicTranslator::auto_translate((string)$value, $lang)
-                        : (string)$value,
-                ];
+                'id' => (string) $value,
+                'value' => (string) $value,
+            ];
             });
 
         return apiResponse(200, "Opportunity values retrieved successfully", $values);
