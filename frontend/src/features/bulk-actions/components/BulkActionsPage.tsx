@@ -415,6 +415,7 @@ const BulkActionsPage: React.FC = () => {
                                         onMonthChange={setVisibleMonth}
                                         initialFocus
                                         showOutsideDays={false}
+                                        disabled={(date) => date > new Date()}
                                         classNames={{
                                             months: 'flex flex-col sm:flex-row gap-4',
                                         }}

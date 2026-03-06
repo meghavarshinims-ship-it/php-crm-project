@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog';
-import { Trash2, Edit2, Download, CalendarIcon, FileText, X, Eye, Flag } from 'lucide-react';
+import { Trash2, Edit2, Download, CalendarIcon, FileText, X, Eye, Flag, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useInfiniteTasks } from '@/hooks/queries/useContactQueries';
 import CreationModel, { getFileIcons } from './common/CreationModel';
@@ -328,7 +328,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
 
   return (
     <Card className='w-full h-1/2 overflow-y-auto border-[#D0D5DD] px-0 pb-4 pt-0 shadow-none block'>
-      <CardContent className='px-4 h-full'>
+      <CardContent className={`px-4  ${appointmentData.length === 0 ? 'h-full' : ''}`}>
         <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <img src={calendar} alt='' />
@@ -430,10 +430,15 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
                         </div>
                       )}
 
-                      {item.meeting_location === 'Online' && <div className='flex items-center gap-1'>
+                      {item.meeting_location === 'Online' ? (<div className='flex items-center gap-1'>
                         <img src={locationIcon} alt='' className='h-4 w-4' />
-                        <p>{item.meeting_location}</p>
-                      </div>}
+                        <p className='text-[10px]'>{item.meeting_location}</p>
+                      </div>) : (
+                        <div className='flex items-center gap-1'>
+                          <User className='h-4 w-4 text-muted-foreground' />
+                          <p className='text-[10px]'>{item.meeting_location}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -570,7 +575,7 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
 
   return (
     <Card className='w-full h-1/2 overflow-y-auto border-[#D0D5DD] px-0 pb-4 pt-0 shadow-none block'>
-      <CardContent className='px-4 h-full'>
+      <CardContent className={`px-4 ${tasks.length === 0 ? 'h-full' : ''}`}>
         <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <FileText className="w-4 h-4 text-gray-500" />
