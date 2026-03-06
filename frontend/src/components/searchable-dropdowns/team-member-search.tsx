@@ -164,7 +164,7 @@ export const TeamMemberSearch = ({
       />
 
       {errorMessage && (
-        <div className='flex items-center gap-1 text-destructive mt-1'>
+        <div className='flex items-center gap-1 text-destructive'>
           <AlertCircle className='h-4 w-4' />
           <p className='text-xs'>{errorMessage}</p>
         </div>

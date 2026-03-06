@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { ChevronDown } from 'lucide-react';
+import { AlertCircle, ChevronDown } from 'lucide-react';
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
@@ -91,8 +91,9 @@ export const FormInput: React.FC<FormInputProps> = ({
                         />
                     </FormControl>
                     {(error || externalError) && (
-                        <div className="text-destructive text-xs">
-                            {error?.message || externalError}
+                        <div className='flex items-center gap-1 text-destructive'>
+                            <AlertCircle className='h-4 w-4' />
+                            <p className='text-xs'>{error?.message || externalError}</p>
                         </div>
                     )}
                 </FormItem>
