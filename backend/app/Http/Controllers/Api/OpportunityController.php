@@ -41,10 +41,7 @@ class OpportunityController extends Controller
     public function values(Request $request)
     {
             $limit = $request->get('limit', config('crm.limit'));
-        $lang = $request->get('lang', 'en');
-        $translate = $request->boolean('translation', false);
-
-        $values = Opportunity::query()
+             $values = Opportunity::query()
             ->whereNotNull('opportunity_value')
             ->select('opportunity_value')
             ->distinct()

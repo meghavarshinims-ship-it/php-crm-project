@@ -53,7 +53,6 @@ class PiplineResource extends JsonResource
                         ];
                     });
                 }),
-                "agent" => $this->relationLoaded('agent') ? $this->agent : null,
             ];
         } elseif ($view == 'dropdown') {
             return [
@@ -106,7 +105,6 @@ class PiplineResource extends JsonResource
                     : null,
                 "created_at" => $this->created_at,
                 "updated_at" => $this->updated_at,
-                "agent" => $this->relationLoaded('agent') ? $this->agent : null,
                 "formatted_created_at" => $this->created_at ? $this->created_at : null,
                 "formatted_updated_at" => $this->updated_at ? $this->updated_at : null,
             ];
