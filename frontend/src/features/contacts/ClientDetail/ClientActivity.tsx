@@ -42,6 +42,7 @@ import {
 // Import TanStack Query hooks
 import { useContactAppointments, useRecentActivities, useInvalidateContactQueries } from '@/hooks/queries/useContactQueries';
 import { useTranslation } from "react-i18next"
+import { getTaskStatusClass, getTaskPriorityClass } from "@/lib/task-badge-utils"
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================
@@ -702,14 +703,7 @@ function TaskItem({
 }) {
   const { t } = useTranslation();
 
-  const statusColorMap: any = {
-    todo: 'bg-[#FEF9C3] text-[#713F12]', // Yellow for To Do
-    in_progress: 'bg-[#F3E8FF] text-[#6B21A8]', // Purple for In Progress
-    done: 'bg-[#DCFCE7] text-[#166534]', // Green for Completed
-    upcoming: 'bg-[#F3E8FF] text-[#6B21A8]', // Purple for Upcoming (if applicable)
-    overdue: 'bg-[#FEE2E2] text-[#991B1B]', // Red for Overdue
-  };
-  const statusColor = statusColorMap[task.status] ?? 'bg-gray-100 text-gray-600';
+  const statusColor = getTaskStatusClass(task.status);
   const statusLabelMap: any = {
     todo: t('common.to_do', 'To Do'),
     in_progress: t('common.inprogress', 'In Progress'),
@@ -717,12 +711,11 @@ function TaskItem({
     upcoming: t('common.upcoming', 'Upcoming'),
   };
   const statusLabel = statusLabelMap[task.status] ?? task.status;
-  const priorityConfig: any = {
-    high: { bg: 'bg-red-100', color: 'text-red-600' },
-    medium: { bg: 'bg-orange-100', color: 'text-orange-600' },
-    low: { bg: 'bg-yellow-100', color: 'text-yellow-600' },
-  };
-  const config = priorityConfig[task.priority] || priorityConfig.low;
+
+  // Priority: use icon color from shared utility
+  const priorityClass = getTaskPriorityClass(task.priority ?? 'low');
+  // Extract text color for the flag icon
+  const priorityIconColor = priorityClass.split(' ').find((c: string) => c.startsWith('text-')) ?? 'text-gray-400';
 
   return (
     <div
@@ -747,8 +740,8 @@ function TaskItem({
       <div className="flex items-center gap-2 flex-shrink-0">
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className={cn("flex items-center justify-center w-6 h-6 rounded-md", config.bg)}>
-              <Flag className={cn("w-3.5 h-3.5", config.color)} />
+            <div className={cn("flex items-center justify-center w-6 h-6 rounded-md", priorityClass.split(' ').find((c: string) => c.startsWith('bg-')))}>
+              <Flag className={cn("w-3.5 h-3.5", priorityIconColor)} />
             </div>
           </TooltipTrigger>
           <TooltipContent className='capitalize'>
@@ -798,14 +791,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
   };
 
   if (!task) return null;
-  const statusColorMap: any = {
-    todo: 'bg-[#FEF9C3] text-[#713F12]', // Yellow for To Do
-    in_progress: 'bg-[#F3E8FF] text-[#6B21A8]', // Purple for In Progress
-    done: 'bg-[#DCFCE7] text-[#166534]', // Green for Completed
-    upcoming: 'bg-[#F3E8FF] text-[#6B21A8]', // Purple for Upcoming (if applicable)
-    overdue: 'bg-[#FEE2E2] text-[#991B1B]', // Red for Overdue
-  };
-  const statusColor = statusColorMap[task.status] ?? 'bg-gray-100 text-gray-600';
+  const statusColor = getTaskStatusClass(task.status);
   const statusLabelMap: any = {
     todo: t('common.to_do', 'To Do'),
     in_progress: t('common.inprogress', 'In Progress'),
@@ -933,9 +919,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
                 <span className="text-[#62748e] font-normal text-sm">{t("common.priority", "Priority")}</span>
                 <span className={cn(
                   "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md font-medium text-xs capitalize",
-                  task.priority === 'high' ? 'bg-red-100 text-red-600' :
-                    task.priority === 'medium' ? 'bg-orange-100 text-orange-600' :
-                      'bg-yellow-100 text-yellow-600'
+                  getTaskPriorityClass(task.priority ?? 'low')
                 )}>
                   <Flag className="w-3 h-3" />
                   {task.priority || t("common.low", "Low")}
