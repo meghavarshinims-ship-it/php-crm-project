@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog';
-import { Trash2, Edit2, Download, CalendarIcon, FileText, X, Eye, Flag, User } from 'lucide-react';
+import { Trash2, Edit2, Download, CalendarIcon, FileText, X, Eye, Flag, Loader, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useInfiniteTasks } from '@/hooks/queries/useContactQueries';
 import CreationModel, { getFileIcons } from './common/CreationModel';
@@ -693,6 +693,29 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
   );
 }
 
+// ============================================
+// STATUS CIRCLE ICON COMPONENT
+// ============================================
+/** Renders a colored circular Loader icon representing the task status */
+function StatusCircleIcon({ status }: { status: string }) {
+  const s = status.toLowerCase();
+  let color = '#64748B';
+  if (s === 'done' || s === 'completed') color = '#02AA27';
+  else if (s === 'in_progress' || s === 'in progress') color = '#6500A4';
+  else if (s === 'todo' || s === 'to_do') color = '#9B0000';
+  else if (s === 'upcoming') color = '#444CE7';
+
+  return (
+    <div
+      className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0"
+      style={{ backgroundColor: `${color}14` }}
+    >
+      <Loader className="w-4 h-4" style={{ color }} />
+    </div>
+  );
+}
+
+
 function TaskItem({
   task,
   onClick,
@@ -708,7 +731,6 @@ function TaskItem({
 }) {
   const { t } = useTranslation();
 
-  const statusColor = getTaskStatusClass(task.status);
   const statusLabelMap: any = {
     todo: t('common.to_do', 'To Do'),
     in_progress: t('common.inprogress', 'In Progress'),
@@ -743,22 +765,30 @@ function TaskItem({
       </div>
 
       <div className="flex items-center gap-2 flex-shrink-0">
+        {/* Status circle icon — replaces text badge */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className={cn("flex items-center justify-center w-6 h-6 rounded-md", priorityClass.split(' ').find((c: string) => c.startsWith('bg-')))}>
-              <Flag className={cn("w-3.5 h-3.5", priorityIconColor)} />
+            <span>
+              <StatusCircleIcon status={task.status} />
+            </span>
+          </TooltipTrigger>
+          <TooltipContent className='capitalize'>
+            {statusLabel}
+          </TooltipContent>
+        </Tooltip>
+
+        {/* Priority flag icon */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className={cn("flex items-center justify-center w-7 h-7 rounded-md", priorityClass.split(' ').find((c: string) => c.startsWith('bg-')))}>
+              <Flag className={cn("w-4 h-4", priorityIconColor)} />
             </div>
           </TooltipTrigger>
           <TooltipContent className='capitalize'>
             {task.priority}
           </TooltipContent>
         </Tooltip>
-        <span className={cn(
-          "text-[10px] sm:text-[11px] px-2.5 py-1 rounded font-medium whitespace-nowrap",
-          statusColor
-        )}>
-          {statusLabel}
-        </span>
+
         <Tooltip>
           <TooltipTrigger asChild>
             <Eye className="w-4 h-4 cursor-pointer text-[#98A2B3] hover:text-primary" onClick={(e) => onClick(e)} />
