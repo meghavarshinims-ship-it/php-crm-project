@@ -96,9 +96,9 @@ export function OpenTasks() {
         status: task?.status ?? "Upcoming",
         priority: task?.priority ?? "Medium",
         assignee: {
-          name: task.agent
+          name: task.assignee || (task.agent
             ? `${task.agent.first_name || ""} ${task.agent.last_name || ""}`.trim()
-            : "Unassigned",
+            : "Unassigned"),
           avatar: task.agent?.profile || "",
         },
       }));
