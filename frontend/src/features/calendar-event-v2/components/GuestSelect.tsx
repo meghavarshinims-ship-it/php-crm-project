@@ -83,7 +83,10 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
     const handleSelect = (item: any) => {
         const email = item.email;
         if (!email || email.trim() === "") return; // Strict check unique to this item
-        if (contacts.some((c: any) => c.email === email)) return;
+        if (contacts.some((c: any) => c.email === email)) {
+            setContacts(contacts.filter((c: any) => c.email !== email));
+            return;
+        }
 
         setContacts([...contacts, {
             id: item.id || `external-${Date.now()}`,
@@ -132,16 +135,19 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                             className="w-full overflow-auto bg-white"
                             onWheel={(e) => e.stopPropagation()}
                         >
-                            {filtered.map((c: any, index: number) => (
-                                <li
-                                    key={c.id}
-                                    ref={index === filtered.length - 1 ? lastContactElementRef : null}
-                                    className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100"
-                                    onClick={() => handleSelect(c)}
-                                >
-                                    {c.first_name} {c.last_name} — {c.email}
-                                </li>
-                            ))}
+                            {filtered.map((c: any, index: number) => {
+                                const isSelected = contacts.some((selected: any) => selected.email === c.email);
+                                return (
+                                    <li
+                                        key={c.id}
+                                        ref={index === filtered.length - 1 ? lastContactElementRef : null}
+                                        className={`px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 ${isSelected ? "bg-gray-200" : ""}`}
+                                        onClick={() => handleSelect(c)}
+                                    >
+                                        {c.first_name} {c.last_name} — {c.email}
+                                    </li>
+                                );
+                            })}
 
                             {isFetchingMore && (
                                 <li className="px-3 py-2 flex justify-center border-t">
@@ -196,7 +202,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                 ))}
             </div>
 
-            {error && 
+            {error &&
                 <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {error}

@@ -278,33 +278,35 @@ export const getFoldersColumns = (
                                 <MoreVertical className="w-4 h-4" />
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
-                            <div className="flex flex-col">
-                                <Button
-                                    className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent shadow-none border-none outline-none focus-visible:ring-0 active:scale-95 transition-transform"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onEdit(folder);
-                                    }}
-                                    disabled={!canEdit}
-                                >
-                                    <PencilLine className="w-5 h-5 text-muted-foreground" />
-                                    <span className="text-sm text-muted-foreground font-medium text-start">{t('common.edit', { defaultValue: 'Edit' })}</span>
-                                </Button>
+                        {canEdit && (
+                            <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+                                <div className="flex flex-col">
+                                    <Button
+                                        className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent shadow-none border-none outline-none focus-visible:ring-0 active:scale-95 transition-transform"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onEdit(folder);
+                                        }}
+                                        disabled={!canEdit}
+                                    >
+                                        <PencilLine className="w-5 h-5 text-muted-foreground" />
+                                        <span className="text-sm text-muted-foreground font-medium text-start">{t('common.edit', { defaultValue: 'Edit' })}</span>
+                                    </Button>
 
-                                <Button
-                                    className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent shadow-none border-none outline-none focus-visible:ring-0 active:scale-95 transition-transform"
-                                    onClick={(event) => {
-                                        event.stopPropagation();
-                                        onDelete(folder);
-                                    }}
-                                    disabled={!canDelete}
-                                >
-                                    <Trash2 className="w-5 h-5 text-muted-foreground" />
-                                    <span className="text-sm text-muted-foreground font-medium text-start">{t('common.delete', { defaultValue: 'Delete' })}</span>
-                                </Button>
-                            </div>
-                        </PopoverContent>
+                                    <Button
+                                        className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent shadow-none border-none outline-none focus-visible:ring-0 active:scale-95 transition-transform"
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            onDelete(folder);
+                                        }}
+                                        disabled={!canDelete}
+                                    >
+                                        <Trash2 className="w-5 h-5 text-muted-foreground" />
+                                        <span className="text-sm text-muted-foreground font-medium text-start">{t('common.delete', { defaultValue: 'Delete' })}</span>
+                                    </Button>
+                                </div>
+                            </PopoverContent>
+                        )}
                     </Popover>
                 );
             },
