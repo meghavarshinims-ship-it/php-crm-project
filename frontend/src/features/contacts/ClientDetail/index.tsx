@@ -16,6 +16,7 @@ import { usePermissionStore } from '@/stores/permissionStore';
 import { useTranslation } from "react-i18next";
 import { useIsFetching } from '@tanstack/react-query';
 import CommonLoader from '@/components/common-table/commonLoader/CommonLoader';
+import { useContactDetail } from '@/hooks/queries/useContactQueries';
 type TabKey = "call" | "chat" | "email" | "notes" | "opportunity" | "tags" | "document" | "task";
 
 function ClientDetail() {
@@ -25,6 +26,8 @@ function ClientDetail() {
 
   const contactId = Number(id)
   const isValidContactId = Number.isFinite(contactId)
+
+  const { data: contact } = useContactDetail(contactId);
 
   const [showActivity, setShowActivity] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("call");
@@ -74,6 +77,16 @@ function ClientDetail() {
   }, [isContactLoaded, isFetching, showInitialLoader]);
 
   const showPageLoader = showInitialLoader;
+  // const navigate = useNavigate();
+
+  // useEffect(() => {
+  //   if (isContactLoaded && !contact && isFetching === 0) {
+  //     const timer = setTimeout(() => {
+  //       navigate({ to: `/${identifier}/contacts` });
+  //     }, 3000);
+  //     return () => clearTimeout(timer);
+  //   }
+  // }, [contact, isContactLoaded, isFetching, navigate, identifier]);
 
   if (!isValidContactId) {
     return (
@@ -107,7 +120,7 @@ function ClientDetail() {
       </PageHeader>
       <Main className='pt-0 pb-0 bg-white pl-3 sm:pl-5'>
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">
-          <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 pl-0 pr-1 sm:pl-2 sm:pr-2 lg:pl-0 lg:pr-1 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden">
+          <div className={`grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 pl-0 pr-1 sm:pl-2 sm:pr-2 lg:pl-0 lg:pr-1 sm:p-4 text-sm w-full lg:overflow-hidden ${!contact ? 'lg:h-[calc(100%-45px)]' : 'lg:h-full'}`}>
 
             <div className="col-span-full flex justify-between items-center mb-0 lg:hidden">
               {/* <AlignJustify /> */}
@@ -121,17 +134,21 @@ function ClientDetail() {
               </div>
             </div>
 
-            <div className="col-span-1 md:col-span-8 xl:col-span-4 lg:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col bg-white rounded-xl">
+            <div className={`col-span-1 md:col-span-8 lg:col-span-6 h-auto overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col bg-white rounded-xl ${!contact ? 'col-span-1 md:col-span-8 lg:col-span-12 xl:col-span-14 lg:h-[calc(100%-45px)]' : 'col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-4 lg:h-full'}`}>
               <Clientdetailform contactId={contactId} setActiveTab={setActiveTab} setProfileData={setProfileData} />
             </div>
 
-            <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0 bg-white rounded-xl">
-              <ClientAdditionalInfo contactId={contactId} activeTab={activeTab} setActiveTab={setActiveTab} profileData={profileData} />
-            </div>
+            {contact && (
+              <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0 bg-white rounded-xl">
+                <ClientAdditionalInfo contactId={contactId} activeTab={activeTab} setActiveTab={setActiveTab} profileData={profileData} />
+              </div>
+            )}
 
-            <div className="hidden lg:flex col-span-3 xl:col-span-4 lg:col-span-12 h-full overflow-hidden flex-col space-y-4 rounded-xl">
-              <ClientActivity contactId={contactId} />
-            </div>
+            {contact && (
+              <div className="hidden lg:flex col-span-3 xl:col-span-4 lg:col-span-12 h-full overflow-hidden flex-col space-y-4 rounded-xl">
+                <ClientActivity contactId={contactId} />
+              </div>
+            )}
           </div>
 
           {showActivity && (

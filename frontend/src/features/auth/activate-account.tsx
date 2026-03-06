@@ -11,8 +11,8 @@ import { Helmet } from 'react-helmet-async'
 import StepSymbol from '@/assets/StepSymbol.svg'
 import actionBG from '@/assets/loading.png'
 import SiteLogo from '/images/logo-img.png';
-import { useSubdomain } from '@/hooks/useSubdomain';
-import { getDomainLogoBySubdomain } from '@/api/Dashboard';
+// import { useSubdomain } from '@/hooks/useSubdomain';
+// import { getDomainLogoBySubdomain } from '@/api/Dashboard';
 
 /**
  * WorkspaceSetup Component
@@ -20,29 +20,29 @@ import { getDomainLogoBySubdomain } from '@/api/Dashboard';
  */
 const WorkspaceSetup = ({ progress }: { progress: number }) => {
 
-  const [company, setCompany] = useState<any>(null);
-  const subdomain = useSubdomain();
+  // const [company, setCompany] = useState<any>(null);
+  // const subdomain = useSubdomain();
 
-  useEffect(() => {
-    const link: any = document.querySelector("link[rel~='icon']");
-    const fetchData = async () => {
-      try {
-        const data = await getDomainLogoBySubdomain(subdomain || '');
-        if (data?.logo) {
-          setCompany(data);
-        } else {
-          setCompany({ logo: SiteLogo });
-        }
-        if (data?.fav_icon) {
-          link.href = data.fav_icon;
-        }
-      } catch (error) {
-        link.href = SiteLogo;
-        setCompany({ logo: SiteLogo });
-      }
-    };
-    fetchData();
-  }, [subdomain]);
+  // useEffect(() => {
+  //   const link: any = document.querySelector("link[rel~='icon']");
+  //   const fetchData = async () => {
+  //     try {
+  //       const data = await getDomainLogoBySubdomain(subdomain || '');
+  //       if (data?.logo) {
+  //         setCompany(data);
+  //       } else {
+  //         setCompany({ logo: SiteLogo });
+  //       }
+  //       if (data?.fav_icon) {
+  //         link.href = data.fav_icon;
+  //       }
+  //     } catch (error) {
+  //       link.href = SiteLogo;
+  //       setCompany({ logo: SiteLogo });
+  //     }
+  //   };
+  //   fetchData();
+  // }, [subdomain]);
 
   const steps = [
     {
@@ -73,7 +73,7 @@ const WorkspaceSetup = ({ progress }: { progress: number }) => {
 
   return (
     <div className='animate-in fade-in px-5 py-2 space-y-8 duration-700 ease-out'>
-      <img src={company?.logo} alt="Logo" className="w-[150px] sm:w-[200px] mb-4 mx-auto" />
+      <img src={SiteLogo} alt="Logo" className="w-[150px] sm:w-[200px] mb-4 mx-auto" />
       <div className='space-y-1 text-center'>
         <h2
           className='text-xl sm:text-2xl font-semibold text-slate-900'

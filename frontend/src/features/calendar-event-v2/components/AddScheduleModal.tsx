@@ -1060,6 +1060,13 @@ export default function AddScheduleModal({
                 placeholder={t("calendar.enter_title")}
                 value={title}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
+                onBlur={() => {
+                  if (!title.trim()) {
+                    setErrors(prev => ({ ...prev, title: t('calendar.errors.title_required', 'Title is required') }));
+                  } else {
+                    setErrors(prev => ({ ...prev, title: undefined }));
+                  }
+                }}
                 disabled={!selectedCalendarId}
                 className={`w-full ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
               />
@@ -1997,6 +2004,13 @@ export default function AddScheduleModal({
                   placeholder={t('calendar.enter_title')}
                   value={title}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
+                  onBlur={() => {
+                    if (!title.trim()) {
+                      setErrors(prev => ({ ...prev, title: t('calendar.errors.title_required', 'Title is required') }));
+                    } else {
+                      setErrors(prev => ({ ...prev, title: undefined }));
+                    }
+                  }}
                   disabled={!selectedCalendarId}
                 />
                 {errors.title &&
