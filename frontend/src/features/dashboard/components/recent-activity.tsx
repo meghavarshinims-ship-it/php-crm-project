@@ -49,18 +49,18 @@ export function RecentActivity() {
 
 
   return (
-    <div className='space-y-3'>
+    <div className='flex flex-col h-full'>
 
       {activities?.length === 0 ? (
-        // <p>No activities found.</p>
-
-        <EmptyCardState
-          imageSrc={showEmptyIconActivities}
-          title="No activities found"
-        />
+        <div className="flex-1 flex items-center justify-center">
+          <EmptyCardState
+            imageSrc={showEmptyIconActivities}
+            title="No activities found"
+          />
+        </div>
       ) : (
         <>
-          {activities.map((activity) => {
+          {activities.filter(a => a.title !== '').map((activity) => {
 
 
             const getIcon = (model: string) => {
@@ -105,36 +105,20 @@ export function RecentActivity() {
 
 
             return (
-
-
-              <div>
-                {activity.title != '' ? (
-                  <>
-                    <div className='flex items-start gap-4 mb-4'>
-                      <div className="col-span-2 pt-1">
-                        {getIcon(activity?.model)}
-                      </div>
-                      <div className="col-span-10">
-                        <div className='flex flex-1 flex-wrap items-start justify-between'>
-                          <div className="space-y-1">
-                            <p className='text-[13px] font-medium leading-snug'>{activity.title}</p>
-
-                          </div>
-
-                        </div>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div></div>
-                )}
+              <div
+                key={activity.id}
+                className='flex items-center gap-3 flex-1 min-h-[60px] border-b border-gray-100 last:border-b-0 py-2'
+              >
+                {/* Icon in a fixed indigo-tinted box */}
+                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-[#EEF2FF] flex items-center justify-center">
+                  {getIcon(activity?.model)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className='text-[14px] font-semibold text-[#1e293b] leading-snug line-clamp-2'>{activity.title}</p>
+                </div>
               </div>
-
-
             )
-          }
-
-          )}
+          })}
         </>
       )}
 

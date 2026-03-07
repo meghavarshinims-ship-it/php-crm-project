@@ -191,8 +191,8 @@ export function OpenTasks() {
                 className="py-2 flex items-center justify-between gap-3"
               >
                 {/* Left: Title + Meta */}
-                <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-                  <h3 className="text-[13px] font-semibold text-[#1e293b] leading-snug truncate">
+                <div className="flex flex-col gap-1 min-w-0 flex-1">
+                  <h3 className="text-[15px] font-semibold text-[#1e293b] leading-snug truncate">
                     {task.contactId && identifier ? (
                       <Link
                         to={`/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` as any}
@@ -204,44 +204,36 @@ export function OpenTasks() {
                       task.title
                     )}
                   </h3>
-                  <div className="flex items-center gap-4 flex-wrap">
-                    {/* Assignee */}
-                    <div className="flex items-center gap-1.5">
+                  {/* Assignee + Due Date — single row, no wrapping */}
+                  <div className="flex items-center gap-3 flex-nowrap min-w-0">
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
                       <Avatar className="h-8 w-8 border border-gray-100">
                         <AvatarImage src={task.assignee?.avatar} alt={task.assignee?.name} />
-                        <AvatarFallback className="bg-gray-100 text-[#64748B] text-[9px] font-bold uppercase">
-                          {task.assignee?.name?.substring(0, 1) || <User className="h-2.5 w-2.5" />}
+                        <AvatarFallback className="bg-gray-100 text-[#64748B] text-sm uppercase">
+                          {task.assignee?.name?.substring(0, 1) || <User className="h-3 w-3" />}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="text-[11px]  font-medium">{task.assignee?.name}</span>
+                      <span className="text-[12px] text-[#4B5563] font-medium w-[80px] truncate flex-shrink-0">{task.assignee?.name}</span>
                     </div>
-                    {/* Due Date */}
-                    <div className="flex items-center gap-1 text-[11px]">
-                      <Calendar className="h-3 w-3  flex-shrink-0" />
-                      <span className="">Due Date:</span>
-                      <span
-                        className={
-                          task.date.toLowerCase().includes("today") ||
-                            task.status.toLowerCase() === "overdue"
-                            ? "text-[#EF4444] font-medium"
-                            : "font-medium"
-                        }
-                      >
-                        {task.date}
-                      </span>
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <Calendar className="h-3 w-3" />
+                      <span className="text-[10px]">Due Date:</span>
+                      <span className={`text-[10px] font-semibold ${task.date.toLowerCase().includes("today") || task.status.toLowerCase() === "overdue"
+                        ? "text-[#EF4444]" : "text-[#374151]"
+                        }`}>{task.date}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Right: Badges – fixed width so all rows stay uniform */}
-                <div className="flex items-center gap-2 flex-shrink-0 w-[150px] justify-end">
+                {/* Right: Badges – fixed equal width so rows stay aligned */}
+                <div className="flex items-center gap-2 flex-shrink-0">
                   <Badge
-                    className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold shadow-none border-0 capitalize whitespace-nowrap ${getStatusBadge(task.status)}`}
+                    className={`w-[82px] h-[26px] flex items-center justify-center rounded-md text-[11px] font-semibold shadow-none border-0 capitalize ${getStatusBadge(task.status)}`}
                   >
                     {getStatusLabel(task.status)}
                   </Badge>
                   <Badge
-                    className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold shadow-none border-0 capitalize whitespace-nowrap ${getPriorityBadge(task.priority)}`}
+                    className={`w-[68px] h-[26px] flex items-center justify-center rounded-md text-[11px] font-semibold shadow-none border-0 capitalize ${getPriorityBadge(task.priority)}`}
                   >
                     {task.priority}
                   </Badge>
