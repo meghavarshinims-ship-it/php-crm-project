@@ -1311,19 +1311,19 @@ export default function Dashboard() {
 
 
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 px-4 sm:px-0">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 px-4 sm:px-0 items-stretch">
             {/* Task Card (Equal Width) */}
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-1 h-[560px]">
               <OpenTasks />
             </div>
 
             {/* Recent Activity Card (Equal Width) */}
-            <div className="lg:col-span-1">
-              <Card className="shadow-sm border border-gray-100 rounded-2xl bg-white h-full px-4 sm:px-6 gap-0">
-                <CardHeader className="px-0 py-3 border-b-0">
+            <div className="lg:col-span-1 h-[560px]">
+              <Card className="shadow-sm border border-gray-100 rounded-2xl bg-white h-full px-4 sm:px-6 gap-0 flex flex-col">
+                <CardHeader className="px-0 py-3 border-b-0 flex-shrink-0">
                   <CardTitle className="text-[#64748B] text-lg font-medium">{t("dashboard.recentActivity")}</CardTitle>
                 </CardHeader>
-                <CardContent className="px-0 pt-0 pb-4 overflow-y-auto max-h-[500px]">
+                <CardContent className="px-0 pt-0 pb-4 flex-1 overflow-y-auto">
                   <RecentActivity />
                 </CardContent>
               </Card>
