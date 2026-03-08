@@ -63,13 +63,6 @@ import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 import { NotificationPopup } from "@/components/notifications/notification-popup"
 import { CustomCalendar } from "./components/DashboardCalendar";
 import { SearchableSelect } from "@/components/ui/searchable-dropdown";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 interface CalendarFormValues {
   type: string;
@@ -335,7 +328,7 @@ export default function Dashboard() {
   const [meta, setMeta] = useState<any>(null);
   const [offset, setOffset] = useState(0);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [taskFilter, setTaskFilter] = useState("today");
+
 
   // Async pipeline search state
   const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
@@ -1318,31 +1311,30 @@ export default function Dashboard() {
 
 
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 mb-4">
-            {/* Card 1 */}
-            <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3'>
-              <CardHeader className="px-4 sm:px-6 flex flex-row items-start justify-between pb-2 space-y-0">
-                <CardTitle className='text-slate-500'>{t("dashboard.openTasks")}</CardTitle>
-                <Select value={taskFilter} onValueChange={setTaskFilter}>
-                  <SelectTrigger className="w-[120px] data-[size=default]:h-[28px] text-xs">
-                    <SelectValue placeholder="Select" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="today" className="text-xs">{t("dashboard.today")}</SelectItem>
-                    <SelectItem value="overdue" className="text-xs">{t("dashboard.overdue")}</SelectItem>
-                    <SelectItem value="upcoming" className="text-xs">{t("dashboard.upcoming")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </CardHeader>
-              <CardContent className="max-h-[350px] overflow-auto px-4">
-                <OpenTasks filter={taskFilter} />
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 px-4 sm:px-0 items-stretch">
+            {/* Task Card (Equal Width) */}
+            <div className="lg:col-span-1 h-[560px]">
+              <OpenTasks />
+            </div>
 
-            {/* Card 2 */}
-            <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
+            {/* Recent Activity Card (Equal Width) */}
+            <div className="lg:col-span-1 h-[560px]">
+              <Card className="shadow-sm border border-gray-100 rounded-2xl bg-white h-full px-4 sm:px-6 gap-0 flex flex-col">
+                <CardHeader className="px-0 py-3 border-b-0 flex-shrink-0">
+                  <CardTitle className="text-[#64748B] text-lg font-medium">{t("dashboard.recentActivity")}</CardTitle>
+                </CardHeader>
+                <CardContent className="px-0 pt-0 pb-4 flex-1 overflow-y-auto">
+                  <RecentActivity />
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+            {/* Won Percentage Card (1/3 width) */}
+            <Card className='shadow-none rounded-[8px] col-span-12 lg:col-span-4 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
               <CardHeader className="px-4 sm:px-6">
-                <CardTitle className='text-slate-500'>{t("dashboard.leadSource")}</CardTitle>
+                <CardTitle className='text-slate-500 font-medium'>{t("dashboard.leadSource")}</CardTitle>
               </CardHeader>
               <CardContent className="px-4 sm:px-6">
                 {leadChart.length === 0 ? (
@@ -1385,16 +1377,16 @@ export default function Dashboard() {
 
                         <Legend
                           verticalAlign="bottom"
-                          height={36}
+                          height={40}
                           iconSize={8}
                           iconType="circle"
                           formatter={(value) => {
                             const item = leadChart.find((d) => d.name === value)
-                            const truncatedName = value.length > 25 ? value.substring(0, 25) + '...' : value;
+                            const truncatedName = value.length > 18 ? value.substring(0, 18) + '...' : value;
                             return (
                               <span
                                 style={{ color: '#000', fontSize: '11px' }}
-                                title={value} // Native browser tooltip shows full name
+                                title={value}
                               >
                                 {truncatedName} ({item?.value})
                               </span>
@@ -1404,30 +1396,12 @@ export default function Dashboard() {
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-
-
                 )}
-
-
               </CardContent>
             </Card>
 
-            <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader className="px-4 sm:px-6">
-                <CardTitle className='text-slate-500'>{t("dashboard.recentActivity")}</CardTitle>
-              </CardHeader>
-              <CardContent className="max-h-[350px] overflow-y-auto px-4 sm:px-6" >
-                <RecentActivity />
-              </CardContent>
-            </Card>
-          </div>
-          <div>
-          </div>
-
-
-
-          <div className="grid gap-4 sm:grid-cols-12">
-            <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-4 sm:px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3 lg:gap-4">
+            {/* Lead Source Report Card (2/3 width) */}
+            <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 lg:col-span-8 px-4 sm:px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3 lg:gap-4">
               <LeadSourceReportView
                 columns={columns}
                 data={leadData}

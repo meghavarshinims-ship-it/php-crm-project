@@ -98,6 +98,7 @@ import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptySt
 import CreationModel from '../common/CreationModel'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
+import { getTaskStatusClass } from '@/lib/task-badge-utils'
 
 
 type Pipeline = {
@@ -242,13 +243,7 @@ function TaskCard({
     }
   }, [description]);
 
-  const statusColorMap = {
-    todo: 'bg-yellow-100 text-yellow-600',
-    in_progress: 'bg-purple-100 text-purple-600',
-    done: 'bg-green-100 text-green-600',
-  } as const
-
-  const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
+  const statusColor = getTaskStatusClass(status);
 
   const statusLabelMap = {
     todo: t('opportunity.tasks.todo'),
@@ -2543,7 +2538,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
   // Group fields by folders (matching addOpportunity logic)
   const groupedFields = useMemo(() => {
-    return customFields.reduce((acc, field) => {
+    return customFields?.reduce((acc, field) => {
       const folderId = (field.custom_folder_id || 'no-folder').toString()
       if (!acc[folderId]) {
         acc[folderId] = {
@@ -2717,6 +2712,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             // Skip overwriting opportunity_value as it is handled via top-level state
             if (targetKey !== 'opportunity_value') {
               payload[targetKey] = value
+            }
+            if (targetKey === 'opportunity_value' && value === '') {
+              payload[targetKey] = "0"
             }
           }
         }
@@ -3174,7 +3172,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Render dynamic fields grouped by folders */}
         <div className="space-y-6">
-          {Object.values(groupedFields).map((folder, index) => {
+          {Object.values(groupedFields)?.reverse()?.map((folder, index) => {
             // Filter if needed (logic from current editOpportunity)
             const filteredFields = folder.fields.filter(field => {
               const fieldIndustryTypes = field.fields?.industry_type || []

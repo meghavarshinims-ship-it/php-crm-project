@@ -40,6 +40,14 @@ class Pipline extends Model implements AuditableContract
         return $this->hasMany(Opportunity::class, 'pipline_id');
     }
 
+    /**
+     * Get the employee (agent) who created this pipeline.
+     */
+    public function createdBy()
+    {
+        return $this->belongsTo(Employee::class, "created_by");
+    }
+
     public function resolveRouteBinding($value, $field = null)
     {
         // Switch connection dynamically if not already switched

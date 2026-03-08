@@ -998,6 +998,7 @@ Route::prefix('v1')->group(function () {
         // opportunity Statuses
         //----------------------------------
         Route::apiResource("opportunity-statuses", OpportunityStatusController::class);
+        Route::get('opportunity-values', [OpportunityController::class, 'values']);
 
         // Opportunities
         //----------------------------------

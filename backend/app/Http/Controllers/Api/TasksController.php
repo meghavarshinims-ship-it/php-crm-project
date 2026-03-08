@@ -88,6 +88,9 @@ class TasksController extends Controller
                 'title'       => $task->title,
                 'description' => $task->description,
                 'start_date'  => $task->start_date,
+                'start_time' => $task->start_time,
+                'end_time' => $task->end_time,
+
                 'contact'     => $task->contact ? [
                     'id'         => $task->contact->id,
                     'first_name' => $task->contact->first_name,

@@ -14,6 +14,7 @@ use Spatie\MediaLibrary\HasMedia;
 use App\Models\Tenant\CalendarAppointment;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
+use App\Models\Tenant\Employee;
 
 class Task extends Model implements AuditableContract, HasMedia
 {
@@ -106,7 +107,9 @@ class Task extends Model implements AuditableContract, HasMedia
         return $this->belongsTo(Employee::class, "agent_id");
     }
 
-    public function assignedTo()
+
+    // Alias for clarity in eager loading (DashboardController expects 'assignee')
+    public function assignee()
     {
         return $this->belongsTo(Employee::class, 'assigned_to');
     }

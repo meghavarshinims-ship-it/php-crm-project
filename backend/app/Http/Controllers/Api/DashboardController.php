@@ -105,10 +105,11 @@ class DashboardController extends Controller
 }
 
 
-   public function task_list(Request $request)
+    public function task_list(Request $request)
     {
         try {
             $limit = $request->get('limit', 5);
+            $page  = $request->get('page', 1);
             $lang = $request->get('lang', 'en');
             $filter = $request->get('task_filter', 'today');
             $timezone = getUserOrCompanyTimezone();
@@ -121,15 +122,28 @@ class DashboardController extends Controller
             $user = $request->user();
             $roleSlug = $user?->role?->slug;
 
-            $query = Task::query()->select(['id', 'title', 'description', 'due_date', 'end_time', 'created_at', 'contact_id', 'status', 'priority']);
+            $query = Task::query()->select([
+                'id',
+                'title',
+                'description',
+                'due_date',
+                'end_time',
+                'created_at',
+                'contact_id',
+                'status',
+                'priority',
+                'assigned_to',
+            ])->with(['assignee:id,first_name,last_name']);
 
             // Exclude completed tasks from pending dashboard lists
             $query->onlyPending();
 
             // Role Access
             if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
-                $query->where('created_by', $user->id);
-                $query->orWhere('assigned_to', $user->id);
+                $query->where(function ($q) use ($user) {
+                    $q->where('created_by', $user->id)
+                      ->orWhere('assigned_to', $user->id);
+                });
             }
 
             // Date Filters (Scoped to This Month)
@@ -148,14 +162,13 @@ class DashboardController extends Controller
                       ->orderBy('end_time', 'asc');
             }
 
-            $tasks = $query->limit($limit)
-                           ->get();
+            $tasks = $query->paginate($limit);
 
             $now = Carbon::now($timezone);
             $todayDate = $now->toDateString();
             $tomorrowDate = $now->copy()->addDay()->toDateString();
 
-            $formattedTasks = $tasks->map(function($task) use ($lang, $timezone, $now, $todayDate, $tomorrowDate) {
+            $formattedTasks = collect($tasks->items())->map(function($task) use ($lang, $timezone, $now, $todayDate, $tomorrowDate) {
                 $dueDateRaw = $task->getRawOriginal('due_date');
 
                 if (!$dueDateRaw) {
@@ -181,6 +194,10 @@ class DashboardController extends Controller
                     }
                 }
 
+                $assigneeName = optional($task->assignee)->first_name
+                    ? trim($task->assignee->first_name . ' ' . ($task->assignee->last_name ?? ''))
+                    : null;
+
                 return [
                     'id' => $task->id,
                     'contact_id' => $task->contact_id,
@@ -189,7 +206,8 @@ class DashboardController extends Controller
                     'formatted_created_at' => DynamicTranslator::auto_translate($formattedDate, $lang),
                     'status' => $task->status,
                     'priority' => $task->priority,
-                    'is_overdue' => $isOverdue
+                    'is_overdue' => $isOverdue,
+                    'assignee' => $assigneeName,
                 ];
             });
 
@@ -197,8 +215,33 @@ class DashboardController extends Controller
                 'status' => 'success',
                 'message' => 'Tasks retrieved successfully',
                 'data' => [
-                    'open_tasks' => $formattedTasks
-                ]
+                    'open_tasks' => $formattedTasks,
+                    // Duplicate pagination inside data for frontend convenience
+                    'meta' => [
+                        'current_page' => $tasks->currentPage(),
+                        'last_page'    => $tasks->lastPage(),
+                        'per_page'     => $tasks->perPage(),
+                        'total'        => $tasks->total(),
+                    ],
+                    'links' => [
+                        'first' => $tasks->url(1),
+                        'last'  => $tasks->url($tasks->lastPage()),
+                        'prev'  => $tasks->previousPageUrl(),
+                        'next'  => $tasks->nextPageUrl(),
+                    ],
+                ],
+                'meta' => [
+                    'current_page' => $tasks->currentPage(),
+                    'last_page'    => $tasks->lastPage(),
+                    'per_page'     => $tasks->perPage(),
+                    'total'        => $tasks->total(),
+                ],
+                'links' => [
+                    'first' => $tasks->url(1),
+                    'last'  => $tasks->url($tasks->lastPage()),
+                    'prev'  => $tasks->previousPageUrl(),
+                    'next'  => $tasks->nextPageUrl(),
+                ],
             ]);
         } catch (\Exception $e) {
             return response()->json([

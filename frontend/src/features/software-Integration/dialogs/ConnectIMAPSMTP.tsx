@@ -44,13 +44,29 @@ const formSchema = z.object({
     email: z.string().email("email_account.validation.invalid_email"),
 
     // 3.2 Incoming Server (IMAP)
-    imap_host: z.string().min(1, "email_account.validation.imap_host_required").max(55, "IMAP host cannot exceed 55 characters"),
-    imap_port: z.string().min(1, "email_account.validation.imap_port_required").max(5, "IMAP port cannot exceed 5 characters"),
+    imap_host: z.string()
+        .min(1, "email_account.validation.imap_host_required")
+        .max(55, "IMAP host cannot exceed 55 characters")
+        .regex(/^[a-zA-Z0-9.-]+$/, "Invalid characters. Only a-z, A-Z, 0-9, '.', and '-' are allowed.")
+        .regex(/^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/, "Invalid format. Expected Structure (subdomain.domain.com)"),
+    imap_port: z.string()
+        .min(1, "email_account.validation.imap_port_required")
+        .regex(/^\d+$/, "Only Numeric Values Allowed. No Alphabetic, Special Characters, or Spaces.")
+        .max(5, "IMAP port max 5 digits")
+        .refine((val) => Number(val) >= 1 && Number(val) <= 65535, "Valid Port Range 1 - 65535"),
     imap_encryption: z.boolean(), // SSL/TLS
 
     // 3.3 Outgoing Server (SMTP)
-    mail_host: z.string().min(1, "email_account.validation.smtp_host_required").max(55, "SMTP host cannot exceed 55 characters"),
-    mail_port: z.string().min(1, "email_account.validation.smtp_port_required").max(5, "SMTP port cannot exceed 5 characters"),
+    mail_host: z.string()
+        .min(1, "email_account.validation.smtp_host_required")
+        .max(55, "SMTP host cannot exceed 55 characters")
+        .regex(/^[a-zA-Z0-9.-]+$/, "Invalid characters. Only a-z, A-Z, 0-9, '.', and '-' are allowed.")
+        .regex(/^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/, "Invalid format. Expected Structure (subdomain.domain.com)"),
+    mail_port: z.string()
+        .min(1, "email_account.validation.smtp_port_required")
+        .regex(/^\d+$/, "Only Numeric Values Allowed. No Alphabetic, Special Characters, or Spaces.")
+        .max(5, "SMTP port max 5 digits")
+        .refine((val) => Number(val) >= 1 && Number(val) <= 65535, "Valid Port Range 1 - 65535"),
     smtp_encryption: z.boolean(), // SSL/TLS
     status: z.boolean().default(true), // UI toggle, map to active/inactive
 }).superRefine((data, ctx) => {
@@ -105,6 +121,7 @@ export const ConnectIMAPSMTP = ({
 
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema) as any,
+        mode: "onBlur",
         defaultValues: {
             imap_username: "",
             imap_password: "",

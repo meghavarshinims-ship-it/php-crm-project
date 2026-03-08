@@ -12,6 +12,8 @@ import { usePermissionStore } from '@/stores/permissionStore';
 import { getSourcesById } from '@/api/Opportunity';
 import { useTranslation } from "react-i18next";
 import axios from 'axios';
+import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
+import { useParams, useNavigate } from '@tanstack/react-router';
 
 // Import TanStack Query Hooks
 import {
@@ -55,6 +57,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useEmployeeFormValidator } from '@/features/employees/add/validators';
 import { getUserLocation } from '@/api/Employee';
 import { useRef } from 'react';
+import { EmptyCardState } from '../components/EmptyCard/EmptyState';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -133,6 +136,9 @@ interface ClientDetailFormProps {
 }
 
 function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDetailFormProps) {
+    const { identifier } = useParams({ strict: false });
+    const navigate = useNavigate();
+
     // ==================== STATE ====================
     const [collapsedAll, setCollapsedAll] = useState(true);
     const [activeSection, setActiveSection] = useState<string | null>('1');
@@ -1239,7 +1245,15 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     if (!contact) {
         return (
             <div className="rounded-xl border p-4 shadow-sm h-[calc(100vh-50px)] flex items-center justify-center">
-                <p className="text-muted-foreground">{t("contact.details.contact_not_found")}</p>
+                <EmptyCardState
+                    imageSrc={showEmptyIconUserRole}
+                    title={t("contact.details.contact_not_found")}
+                    primaryButton={{
+                        label: "Back",
+                        onClick: () => navigate({ to: `/${identifier}/contacts` })
+                    }}
+                />
+                {/* <p className="text-muted-foreground">{t("contact.details.contact_not_found")}</p> */}
             </div>
         );
     }
