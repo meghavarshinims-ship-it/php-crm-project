@@ -428,7 +428,7 @@ export default function Dashboard() {
       accessorKey: "win",
       header: t("dashboard.table.winPercentage"),
       cell: ({ getValue }) => (
-        <span style={{ color: "#04A804" }}>{getValue<string>()}</span>
+        <span style={{ color: "#444CE7" }}>{getValue<string>()}</span>
       ),
     },
   ];
