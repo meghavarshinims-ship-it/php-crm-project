@@ -1332,18 +1332,18 @@ export default function Dashboard() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
             {/* Won Percentage Card (1/3 width) */}
-            <Card className='shadow-none rounded-[8px] col-span-12 lg:col-span-4 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader className="px-4 sm:px-6">
+            <Card className='shadow-none rounded-[8px] col-span-12 lg:col-span-4 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] h-[560px] flex flex-col'>
+              <CardHeader className="px-4 sm:px-6 flex-shrink-0">
                 <CardTitle className='text-slate-500 font-medium'>{t("dashboard.leadSource")}</CardTitle>
               </CardHeader>
-              <CardContent className="px-4 sm:px-6">
+              <CardContent className="px-4 sm:px-6 flex-1 overflow-hidden">
                 {leadChart.length === 0 ? (
                   <EmptyCardState
                     imageSrc={showEmptyIconLeadSource}
                     title={t("dashboard.noDataFound")}
                   />
                 ) : (
-                  <div style={{ width: '100%', height: 350 }} className="outline-none focus:outline-none">
+                  <div style={{ width: '100%', height: '100%' }} className="outline-none focus:outline-none">
                     <ResponsiveContainer className="outline-none focus:outline-none">
                       <PieChart className="outline-none focus:outline-none select-none">
                         <Pie
@@ -1401,7 +1401,7 @@ export default function Dashboard() {
             </Card>
 
             {/* Lead Source Report Card (2/3 width) */}
-            <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 lg:col-span-8 px-4 sm:px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3 lg:gap-4">
+            <Card className="shadow-none rounded-[8px] col-span-12 lg:col-span-8 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] h-[560px] flex flex-col overflow-hidden px-6">
               <LeadSourceReportView
                 columns={columns}
                 data={leadData}
