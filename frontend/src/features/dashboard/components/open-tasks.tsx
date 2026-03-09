@@ -156,12 +156,12 @@ export function OpenTasks() {
   };
 
   return (
-    <Card className="shadow-sm border border-gray-100 rounded-2xl bg-white h-full px-4 sm:px-6 flex flex-col gap-0">
+    <Card className="shadow-none border border-gray-100 rounded-2xl bg-white h-full px-4 sm:px-6 flex flex-col gap-0">
       {/* Header */}
       <CardHeader className="px-0 py-3 border-b-0 flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-[#64748B] text-lg font-medium">Tasks</CardTitle>
         <Select value={taskFilter} onValueChange={handleFilterChange}>
-          <SelectTrigger className="w-[120px] data-[size=default]:h-[28px] text-xs">
+          <SelectTrigger className="w-[120px] data-[size=default]:h-[28px] text-xs [&>svg]:text-black [&>svg]:opacity-100">
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>
@@ -192,7 +192,7 @@ export function OpenTasks() {
               >
                 {/* Left: Title + Meta */}
                 <div className="flex flex-col gap-1 min-w-0 flex-1">
-                  <h3 className="text-[15px] font-semibold text-[#1e293b] leading-snug truncate">
+                  <h3 className="text-[14px] font-semibold text-[#1e293b] leading-snug truncate">
                     {task.contactId && identifier ? (
                       <Link
                         to={`/${identifier}/contacts/edit/${task.contactId}?type=task&id=${task.id}` as any}
@@ -213,12 +213,12 @@ export function OpenTasks() {
                           {task.assignee?.name?.substring(0, 1) || <User className="h-3 w-3" />}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="text-[12px] text-[#4B5563] font-medium w-[80px] truncate flex-shrink-0">{task.assignee?.name}</span>
+                      <span className="text-[11px] text-[#4B5563] font-medium w-[80px] truncate flex-shrink-0">{task.assignee?.name}</span>
                     </div>
                     <div className="flex items-center gap-1 flex-shrink-0">
                       <Calendar className="h-3 w-3" />
-                      <span className="text-[10px]">Due Date:</span>
-                      <span className={`text-[10px] font-semibold ${task.date.toLowerCase().includes("today") || task.status.toLowerCase() === "overdue"
+                      <span className="text-[12px] text-[#64748B]">Due Date:</span>
+                      <span className={`text-[12px] font-semibold ${task.date.toLowerCase().includes("today") || task.status.toLowerCase() === "overdue"
                         ? "text-[#EF4444]" : "text-[#374151]"
                         }`}>{task.date}</span>
                     </div>
@@ -228,12 +228,12 @@ export function OpenTasks() {
                 {/* Right: Badges – fixed equal width so rows stay aligned */}
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <Badge
-                    className={`w-[82px] h-[26px] flex items-center justify-center rounded-md text-[11px] font-semibold shadow-none border-0 capitalize ${getStatusBadge(task.status)}`}
+                    className={`w-[82px] h-[26px] flex items-center justify-center rounded-md text-[10px] font-semibold shadow-none border-0 capitalize ${getStatusBadge(task.status)}`}
                   >
                     {getStatusLabel(task.status)}
                   </Badge>
                   <Badge
-                    className={`w-[68px] h-[26px] flex items-center justify-center rounded-md text-[11px] font-semibold shadow-none border-0 capitalize ${getPriorityBadge(task.priority)}`}
+                    className={`w-[68px] h-[26px] flex items-center justify-center rounded-md text-[10px] font-semibold shadow-none border-0 capitalize ${getPriorityBadge(task.priority)}`}
                   >
                     {task.priority}
                   </Badge>

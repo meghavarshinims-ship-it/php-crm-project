@@ -658,7 +658,7 @@ const AddCompanyForm: React.FC = () => {
                                     onValueChange={field.onChange}
                                     disabled={isLoadingResellers || isErrorResellers}
                                   >
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full [&>svg]:text-black [&>svg]:opacity-100">
                                       <SelectValue placeholder={t("company.form.reseller_placeholder", { defaultValue: "Select Reseller" })} />
                                     </SelectTrigger>
                                     <SelectContent className="max-h-80 overflow-y-auto">

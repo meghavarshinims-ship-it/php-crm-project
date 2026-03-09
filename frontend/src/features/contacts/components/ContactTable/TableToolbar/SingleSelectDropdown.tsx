@@ -8,8 +8,7 @@ import {
 } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
 import { useEffect, useState } from 'react'
-import { FaChevronDown } from 'react-icons/fa'
-import { Check } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
 import { useTranslation } from 'react-i18next'
@@ -70,12 +69,12 @@ export function SingleSelectDropdown({
         <Button
           variant="outline"
           className="w-auto flex justify-between font-normal border-[1.5px] border-gray-300"
-          style={{borderRadius: '5px'}}
+          style={{ borderRadius: '5px' }}
         >
           <span className="truncate">
             {selected ? selected.label : placeholder}
           </span>
-          <FaChevronDown className="ml-2 h-3 w-3 opacity-60" />
+          <ChevronDown className="ml-2 h-3 w-3 opacity-100" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="p-3 space-y-2 w-auto">

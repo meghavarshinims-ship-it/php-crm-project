@@ -1017,7 +1017,7 @@ export default function AddScheduleModal({
                   setSelectedCalendarId(v)
                 }}
               >
-                <SelectTrigger className="h-10 w-full">
+                <SelectTrigger className="h-10 w-full [&>svg]:text-black [&>svg]:opacity-100">
                   <SelectValue placeholder={t("calendar.choose_calendar")} />
                 </SelectTrigger>
                 <SelectContent className="max-h-[250px] overflow-y-auto [&_[data-slot='select-scroll-up-button']]:hidden [&_[data-slot='select-scroll-down-button']]:hidden">
@@ -1257,7 +1257,7 @@ export default function AddScheduleModal({
                 <Select
                   value={locationType}
                   onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
-                  <SelectTrigger className="h-10 w-full">
+                  <SelectTrigger className="h-10 w-full [&>svg]:text-black [&>svg]:opacity-100">
                     <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -1739,7 +1739,7 @@ export default function AddScheduleModal({
                                     setPopSelectedEndTime(endLabel);
                                   }}
                                 >
-                                  <SelectTrigger className="h-10 w-full">
+                                  <SelectTrigger className="h-10 w-full [&>svg]:text-black [&>svg]:opacity-100">
                                     <SelectValue placeholder="Select start time" />
                                   </SelectTrigger>
                                   <SelectContent className="z-[1051]">
@@ -1767,7 +1767,7 @@ export default function AddScheduleModal({
                                     setEndDate(toLocalInput(newEnd));
                                   }}
                                 >
-                                  <SelectTrigger className="h-10 w-full">
+                                  <SelectTrigger className="h-10 w-full [&>svg]:text-black [&>svg]:opacity-100">
                                     <SelectValue placeholder="Select end time" />
                                   </SelectTrigger>
                                   <SelectContent className="z-[1051]">
@@ -1834,7 +1834,7 @@ export default function AddScheduleModal({
               <Select
                 value={reminderTime.toString()}
                 onValueChange={(v) => setReminderTime(parseInt(v, 10))}>
-                <SelectTrigger className="h-10 w-full border-gray-300">
+                <SelectTrigger className="h-10 w-full border-gray-300 [&>svg]:text-black [&>svg]:opacity-100">
                   <SelectValue placeholder="Select Reminder Time" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1954,7 +1954,7 @@ export default function AddScheduleModal({
                       setSelectedCalendarId(v)
                     }}
                   >
-                    <SelectTrigger className="h-10 w-full">
+                    <SelectTrigger className="h-10 w-full [&>svg]:text-black [&>svg]:opacity-100">
                       <SelectValue placeholder={t('calendar.select_calendar')} />
                     </SelectTrigger>
                     <SelectContent className="max-h-[250px] overflow-y-auto [&_[data-slot='select-scroll-up-button']]:hidden [&_[data-slot='select-scroll-down-button']]:hidden">
@@ -2057,7 +2057,7 @@ export default function AddScheduleModal({
                   <Select
                     value={locationType}
                     onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
-                    <SelectTrigger className="h-10 w-full">
+                    <SelectTrigger className="h-10 w-full [&>svg]:text-black [&>svg]:opacity-100">
                       <SelectValue placeholder={t('calendar.choose_location')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -2547,7 +2547,7 @@ export default function AddScheduleModal({
                                       setPopSelectedEndTime(endLabel);
                                     }}
                                   >
-                                    <SelectTrigger className="h-10 w-full">
+                                    <SelectTrigger className="h-10 w-full [&>svg]:text-black [&>svg]:opacity-100">
                                       <SelectValue placeholder={t('calendar.select_start_time')} />
                                     </SelectTrigger>
                                     <SelectContent className="z-[1051] h-80">
@@ -2575,7 +2575,7 @@ export default function AddScheduleModal({
                                       setEndDate(toLocalInput(newEnd));
                                     }}
                                   >
-                                    <SelectTrigger className="h-10 w-full">
+                                    <SelectTrigger className="h-10 w-full [&>svg]:text-black [&>svg]:opacity-100">
                                       <SelectValue placeholder={t('calendar.select_end_time')} />
                                     </SelectTrigger>
                                     <SelectContent className="z-[1051] h-80">
@@ -2679,7 +2679,7 @@ export default function AddScheduleModal({
                 <Select
                   value={reminderTime.toString()}
                   onValueChange={(v) => setReminderTime(parseInt(v, 10))}>
-                  <SelectTrigger className="h-10 w-full border-gray-300">
+                  <SelectTrigger className="h-10 w-full border-gray-300 [&>svg]:text-black [&>svg]:opacity-100">
                     <SelectValue placeholder="Select Reminder Time" />
                   </SelectTrigger>
                   <SelectContent>

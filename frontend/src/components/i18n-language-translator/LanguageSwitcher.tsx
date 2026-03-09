@@ -41,7 +41,7 @@ export default function LanguageSwitcher() {
 
   return (
     <Select value={i18n.language || undefined} onValueChange={handleChange}>
-      <SelectTrigger className="w-[160px] !h-[30px] [@media(min-width:320px)_and_(max-width:900px)]:max-w-[80px]">
+      <SelectTrigger className="w-[160px] !h-[30px] [@media(min-width:320px)_and_(max-width:900px)]:max-w-[80px] [&>svg]:text-black [&>svg]:opacity-100">
         <SelectValue placeholder="Select Language">
           <span className="hidden [@media(min-width:320px)_and_(max-width:900px)]:inline">
             {i18n.language === 'en' && 'Eng'}

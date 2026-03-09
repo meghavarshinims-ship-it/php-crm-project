@@ -9,12 +9,12 @@ import {
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { useEffect, useState } from 'react'
-import { FaChevronDown } from 'react-icons/fa'
+// import { FaChevronDown } from 'react-icons/fa'
 import clearSvg from '@/assets/clearFilter.svg'
 import { ChangeStatusDialog } from '../dialogs/ChangeStatusDialog'
 import { useContactStore } from '@/stores/contactStore'
 // import { toast } from '@/lib/toast-utils'
-import { Search } from 'lucide-react'
+import { ChevronDown, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 
@@ -149,7 +149,7 @@ export function MultiSelectDropdown({
           disabled={disableBtn}
         >
           <span className="truncate text-muted-foreground">{label ? `${label} | ` : ''}<span className='font-semibold text-black'>{display}</span></span>
-          <FaChevronDown className="ml-2 h-3 w-3 opacity-60" />
+          <ChevronDown className="ml-2 h-3 w-3 opacity-100" />
           {selected.length > 0 && <img src={clearSvg} alt="" className='h-4 w-4 opacity-60' onClick={clearSelected} />}
         </Button>
       </PopoverTrigger>

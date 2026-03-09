@@ -77,7 +77,7 @@ export const SelectField = <T extends FieldValues>({
               // disabled={options.length === 0}
               >
                 <SelectTrigger
-                  className={`w-full ${error ? "border-destructive" : ""}`}
+                  className={`w-full [&>svg]:text-black [&>svg]:opacity-100 ${error ? "border-destructive" : ""}`}
                 >
                   <SelectValue placeholder={placeholder} />
                 </SelectTrigger>

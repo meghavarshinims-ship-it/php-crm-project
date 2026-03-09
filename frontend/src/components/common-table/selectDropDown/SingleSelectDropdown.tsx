@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Check } from 'lucide-react'
-import { FaChevronDown } from 'react-icons/fa'
+import { Check, ChevronDown } from 'lucide-react'
+// import { FaChevronDown } from 'react-icons/fa'
 import clearSVG from '@/assets/clearFilter.svg'
 import { Button } from '@/components/ui/button'
 import {
@@ -76,7 +76,7 @@ export function SingleSelectDropdown({
 
           {/* dropdown chevron */}
           <div className='flex items-center gap-2'>
-            {popoverOpen ? <FaChevronDown className='h-2 w-2 opacity-30 rotate-180' /> : <FaChevronDown className='h-2 w-2 opacity-30' />}
+            {popoverOpen ? <ChevronDown className='h-2 w-2 opacity-100 text-black rotate-180' /> : <ChevronDown className='h-2 w-2 opacity-100 text-black' />}
 
             {/* clear button (only show when selected) */}
             {selected && (

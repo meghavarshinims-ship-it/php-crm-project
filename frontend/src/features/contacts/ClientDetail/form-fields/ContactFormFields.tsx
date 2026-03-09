@@ -290,7 +290,7 @@ export const FormSelect: React.FC<FormSelectProps> = ({
                     <FormLabel>{label}</FormLabel>
                     <Select onValueChange={field.onChange} value={typeof field.value === "string" ? field.value : ""}>
                         <FormControl>
-                            <SelectTrigger className={`w-full`}>
+                            <SelectTrigger className={`w-full [&>svg]:text-black [&>svg]:opacity-100`}>
                                 <SelectValue placeholder={placeholder} />
                             </SelectTrigger>
                         </FormControl>
@@ -361,7 +361,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                         className="w-full justify-between bg-white"
                                     >
                                         {getDisplayText()}
-                                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-100" />
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent

@@ -30,7 +30,7 @@ export function SourceSelect({
     const [open, setOpen] = useState(false);
     const [localSources, setLocalSources] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
-            const { t } = useTranslation();
+    const { t } = useTranslation();
 
 
     useEffect(() => {
@@ -71,7 +71,7 @@ export function SourceSelect({
         src.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
     const allSelected =
-value.length === localSources.length && localSources.length > 0;
+        value.length === localSources.length && localSources.length > 0;
 
     // ✅ Determine selected labels
     // const selectedLabels = allSelected
@@ -81,20 +81,20 @@ value.length === localSources.length && localSources.length > 0;
     //       .map((src) => src.name)
     //       .join(", ");
 
-// ✅ selected sources based on value
-const selectedSources = localSources.filter(src =>
-  value.includes(src.id)
-);
+    // ✅ selected sources based on value
+    const selectedSources = localSources.filter(src =>
+        value.includes(src.id)
+    );
 
-// ✅ label logic: max 2 + ...
-const selectedLabels = allSelected
-  ? t("report.all")
-  : selectedSources.length > 2
-    ? `${selectedSources
-        .slice(0, 2)
-        .map(src => src.name)
-        .join(", ")}...`
-    : selectedSources.map(src => src.name).join(", ");
+    // ✅ label logic: max 2 + ...
+    const selectedLabels = allSelected
+        ? t("report.all")
+        : selectedSources.length > 2
+            ? `${selectedSources
+                .slice(0, 2)
+                .map(src => src.name)
+                .join(", ")}...`
+            : selectedSources.map(src => src.name).join(", ");
 
 
     return (
@@ -111,7 +111,7 @@ const selectedLabels = allSelected
                         </span>
                         {/* Chevron icon */}
                         <ChevronDown
-                            className={`w-4 h-4 ml-2 text-[#62748e] transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"
+                            className={`w-4 h-4 ml-2 transition-transform duration-200 opacity-100 text-black ${open ? "rotate-180" : "rotate-0"
                                 }`}
                         />
                     </Button>
@@ -134,7 +134,7 @@ const selectedLabels = allSelected
                         >
                             <Checkbox checked={allSelected} />
                             <span className="text-sm font-medium text-blue-600">
-                                {allSelected ?t("report.clear_all") : t("report.select_all")}
+                                {allSelected ? t("report.clear_all") : t("report.select_all")}
                             </span>
                         </div>
                     )}
@@ -164,7 +164,7 @@ const selectedLabels = allSelected
                             ))
                         ) : (
                             <p className="text-sm text-muted-foreground text-center py-3">
-                               {t("report.no_sources_found")}
+                                {t("report.no_sources_found")}
                             </p>
                         )}
                     </div>

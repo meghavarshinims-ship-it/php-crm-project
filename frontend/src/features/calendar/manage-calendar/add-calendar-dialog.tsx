@@ -252,14 +252,14 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   const calendarName = form.watch('calendarName')
   const permission = usePermissionStore((state) => state.permissions)
   const weekDays = [
-  { key: 'Sun', label: t('days.Sun') },
-  { key: 'Mon', label: t('days.Mon') },
-  { key: 'Tue', label: t('days.Tue') },
-  { key: 'Wed', label: t('days.Wed') },
-  { key: 'Thu', label: t('days.Thu') },
-  { key: 'Fri', label: t('days.Fri') },
-  { key: 'Sat', label: t('days.Sat') },
-];
+    { key: 'Sun', label: t('days.Sun') },
+    { key: 'Mon', label: t('days.Mon') },
+    { key: 'Tue', label: t('days.Tue') },
+    { key: 'Wed', label: t('days.Wed') },
+    { key: 'Thu', label: t('days.Thu') },
+    { key: 'Fri', label: t('days.Fri') },
+    { key: 'Sat', label: t('days.Sat') },
+  ];
   // const weekDays = [t('days.Sun'), t('days.Mon'), t('days.Tue'), t('days.Wed'), t('days.Thu'), t('days.Fri'), t('days.Sat')] // ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const MandatoryLabel = ({ text }: { text: string }) => (
     <FormLabel>
@@ -371,7 +371,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                         value={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger className='w-full'>
+                          <SelectTrigger className='w-full [&>svg]:text-black [&>svg]:opacity-100'>
                             <SelectValue placeholder={t('calendar.select_type')} />
                           </SelectTrigger>
                         </FormControl>
@@ -495,7 +495,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                             <FormControl>
                               <SelectTrigger
                                 className={cn(
-                                  'w-32 rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0'
+                                  'w-32 rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 [&>svg]:text-black [&>svg]:opacity-100'
                                 )}
                               >
                                 <SelectValue placeholder='Minutes' />

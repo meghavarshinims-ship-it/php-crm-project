@@ -21,7 +21,7 @@ export function MultiSelectStatus({
   const [open, setOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const { t } = useTranslation();
-  
+
   // Define STATUS_OPTIONS inside the component using useMemo
   const STATUS_OPTIONS = useMemo(() => [
     { label: t("report.Converted"), value: "Converted" },
@@ -51,9 +51,9 @@ export function MultiSelectStatus({
     else onChange(STATUS_OPTIONS.map((o) => o.value))
   }
 
-const selectedLabels = allSelected
-  ? t("report.all")
-  : STATUS_OPTIONS
+  const selectedLabels = allSelected
+    ? t("report.all")
+    : STATUS_OPTIONS
       .filter((o) => value.includes(o.value))
       .map((o) => o.label)   // label already has t()
       .join(", ");
@@ -70,9 +70,9 @@ const selectedLabels = allSelected
             )}
           >
             <span className="truncate">
-               {selectedLabels || t("report.placeholder_select_status") }
+              {selectedLabels || t("report.placeholder_select_status")}
             </span>
-            <ChevronDown className={`w-4 h-4 ml-2 transition-transform ${open ? "rotate-180" : "rotate-0"}`} />
+            <ChevronDown className={`w-4 h-4 ml-2 transition-transform duration-200 opacity-100 text-black ${open ? "rotate-180" : "rotate-0"}`} />
           </Button>
         </PopoverTrigger>
 
@@ -92,7 +92,7 @@ const selectedLabels = allSelected
           >
             <Checkbox checked={allSelected} />
             <span className="text-sm font-medium text-blue-600">
-              {allSelected ?t("report.clear_all") : t("report.select_all")}
+              {allSelected ? t("report.clear_all") : t("report.select_all")}
             </span>
           </div>
 

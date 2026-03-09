@@ -69,7 +69,7 @@ export function FilterDropdown({
             )}
 
             <div className='ml-2 flex flex-shrink-0 items-center gap-1'>
-              <ChevronDown className='h-4 w-4 text-gray-400' />
+              <ChevronDown className='h-4 w-4 opacity-100 text-black ' />
             </div>
           </Button>
         </DropdownMenuTrigger>

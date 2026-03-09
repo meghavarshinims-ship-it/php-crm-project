@@ -17,7 +17,7 @@ import jpgIcon from "@/assets/JPG.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
-import { AlertCircle, CalendarIcon, ChevronsUpDown, Clock, Loader2, Trash2 } from "lucide-react";
+import { AlertCircle, CalendarIcon, Clock, Loader2, Trash2 } from "lucide-react";
 import { useParams } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -90,7 +90,7 @@ export function SingleEmailSelect({ emails, requestEmailObj, setRequestEmailObj 
                         className="w-full flex justify-between text-muted-foreground bg-white"
                     >
                         {selectedEmail || "To"}
-                        {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                        {open ? <ChevronUp className="h-4 w-4 opacity-100" /> : <ChevronDown className="h-4 w-4 opacity-100" />}
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -312,7 +312,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                         value={fromEmail}
                         onValueChange={(value) => setFromEmail(value)}
                     >
-                        <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
+                        <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm [&>svg]:text-black [&>svg]:opacity-100">
                             <SelectValue className="text-[#62748e]" placeholder={t('contact.details.sms.select_from_email')} />
                         </SelectTrigger>
 
@@ -1047,7 +1047,7 @@ export function TimePicker({
                     <Clock className="h-4 w-4" />
                     <span>{displayTime}</span>
                 </div>
-                <ChevronsUpDown className="h-4 w-4 text-gray-400" />
+                <ChevronDown className="h-4 w-4 text-black" />
             </button>
             {error && (
                 <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
@@ -1623,7 +1623,7 @@ const TaskModel = ({
                                 setTaskReq((prev) => ({ ...prev, status: value }))
                             }
                         >
-                            <SelectTrigger>
+                            <SelectTrigger className="[&>svg]:text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={t('common.select_status')} />
                             </SelectTrigger>
                             <SelectContent>
@@ -1645,7 +1645,7 @@ const TaskModel = ({
                                 setTaskReq((prev) => ({ ...prev, priority: value }))
                             }
                         >
-                            <SelectTrigger>
+                            <SelectTrigger className="[&>svg]:text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={t('common.select_priority')} />
                             </SelectTrigger>
                             <SelectContent>

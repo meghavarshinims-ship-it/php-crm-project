@@ -31,8 +31,8 @@ export function SourceSelect({
     const [open, setOpen] = useState(false);
     const [localSources, setLocalSources] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
-        const { t } = useTranslation();
-    
+    const { t } = useTranslation();
+
 
     // ✅ Format and set sources on mount or update
     useEffect(() => {
@@ -75,7 +75,7 @@ export function SourceSelect({
     }, [localSources, searchTerm]);
 
     // ✅ Display label
-    const selectedLabels = allSelected?t("report.all"):localSources
+    const selectedLabels = allSelected ? t("report.all") : localSources
         .filter((src) => value.includes(src.id))
         .map((src) => src.name)
         .join(", ");
@@ -90,10 +90,10 @@ export function SourceSelect({
                         className="w-full justify-between text-left h-[36px] bg-white border-gray-300 font-normal text-sm text-[#62748e]"
                     >
                         <span className="truncate text-sm">
-                            {selectedLabels || t("report.total_leads")} 
+                            {selectedLabels || t("report.total_leads")}
                         </span>
                         <ChevronDown
-                            className={`w-4 h-4 ml-2 text-[#62748e] transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"
+                            className={`w-4 h-4 ml-2 transition-transform duration-200 opacity-100 text-black ${open ? "rotate-180" : "rotate-0"
                                 }`}
                         />
                     </Button>

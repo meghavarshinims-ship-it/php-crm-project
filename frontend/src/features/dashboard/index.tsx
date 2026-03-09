@@ -1319,7 +1319,7 @@ export default function Dashboard() {
 
             {/* Recent Activity Card (Equal Width) */}
             <div className="lg:col-span-1 h-[560px]">
-              <Card className="shadow-sm border border-gray-100 rounded-2xl bg-white h-full px-4 sm:px-6 gap-0 flex flex-col">
+              <Card className="shadow-none border border-gray-100 rounded-2xl bg-white h-full px-4 sm:px-6 gap-0 flex flex-col">
                 <CardHeader className="px-0 py-3 border-b-0 flex-shrink-0">
                   <CardTitle className="text-[#64748B] text-lg font-medium">{t("dashboard.recentActivity")}</CardTitle>
                 </CardHeader>

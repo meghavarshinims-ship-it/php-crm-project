@@ -100,7 +100,7 @@ export const MultiSelectField = <T extends FieldValues>({
 
         return (
           <FormItem className="relative">
-          <FormLabel className="text-foreground font-semibold flex items-center justify-between ">
+            <FormLabel className="text-foreground font-semibold flex items-center justify-between ">
               {label.replace("*", "")}
               {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
               {["tag", "tags"].includes(name as string) && <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' onClick={() => setOpenDialog(true)} />}
@@ -126,7 +126,7 @@ export const MultiSelectField = <T extends FieldValues>({
                   <ChevronDown
                     className={cn(
                       "w-4 h-4 transition-transform",
-                      isOpen ? "rotate-180 text-muted-foreground" : "text-muted-foreground"
+                      isOpen ? "rotate-180 text-black opacity-100" : "text-black opacity-100"
                     )}
                   />
                 </button>

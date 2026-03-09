@@ -118,7 +118,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                     onFocus={() => setIsOpen(true)}
                     className={` ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
                 />
-                <ChevronDown className="h-4 w-4 opacity-30 absolute right-3 top-2.5" />
+                <ChevronDown className="h-4 w-4 opacity-100 absolute right-3 top-2.5" />
             </div>
 
             {isOpen && (

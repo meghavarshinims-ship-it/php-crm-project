@@ -3,7 +3,7 @@ import {
   AlignCenterIcon,
   AlignLeftIcon,
   AlignRightIcon,
-  
+
 } from 'lucide-react'
 import AttachIcon from '@/assets/attachmentSymbol.svg'
 import BoldIcon from '@/assets/boldSymbol.svg'
@@ -590,7 +590,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                className='hidden'
+                  className='hidden'
                   variant='ghost'
                   size='icon'
                   disabled={disabled}
@@ -643,7 +643,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
           </Popover>
         </div>
 
-       
+
 
         {/* Enhanced Link Dialog */}
         <Dialog
@@ -658,7 +658,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
             }
           }}
         >
-          <DialogContent className='bg-white'>
+          <DialogContent className='bg-white z-[999]'>
             <DialogHeader>
               <DialogTitle>Insert Link</DialogTitle>
             </DialogHeader>

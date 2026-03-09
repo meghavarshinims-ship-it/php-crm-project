@@ -41,7 +41,7 @@ import { useTranslation } from 'react-i18next'
 const I18N_NAMESPACE = 'homeDesign' // you can change namespace if you want
 
 /* ------------------- Validation Schema ------------------- */
- // placeholder to allow top-level exports if needed
+// placeholder to allow top-level exports if needed
 
 // Inside component we'll call useTranslation and then the schema uses t(), so we build schema factory
 const makeSchema = (t: (k: string) => string) =>
@@ -288,7 +288,7 @@ const SelectWithLabel = ({
           setValue(name, val, { shouldValidate: true })
         }
       >
-        <SelectTrigger className={`w-full mb-0 ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
+        <SelectTrigger className={`w-full mb-0 [&>svg]:text-black [&>svg]:opacity-100 ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
           <SelectValue placeholder={placeholder || t(`${I18N_NAMESPACE}.placeholders.select_${name}`)} />
         </SelectTrigger>
         <SelectContent>
@@ -541,7 +541,7 @@ export function HomeDesignsFormInternal({
 
   const resetForm = () => navigate({ to: `/${identifier}/home-designs` })
 
-   /* ------------------- Load Static Data ------------------- */
+  /* ------------------- Load Static Data ------------------- */
   useEffect(() => {
     async function fetchData() {
       try {
@@ -691,7 +691,7 @@ export function HomeDesignsFormInternal({
       setOpen(false)
     }
   }
-    /* ------------------- Render Form ------------------- */
+  /* ------------------- Render Form ------------------- */
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='w-full space-y-8'>
       <h3 className='text-md mb-3 font-semibold text-[#111322]'>

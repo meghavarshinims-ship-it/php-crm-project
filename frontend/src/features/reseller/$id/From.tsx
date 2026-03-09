@@ -1196,7 +1196,7 @@ const AddResellerForm: React.FC = () => {
                                     setCountrySearch("");
                                   }
                                 }}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className="w-full [&>svg]:text-black [&>svg]:opacity-100">
                                   <SelectValue placeholder={t("reseller.form.fields.country.placeholder", { defaultValue: "Select Country" })} />
                                 </SelectTrigger>
 
@@ -1268,7 +1268,7 @@ const AddResellerForm: React.FC = () => {
                                     setStateSearch("");
                                   }
                                 }}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className="w-full [&>svg]:text-black [&>svg]:opacity-100">
                                   <SelectValue placeholder={t("reseller.form.fields.state.placeholder", { defaultValue: "Select State" })} />
                                 </SelectTrigger>
 
@@ -1341,7 +1341,7 @@ const AddResellerForm: React.FC = () => {
                                     setCitySearch("");
                                   }
                                 }}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className="w-full [&>svg]:text-black [&>svg]:opacity-100">
                                   <SelectValue placeholder={t("reseller.form.fields.city.placeholder", { defaultValue: "Select City" })} />
                                 </SelectTrigger>
 
