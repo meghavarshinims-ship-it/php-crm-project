@@ -2218,7 +2218,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-6 md:grid-cols-9 lg:grid-cols-9 xl:grid-cols-9 2xl:grid-cols-18 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
+                <TabsList className="grid grid-cols-6 md:grid-cols-9 lg:grid-cols-9 xl:grid-cols-9 2xl:grid-cols-9 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
                     {tabs.map(({ value, label }) => (
                         <TabsTrigger
                             key={value}

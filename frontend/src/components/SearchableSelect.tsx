@@ -14,10 +14,10 @@ import {
 import { useEffect, useState } from "react"
 import { useContactStore } from "@/stores/contactStore"
 // import { Checkbox } from "./ui/checkbox"
-import { Check } from "lucide-react"
+import { Check, ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTranslation } from "react-i18next";
-import { ChevronsUpDown } from "lucide-react"
+// import { ChevronsUpDown } from "lucide-react"
 
 
 type SearchableSelectProps = {
@@ -27,7 +27,7 @@ type SearchableSelectProps = {
 export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
   const [typedValue, seTypedValue] = useState("")
   const [open, setOpen] = useState(false)
-                const { t } = useTranslation();
+  const { t } = useTranslation();
 
   const setTag = useContactStore((state) => state.setTag)
   const setSelectedTags = useContactStore((state) => state.setSelectedTags)
@@ -73,7 +73,7 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
       <PopoverTrigger asChild>
         <Button variant="outline" className="justify-start w-full bg-white sm:min-w-[375px]">
           {selectedTags.length > 0 ? selectedTags.map((tag: any) => tag.name).join(", ") : t("contact.create_or_search_tags")}
-          <ChevronsUpDown className='ml-auto size-4' />
+          <ChevronDown className='ml-auto size-4 opacity-100 text-black' />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="p-0 min-w-[375px] w-auto" onWheel={(e) => e.stopPropagation()}>

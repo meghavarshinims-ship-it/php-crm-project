@@ -35,7 +35,7 @@ export function CustomCalendar({
   )
 
   const months = [
-   "january", "february", "march", "april", "may", "june",
+    "january", "february", "march", "april", "may", "june",
     "july", "august", "september", "october", "november", "december"
   ].map(month => t(`common.months.${month}`))
 
@@ -84,7 +84,7 @@ export function CustomCalendar({
             )
           }}
         >
-          <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px]">
+          <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px] [&>svg]:!text-black [&>svg]:opacity-100">
             <SelectValue />
           </SelectTrigger>
 
@@ -110,7 +110,7 @@ export function CustomCalendar({
             )
           }}
         >
-          <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px]">
+          <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px] [&>svg]:!text-black [&>svg]:opacity-100">
             <SelectValue />
           </SelectTrigger>
 

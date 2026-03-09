@@ -1541,7 +1541,7 @@ export const BusinessProfile = () => {
                     disabled={!hasAccess}
                   >
                     <SelectTrigger
-                      className={` w-full rounded-md border  py-4.5 `}
+                      className={` w-full rounded-md border py-4.5 [&>svg]:!text-black [&>svg]:opacity-100`}
                     >
                       <SelectValue placeholder={t("bussiness_profile.placeholder_industry")} />
                     </SelectTrigger>
@@ -1634,7 +1634,7 @@ export const BusinessProfile = () => {
                         className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
                       >
                         <ChevronDown
-                          className={`h-4 w-4 transition-transform ${isCountryDropdownOpen ? 'rotate-180' : ''}`}
+                          className={`h-4 w-4 transition-transform duration-200 opacity-100 text-black ${isCountryDropdownOpen ? 'rotate-180' : ''}`}
                         />
                       </button>
                     </div>
@@ -1690,7 +1690,7 @@ export const BusinessProfile = () => {
                         className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
                       >
                         <ChevronDown
-                          className={`h-4 w-4 transition-transform ${isStateDropdownOpen ? 'rotate-180' : ''}`}
+                          className={`h-4 w-4 transition-transform duration-200 opacity-100 text-black ${isStateDropdownOpen ? 'rotate-180' : ''}`}
                         />
                       </button>
                     </div>
@@ -1746,7 +1746,7 @@ export const BusinessProfile = () => {
                         className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
                       >
                         <ChevronDown
-                          className={`h-4 w-4 transition-transform ${isCityDropdownOpen ? 'rotate-180' : ''}`}
+                          className={`h-4 w-4 transition-transform duration-200 opacity-100 text-black ${isCityDropdownOpen ? 'rotate-180' : ''}`}
                         />
                       </button>
                     </div>
@@ -1995,7 +1995,7 @@ export const BusinessProfile = () => {
                     disabled={!hasAccess}
                   >
                     <SelectTrigger
-                      className={` w-full rounded-md border py-4.5 focus:outline-none`}
+                      className={` w-full rounded-md border py-4.5 focus:outline-none [&>svg]:!text-black [&>svg]:opacity-100`}
                     >
                       <SelectValue placeholder={t("bussiness_profile.placeholder_company_type")} />
                     </SelectTrigger>
@@ -2018,7 +2018,7 @@ export const BusinessProfile = () => {
                     disabled={!hasAccess}
                   >
                     <SelectTrigger
-                      className={` w-full rounded-md border py-4.5 focus:outline-none `}
+                      className={` w-full rounded-md border py-4.5 focus:outline-none [&>svg]:!text-black [&>svg]:opacity-100`}
                     >
                       <SelectValue placeholder={t("bussiness_profile.placeholder_registration_id_type")} />
                     </SelectTrigger>

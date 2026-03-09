@@ -202,7 +202,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
               value={selectedType}
               onValueChange={(v) => setValue('field_type', v as FieldType, { shouldValidate: true, shouldDirty: true })}
             >
-              <SelectTrigger id="field_type" className={`w-full ${errors.field_type ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
+              <SelectTrigger id="field_type" className={`w-full [&>svg]:!text-black [&>svg]:opacity-100  ${errors.field_type ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
                 <SelectValue placeholder={t('custom_fields.form.field_type_placeholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -222,7 +222,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
           <div className="space-y-2">
             <Label htmlFor="object">{t('custom_fields.form.object')} <span className='text-destructive'>*</span></Label>
             <Select value={selectedObject} onValueChange={(v) => setValue('object', v, { shouldValidate: true, shouldDirty: true })}>
-              <SelectTrigger id="object" className={`w-full ${errors.object ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
+              <SelectTrigger id="object" className={`w-full [&>svg]:!text-black [&>svg]:opacity-100  ${errors.object ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -259,7 +259,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
               disabled={!selectedObject}
               onValueChange={(v) => setValue('folder_id', v, { shouldValidate: true, shouldDirty: true })}
             >
-              <SelectTrigger id="folder_id" className='w-full'>
+              <SelectTrigger id="folder_id" className='w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                 <SelectValue placeholder={t('custom_fields.form.target_folder_placeholder')} />
               </SelectTrigger>
               <SelectContent>

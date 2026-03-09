@@ -133,7 +133,7 @@ const AddBillingForm: React.FC = () => {
     billing_type_options: [],
     months: [],
     month_dates: {},
- 
+
   })
   const [costText, setCostText] = useState('')
   const [employeeCount, setEmployeeCount] = useState(0)
@@ -153,7 +153,7 @@ const AddBillingForm: React.FC = () => {
       billing_due_days: "",
       tax_percentage: "",
       invoice_notes: "",
-      total:'0'
+      total: '0'
     },
   })
   const [loadingDropdowns, setLoadingDropdowns] = useState(false);
@@ -182,7 +182,7 @@ const AddBillingForm: React.FC = () => {
             billing_due_days: String(billingData.billing_due_days ?? ""),
             tax_percentage: String(billingData.tax_percentage ?? ""),
             invoice_notes: billingData.invoice_notes ?? "",
-            total: billingData.total !== undefined ? Number(billingData.total).toFixed(2) : "0.00", 
+            total: billingData.total !== undefined ? Number(billingData.total).toFixed(2) : "0.00",
           });
         }
       } catch (error) {
@@ -209,16 +209,16 @@ const AddBillingForm: React.FC = () => {
       billing_due_days: Number(data.billing_due_days),
       tax_percentage: Number(data.tax_percentage),
       invoice_notes: data.invoice_notes || "N/A",
-      total:Number(data.total)
+      total: Number(data.total)
     }
 
     try {
       if (billingId) {
         await updateBill({ id: billingId, bill: payload })
-        toast.success(t('reseller_billing.messages.updated_successfully'), {duration: 3000})
+        toast.success(t('reseller_billing.messages.updated_successfully'), { duration: 3000 })
       } else {
         await createBill(payload as any)
-        toast.success(t('reseller_billing.messages.created_successfully'), {duration: 3000})
+        toast.success(t('reseller_billing.messages.created_successfully'), { duration: 3000 })
       }
       navigate({ to: `/${identifier}/billing` })
     } catch (error: any) {
@@ -262,14 +262,14 @@ const AddBillingForm: React.FC = () => {
   const watchTax = form.watch("tax_percentage")
   const watchCompanyId = form.watch("company_id")
 
-  const toTitleCase = (str:string) =>
+  const toTitleCase = (str: string) =>
     str
       .toLowerCase()
       .replace(/\b\w/g, (char) => char.toUpperCase());
 
   useEffect(() => {
-    if(watchBillingFrequency && watchBillingType){
-      if(watchBillingType ==='employee'){
+    if (watchBillingFrequency && watchBillingType) {
+      if (watchBillingType === 'employee') {
         setCostText(t('reseller_billing.cost_per', { frequency: watchBillingFrequency }))
       } else {
         setCostText(`${toTitleCase(watchBillingType)} - ${t('reseller_billing.cost_per', { frequency: watchBillingFrequency })}`)
@@ -293,7 +293,7 @@ const AddBillingForm: React.FC = () => {
       return
     }
 
-    if (watchBillingType === "employee") { 
+    if (watchBillingType === "employee") {
       const subtotal = cost * employeeCount
       const total = subtotal + (subtotal * tax) / 100
       form.setValue("total", total.toFixed(2))
@@ -331,149 +331,288 @@ const AddBillingForm: React.FC = () => {
           {billingId ? t('reseller_billing.edit_billing') : t('reseller_billing.add_billing')}
         </p>
       </PageHeader>
-      
+
       <Main className="bg-white px-4 py-6">
         {loadingDropdowns || loadingBilling ? (
           <AddBillingSkeleton />
         ) : (
           <>
-          <div className='pr-4 pb-1 block sm:hidden'>
-            <h1 className="text-lg md:text-lg lg:text-xl font-bold ">
-              {billingId ? t('reseller_billing.edit_billing') : t('reseller_billing.add_billing')}
-            </h1>
-          </div>
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="grid grid-cols-12 gap-6 rounded-xl bg-white py-4"
-            >
-              {/* Type Dropdown */}
-              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
-                <FormField
-                  control={form.control}
-                  name="type"
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
-                    return (
-                      <FormItem>
-                        <FormLabel className="gap-1">
-                          {t('reseller_billing.fields.type')} <span className="text-red-500">*</span>
-                        </FormLabel>
-                        <FormControl>
-                          <Select value={field.value || "companies"} onValueChange={field.onChange}>
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder={t('reseller_billing.placeholders.select_type')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="companies">{t('reseller_billing.options.company')}</SelectItem>
-                              <SelectItem value="resellers">{t('reseller_billing.options.reseller')}</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
-                        {fieldError && (
-                          <div className="flex items-center gap-1 text-red-500">
-                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                            <FormMessage className="text-xs"/>
-                          </div>
-                        )}
-                      </FormItem>
-                    )
-                  }}
-                />
-              </div>
+            <div className='pr-4 pb-1 block sm:hidden'>
+              <h1 className="text-lg md:text-lg lg:text-xl font-bold ">
+                {billingId ? t('reseller_billing.edit_billing') : t('reseller_billing.add_billing')}
+              </h1>
+            </div>
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="grid grid-cols-12 gap-6 rounded-xl bg-white py-4"
+              >
+                {/* Type Dropdown */}
+                <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                  <FormField
+                    control={form.control}
+                    name="type"
+                    render={({ field, formState }) => {
+                      const fieldError = formState.errors[field.name]
+                      return (
+                        <FormItem>
+                          <FormLabel className="gap-1">
+                            {t('reseller_billing.fields.type')} <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Select value={field.value || "companies"} onValueChange={field.onChange}>
+                              <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                                <SelectValue placeholder={t('reseller_billing.placeholders.select_type')} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="companies">{t('reseller_billing.options.company')}</SelectItem>
+                                <SelectItem value="resellers">{t('reseller_billing.options.reseller')}</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          {fieldError && (
+                            <div className="flex items-center gap-1 text-red-500">
+                              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                              <FormMessage className="text-xs" />
+                            </div>
+                          )}
+                        </FormItem>
+                      )
+                    }}
+                  />
+                </div>
 
-              {/* Client / Company Dropdown */}
-              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
-                <FormField
-                  control={form.control}
-                  name="company_id"
-                  render={({ field, formState }) => {
-                    const [searchTerm, setSearchTerm] = React.useState("");
+                {/* Client / Company Dropdown */}
+                <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                  <FormField
+                    control={form.control}
+                    name="company_id"
+                    render={({ field, formState }) => {
+                      const [searchTerm, setSearchTerm] = React.useState("");
 
-                    const filteredClients = React.useMemo(() => {
-                      if (!searchTerm) return clients;
-                      return clients.filter((c) =>
-                        c.name.toLowerCase().includes(searchTerm.toLowerCase())
-                      );
-                    }, [searchTerm, clients]);
-                    const fieldError = formState.errors[field.name];
-                    return (
-                      <FormItem>
-                        <FormLabel className="gap-1">
-                          {t('reseller_billing.fields.company')} <span className="text-red-500">*</span>
-                        </FormLabel>
-                        <FormControl>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder={t('reseller_billing.placeholders.select_company')} />
-                            </SelectTrigger>
+                      const filteredClients = React.useMemo(() => {
+                        if (!searchTerm) return clients;
+                        return clients.filter((c) =>
+                          c.name.toLowerCase().includes(searchTerm.toLowerCase())
+                        );
+                      }, [searchTerm, clients]);
+                      const fieldError = formState.errors[field.name];
+                      return (
+                        <FormItem>
+                          <FormLabel className="gap-1">
+                            {t('reseller_billing.fields.company')} <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Select value={field.value} onValueChange={field.onChange}>
+                              <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                                <SelectValue placeholder={t('reseller_billing.placeholders.select_company')} />
+                              </SelectTrigger>
 
-                            <SelectContent className="max-h-80 overflow-y-auto">
-                              {/* Sticky search input */}
-                              {clients.length > 0 && (
-                                <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
-                                  <input
-                                    type="text"
-                                    placeholder={t('common.search')}
-                                    className="w-full px-2 py-1 border rounded"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                  />
-                                </div>
-                              )}
+                              <SelectContent className="max-h-80 overflow-y-auto">
+                                {/* Sticky search input */}
+                                {clients.length > 0 && (
+                                  <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                    <input
+                                      type="text"
+                                      placeholder={t('common.search')}
+                                      className="w-full px-2 py-1 border rounded"
+                                      value={searchTerm}
+                                      onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                  </div>
+                                )}
 
-                              {/* Render filtered companies */}
-                              {filteredClients.length > 0
-                                ? filteredClients.map((c) => (
+                                {/* Render filtered companies */}
+                                {filteredClients.length > 0
+                                  ? filteredClients.map((c) => (
                                     <SelectItem key={c.id} value={String(c.id)}>
                                       {c.name}
                                     </SelectItem>
                                   ))
-                                : (
+                                  : (
                                     <SelectItem value="na" disabled>
                                       {t('reseller_billing.no_company_available')}
                                     </SelectItem>
                                   )}
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
-                        {fieldError && (
-                          <div className="flex items-center gap-1 text-red-500">
-                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                            <FormMessage className="text-xs"/>
-                          </div>
-                        )}
-                      </FormItem>
-                    );
-                  }}
-                />
-              </div>
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          {fieldError && (
+                            <div className="flex items-center gap-1 text-red-500">
+                              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                              <FormMessage className="text-xs" />
+                            </div>
+                          )}
+                        </FormItem>
+                      );
+                    }}
+                  />
+                </div>
 
-              {/* Dynamic Selects */}
-              {[
-                {
-                  name: "billing_frequency",
-                  label: t('reseller_billing.fields.billing_frequency'),
-                  placeholder: t('reseller_billing.placeholders.select_billing_frequency'),
-                  options: formData.billing_frequency_options,
-                },
-                {
-                  name: "billing_type",
-                  label: t('reseller_billing.fields.billing_type'),
-                  placeholder: t('reseller_billing.placeholders.select_billing_type'),
-                  options: formData.billing_type_options,
-                },
-                {
-                  name: "billing_month",
-                  label: t('reseller_billing.fields.billing_month'),
-                  placeholder: t('reseller_billing.placeholders.select_billing_month'),
-                  options: formData.months,
-                },
-              ].map(({ name, label, placeholder, options }) => {
-                if (name === "billing_month" && watchBillingFrequency === "monthly") {
-                  return null;
-                }
-                return (
+                {/* Dynamic Selects */}
+                {[
+                  {
+                    name: "billing_frequency",
+                    label: t('reseller_billing.fields.billing_frequency'),
+                    placeholder: t('reseller_billing.placeholders.select_billing_frequency'),
+                    options: formData.billing_frequency_options,
+                  },
+                  {
+                    name: "billing_type",
+                    label: t('reseller_billing.fields.billing_type'),
+                    placeholder: t('reseller_billing.placeholders.select_billing_type'),
+                    options: formData.billing_type_options,
+                  },
+                  {
+                    name: "billing_month",
+                    label: t('reseller_billing.fields.billing_month'),
+                    placeholder: t('reseller_billing.placeholders.select_billing_month'),
+                    options: formData.months,
+                  },
+                ].map(({ name, label, placeholder, options }) => {
+                  if (name === "billing_month" && watchBillingFrequency === "monthly") {
+                    return null;
+                  }
+                  return (
+                    <div key={name} className="col-span-12 sm:col-span-6 lg:col-span-4">
+                      <FormField
+                        control={form.control}
+                        name={name as keyof BillingFormValues}
+                        render={({ field, formState }) => {
+                          const fieldError = formState.errors[field.name]
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {label} <span className="text-red-500">*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                                  <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                                    <SelectValue placeholder={placeholder} />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <div className="max-h-64 overflow-y-auto">
+                                      {options.map((opt) => {
+                                        let displayLabel = opt.label;
+                                        if (name === "billing_type" && opt.value === "employee") {
+                                          displayLabel = t('reseller_billing.options.per_employee');
+                                        }
+                                        return (
+                                          <SelectItem key={opt.value} value={String(opt.value)}>
+                                            {displayLabel}
+                                          </SelectItem>
+                                        );
+                                      })}
+                                    </div>
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              {fieldError && (
+                                <div className="flex items-center gap-1 text-red-500">
+                                  <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                  <FormMessage className="text-xs" />
+                                </div>
+                              )}
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    </div>
+                  )
+                })}
+
+                {/* Billing Date Dropdown */}
+                <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                  <FormField
+                    control={form.control}
+                    name="billing_date"
+                    render={({ field, formState }) => {
+                      const fieldError = formState.errors[field.name]
+                      return (
+                        <FormItem>
+                          <FormLabel className="gap-1">
+                            {t('reseller_billing.fields.billing_generation_date')} <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Select value={field.value} onValueChange={field.onChange}>
+                              <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                                <SelectValue placeholder={t('reseller_billing.placeholders.select_day')} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <div className="max-h-64 overflow-y-auto">
+                                  {billingDateOptions.map((day) => (
+                                    <SelectItem key={day} value={String(day)}>
+                                      {day}
+                                    </SelectItem>
+                                  ))}
+                                </div>
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          {fieldError && (
+                            <div className="flex items-center gap-1 text-red-500">
+                              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                              <FormMessage className="text-xs" />
+                            </div>
+                          )}
+                        </FormItem>
+                      )
+                    }}
+                  />
+                </div>
+
+                {/* Cost */}
+                <div className="col-span-12 sm:col-span-6 lg:col-span-4">
+                  <FormField
+                    control={form.control}
+                    name="cost"
+                    render={({ field, formState }) => {
+                      const fieldError = formState.errors[field.name]
+                      return (
+                        <FormItem>
+                          <div className="flex justify-between items-center">
+                            <FormLabel className="gap-1">
+                              {costText ? costText : t('reseller_billing.fields.cost')} <span className="text-red-500">*</span>
+                            </FormLabel>
+                          </div>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder={t('reseller_billing.placeholders.enter_cost')}
+                              {...field}
+                            />
+                          </FormControl>
+                          {/* ✅ Show employee count only if billing type is employee */}
+                          {watchBillingType === "employee" && (
+                            <span className="text-sm font-medium text-gray-600">
+                              {t('reseller_billing.total_employees')}: {employeeCount}
+                            </span>
+                          )}
+                          {fieldError && (
+                            <div className="flex items-center gap-1 text-red-500">
+                              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                              <FormMessage className="text-xs" />
+                            </div>
+                          )}
+                        </FormItem>
+                      )
+                    }}
+                  />
+                </div>
+
+                {/* Due Days & Tax */}
+                {[
+                  {
+                    name: "billing_due_days",
+                    label: t('reseller_billing.fields.due_days'),
+                    placeholder: t('reseller_billing.placeholders.enter_due_days')
+                  },
+                  {
+                    name: "tax_percentage",
+                    label: t('reseller_billing.fields.tax_percentage'),
+                    placeholder: t('reseller_billing.placeholders.enter_tax_percentage')
+                  },
+                ].map(({ name, label, placeholder }) => (
                   <div key={name} className="col-span-12 sm:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
@@ -486,31 +625,17 @@ const AddBillingForm: React.FC = () => {
                               {label} <span className="text-red-500">*</span>
                             </FormLabel>
                             <FormControl>
-                              <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                                <SelectTrigger className="w-full">
-                                  <SelectValue placeholder={placeholder} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <div className="max-h-64 overflow-y-auto">
-                                    {options.map((opt) => {
-                                      let displayLabel = opt.label;
-                                      if (name === "billing_type" && opt.value === "employee") {
-                                        displayLabel = t('reseller_billing.options.per_employee');
-                                      }
-                                      return (
-                                        <SelectItem key={opt.value} value={String(opt.value)}>
-                                          {displayLabel}
-                                        </SelectItem>
-                                      );
-                                    })}
-                                  </div>
-                                </SelectContent>
-                              </Select>
+                              <Input
+                                type="number"
+                                placeholder={placeholder}
+                                {...field}
+                                onKeyDown={preventLeadingSpace(field.value ?? '')}
+                              />
                             </FormControl>
                             {fieldError && (
                               <div className="flex items-center gap-1 text-red-500">
                                 <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                                <FormMessage className="text-xs"/>
+                                <FormMessage className="text-xs" />
                               </div>
                             )}
                           </FormItem>
@@ -518,200 +643,75 @@ const AddBillingForm: React.FC = () => {
                       }}
                     />
                   </div>
-                )
-              })}
+                ))}
 
-              {/* Billing Date Dropdown */}
-              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
-                <FormField
-                  control={form.control}
-                  name="billing_date"
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
-                    return (
-                      <FormItem>
-                        <FormLabel className="gap-1">
-                          {t('reseller_billing.fields.billing_generation_date')} <span className="text-red-500">*</span>
-                        </FormLabel>
-                        <FormControl>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder={t('reseller_billing.placeholders.select_day')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <div className="max-h-64 overflow-y-auto">
-                                {billingDateOptions.map((day) => (
-                                  <SelectItem key={day} value={String(day)}>
-                                    {day}
-                                  </SelectItem>
-                                ))}
-                              </div>
-                            </SelectContent>
-                          </Select>
-                        </FormControl>
-                        {fieldError && (
-                          <div className="flex items-center gap-1 text-red-500">
-                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                            <FormMessage className="text-xs"/>
-                          </div>
-                        )}
-                      </FormItem>
-                    )
-                  }}
-                />
-              </div>
-
-              {/* Cost */}
-              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
-                <FormField
-                  control={form.control}
-                  name="cost"
-                  render={({ field, formState }) => {
-                    const fieldError = formState.errors[field.name]
-                    return (
-                      <FormItem>
-                        <div className="flex justify-between items-center">
-                          <FormLabel className="gap-1">
-                            {costText ? costText : t('reseller_billing.fields.cost')} <span className="text-red-500">*</span>
-                          </FormLabel>
-                        </div>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            placeholder={t('reseller_billing.placeholders.enter_cost')} 
-                            {...field} 
-                          />
-                        </FormControl>
-                        {/* ✅ Show employee count only if billing type is employee */}
-                        {watchBillingType === "employee" && (
-                          <span className="text-sm font-medium text-gray-600">
-                            {t('reseller_billing.total_employees')}: {employeeCount}
-                          </span>
-                        )}
-                        {fieldError && (
-                          <div className="flex items-center gap-1 text-red-500">
-                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                            <FormMessage className="text-xs"/>
-                          </div>
-                        )}
-                      </FormItem>
-                    )
-                  }}
-                />
-              </div>
-
-              {/* Due Days & Tax */}
-              {[
-                { 
-                  name: "billing_due_days", 
-                  label: t('reseller_billing.fields.due_days'),
-                  placeholder: t('reseller_billing.placeholders.enter_due_days')
-                },
-                { 
-                  name: "tax_percentage", 
-                  label: t('reseller_billing.fields.tax_percentage'),
-                  placeholder: t('reseller_billing.placeholders.enter_tax_percentage')
-                },
-              ].map(({ name, label, placeholder }) => (
-                <div key={name} className="col-span-12 sm:col-span-6 lg:col-span-4">
+                {/* Total Cost */}
+                <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                   <FormField
                     control={form.control}
-                    name={name as keyof BillingFormValues}
-                    render={({ field, formState }) => {
-                      const fieldError = formState.errors[field.name]
-                      return (
-                        <FormItem>
-                          <FormLabel className="gap-1">
-                            {label} <span className="text-red-500">*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              placeholder={placeholder}
-                              {...field}
-                              onKeyDown={preventLeadingSpace(field.value ?? '')}
-                            />
-                          </FormControl>
-                          {fieldError && (
-                            <div className="flex items-center gap-1 text-red-500">
-                              <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                              <FormMessage className="text-xs"/>
-                            </div>
-                          )}
-                        </FormItem>
-                      )
-                    }}
+                    name="total"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {t('reseller_billing.fields.total_cost')}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            disabled
+                            placeholder=""
+                            className="disabled:text-black disabled:bg-gray-100"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-red-500" />
+                      </FormItem>
+                    )}
                   />
                 </div>
-              ))}
 
-              {/* Total Cost */}
-              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
-                <FormField
-                  control={form.control}
-                  name="total"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        {t('reseller_billing.fields.total_cost')}
-                      </FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="number" 
-                          disabled 
-                          placeholder="" 
-                          className="disabled:text-black disabled:bg-gray-100" 
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage className="text-red-500" />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                {/* Notes */}
+                <div className="col-span-12">
+                  <FormField
+                    control={form.control}
+                    name="invoice_notes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('reseller_billing.fields.invoice_notes')}</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder={t('reseller_billing.placeholders.enter_invoice_notes')}
+                            rows={3}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-red-500" />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-              {/* Notes */}
-              <div className="col-span-12">
-                <FormField
-                  control={form.control}
-                  name="invoice_notes"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('reseller_billing.fields.invoice_notes')}</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder={t('reseller_billing.placeholders.enter_invoice_notes')} 
-                          rows={3} 
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage className="text-red-500" />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              {/* Buttons */}
-              <div className="col-span-12 mt-4 flex justify-end gap-3">
-                <Button 
-                  type="reset" 
-                  variant="outline" 
-                  onClick={() => navigate({ to: `/${identifier}/billing` })}
-                >
-                  {t('common.cancel')}
-                </Button>
-                <Button type="submit" disabled={creating || updating}>
-                  {creating
-                    ? t('common.submitting')
-                    : updating
-                    ? t('common.updating')
-                    : billingId
-                    ? t('common.update')
-                    : t('common.submit')}
-                </Button>
-              </div>
-            </form>
-          </Form>
+                {/* Buttons */}
+                <div className="col-span-12 mt-4 flex justify-end gap-3">
+                  <Button
+                    type="reset"
+                    variant="outline"
+                    onClick={() => navigate({ to: `/${identifier}/billing` })}
+                  >
+                    {t('common.cancel')}
+                  </Button>
+                  <Button type="submit" disabled={creating || updating}>
+                    {creating
+                      ? t('common.submitting')
+                      : updating
+                        ? t('common.updating')
+                        : billingId
+                          ? t('common.update')
+                          : t('common.submit')}
+                  </Button>
+                </div>
+              </form>
+            </Form>
           </>
         )}
       </Main>

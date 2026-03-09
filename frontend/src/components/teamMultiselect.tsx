@@ -105,18 +105,18 @@ export const TeamMemberMultiSelect = ({
     else onValueChange(mergedOptions.map((m) => Number(m.value)))
   }
 
- const selectedItems = mergedOptions.filter(m =>
-  value.includes(Number(m.value))
-);
-        const { t } = useTranslation();
+  const selectedItems = mergedOptions.filter(m =>
+    value.includes(Number(m.value))
+  );
+  const { t } = useTranslation();
 
-const selectedLabels =
-  allSelected
-    ? t("report.all")
-    : selectedItems.length >1
-      ? `${selectedItems.slice(0,2).map(m => m.label).join(", ")}...`
-      : selectedItems.map(m => m.label).join(", ");
-        // const { t } = useTranslation();
+  const selectedLabels =
+    allSelected
+      ? t("report.all")
+      : selectedItems.length > 1
+        ? `${selectedItems.slice(0, 2).map(m => m.label).join(", ")}...`
+        : selectedItems.map(m => m.label).join(", ");
+  // const { t } = useTranslation();
 
 
   return (
@@ -133,7 +133,7 @@ const selectedLabels =
             )}
           >
             <span className="truncate">{selectedLabels || t("common.select")}</span>
-            <ChevronDown className={`w-4 h-4 ml-2 transition-transform ${open ? "rotate-180" : "rotate-0"}`} />
+            <ChevronDown className={`w-4 h-4 ml-2 transition-transform opacity-100 text-black ${open ? "rotate-180" : "rotate-0"}`} />
           </Button>
         </PopoverTrigger>
 
@@ -151,7 +151,7 @@ const selectedLabels =
               onClick={handleSelectAll}
             >
               <Checkbox checked={allSelected} />
-              <span className="text-sm font-medium text-blue-600">{allSelected ? t("report.clear_all") :  t("report.select_all")}</span>
+              <span className="text-sm font-medium text-blue-600">{allSelected ? t("report.clear_all") : t("report.select_all")}</span>
             </div>
           )}
 

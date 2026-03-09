@@ -705,7 +705,7 @@ export default function AddSequence({
       if (formData.sent_limit == null) {
         newErrors.sent_limit = t("sequence.limitRequired");
       } else if (formData.sent_limit < 1 || formData.sent_limit > 500) {
-        newErrors.sent_limit =t("sequence.sent_limit");
+        newErrors.sent_limit = t("sequence.sent_limit");
       }
     }
 
@@ -820,7 +820,7 @@ export default function AddSequence({
         finalText: finalContent,
         customContent: formData.customContent,
         tag_id: formData.tag_id,
-        sent_limit:formData.sent_limit
+        sent_limit: formData.sent_limit
       };
 
       console.log("finalContent=======", fullData)
@@ -912,7 +912,7 @@ export default function AddSequence({
                     {t("sequence.step_type")} <span className="text-red-500">*</span>
                   </Label>
                   <Select value={formData.step_type || ""} onValueChange={(val) => handleChange("step_type", val)}>
-                    <SelectTrigger className={`w-full bg-white ${errors.step_type ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
+                    <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.step_type ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                       <SelectValue placeholder={t("sequence.placeholder_step_type")} />
                     </SelectTrigger>
                     <SelectContent className="z-111111">
@@ -922,7 +922,7 @@ export default function AddSequence({
                       </SelectGroup>
                     </SelectContent>
                   </Select>
-                  {errors.step_type && 
+                  {errors.step_type &&
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.step_type}
@@ -932,7 +932,7 @@ export default function AddSequence({
                 {!isEmailStep && (
                   <div>
                     <Label className="text-sm font-medium mb-1 block">
-                       {t("sequence.limit")} <span className="text-red-500">*</span>
+                      {t("sequence.limit")} <span className="text-red-500">*</span>
                     </Label>
 
                     <Input
@@ -968,7 +968,7 @@ export default function AddSequence({
                     onChange={(e) => handleChange("actionName", e.target.value)}
                     className={`w-full ${errors.actionName ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                   />
-                  {errors.actionName && 
+                  {errors.actionName &&
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.actionName}
@@ -1012,8 +1012,8 @@ export default function AddSequence({
                 {/* From Email */}
                 {isEmailStep && <div>
                   <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_email")}</Label>
-                  <Input type="text" placeholder={t("sequence.placeholder_from_email")} value={formData.fromEmail} onChange={handleEmailChange} className={`w-full ${error ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
-                  {error && 
+                  <Input type="text" placeholder={t("sequence.placeholder_from_email")} value={formData.fromEmail} onChange={handleEmailChange} className={`w-full ${error ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
+                  {error &&
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {error}
@@ -1036,8 +1036,8 @@ export default function AddSequence({
                 {showCc && (
                   <div className="transition-all">
                     <Label className="text-sm font-medium mb-1 block"> {t("sequence.cc")}</Label>
-                    <Input type="text" placeholder={t("sequence.placeholder_cc")} value={formData.cc} onChange={(e) => handleEmailListChange("cc", e.target.value)} className={`w-full ${errors.cc ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
-                    {errors.cc && 
+                    <Input type="text" placeholder={t("sequence.placeholder_cc")} value={formData.cc} onChange={(e) => handleEmailListChange("cc", e.target.value)} className={`w-full ${errors.cc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
+                    {errors.cc &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
                         {errors.cc}
@@ -1050,8 +1050,8 @@ export default function AddSequence({
                 {showBcc && (
                   <div className="transition-all">
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.bcc")}</Label>
-                    <Input type="text" placeholder={t("sequence.placeholder_bcc")} value={formData.bcc} onChange={(e) => handleEmailListChange("bcc", e.target.value)} className={`w-full ${errors.bcc ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
-                    {errors.bcc && 
+                    <Input type="text" placeholder={t("sequence.placeholder_bcc")} value={formData.bcc} onChange={(e) => handleEmailListChange("bcc", e.target.value)} className={`w-full ${errors.bcc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
+                    {errors.bcc &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
                         {errors.bcc}
@@ -1065,7 +1065,7 @@ export default function AddSequence({
                   <div className="flex flex-col">
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.wait_for")} <span className="text-red-500">*</span></Label>
                     <Select value={formData.wait_for || ""} onValueChange={(val) => handleChange("wait_for", val)}>
-                      <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 rounded-md px-2 py-1 ${errors.wait_for ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
+                      <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 rounded-md px-2 py-1 [&>svg]:!text-black [&>svg]:opacity-100 ${errors.wait_for ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                         <SelectValue placeholder={t("sequence.placeholder_wait_for")} />
                       </SelectTrigger>
                       <SelectContent className="z-[111111]">
@@ -1076,7 +1076,7 @@ export default function AddSequence({
                         </SelectGroup>
                       </SelectContent>
                     </Select>
-                    {errors.wait_for && 
+                    {errors.wait_for &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
                         {errors.wait_for}
@@ -1104,7 +1104,7 @@ export default function AddSequence({
                       }}
                       className={`w-full ${errors.wait_for_duration ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                     />
-                    {errors.wait_for_duration && 
+                    {errors.wait_for_duration &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
                         {errors.wait_for_duration}
@@ -1117,7 +1117,7 @@ export default function AddSequence({
                     <div className="flex flex-col">
                       <label className="text-sm font-medium mb-1">{t("sequence.execution_time")} </label>
                       <Select value={formData.execution_time || ""} onValueChange={(val) => handleChange("execution_time", val)}>
-                        <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 focus:outline-none rounded-md px-2 py-1 ${errors.execution_time ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
+                        <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 focus:outline-none rounded-md px-2 py-1 [&>svg]:!text-black [&>svg]:opacity-100 ${errors.execution_time ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                           <SelectValue placeholder={t("sequence.placeholder_execution_timer")} />
                         </SelectTrigger>
                         <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
@@ -1132,7 +1132,7 @@ export default function AddSequence({
                           </SelectGroup>
                         </SelectContent>
                       </Select>
-                      {errors.execution_time && 
+                      {errors.execution_time &&
                         <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                           <AlertCircle className='h-4 w-4' />
                           {errors.execution_time}
@@ -1160,7 +1160,7 @@ export default function AddSequence({
                     onValueChange={(val) => handleChange("template", val === "none" ? "" : val)}
                     value={formData.template ? String(formData.template) : "none"}
                   >
-                    <SelectTrigger className={`w-full bg-white ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
+                    <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                       <SelectValue
                         placeholder={
                           formData.step_type === "sendWhatApp"
@@ -1230,7 +1230,7 @@ export default function AddSequence({
                   </Select>
 
 
-                  {errors.template && 
+                  {errors.template &&
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.template}
@@ -1298,7 +1298,7 @@ export default function AddSequence({
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                     className="w-full bg-white"
                   />
-                  {errors.subject && 
+                  {errors.subject &&
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.subject}

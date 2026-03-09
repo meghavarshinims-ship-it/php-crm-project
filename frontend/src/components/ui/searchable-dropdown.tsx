@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { Check, ChevronsUpDown, FileX2, Loader2, Plus } from 'lucide-react'
+import { Check, ChevronDown, FileX2, Loader2, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -192,7 +192,7 @@ export function SearchableSelect({
               {selectedOption ? selectedOption.label : placeholder}
             </span>
           }
-          <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
+          <ChevronDown className='ml-2 h-4 w-4 shrink-0 opacity-100 text-black' />
         </Button>
       </PopoverTrigger>
       <PopoverContent className='w-full p-0' align='start' onWheel={(e) => e.stopPropagation()}>
@@ -454,7 +454,7 @@ export function SearchableMultiSelect({
           {selectedOptions.length > 0
             ? `${selectedOptions.length} ${t("common.selected")}`
             : placeholder}
-          <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
+          <ChevronDown className='ml-2 h-4 w-4 shrink-0 opacity-100 text-black' />
         </Button>
       </PopoverTrigger>
 

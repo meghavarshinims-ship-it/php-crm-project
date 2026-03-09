@@ -483,15 +483,45 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | number | null>(null);
   const fetchingUpdatedTask = useOpportunitiesStore((state) => state.fetchingUpdatedTask);
 
+  const prevShowCreationModelRef = useRef(showCreationModel);
+  const [shouldScrollToHighlighted, setShouldScrollToHighlighted] = useState(false);
+
+  useEffect(() => {
+    if (prevShowCreationModelRef.current && !showCreationModel && highlightedTaskId) {
+      setShouldScrollToHighlighted(true);
+    }
+    prevShowCreationModelRef.current = showCreationModel;
+  }, [showCreationModel, highlightedTaskId]);
+
+  useEffect(() => {
+    if (shouldScrollToHighlighted && !isLoading && !isFetching && tasks.length > 0) {
+      setShouldScrollToHighlighted(false);
+      let retryCount = 0;
+      const maxRetries = 10;
+      const attemptScroll = () => {
+        const element = document.getElementById(`task-${highlightedTaskId}`);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (retryCount < maxRetries) {
+          retryCount++;
+          setTimeout(attemptScroll, 100 * retryCount);
+        }
+      };
+      setTimeout(attemptScroll, 100);
+    }
+  }, [shouldScrollToHighlighted, isLoading, isFetching, tasks, highlightedTaskId]);
+
   useEffect(() => {
     invalidateQueries(contactId);
   }, [contactId]);
 
   const handleEditTask = async (task: any) => {
     // Unhighlight if a different task is being edited
-    if (highlightedTaskId && highlightedTaskId != task.id) {
-      setHighlightedTaskId(null);
-    }
+    // if (highlightedTaskId && highlightedTaskId != task.id) {
+    //   setHighlightedTaskId(null);
+    // }
+    // Always highlight the task being edited
+    setHighlightedTaskId(task.id);
 
     // Close preview if open
     setShowPreviewDialog(false);

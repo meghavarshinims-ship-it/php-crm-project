@@ -20,7 +20,7 @@ type Props = {
   filters: Filters
   setFilters: React.Dispatch<React.SetStateAction<Filters>>
   setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>
-   setPage:(p: number) => void;
+  setPage: (p: number) => void;
   homeDesigns: OptionHomeDesign[]
 }
 interface Filters {
@@ -36,14 +36,14 @@ interface OptionLot {
 }
 
 const LotTableToolbar = React.memo(
-  ({ filters, setFilters, setAddOption,setPage, homeDesigns }: Props) => {
+  ({ filters, setFilters, setAddOption, setPage, homeDesigns }: Props) => {
     const { t } = useTranslation()
 
     const { user, company } = useAuth();
     const isHomeBuilder = company?.crm_type == "homeBuilder";
-    const isPermission =  user?.permissions?.includes('home_builders.community.add');
-  
-  
+    const isPermission = user?.permissions?.includes('home_builders.community.add');
+
+
     const [lotStatusOptions, setLotStatusOptions] = useState<OptionLot[]>([])
     const [agents, setAgents] = useState<OptionLot[]>([])
     const [searchAgent, setAgentSearch] = useState('')
@@ -86,9 +86,9 @@ const LotTableToolbar = React.memo(
     }, [searchAgent])
 
     const homeTypeOptions = [
-  { label: t('community.lot.availableHome'), value: '1' },
-  { label: t('community.lot.modelHome'), value: '2' },
-]
+      { label: t('community.lot.availableHome'), value: '1' },
+      { label: t('community.lot.modelHome'), value: '2' },
+    ]
 
 
     return (
@@ -119,15 +119,15 @@ const LotTableToolbar = React.memo(
             <Select
               value={filters.agent}
               onValueChange={(val) => {
-               setFilters((prev: any) => ({
-                    ...prev,
-                    agent: val === '0' ? '' : String(val),
-                  }))
+                setFilters((prev: any) => ({
+                  ...prev,
+                  agent: val === '0' ? '' : String(val),
+                }))
 
               }}
             >
               <SelectTrigger
-                className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal'
+                className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal [&>svg]:!text-black [&>svg]:opacity-100'
                 style={{ borderRadius: '5px', height: '40px' }}
               >
                 <SelectValue placeholder={t('community.form.selectSalesAgent')} />
@@ -186,11 +186,11 @@ const LotTableToolbar = React.memo(
               clearTrigger={true}
             />
           </div>
-           { isHomeBuilder && isPermission && (
-          <div className='flex-shrink-0'>
-            <LotsDrawer homeDesigns={homeDesigns} setAddOption={setAddOption} setPage={setPage} />
-          </div> )}
-          
+          {isHomeBuilder && isPermission && (
+            <div className='flex-shrink-0'>
+              <LotsDrawer homeDesigns={homeDesigns} setAddOption={setAddOption} setPage={setPage} />
+            </div>)}
+
         </div>
       </div>
     )

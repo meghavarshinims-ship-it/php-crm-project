@@ -130,8 +130,9 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
   });
 
   return (
-    <>
-      <div className='mb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+    <div className="flex flex-col h-full">
+      {/* ── Fixed Header ── */}
+      <div className='flex-shrink-0 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
         <div className='flex flex-col gap-0.5'>
           <p className='text-[#111322] font-semibold text-base leading-tight'>{t("dashboard.leadSourceReport")}</p>
           <h1 className='text-3xl font-bold tracking-tight text-[#111322]'>{meta?.total ?? data.length}</h1>
@@ -182,29 +183,30 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
         </div>
       </div>
 
-      {/* Table or No Data Message */}
-      {leadsourceLoading || loading ? (
-        <div className="flex justify-center items-center py-8">
-          {/* 🌀 Spinner */}
-          <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
-        </div>
-      ) : (
-        <div className="rounded-t-xl overflow-hidden">
-          <CommonTable
-            columns={columns}
-            data={data}
-            disableRowClick={true}
-            emptyState={
-              <p className="text-center text-gray-500 py-6 text-[15px]">
-                {t('common.no_results_found')}
-              </p>
-            } />
-        </div>
-      )}
+      {/* ── Scrollable Table Body ── */}
+      <div className="flex-1 overflow-y-auto overflow-x-auto">
+        {leadsourceLoading || loading ? (
+          <div className="flex justify-center items-center py-8">
+            <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
+          </div>
+        ) : (
+          <div className="rounded-t-xl overflow-hidden">
+            <CommonTable
+              columns={columns}
+              data={data}
+              disableRowClick={true}
+              emptyState={
+                <p className="text-center text-gray-500 py-6 text-[15px]">
+                  {t('common.no_results_found')}
+                </p>
+              } />
+          </div>
+        )}
+      </div>
 
+      {/* ── Fixed Footer Pagination ── */}
       {!loading && !leadsourceLoading && data.length > 0 && setOffset && setCursor && setLimit && (
-        <>
-          {/* Inline style to hide the 'Showing X results' section inside the pagination */}
+        <div className="flex-shrink-0 border-t border-gray-100">
           <style>{`.lead-source-pagination > div > div:last-child { display: none !important; }`}</style>
           <div className="lead-source-pagination">
             <DataTableNewPagination
@@ -219,8 +221,8 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
               setLimit={setLimit!}
             />
           </div>
-        </>
+        </div>
       )}
-    </>
+    </div>
   );
 }

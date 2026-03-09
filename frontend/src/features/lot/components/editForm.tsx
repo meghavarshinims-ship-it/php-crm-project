@@ -599,7 +599,7 @@ const EditForm: React.FC = () => {
                         }
                       }}
                     >
-                      <SelectTrigger className='w-[100%]'>
+                      <SelectTrigger className='w-[100%] [&>svg]:!text-black [&>svg]:opacity-100'>
                         <SelectValue placeholder='Select Home Design' />
                       </SelectTrigger>
                       <SelectContent>
@@ -683,7 +683,7 @@ const EditForm: React.FC = () => {
                         onValueChange={field.onChange}
                         value={field.value || ''}
                       >
-                        <SelectTrigger className='w-full'>
+                        <SelectTrigger className='w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                           <SelectValue placeholder='Choose Status' />
                         </SelectTrigger>
                         <SelectContent>
@@ -722,7 +722,7 @@ const EditForm: React.FC = () => {
                       onValueChange={field.onChange}
                       value={field.value || ''}
                     >
-                      <SelectTrigger className='w-full'>
+                      <SelectTrigger className='w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                         <SelectValue placeholder='Select Sales Agent' />
                       </SelectTrigger>
 
@@ -965,7 +965,7 @@ const EditForm: React.FC = () => {
                       onValueChange={field.onChange}
                       value={field.value || ''}
                     >
-                      <SelectTrigger className='w-[100%]'>
+                      <SelectTrigger className='w-[100%] [&>svg]:!text-black [&>svg]:opacity-100'>
                         <SelectValue placeholder='Choose Stories' />
                       </SelectTrigger>
                       <SelectContent>
@@ -1057,7 +1057,7 @@ const EditForm: React.FC = () => {
                       onValueChange={field.onChange}
                       value={field.value || ''}
                     >
-                      <SelectTrigger className='w-[100%]'>
+                      <SelectTrigger className='w-[100%] [&>svg]:!text-black [&>svg]:opacity-100'>
                         <SelectValue placeholder='Choose Lot Facing' />
                       </SelectTrigger>
                       <SelectContent>

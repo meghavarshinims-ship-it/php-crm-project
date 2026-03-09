@@ -52,7 +52,7 @@ export const MediaStorageControls = ({
         {/* Left side: Sort */}
         <div className='flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-4'>
           <Select value={sortBy} onValueChange={onSort} >
-            <SelectTrigger className='w-full md:w-36 border-gray-200 focus:ring-2 focus:ring-primary/20 transition-all'>
+            <SelectTrigger className='w-full md:w-36 border-gray-200 focus:ring-2 focus:ring-primary/20 transition-all [&>svg]:!text-black [&>svg]:opacity-100'>
               <SelectValue placeholder='Sort by' />
             </SelectTrigger>
             <SelectContent>

@@ -62,7 +62,7 @@ export default function CommunityListHeader({
 
   const { user, company } = useAuth();
   const isHomeBuilder = company?.crm_type == "homeBuilder";
-  const isPermission =  user?.permissions?.includes('home_builders.community.add');
+  const isPermission = user?.permissions?.includes('home_builders.community.add');
 
 
 
@@ -109,16 +109,17 @@ export default function CommunityListHeader({
           </div>
 
           <div className='space-y-2'>
-            <Select 
-             value={agent}
+            <Select
+              value={agent}
               onValueChange={(val) => {
-                
+
                 setAgent?.(val === '0' ? '' : String(val));
                 setPage?.(1);
               }}
-              >
-              <SelectTrigger    className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal [&[data-placeholder]]:text-black'
-          style={{ borderRadius: '5px',height: '40px' }}>
+            >
+              <SelectTrigger className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal [&[data-placeholder]]:text-black [&>svg]:!text-black [&>svg]:opacity-100
+ '
+                style={{ borderRadius: '5px', height: '40px' }}>
                 <SelectValue placeholder={t('community.form.selectSalesAgent')} />
               </SelectTrigger>
               <SelectContent>
@@ -131,20 +132,20 @@ export default function CommunityListHeader({
                   />
                 </div>
 
-                {agents.length > 1 ? ( agents.map((option) => (
-                    <SelectItem key={option.value} value={String(option.value)}>
-                      {option.label}
-                    </SelectItem>
-                  )) ): (
-                    <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          {t('common.noDataFound')}
-                        </div>
-                  )}
+                {agents.length > 1 ? (agents.map((option) => (
+                  <SelectItem key={option.value} value={String(option.value)}>
+                    {option.label}
+                  </SelectItem>
+                ))) : (
+                  <div className='text-muted-foreground px-4 py-2 text-sm'>
+                    {t('common.noDataFound')}
+                  </div>
+                )}
               </SelectContent>
             </Select>
           </div>
 
-   
+
           <SingleSelectDropdown
             label={t('common.status')}
             placeholder={t('common.status')}
@@ -162,45 +163,45 @@ export default function CommunityListHeader({
 
         {/* Right Controls */}
         <div className='flex items-center gap-2'>
-            {/* Circular Button - Primary */}
-            {isHomeBuilder && isPermission && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      onClick={() => navigate({ to: `/${identifier}/community/add` })}
-                      size='icon'
-                      className='rounded-md  text-white '
-                    >
-                      <PlusCircle className='h-5 w-5' />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side='top' align='center'>
-                    <p>{t('community.addCommunity')}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
-
-            {/* Upload Icon Button */}
+          {/* Circular Button - Primary */}
+          {isHomeBuilder && isPermission && (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    onClick={() => setExportDialogOpen(true)}
+                    onClick={() => navigate({ to: `/${identifier}/community/add` })}
                     size='icon'
-                    variant='outline'
-                    className='rounded-md'
+                    className='rounded-md  text-white '
                   >
-                    <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
+                    <PlusCircle className='h-5 w-5' />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side='top' align='center'>
-                  <p>{t('community.exportCommunities')}</p>
+                  <p>{t('community.addCommunity')}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
-          </div>
+          )}
+
+          {/* Upload Icon Button */}
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  onClick={() => setExportDialogOpen(true)}
+                  size='icon'
+                  variant='outline'
+                  className='rounded-md'
+                >
+                  <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side='top' align='center'>
+                <p>{t('community.exportCommunities')}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </div>
       <CommunityExportDailog open={exportDialogOpen} statusAI={statusAI} search={search} agent={agent} setOpen={setExportDialogOpen} />
     </div>

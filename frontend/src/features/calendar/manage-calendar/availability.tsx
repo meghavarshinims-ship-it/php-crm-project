@@ -434,7 +434,7 @@ export default function AvailabilityScheduler({
                               value={field.value}
                               onValueChange={field.onChange}
                             >
-                              <SelectTrigger className='w-28 sm:w-32 rounded-l-none border-l-0'>
+                              <SelectTrigger className='w-28 sm:w-32 rounded-l-none border-l-0 [&>svg]:!text-black [&>svg]:opacity-100'>
                                 <SelectValue placeholder={t('calendar.select_unit')} />
                               </SelectTrigger>
                               <SelectContent>
@@ -482,7 +482,7 @@ export default function AvailabilityScheduler({
                               value={field.value}
                               onValueChange={field.onChange}
                             >
-                              <SelectTrigger className='w-28 sm:w-32 rounded-l-none border-l-0'>
+                              <SelectTrigger className='w-28 sm:w-32 rounded-l-none border-l-0 [&>svg]:!text-black [&>svg]:opacity-100'>
                                 <SelectValue placeholder={t('calendar.select_unit')} />
                               </SelectTrigger>
                               <SelectContent>

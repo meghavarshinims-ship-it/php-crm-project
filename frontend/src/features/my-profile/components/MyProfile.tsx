@@ -1104,7 +1104,7 @@ const MyProfile = () => {
                                 if (cal) handleSelectCalendar(cal);
                             }}
                         >
-                            <SelectTrigger className="w-full text-xs sm:text-sm">
+                            <SelectTrigger className="w-full text-xs sm:text-sm [&>svg]:!text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={t("user_profile.placeholder_calendar")} />
                             </SelectTrigger>
                             <SelectContent side="bottom">
@@ -1233,7 +1233,7 @@ const MyProfile = () => {
                                 if (lang) handleSelectLanguage(lang);
                             }}
                         >
-                            <SelectTrigger className="w-full text-xs sm:text-sm">
+                            <SelectTrigger className="w-full text-xs sm:text-sm [&>svg]:!text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={t("user_profile.placeholder_language")} />
                             </SelectTrigger>
                             <SelectContent side="bottom">
@@ -1353,7 +1353,7 @@ const MyProfile = () => {
                                 if (tz) handleSelectTimezone(tz);
                             }}
                         >
-                            <SelectTrigger className="w-full text-xs sm:text-sm">
+                            <SelectTrigger className="w-full text-xs sm:text-sm [&>svg]:!text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={time ? time : t("user_profile.placeholder_timezone")}>
                                     {selectedTimeZoneName || t("user_profile.placeholder_timezone")}
                                 </SelectValue>

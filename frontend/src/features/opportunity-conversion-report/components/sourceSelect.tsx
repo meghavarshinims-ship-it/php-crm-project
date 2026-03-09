@@ -26,7 +26,7 @@ export function SourceSelect({
     const [open, setOpen] = useState(false);
     const [localSources, setLocalSources] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
-                    const { t } = useTranslation();
+    const { t } = useTranslation();
 
 
     useEffect(() => {
@@ -72,12 +72,12 @@ export function SourceSelect({
 
     const selectedList = localSources.filter(src => value.includes(src.id));
 
-const selectedLabels =
-  allSelected
-    ? t("common.all")
-    : selectedList.length > 2
-    ? `${selectedList.slice(0, 2).map(m => m.name).join(", ")}...`
-    : selectedList.map(m => m.name).join(", ");
+    const selectedLabels =
+        allSelected
+            ? t("common.all")
+            : selectedList.length > 2
+                ? `${selectedList.slice(0, 2).map(m => m.name).join(", ")}...`
+                : selectedList.map(m => m.name).join(", ");
 
 
     return (
@@ -89,11 +89,11 @@ const selectedLabels =
                         className="w-full justify-between text-left h-[36px] bg-white border-gray-300 font-normal text-sm text-[#62748e]"
                     >
                         <span className="truncate">
-                            {selectedLabels ||t("report.select_sources")}
+                            {selectedLabels || t("report.select_sources")}
                         </span>
                         {/* ✅ Chevron icon with rotation animation */}
                         <ChevronDown
-                            className={`w-4 h-4 ml-2 text-[#62748e] transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"
+                            className={`w-4 h-4 ml-2 transition-transform duration-200 opacity-100 text-black ${open ? "rotate-180" : "rotate-0"
                                 }`}
                         />
                     </Button>
@@ -146,7 +146,7 @@ const selectedLabels =
                             ))
                         ) : (
                             <p className="text-sm text-muted-foreground text-center py-3">
-                               {t("report.no_sources_found")}
+                                {t("report.no_sources_found")}
                             </p>
                         )}
                     </div>

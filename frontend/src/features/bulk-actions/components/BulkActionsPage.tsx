@@ -433,7 +433,7 @@ const BulkActionsPage: React.FC = () => {
                                     }))
                                 }
                             >
-                                <SelectTrigger>
+                                <SelectTrigger className="[&>svg]:!text-black [&>svg]:opacity-100">
                                     <SelectValue placeholder={t('bulk_actions.filters.all_status')} />
                                 </SelectTrigger>
                                 <SelectContent>

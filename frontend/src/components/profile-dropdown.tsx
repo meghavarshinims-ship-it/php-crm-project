@@ -213,7 +213,7 @@ export function ProfileDropdown() {
       return;
     }
 
-    if (!companyName &&  company?.crm_type !== 'admin') {
+    if (!companyName && company?.crm_type !== 'admin') {
       console.log('ProfileDropdown: fetching employee profile for name');
       getLoginEmployee()
         .then((data) => {
@@ -245,7 +245,7 @@ export function ProfileDropdown() {
           {!ismobile && (
             <span className="text-sm font-medium capitalize">{companyName}</span>
           )}
-          <ChevronDown className="h-4 w-4 opacity-50" />
+          <ChevronDown className="h-4 w-4 opacity-100" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className='w-60' align='end' forceMount>

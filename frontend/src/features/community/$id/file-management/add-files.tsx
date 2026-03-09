@@ -236,7 +236,7 @@ export function AddFileForm({
             onValueChange={(value) => handleChange('category', value)}
           >
             <SelectTrigger id='category'
-              className={`w-full ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+              className={`w-full [&>svg]:!text-black [&>svg]:opacity-100 ${errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
                 }`}>
               <SelectValue placeholder={getDisplayCategoryName()} />
             </SelectTrigger>

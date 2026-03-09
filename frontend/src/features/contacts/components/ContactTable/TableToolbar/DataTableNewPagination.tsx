@@ -218,7 +218,7 @@ export function DataTableNewPagination({
                                 setCursor(null);
                             }}
                         >
-                            <SelectTrigger className="h-[32px] w-fit">
+                            <SelectTrigger className="h-[32px] w-fit [&>svg]:!text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={String(perPage)} />
                             </SelectTrigger>
                             <SelectContent side="top">
