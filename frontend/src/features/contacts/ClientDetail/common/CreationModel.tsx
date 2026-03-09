@@ -312,7 +312,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                         value={fromEmail}
                         onValueChange={(value) => setFromEmail(value)}
                     >
-                        <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm [&>svg]:text-black [&>svg]:opacity-100">
+                        <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm [&>svg]:!text-black [&>svg]:opacity-100">
                             <SelectValue className="text-[#62748e]" placeholder={t('contact.details.sms.select_from_email')} />
                         </SelectTrigger>
 
@@ -1623,7 +1623,7 @@ const TaskModel = ({
                                 setTaskReq((prev) => ({ ...prev, status: value }))
                             }
                         >
-                            <SelectTrigger className="[&>svg]:text-black [&>svg]:opacity-100">
+                            <SelectTrigger className="[&>svg]:!text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={t('common.select_status')} />
                             </SelectTrigger>
                             <SelectContent>
@@ -1645,7 +1645,7 @@ const TaskModel = ({
                                 setTaskReq((prev) => ({ ...prev, priority: value }))
                             }
                         >
-                            <SelectTrigger className="[&>svg]:text-black [&>svg]:opacity-100">
+                            <SelectTrigger className="[&>svg]:!text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={t('common.select_priority')} />
                             </SelectTrigger>
                             <SelectContent>

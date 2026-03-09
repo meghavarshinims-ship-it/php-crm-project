@@ -288,7 +288,7 @@ const SelectWithLabel = ({
           setValue(name, val, { shouldValidate: true })
         }
       >
-        <SelectTrigger className={`w-full mb-0 [&>svg]:text-black [&>svg]:opacity-100 ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
+        <SelectTrigger className={`w-full mb-0 [&>svg]:!text-black [&>svg]:opacity-100 ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
           <SelectValue placeholder={placeholder || t(`${I18N_NAMESPACE}.placeholders.select_${name}`)} />
         </SelectTrigger>
         <SelectContent>

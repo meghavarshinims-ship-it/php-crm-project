@@ -127,7 +127,7 @@ const LotTableToolbar = React.memo(
               }}
             >
               <SelectTrigger
-                className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal [&>svg]:text-black [&>svg]:opacity-100'
+                className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal [&>svg]:!text-black [&>svg]:opacity-100'
                 style={{ borderRadius: '5px', height: '40px' }}
               >
                 <SelectValue placeholder={t('community.form.selectSalesAgent')} />

@@ -191,7 +191,7 @@ export default function AddTrigger({
                                     }));
                                 }}
                             >
-                                <SelectTrigger className={`w-full bg-white [&>svg]:text-black [&>svg]:opacity-100 ${errors.module || error ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
+                                <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.module || error ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                                     <SelectValue placeholder={t("sequence.placeholder_select_module")} />
                                 </SelectTrigger>
 
@@ -239,7 +239,7 @@ export default function AddTrigger({
                                 disabled={!selectedModule}
                             >
                                 <SelectTrigger
-                                    className={`w-full bg-white [&>svg]:text-black [&>svg]:opacity-100 border ${errors.trigger ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""
+                                    className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 border ${errors.trigger ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""
                                         } ${!selectedModule ? "opacity-50 cursor-not-allowed" : ""}`}
                                 >
                                     <SelectValue placeholder={t("sequence.select_trigger")} />

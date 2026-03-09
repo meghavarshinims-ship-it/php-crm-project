@@ -142,7 +142,7 @@ export default function Header({
               value={view}
               onValueChange={(val) => setView(val as 'day' | 'week' | 'month')}
             >
-              <SelectTrigger className="w-[130px] py-2 text-xs font-medium md:text-sm [&>svg]:text-black [&>svg]:opacity-100">
+              <SelectTrigger className="w-[130px] py-2 text-xs font-medium md:text-sm [&>svg]:!text-black [&>svg]:opacity-100">
                 <SelectValue placeholder="Select View" />
               </SelectTrigger>
               <SelectContent>

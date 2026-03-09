@@ -1061,7 +1061,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     }}
                     onValueChange={(val) => handleCountrySelect(val)}
                   >
-                    <SelectTrigger className='w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                    <SelectTrigger className='w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                       <SelectValue placeholder={
                         userCountry ? (
                           <span className="text-black">{userCountry}</span>
@@ -1123,7 +1123,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     }}
                     onValueChange={(val) => handleStateSelect(val)}
                   >
-                    <SelectTrigger className='w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                    <SelectTrigger className='w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                       <SelectValue placeholder={t('employee.select_state')} />
                     </SelectTrigger>
                     <SelectContent side='bottom'>
@@ -1179,7 +1179,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     }}
                     onValueChange={(val) => handleCitySelect(val)}
                   >
-                    <SelectTrigger className='w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                    <SelectTrigger className='w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                       <SelectValue placeholder={t('employee.select_city')} />
                     </SelectTrigger>
                     <SelectContent side='bottom'>
@@ -1263,7 +1263,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                       setTimezoneSelectOpen(false)
                     }}
                   >
-                    <SelectTrigger className='w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                    <SelectTrigger className='w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                       <SelectValue placeholder={
                         userTimezone ? (
                           <span className="text-black">{userTimezone}</span>
@@ -1379,7 +1379,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     onValueChange={(val) => handleChange('role_id', val)}
                   // required
                   >
-                    <SelectTrigger className={`w-full [&>svg]:text-black [&>svg]:opacity-100 ${errors.role_id ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+                    <SelectTrigger className={`w-full [&>svg]:!text-black [&>svg]:opacity-100 ${errors.role_id ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
                       }`}>
                       <SelectValue placeholder={t('employee.select_role')} />
                     </SelectTrigger>
@@ -1424,7 +1424,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                       setPhoneSelectOpen(false)
                     }}
                   >
-                    <SelectTrigger className='w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                    <SelectTrigger className='w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                       <SelectValue placeholder={
                         userPhoneNo ? (
                           <span className="text-black">{userPhoneNo}</span>

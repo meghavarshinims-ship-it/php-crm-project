@@ -290,7 +290,7 @@ export const FormSelect: React.FC<FormSelectProps> = ({
                     <FormLabel>{label}</FormLabel>
                     <Select onValueChange={field.onChange} value={typeof field.value === "string" ? field.value : ""}>
                         <FormControl>
-                            <SelectTrigger className={`w-full [&>svg]:text-black [&>svg]:opacity-100`}>
+                            <SelectTrigger className={`w-full [&>svg]:!text-black [&>svg]:opacity-100`}>
                                 <SelectValue placeholder={placeholder} />
                             </SelectTrigger>
                         </FormControl>

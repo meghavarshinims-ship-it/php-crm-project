@@ -84,7 +84,7 @@ export function CustomCalendar({
             )
           }}
         >
-          <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px] [&>svg]:text-black [&>svg]:opacity-100">
+          <SelectTrigger className="h-[28px] text-sm min-h-[28px] max-h-[28px] [&>svg]:!text-black [&>svg]:opacity-100">
             <SelectValue />
           </SelectTrigger>
 
@@ -110,7 +110,7 @@ export function CustomCalendar({
             )
           }}
         >
-          <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px] [&>svg]:text-black [&>svg]:opacity-100">
+          <SelectTrigger className="h-[28px] w-[130px] text-sm min-h-[28px] max-h-[28px] [&>svg]:!text-black [&>svg]:opacity-100">
             <SelectValue />
           </SelectTrigger>
 

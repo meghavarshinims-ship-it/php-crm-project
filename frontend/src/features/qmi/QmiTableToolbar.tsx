@@ -192,7 +192,7 @@ const QmiTableToolbar = React.memo(
                 onValueChange={(value) => handleDropdownChange('community', value)}
                 value={filters.community}
               >
-                <SelectTrigger className="w-full sm:w-[200px] [&>svg]:text-black [&>svg]:opacity-100">
+                <SelectTrigger className="w-full sm:w-[200px] [&>svg]:!text-black [&>svg]:opacity-100">
                   <SelectValue placeholder={t('qmi.placeholders.community')} />
                 </SelectTrigger>
 
@@ -222,7 +222,7 @@ const QmiTableToolbar = React.memo(
                 onValueChange={(value) => handleDropdownChange('homeDesign', value)}
                 value={filters.homeDesign}
               >
-                <SelectTrigger className="w-full sm:w-[200px] [&>svg]:text-black [&>svg]:opacity-100">
+                <SelectTrigger className="w-full sm:w-[200px] [&>svg]:!text-black [&>svg]:opacity-100">
                   <SelectValue placeholder={t('qmi.placeholders.home_design')} />
                 </SelectTrigger>
 
@@ -252,7 +252,7 @@ const QmiTableToolbar = React.memo(
                 onValueChange={(value) => handleDropdownChange('status', value)}
                 value={filters.status}
               >
-                <SelectTrigger className="w-full sm:w-[180px] [&>svg]:text-black [&>svg]:opacity-100">
+                <SelectTrigger className="w-full sm:w-[180px] [&>svg]:!text-black [&>svg]:opacity-100">
                   <SelectValue placeholder={t('qmi.placeholders.status')} />
                 </SelectTrigger>
 

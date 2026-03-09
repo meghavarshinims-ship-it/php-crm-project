@@ -361,7 +361,7 @@ const AddBillingForm: React.FC = () => {
                           </FormLabel>
                           <FormControl>
                             <Select value={field.value || "companies"} onValueChange={field.onChange}>
-                              <SelectTrigger className="w-full [&>svg]:text-black [&>svg]:opacity-100">
+                              <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={t('reseller_billing.placeholders.select_type')} />
                               </SelectTrigger>
                               <SelectContent>
@@ -404,7 +404,7 @@ const AddBillingForm: React.FC = () => {
                           </FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>
-                              <SelectTrigger className="w-full [&>svg]:text-black [&>svg]:opacity-100">
+                              <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={t('reseller_billing.placeholders.select_company')} />
                               </SelectTrigger>
 
@@ -487,7 +487,7 @@ const AddBillingForm: React.FC = () => {
                               </FormLabel>
                               <FormControl>
                                 <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                                  <SelectTrigger className="w-full [&>svg]:text-black [&>svg]:opacity-100">
+                                  <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
                                     <SelectValue placeholder={placeholder} />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -535,7 +535,7 @@ const AddBillingForm: React.FC = () => {
                           </FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>
-                              <SelectTrigger className="w-full [&>svg]:text-black [&>svg]:opacity-100">
+                              <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
                                 <SelectValue placeholder={t('reseller_billing.placeholders.select_day')} />
                               </SelectTrigger>
                               <SelectContent>

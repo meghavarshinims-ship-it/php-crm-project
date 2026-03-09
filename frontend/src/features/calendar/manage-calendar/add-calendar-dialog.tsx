@@ -371,7 +371,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                         value={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger className='w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                          <SelectTrigger className='w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                             <SelectValue placeholder={t('calendar.select_type')} />
                           </SelectTrigger>
                         </FormControl>
@@ -495,7 +495,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                             <FormControl>
                               <SelectTrigger
                                 className={cn(
-                                  'w-32 rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 [&>svg]:text-black [&>svg]:opacity-100'
+                                  'w-32 rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 [&>svg]:!text-black [&>svg]:opacity-100'
                                 )}
                               >
                                 <SelectValue placeholder='Minutes' />

@@ -374,7 +374,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
         <SelectTrigger
           className="w-full bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white focus:outline-none
                       data-[placeholder]:text-white
-                     [&>svg]:text-black [&>svg]:opacity-100"
+                     [&>svg]:!text-black [&>svg]:opacity-100"
         >
           <SelectValue placeholder={t("email_template.placeholder_template")} />
         </SelectTrigger>

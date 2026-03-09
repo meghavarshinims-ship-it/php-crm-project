@@ -205,7 +205,7 @@ export function AddFolderDialog({ open, onOpenChange, defaultType }: AddFolderDi
               value={watch('type')}
               onValueChange={(v) => setValue('type', v, { shouldValidate: true, shouldDirty: true })}
             >
-              <SelectTrigger className={`w-full [&>svg]:text-black [&>svg]:opacity-100 ${errors.type ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+              <SelectTrigger className={`w-full [&>svg]:!text-black [&>svg]:opacity-100 ${errors.type ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
                 }`}>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
               </SelectTrigger>

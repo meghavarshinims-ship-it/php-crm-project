@@ -161,7 +161,7 @@ export function OpenTasks() {
       <CardHeader className="px-0 py-3 border-b-0 flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-[#64748B] text-lg font-medium">Tasks</CardTitle>
         <Select value={taskFilter} onValueChange={handleFilterChange}>
-          <SelectTrigger className="w-[120px] data-[size=default]:h-[28px] text-xs [&>svg]:text-black [&>svg]:opacity-100">
+          <SelectTrigger className="w-[120px] data-[size=default]:h-[28px] text-xs [&>svg]:!text-black [&>svg]:opacity-100">
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>

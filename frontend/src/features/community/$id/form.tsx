@@ -768,7 +768,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
                 }}
               >
-                <SelectTrigger className=' mb-0 w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                <SelectTrigger className=' mb-0 w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                   <SelectValue placeholder={t('community.form.selectSalesAgent')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -938,7 +938,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                       field.onChange(val)
                     }}
                   >
-                    <SelectTrigger className='mb-0 w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                    <SelectTrigger className='mb-0 w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                       <SelectValue placeholder={t('community.form.selectCountry')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -979,7 +979,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     //  disabled={!selectedCountryId}
                     onValueChange={(val) => field.onChange(val)}
                   >
-                    <SelectTrigger className='mb-0 w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                    <SelectTrigger className='mb-0 w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                       <SelectValue placeholder={t('community.form.selectState')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -1020,7 +1020,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     //   disabled={!selectedStateId}
                     onValueChange={(val) => field.onChange(val)}
                   >
-                    <SelectTrigger className='mb-0 w-full [&>svg]:text-black [&>svg]:opacity-100'>
+                    <SelectTrigger className='mb-0 w-full [&>svg]:!text-black [&>svg]:opacity-100'>
                       <SelectValue placeholder={t('community.form.selectCity')} />
                     </SelectTrigger>
                     <SelectContent>

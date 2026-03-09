@@ -1541,7 +1541,7 @@ export const BusinessProfile = () => {
                     disabled={!hasAccess}
                   >
                     <SelectTrigger
-                      className={` w-full rounded-md border py-4.5 [&>svg]:text-black [&>svg]:opacity-100`}
+                      className={` w-full rounded-md border py-4.5 [&>svg]:!text-black [&>svg]:opacity-100`}
                     >
                       <SelectValue placeholder={t("bussiness_profile.placeholder_industry")} />
                     </SelectTrigger>
@@ -1995,7 +1995,7 @@ export const BusinessProfile = () => {
                     disabled={!hasAccess}
                   >
                     <SelectTrigger
-                      className={` w-full rounded-md border py-4.5 focus:outline-none [&>svg]:text-black [&>svg]:opacity-100`}
+                      className={` w-full rounded-md border py-4.5 focus:outline-none [&>svg]:!text-black [&>svg]:opacity-100`}
                     >
                       <SelectValue placeholder={t("bussiness_profile.placeholder_company_type")} />
                     </SelectTrigger>
@@ -2018,7 +2018,7 @@ export const BusinessProfile = () => {
                     disabled={!hasAccess}
                   >
                     <SelectTrigger
-                      className={` w-full rounded-md border py-4.5 focus:outline-none [&>svg]:text-black [&>svg]:opacity-100`}
+                      className={` w-full rounded-md border py-4.5 focus:outline-none [&>svg]:!text-black [&>svg]:opacity-100`}
                     >
                       <SelectValue placeholder={t("bussiness_profile.placeholder_registration_id_type")} />
                     </SelectTrigger>
