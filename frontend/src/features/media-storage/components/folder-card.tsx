@@ -179,7 +179,7 @@ export const FolderCard = ({
         </div>
 
         {/* Folder Icon */}
-        <FolderIcon className="w-24 h-24 text-primary fill-[#444ce7] group-hover:scale-110 group-hover:rotate-3 transition-all duration-300" />
+        <FolderIcon className="w-18 h-18 text-primary fill-[#444ce7] group-hover:scale-110 group-hover:rotate-3 transition-all duration-300" />
       </Card>
 
       {/* Title + Info BELOW card */}

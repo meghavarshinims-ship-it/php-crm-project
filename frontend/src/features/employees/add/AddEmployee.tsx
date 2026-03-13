@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { AxiosError } from 'axios'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { AlertCircle, EyeIcon, EyeOffIcon, Pencil, PlusCircle, X } from 'lucide-react'
+import { AlertCircle, EyeIcon, EyeOffIcon, PlusCircle, Trash2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
 import { createEmployee, getAllRoleId, getAllTime, getUserLocation, updateEmployee, updateEmployeeProfile, useEmployee } from '@/api/Employee'
 import { getCitiesByState, getCountries, getStatesByCountry, getAllocatedPhones } from '@/api/contact'
-import { Avatar, AvatarImage } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -24,6 +24,17 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { Separator } from "@radix-ui/react-separator"
 import { Switch } from '@/components/ui/switch'
 import {
@@ -559,6 +570,14 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     }))
   }
 
+  const handleRemoveProfilePicture = () => {
+    setRemoveProfile(true)
+    setProfileFile(null)
+    setFormData((prev: any) => ({ ...prev, profile_picture: '' }))
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    toast.success(t('user_profile.profile_removed') || 'Profile picture removed successfully', { duration: 3000 })
+  }
+
   const fetchPhoneOptionsbySearch = async (val: string) => {
     try {
       const phoneRes = await getAllocatedPhones(val)
@@ -888,64 +907,89 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
                 {t('employee.personal_details')}
               </h2>
-              <div className='grid gap-0 md:gap-6 lg:gap-x-6 lg:gap-y-1 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
-                <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
-                  <div className='relative h-16 w-16'>
-                    <Avatar
-                      className={`h-16 w-16 rounded-full`}
-                    >
-                      <AvatarImage
-                        src={formData.profile_picture || '/images/formAvatar.png'}
-                        alt='Profile'
-                        className='object-contain'
-                      />
-                    </Avatar>
-                    <div className="absolute right-0 bottom-0">
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="rounded-full bg-white p-1 shadow"
-                      >
-                        <Pencil className="h-4 w-4 text-gray-600" />
-                      </button>
-
-                      {formData.profile_picture && !removeProfile && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRemoveProfile(true)
-                            setProfileFile(null)
-                            setFormData((prev: any) => ({ ...prev, profile_picture: '' }))
-                            if (fileInputRef.current) fileInputRef.current.value = ''
-                          }}
-                          className="absolute top-0 right-0 rounded-full bg-white p-1 shadow"
-                        >
-                          <X className="h-4 w-4 text-red-600" />
-                        </button>
+              <div className='grid gap-0 md:gap-6 lg:gap-x-6 lg:gap-y-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'>
+                <div className='  flex flex-col items-center gap-4 md:flex-row md:items-start '>
+                  <div className='flex justify-center sm:block'>
+                    <Avatar className="w-20 h-20 sm:w-[80px] sm:h-[80px]">
+                      {formData.profile_picture ? (
+                        <AvatarImage
+                          src={formData.profile_picture}
+                          alt="Profile"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <AvatarImage
+                          src={'/images/formAvatar.png'}
+                          alt="Profile"
+                          className="object-cover"
+                        />
                       )}
+                      <AvatarFallback>
+                        {formData.first_name?.[0]?.toUpperCase() || ''}
+                        {formData.last_name?.[0]?.toUpperCase() || ''}
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
+
+                  <div className="flex flex-col space-y-2 ms-0 sm:ms-5">
+                    <div className='text-center md:text-left overflow-hidden'>
+                      <p className='text-sm font-medium truncate'>
+                        {formData.first_name || formData.last_name
+                          ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
+                          : t('employee.first_name')}
+                      </p>
+                      <p className='text-muted-foreground text-xs'>
+                        {formData.work_email ||
+                          formData.personal_email ||
+                          t('employee.email_address')}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-3 w-full">{t('common.supported_file_types_png_jpg')}</p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <Button type="button" onClick={() => fileInputRef.current?.click()} className="bg-[#455DE4] text-white hover:bg-[#455DE4]">
+                        <Upload className="h-4 w-4" />
+                        {t("user_profile.upload") || 'Upload'}
+                      </Button>
+                      <input
+                        ref={fileInputRef}
+                        type='file'
+                        accept='image/jpeg,image/png'
+                        onChange={handleFileUpload}
+                        className='hidden'
+                      />
+
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            type="button"
+                            disabled={!formData.profile_picture || removeProfile}
+                            className="bg-light hover:bg-[#CBD5E1] text-dark border border-[1px] border-gray-300 shadow-none"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            {t("user_profile.remove") || 'Remove'}
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Remove Profile Picture?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This action will permanently remove the profile picture.
+                              Are you sure you want to continue?
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={handleRemoveProfilePicture}
+                              className="bg-red-600 hover:bg-red-700 text-white"
+                            >
+                              Yes, Remove
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </div>
-
-                  <div className='text-center md:text-left overflow-hidden'>
-                    <p className='text-sm font-medium truncate'>
-                      {formData.first_name || formData.last_name
-                        ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
-                        : t('employee.first_name')}
-                    </p>
-                    <p className='text-muted-foreground text-xs'>
-                      {formData.work_email ||
-                        formData.personal_email ||
-                        t('employee.email_address')}
-                    </p>
-                    <p className="text-xs text-gray-500 mt-4 w-full">{t('common.supported_file_types_png_jpg')}</p>
-                  </div>
-                  <input
-                    ref={fileInputRef}
-                    type='file'
-                    accept='image/jpeg,image/png'
-                    onChange={handleFileUpload}
-                    className='hidden'
-                  />
                 </div>
 
                 {personalDetailsFields.map(({ label, field, required }) => (
@@ -1335,13 +1379,14 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   </div>
                 }
               </div>
+
             </section>
 
             <section className='px-2 mb-1'>
               <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
                 {t('employee.work_details')}
               </h2>
-              <div className='grid gap-0 md:gap-6 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+              <div className='grid gap-0 md:gap-6 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'>
                 <div className='space-y-2'>
                   <Label className='pb-0.5'>
                     {t('employee.job_title')}<span className='text-destructive'></span>
