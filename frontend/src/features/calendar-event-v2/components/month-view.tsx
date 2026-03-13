@@ -121,8 +121,15 @@ export default function MonthView({ date }: MonthViewProps) {
                 return (
                   <div
                     key={dayIdx} onClick={() => {
-                      console.log("🟢 Date clicked in MonthView:", day);
-                      setSelectedDateForAdd(day)
+                      const now = new Date();
+                      const roundedDate = new Date(day);
+                      roundedDate.setHours(now.getHours(), now.getMinutes(), 0, 0);
+                      if (roundedDate.getMinutes() < 30) roundedDate.setMinutes(30);
+                      else {
+                        roundedDate.setMinutes(0);
+                        roundedDate.setHours(roundedDate.getHours() + 1);
+                      }
+                      setSelectedDateForAdd(roundedDate)
                       setOpenAddDialog(true)
                     }}
                     className={`relative p-1 md:p-2 min-h-[175px] max-h-[175px] overflow-y-auto ${isCurrentMonth ? 'bg-card' : 'bg-muted'}

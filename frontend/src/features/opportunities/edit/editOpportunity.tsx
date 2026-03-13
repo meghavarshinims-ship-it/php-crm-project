@@ -2411,6 +2411,21 @@ function FormSkeleton() {
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <div className='space-y-8 p-4'>
+      
+
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
+        {t("opportunity.edit_opportunity.header_opportunity_details")}
+      </h3>
+
+      <div className='grid grid-cols-2 gap-4'>
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className='space-y-2'>
+            <Skeleton className='h-4 w-40 bg-gray-200' />
+            <Skeleton className='h-10 w-full bg-gray-200' />
+          </div>
+        ))}
+      </div>
+
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         {industryType === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")}
       </h3>
@@ -2425,19 +2440,6 @@ function FormSkeleton() {
           <Skeleton className='h-4 w-40' />
           <Skeleton className='h-10 w-full' />
         </div>
-      </div>
-
-      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-        {t("opportunity.edit_opportunity.header_opportunity_details")}
-      </h3>
-
-      <div className='grid grid-cols-2 gap-4'>
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className='space-y-2'>
-            <Skeleton className='h-4 w-40 bg-gray-200' />
-            <Skeleton className='h-10 w-full bg-gray-200' />
-          </div>
-        ))}
       </div>
 
       {/* Footer buttons */}
@@ -2542,14 +2544,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       const folderId = (field.custom_folder_id || 'no-folder').toString()
       if (!acc[folderId]) {
         acc[folderId] = {
-          name: field.custom_folder?.fields?.label || field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details'),
+          name: field.custom_folder?.fields?.label || (industryType === 'homeBuilder' ? field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details') : t('opportunity.add_opportunity.header_contact_details')),
           fields: []
         }
       }
       acc[folderId].fields.push(field)
       return acc
     }, {} as Record<string, { name: string, fields: CustomField[] }>)
-  }, [customFields, t, i18n.language])
+  }, [customFields, t, i18n.language, industryType])
 
   // Fetch static select data
   const fetchSelectData = async () => {

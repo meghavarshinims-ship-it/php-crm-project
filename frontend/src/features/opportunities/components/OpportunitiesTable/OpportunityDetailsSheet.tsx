@@ -140,54 +140,6 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                             </div>
                         </div>
 
-                        {/* Contact Details */}
-                        <div className="space-y-4">
-                            <h3 className="text-sm sm:text-[16px] font-semibold border-b pb-2">{t("opportunity.add_opportunity.header_contact_details", "Contact Details")}</h3>
-                            <div className="space-y-3">
-                                <div className="space-y-1">
-                                    <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_name", "Contact Name")}</Label>
-                                    <Input
-                                        value={displayOpp.contact_name || (displayOpp.contact ? `${displayOpp.contact.first_name} ${displayOpp.contact.last_name || ''}`.trim() : t("common.na", "N/A"))}
-                                        readOnly
-                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
-                                    />
-                                </div>
-                                <div className="space-y-1">
-                                    <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_primary_phone_no", "Contact Number")}</Label>
-                                    {(() => {
-                                        const phone = displayOpp.phone_no || displayOpp.contact?.phone_no;
-
-                                        if (!phone || phone === "N/A") {
-                                            return (
-                                                <Input
-                                                    value={t("common.na", "N/A")}
-                                                    readOnly
-                                                    className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
-                                                />
-                                            );
-                                        }
-
-                                        const phoneNumber = phone.replace(/\s+/g, "");
-                                        return (
-                                            <Input
-                                                value={formatPhoneNumber(phoneNumber)}
-                                                readOnly
-                                                className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
-                                            />
-                                        );
-                                    })()}
-                                </div>
-                                <div className="space-y-1">
-                                    <Label className="text-xs text-gray-500">{t("common.email", "Email")}</Label>
-                                    <Input
-                                        value={displayOpp.email || displayOpp.contact?.email || t("common.na", "N/A")}
-                                        readOnly
-                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
                         {/* Opportunity Details */}
                         <div className="space-y-4">
                             <h3 className="text-sm sm:text-[16px] font-semibold border-b pb-2">{t("opportunity.add_opportunity.header_opportunity_details", "Opportunity Details")}</h3>
@@ -250,6 +202,55 @@ const OpportunityDetailsSheet: React.FC<OpportunityDetailsSheetProps> = ({
                                 </div>
                             </div>
                         </div>
+
+                        {/* Contact Details */}
+                        <div className="space-y-4">
+                            <h3 className="text-sm sm:text-[16px] font-semibold border-b pb-2">{t("opportunity.add_opportunity.header_contact_details", "Contact Details")}</h3>
+                            <div className="space-y-3">
+                                <div className="space-y-1">
+                                    <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_name", "Contact Name")}</Label>
+                                    <Input
+                                        value={displayOpp.contact_name || (displayOpp.contact ? `${displayOpp.contact.first_name} ${displayOpp.contact.last_name || ''}`.trim() : t("common.na", "N/A"))}
+                                        readOnly
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                    />
+                                </div>
+                                <div className="space-y-1">
+                                    <Label className="text-xs text-gray-500">{t("opportunity.add_opportunity.label_primary_phone_no", "Contact Number")}</Label>
+                                    {(() => {
+                                        const phone = displayOpp.phone_no || displayOpp.contact?.phone_no;
+
+                                        if (!phone || phone === "N/A") {
+                                            return (
+                                                <Input
+                                                    value={t("common.na", "N/A")}
+                                                    readOnly
+                                                    className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                                />
+                                            );
+                                        }
+
+                                        const phoneNumber = phone.replace(/\s+/g, "");
+                                        return (
+                                            <Input
+                                                value={formatPhoneNumber(phoneNumber)}
+                                                readOnly
+                                                className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                            />
+                                        );
+                                    })()}
+                                </div>
+                                <div className="space-y-1">
+                                    <Label className="text-xs text-gray-500">{t("common.email", "Email")}</Label>
+                                    <Input
+                                        value={displayOpp.email || displayOpp.contact?.email || t("common.na", "N/A")}
+                                        readOnly
+                                        className="font-normal h-9 text-black opacity-100 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
