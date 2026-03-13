@@ -795,6 +795,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
         // Followers field
         if (field.key === 'followers') {
+            const selectedOwnerId = form.watch('custom_fields.owner_id')
             return (
                 <Controller
                     key={field.id}
@@ -823,6 +824,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             errorMessage={error?.message}
                             required={isRequired}
                             hideLabel={false}
+                            excludeIds={selectedOwnerId ? [selectedOwnerId.toString()] : []}
                         />
                     )}
                 />

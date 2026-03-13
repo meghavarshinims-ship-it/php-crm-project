@@ -608,6 +608,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     }
 
     if (field.key === 'followers') {
+      const selectedOwnerId = form.watch('owner_id')
       return (
         <Controller
           key={field.id}
@@ -623,6 +624,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               }}
               className="bg-white"
               placeholder={fieldPlaceholder}
+              excludeIds={selectedOwnerId ? [selectedOwnerId.toString()] : []}
             />
           )}
         />
