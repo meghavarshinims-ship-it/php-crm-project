@@ -16,7 +16,8 @@ export const getAllCalendarsList = async (lang?: string, sort_by: string = "asc"
       sort_by,
       page,
       per_page,
-      name: search
+      name: search,
+      is_active: 1
     } 
   })
 

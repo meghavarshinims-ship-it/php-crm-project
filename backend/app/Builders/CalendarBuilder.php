@@ -18,13 +18,13 @@ class CalendarBuilder extends Builder
         return $this->paginate($limit);
     }
 
-    
+
     public function orderByLatestWithName($sort_by)
     {
         return $this->orderBy('name', $sort_by);
-    } 
-    
-    
+    }
+
+
     public function orderByLatestOnly()
     {
         // Just latest without alphabetical sorting
@@ -51,7 +51,7 @@ class CalendarBuilder extends Builder
     {
         return $this->whereHas('teamMember', function ($q) use ($name) {
             $q->where('first_name', 'LIKE', "%{$name}%")
-              ->orWhere('last_name', 'LIKE', "%{$name}%");
+                ->orWhere('last_name', 'LIKE', "%{$name}%");
         });
     }
     public function whereTeamMember(string $type)
@@ -81,7 +81,7 @@ class CalendarBuilder extends Builder
         if ($filters->has('team_member') && $filters->get('team_member')) {
             $this->whereTeamMember($filters->get('team_member'));
         }
-        
+
         if ($filters->has('q') && $filters->get('q')) {
             $this->search($filters->get('q'));
         }
@@ -89,13 +89,17 @@ class CalendarBuilder extends Builder
             $this->whereCustomUrl($filters->get('custom_url'));
         }
         if ($filters->has('sort_by') && $filters->get('sort_by')) {
-            $this->orderByLatestWithName($filters->get('sort_by','asc'));
+            $this->orderByLatestWithName($filters->get('sort_by', 'asc'));
+        }
+
+        if ($filters->has('is_active') && $filters->get('is_active') == 1) {
+            $this->whereStatus('active');
         }
 
         return $this;
     }
-      
-   
+
+
     public function search(string $term)
     {
         return $this->where(function ($query) use ($term) {
@@ -105,7 +109,7 @@ class CalendarBuilder extends Builder
     public function whereCustomUrl(string $term)
     {
         $normalizedTerm = strtolower(trim($term));
-        
+
         // Replace spaces with both hyphen and space variants for flexibility
         $searchPatterns = [
             $normalizedTerm,
