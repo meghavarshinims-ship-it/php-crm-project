@@ -17,6 +17,7 @@ use App\Models\Tenant\Notification;
 use Illuminate\Support\Str;
 use DB;
 use App\Helpers\DynamicTranslator;
+
 class EmailLogController extends Controller
 {
     /**
@@ -28,12 +29,12 @@ class EmailLogController extends Controller
 
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where("contact_id", $request->contact_id)
-            ->whereNull('parent_id') 
+            ->whereNull('parent_id')
             ->orderByRaw('COALESCE(sent_at, received_at, created_at) DESC')
             ->paginateData($limit);
 
         $emailLogs = (EmailLogResource::collection($emailLogs));
-        
+
         return apiResponse(200, "Emails retrieved successfully", $emailLogs);
     }
 
@@ -45,23 +46,23 @@ class EmailLogController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $lang = $request->get('lang', 'en');
         $request->merge([
-                'translation' => true,
-                'lang' => $lang,
-            ]);
+            'translation' => true,
+            'lang' => $lang,
+        ]);
         $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
         $provider = EmailLog::getProvider($request);
         $user = $request->user();
         $emailLogs = EmailLog::applyFilters($request->all())
-        ->where('status', EmailLog::STATUS_RECEIVED)
- 
-        ->whereIn('id', function ($q) {
-            $q->selectRaw('MAX(id)')
-              ->from('email_logs')
-              ->where('status', EmailLog::STATUS_RECEIVED)
-              ->groupBy('thread_id');
-        })
-        ->orderByDesc('id')
-        ->cursorPaginate($limit);
+            ->where('status', EmailLog::STATUS_RECEIVED)
+
+            ->whereIn('id', function ($q) {
+                $q->selectRaw('MAX(id)')
+                    ->from('email_logs')
+                    ->where('status', EmailLog::STATUS_RECEIVED)
+                    ->groupBy('thread_id');
+            })
+            ->orderByDesc('id')
+            ->cursorPaginate($limit);
 
         return EmailLogResource::collection($emailLogs);
     }
@@ -151,7 +152,7 @@ class EmailLogController extends Controller
      */
     public function compose(EmailLogRequest $request)
     {
-        
+
         try {
             Log::info('Composing email via Gmail API', [
                 'contact_id' => $request->contact_id,
@@ -215,7 +216,6 @@ class EmailLogController extends Controller
                 $emailLog->update(['status' => 'failed']);
                 return apiResponse(500, "Failed to send email via Gmail API");
             }
-
         } catch (\Exception $e) {
             Log::error('Error composing email via Gmail', [
                 'error' => $e->getMessage(),
@@ -232,8 +232,8 @@ class EmailLogController extends Controller
     public function markAsRead(Request $request, EmailLog $emailLog)
     {
         $provider = EmailLog::getProvider($request);
-       
-        
+
+
         if (empty($emailLog->provider)) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
@@ -278,7 +278,7 @@ class EmailLogController extends Controller
         if (!$rootEmail) {
             // Recursive fallback for strictly linked parents
             $current = $emailLog;
-            $visited = [$current->id]; 
+            $visited = [$current->id];
             while ($current->parent_id) {
                 if (in_array($current->parent_id, $visited)) break;
                 $parent = EmailLog::find($current->parent_id);
@@ -325,7 +325,7 @@ class EmailLogController extends Controller
         if (!$emailLog->relationLoaded('replies')) {
             $emailLog->load('replies');
         }
-        
+
         foreach ($emailLog->replies as $child) {
             $descendants->push($child);
             $descendants = $descendants->merge($this->getFlatDescendants($child));
@@ -341,66 +341,63 @@ class EmailLogController extends Controller
      */
     public function store(EmailLogRequest $request)
     {
-        // create model first so we can reference relations when creating notification
-        $emailLogModel = EmailLog::createFromRequest($request);
-        
-        // Create notification for agent about the sent email
-        /*try {
-            $contact = $emailLogModel->contact;
-            $agent = $contact->agent ?? null;
+        $toEmails = $request->to_email;
+        $contactIds = $request->contact_id;
 
-            $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
-            if ($contactName === '') {
-                $contactName = $contact->email ?? $contact->phone_no;
+        // If not arrays, convert to arrays for consistent processing
+        if (!is_array($toEmails)) {
+            $toEmails = [$toEmails];
+        }
+        if (!is_array($contactIds)) {
+            $contactIds = [$contactIds];
+        }
+
+        $results = [];
+        $count = max(count($toEmails), count($contactIds));
+
+        for ($i = 0; $i < $count; $i++) {
+            $currentEmail = $toEmails[$i] ?? $toEmails[0];
+            $currentContactId = $contactIds[$i] ?? $contactIds[0];
+
+            // Validate that the contact exists in the database
+            $contact = Contact::where('id', $currentContactId)->whereNull('deleted_at')->first();
+            if (!$contact || $contact->dnd_mail) {
+
+                Log::warning('Skipping email send: Contact not found or DND.', [
+                    'contact_id' => $currentContactId,
+                    'to_email' => $currentEmail,
+                    'dnd_mail' => $contact?->dnd_mail ?? 'Contact not found'
+                ]);
+                continue;
             }
 
-            $preview = Str::limit($emailLogModel->body ?? '', 140);
-            $attachmentsCount = 0;
-            if ($request->hasFile('attachments')) {
-                $attachments = $request->file('attachments');
-                $attachmentsCount = is_array($attachments) ? count($attachments) : 1;
-            }
-
-            $title = "Email sent to {$contactName}";
-            $descParts = [
-                "Subject: " . ($emailLogModel->subject ?? '—'),
-                "To: " . ($contact->email ?? '—'),
-                "Preview: " . ($preview ?: '—')
-            ];
-            if ($attachmentsCount > 0) {
-                $descParts[] = "Attachments: {$attachmentsCount}";
-            }
-
-            Notification::create([
-                'title'               => $title,
-                'description'         => implode(' | ', $descParts),
-                'related_model'       => 'EmailLog',
-                'related_model_id'    => $emailLogModel->id,
-                'type'                => 'in_app',
-                'created_by_user_id'  => $request->user()?->id ?? null,
-                'assigned_to_user_id' => $agent?->id ?? null,
-                'is_read'             => false,
-                'is_email_sent'       => false,
-                'is_active'           => true,
+            // Create a mock request for each recipient to reuse existing logic
+            $individualRequest = new EmailLogRequest();
+            $individualRequest->merge($request->all());
+            $individualRequest->merge([
+                'to_email' => $currentEmail,
+                'contact_id' => $currentContactId
             ]);
-        } catch (\Exception $e) {
-            Log::error('Failed to create email notification', [
-                'error' => $e->getMessage(),
-                'email_log_id' => $emailLogModel->id ?? null,
-            ]);
-        }*/
+            $individualRequest->setUserResolver(fn() => $request->user());
 
-        // convert to resource for response
-        $emailLog = new EmailLogResource($emailLogModel);
+            // create model first so we can reference relations when creating notification
+            $emailLogModel = EmailLog::createFromRequest($individualRequest);
 
-        // update contact last_contacted_at (preserve auditing behaviour)
-        Contact::disableAuditing();
+            // update contact last_contacted_at (preserve auditing behaviour)
+            Contact::disableAuditing();
             $emailLogModel?->contact?->update([
                 "last_contacted_at" => now()
             ]);
-        Contact::enableAuditing();
+            Contact::enableAuditing();
 
-        return apiResponse(200, "Email sent successfully", $emailLog);
+            $results[] = new EmailLogResource($emailLogModel);
+        }
+
+        if (empty($results)) {
+            return apiResponse(422, "No emails sent. Contacts either not found or have DND enabled.");
+        }
+
+        return apiResponse(200, count($results) > 1 ? "Emails sent successfully" : "Email sent successfully", count($results) > 1 ? $results : $results[0]);
     }
 
     /**
@@ -437,7 +434,7 @@ class EmailLogController extends Controller
     {
         $emailLogs = EmailLog::where("parent_id", $emailLog->id)->get();
 
-        $emailLogs->map(function($existingEmailLog) {
+        $emailLogs->map(function ($existingEmailLog) {
             $existingEmailLog->delete();
         });
 
@@ -479,7 +476,7 @@ class EmailLogController extends Controller
 
             if ($response->successful()) {
                 $responseData = $response->json();
-                
+
                 // Update email log with Gmail message details
                 $emailLog->update([
                     'message_id' => $responseData['id'],
@@ -501,7 +498,6 @@ class EmailLogController extends Controller
                 ]);
                 return false;
             }
-
         } catch (\Exception $e) {
             Log::error('Failed to send email via Gmail API', [
                 'email_log_id' => $emailLog->id,
@@ -522,7 +518,7 @@ class EmailLogController extends Controller
         // Get user email for From header
         $user = auth()->user();
         $employee = null;
-        
+
         if (!empty($user->email)) {
             $employee = Employee::where('work_email', $user->email)->first();
         } else if (!empty($user->work_email)) {
@@ -569,7 +565,7 @@ class EmailLogController extends Controller
             $message .= "Content-Type: {$attachment->mime_type}; name=\"{$attachment->file_name}\"\r\n";
             $message .= "Content-Disposition: attachment; filename=\"{$attachment->file_name}\"\r\n";
             $message .= "Content-Transfer-Encoding: base64\r\n\r\n";
-            
+
             $fileContent = file_get_contents($attachment->getPath());
             $message .= chunk_split(base64_encode($fileContent)) . "\r\n";
         }
@@ -605,7 +601,7 @@ class EmailLogController extends Controller
 
                 // Here you can call your CallLog API or create CallLog record
                 // Example: CallLog::create($callLogData);
-                
+
                 Log::info('Call log entry created for email activity', $callLogData);
             }
         } catch (\Exception $e) {
@@ -629,17 +625,16 @@ class EmailLogController extends Controller
 
             // Toggle the favorite status
             $newFavoriteStatus = !$emailLog->is_favorite;
-            
+
             $emailLog->update(['is_favorite' => $newFavoriteStatus]);
 
             $statusText = $newFavoriteStatus ? 'added to favorites' : 'removed from favorites';
             $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
-            
+
             return apiResponse(200, "{$providerName} email {$statusText} successfully", [
                 'is_favorite' => $newFavoriteStatus,
                 'email_id' => $emailLog->id
             ]);
-
         } catch (\Exception $e) {
             Log::error('Error toggling favorite status', [
                 'email_id' => $emailLog->id,
@@ -650,136 +645,136 @@ class EmailLogController extends Controller
         }
     }
 
- public function getConnectedAccount(Request $request)
-{
-    $lang = !empty($request->lang) ? $request->lang : auth()->user()->preferred_language;
-    $lang = !empty($lang) ? $lang : 'en';
+    public function getConnectedAccount(Request $request)
+    {
+        $lang = !empty($request->lang) ? $request->lang : auth()->user()->preferred_language;
+        $lang = !empty($lang) ? $lang : 'en';
 
-    try {
-        $master_id = auth()->user()->id;
-        $provider  = $request->provider ?? '';
-        $limit     = $request->get('limit', 20);
+        try {
+            $master_id = auth()->user()->id;
+            $provider  = $request->provider ?? '';
+            $limit     = $request->get('limit', 20);
 
-        $integrationQuery = Integration::on('tenant')
-            ->whereIn('account_identifier', ['email', 'imap_smtp'])
-            ->where(function ($q) use ($master_id) {
-                $q->where('master_id', $master_id)
-                  ->orWhere('master_id', 0);
-            })
-            ->when($provider, function ($query) use ($provider) {
-                $query->where('provider', 'like', $provider . '%');
-            })
-            // ✅ REQUIRED for cursor pagination
-            ->orderBy('connection_order', 'asc')
-            ->orderBy('id', 'asc');
+            $integrationQuery = Integration::on('tenant')
+                ->whereIn('account_identifier', ['email', 'imap_smtp'])
+                ->where(function ($q) use ($master_id) {
+                    $q->where('master_id', $master_id)
+                        ->orWhere('master_id', 0);
+                })
+                ->when($provider, function ($query) use ($provider) {
+                    $query->where('provider', 'like', $provider . '%');
+                })
+                // ✅ REQUIRED for cursor pagination
+                ->orderBy('connection_order', 'asc')
+                ->orderBy('id', 'asc');
 
-        // ✅ Cursor pagination
-        $integrations = $integrationQuery->cursorPaginate(
-            $limit,
-            ['*'],
-            'cursor'
-        );
+            // ✅ Cursor pagination
+            $integrations = $integrationQuery->cursorPaginate(
+                $limit,
+                ['*'],
+                'cursor'
+            );
 
-        $employee = Employee::select(
+            $employee = Employee::select(
                 DB::raw("TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))) AS full_name"),
                 'profile_picture',
                 'active_gmail'
             )
-            ->where('id', $master_id)
-            ->first();
+                ->where('id', $master_id)
+                ->first();
 
-        $email_account = [];
+            $email_account = [];
 
-        foreach ($integrations as $value) {
-            $active_email = '';
+            foreach ($integrations as $value) {
+                $active_email = '';
 
-            if (empty($employee->active_gmail)) {
-                $connected_integration = Integration::on('tenant')
-                    ->whereIn('account_identifier', ['email', 'imap_smtp'])
-                    ->where(function ($q) use ($master_id) {
-                        $q->where('master_id', $master_id)
-                          ->orWhere('master_id', 0);
-                    })
-                    ->whereNotNull('connected_account')
-                    ->orderBy('id', 'asc')
-                    ->first();
+                if (empty($employee->active_gmail)) {
+                    $connected_integration = Integration::on('tenant')
+                        ->whereIn('account_identifier', ['email', 'imap_smtp'])
+                        ->where(function ($q) use ($master_id) {
+                            $q->where('master_id', $master_id)
+                                ->orWhere('master_id', 0);
+                        })
+                        ->whereNotNull('connected_account')
+                        ->orderBy('id', 'asc')
+                        ->first();
 
-                $active_email = $connected_integration->connected_account ?? '';
-            } else {
-                $active_email = $employee->active_gmail;
+                    $active_email = $connected_integration->connected_account ?? '';
+                } else {
+                    $active_email = $employee->active_gmail;
+                }
+
+                $config = json_decode($value->value, true);
+                $displayName = $employee->full_name;
+
+                if (!empty($value->email_name)) {
+                    $displayName = $value->email_name;
+                } elseif ($value->provider === 'imap_smtp' && !empty($config['mail_from_name'])) {
+                    $displayName = $config['mail_from_name'];
+                }
+
+                $email_account[] = [
+                    'id'                 => $value->id,
+                    'name'               => DynamicTranslator::auto_translate($displayName, $lang),
+                    'image'              => '',
+                    'provider'           => $value->provider,
+                    'connection_order'   => $value->connection_order,
+                    'connected_at'       => $value->connected_at,
+                    'connected_account'  => $value->connected_account,
+                    'account_identifier' => $value->account_identifier,
+                    'isActive'           => $value->connected_account == $active_email ? 1 : 0,
+                ];
             }
 
-            $config = json_decode($value->value, true);
-            $displayName = $employee->full_name;
-
-            if (!empty($value->email_name)) {
-                $displayName = $value->email_name;
-            } elseif ($value->provider === 'imap_smtp' && !empty($config['mail_from_name'])) {
-                $displayName = $config['mail_from_name'];
-            }
-
-            $email_account[] = [
-                'id'                 => $value->id,
-                'name'               => DynamicTranslator::auto_translate($displayName, $lang),
-                'image'              => '',
-                'provider'           => $value->provider,
-                'connection_order'   => $value->connection_order,
-                'connected_at'       => $value->connected_at,
-                'connected_account'  => $value->connected_account,
-                'account_identifier' => $value->account_identifier,
-                'isActive'           => $value->connected_account == $active_email ? 1 : 0,
-            ];
+            return response()->json([
+                'code'    => 200,
+                'message' => DynamicTranslator::auto_translate(
+                    'Email Lists retrieved successfully',
+                    $lang
+                ),
+                'data' => $email_account,
+                'meta' => [
+                    'per_page'    => $integrations->perPage(),
+                    'next_cursor' => optional($integrations->nextCursor())->encode(),
+                    'prev_cursor' => optional($integrations->previousCursor())->encode(),
+                    'has_more'    => $integrations->hasMorePages(),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'code'    => 500,
+                'message' => 'Failed to retrieve email lists: ' . $e->getMessage(),
+                'data'    => null,
+            ]);
         }
-
-        return response()->json([
-            'code'    => 200,
-            'message' => DynamicTranslator::auto_translate(
-                'Email Lists retrieved successfully',
-                $lang
-            ),
-            'data' => $email_account,
-            'meta' => [
-                'per_page'    => $integrations->perPage(),
-                'next_cursor' => optional($integrations->nextCursor())->encode(),
-                'prev_cursor' => optional($integrations->previousCursor())->encode(),
-                'has_more'    => $integrations->hasMorePages(),
-            ],
-        ]);
-
-    } catch (\Exception $e) {
-        return response()->json([
-            'code'    => 500,
-            'message' => 'Failed to retrieve email lists: ' . $e->getMessage(),
-            'data'    => null,
-        ]);
     }
-}
 
 
-    public function disconnectSelectedAcc(Request $request){
+    public function disconnectSelectedAcc(Request $request)
+    {
         try {
             $master_id = auth()->user()->id;
             $connected_account = $request->connected_account;
             $integration = Integration::on('tenant')
-         //   ->where('account_identifier','email')
-            ->where('master_id',$master_id)
-            ->where('connected_account',$connected_account)
-            ->orderBy('connection_order', 'asc')
-            ->get();
+                //   ->where('account_identifier','email')
+                ->where('master_id', $master_id)
+                ->where('connected_account', $connected_account)
+                ->orderBy('connection_order', 'asc')
+                ->get();
             foreach ($integration as $key => $value) {
                 $value->delete();
             }
             return response()->json([
                 'code'    => 200,
                 'message' => "Selected account signed out successfully",
-                'data' => null          
+                'data' => null
             ]);
         } catch (\Exception $e) {
             return response()->json([
-            'code'    => 500,
-            'message' => "Failed to sign out selected account: " . $e->getMessage(),
-            'data' => null           
-        ]);
+                'code'    => 500,
+                'message' => "Failed to sign out selected account: " . $e->getMessage(),
+                'data' => null
+            ]);
         }
     }
 
@@ -788,60 +783,59 @@ class EmailLogController extends Controller
         try {
             $master_id = auth()->user()->id;
             $integration = Integration::on('tenant')
-            ->where('account_identifier','email')
-            ->where('master_id',$master_id)
-           ->where(function ($q) {
-                $q->where('provider', 'gmail')
-                ->orWhere('provider', 'like', 'gmail-%');
-            })
-            ->orderBy('connection_order', 'asc')
-            ->get();
+                ->where('account_identifier', 'email')
+                ->where('master_id', $master_id)
+                ->where(function ($q) {
+                    $q->where('provider', 'gmail')
+                        ->orWhere('provider', 'like', 'gmail-%');
+                })
+                ->orderBy('connection_order', 'asc')
+                ->get();
             foreach ($integration as $key => $value) {
                 $value->delete();
             }
             return response()->json([
                 'code'    => 200,
                 'message' => "All accounts signed out successfully",
-                'data' => null          
+                'data' => null
             ]);
         } catch (\Exception $e) {
             return response()->json([
-            'code'    => 500,
-            'message' => "Failed to sign out all accounts: " . $e->getMessage(),
-            'data' => null           
-        ]);
+                'code'    => 500,
+                'message' => "Failed to sign out all accounts: " . $e->getMessage(),
+                'data' => null
+            ]);
         }
     }
     public function activateEmail(Request $request)
     {
-        try{
+        try {
             $master_id = auth()->user()->id;
             $email_id = $request->email_id;
-            $integration = Integration::where('connected_account',$email_id)->where('account_identifier','email')->where('master_id',$master_id)->first();
-            if(!empty($integration)){
-                $set_active_email =  Employee::where('id',$master_id)
-                ->update([
-                    'active_gmail' => $email_id
-                ]);
+            $integration = Integration::where('connected_account', $email_id)->where('account_identifier', 'email')->where('master_id', $master_id)->first();
+            if (!empty($integration)) {
+                $set_active_email =  Employee::where('id', $master_id)
+                    ->update([
+                        'active_gmail' => $email_id
+                    ]);
                 return response()->json([
                     'code'    => 200,
                     'message' => "Email account activated successfully",
-                    'data' => null          
+                    'data' => null
                 ]);
-            }else{
+            } else {
                 return response()->json([
                     'code'    => 404,
                     'message' => "Email account not found",
-                    'data' => null          
+                    'data' => null
                 ]);
             }
-            
-        }catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
-            'code'    => 500,
-            'message' => "Failed to activate email account: " . $e->getMessage(),
-            'data' => null           
-        ]);
+                'code'    => 500,
+                'message' => "Failed to activate email account: " . $e->getMessage(),
+                'data' => null
+            ]);
         }
     }
 }

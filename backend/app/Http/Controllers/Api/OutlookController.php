@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Models\Reseller;
+
 class OutlookController extends Controller
 {
     public function getAuthUrl(Request $request)
@@ -23,7 +24,7 @@ class OutlookController extends Controller
         $user = $request->user();
         $company = Company::first();
         $tenantIdentifier = $company->masterCompany->identifier;
-        
+
         logger("hi", [$company, $tenantIdentifier]);
 
         $state = base64_encode(json_encode([
@@ -59,13 +60,13 @@ class OutlookController extends Controller
         // 1️⃣ Switch to tenant database
         $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
         $reseller_url = config('app.frontend_url');
-        if(!empty($company->reseller_id)){
+        if (!empty($company->reseller_id)) {
             $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
-            if(!empty($is_reseller_chk->reseller_url)){ 
-                $reseller_url=$is_reseller_chk->reseller_url;
+            if (!empty($is_reseller_chk->reseller_url)) {
+                $reseller_url = $is_reseller_chk->reseller_url;
             }
         }
-        
+
         if (!$company) {
             return response()->json(['message' => 'Tenant not found: ' . $tenantIdentifier], 404);
         }
@@ -82,29 +83,29 @@ class OutlookController extends Controller
             'grant_type'    => 'authorization_code',
             'code'          => $code,
         ]);
-        
+
         $tokenResponse = $response->json();
-       
+
         if (isset($tokenResponse['error'])) {
             return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('ms_oauth_error') . '&details=' . urlencode($tokenResponse['error_description'] ?? 'Unknown error') . '&provider=outlook');
         }
-        
+
         if (!isset($tokenResponse['refresh_token'])) {
             return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('no_refresh_token') . '&provider=outlook');
         }
 
         $accessToken = $tokenResponse['access_token'];
-        
+
         // 3️⃣ Get Outlook account details
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
-        
+
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
         $displayName = $me['displayName'] ?? null;
 
         if (!$outlookEmail) {
             return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('profile_fetch_failed') . '&provider=outlook');
         }
-        
+
         // Check if the same email is already connected
         $alreadyConnected = Integration::on('tenant')
             ->where('master_id', $employeeId)
@@ -112,7 +113,7 @@ class OutlookController extends Controller
             ->exists();
 
         if ($alreadyConnected) {
-     
+
             return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('This email is already connected. Multiple account connection is not allowed for the same email.') . '&provider=outlook');
         }
         // 4️⃣ Validate that the employee email matches
@@ -131,7 +132,7 @@ class OutlookController extends Controller
         //         '&gmail_email=' . urlencode($outlookEmail) .
         //         '&work_email=' . urlencode($employee->work_email));
         //     }
-            
+
         // }
         // 5️⃣ Always create a new subscription (unique per tenant)
         $resource = "/me/mailFolders('inbox')/messages";
@@ -152,16 +153,47 @@ class OutlookController extends Controller
             ], 422);
         }
         // 6️⃣ Save tenant-specific integration
-        $account_exist = Integration::on('tenant')->where('account_identifier', 'email')->orderBy('connection_order','desc')->first();
-           
-        if(!empty($account_exist)){
-            try{
-                $connection_order = $account_exist->connection_order+1;
+        $account_exist = Integration::on('tenant')->where('account_identifier', 'email')->orderBy('connection_order', 'desc')->first();
+
+        if (!empty($account_exist)) {
+            try {
+                $connection_order = $account_exist->connection_order + 1;
                 $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
-                ->orderBy('connection_order','desc')->first();
-                if($email_account_exist==false){
+                    ->orderBy('connection_order', 'desc')->first();
+                if ($email_account_exist == false) {
                     $integration = Integration::on('tenant')->create([
                         'value' => json_encode([
+                            'email'            => $outlookEmail,
+                            'access_token'     => $tokenResponse['access_token'],
+                            'refresh_token'    => $tokenResponse['refresh_token'],
+                            'expires_at'       => now()->addSeconds($tokenResponse['expires_in']),
+                            'subscription_id'  => $subscription['id'] ?? null,
+                            'subscription_exp' => $subscription['expirationDateTime'] ?? null,
+                        ]),
+                        'account_identifier' => 'email',
+                        'connected_at' => now(),
+                        'provider'  => 'outlook-' . $connection_order,
+                        'connected_account'  => $outlookEmail,
+                        'key'       => 'config',
+                        'connection_order' => $connection_order,
+                        'master_id' => $employeeId,
+                        'email_name' => $displayName
+                    ]);
+                } else {
+                    return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('Account already exists') . '&provider=outlook');
+                }
+            } catch (\Exception $e) {
+                dd($e->getMessage());
+            }
+        } else {
+            Integration::on('tenant')->updateOrCreate(
+                [
+                    'provider'  => 'outlook',
+                    'key'       => 'config',
+                    'master_id' => $employeeId,
+                ],
+                [
+                    'value' => json_encode([
                         'email'            => $outlookEmail,
                         'access_token'     => $tokenResponse['access_token'],
                         'refresh_token'    => $tokenResponse['refresh_token'],
@@ -169,44 +201,12 @@ class OutlookController extends Controller
                         'subscription_id'  => $subscription['id'] ?? null,
                         'subscription_exp' => $subscription['expirationDateTime'] ?? null,
                     ]),
-                    'account_identifier'=> 'email',
                     'connected_at' => now(),
-                    'provider'  => 'outlook-'. $connection_order,
                     'connected_account'  => $outlookEmail,
-                    'key'       => 'config',
-                    'connection_order' => $connection_order,
-                    'master_id' => $employeeId,
+                    'account_identifier' => 'email',
                     'email_name' => $displayName
-                    ]);
-                }else{
-                    return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('Account already exists') . '&provider=outlook');
-                }
-                
-            }catch(\Exception $e){
-                dd($e->getMessage());
-            }
-        }else{
-            Integration::on('tenant')->updateOrCreate(
-            [
-                'provider'  => 'outlook',
-                'key'       => 'config',
-                'master_id' => $employeeId,
-            ],
-            [
-                'value' => json_encode([
-                    'email'            => $outlookEmail,
-                    'access_token'     => $tokenResponse['access_token'],
-                    'refresh_token'    => $tokenResponse['refresh_token'],
-                    'expires_at'       => now()->addSeconds($tokenResponse['expires_in']),
-                    'subscription_id'  => $subscription['id'] ?? null,
-                    'subscription_exp' => $subscription['expirationDateTime'] ?? null,
-                ]),
-                'connected_at' => now(),
-                'connected_account'  => $outlookEmail,
-                'account_identifier'=> 'email',
-                'email_name' => $displayName
-            ]
-        );
+                ]
+            );
         }
         // 7️⃣ Redirect to frontend
         $params = [
@@ -214,7 +214,7 @@ class OutlookController extends Controller
             'email' => $outlookEmail,
             'provider' => 'outlook',
         ];
-        
+
         $url = $reseller_url . "/$tenantIdentifier/integrations?" . http_build_query($params);
         return redirect($url);
     }
@@ -227,18 +227,18 @@ class OutlookController extends Controller
             '/<blockquote/i',
             '/From:/i',
         ];
-    
+
         foreach ($patterns as $pattern) {
             if (preg_match($pattern, $htmlBody, $matches, PREG_OFFSET_CAPTURE)) {
                 $pos = $matches[0][1];
-    
+
                 return [
                     'reply'       => trim(substr($htmlBody, 0, $pos)),
                     'quoted_part' => trim(substr($htmlBody, $pos)),
                 ];
             }
         }
-    
+
         // No pattern detected → entire body is reply, nothing quoted
         return [
             'reply'       => trim($htmlBody),
@@ -248,17 +248,17 @@ class OutlookController extends Controller
 
     public function webhook(Request $request)
     {
-       
+
         // 1️⃣ Microsoft validation handshake
         if ($request->has('validationToken')) {
             return response($request->get('validationToken'), 200)
                 ->header('Content-Type', 'text/plain');
         }
-        
+
         foreach ($request->value as $notification) {
             [$tenantIdentifier, $employeeId] = explode('|', $notification['clientState']);
-            
-            logger("request-outlook-subscriptionId",[$notification['subscriptionId']]);
+
+            logger("request-outlook-subscriptionId", [$notification['subscriptionId']]);
 
             // Switch tenant DB
             $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
@@ -271,21 +271,29 @@ class OutlookController extends Controller
 
             $integration = Integration::on('tenant')
                 ->where('provider', 'like', 'outlook%')
-                ->where('value', 'like', '%"subscription_id":"'.$notification['subscriptionId'].'"%')
+                ->where('value', 'like', '%"subscription_id":"' . $notification['subscriptionId'] . '"%')
                 ->where('master_id', $employeeId)
                 ->first();
-            
+
             if (!$integration) continue;
 
             $config      = json_decode($integration->value, true);
             $accessToken = $config['access_token'];
-             
+
             // 2️⃣ Fetch full reply message
-            $messageId = basename($notification['resource']);
-            \Log::warning("Test Log web",[$messageId]);
+            $resource = $notification['resource'] ?? '';
+            $messageId = basename($resource);
+
+            // Fix: Extract pure ID if it's like messages('ID')
+            if (preg_match("/\('([^']+)'\)/", $messageId, $matches)) {
+                $messageId = $matches[1];
+            }
+
+            Log::info("Outlook webhook: fetching message", ['messageId' => $messageId, 'resource' => $resource]);
+
             $response  = Http::withToken($accessToken)
                 ->get("https://graph.microsoft.com/v1.0/me/messages/{$messageId}");
-             
+
             // 🔄 Refresh token if expired
             if ($response->status() === 401) {
                 $accessToken = EmailLog::refreshAccessToken($integration);
@@ -293,16 +301,31 @@ class OutlookController extends Controller
                     ->get("https://graph.microsoft.com/v1.0/me/messages/{$messageId}");
             }
 
+            if (!$response->successful()) {
+                Log::error("Outlook webhook: failed to fetch message", [
+                    'status' => $response->status(),
+                    'body' => $response->json(),
+                    'messageId' => $messageId
+                ]);
+                continue;
+            }
+
             $message = $response->json();
-            
-            
+
             $userResponse = Http::withToken($accessToken)
-            ->get('https://graph.microsoft.com/v1.0/me');
+                ->get('https://graph.microsoft.com/v1.0/me');
             $mailUserId = null;
             if ($userResponse->successful()) {
                 $userData = $userResponse->json();
-                $mailUserId = $userData['id'] ?? null; // ← Your mail user ID (GUID)
+                $mailUserId = $userData['id'] ?? null;
             }
+
+            Log::info("Outlook webhook: message data", [
+                'subject' => $message['subject'] ?? 'N/A',
+                'internetMessageId' => $message['internetMessageId'] ?? 'N/A',
+                'inReplyTo' => $message['inReplyTo'] ?? 'N/A',
+                'conversationId' => $message['conversationId'] ?? 'N/A'
+            ]);
             // 3️⃣ Identify if this is a REPLY to an email we sent
             $inReplyToId = $message['inReplyTo'] ?? null;
             $conversationId = $message['conversationId'] ?? null;
@@ -312,28 +335,44 @@ class OutlookController extends Controller
             // ✅ Fallback: if inReplyTo missing, try to find parent by same thread_id (conversationId)
             if (empty($inReplyToId) && !empty($conversationId)) {
                 $parent = EmailLog::where('thread_id', $conversationId)
-                    ->where('status', EmailLog::STATUS_SENT)
+                    ->whereIn('status', [EmailLog::STATUS_SENT, strtolower(EmailLog::STATUS_SENT)])
                     ->latest('id')
                     ->first();
                 if ($parent) {
                     $inReplyToId = $parent->message_id;
+                    Log::info("Outlook webhook: fallback found parent by conversationId", ['parentId' => $parent->id]);
                 }
             }
-    
+
             if ($inReplyToId) {
                 // ✅ First priority: match by inReplyTo (internetMessageId)
-                $parent = EmailLog::where('message_id', $inReplyToId)->first();
+                // Handle optional angle brackets
+                $cleanId = trim($inReplyToId, '<>');
+                $parent = EmailLog::whereIn('message_id', [$inReplyToId, '<' . $cleanId . '>', $cleanId])->first();
+
+                if ($parent) {
+                    Log::info("Outlook webhook: parent found by inReplyToId", ['parentId' => $parent->id]);
+                }
             }
-    
+
             if (!$parent && $conversationId) {
                 // ✅ Second priority: match by conversationId but only SENT emails
                 $parent = EmailLog::where('thread_id', $conversationId)
-                    ->where('status', EmailLog::STATUS_SENT)
+                    ->whereIn('status', [EmailLog::STATUS_SENT, strtolower(EmailLog::STATUS_SENT)])
                     ->first();
+                if ($parent) {
+                    Log::info("Outlook webhook: parent found by thread_id", ['parentId' => $parent->id]);
+                }
             }
 
             if (!$parent) {
-                // ❌ Not a reply to any email we sent — skip it
+                Log::warning("Outlook webhook: no parent found for message. Skipping.", [
+                    'subject' => $message['subject'] ?? 'N/A',
+                    'internetMessageId' => $message['internetMessageId'] ?? 'N/A',
+                    'inReplyTo' => $message['inReplyTo'] ?? 'N/A',
+                    'conversationId' => $message['conversationId'] ?? 'N/A',
+                    'from' => $message['from']['emailAddress']['address'] ?? 'N/A'
+                ]);
                 continue;
             }
 
@@ -345,24 +384,24 @@ class OutlookController extends Controller
                 $contactId = $contact?->id;
             }
 
-            
-            
+
+
             $rawBody = $message['body']['content'] ?? '';
             $parts = $this->splitOutlookReply($rawBody);
-            
+
             $currentReply  = $parts['reply'];
             $quotedEmail   = $parts['quoted_part'];
             $separator = ""; // your differentiator
 
             $combinedBody = $currentReply;
-            
+
             if (!empty($quotedEmail)) {
                 $combinedBody .= $separator . $quotedEmail;
             }
             $emailLog = EmailLog::updateOrCreate(
                 [
                     'message_id' => $message['internetMessageId'] ?? null,
-                    'status'     => 'received',
+                    'status'     => EmailLog::STATUS_RECEIVED,
                 ],
                 [
                     'parent_id'   => $parent?->id,
@@ -380,7 +419,7 @@ class OutlookController extends Controller
                     'received_at' => !empty($message['receivedDateTime'])
                         ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
                         : now(),
-                        'connected_email'    => $message['toRecipients'][0]['emailAddress']['address'] ?? null
+                    'connected_email'    => $message['toRecipients'][0]['emailAddress']['address'] ?? null
                 ]
             );
 
@@ -426,11 +465,11 @@ class OutlookController extends Controller
             try {
                 $contact = $emailLog->contact;
                 $contactName = '';
-                
+
                 if ($contact) {
                     $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
                 }
-                
+
                 if (empty($contactName)) {
                     $contactName = $contact->email ?? 'Unknown';
                 }
@@ -440,7 +479,7 @@ class OutlookController extends Controller
 
                 // Title remains unchanged (contact name is used in frontend directly)
                 $title = "Email received from {$contactName}";
-                
+
                 // Description: show message preview or attachment info only
                 if (!empty($preview)) {
                     $description = $preview;
@@ -463,7 +502,10 @@ class OutlookController extends Controller
                     'is_active' => true,
                 ]);
             } catch (\Exception $e) {
-               
+                Log::error('Outlook webhook: failed to create notification', [
+                    'error' => $e->getMessage(),
+                    'emailLogId' => $emailLog->id ?? null,
+                ]);
             }
         }
 
@@ -491,7 +533,7 @@ class OutlookController extends Controller
         $user = $request->user();
 
         $integration = Integration::on('tenant')
-            ->where('provider', 'like','outlook%')
+            ->where('provider', 'like', 'outlook%')
             ->where('master_id', $user->id)
             ->first();
 
@@ -507,7 +549,7 @@ class OutlookController extends Controller
         $subscriptionId = $config['subscription_id'] ?? null;
         $accessToken = $config['access_token'] ?? null;
         $email = $config['email'] ?? null;
-    
+
         try {
             // 1️⃣ Delete Microsoft subscription if exists
             if ($subscriptionId && $accessToken) {
@@ -515,7 +557,7 @@ class OutlookController extends Controller
                     ->delete("https://graph.microsoft.com/v1.0/subscriptions/{$subscriptionId}");
             }
         } catch (\Throwable $e) {
-           
+
             // No need to abort; continue cleaning locally
         }
 

@@ -656,13 +656,14 @@ function Column({
         <Card
             ref={scrollRef}
             className={cn(
-                "min-w-[340px] p-2 shadow-sm min-h-[75vh] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-[#F9F9FF] rounded-md gap-3 transition-all duration-200",
+                "min-w-[340px] p-2 shadow-sm min-h-[75vh] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-[#F9F9FF] rounded-md gap-3 transition-all duration-200 cursor-pointer",
                 isOver && "ring-2 ring-[#5D5BD4] bg-[#F3F4FF]"
             )}
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleColumnDrop}
+            onClick={onAddOpportunity}
         >
             {/* Header */}
             <div className="flex items-center justify-between sticky top-0 z-10 pt-5 bg-[#F9F9FF]">
@@ -686,7 +687,10 @@ function Column({
                         </div>
                         <CirclePlus
                             className="h-5 w-5 cursor-pointer hover:scale-110 transition-transform"
-                            onClick={onAddOpportunity}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onAddOpportunity();
+                            }}
                         />
                     </div>
                 </div>

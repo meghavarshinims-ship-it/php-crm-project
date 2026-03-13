@@ -38,6 +38,7 @@ import { getUserLocation } from '@/api/Employee'
 import { useEmployeeFormValidator } from '@/features/employees/add/validators'
 import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 import { useRef } from 'react'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export type Pipeline = {
   id: number
@@ -305,6 +306,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const selectedPipelineId = useOpportunitiesStore((state) => state.selectedPipeline)
   const queryClient = useQueryClient()
   const { t, i18n } = useTranslation()
+  const industryType = usePermissionStore((state) => state.industryType)
 
   const resetForm = () => {
     reset()
@@ -922,14 +924,14 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       const folderId = (field.custom_folder_id || 'no-folder').toString()
       if (!acc[folderId]) {
         acc[folderId] = {
-          name: field.custom_folder?.fields?.label || field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details'),
+          name: field.custom_folder?.fields?.label || (industryType === 'homeBuilder' ? field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details') : t('opportunity.add_opportunity.header_contact_details')),
           fields: []
         }
       }
       acc[folderId].fields.push(field)
       return acc
     }, {} as Record<string, { name: string, fields: CustomField[] }>)
-  }, [customFields, t, i18n.language])
+  }, [customFields, t, i18n.language, industryType])
 
 
   return (
