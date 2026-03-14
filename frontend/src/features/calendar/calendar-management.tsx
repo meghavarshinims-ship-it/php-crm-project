@@ -303,22 +303,22 @@ export default function CalendarManagement() {
                       }}
                     />
                   </th>
-                  <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
+                  <th className='px-4 py-3 text-left text-sm font-semibold text-black'>
                     {t('calendar.calendar_name')}
                   </th>
-                  <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
+                  <th className='px-4 py-3 text-left text-sm font-semibold text-black'>
                     {t('calendar.duration')}
                   </th>
-                  <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
+                  <th className='px-4 py-3 text-left text-sm font-semibold text-black'>
                     {t('calendar.type')}
                   </th>
-                  <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
+                  <th className='px-4 py-3 text-left text-sm font-semibold text-black'>
                     {t('calendar.status')}
                   </th>
-                  <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
+                  <th className='px-4 py-3 text-left text-sm font-semibold text-black'>
                     {t('calendar.date_updated')}
                   </th>
-                  <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
+                  <th className='px-4 py-3 text-left text-sm font-semibold text-black'>
                     {t('calendar.action')}
                   </th>
                 </tr>

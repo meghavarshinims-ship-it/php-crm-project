@@ -197,7 +197,7 @@ export const SourceSearch = ({
         {label ? (
           label
         ) : (
-          <Label>
+          <Label className='font-medium'>
             {t("contact.source")} {required && <span className='text-destructive'>*</span>}
           </Label>
         )}

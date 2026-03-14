@@ -80,7 +80,7 @@ export function DatePickerDOBForm({
 
     return (
         <div className="w-full space-y-1">
-            {label && <label className="block text-sm font-semibold">{label}</label>}
+            {label && <label className="block text-sm font-medium">{label}</label>}
 
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
