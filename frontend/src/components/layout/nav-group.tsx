@@ -63,6 +63,7 @@ const NavBadge = ({ children }: { children: ReactNode }) => (
 
 const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
   const { setOpenMobile } = useSidebar()
+  console.log("Item:", item.title)
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
@@ -71,7 +72,7 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
         tooltip={item.title}
       >
         <Link
-          target={`${item.title === 'Survey' || item.title === 'Tickets' || item.title === 'Arches Timely' || item.title === 'Spendio'  ? '_blank' : '_self'}`}
+          target={`${item.title === 'Survey' || item.title === 'Tickets' || item.title === 'Arches Timely' || item.title === 'Sites' || item.title === 'Spendio' ? '_blank' : '_self'}`}
           to={item.url}
           onClick={() => setOpenMobile(false)}
           // className={`${
@@ -187,7 +188,7 @@ const SidebarMenuCollapsible = ({
                   isActive={checkIsActive(href, subItem)}
                 >
                   <Link to={subItem.url} onClick={() => setOpenMobile(false)}
-                  
+
                     target={`${subItem.title === 'Report a Bug' ? '_blank' : '_self'}`}
                   >
                     {subItem.icon && <subItem.icon />}
@@ -214,7 +215,7 @@ const SidebarMenuCollapsedDropdown = ({
   href: string
 }) => {
   const { state } = useSidebar()
-  const isMobile = useIsMobile() 
+  const isMobile = useIsMobile()
 
   return (
     <SidebarMenuItem>

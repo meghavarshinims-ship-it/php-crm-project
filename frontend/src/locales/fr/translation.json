@@ -1893,7 +1893,8 @@
       "sunday": "Dimanche"
     },
     "email": "e-mail",
-    "send_whatsapp": "Envoyer WhatsApp"
+    "send_whatsapp": "Envoyer WhatsApp",
+    "send_sms": "Envoyer des SMS"
   },
   "billing": {
     "title": "Facturation",

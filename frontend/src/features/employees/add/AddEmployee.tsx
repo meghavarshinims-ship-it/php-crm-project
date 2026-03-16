@@ -817,7 +817,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
                 {t('employee.login_details')}
               </h2>
-              <div className='grid gap-6 lg:gap-6 md:grid-cols-2'>
+              <div className='grid gap-6 lg:gap-6 grid-cols-1 sm:grid-cols-3'>
                 <div className='space-y-2'>
                   <Label>
                     {t('employee.username')}<span className='text-destructive'>*</span>

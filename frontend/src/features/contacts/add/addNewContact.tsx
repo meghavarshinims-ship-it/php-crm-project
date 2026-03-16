@@ -93,7 +93,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   return (
     <div className='relative w-full gap-2'>
       <div className='flex items-center gap-0.5 mb-2'>
-        <label className='text-sm font-semibold text-black'>
+        <label className='text-sm font-medium text-black'>
           {label.replace(/\*/g, "").trim()}
           {required && <span className='text-destructive whitespace-nowrap ml-0.5'>*</span>}
         </label>
@@ -643,7 +643,7 @@ function AddContact(): React.ReactElement {
           render={({ field: controllerField, fieldState }) => (
             <div className="space-y-2">
               <TeamMemberSearch
-                label={<Label className='font-semibold'>{fieldLabel} <span className="text-destructive">*</span></Label>}
+                label={<Label className='font-medium'>{fieldLabel} <span className="text-destructive">*</span></Label>}
                 value={controllerField.value}
                 onValueChange={(val) => controllerField.onChange(val)}
                 placeholder={fieldPlaceholder}
@@ -668,7 +668,7 @@ function AddContact(): React.ReactElement {
           name={fieldName as any}
           render={({ field: controllerField }) => (
             <TeamMemberMultiSelect
-              label={<Label className='font-semibold'>{fieldLabel}</Label>}
+              label={<Label className='font-medium'>{fieldLabel}</Label>}
               value={controllerField.value ?? []}
               onValueChange={(val) => {
                 const ownerId = form.getValues("custom_fields.owner_id")
@@ -692,7 +692,7 @@ function AddContact(): React.ReactElement {
           name={fieldName as any}
           render={({ field: controllerField }) => (
             <TagMultiSelect
-              label={<Label>{fieldLabel}</Label>}
+              label={<Label className='font-medium'>{fieldLabel}</Label>}
               value={controllerField.value ?? []}
               onValueChange={(val) => {
                 const uniqueValues = Array.from(new Set(val))
@@ -715,7 +715,7 @@ function AddContact(): React.ReactElement {
           render={({ field: controllerField }) => (
             <SourceSearch
               value={controllerField.value || ""}
-              label={<Label className='font-semibold'>{fieldLabel}</Label>}
+              label={<Label className='font-medium'>{fieldLabel}</Label>}
               onValueChange={async (value) => {
                 controllerField.onChange(value)
                 form.setValue(fieldName as any, value)
@@ -1055,7 +1055,7 @@ function AddContact(): React.ReactElement {
           rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
           render={({ field: controllerField }) => (
             <div className="space-y-2">
-              <Label className='font-semibold mb-2'>{fieldLabel}</Label>
+              <Label className='font-medium mb-2'>{fieldLabel}</Label>
               <RadioGroup
                 onValueChange={controllerField.onChange}
                 value={controllerField.value}

@@ -1982,7 +1982,8 @@
       "sunday": "Domingo"
     },
     "email": "email",
-    "send_whatsapp": "Enviar WhatsApp"
+    "send_whatsapp": "Enviar WhatsApp",
+    "send_sms": "Enviar SMS"
   },
   "route_planner": {
     "search_placeholder": "Pesquisar contacto, empresa...",

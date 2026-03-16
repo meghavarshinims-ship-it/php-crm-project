@@ -63,7 +63,7 @@ export function NumbersTable() {
   const fetchNumbers = async () => {
     try {
       setLoading(true);
-      const res:any = await getOrganisationNumbers();
+      const res: any = await getOrganisationNumbers();
       setData(res || []);
     } catch (error) {
       setLoading(false);
@@ -77,7 +77,7 @@ export function NumbersTable() {
   useEffect(() => {
     fetchNumbers();
   }, []);
-  
+
   // ✅ Called from BuyNumberDialog
   const handleReload = async () => {
     await fetchNumbers();
@@ -139,40 +139,40 @@ export function NumbersTable() {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 ml-auto">
         {Number(data[0]?.code) !== 400 ? (
-        <BuyNumberDialog onSuccess={handleReload}>
-          <Button className="bg-[#4a4ff6] hover:bg-[#3d43e3] text-white flex items-center gap-2 rounded-md px-4 py-2 ml-auto">
-            <span className="text-xl"><CirclePlus /></span> {t('phone.buy_phone_number')}
-          </Button>
-        </BuyNumberDialog>
+          <BuyNumberDialog onSuccess={handleReload}>
+            <Button className="bg-[#4a4ff6] hover:bg-[#3d43e3] text-white flex items-center gap-2 rounded-md px-4 py-2 ml-auto">
+              <span className="text-xl"><CirclePlus /></span> {t('phone.buy_phone_number')}
+            </Button>
+          </BuyNumberDialog>
         ) : ''
-      }
+        }
       </div>
 
       {/* Table */}
       <Table>
         <TableHeader>
           <TableRow className="bg-[#F3F4F8]">
-            <TableHead>{t('phone.number')}</TableHead>
-            <TableHead>{t('phone.friendly_name')}</TableHead>
-            <TableHead>{t('phone.capabilities')}</TableHead>
-            <TableHead>{t('phone.action')}</TableHead>
+            <TableHead className="text-black font-semibold">{t('phone.number')}</TableHead>
+            <TableHead className="text-black font-semibold">{t('phone.friendly_name')}</TableHead>
+            <TableHead className="text-black font-semibold">{t('phone.capabilities')}</TableHead>
+            <TableHead className="text-black font-semibold">{t('phone.action')}</TableHead>
           </TableRow>
         </TableHeader>
 
         <TableBody>
-          
+
           {data.length === 0 && (
             <TableRow>
               <TableCell colSpan={4}>
                 <EmptyCardState
-                    imageSrc={showEmptyIconUserRole}
-                    title={t('phone.no_data_found')}
+                  imageSrc={showEmptyIconUserRole}
+                  title={t('phone.no_data_found')}
                 />
                 {/* <p className="text-center text-gray-500 py-6 font-bold">No data found</p> */}
               </TableCell>
             </TableRow>
           )}
-         {Number(data[0]?.code) !== 400 ? (
+          {Number(data[0]?.code) !== 400 ? (
             data.map((item) => (
               <TableRow key={item.id}>
                 <TableCell>
@@ -227,19 +227,19 @@ export function NumbersTable() {
                 </TableCell>
               </TableRow>
             ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={4}>
-                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
-                        <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
-                            onClick={() => navigate({ to: `/${identifier}/integrations` })}
-                        >
-                            {t('phone.connect_twillio')}
-                        </Button>
-                    </div>
-                </TableCell>
-              </TableRow>
-            )}
+          ) : (
+            <TableRow>
+              <TableCell colSpan={4}>
+                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                  <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                    onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                  >
+                    {t('phone.connect_twillio')}
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          )}
         </TableBody>
       </Table>
 
@@ -251,24 +251,24 @@ export function NumbersTable() {
 }
 
 const DeleteConfirmDialog = ({ open, setOpen, number, onDeleted }: any) => {
-    const { t } = useTranslation();
-    const [loading, setLoading] = useState(false)
-    const handleDelete = async () => {
-         setLoading(true)
-         
-        try {
-          await deletePhoneNumber(number); 
-          onDeleted?.(); // refresh the table
-          setOpen(false);
-          
-        } catch (error) {
-            console.error(t('phone.fail_delete_phone_no'), error)
-        } finally {
-            setLoading(false)
-        }
-    }
+  const { t } = useTranslation();
+  const [loading, setLoading] = useState(false)
+  const handleDelete = async () => {
+    setLoading(true)
 
-    return (
+    try {
+      await deletePhoneNumber(number);
+      onDeleted?.(); // refresh the table
+      setOpen(false);
+
+    } catch (error) {
+      console.error(t('phone.fail_delete_phone_no'), error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>

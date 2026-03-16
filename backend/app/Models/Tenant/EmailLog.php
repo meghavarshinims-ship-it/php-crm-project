@@ -1005,7 +1005,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 }
             }
 
-            if (empty($graphMessageId)) {
+            if (empty($graphMessageId) && !empty($parent)) {
                 Log::warning('Outlook reply: No Graph ID found for parent', ['parent_id' => $parent->id]);
             }
 
