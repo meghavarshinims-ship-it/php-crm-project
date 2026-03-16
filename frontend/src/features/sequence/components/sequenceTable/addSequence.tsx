@@ -34,31 +34,32 @@ import { MultiSelect } from "../../sequenceMultiSelect";
 
 
 export interface SequenceFormData {
-  system_type?: string;
-  content_type?: string;
-  template_type?: string;
+  system_type?: string | null;
+  content_type?: string | null;
+  template_type?: string | null;
   template_id?: number | null;
   sequences_id?: number | null;
   actionName: string;
   fromName: string;
   fromEmail: string;
-  cc?: string;
-  bcc?: string;
+  cc?: string | null;
+  bcc?: string | null;
   subject: string;
-  content_tags?: string;
-  step_type?: string;
-  wait_for?: string;
-  wait_for_duration?: string;
-  execution_time?: string;
-  template?: string;
-  customContent?: string;
-  step_order?: number;
-  finalText?: string;
+  content_tags?: string | null;
+  step_type?: string | null;
+  wait_for?: string | null;
+  wait_for_duration?: string | null;
+  execution_time?: string | null;
+  template?: string | null;
+  customContent?: string | null;
+  step_order?: number | null;
+  finalText?: string | null;
   id?: number;
   templates: string;
   whatsapp_template_id: number | null
   tag_id: string[]
-  sent_limit?: number
+  sent_limit?: number;
+  sms_template_id: number | null;
 }
 
 
@@ -348,9 +349,11 @@ export default function AddSequence({
     templates: "",
     whatsapp_template_id: null,
     tag_id: [],
-    sent_limit: 0
+    sent_limit: 0,
+    sms_template_id: null
   });
   const isEmailStep = formData.step_type === "sendEmail";
+  const isSmsStep = formData.step_type === "sendSMS";
 
 
 
@@ -427,7 +430,7 @@ export default function AddSequence({
 
 
   useEffect(() => {
-    if (formData.step_type === "sendWhatApp") {
+    if (formData.step_type === "sendWhatApp" || formData.step_type === "sendSMS") {
       setFormData((prev) => ({
         ...prev,
         fromEmail: "",
@@ -440,8 +443,10 @@ export default function AddSequence({
       setShowCc(false);
       setShowBcc(false);
       // load whatsapp templates
-      setLoadingWhatsappTemplates(true);
-      getApprovedWhatsappTemplates()
+      if (formData.step_type === "sendWhatApp") {
+        setLoadingWhatsappTemplates(true);
+        getApprovedWhatsappTemplates();
+      }
     }
 
 
@@ -498,18 +503,21 @@ export default function AddSequence({
     // 3️⃣ Handle EDIT mode
     if (editData && open) {
       const isWhatsapp = !!editData.whatsapp_template_id;
+      const isSms = !!editData.sms_template_id || editData.step_type === "sendSMS" || editData.step_type === "SentSMS";
 
       const templateValue = isWhatsapp
         ? String(editData.whatsapp_template_id)
-        : editData.template_id
-          ? String(editData.template_id)
-          : "";
+        : isSms
+          ? String(editData.sms_template_id)
+          : editData.template_id
+            ? String(editData.template_id)
+            : "";
 
       // ✅ 1. Set step_type FIRST
       setFormData((prev) => ({
         ...prev,
         ...editData,
-        step_type: isWhatsapp ? "sendWhatApp" : "sendEmail",
+        step_type: isWhatsapp ? "sendWhatApp" : (isSms ? "sendSMS" : "sendEmail"),
         template: templateValue,
         tag_id: Array.isArray(editData.tag_id)
           ? editData.tag_id.map(String)
@@ -536,8 +544,8 @@ export default function AddSequence({
         templates: "",
         whatsapp_template_id: null,
         tag_id: [],
-        sent_limit: 0
-
+        sent_limit: 0,
+        sms_template_id: null
       });
 
       setShowCc(null);
@@ -556,6 +564,8 @@ export default function AddSequence({
       setSelectedTemplateType('email');
     } else if (formData.step_type === 'sendWhatApp') {
       setSelectedTemplateType('whatsApp');
+    } else if (formData.step_type === 'sendSMS') {
+      setSelectedTemplateType('sms');
     }
 
     // 2. Handle Template Selection Logic
@@ -696,9 +706,9 @@ export default function AddSequence({
     }
     if (
       !isEmailStep &&
-      !formData.template               // WhatsApp template not selected
+      !formData.template               // WhatsApp or SMS template not selected
     ) {
-      newErrors.template = t("sequence.whatsapp_required");
+      newErrors.template = isSmsStep ? "SMS template is required" : t("sequence.whatsapp_required");
     }
 
     if (!isEmailStep) {
@@ -804,13 +814,14 @@ export default function AddSequence({
       const fullData: FullSequenceData = {
         ...formData,
         system_type: "Automated",
-        content_type: "Email",
+        content_type: formData.step_type === "sendSMS" ? "SMS" : (formData.step_type === "sendWhatApp" ? "WhatsApp" : "Email"),
         template_type: templateIdToUse
           ? "Manage Templates"
           : "New from Existing",
         template_id: selectedTemplateType === "email" ? templateIdToUse : null,
         sequences_id: formData.sequences_id ?? null,
-        whatsapp_template_id: selectedTemplateType === "email" ? null : templateIdToUse,
+        whatsapp_template_id: selectedTemplateType === "whatsApp" ? templateIdToUse : null,
+        sms_template_id: selectedTemplateType === "sms" ? templateIdToUse : null,
         action_name: formData.actionName,
         from_name: formData.fromName,
         from_email: formData.fromEmail,
@@ -919,6 +930,7 @@ export default function AddSequence({
                       <SelectGroup>
                         <SelectItem value="sendEmail"> {t("sequence.send_email")} </SelectItem>
                         <SelectItem value="sendWhatApp"> {t("sequence.send_whatsapp")} </SelectItem>
+                        <SelectItem value="sendSMS"> {t("sequence.send_sms")} </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -1036,7 +1048,7 @@ export default function AddSequence({
                 {showCc && (
                   <div className="transition-all">
                     <Label className="text-sm font-medium mb-1 block"> {t("sequence.cc")}</Label>
-                    <Input type="text" placeholder={t("sequence.placeholder_cc")} value={formData.cc} onChange={(e) => handleEmailListChange("cc", e.target.value)} className={`w-full ${errors.cc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
+                    <Input type="text" placeholder={t("sequence.placeholder_cc")} value={formData.cc ?? ""} onChange={(e) => handleEmailListChange("cc", e.target.value)} className={`w-full ${errors.cc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
                     {errors.cc &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
@@ -1050,7 +1062,7 @@ export default function AddSequence({
                 {showBcc && (
                   <div className="transition-all">
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.bcc")}</Label>
-                    <Input type="text" placeholder={t("sequence.placeholder_bcc")} value={formData.bcc} onChange={(e) => handleEmailListChange("bcc", e.target.value)} className={`w-full ${errors.bcc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
+                    <Input type="text" placeholder={t("sequence.placeholder_bcc")} value={formData.bcc ?? ""} onChange={(e) => handleEmailListChange("bcc", e.target.value)} className={`w-full ${errors.bcc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
                     {errors.bcc &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
@@ -1167,9 +1179,11 @@ export default function AddSequence({
                             ? loadingWhatsappTemplates
                               ? "Loading WhatsApp templates..."
                               : "Select WhatsApp template"
-                            : loadingTemplates
-                              ? t("sequence.loading")
-                              : t("sequence.placeholder_template")
+                            : formData.step_type === "sendSMS"
+                              ? "Select SMS template"
+                              : loadingTemplates
+                                ? t("sequence.loading")
+                                : t("sequence.placeholder_template")
                         }
                       />
 

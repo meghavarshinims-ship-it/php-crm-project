@@ -76,6 +76,9 @@ interface Sequence {
     whatsapp_template_id?: any
     tag_id?: string[]
     sent_limit?: number
+    sms_template_id?: number | null
+    content?: string | null
+    finalText?: string | null
 
 
 }
@@ -1080,14 +1083,16 @@ export default function SwitchTabs() {
                 bcc: seq.bcc || null,
                 subject: seq.subject || null,
                 content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
-                step_type: seq.step_type || null,
+                step_type: seq.step_type === "sendSMS" ? "SentSMS" : (seq.step_type || null),
                 wait_for: seq.wait_for || "days",
                 wait_for_duration: seq.wait_for_duration || 1,
                 execution_time: seq.execution_time || null,
                 customContent: seq.customContent || "",
+                content: seq.content_type === "SMS" ? (seq.customContent || seq.action_name || "") : (seq.customContent || ""),
                 step_order: seq.step_order || null,
-                templates: seq?.template,
+                templates: seq?.template || seq?.template,
                 whatsapp_template_id: seq?.whatsapp_template_id,
+                sms_template_id: seq?.sms_template_id || null,
                 tag_id: seq?.tag_id,
                 sent_limit: seq?.sent_limit
             }));
