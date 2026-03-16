@@ -33,6 +33,193 @@ import { getAllCalendarsList } from '@/features/calendar-event-v2/api/get-calend
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce';
 import { useTranslation } from "react-i18next"
 import { Label } from "@/components/ui/label";
+import { PhoneCountrySyncProvider, usePhoneCountrySyncField } from '@/components/phone/PhoneCountrySync'
+
+// ✅ Defined OUTSIDE MyProfile so React never remounts them on re-render,
+//    which caused focus loss after a single keystroke.
+
+interface MobilePhoneInputProps {
+    phone: string
+    setPhone: (v: string) => void
+    phoneIsoMobile: string
+    setPhoneIsoMobile: (v: string) => void
+    phoneCountryCodeMobile: string
+    setPhoneCountryCodeMobile: (v: string) => void
+    defaultMobileCountry: string
+    lastCountryMobile: React.MutableRefObject<string | null>
+    phoneError: boolean
+    setPhoneError: (v: boolean) => void
+    validatorError: string | undefined
+    clearError: (field: string) => void
+    handleChange: (field: string, value: any, label?: string) => void
+    placeholder: string
+}
+
+function MobilePhoneInput({
+    phone,
+    setPhone,
+    phoneIsoMobile,
+    setPhoneIsoMobile,
+    phoneCountryCodeMobile,
+    setPhoneCountryCodeMobile,
+    defaultMobileCountry,
+    lastCountryMobile,
+    phoneError,
+    setPhoneError,
+    validatorError,
+    clearError,
+    handleChange,
+    placeholder,
+}: MobilePhoneInputProps) {
+    const mobilePhoneSync = usePhoneCountrySyncField({
+        value: phone,
+        getLocalDialCode: () => phoneCountryCodeMobile,
+        getLocalIsoCode: () => phoneIsoMobile,
+        setLocalCountry: ({ dialCode, isoCode }) => {
+            if (dialCode) setPhoneCountryCodeMobile(dialCode)
+            if (isoCode) setPhoneIsoMobile(isoCode)
+        },
+        setValue: (nextValue) => setPhone(nextValue),
+        defaultCountry: phoneIsoMobile || defaultMobileCountry,
+    })
+
+    return (
+        <PhoneInput
+            country={mobilePhoneSync.getSyncedCountryProp() ?? (phoneIsoMobile || defaultMobileCountry)}
+            value={phone}
+            onChange={(phoneVal, data: any) => {
+                const isoCode = data?.countryCode || ""
+                const dialCode = data?.dialCode || ""
+                if (lastCountryMobile.current && lastCountryMobile.current !== isoCode) {
+                    clearError('mobile_no')
+                }
+                lastCountryMobile.current = isoCode
+
+                let newPhone = phoneVal
+                if (isoCode) {
+                    const rules = countryPhoneRules[isoCode.toUpperCase()]
+                    if (rules) {
+                        const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules
+                        const dialCodeLen = dialCode ? dialCode.length : 0
+                        if (phoneVal.length > dialCodeLen + maxDigits) {
+                            newPhone = phoneVal.substring(0, dialCodeLen + maxDigits)
+                        }
+                    }
+                }
+
+                setPhone(newPhone)
+                setPhoneError(false)
+                setPhoneIsoMobile(isoCode)
+                setPhoneCountryCodeMobile(dialCode)
+                mobilePhoneSync.onCountryChange({ isoCode, dialCode })
+            }}
+            onBlur={() => {
+                handleChange('mobile_no', phone)
+            }}
+            inputClass={`flex items-center border ${phoneError || validatorError ? 'border-red-500 focus-visible:ring-red-500/30' : 'border-[#D1D5DB]'} rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]`}
+            buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+            dropdownClass='overflow-auto top-8'
+            inputStyle={{ width: '100% !important' }}
+            containerClass='w-full'
+            containerStyle={{ width: '100%' }}
+            inputProps={{
+                name: 'mobile_phone',
+                placeholder,
+                autoFocus: false,
+            }}
+            enableSearch
+        />
+    )
+}
+
+interface WorkPhoneInputProps {
+    telephone: string
+    settelePhone: (v: string) => void
+    phoneIsoWork: string
+    setPhoneIsoWork: (v: string) => void
+    phoneCountryCodeWork: string
+    setPhoneCountryCodeWork: (v: string) => void
+    defaultTelephoneCountry: string
+    lastCountryWork: React.MutableRefObject<string | null>
+    validatorError: string | undefined
+    clearError: (field: string) => void
+    handleChange: (field: string, value: any, label?: string) => void
+    placeholder: string
+}
+
+function WorkPhoneInput({
+    telephone,
+    settelePhone,
+    phoneIsoWork,
+    setPhoneIsoWork,
+    phoneCountryCodeWork,
+    setPhoneCountryCodeWork,
+    defaultTelephoneCountry,
+    lastCountryWork,
+    validatorError,
+    clearError,
+    handleChange,
+    placeholder,
+}: WorkPhoneInputProps) {
+    const workPhoneSync = usePhoneCountrySyncField({
+        value: telephone,
+        getLocalDialCode: () => phoneCountryCodeWork,
+        getLocalIsoCode: () => phoneIsoWork,
+        setLocalCountry: ({ dialCode, isoCode }) => {
+            if (dialCode) setPhoneCountryCodeWork(dialCode)
+            if (isoCode) setPhoneIsoWork(isoCode)
+        },
+        setValue: (nextValue) => settelePhone(nextValue),
+        defaultCountry: phoneIsoWork || defaultTelephoneCountry,
+    })
+
+    return (
+        <PhoneInput
+            country={workPhoneSync.getSyncedCountryProp() ?? (phoneIsoWork || defaultTelephoneCountry)}
+            value={telephone}
+            onChange={(phoneVal, data: any) => {
+                const isoCode = data?.countryCode || ""
+                const dialCode = data?.dialCode || ""
+                if (lastCountryWork.current && lastCountryWork.current !== isoCode) {
+                    clearError('work_phone_no')
+                }
+                lastCountryWork.current = isoCode
+
+                let newPhone = phoneVal
+                if (isoCode) {
+                    const rules = countryPhoneRules[isoCode.toUpperCase()]
+                    if (rules) {
+                        const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules
+                        const dialCodeLen = dialCode ? dialCode.length : 0
+                        if (phoneVal.length > dialCodeLen + maxDigits) {
+                            newPhone = phoneVal.substring(0, dialCodeLen + maxDigits)
+                        }
+                    }
+                }
+
+                settelePhone(newPhone)
+                setPhoneIsoWork(isoCode)
+                setPhoneCountryCodeWork(dialCode)
+                workPhoneSync.onCountryChange({ isoCode, dialCode })
+            }}
+            onBlur={() => {
+                handleChange('work_phone_no', telephone)
+            }}
+            inputClass={`flex items-center border ${validatorError ? 'border-red-500 focus-visible:ring-red-500/30' : 'border-[#D1D5DB]'} rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]`}
+            buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+            dropdownClass='overflow-auto top-8'
+            inputStyle={{ width: '100% !important' }}
+            containerClass='w-full'
+            containerStyle={{ width: '100%' }}
+            inputProps={{
+                name: 'work_phone',
+                placeholder,
+                autoFocus: false,
+            }}
+            enableSearch
+        />
+    )
+}
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -100,6 +287,8 @@ const MyProfile = () => {
     const { identifier } = useParams({ strict: false });
     const [defaultMobileCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
     const [defaultTelephoneCountry] = useState<string>(localStorage.getItem('country_code')?.toLowerCase() || 'in')
+
+
 
     const [calendarSelectOpen, setCalendarSelectOpen] = useState(false);
     const [calendarSearchTerm, setCalendarSearchTerm] = useState('');
@@ -776,7 +965,7 @@ const MyProfile = () => {
     }
 
     return (
-        <>
+        <PhoneCountrySyncProvider initialIsoCode={phoneIsoMobile || defaultMobileCountry} initialDialCode={phoneCountryCodeMobile}>
             <div className="p-4 sm:p-6">
                 {/* Image Upload */}
                 <div className="mb-5 flex flex-col sm:flex-row sm:items-start sm:space-x-6 space-y-4 sm:space-y-0">
@@ -959,55 +1148,21 @@ const MyProfile = () => {
                             {t("user_profile.label_mobile")}
                         </label>
                         <div>
-                            <PhoneInput
-                                country={phoneIsoMobile || defaultMobileCountry}
-                                value={phone}
-                                onChange={(phoneVal, data: any) => {
-                                    const isoCode = data?.countryCode || ""
-                                    const dialCode = data?.dialCode || ""
-                                    if (lastCountryMobile.current && lastCountryMobile.current !== isoCode) {
-                                        clearError('mobile_no')
-                                    }
-                                    lastCountryMobile.current = isoCode
-
-                                    let newPhone = phoneVal;
-                                    if (isoCode) {
-                                        const rules = countryPhoneRules[isoCode.toUpperCase()];
-                                        if (rules) {
-                                            const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
-                                            const dialCodeLen = dialCode ? dialCode.length : 0;
-                                            if (phoneVal.length > dialCodeLen + maxDigits) {
-                                                newPhone = phoneVal.substring(0, dialCodeLen + maxDigits);
-                                            }
-                                        }
-                                    }
-
-                                    if (newPhone !== phoneVal) {
-                                        setPhone(phoneVal)
-                                        setTimeout(() => setPhone(newPhone), 0)
-                                    } else {
-                                        setPhone(newPhone)
-                                    }
-
-                                    setPhoneError(false)
-                                    setPhoneIsoMobile(isoCode)
-                                    setPhoneCountryCodeMobile(dialCode)
-                                }}
-                                onBlur={() => {
-                                    handleChange('mobile_no', phone, t("user_profile.label_mobile"))
-                                }}
-                                inputClass={`flex items-center border ${phoneError || validatorErrors.mobile_no ? 'border-red-500 focus-visible:ring-red-500/30' : 'border-[#D1D5DB]'} rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]`}
-                                buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white '
-                                dropdownClass='overflow-auto top-8'
-                                inputStyle={{ width: '100% !important' }}
-                                containerClass='w-full'
-                                containerStyle={{ width: '100%' }}
-                                inputProps={{
-                                    name: 'work_phone',
-                                    placeholder: t("user_profile.placeholder_mobile"),
-                                    autoFocus: false,
-                                }}
-                                enableSearch
+                            <MobilePhoneInput
+                                phone={phone}
+                                setPhone={setPhone}
+                                phoneIsoMobile={phoneIsoMobile}
+                                setPhoneIsoMobile={setPhoneIsoMobile}
+                                phoneCountryCodeMobile={phoneCountryCodeMobile}
+                                setPhoneCountryCodeMobile={setPhoneCountryCodeMobile}
+                                defaultMobileCountry={defaultMobileCountry}
+                                lastCountryMobile={lastCountryMobile}
+                                phoneError={phoneError}
+                                setPhoneError={setPhoneError}
+                                validatorError={validatorErrors.mobile_no}
+                                clearError={clearError}
+                                handleChange={handleChange}
+                                placeholder={t("user_profile.placeholder_mobile")}
                             />
                         </div>
                         {(phoneError || validatorErrors.mobile_no) && (
@@ -1025,54 +1180,19 @@ const MyProfile = () => {
                         >
                             {t("user_profile.label_phone")}
                         </label>
-                        <PhoneInput
-                            country={phoneIsoWork || defaultTelephoneCountry}
-                            value={telephone}
-                            onChange={(phoneVal, data: any) => {
-                                const isoCode = data?.countryCode || ""
-                                const dialCode = data?.dialCode || ""
-                                if (lastCountryWork.current && lastCountryWork.current !== isoCode) {
-                                    clearError('work_phone_no')
-                                }
-                                lastCountryWork.current = isoCode
-
-                                let newPhone = phoneVal;
-                                if (isoCode) {
-                                    const rules = countryPhoneRules[isoCode.toUpperCase()];
-                                    if (rules) {
-                                        const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
-                                        const dialCodeLen = dialCode ? dialCode.length : 0;
-                                        if (phoneVal.length > dialCodeLen + maxDigits) {
-                                            newPhone = phoneVal.substring(0, dialCodeLen + maxDigits);
-                                        }
-                                    }
-                                }
-
-                                if (newPhone !== phoneVal) {
-                                    settelePhone(phoneVal)
-                                    setTimeout(() => settelePhone(newPhone), 0)
-                                } else {
-                                    settelePhone(newPhone)
-                                }
-
-                                setPhoneIsoWork(isoCode)
-                                setPhoneCountryCodeWork(dialCode)
-                            }}
-                            onBlur={() => {
-                                handleChange('work_phone_no', telephone, t("user_profile.label_phone"))
-                            }}
-                            inputClass={`flex items-center border ${validatorErrors.work_phone_no ? 'border-red-500 focus-visible:ring-red-500/30' : 'border-[#D1D5DB]'} rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]`}
-                            buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-                            dropdownClass='overflow-auto top-8'
-                            inputStyle={{ width: '100% !important' }}
-                            containerClass='w-full'
-                            containerStyle={{ width: '100%' }}
-                            inputProps={{
-                                name: 'work_phone',
-                                placeholder: t("user_profile.placeholder_phone"),
-                                autoFocus: false,
-                            }}
-                            enableSearch
+                        <WorkPhoneInput
+                            telephone={telephone}
+                            settelePhone={settelePhone}
+                            phoneIsoWork={phoneIsoWork}
+                            setPhoneIsoWork={setPhoneIsoWork}
+                            phoneCountryCodeWork={phoneCountryCodeWork}
+                            setPhoneCountryCodeWork={setPhoneCountryCodeWork}
+                            defaultTelephoneCountry={defaultTelephoneCountry}
+                            lastCountryWork={lastCountryWork}
+                            validatorError={validatorErrors.work_phone_no}
+                            clearError={clearError}
+                            handleChange={handleChange}
+                            placeholder={t("user_profile.placeholder_phone")}
                         />
                         {validatorErrors.work_phone_no && (
                             <p className="text-destructive mt-1.5 flex items-start gap-1 text-xs">
@@ -1747,7 +1867,7 @@ const MyProfile = () => {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </>
+        </PhoneCountrySyncProvider>
     )
 }
 export default MyProfile;

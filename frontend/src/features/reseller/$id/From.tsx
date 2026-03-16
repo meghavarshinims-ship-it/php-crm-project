@@ -34,9 +34,8 @@ import { useEmployeeFormValidator } from '@/features/employees/add/validators'
 import { getUserLocation } from '@/api/Employee'
 import { useRef } from 'react'
 import { PhoneInputField } from '@/features/contacts/ClientDetail/form-fields/ContactFormFields'
-import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import { countryPhoneRules } from "@/features/employees/add/phoneRules"
+import { PhoneCountrySyncProvider } from '@/components/phone/PhoneCountrySync'
 import {
 
   Tooltip,
@@ -584,11 +583,12 @@ const AddResellerForm: React.FC = () => {
                   : t("reseller.form.title_add", { defaultValue: "Add Reseller" })}
               </h1>
             </div>
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className=''
-              >
+            <PhoneCountrySyncProvider initialIsoCode={phoneIsoMobile} initialDialCode={phoneCountryCodeMobile}>
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className=''
+                >
                 <div className='grid grid-cols-12 gap-6 pb-5'>
                   <input
                     type="text"
@@ -1074,64 +1074,32 @@ const AddResellerForm: React.FC = () => {
 
                         return (
                           <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" })} <span className='text-red-500'>*</span>
-                            </FormLabel>
                             <FormControl>
-                              <div className="flex flex-col gap-1 w-full relative">
-                                <PhoneInput
-                                  country={phoneIsoWork || "in"}
-                                  enableSearch
-                                  inputProps={{
-                                    name: field.name,
-                                    required: true,
-                                    placeholder: t("reseller.form.fields.business_phone.placeholder", { defaultValue: "Enter Business Phone" }),
-                                    autoFocus: false,
-                                  }}
-                                  inputClass={`flex items-center w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-input ${validatorErrors.business_phone ? "!border-red-500" : ""}`}
-                                  containerClass={`w-full ${validatorErrors.business_phone ? "border-red-500 ring-1 ring-red-500 rounded-md" : ""}`}
-                                  buttonClass={`border-r px-3 ${validatorErrors.business_phone ? "border-red-500" : "border-gray-300"}`}
-                                  value={field.value}
-                                  onChange={(phone, data: any) => {
-                                    const isoCode = data?.countryCode || ""
-                                    const dialCode = data?.dialCode || ""
-
-                                    if (lastCountryWork.current && lastCountryWork.current !== isoCode) {
-                                      clearError('business_phone')
-                                    }
-                                    lastCountryWork.current = isoCode
-
-                                    let newPhone = phone;
-                                    if (isoCode) {
-                                      const rules = countryPhoneRules[isoCode.toUpperCase()];
-                                      if (rules) {
-                                        const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
-                                        const dialCodeLen = dialCode ? dialCode.length : 0;
-                                        if (phone.length > dialCodeLen + maxDigits) {
-                                          newPhone = phone.substring(0, dialCodeLen + maxDigits);
-                                        }
-                                      }
-                                    }
-
-                                    if (newPhone !== phone) {
-                                      field.onChange(phone)
-                                      setTimeout(() => field.onChange(newPhone), 0)
-                                    } else {
-                                      field.onChange(newPhone)
-                                    }
-                                    setPhoneIsoWork(isoCode)
-                                    setPhoneCountryCodeWork(dialCode)
-                                  }}
-                                  onBlur={() => {
-                                    handleChange('business_phone', field.value, t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" }))
-                                  }}
-                                />
-                                {validatorErrors.business_phone && (
-                                  <p className="text-destructive text-xs mt-1">
-                                    {validatorErrors.business_phone}
-                                  </p>
-                                )}
-                              </div>
+                              <PhoneInputField
+                                {...(field as any)}
+                                control={form.control as any}
+                                label={
+                                  <span className="gap-1">
+                                    {t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" })}{' '}
+                                    <span className='text-red-500'>*</span>
+                                  </span>
+                                }
+                                placeholder={t("reseller.form.fields.business_phone.placeholder", { defaultValue: "Enter Business Phone" })}
+                                validatorError={validatorErrors.business_phone}
+                                validatorKey="business_phone"
+                                clearError={clearError}
+                                onChangeOverride={(val) => {
+                                  field.onChange(val);
+                                }}
+                                onBlurOverride={(val) => {
+                                  handleChange('business_phone', val, t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" }))
+                                }}
+                                onIsoChange={(iso) => setPhoneIsoWork(iso)}
+                                onCountryCodeChange={(code) => setPhoneCountryCodeWork(code)}
+                                lastCountry={lastCountryWork.current}
+                                setLastCountry={(iso: string) => lastCountryWork.current = iso}
+                                defaultCountry={phoneIsoWork}
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -1427,8 +1395,9 @@ const AddResellerForm: React.FC = () => {
                         : t("common.submit", { defaultValue: "Submit" })}
                   </Button>
                 </div>
-              </form>
-            </Form>
+                </form>
+              </Form>
+            </PhoneCountrySyncProvider>
           </>
         )}
       </Main>
