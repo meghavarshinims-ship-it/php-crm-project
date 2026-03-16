@@ -95,10 +95,10 @@ export function MultiSelectDropdown({
     const isSameAsStore = selectedFilters?.label === activeKey &&
       JSON.stringify(selectedFilters?.value) === JSON.stringify(selected);
 
-    // Sync from store to local state if changed externally
-    if (selectedFilters?.label === activeKey && !isSameAsStore) {
-      setSelected(selectedFilters.value || []);
-    }
+    // // Sync from store to local state if changed externally
+    // if (selectedFilters?.label === activeKey && !isSameAsStore) {
+    //   setSelected(selectedFilters.value || []);
+    // }
 
     if (!selectedRows && selected.length > 0 && !isSameAsStore) {
       setSelectedFilters({ label: activeKey || '', value: selected })
