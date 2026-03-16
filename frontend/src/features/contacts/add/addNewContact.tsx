@@ -174,13 +174,14 @@ function AddContact(): React.ReactElement {
   }, [i18n.language, user?.id])
 
   // ==================== DND LOGIC ====================
-  const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels] = form.watch([
+  const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels, ownerId] = form.watch([
     "custom_fields.dnd_call",
     "custom_fields.dnd_mail",
     "custom_fields.dnd_sms",
     "custom_fields.dnd_whatsapp",
     "custom_fields.dnd_all",
-  ]) as number[];
+    "custom_fields.owner_id",
+  ]) as [number, number, number, number, number, string | number];
 
   const values = [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp];
   const allSelected = values.every((v) => v === 1);
@@ -509,13 +510,13 @@ function AddContact(): React.ReactElement {
               label={<Label className='font-medium'>{fieldLabel}</Label>}
               value={controllerField.value ?? []}
               onValueChange={(val) => {
-                const ownerId = form.getValues("custom_fields.owner_id")
-                const filtered = val.filter((v: string) => v !== ownerId)
+                const filtered = val.filter((v: string) => v !== String(ownerId))
                 const uniqueValues = Array.from(new Set(filtered))
                 controllerField.onChange(uniqueValues)
               }}
               className="bg-white"
               placeholder={fieldPlaceholder}
+              excludeIds={ownerId ? [String(ownerId)] : []}
             />
           )}
         />
