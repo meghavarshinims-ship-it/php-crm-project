@@ -450,7 +450,7 @@ export default function AddSequence({
     }
 
 
-    if (formData.step_type === "sendEmail") {
+    if (formData.step_type === "sendEmail" || formData.step_type === "sendSMS") {
       fetchTemplates(); // existing email templates
     }
   }, [formData.step_type]);
