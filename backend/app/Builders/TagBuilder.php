@@ -35,20 +35,18 @@ class TagBuilder extends Builder
         });
     }
 
-    public function applyFilters(array $filters)
-    {
-        $filters = collect($filters);
+   public function applyFilters(array $filters)
+{
+    $filters = collect($filters);
 
-        // Logged-in user tags first
-        $this->orderByRaw("CASE WHEN created_by = ? THEN 0 ELSE 1 END", [auth()->id()]);
+    // Logged-in user tags first, then sort by latest created
+    $this->orderByRaw("CASE WHEN created_by = ? THEN 0 ELSE 1 END", [auth()->id()])
+         ->orderBy('created_at', 'desc');
 
-        if ($filters->has('name')) {
-            $this->whereName($filters->get('name'));
-        }
-
-        // Use existing sorting method
-        $this->orderByLatestWithName($filters->get('sort_by', 'asc'));
-
-        return $this;
+    if ($filters->has('name')) {
+        $this->whereName($filters->get('name'));
     }
+
+    return $this;
+}
 }
