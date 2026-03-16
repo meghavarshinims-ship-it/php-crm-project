@@ -26,6 +26,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { usePermissionStore } from '@/stores/permissionStore'
+import { useAuth } from '@/context/AuthContext'
 import { Input } from "@/components/ui/input"
 import {
     Dialog,
@@ -43,6 +44,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
     const industryType = usePermissionStore((state) => state.industryType)
     const advancedFilter = useContactStore((state) => state.advancedFilters)
     const setAdvancedFilters = useContactStore((state) => state.setAdvancedFilters)
+    const setSelectedFilters = useContactStore((state) => state.setSelectedFilters)
+    const { user } = useAuth()
     const [openTags, setOpenTags] = useState(false)
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
@@ -194,6 +197,15 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                 const prepared = prepareTagsOptionData(tags)
                 setTagsOption(prepared)
                 setTags(tags)
+
+                // Auto check logic: Select tags created by the logged-in user if no filters are active
+                if (user && user.id && !useContactStore.getState().selectedFilters) {
+                    const myTags = tags.filter((t: any) => t.created_by === user.id);
+                    if (myTags.length > 0) {
+                        const myTagIds = myTags.map((t: any) => String(t.id));
+                        setSelectedFilters({ label: 'Tags', value: myTagIds });
+                    }
+                }
             }
         }
         fetchDropdownData()

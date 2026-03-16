@@ -4,14 +4,12 @@ import axios from 'axios'
 import {
   useForm,
   FieldError,
-  useFormContext,
   Controller,
 } from 'react-hook-form'
 import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
 import { Contact } from '@/types/contact'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
-import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { getEmployees, getSourcesById } from '@/api/Opportunity'
 import { getUserLocation } from '@/api/Employee'
@@ -47,170 +45,10 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useEmployeeFormValidator } from '../../employees/add/validators'
-import { countryPhoneRules } from '@/features/employees/add/phoneRules'
+import { PhoneCountrySyncProvider } from '@/components/phone/PhoneCountrySync'
+import { PhoneInputFieldRHF as PhoneInputField } from '@/components/phone/PhoneInputFieldRHF'
 
-interface PhoneInputFieldProps {
-  name: string
-  label: string
-  placeholder?: string
-  onCountryCodeChange?: (countryCode: string) => void
-  onIsoChange?: (iso: string) => void
-  required?: boolean
-  defaultCountry?: string
-  onChangeOverride?: (value: string, data: any) => void
-  onBlurOverride?: (value: string, data: any) => void
-  validatorError?: string
-  lastCountry?: string | null
-  setLastCountry?: (country: string | null) => void
-  clearError?: (field: string) => void
-  validatorKey?: string | null
-}
-
-export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
-  name,
-  label,
-  placeholder,
-  onCountryCodeChange,
-  onIsoChange,
-  required = false,
-  defaultCountry = 'in',
-  onChangeOverride,
-  onBlurOverride,
-  validatorError,
-  lastCountry,
-  setLastCountry,
-  clearError,
-  validatorKey
-}) => {
-  const { control, getValues, formState: { isSubmitted } } = useFormContext()
-  const { t } = useTranslation()
-
-  // Default country is set to 'in' by default
-  useEffect(() => {
-    // onCountryCodeChange can still be used if needed, but we remove the automatic detection
-  }, [onCountryCodeChange])
-
-  return (
-    <div className='relative w-full gap-2'>
-      <div className='flex items-center gap-0.5 mb-2'>
-        <label className='text-sm font-medium text-black'>
-          {label.replace(/\*/g, "").trim()}
-          {required && <span className='text-destructive whitespace-nowrap ml-0.5'>*</span>}
-        </label>
-      </div>
-      <Controller
-        control={control}
-        name={name}
-        rules={{
-          validate: (value) => {
-            // Handle conditional requirement (required_without)
-            if (typeof required === 'object' && (required as any).required_without) {
-              const otherFieldKey = (required as any).required_without;
-              const otherValue = getValues(`custom_fields.${otherFieldKey}` as any);
-              if (!value && !otherValue) {
-                return t('common.phone_no_required');
-              }
-            } else if (required === true && !value) {
-              return t('common.phone_no_required');
-            }
-
-            if (!value) return true;
-            const phoneRegex = /^[0-9]{0,15}$/;
-            return (
-              phoneRegex.test(value.replace(/\D/g, '')) ||
-              t('common.invalid_phone_number')
-            );
-          },
-        }}
-        render={({ field, fieldState }) => {
-          const showError = (fieldState.error || validatorError) && (fieldState.isTouched || isSubmitted);
-          return (
-            <>
-              <div>
-                <PhoneInput
-                  country={defaultCountry}
-                  value={field.value || ''}
-                  onChange={(phone: string, data: any) => {
-                    const newCountry = data?.countryCode;
-
-                    const isCountryChanged =
-                      newCountry && lastCountry && newCountry !== lastCountry;
-
-                    if (isCountryChanged && validatorError && validatorKey) {
-                      clearError?.(validatorKey)
-                    }
-
-                    // Enforce length format using countryPhoneRules
-                    let newPhone = phone;
-                    if (data?.countryCode) {
-                      const rules = countryPhoneRules[data.countryCode.toUpperCase()];
-                      if (rules) {
-                        const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
-                        const dialCodeLen = data.dialCode ? data.dialCode.length : 0;
-                        if (phone.length > dialCodeLen + maxDigits) {
-                          newPhone = phone.substring(0, dialCodeLen + maxDigits);
-                        }
-                      }
-                    }
-
-                    if (newPhone !== phone) {
-                      field.onChange(phone)
-                      setTimeout(() => field.onChange(newPhone), 0)
-                    } else {
-                      field.onChange(newPhone)
-                    }
-
-                    if (data?.dialCode) {
-                      onCountryCodeChange?.(data.dialCode)
-                    }
-                    if (data?.countryCode) {
-                      onIsoChange?.(data.countryCode)
-                    }
-                    if (onChangeOverride) {
-                      if (newPhone !== phone) {
-                        onChangeOverride(phone, data)
-                        setTimeout(() => onChangeOverride && onChangeOverride(newPhone, data), 0)
-                      } else {
-                        onChangeOverride(newPhone, data)
-                      }
-                    }
-                    if (newCountry) {
-                      setLastCountry?.(newCountry);
-                    }
-                  }}
-                  inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${showError ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
-                  buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-                  dropdownClass='overflow-auto top-8'
-                  inputStyle={{ width: '100% !important' }}
-                  containerClass='w-full'
-                  containerStyle={{ width: '100%' }}
-                  inputProps={{
-                    name,
-                    placeholder,
-                    autoFocus: false,
-                  }}
-                  onBlur={(_event: any, data: any) => {
-                    field.onBlur()
-                    if (onBlurOverride) {
-                      onBlurOverride(field.value || '', data)
-                    }
-                  }}
-                  enableSearch
-                />
-              </div>
-              {showError && (
-                <div className='text-destructive absolute bottom-[-20px] flex items-center gap-1 text-[12px]'>
-                  <AlertCircle className='h-4 w-4' />
-                  <span>{fieldState.error?.message || validatorError}</span>
-                </div>
-              )}
-            </>
-          )
-        }}
-      />
-    </div>
-  )
-}
+// PhoneInputField is now provided by `PhoneInputFieldRHF` (consistent sync + no hook-in-render issues).
 
 // Checkbox Row Component
 interface CheckboxRowProps {
@@ -1118,149 +956,151 @@ function AddContact(): React.ReactElement {
       )}
       <section className='mt-0 mb-8'>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4' autoComplete='off'>
-            <div className="space-y-6">
-              {isLoadingFields ? (
-                <ContactFormSkeleton />
-              ) : (
-                Object.entries(
-                  customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
-                    const folderId = (field.custom_folder_id || 'no-folder').toString()
-                    if (!acc[folderId]) acc[folderId] = {
-                      folder: field.custom_folder || field.folder,
-                      fields: []
-                    }
-                    acc[folderId].fields.push(field)
-                    return acc
-                  }, {} as Record<string, { folder: any, fields: CustomField[] }>)
-                )
-                  .filter(([_, { folder, fields }]) => {
-                    const folderIndustryTypes = folder?.fields?.industry_type || []
-                    if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
-                      return false
-                    }
-                    const filteredFields = fields.filter(field => {
-                      const fieldIndustryTypes = field.fields?.industry_type || []
-                      if (fieldIndustryTypes.length === 0) return true
-                      return fieldIndustryTypes.includes(permission)
+          <PhoneCountrySyncProvider initialIsoCode={defaultCountry} initialDialCode={phoneCountryCodeMobile}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4' autoComplete='off'>
+              <div className="space-y-6">
+                {isLoadingFields ? (
+                  <ContactFormSkeleton />
+                ) : (
+                  Object.entries(
+                    customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
+                      const folderId = (field.custom_folder_id || 'no-folder').toString()
+                      if (!acc[folderId]) acc[folderId] = {
+                        folder: field.custom_folder || field.folder,
+                        fields: []
+                      }
+                      acc[folderId].fields.push(field)
+                      return acc
+                    }, {} as Record<string, { folder: any, fields: CustomField[] }>)
+                  )
+                    .filter(([_, { folder, fields }]) => {
+                      const folderIndustryTypes = folder?.fields?.industry_type || []
+                      if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
+                        return false
+                      }
+                      const filteredFields = fields.filter(field => {
+                        const fieldIndustryTypes = field.fields?.industry_type || []
+                        if (fieldIndustryTypes.length === 0) return true
+                        return fieldIndustryTypes.includes(permission)
+                      })
+                      return filteredFields.length > 0
                     })
-                    return filteredFields.length > 0
-                  })
-                  .map(([folderId, { folder, fields }], index) => {
-                    const industryTypeKey = (permission === 'homeBuilder' ? 'homeBuilder' : 'default') as 'homeBuilder' | 'default'
+                    .map(([folderId, { folder, fields }], index) => {
+                      const industryTypeKey = (permission === 'homeBuilder' ? 'homeBuilder' : 'default') as 'homeBuilder' | 'default'
 
-                    const filteredFields = fields.filter(field => {
-                      const fieldIndustryTypes = field.fields?.industry_type || []
-                      if (fieldIndustryTypes.length === 0) return true
-                      return fieldIndustryTypes.includes(permission)
-                    })
+                      const filteredFields = fields.filter(field => {
+                        const fieldIndustryTypes = field.fields?.industry_type || []
+                        if (fieldIndustryTypes.length === 0) return true
+                        return fieldIndustryTypes.includes(permission)
+                      })
 
-                    const folderLabel = (folder?.fields?.labels as any)?.[industryTypeKey] || folder?.fields?.label || folder?.key || t("custom_fields.title");
-                    const dndKeys = ['dnd_call', 'dnd_mail', 'dnd_sms', 'dnd_whatsapp'];
-                    const dndFieldsInFolder = filteredFields.filter(f => dndKeys.includes(f.key));
-                    const nonDNDFieldsInFolder = filteredFields.filter(f => !dndKeys.includes(f.key) && f.key !== 'dnd_all');
+                      const folderLabel = (folder?.fields?.labels as any)?.[industryTypeKey] || folder?.fields?.label || folder?.key || t("custom_fields.title");
+                      const dndKeys = ['dnd_call', 'dnd_mail', 'dnd_sms', 'dnd_whatsapp'];
+                      const dndFieldsInFolder = filteredFields.filter(f => dndKeys.includes(f.key));
+                      const nonDNDFieldsInFolder = filteredFields.filter(f => !dndKeys.includes(f.key) && f.key !== 'dnd_all');
 
-                    return (
-                      <Card key={folderId} className="p-4 sm:p-6">
-                        <div className="space-y-4">
-                          {folder && (
-                            <div>
-                              <h2 className="text-lg font-semibold mb-2">
-                                {folderLabel}
-                              </h2>
-                              <Separator className="mb-4" />
-                            </div>
-                          )}
+                      return (
+                        <Card key={folderId} className="p-4 sm:p-6">
+                          <div className="space-y-4">
+                            {folder && (
+                              <div>
+                                <h2 className="text-lg font-semibold mb-2">
+                                  {folderLabel}
+                                </h2>
+                                <Separator className="mb-4" />
+                              </div>
+                            )}
 
-                          <div className="space-y-6">
-                            {/* Regular fields rendering */}
-                            {nonDNDFieldsInFolder.length > 0 && (
-                              <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-3 items-start'>
-                                {index === 0 && (
-                                  <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:flex-row md:text-left lg:h-16 lg:text-left'>
-                                    <Avatar className='h-16 w-16'>
-                                      <AvatarImage src={profileImage} alt='Profile' />
-                                    </Avatar>
-                                    <div className='relative'>
-                                      <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
-                                        {!hasCustomImage && (
-                                          <Button type='button' variant='outline' size='sm' onClick={() => fileInputRef.current?.click()}>
-                                            <Upload className='mr-1 h-4 w-4' />
-                                            {t("contact.add_contact_form.upload")}
-                                          </Button>
-                                        )}
-                                        {hasCustomImage && (
-                                          <Button type='button' variant='outline' size='sm' onClick={removeProfilePicture}>
-                                            {t("contact.add_contact_form.remove")}
-                                          </Button>
+                            <div className="space-y-6">
+                              {/* Regular fields rendering */}
+                              {nonDNDFieldsInFolder.length > 0 && (
+                                <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-3 items-start'>
+                                  {index === 0 && (
+                                    <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:flex-row md:text-left lg:h-16 lg:text-left'>
+                                      <Avatar className='h-16 w-16'>
+                                        <AvatarImage src={profileImage} alt='Profile' />
+                                      </Avatar>
+                                      <div className='relative'>
+                                        <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
+                                          {!hasCustomImage && (
+                                            <Button type='button' variant='outline' size='sm' onClick={() => fileInputRef.current?.click()}>
+                                              <Upload className='mr-1 h-4 w-4' />
+                                              {t("contact.add_contact_form.upload")}
+                                            </Button>
+                                          )}
+                                          {hasCustomImage && (
+                                            <Button type='button' variant='outline' size='sm' onClick={removeProfilePicture}>
+                                              {t("contact.add_contact_form.remove")}
+                                            </Button>
+                                          )}
+                                        </div>
+                                        <input ref={fileInputRef} type='file' accept='image/jpeg,image/png' onChange={handleFileUpload} className='hidden' />
+                                        {form.formState.errors.profilePicture && (
+                                          <CustomFormMessage error={form.formState.errors.profilePicture as any} isFileUpload={true} />
                                         )}
                                       </div>
-                                      <input ref={fileInputRef} type='file' accept='image/jpeg,image/png' onChange={handleFileUpload} className='hidden' />
-                                      {form.formState.errors.profilePicture && (
-                                        <CustomFormMessage error={form.formState.errors.profilePicture as any} isFileUpload={true} />
-                                      )}
                                     </div>
-                                  </div>
-                                )}
-                                {nonDNDFieldsInFolder
-                                  .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                                  .map((field) => renderDynamicField(field))}
-                              </div>
-                            )}
+                                  )}
+                                  {nonDNDFieldsInFolder
+                                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                    .map((field) => renderDynamicField(field))}
+                                </div>
+                              )}
 
-                            {/* Special handling for DND fields within this folder */}
-                            {dndFieldsInFolder.length > 0 && (
-                              <div className="space-y-2 mt-4 pt-4 border-t">
-                                {/* DND All Checkbox */}
-                                <CheckboxRow
-                                  label={t("contact.details.dnd_all")}
-                                  checked={allSelected}
-                                  indeterminate={someSelected}
-                                  onChange={toggleAll}
-                                />
+                              {/* Special handling for DND fields within this folder */}
+                              {dndFieldsInFolder.length > 0 && (
+                                <div className="space-y-2 mt-4 pt-4 border-t">
+                                  {/* DND All Checkbox */}
+                                  <CheckboxRow
+                                    label={t("contact.details.dnd_all")}
+                                    checked={allSelected}
+                                    indeterminate={someSelected}
+                                    onChange={toggleAll}
+                                  />
 
-                                <hr className="my-4" />
+                                  <hr className="my-4" />
 
-                                {/* Map only the DND fields that exist in this folder */}
-                                {dndFieldsInFolder
-                                  .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                                  .map(field => {
-                                    const name = `custom_fields.${field.key}`;
-                                    const label = field.fields?.label || field.key;
-                                    return (
-                                      <Controller
-                                        key={field.id}
-                                        control={form.control}
-                                        name={name as any}
-                                        render={({ field: controllerField }) => (
-                                          <CheckboxRow
-                                            label={label}
-                                            checked={controllerField.value === 1}
-                                            onChange={() => controllerField.onChange(controllerField.value === 1 ? 0 : 1)}
-                                          />
-                                        )}
-                                      />
-                                    );
-                                  })
-                                }
-                              </div>
-                            )}
+                                  {/* Map only the DND fields that exist in this folder */}
+                                  {dndFieldsInFolder
+                                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                    .map(field => {
+                                      const name = `custom_fields.${field.key}`;
+                                      const label = field.fields?.label || field.key;
+                                      return (
+                                        <Controller
+                                          key={field.id}
+                                          control={form.control}
+                                          name={name as any}
+                                          render={({ field: controllerField }) => (
+                                            <CheckboxRow
+                                              label={label}
+                                              checked={controllerField.value === 1}
+                                              onChange={() => controllerField.onChange(controllerField.value === 1 ? 0 : 1)}
+                                            />
+                                          )}
+                                        />
+                                      );
+                                    })
+                                  }
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      </Card>
-                    )
-                  })
-              )}
-            </div>
-            <div className='flex justify-end gap-2 pt-6'>
-              <Button type='button' variant='outline' onClick={() => navigate({ to: `/${identifier}/contacts/` })}>
-                {t("contact.add_contact_form.cancel_button")}
-              </Button>
-              <Button type='submit' disabled={isSubmitting} className='bg-[var(--crm-btn-color)]'>
-                {isSubmitting ? <Loader2 className='mr-2 h-4 w-4 animate-spin' /> : t("contact.add_contact_form.submit_button")}
-              </Button>
-            </div>
-          </form>
+                        </Card>
+                      )
+                    })
+                )}
+              </div>
+              <div className='flex justify-end gap-2 pt-6'>
+                <Button type='button' variant='outline' onClick={() => navigate({ to: `/${identifier}/contacts/` })}>
+                  {t("contact.add_contact_form.cancel_button")}
+                </Button>
+                <Button type='submit' disabled={isSubmitting} className='bg-[var(--crm-btn-color)]'>
+                  {isSubmitting ? <Loader2 className='mr-2 h-4 w-4 animate-spin' /> : t("contact.add_contact_form.submit_button")}
+                </Button>
+              </div>
+            </form>
+          </PhoneCountrySyncProvider>
         </Form>
       </section>
     </>

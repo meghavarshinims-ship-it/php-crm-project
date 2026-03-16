@@ -45,7 +45,7 @@ import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { SearchableSelect } from "@/components/ui/searchable-dropdown"
-import { PhoneInputField } from '@/features/opportunities/add/addOpportunity'
+import { PhoneInputFieldRHF as PhoneInputField } from '@/components/phone/PhoneInputFieldRHF'
 import { InputField } from '@/features/contacts/form/InputField'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import { CheckboxField } from '@/features/contacts/form/CheckboxField'
@@ -54,6 +54,7 @@ import { SearchableSelectField } from '@/components/searchable-dropdowns/Searcha
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { PhoneCountrySyncProvider } from '@/components/phone/PhoneCountrySync'
 
 export function AddOpportunityDialog({
   pipeline,
@@ -994,15 +995,16 @@ export function AddOpportunityDialog({
         </DialogTrigger>
       )}
       <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:max-w-[700px] bg-white'>
-        <FormProvider {...form}>
-          <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col h-full max-h-[85vh]'>
-            <div className='px-4 sm:px-6 pt-6 pb-2 border-b'>
-              <DialogHeader className='items-start'>
-                <DialogTitle className='text-lg font-bold'>
-                  {t("opportunity.header_add_opportunity")}
-                </DialogTitle>
-              </DialogHeader>
-            </div>
+        <PhoneCountrySyncProvider initialIsoCode={defaultCountry} initialDialCode={phoneCountryCodeMobile}>
+          <FormProvider {...form}>
+            <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col h-full max-h-[85vh]'>
+              <div className='px-4 sm:px-6 pt-6 pb-2 border-b'>
+                <DialogHeader className='items-start'>
+                  <DialogTitle className='text-lg font-bold'>
+                    {t("opportunity.header_add_opportunity")}
+                  </DialogTitle>
+                </DialogHeader>
+              </div>
 
             <div className='flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4'>
               {isLoadingFields ? (
@@ -1058,8 +1060,9 @@ export function AddOpportunityDialog({
                 )}
               </Button>
             </div>
-          </form>
-        </FormProvider>
+            </form>
+          </FormProvider>
+        </PhoneCountrySyncProvider>
       </DialogContent>
     </Dialog>
   )

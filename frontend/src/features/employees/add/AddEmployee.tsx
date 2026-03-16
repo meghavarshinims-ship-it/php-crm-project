@@ -64,6 +64,7 @@ import {
 } from '@/components/icons/custom-icons'
 import { addNewRoles, addRole, addRolesPermission } from '@/api/userRole'
 import { countryPhoneRules } from './phoneRules'
+import { PhoneCountrySyncProvider, usePhoneCountrySyncField } from '@/components/phone/PhoneCountrySync'
 
 function AddEmployeeSkeleton() {
   return (
@@ -101,6 +102,139 @@ interface PermissionModule {
   label: string
   icon: React.ElementType
   actions: Record<string, number>
+}
+
+// ✅ Defined OUTSIDE AddEmployee so React never remounts it on re-render
+interface SyncedPhoneInputProps {
+  fieldKey: "mobile_no" | "work_phone_no"
+  required: boolean
+  formData: any
+  setFormData: React.Dispatch<React.SetStateAction<any>>
+  defaultCountry: string
+  phoneIsoMobile: string
+  phoneIsoWork: string
+  setPhoneCountryCodeMobile: (v: string) => void
+  setPhoneCountryCodeWork: (v: string) => void
+  setPhoneIsoMobile: (v: string) => void
+  setPhoneIsoWork: (v: string) => void
+  lastCountry: string | null
+  setLastCountry: (v: string) => void
+  clearError: (field: string) => void
+  errors: Record<string, string>
+  handleChange: (field: string, value: any) => void
+}
+
+function SyncedPhoneInput({
+  fieldKey,
+  required,
+  formData,
+  setFormData,
+  defaultCountry,
+  phoneIsoMobile,
+  phoneIsoWork,
+  setPhoneCountryCodeMobile,
+  setPhoneCountryCodeWork,
+  setPhoneIsoMobile,
+  setPhoneIsoWork,
+  lastCountry,
+  setLastCountry,
+  clearError,
+  errors,
+  handleChange,
+}: SyncedPhoneInputProps) {
+  const localDialRef = useRef<string>("")
+  const localIsoRef = useRef<string>("")
+
+  const syncField = usePhoneCountrySyncField({
+    value: formData[fieldKey] || "",
+    getLocalDialCode: () => localDialRef.current,
+    getLocalIsoCode: () => localIsoRef.current,
+    setLocalCountry: ({ dialCode, isoCode }) => {
+      if (typeof dialCode === "string") localDialRef.current = dialCode
+      if (typeof isoCode === "string") localIsoRef.current = isoCode
+
+      if (fieldKey === "mobile_no") {
+        if (dialCode) setPhoneCountryCodeMobile(dialCode)
+        if (isoCode) setPhoneIsoMobile(isoCode)
+      }
+      if (fieldKey === "work_phone_no") {
+        if (dialCode) setPhoneCountryCodeWork(dialCode)
+        if (isoCode) setPhoneIsoWork(isoCode)
+      }
+    },
+    setValue: (nextValue) => setFormData((prev: any) => ({ ...prev, [fieldKey]: nextValue })),
+    defaultCountry,
+  })
+
+  return (
+    <PhoneInput
+      country={
+        syncField.getSyncedCountryProp() ??
+        (fieldKey === "mobile_no" ? (phoneIsoMobile || defaultCountry) : (phoneIsoWork || defaultCountry))
+      }
+      value={formData[fieldKey] || ''}
+      onChange={(phone: string, data: any) => {
+        const newCountry = data?.countryCode
+        const dialCode = data?.dialCode ? String(data.dialCode) : ""
+        const isoCode = newCountry ? String(newCountry).toLowerCase() : ""
+        if (dialCode) localDialRef.current = dialCode
+        if (isoCode) localIsoRef.current = isoCode
+
+        const isCountryChanged = newCountry && lastCountry && newCountry !== lastCountry
+
+        if (isCountryChanged) {
+          clearError(fieldKey)
+        }
+
+        if (newCountry) {
+          setLastCountry(newCountry)
+        }
+
+        if (data && typeof data === "object") {
+          if (fieldKey === "mobile_no") {
+            if (data.dialCode) setPhoneCountryCodeMobile(data.dialCode)
+            if (data.countryCode) setPhoneIsoMobile(data.countryCode)
+          }
+
+          if (fieldKey === "work_phone_no") {
+            if (data.dialCode) setPhoneCountryCodeWork(data.dialCode)
+            if (data.countryCode) setPhoneIsoWork(data.countryCode)
+          }
+        }
+
+        let newPhone = phone
+        if (data?.countryCode) {
+          const rules = countryPhoneRules[data.countryCode.toUpperCase()]
+          if (rules) {
+            const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules
+            const dialCodeLen = data.dialCode ? data.dialCode.length : 0
+            if (phone.length > dialCodeLen + maxDigits) {
+              newPhone = phone.substring(0, dialCodeLen + maxDigits)
+            }
+          }
+        }
+
+        setFormData((prev: any) => ({ ...prev, [fieldKey]: newPhone }))
+
+        if (dialCode || isoCode) {
+          syncField.onCountryChange({ dialCode, isoCode })
+        }
+      }}
+      onBlur={() => {
+        handleChange(fieldKey, formData[fieldKey] || '')
+      }}
+      inputProps={{
+        name: fieldKey,
+        required,
+        autoFocus: false,
+      }}
+      containerClass='w-full'
+      inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white ${errors[fieldKey] ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+      buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+      dropdownClass='overflow-auto top-8'
+      enableSearch={true}
+    />
+  )
 }
 
 export default function AddEmployee({ type = 'add' }: { type?: string }) {
@@ -374,11 +508,17 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const { errors, validateForm, handleChange, clearError } =
     useEmployeeFormValidator(formData, setFormData, employeeId, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
 
+  // Use a ref so the effect below never needs validateForm in its deps array,
+  // preventing an infinite loop when validateForm changes identity every render.
+  const validateFormRef = useRef(validateForm)
+  useEffect(() => {
+    validateFormRef.current = validateForm
+  })
+
   // Re-validate form when language changes to update error messages
   useEffect(() => {
     if (errors && Object.keys(errors).length > 0) {
-      // Re-validate to update error messages with new language
-      validateForm()
+      validateFormRef.current()
     }
   }, [i18n.language])
 
@@ -799,6 +939,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
         <AddEmployeeSkeleton />
       ) : (
         <>
+          <PhoneCountrySyncProvider initialIsoCode={defaultCountry} initialDialCode={phoneCountryCodeMobile}>
           <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate autoComplete='off'>
             {/* ---- Autofill Trap Fields (Chrome will autofill these instead) ---- */}
             <input
@@ -999,72 +1140,23 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                       {required && <span className='text-destructive'>*</span>}
                     </Label>
                     {field === 'mobile_no' || field === 'work_phone_no' ? (
-                      <PhoneInput
-                        country={formData[field as keyof typeof formData] ? undefined : defaultCountry}
-                        value={formData[field] || ''}
-                        onChange={(phone: string, data: any) => {
-                          const newCountry = data?.countryCode;
-
-                          const isCountryChanged =
-                            newCountry && lastCountry && newCountry !== lastCountry;
-
-                          // 1️⃣ If country changed → clear error
-                          if (isCountryChanged) {
-                            clearError(field);   // remove red error
-                          }
-
-                          // Update last country
-                          if (newCountry) {
-                            setLastCountry(newCountry);
-                          }
-
-                          // 2️⃣ Update dialCode / ISO first
-                          if (data && typeof data === "object") {
-                            if (field === "mobile_no") {
-                              if (data.dialCode) setPhoneCountryCodeMobile(data.dialCode);
-                              if (data.countryCode) setPhoneIsoMobile(data.countryCode);
-                            }
-
-                            if (field === "work_phone_no") {
-                              if (data.dialCode) setPhoneCountryCodeWork(data.dialCode);
-                              if (data.countryCode) setPhoneIsoWork(data.countryCode);
-                            }
-                          }
-
-                          // 3️⃣ Enforce length format using countryPhoneRules
-                          let newPhone = phone;
-                          if (data?.countryCode) {
-                            const rules = countryPhoneRules[data.countryCode.toUpperCase()];
-                            if (rules) {
-                              const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
-                              const dialCodeLen = data.dialCode ? data.dialCode.length : 0;
-                              if (phone.length > dialCodeLen + maxDigits) {
-                                newPhone = phone.substring(0, dialCodeLen + maxDigits);
-                              }
-                            }
-                          }
-
-                          // 4️⃣ Update value in state (wrapped in setTimeout if constrained)
-                          if (newPhone !== phone) {
-                            setFormData((prev: any) => ({ ...prev, [field]: phone }));
-                            setTimeout(() => setFormData((prev: any) => ({ ...prev, [field]: newPhone })), 0);
-                          } else {
-                            setFormData((prev: any) => ({ ...prev, [field]: newPhone }));
-                          }
-                        }}
-                        onBlur={() => {
-                          handleChange(field, formData[field] || '');
-                        }}
-                        inputProps={{
-                          name: field,
-                          required,
-                          autoFocus: false,
-                        }}
-                        containerClass='w-full'
-                        inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
-                        buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-                        dropdownClass='overflow-auto top-8'
-                        enableSearch={true}
+                      <SyncedPhoneInput
+                        fieldKey={field as any}
+                        required={required}
+                        formData={formData}
+                        setFormData={setFormData}
+                        defaultCountry={defaultCountry}
+                        phoneIsoMobile={phoneIsoMobile}
+                        phoneIsoWork={phoneIsoWork}
+                        setPhoneCountryCodeMobile={setPhoneCountryCodeMobile}
+                        setPhoneCountryCodeWork={setPhoneCountryCodeWork}
+                        setPhoneIsoMobile={setPhoneIsoMobile}
+                        setPhoneIsoWork={setPhoneIsoWork}
+                        lastCountry={lastCountry}
+                        setLastCountry={setLastCountry}
+                        clearError={clearError}
+                        errors={errors}
+                        handleChange={handleChange}
                       />
                     ) : (
                       <Input
@@ -1545,6 +1637,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               </Button>
             </div>
           </form>
+          </PhoneCountrySyncProvider>
 
           <Dialog open={openDialog} onOpenChange={setOpenDialog}>
             <DialogContent className='w-[95vw] max-w-xl sm:max-w-6xl overflow-hidden'>

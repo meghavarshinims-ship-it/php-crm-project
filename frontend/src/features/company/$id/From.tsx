@@ -45,6 +45,8 @@ import {
 } from "@/components/ui/tooltip"
 import { SearchableSelectField } from "@/components/searchable-dropdowns/SearchableSelectField"
 import { countryPhoneRules } from "@/features/employees/add/phoneRules"
+import { PhoneCountrySyncProvider } from "@/components/phone/PhoneCountrySync"
+import { usePhoneCountrySyncField } from "@/components/phone/PhoneCountrySync"
 //import { useQuery } from "@tanstack/react-query"
 //import { getCompanyContacts, getCompanyLoginUrl } from "../api/companyApi"
 
@@ -239,6 +241,159 @@ export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<H
     e.preventDefault();
   }
 };
+
+// ─── Top-level components ────────────────────────────────────────────────────
+// Defined OUTSIDE AddCompanyForm so React never remounts them on re-render,
+// which would cause focus loss after a single keystroke (phone) or broken
+// hook calls (logo / favicon render props).
+
+interface CompanyPhoneInputProps {
+  field: any
+  phoneIso: string
+  setPhoneIso: (v: string) => void
+  phoneCountryCode: string
+  setPhoneCountryCode: (v: string) => void
+  lastCountry: React.MutableRefObject<string | null>
+  validatorError: string | undefined
+  clearError: (field: string) => void
+  handleChange: (field: string, value: any, label?: string) => void
+  phonePlaceholder: string
+  phoneLabel: string
+}
+
+function CompanyPhoneInput({
+  field,
+  phoneIso,
+  setPhoneIso,
+  phoneCountryCode,
+  setPhoneCountryCode,
+  lastCountry,
+  validatorError,
+  clearError,
+  handleChange,
+  phonePlaceholder,
+  phoneLabel,
+}: CompanyPhoneInputProps) {
+  const syncField = usePhoneCountrySyncField({
+    value: field.value || "",
+    getLocalDialCode: () => phoneCountryCode,
+    getLocalIsoCode: () => phoneIso,
+    setLocalCountry: ({ dialCode, isoCode }) => {
+      if (dialCode) setPhoneCountryCode(dialCode)
+      if (isoCode) setPhoneIso(isoCode)
+    },
+    setValue: (nextValue) => field.onChange(nextValue),
+    defaultCountry: phoneIso,
+  })
+
+  return (
+    <PhoneInput
+      country={(phoneIso || syncField.getSyncedCountryProp() || "in").toLowerCase()}
+      enableSearch
+      inputProps={{
+        name: field.name,
+        required: true,
+        placeholder: phonePlaceholder,
+        autoFocus: false,
+      }}
+      inputClass={`w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none ${validatorError ? "!border-red-500" : ""}`}
+      containerClass={`w-full ${validatorError ? "border-red-500 ring-1 ring-red-500 rounded-md" : ""}`}
+      value={field.value}
+      onChange={(phone: string, data: any) => {
+        const isoCode = data?.countryCode || ""
+        const dialCode = data?.dialCode || ""
+        if (lastCountry.current && lastCountry.current !== isoCode) {
+          clearError('phone')
+        }
+        lastCountry.current = isoCode
+
+        let newPhone = phone
+        if (isoCode) {
+          const rules = countryPhoneRules[isoCode.toUpperCase()]
+          if (rules) {
+            const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules
+            const dialCodeLen = dialCode ? dialCode.length : 0
+            if (phone.length > dialCodeLen + maxDigits) {
+              newPhone = phone.substring(0, dialCodeLen + maxDigits)
+            }
+          }
+        }
+
+        field.onChange(newPhone)
+        setPhoneIso(isoCode)
+        setPhoneCountryCode(dialCode)
+        syncField.onCountryChange({ isoCode, dialCode })
+      }}
+      onBlur={() => {
+        handleChange('phone', field.value, phoneLabel)
+      }}
+    />
+  )
+}
+
+// Extracted from the FormField render prop — hooks (useState/useEffect) cannot
+// be called inside a plain render callback; they require a real component.
+interface ImageUploadFieldProps {
+  field: any
+  formState: any
+  altText: string
+  label: string
+  helpText: string
+  fallback: string
+}
+
+function ImageUploadField({ field, formState, altText, label, helpText, fallback }: ImageUploadFieldProps) {
+  const [filePreview, setFilePreview] = React.useState<string | null>(null)
+  const isFile = field.value instanceof File
+  const fieldError = formState.errors[field.name]
+
+  React.useEffect(() => {
+    if (isFile) {
+      const url = URL.createObjectURL(field.value)
+      setFilePreview(url)
+      return () => URL.revokeObjectURL(url)
+    } else {
+      setFilePreview(null)
+    }
+  }, [field.value, isFile])
+
+  const imageSrc = filePreview || field.value || fallback
+
+  return (
+    <div>
+      <FormItem className="flex items-center gap-4">
+        <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
+          <img src={imageSrc} alt={altText} className="object-cover w-full h-full" />
+        </div>
+        <div className="flex flex-col w-full">
+          <FormLabel className="text-sm font-medium text-gray-800">{label}</FormLabel>
+          <div className="flex items-center gap-2 mt-1 w-full">
+            <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
+              <Upload className="h-4 w-4" />
+              Upload
+              <input type="file" accept="image/*" onChange={(e) => field.onChange(e.target.files?.[0])} className="hidden" />
+            </label>
+            {field.value && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button type="button" onClick={() => field.onChange(null)} className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent><p>Remove</p></TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+          </div>
+          <p className="text-xs text-gray-500 mt-1">{helpText}</p>
+        </div>
+      </FormItem>
+      {fieldError && <FormMessage className="text-xs" />}
+    </div>
+  )
+}
+// ─────────────────────────────────────────────────────────────────────────────
 
 const AddCompanyForm: React.FC = () => {
   const { id, identifier } = useParams({ strict: false }) as { id?: string; identifier: string }
@@ -516,8 +671,9 @@ const AddCompanyForm: React.FC = () => {
                   : t("company.form.title_add", { defaultValue: "Add Company" })}
               </h1>
             </div>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-6" noValidate autoComplete="off">
+            <PhoneCountrySyncProvider initialIsoCode={phoneIso} initialDialCode={phoneCountryCode}>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-6" noValidate autoComplete="off">
                 {/* 🔐 Autofill Trap Fields */}
                 <input type="text" name="fake-username" autoComplete="username" className="hidden" tabIndex={-1} />
                 <input type="password" name="fake-password" autoComplete="new-password" className="hidden" tabIndex={-1} />
@@ -531,54 +687,16 @@ const AddCompanyForm: React.FC = () => {
                       <FormField
                         control={form.control}
                         name="logo"
-                        render={({ field, formState }) => {
-                          const [filePreview, setFilePreview] = React.useState<string | null>(null);
-                          const isFile = field.value instanceof File;
-                          const fieldError = formState.errors[field.name];
-                          React.useEffect(() => {
-                            if (isFile) {
-                              const url = URL.createObjectURL(field.value);
-                              setFilePreview(url);
-                              return () => URL.revokeObjectURL(url);
-                            } else {
-                              setFilePreview(null);
-                            }
-                          }, [field.value, isFile]);
-                          const imageSrc = filePreview || field.value || userPlaceholder;
-                          return (
-                            <div>
-                              <FormItem className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
-                                  <img src={imageSrc} alt={t("company.form.logo_alt", { defaultValue: "Company Logo" })} className="object-cover w-full h-full" />
-                                </div>
-                                <div className="flex flex-col w-full">
-                                  <FormLabel className="text-sm font-medium text-gray-800">{t("company.form.logo_label", { defaultValue: "Company Logo" })}</FormLabel>
-                                  <div className="flex items-center gap-2 mt-1 w-full">
-                                    <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
-                                      <Upload className="h-4 w-4" />
-                                      {t("common.upload", { defaultValue: "Upload" })}
-                                      <input type="file" accept="image/*" onChange={(e) => field.onChange(e.target.files?.[0])} className="hidden" />
-                                    </label>
-                                    {field.value && (
-                                      <TooltipProvider>
-                                        <Tooltip>
-                                          <TooltipTrigger asChild>
-                                            <button type="button" onClick={() => field.onChange(null)} className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition">
-                                              <Trash2 className="h-4 w-4" />
-                                            </button>
-                                          </TooltipTrigger>
-                                          <TooltipContent><p>Remove</p></TooltipContent>
-                                        </Tooltip>
-                                      </TooltipProvider>
-                                    )}
-                                  </div>
-                                  <p className="text-xs text-gray-500 mt-1">{t("company.form.logo_help", { defaultValue: "Support PNG, JPG, GIF under 2MB." })}</p>
-                                </div>
-                              </FormItem>
-                              {fieldError && <FormMessage className="text-xs" />}
-                            </div>
-                          );
-                        }}
+                        render={({ field, formState }) => (
+                          <ImageUploadField
+                            field={field}
+                            formState={formState}
+                            altText={t("company.form.logo_alt", { defaultValue: "Company Logo" })}
+                            label={t("company.form.logo_label", { defaultValue: "Company Logo" })}
+                            helpText={t("company.form.logo_help", { defaultValue: "Support PNG, JPG, GIF under 2MB." })}
+                            fallback={userPlaceholder}
+                          />
+                        )}
                       />
                     </div>
 
@@ -587,54 +705,16 @@ const AddCompanyForm: React.FC = () => {
                       <FormField
                         control={form.control}
                         name="favicon"
-                        render={({ field, formState }) => {
-                          const [filePreview, setFilePreview] = React.useState<string | null>(null);
-                          const isFile = field.value instanceof File;
-                          const fieldError = formState.errors[field.name];
-                          React.useEffect(() => {
-                            if (isFile) {
-                              const url = URL.createObjectURL(field.value);
-                              setFilePreview(url);
-                              return () => URL.revokeObjectURL(url);
-                            } else {
-                              setFilePreview(null);
-                            }
-                          }, [field.value, isFile]);
-                          const imageSrc = filePreview || field.value || userPlaceholder;
-                          return (
-                            <div>
-                              <FormItem className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
-                                  <img src={imageSrc} alt={t("company.form.favicon_alt", { defaultValue: "Company Favicon" })} className="object-cover w-full h-full" />
-                                </div>
-                                <div className="flex flex-col w-full">
-                                  <FormLabel className="text-sm font-medium text-gray-800">{t("company.form.favicon_label", { defaultValue: "Company Favicon" })}</FormLabel>
-                                  <div className="flex items-center gap-2 mt-1 w-full">
-                                    <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
-                                      <Upload className="h-4 w-4" />
-                                      {t("common.upload", { defaultValue: "Upload" })}
-                                      <input type="file" accept="image/*" onChange={(e) => field.onChange(e.target.files?.[0])} className="hidden" />
-                                    </label>
-                                    {field.value && (
-                                      <TooltipProvider>
-                                        <Tooltip>
-                                          <TooltipTrigger asChild>
-                                            <button type="button" onClick={() => field.onChange(null)} className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition">
-                                              <Trash2 className="h-4 w-4" />
-                                            </button>
-                                          </TooltipTrigger>
-                                          <TooltipContent><p>Remove</p></TooltipContent>
-                                        </Tooltip>
-                                      </TooltipProvider>
-                                    )}
-                                  </div>
-                                  <p className="text-xs text-gray-500 mt-1">{t("company.form.favicon_help", { defaultValue: "Support PNG, JPG, GIF under 512KB." })}</p>
-                                </div>
-                              </FormItem>
-                              {fieldError && <FormMessage className="text-xs" />}
-                            </div>
-                          );
-                        }}
+                        render={({ field, formState }) => (
+                          <ImageUploadField
+                            field={field}
+                            formState={formState}
+                            altText={t("company.form.favicon_alt", { defaultValue: "Company Favicon" })}
+                            label={t("company.form.favicon_label", { defaultValue: "Company Favicon" })}
+                            helpText={t("company.form.favicon_help", { defaultValue: "Support PNG, JPG, GIF under 512KB." })}
+                            fallback={userPlaceholder}
+                          />
+                        )}
                       />
                     </div>
 
@@ -770,51 +850,18 @@ const AddCompanyForm: React.FC = () => {
                               <FormLabel className="gap-1">{t("company.form.fields.phone.label", { defaultValue: "Phone Number" })} <span className="text-red-500">*</span></FormLabel>
                               <FormControl>
                                 <div className="flex flex-col gap-1 w-full relative">
-                                  <PhoneInput
-                                    country={phoneIso}
-                                    enableSearch
-                                    inputProps={{
-                                      name: field.name,
-                                      required: true,
-                                      placeholder: t("company.form.fields.phone.placeholder", { defaultValue: "Enter Phone Number" }),
-                                      autoFocus: false,
-                                    }}
-                                    inputClass={`w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none ${validatorErrors.phone ? "!border-red-500" : ""}`}
-                                    containerClass={`w-full ${validatorErrors.phone ? "border-red-500 ring-1 ring-red-500 rounded-md" : ""}`}
-                                    value={field.value}
-                                    onChange={(phone, data: any) => {
-                                      const isoCode = data?.countryCode || ""
-                                      const dialCode = data?.dialCode || ""
-
-                                      if (lastCountry.current && lastCountry.current !== isoCode) {
-                                        clearError('phone')
-                                      }
-                                      lastCountry.current = isoCode
-
-                                      let newPhone = phone;
-                                      if (isoCode) {
-                                        const rules = countryPhoneRules[isoCode.toUpperCase()];
-                                        if (rules) {
-                                          const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
-                                          const dialCodeLen = dialCode ? dialCode.length : 0;
-                                          if (phone.length > dialCodeLen + maxDigits) {
-                                            newPhone = phone.substring(0, dialCodeLen + maxDigits);
-                                          }
-                                        }
-                                      }
-
-                                      if (newPhone !== phone) {
-                                        field.onChange(phone)
-                                        setTimeout(() => field.onChange(newPhone), 0)
-                                      } else {
-                                        field.onChange(newPhone)
-                                      }
-                                      setPhoneIso(isoCode)
-                                      setPhoneCountryCode(dialCode)
-                                    }}
-                                    onBlur={() => {
-                                      handleChange('phone', field.value, t("company.form.fields.phone.label", { defaultValue: "Phone Number" }))
-                                    }}
+                                  <CompanyPhoneInput
+                                    field={field}
+                                    phoneIso={phoneIso}
+                                    setPhoneIso={setPhoneIso}
+                                    phoneCountryCode={phoneCountryCode}
+                                    setPhoneCountryCode={setPhoneCountryCode}
+                                    lastCountry={lastCountry}
+                                    validatorError={validatorErrors.phone}
+                                    clearError={clearError}
+                                    handleChange={handleChange}
+                                    phonePlaceholder={t("company.form.fields.phone.placeholder", { defaultValue: "Enter Phone Number" })}
+                                    phoneLabel={t("company.form.fields.phone.label", { defaultValue: "Phone Number" })}
                                   />
                                   {validatorErrors.phone && (
                                     <p className="text-destructive text-xs mt-1">
@@ -978,8 +1025,9 @@ const AddCompanyForm: React.FC = () => {
                   </div>
                 )*/}
                 </div>
-              </form>
-            </Form>
+                </form>
+              </Form>
+            </PhoneCountrySyncProvider>
           </>
         )}
       </Main>
