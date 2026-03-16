@@ -20,6 +20,7 @@ class TagResource extends JsonResource
         return [
             "id" => $this->id,
             "name" => $translate ? DynamicTranslator::auto_translate($this->name, $lang) : $this->name,
+            'created_by' => $this->created_by,
         ];
     }
 }

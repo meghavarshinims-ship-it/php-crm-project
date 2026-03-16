@@ -1065,7 +1065,9 @@ function generateICS(array $data)
     $ics .= "DTEND;TZID=$timezone:" . $dtEnd->format('Ymd\THis') . "\r\n";
     $ics .= "SUMMARY:" . addcslashes($title, ",;") . "\r\n";
     $ics .= "DESCRIPTION:" . addcslashes($description, ",;") . "\r\n";
+     if (!empty($location)) {
     $ics .= "LOCATION:" . addcslashes($location, ",;") . "\r\n";
+    }
 
     // Add reminder (VALARM)
     $ics .= "BEGIN:VALARM\r\n";
