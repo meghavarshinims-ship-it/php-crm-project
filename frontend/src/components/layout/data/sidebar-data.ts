@@ -183,7 +183,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
            {
             title: t("menu.archestimely"),
-            url: `https://skad.archestimely.com/loginCrm?token=${encrptedEmail}`,
+            url: `https://demo.archestimely.com/loginCrm?token=${encrptedEmail}`,
             icon: AttendanceIcon,
             permission: 'media_storage.view',
           },
