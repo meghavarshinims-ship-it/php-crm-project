@@ -109,7 +109,7 @@ export const FolderCard = ({
         className="relative w-full h-36 cursor-pointer rounded-xl border border-purple-100/50 
                    bg-gradient-to-br from-purple-50/50 via-blue-50/30 to-indigo-50/40
                    flex items-center justify-center hover:shadow-lg hover:scale-[1.02] 
-                   transition-all duration-300 ease-out group"
+                   transition-all duration-300 ease-out group h-[120px]"
         onClick={() =>
           navigate({
             to: `/${identifier}/media-storage/${storage}/${folder.id}`,
@@ -184,7 +184,7 @@ export const FolderCard = ({
 
       {/* Title + Info BELOW card */}
       <div className="mt-3 pl-1 w-full">
-        <p className="text-[14px] lg:text-[15px] xl:text-[16px] font-medium text-gray-700 truncate">{folder.name}</p>
+        <p className="text-[14px] lg:text-[15px] xl:text-[15px] 2xl:text-[16px] font-medium text-gray-700 truncate">{folder.name}</p>
 
       </div>
 
