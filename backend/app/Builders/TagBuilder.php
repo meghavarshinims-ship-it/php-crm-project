@@ -39,13 +39,15 @@ class TagBuilder extends Builder
     {
         $filters = collect($filters);
 
+        // Logged-in user tags first
+        $this->orderByRaw("CASE WHEN created_by = ? THEN 0 ELSE 1 END", [auth()->id()]);
+
         if ($filters->has('name')) {
             $this->whereName($filters->get('name'));
         }
-           if ($filters->has('sort_by') && $filters->get('sort_by')) {
-            
-            $this->orderByLatestWithName($filters->get('sort_by','asc'));
-        }
+
+        // Use existing sorting method
+        $this->orderByLatestWithName($filters->get('sort_by', 'asc'));
 
         return $this;
     }
