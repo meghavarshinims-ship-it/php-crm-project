@@ -147,7 +147,7 @@ export const FileCard = ({
               alt={file.name}
               referrerPolicy="no-referrer"
               onError={() => setError(true)}
-              className={`${isValidImage ? 'h-full w-full object-cover' : 'w-15 object-cover'
+              className={`${isValidImage ? 'h-full w-full object-cover' : 'w-[48px] h-auto object-contain'
                 }`}
             />
           )}
@@ -162,14 +162,14 @@ export const FileCard = ({
         <div className="p-3.5 bg-gradient-to-br from-gray-50 to-blue-50/30">
           <div className="flex flex-col xl:flex-row items-start justify-between w-full">
             <div className="min-w-0 flex-1 w-full">
-              <p className="truncate text-[14px] lg:text-[15px] xl:text-[16px] font-medium text-gray-700">
+              <p className="truncate text-[14px] lg:text-[15px] xl:text-[15px] 2xl:text-[16px] font-medium text-gray-700">
                 {file.name}
               </p>
-              <p className="text-xs xl:text-sm text-gray-500">
+              <p className="text-xs xl:text-xs 2xl:text-sm text-gray-500">
                 {file.format} • {file.size}
               </p>
             </div>
-            <span className="ml-2 rounded-xl bg-white/80 backdrop-blur-sm px-3 py-2 text-xs font-medium text-[#374151] shadow-sm hidden xl:block">
+            <span className="ml-2 rounded-xl bg-white/80 backdrop-blur-sm px-2.5 py-1.5 text-[10px] 2xl:text-xs font-medium text-[#374151] shadow-sm hidden xl:block">
               {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? t(`common.fileTypes.${file.type}`) : t('common.folder')}
             </span>
           </div>
@@ -310,7 +310,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <FileImage className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
+            <FileImage className="h-16 w-15 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -319,7 +319,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <Video className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
+            <Video className="h-16 w-15 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -328,7 +328,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <File className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
+            <File className="h-16 w-15 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -337,7 +337,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <FileAudio className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
+            <FileAudio className="h-16 w-15 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
