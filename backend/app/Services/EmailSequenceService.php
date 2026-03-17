@@ -23,6 +23,7 @@ use App\Http\Resources\TagResource;
 
 
 use Exception;
+
 class EmailSequenceService
 {
 
@@ -31,13 +32,16 @@ class EmailSequenceService
     {
         try {
             $contact = $this->getEmployeeDatas($model_type, $model_id);
-            $user = auth()->user();
-            if (!$user || $contact->dnd_mail == 1) {
+            $tenantDb = \Illuminate\Support\Facades\DB::connection('tenant')->getDatabaseName();
+
+            if (($contact->dnd_mail == 1 && $contact->dnd_sms == 1 && $contact->dnd_whatsapp == 1) || (!auth()->check() && empty($tenantDb))) {
+                Log::info('Email sequence skipped for ' . $model_type . ' ' . $model_id . ' due to DND mail or no tenant database');
                 return;
-            }           
+            }
             $this->emailsequencesscheduled($model, $model_type, $model_id);
             $this->sendEmail($model, $model_type, $model_id);
         } catch (\Exception $e) {
+            Log::error('Error triggering welcome emails: ' . $e->getMessage());
         }
     }
     private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
@@ -63,7 +67,7 @@ class EmailSequenceService
             if (in_array($model, ['Birthday Reminder'])) {
                 $this->scheduleEmailStepReverse($seq->id, $schedule->id, $seq, $baseDate);
             } else {
-                $this->scheduleEmailStep($seq->id, $schedule->id, $seq,$model, $model_type, $model_id);
+                $this->scheduleEmailStep($seq->id, $schedule->id, $seq, $model, $model_type, $model_id);
             }
 
             $this->updateSequences($seq->id);
@@ -72,12 +76,12 @@ class EmailSequenceService
             $this->taskReminderEmailSequnce('Task Reminder', $model_type, $model_id);
         }
     }
-    private function scheduleEmailStep($seq_id, $schedule_id, $seq,$model, $model_type, $model_id)
+    private function scheduleEmailStep($seq_id, $schedule_id, $seq, $model, $model_type, $model_id)
     {
         $sequence_steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
             ->with([
-                'tags'               
+                'tags'
             ])
             ->orderByRaw('step_order ASC')
             ->orderByRaw("FIELD(wait_for, 'Minutes', 'Hours', 'Days')")
@@ -92,7 +96,7 @@ class EmailSequenceService
         $send_at = Carbon::now('UTC');
         foreach ($sequence_steps as $stp) {
             // Check if step has tags and if contact matches
-            if ($model =='Contact Created' && $stp->tags->isNotEmpty()) {
+            if ($model == 'Contact Created' && $stp->tags->isNotEmpty()) {
                 $stepTagIds = $stp->tags->pluck('id')->toArray();
                 if (empty(array_intersect($stepTagIds, $contactTagIds))) {
                     continue;
@@ -156,9 +160,29 @@ class EmailSequenceService
     }
     private function sendEmail($model, $model_type, $model_id)
     {
-        $user = auth()->user();
-        $Company = User::where('email', $user->work_email)->first();
-        $companydata = (object)['company_name' => $Company->company->name, 'email' => $Company->company->email, 'year' => date('Y')];
+        if (auth()->check()) {
+            $user = auth()->user();
+            $Company = User::where('email', $user->work_email)->first();
+            $companydata = (object)[
+                'company_name' => $Company->company->name ?? 'CRM',
+                'email' => $Company->company->email ?? 'noreply@crm.com',
+                'year' => date('Y')
+            ];
+        } else {
+            $tenantDb = \Illuminate\Support\Facades\DB::connection('tenant')->getDatabaseName();
+            $companyRecord = \App\Models\Company::where('database_name', $tenantDb)->first();
+            if ($companyRecord) {
+                $companydata = (object)[
+                    'company_name' => $companyRecord->name,
+                    'email' => $companyRecord->email,
+                    'year' => date('Y')
+                ];
+            }
+        }
+        // dd($companydata);
+        if (empty($companydata)) {
+            return false;
+        }
 
         $now = Carbon::now('UTC');
         $cutoffTime = $now->copy()->addMinutes(2);
@@ -180,17 +204,36 @@ class EmailSequenceService
             ->get();
         $employee = $this->getEmployeeData($model, $model_type, $model_id);
         if (!$employee || !$employee->email) {
+            foreach ($scheduledItems as $data) {
+                $step = $data->steps
+                    ->where('email_sent', false)
+                    ->where('step_order', 1)
+                    ->first();
+                if ($step) {
+                    $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                }
+                $data->unsetRelation('steps');
+                $data->load('steps');
+                $totalSteps = $data->steps->count();
+                $completedSteps = $data->steps->where('email_sent', true)->count();
+                $percentage = $totalSteps > 0 ? ($completedSteps / $totalSteps) * 100 : 0;
+                $updateData = ['persentage_of_come' => $percentage];
+                $updateData['status'] = 'closed';
+                $updateData['updated_at'] = Carbon::now('UTC');
+                $data->update($updateData);
+                $this->updateSequences($data->sequences_id);
+            }
             return;
         }
         foreach ($scheduledItems as $data) {
             $step = $data->steps
-                ->where('sequenceStep.email_sent', false)
-                ->where('sequenceStep.step_order', 1)
+                ->where('email_sent', false)
+                ->where('step_order', 1)
                 ->first();
             if (!$step || !$step->sequenceStep) {
                 continue;
             }
-            
+
 
             // --- Sent Limit Check ---
             if ($this->isDailyLimitReached($data, $step)) {
@@ -201,33 +244,66 @@ class EmailSequenceService
             }
 
             if ($step->sequenceStep->template) {
-                $sequenceStep = $step->sequenceStep;
-                $template = $sequenceStep->template;
+                if ($employee->dnd_mail == 0 && $employee->record_status == 1) {
+                    $sequenceStep = $step->sequenceStep;
+                    $template = $sequenceStep->template;
 
-                $emailData = (object)[
-                    'subject' => $template->subject,
-                    'content' => $template->html_content,
-                    'from_email' => $sequenceStep->from_email,
-                    'from_name' => $sequenceStep->from_name,
-                    'cc_email' => $sequenceStep->cc,
-                    'bcc_email' => $sequenceStep->bcc,
-                ];
-                $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
-                $this->sendEmailToEmployee($companydata, $emailData, $employee);
-                
-                // Log the email send event
-                $this->createAuditLog($employee, 'automation email', [], [
-                    'sequence_step_id' => $step->id,
-                    'template_id' => $template->id,
-                    'sent_at' => now(),
-                ],$step->created_by);
-            } elseif ($step->sequenceStep->whatsappTemplate) {
-                $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
-                $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone,$employee->user_type);
-                if ($whatsapplog->status == 'sent') {
-                    $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                    $emailData = (object)[
+                        'subject' => $template->subject,
+                        'content' => $template->html_content,
+                        'from_email' => $sequenceStep->from_email,
+                        'from_name' => $sequenceStep->from_name,
+                        'cc_email' => $sequenceStep->cc,
+                        'bcc_email' => $sequenceStep->bcc,
+                    ];
+                    // dd($emailData);
+                    try {
+                        $this->sendEmailToEmployee($companydata, $emailData, $employee);
+                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+
+                        // Log the email send event
+                        $this->createAuditLog($employee, 'automation email', [], [
+                            'sequence_step_id' => $step->id,
+                            'template_id' => $template->id,
+                            'sent_at' => now(),
+                        ], $step->created_by);
+                        Log::info('Cron sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                    } catch (\Exception $e) {
+                        Log::error('SendEmailToEmployee Error: ' . $e->getMessage());
+                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                    }
                 } else {
-                    $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                    $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
+                }
+            } elseif ($step->sequenceStep->whatsappTemplate) {
+                if ($employee->dnd_whatsapp == 0 && $employee->record_status == 1) {
+                    $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
+                    $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone, $employee->user_type);
+                    if ($whatsapplog && $whatsapplog->status == 'sent') {
+                        Log::info('Cron sequence whatsapp sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                    } else {
+                        Log::error('Cron sequence whatsapp sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                    }
+                } else {
+                    Log::error('Cron sequence whatsapp sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                    $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
+                }
+            } elseif ($step->sequenceStep->content) {
+                if ($employee->dnd_sms == 0 && $employee->record_status == 1) {
+                    $content = $step->sequenceStep->content;
+                    $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type);
+                    if ($smslog && $smslog->status == 'sent') {
+                        Log::info('Cron sequence sms sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                    } else {
+                        Log::error('Cron sequence sms sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                    }
+                } else {
+                    Log::error('Cron sequence sms sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                    $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
                 }
             }
             $data->unsetRelation('steps');
@@ -295,7 +371,7 @@ class EmailSequenceService
                 $q->where('email_sent', false)
                     ->where('record_status', 1)
                     ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
-                    ->orderBy('id', 'asc') 
+                    ->orderBy('id', 'asc')
                     ->with([
                         'sequenceStep.sequence',  // load the parent sequence
                         'sequenceStep.template',   // load the template
@@ -304,23 +380,38 @@ class EmailSequenceService
             }
         ])
             ->where('status', 'opened')
+            ->whereHas('sequence', function ($query) {
+                $query->where('publish_at', 1)->where('record_status', 1);
+            })
             ->whereHas('steps', function ($query) use ($now) {
                 $query->where('email_sent', false)
                     ->where('record_status', 1)
-                    ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
-                    ->whereHas('sequenceStep.sequence', function ($q) {
-                        $q->where('publish_at', 1)->where('record_status', 1);
-                    });
+                    ->where('execution_datetime', '<=', $now->copy()->addMinutes(5));
             })
             ->get();
         foreach ($scheduledItems as $data) {
             $pendingSteps = $data->steps
-                ->where('steps.email_sent', false);
+                ->where('email_sent', false)
+                ->where('record_status', 1);
             if ($pendingSteps->isEmpty()) {
                 continue;
             }
             $employee = $this->getEmployeeData($data->trigger_for, $data->module_type, $data->module_id);
             if (!$employee || !$employee->email) {
+                foreach ($pendingSteps as $step) {
+                    $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                }
+                $data->unsetRelation('steps');
+                $data->load('steps');
+                $totalSteps = $data->steps->count();
+                $completedSteps = $data->steps->where('email_sent', true)->count();
+                $percentage = $totalSteps > 0 ? ($completedSteps / $totalSteps) * 100 : 0;
+                $updateData = ['persentage_of_come' => $percentage];
+                $updateData['status'] = 'closed';
+                $updateData['updated_at'] = Carbon::now('UTC');
+                $data->update($updateData);
+                $this->updateSequences($data->sequences_id);
+                Log::info('Email Sequence Service: No employee found for sequence ' . $data->sequences_id . ' and step ' . $step->id . ' and employee ' . $data->module_id);
                 continue;
             }
             foreach ($pendingSteps as $step) {
@@ -348,24 +439,52 @@ class EmailSequenceService
                         'bcc_email'  => $sequenceStep->bcc,
                     ];
                     if ($employee->dnd_mail == 0 && $employee->record_status == 1) {
-                        $this->sendEmailToEmployee($companydata, $emailData, $employee);
-                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
-                        
-                        // Log the cron-triggered send
-                        $this->createAuditLog($employee, 'automation email', [], [
-                            'step_id' => $step->id,
-                            'cron_run_at' => now(),
-                        ],$step->created_by);
+                        try {
+                            $this->sendEmailToEmployee($companydata, $emailData, $employee);
+                            $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+
+                            // Log the cron-triggered send
+                            $this->createAuditLog($employee, 'automation email', [], [
+                                'step_id' => $step->id,
+                                'cron_run_at' => now(),
+                            ], $step->created_by);
+                            Log::info('Cron sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        } catch (\Exception $e) {
+                            Log::error('SendEmailToEmployee Error: ' . $e->getMessage());
+                            $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        }
                     } else {
-                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
                     }
                 } elseif ($step->sequenceStep->whatsappTemplate) {
-                    $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
-                    $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone,$employee->user_type);
-                    if ($whatsapplog->status == 'sent') {
-                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                    if ($employee->dnd_whatsapp == 0 && $employee->record_status == 1) {
+                        $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
+                        $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone, $employee->user_type);
+                        if ($whatsapplog && $whatsapplog->status == 'sent') {
+                            Log::info('Cron sequence whatsapp sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                            $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                        } else {
+                            Log::error('Cron sequence whatsapp sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                            $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        }
                     } else {
-                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        Log::error('Cron sequence whatsapp sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
+                    }
+                } elseif ($step->sequenceStep->content) {
+                    if ($employee->dnd_sms == 0 && $employee->record_status == 1) {
+                        $content = $step->sequenceStep->content;
+                        $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type);
+                        if ($smslog && $smslog->status == 'sent') {
+                            Log::info('Cron sequence sms sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                            $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                        } else {
+                            Log::error('Cron sequence sms sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                            $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        }
+                    } else {
+                        Log::error('Cron sequence sms sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
                     }
                 }
             }
@@ -398,7 +517,7 @@ class EmailSequenceService
         $sentToday = EmailSequencesScheduledStep::where('sequences_steps_id', $step->sequenceStep->id)
             ->where('email_sent', 1)
             ->whereDate('updated_at', Carbon::today('UTC'))
-            ->count();  
+            ->count();
 
         return $sentToday >= $limit;
     }
@@ -419,6 +538,8 @@ class EmailSequenceService
                 'instagram_url'  => $contact->instagram_url,
                 'linkedin_url'   => $contact->linkedin_url,
                 'dnd_mail'    => $contact->dnd_mail,
+                'dnd_sms'     => $contact->dnd_sms ?? 0,
+                'dnd_whatsapp' => $contact->dnd_whatsapp ?? 0,
                 'record_status'   => $contact->record_status,
                 'toemail_sequence'   => $contact->toemail_sequence,
                 'ccemail_sequence'   => $contact->ccemail_sequence,
@@ -468,9 +589,9 @@ class EmailSequenceService
 
     public function formatSequenceSteps(EmailSequence $sequence)
     {
-        
+
         $sequence->load(['sequencesstep.tags', 'sequencesstep.whatsappTemplate']);
-        
+
         $formattedSteps = $sequence->sequencesstep
             ->sortBy('step_order')
             ->map(function ($step) {
@@ -496,11 +617,12 @@ class EmailSequenceService
                     'template' => $step->template,
                     'whatsapp_template_id' => $step->whatsapp_template_id,
                     'sent_limit' => $step->sent_limit,
+                    'content' => $step->content,
                     'tags' => TagResource::collection($step->tags),
                 ];
             })
             ->values();
-            // dd($formattedSteps);
+        // dd($formattedSteps);
         $treeData = [
             'id' => $sequence->id,
             'name' => $sequence->name ?? 'Default Trigger',
@@ -539,15 +661,14 @@ class EmailSequenceService
                     if ($module_type == 'Contact Updated' || $module_type == 'Add Contact Tag') {
                         $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
                         $contact->to_phone = $contact->owner->mobile_no ?? null;
-                        $contact->type='owner';
+                        $contact->type = 'owner';
                     } else {
                         $contact->toemail_sequence = $contact->email;
                         $contact->to_phone = $contact->phone_no ?? null;
-                        $contact->type='contact';
+                        $contact->type = 'contact';
                     }
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
-                    
                 }
                 break;
 
@@ -562,7 +683,7 @@ class EmailSequenceService
                     $contact->bccemail_sequence = '';
                     $contact->to_phone = $contact->owner->mobile_no ?? null;
                     $contact->note = $note;
-                    $contact->type='owner';
+                    $contact->type = 'owner';
                 }
                 break;
 
@@ -577,7 +698,7 @@ class EmailSequenceService
                     $contact->to_phone = $contact->owner->mobile_no ?? null;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
-                    $contact->type='owner';
+                    $contact->type = 'owner';
                 }
 
                 break;
@@ -593,7 +714,7 @@ class EmailSequenceService
                     $contact->ccemail_sequence = $appointment->calendar->teamMember->work_email ?? '';
                     $contact->to_phone = $contact->phone_no ?? null;
                     $contact->bccemail_sequence = '';
-                    $contact->type='contact';
+                    $contact->type = 'contact';
                 }
 
                 break;
@@ -611,7 +732,7 @@ class EmailSequenceService
                     $contact->to_phone = $contact->owner->mobile_no ?? null;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
-                    $contact->type='owner';
+                    $contact->type = 'owner';
                 }
                 break;
 
@@ -1080,7 +1201,7 @@ class EmailSequenceService
     public function whatappmessagesent($contactId, $templateId, $contactno, $userType)
     {
         $contact = Contact::findOrFail($contactId);
-        
+
         if (!$contactno) {
             return;
         }
@@ -1091,46 +1212,58 @@ class EmailSequenceService
             ['language_code' => 'en_US']
         );
     }
-   private function createAuditLog($auditable, $event, $oldValues = [], $newValues = [],$userId = null)
-{
-    try {
-        $auditData = [
-            'auditable_type' => 'App\Models\Tenant\Contact',
-            'auditable_id'   => $auditable->contact_id,
-            'event'          => $event,
+    public function sentsms($contactId, $message, $contactno, $userType)
+    {
+        $contact = Contact::findOrFail($contactId);
 
-            'user_type'      => 'App\Models\Tenant\Employee',
-            'user_id'        => $userId,
-            'contact_id'     => $auditable->contact_id,
-
-            'old_values'     => $oldValues,
-            'new_values'     => $newValues,
-
-            'url'            => app()->runningInConsole()
-                                ? 'email-sequence-service'
-                                : request()->fullUrl(),
-
-            'ip_address'     => app()->runningInConsole()
-                                ? '127.0.0.1'
-                                : request()->ip(),
-
-            'user_agent'     => app()->runningInConsole()
-                                ? 'Email Sequence Service'
-                                : request()->userAgent(),
-
-            'tags'           => 'email-sequence',
-        ];
-
-        Log::info('Creating audit log', $auditData);
-
-        Audit::create($auditData);
-
-    } catch (\Exception $e) {
-        Log::error('Failed to create audit log', [
-            'error' => $e->getMessage(),
-            'auditable_id' => $auditable->id ?? null
-        ]);
+        if (!$contactno) {
+            return;
+        }
+        return app(\App\Services\MessageService::class)->send(
+            $contact,
+            \App\Models\Tenant\MessageLog::TYPE_SMS,
+            $contactno,
+            $message
+        );
     }
-}
+    private function createAuditLog($auditable, $event, $oldValues = [], $newValues = [], $userId = null)
+    {
+        try {
+            $auditData = [
+                'auditable_type' => 'App\Models\Tenant\Contact',
+                'auditable_id'   => $auditable->contact_id,
+                'event'          => $event,
 
+                'user_type'      => 'App\Models\Tenant\Employee',
+                'user_id'        => $userId,
+                'contact_id'     => $auditable->contact_id,
+
+                'old_values'     => $oldValues,
+                'new_values'     => $newValues,
+
+                'url'            => app()->runningInConsole()
+                    ? 'email-sequence-service'
+                    : request()->fullUrl(),
+
+                'ip_address'     => app()->runningInConsole()
+                    ? '127.0.0.1'
+                    : request()->ip(),
+
+                'user_agent'     => app()->runningInConsole()
+                    ? 'Email Sequence Service'
+                    : request()->userAgent(),
+
+                'tags'           => 'email-sequence',
+            ];
+
+            Log::info('Creating audit log', $auditData);
+
+            Audit::create($auditData);
+        } catch (\Exception $e) {
+            Log::error('Failed to create audit log', [
+                'error' => $e->getMessage(),
+                'auditable_id' => $auditable->id ?? null
+            ]);
+        }
+    }
 }
