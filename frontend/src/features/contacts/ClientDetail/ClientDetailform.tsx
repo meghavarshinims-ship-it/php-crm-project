@@ -58,6 +58,7 @@ import { useEmployeeFormValidator } from '@/features/employees/add/validators';
 import { getUserLocation } from '@/api/Employee';
 import { useRef } from 'react';
 import { EmptyCardState } from '../components/EmptyCard/EmptyState';
+import { PhoneCountrySyncProvider } from '@/components/phone/PhoneCountrySync';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -1298,8 +1299,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
             {/* Form Content */}
             <div className="w-full flex-1 overflow-y-auto px-2 sm:px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                <Form {...form}>
-                    <div className="space-y-4">
+                <PhoneCountrySyncProvider initialIsoCode={defaultCountry} initialDialCode={phoneCountryCodeMobile}>
+                    <Form {...form}>
+                        <div className="space-y-4">
                         {/* Render Dynamic Fields Grouped by Folders */}
                         {Object.entries(
                             customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
@@ -1416,7 +1418,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             )}
                         </Button>
                     </div>
-                </Form>
+                    </Form>
+                </PhoneCountrySyncProvider>
             </div>
         </div>
     );

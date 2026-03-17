@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from "react-i18next";
 import { FormField, FormControl, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,8 @@ import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
 import { Label } from '@radix-ui/react-label';
 import { countryPhoneRules } from '@/features/employees/add/phoneRules';
+import { useController } from 'react-hook-form';
+import { usePhoneCountrySyncField } from '@/components/phone/PhoneCountrySync';
 
 export const FormInput: React.FC<FormInputProps> = ({
     control,
@@ -118,98 +120,113 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     clearError,
     defaultCountry = 'in'
 }) => {
+    const localDialCodeRef = useRef<string>("");
+    const localIsoRef = useRef<string>("");
+
+    const { field } = useController({ control, name });
+    const value = typeof field.value === "string" ? field.value : "";
+
+    const syncField = usePhoneCountrySyncField({
+        value,
+        getLocalDialCode: () => localDialCodeRef.current,
+        getLocalIsoCode: () => localIsoRef.current,
+        setLocalCountry: ({ dialCode, isoCode }) => {
+            if (typeof dialCode === "string") localDialCodeRef.current = dialCode;
+            if (typeof isoCode === "string") localIsoRef.current = isoCode;
+            if (dialCode) onCountryCodeChange?.(dialCode);
+            if (isoCode) onIsoChange?.(isoCode);
+        },
+        setValue: (nextValue) => field.onChange(nextValue),
+        defaultCountry,
+    });
+
     return (
-        <FormField
-            control={control}
-            name={name}
-            render={({ field }) => {
-                const { value, onChange } = field;
+        <FormItem>
+            <FormLabel>{label}</FormLabel>
+            <FormControl>
+                <div className="flex flex-col gap-1 w-full relative">
+                    <PhoneInput
+                        country={syncField.getSyncedCountryProp() ?? defaultCountry}
+                        enableSearch
+                        inputProps={{
+                            name,
+                            placeholder,
+                            autoFocus: false,
+                        }}
+                        inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${validatorError ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                        containerClass={`w-full`}
+                        value={value}
+                        onChange={(phoneStr, data) => {
+                            const dialCode = (data as any)?.dialCode ? String((data as any).dialCode) : "";
+                            const isoCode = (data as any)?.countryCode ? String((data as any).countryCode).toLowerCase() : "";
+                            if (dialCode) localDialCodeRef.current = dialCode;
+                            if (isoCode) localIsoRef.current = isoCode;
 
-                return (
-                    <FormItem>
-                        <FormLabel>{label}</FormLabel>
-                        <FormControl>
-                            <div className="flex flex-col gap-1 w-full relative">
-                                <PhoneInput
-                                    country={defaultCountry}
-                                    enableSearch
-                                    inputProps={{
-                                        name,
-                                        placeholder,
-                                        autoFocus: false,
-                                    }}
-                                    inputClass={`flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${validatorError ? 'ring-1 ring-destructive border-red-500 focus-visible:ring-red-500/30 focus-within:ring-4' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
-                                    // inputClass={`w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none`}
-                                    containerClass={`w-full`}
-                                    value={typeof value === "string" ? value : ""}
-                                    onChange={(phoneStr, data) => {
-                                        const dialCode = (data as any)?.dialCode || "";
-                                        const isoCode = (data as any)?.countryCode || "";
+                            if (lastCountry && lastCountry !== isoCode) {
+                                if (clearError && validatorKey) {
+                                    clearError(validatorKey);
+                                }
+                            }
+                            if (setLastCountry) {
+                                setLastCountry(isoCode);
+                            }
 
-                                        if (lastCountry && lastCountry !== isoCode) {
-                                            if (clearError && validatorKey) {
-                                                clearError(validatorKey);
-                                            }
-                                        }
-                                        if (setLastCountry) {
-                                            setLastCountry(isoCode);
-                                        }
+                            let newPhone = phoneStr;
+                            if (isoCode) {
+                                const rules = countryPhoneRules[isoCode.toUpperCase()];
+                                if (rules) {
+                                    const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
+                                    const maxLen = dialCode.length + maxDigits;
+                                    if (phoneStr.length > maxLen) {
+                                        newPhone = phoneStr.substring(0, maxLen);
+                                    }
+                                }
+                            }
 
-                                        let newPhone = phoneStr;
-                                        if (isoCode) {
-                                            const rules = countryPhoneRules[isoCode.toUpperCase()];
-                                            if (rules) {
-                                                const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
-                                                const maxLen = dialCode.length + maxDigits;
-                                                if (phoneStr.length > maxLen) {
-                                                    newPhone = phoneStr.substring(0, maxLen);
-                                                }
-                                            }
-                                        }
+                            if (newPhone !== phoneStr) {
+                                field.onChange(phoneStr);
+                                setTimeout(() => field.onChange(newPhone), 0);
+                            } else {
+                                field.onChange(newPhone);
+                            }
 
-                                        if (newPhone !== phoneStr) {
-                                            onChange(phoneStr);
-                                            setTimeout(() => onChange(newPhone), 0);
-                                        } else {
-                                            onChange(newPhone);
-                                        }
+                            if (dialCode || isoCode) {
+                                syncField.onCountryChange({ dialCode, isoCode });
+                            }
 
-                                        if (onChangeOverride) {
-                                            if (newPhone !== phoneStr) {
-                                                onChangeOverride(phoneStr);
-                                                setTimeout(() => onChangeOverride && onChangeOverride(newPhone), 0);
-                                            } else {
-                                                onChangeOverride(newPhone);
-                                            }
-                                        }
+                            if (onChangeOverride) {
+                                if (newPhone !== phoneStr) {
+                                    onChangeOverride(phoneStr);
+                                    setTimeout(() => onChangeOverride && onChangeOverride(newPhone), 0);
+                                } else {
+                                    onChangeOverride(newPhone);
+                                }
+                            }
 
-                                        if (onCountryCodeChange) {
-                                            if (newPhone === "") onCountryCodeChange("");
-                                            else onCountryCodeChange(dialCode);
-                                        }
-                                        if (onIsoChange) {
-                                            if (newPhone === "") onIsoChange("");
-                                            else onIsoChange(isoCode);
-                                        }
-                                    }}
-                                    onBlur={() => {
-                                        field.onBlur();
-                                        if (onBlurOverride) {
-                                            onBlurOverride(typeof value === "string" ? value : "");
-                                        }
-                                    }}
-                                />
-                                {validatorError && (
-                                    <p className="text-destructive text-xs mt-1">
-                                        {validatorError}
-                                    </p>
-                                )}
-                            </div>
-                        </FormControl>
-                    </FormItem>
-                );
-            }}
-        />
+                            if (onCountryCodeChange) {
+                                if (newPhone === "") onCountryCodeChange("");
+                                else onCountryCodeChange(dialCode);
+                            }
+                            if (onIsoChange) {
+                                if (newPhone === "") onIsoChange("");
+                                else onIsoChange(isoCode);
+                            }
+                        }}
+                        onBlur={() => {
+                            field.onBlur();
+                            if (onBlurOverride) {
+                                onBlurOverride(value);
+                            }
+                        }}
+                    />
+                    {validatorError && (
+                        <p className="text-destructive text-xs mt-1">
+                            {validatorError}
+                        </p>
+                    )}
+                </div>
+            </FormControl>
+        </FormItem>
     );
 };
 

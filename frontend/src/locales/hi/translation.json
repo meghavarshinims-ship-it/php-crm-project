@@ -1856,7 +1856,8 @@
       "sunday": "रविवार"
     },
     "email": "ईमेल",
-    "send_whatsapp": "व्हाट्सएप भेजें"
+    "send_whatsapp": "व्हाट्सएप भेजें",
+    "send_sms": "एसएमएस भेजें"
   },
   "invoice": {
     "title": "चालान",

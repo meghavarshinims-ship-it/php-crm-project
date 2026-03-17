@@ -251,7 +251,7 @@ export default function UserRole() {
       const response = await addRoles(i18n.language)
       if (response && Array.isArray(response.data)) setRoles(response.data)
     } catch {
-      toast.error(t('user_role.failed_to_load_roles'), {duration: 3000})
+      toast.error(t('user_role.failed_to_load_roles'), { duration: 3000 })
     } finally {
       setLoading(false)
     }
@@ -272,7 +272,7 @@ export default function UserRole() {
       const roles = await getSearchRoleValues(searchInput)
       setRoles(roles)
     } catch {
-      toast.error(t('user_role.search_failed'), {duration: 3000})
+      toast.error(t('user_role.search_failed'), { duration: 3000 })
     } finally {
       setLoading(false)
     }
@@ -423,7 +423,7 @@ export default function UserRole() {
       .filter((id) => id !== null)
 
     if (permissionsArray.length === 0) {
-      return toast.error(t('user_role.permission_validation'), {duration: 3000})
+      return toast.error(t('user_role.permission_validation'), { duration: 3000 })
     }
 
     const obj = { name: selectedRole, permissions: permissionsArray }
@@ -462,7 +462,7 @@ export default function UserRole() {
       setSelectedRole(role.name)
       setOpenDialog(true)
     } catch {
-      toast.error(t('user_role.failed_to_load_permissions'), {duration: 3000})
+      toast.error(t('user_role.failed_to_load_permissions'), { duration: 3000 })
     } finally {
       setLoading(false)
     }
@@ -571,7 +571,7 @@ export default function UserRole() {
                 }}
                 className="hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow sm:w-auto sm:px-4"
               >
-                <CirclePlus className="w-5 h-5" /> <span className="hidden sm:block">{t('common.add')}</span>  
+                <CirclePlus className="w-5 h-5" /> <span className="hidden sm:block">{t('common.add')}</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -597,8 +597,8 @@ export default function UserRole() {
           <Table>
             <TableHeader>
               <TableRow className='data-[state=selected]:bg-muted border-b group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5]'>
-                <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5]'>{t('user_role.user_role')}</TableHead>
-                <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5] text-right'>{t('user_role.action')}</TableHead>
+                <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5] text-black font-semibold'>{t('user_role.user_role')}</TableHead>
+                <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5] text-right text-black font-semibold'>{t('user_role.action')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -639,10 +639,10 @@ export default function UserRole() {
               ) : (
                 <TableRow className='data-[state=selected]:bg-muted border-b group h-[50px] transition-colors duration-150'>
                   <TableCell colSpan={2}>
-                      <EmptyCardState
-                        imageSrc={showEmptyIconUserRole}
-                        title={t('user_role.no_role_found')}
-                      />
+                    <EmptyCardState
+                      imageSrc={showEmptyIconUserRole}
+                      title={t('user_role.no_role_found')}
+                    />
                   </TableCell>
                 </TableRow>
               )}

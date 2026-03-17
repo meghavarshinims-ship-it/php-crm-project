@@ -231,7 +231,8 @@ export function getSidebarData(identifier: any): SidebarData {
           // },
           {
             title: t("menu.sites"),
-            url: `/${identifier}/Sites`,
+            url: `https://edificecms.com/`,
+            //url: `/${identifier}/Sites`,
             icon: SitesNewsidebarIcon,
             permission: 'sites.view',
           },

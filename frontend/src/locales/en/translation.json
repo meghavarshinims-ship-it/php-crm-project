@@ -2003,7 +2003,8 @@
       "sunday": "Sunday"
     },
     "email": "email",
-    "send_whatsapp": "Send Whatsapp"
+    "send_whatsapp": "Send Whatsapp",
+    "send_sms": "Send SMS"
   },
   "route_planner": {
     "search_placeholder": "Search contact, company...",

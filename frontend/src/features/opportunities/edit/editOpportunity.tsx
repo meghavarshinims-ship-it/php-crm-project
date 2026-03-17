@@ -52,7 +52,7 @@ import {
 } from '@/api/contact'
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
-import { PhoneInputField } from '@/features/opportunities/add/addOpportunity'
+import { PhoneInputFieldRHF as PhoneInputField } from '@/components/phone/PhoneInputFieldRHF'
 import { InputField } from '@/features/contacts/form/InputField'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import { CheckboxField } from '@/features/contacts/form/CheckboxField'
@@ -99,6 +99,7 @@ import CreationModel from '../common/CreationModel'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import { getTaskStatusClass } from '@/lib/task-badge-utils'
+import { PhoneCountrySyncProvider } from '@/components/phone/PhoneCountrySync'
 
 
 type Pipeline = {
@@ -3170,90 +3171,92 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   }
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Render dynamic fields grouped by folders */}
-        <div className="space-y-6">
-          {Object.values(groupedFields)?.reverse()?.map((folder, index) => {
-            // Filter if needed (logic from current editOpportunity)
-            const filteredFields = folder.fields.filter(field => {
-              const fieldIndustryTypes = field.fields?.industry_type || []
-              if (fieldIndustryTypes.length === 0) return true
-              return fieldIndustryTypes.includes(industryType)
-            })
-            if (filteredFields.length === 0) return null
+    <PhoneCountrySyncProvider initialIsoCode={defaultCountry} initialDialCode={phoneCountryCodeMobile}>
+      <FormProvider {...form}>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          {/* Render dynamic fields grouped by folders */}
+          <div className="space-y-6">
+            {Object.values(groupedFields)?.reverse()?.map((folder, index) => {
+              // Filter if needed (logic from current editOpportunity)
+              const filteredFields = folder.fields.filter(field => {
+                const fieldIndustryTypes = field.fields?.industry_type || []
+                if (fieldIndustryTypes.length === 0) return true
+                return fieldIndustryTypes.includes(industryType)
+              })
+              if (filteredFields.length === 0) return null
 
-            return (
-              <Card key={index} className="p-4 sm:p-6">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4">
-                    <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
-                      {folder.name}
-                    </h3>
-                    <Separator className="flex-1" />
+              return (
+                <Card key={index} className="p-4 sm:p-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-4">
+                      <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
+                        {folder.name}
+                      </h3>
+                      <Separator className="flex-1" />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 items-start">
+                      {filteredFields
+                        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                        .map((field) => renderDynamicField(field))}
+                    </div>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 items-start">
-                    {filteredFields
-                      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                      .map((field) => renderDynamicField(field))}
-                  </div>
-                </div>
-              </Card>
-            )
-          })}
-        </div>
+                </Card>
+              )
+            })}
+          </div>
 
-        {/* Attachments section */}
-        <div className='col-span-2'>
-          <Label className='mb-2 ml-2 translate-y-1 text-sm'>
-            {t("opportunity.edit_opportunity.add_attachment")}
-          </Label>
-          <Controller
-            control={control}
-            name='attachments'
-            render={({ field }) => (
-              <DocumentModel
-                field={field}
-                attachments={data?.attachments}
-                setFiles={setFiles}
-                setRemovedFileData={setRemovedFileData}
-                files={files}
-              />
-            )}
-          />
-        </div>
+          {/* Attachments section */}
+          <div className='col-span-2'>
+            <Label className='mb-2 ml-2 translate-y-1 text-sm'>
+              {t("opportunity.edit_opportunity.add_attachment")}
+            </Label>
+            <Controller
+              control={control}
+              name='attachments'
+              render={({ field }) => (
+                <DocumentModel
+                  field={field}
+                  attachments={data?.attachments}
+                  setFiles={setFiles}
+                  setRemovedFileData={setRemovedFileData}
+                  files={files}
+                />
+              )}
+            />
+          </div>
 
-        {/* Submit buttons */}
-        <div className='sticky bottom-0 z-20 bg-white flex flex-col sm:flex-row sm:items-center justify-end px-6 py-4 border-t gap-4'>
-          <Button
-            type='button'
-            variant='outline'
-            className='min-w-[100px]'
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              navigate({ to: `/${identifier}/opportunities/` })
-            }}
-          >
-            {t("common.cancel")}
-          </Button>
-          <Button
-            className='bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] min-w-[120px]'
-            type='submit'
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t("common.updating")}
-              </>
-            ) : (
-              t("common.update")
-            )}
-          </Button>
-        </div>
-      </form>
-    </FormProvider>
+          {/* Submit buttons */}
+          <div className='sticky bottom-0 z-20 bg-white flex flex-col sm:flex-row sm:items-center justify-end px-6 py-4 border-t gap-4'>
+            <Button
+              type='button'
+              variant='outline'
+              className='min-w-[100px]'
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                navigate({ to: `/${identifier}/opportunities/` })
+              }}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              className='bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] min-w-[120px]'
+              type='submit'
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t("common.updating")}
+                </>
+              ) : (
+                t("common.update")
+              )}
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
+    </PhoneCountrySyncProvider>
   )
 }
 
