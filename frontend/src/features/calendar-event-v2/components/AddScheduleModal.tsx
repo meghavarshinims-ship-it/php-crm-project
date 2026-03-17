@@ -87,6 +87,7 @@ interface AddScheduleModalProps {
   contactId?: string
   editData?: any
   isEditMode?: boolean
+  isCopyMode?: boolean
   appointmentId?: string
   appointmentSource?: string;
   inlineMode?: boolean;
@@ -155,6 +156,7 @@ export default function AddScheduleModal({
   contactId,
   editData,
   isEditMode = false,
+  isCopyMode = false,
   appointmentId,
   opportunityId,
   inlineMode = false,
@@ -734,8 +736,10 @@ export default function AddScheduleModal({
       zoom_account_id: (locationType === 'Online' && selectedPlatform === 'zoom') ? Number(selectedZoomAccountId) : null,
     };
 
+    const shouldUpdateExisting = isEditMode && Boolean(appointmentId) && !isCopyMode;
+
     try {
-      if (isEditMode && appointmentId) {
+      if (shouldUpdateExisting && appointmentId) {
         await axios.put(`/calendar-appointment/event/${appointmentId}`, payload)
         toast.success(t('calendar.update_appointment_success'), { duration: 3000 })
         queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] })
@@ -765,7 +769,7 @@ export default function AddScheduleModal({
       onReset?.()
     } catch (err) {
       console.error("❌ Failed:", err)
-      toast.error(isEditMode ? t("calendar.appointment_upate_error") : t("calendar.appointment_create_error"), { duration: 3000 })
+      toast.error(shouldUpdateExisting ? t("calendar.appointment_upate_error") : t("calendar.appointment_create_error"), { duration: 3000 })
     } finally {
       setIsSaving(false)
     }
@@ -872,7 +876,7 @@ export default function AddScheduleModal({
 
   const handlePlatformChange = async (newPlatform: string) => {
     // If not editing, or no existing meeting URL, or already detached in this session, just switch
-    if (!isEditMode || !editData?.meeting_url || hasDetached) {
+    if (!isEditMode || isCopyMode || !appointmentId || !editData?.meeting_url || hasDetached) {
       setSelectedPlatform(newPlatform);
       return;
     }
