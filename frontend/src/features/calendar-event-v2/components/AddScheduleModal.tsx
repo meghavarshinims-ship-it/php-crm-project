@@ -171,6 +171,7 @@ export default function AddScheduleModal({
   const { identifier } = useParams({ strict: false })
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
+  const isEditingExisting = isEditMode && !isCopyMode
 
 
   // For MiniCalendar
@@ -1898,7 +1899,7 @@ export default function AddScheduleModal({
           {/* Main Action Button */}
           <Button onClick={handleSave} disabled={isSaving}>
             {(isSaving) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            {isEditMode ? t('common.update') : t('common.save')}
+            {isEditingExisting ? t('common.update') : t('common.save')}
           </Button>
 
         </div>
@@ -1942,7 +1943,7 @@ export default function AddScheduleModal({
         <div className="h-full p-0 space-y-8">
           <div className="mb-0 sticky top-0 bg-white px-5 pt-4 pb-2 rounded-2xl">
             <DialogTitle className="text-lg font-semibold">
-              {isEditMode ? t('calendar.edit_schedule') : t('calendar.add_schedule')}
+              {isEditingExisting ? t('calendar.edit_schedule') : t('calendar.add_schedule')}
             </DialogTitle>
           </div>
 
@@ -2757,10 +2758,10 @@ export default function AddScheduleModal({
               {(isSaving) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
 
               {isSaving
-                ? isEditMode
+                ? isEditingExisting
                   ? t('common.updating', 'Updating...')
                   : t('common.saving', 'Saving...')
-                : isEditMode
+                : isEditingExisting
                   ? t('common.update', 'Update')
                   : t('common.save', 'Save')}
             </Button>

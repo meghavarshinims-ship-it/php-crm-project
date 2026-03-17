@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { NotebookText, Clock } from "lucide-react"
+import { NotebookText, Clock, Copy as CopyLucide } from "lucide-react"
 import { format, parse } from "date-fns"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
@@ -285,7 +285,7 @@ export default function ViewScheduleModal({
                                                     aria-label={t("calendar.copy_to_calendar", "Copy to Calendar")}
                                                     title={t("calendar.copy_to_calendar", "Copy to Calendar")}
                                                 >
-                                                    <img src={CopyIcon} className="w-[14px] h-[14px]" alt="Copy" />
+                                                    <CopyLucide className="h-[14px] w-[14px] text-[#505050]" />
                                                 </Button>
                                             </PopoverTrigger>
 
@@ -298,9 +298,6 @@ export default function ViewScheduleModal({
                                                     <div className="text-sm font-semibold text-[#111322]">
                                                         {t("calendar.copy_to_calendar", "Copy to Calendar")}
                                                     </div>
-                                                    <p className="text-xs text-muted-foreground mt-1">
-                                                        {t("calendar.select_calendar_to_copy", "Select a calendar")}
-                                                    </p>
                                                 </div>
 
                                                 <SearchableSelect
