@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Employee;
 use OwenIt\Auditing\Models\Audit;
 use App\Http\Resources\TagResource;
+use App\Enums\SequenceTemplateTags as Tags;
+
 
 
 use Exception;
@@ -293,7 +295,7 @@ class EmailSequenceService
             } elseif ($step->sequenceStep->content) {
                 if ($employee->dnd_sms == 0 && $employee->record_status == 1) {
                     $content = $step->sequenceStep->content;
-                    $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type);
+                    $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type, $employee, $companydata);
                     if ($smslog && $smslog->status == 'sent') {
                         Log::info('Cron sequence sms sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
                         $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
@@ -477,7 +479,7 @@ class EmailSequenceService
                 } elseif ($step->sequenceStep->content) {
                     if ($employee->dnd_sms == 0 && $employee->record_status == 1) {
                         $content = $step->sequenceStep->content;
-                        $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type);
+                        $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type, $employee, $companydata);
                         if ($smslog && $smslog->status == 'sent') {
                             Log::info('Cron sequence sms sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
                             $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
@@ -1215,13 +1217,55 @@ class EmailSequenceService
             ['language_code' => 'en_US']
         );
     }
-    public function sentsms($contactId, $message, $contactno, $userType)
+    public function sentsms($contactId, $message, $contactno, $userType, $employee = null, $companydata = null)
     {
         $contact = Contact::findOrFail($contactId);
 
         if (!$contactno) {
             return;
         }
+
+        // Replace template placeholders in the SMS message body
+        if ($employee) {
+            $company = $companydata ?? (object)[];
+            $replacements = [
+                Tags::CONTACT_NAME->value       => $employee->employee_name ?? '',
+                Tags::CONTACT_NAME_ALT->value   => $employee->employee_name ?? '',
+                Tags::EMAIL->value              => $employee->email ?? '',
+                Tags::SOURCE->value             => $employee->source ?? '',
+                Tags::TAG->value                => $employee->tag ?? '',
+                Tags::PROJECT_BUDGET->value     => $employee->project_budget ?? '',
+                Tags::JOB_TITLE->value          => $employee->job_title ?? '',
+                Tags::FACEBOOK_URL->value       => $employee->facebook_url ?? '',
+                Tags::INSTAGRAM_URL->value      => $employee->instagram_url ?? '',
+                Tags::LINKEDIN_URL->value       => $employee->linkedin_url ?? '',
+                Tags::NOTES->value              => $employee->note ?? '',
+                Tags::TASK_ASSIGNED_TO->value   => $employee->Task_Assigned_to ?? '',
+                Tags::TASK_DUE_DATE->value      => $employee->Task_due_date ?? '',
+                Tags::TASK_START_TIME->value    => $employee->Task_start_time ?? '',
+                Tags::TASK_DESCRIPTION->value   => $employee->Task_description ?? '',
+                Tags::TASK_STATUS->value        => $employee->Task_status ?? '',
+                Tags::TASK_PRIORITY->value      => $employee->Task_priority ?? '',
+                Tags::APPOINTMENT_MEETING_LINK->value => $employee->Appointment_meeting_link ?? '',
+                Tags::APPOINTMENT_TITLE->value        => $employee->Appointment_title ?? '',
+                Tags::APPOINTMENT_TIME->value         => $employee->time ?? '',
+                Tags::APPOINTMENT_DATE->value         => $employee->Appointment_date ?? '',
+                Tags::APPOINTMENT_DESCRIPTION->value  => $employee->Appointment_description ?? '',
+                Tags::APPOINTMENT_LOCATION->value     => $employee->Appointment_location ?? '',
+                Tags::COMPANY_NAME->value       => $company->company_name ?? '',
+                Tags::SUPPORT_EMAIL->value      => $company->email ?? '',
+                Tags::YEAR->value               => $company->year ?? now()->year,
+                Tags::OPPORTUNITY_NAME->value          => $employee->Opportunity_name ?? '',
+                Tags::OPPORTUNITY_VALUE->value         => $employee->Opportunity_value ?? '',
+                Tags::OPPORTUNITY_STAGE->value         => $employee->Opportunity_stage ?? '',
+                Tags::OPPORTUNITY_STATUS->value        => $employee->Opportunity_status ?? '',
+                Tags::OPPORTUNITY_SOURCE->value        => $employee->Opportunity_source ?? '',
+                Tags::OPPORTUNITY_BUSINESS_NAME->value => $employee->business_name ?? '',
+                Tags::OPPORTUNITY_PIPELINE->value      => $employee->Opportunity_pipleline ?? '',
+            ];
+            $message = str_replace(array_keys($replacements), array_values($replacements), $message);
+        }
+
         return app(\App\Services\MessageService::class)->send(
             $contact,
             \App\Models\Tenant\MessageLog::TYPE_SMS,
