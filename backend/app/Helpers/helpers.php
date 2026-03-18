@@ -1363,18 +1363,27 @@ function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
         /**
          * Create update notification
          */
-        Notification::create([
-            'title'               => 'Calendar Appointment Updated from Task '.$task->title,
-            'description'         => "The task for '{$task->title}' was updated.",
-            'related_model'       => 'CalendarAppointment',
-            'related_model_id'    => $appointment->id,
-            'type'                => 'in_app',
-            'created_by_user_id'  => $task->created_by ?? null,
-            'assigned_to_user_id' => $employee->id,
-            'is_read'             => false,
-            'is_email_sent'       => false,
-            'is_active'           => true,
-        ]);
+        $creator = Employee::find($task->created_by);
+        $assignee = Employee::find($employee->id);
+
+        // ❌ Skip if creator or assignee is super admin
+        if (
+            optional($creator)->role !== 'super_admin' &&
+            optional($assignee)->role !== 'super_admin'
+        ) {
+            Notification::create([
+                'title'               => 'New Calendar Appointment Created from task ' . $task->title,
+                'description'         => "A task was created for '{$task->title}'.",
+                'related_model'       => 'CalendarAppointment',
+                'related_model_id'    => $appointment->id,
+                'type'                => 'in_app',
+                'created_by_user_id'  => $task->created_by ?? null,
+                'assigned_to_user_id' => $employee->id,
+                'is_read'             => false,
+                'is_email_sent'       => false,
+                'is_active'           => true,
+            ]);
+        }
 
         return [
             'success' => true,
