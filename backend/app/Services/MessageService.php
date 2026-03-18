@@ -48,10 +48,10 @@ class MessageService
         $token = $value->TWILIO_TOKEN ?? null;
         // $from  = $value->TWILIO_FROM ?? null;
 
-        if (!is_null(auth()->user()->phone_no)) {
+        if (auth()->check() && !is_null(auth()->user()->phone_no)) {
             $from  = auth()->user()->phone_no;
-        }else{
-           $from  = $value->TWILIO_FROM ?? null;
+        } else {
+            $from  = $value->TWILIO_FROM ?? null;
         }
 
         if (!$sid || !$token || !$from) {
@@ -69,7 +69,13 @@ class MessageService
     public function send($model, $type, $to, $message, $attachments = [])
     {
         $this->initTwilio();
-        
+
+        // Ensure $to is in E.164 format for Twilio (start with +)
+        $to = trim($to);
+        if (!str_starts_with($to, '+') && is_numeric(str_replace([' ', '-', '(', ')'], '', $to))) {
+            $to = '+' . preg_replace('/[^0-9]/', '', $to);
+        }
+
         $tenant = request()->attributes->get('requestIdentifier');
 
         // Step 1: Create log first
@@ -95,16 +101,16 @@ class MessageService
                 'from' => $this->fromNumber,
                 'body' => $message,
             ];
-            
+
             // // 🔹 Override "from" dynamically based on recipient country
             // if (str_starts_with($to, '+44')) {
             //     // Option A: Use UK Twilio number
             //     // $params['from'] = '+447XXXXXXXXX';
-    
+
             //     // Option B: Use Alphanumeric Sender ID (one-way only)
             //     $params['from'] = 'Arches'; // up to 11 chars, no spaces
             // }
-            
+
             $countryCode = substr($to, 0, 3); // e.g. +44, +91, +1 etc
 
             if ($countryCode === '+44') {
@@ -153,8 +159,8 @@ class MessageService
                     $attachments
                 );
 
-                $traceId="";
-                if($result->status==true){
+                $traceId = "";
+                if ($result->status == true) {
                     $traceId = $result->traceId;
 
                     $log->update([
@@ -166,7 +172,7 @@ class MessageService
                             'processed_by' => 'api'
                         ]),
                     ]);
-                }else{
+                } else {
 
                     $log->update([
                         'status'   => false,
@@ -177,14 +183,12 @@ class MessageService
                             'processed_by' => 'api'
                         ]),
                     ]);
-
                 }
-
-            }else{
+            } else {
                 $result = $this->twilioClient->messages->create($to, $params);
                 $traceId = $result->sid;
 
-                 $log->update([
+                $log->update([
                     'status'   => true,
                     'response' => json_encode([
                         'sid' => $traceId,
@@ -194,10 +198,6 @@ class MessageService
                     ]),
                 ]);
             }
-            
-
-           
-
         } catch (\Exception $e) {
             Log::error('Failed to send message via Twilio', [
                 'error' => $e->getMessage(),
@@ -255,10 +255,10 @@ class MessageService
         // ========================================
         // Always clean sandbox messages to extract real content
         // This removes warnings like "You said :" and "Configure your WhatsApp Sandbox..."
-        
+
         $originalBody = $message->body;
         $cleanedBody = $this->cleanSandboxMessage($message->body);
-        
+
         // If cleaning produced a different result, log it
         if ($originalBody !== $cleanedBody) {
             Log::info('Cleaned sandbox message', [
@@ -267,13 +267,13 @@ class MessageService
                 'cleaned' => $cleanedBody
             ]);
         }
-        
+
         // Update message body with cleaned content
         $message->body = $cleanedBody;
 
         // Extract phone number (remove whatsapp: prefix if present)
         $fromNumber = $this->extractPhoneNumber($message->from);
-        
+
         // Determine message type
         $messageType = $this->detectMessageType($message->from);
 
@@ -283,7 +283,7 @@ class MessageService
 
         // Find which tenant this phone number belongs to
         $tenantContact = $this->findTenantByPhoneNumber($phoneNumberToSearch);
-        
+
         if (!$tenantContact) {
             Log::info('No tenant found for phone number', [
                 'phone_number' => $phoneNumberToSearch,
@@ -301,7 +301,7 @@ class MessageService
         try {
             // Find the contact in the tenant database
             $contact = Contact::where('phone_no', $phoneNumberToSearch)->first();
-            
+
             if (!$contact) {
                 Log::warning('Contact not found in tenant database', [
                     'phone_number' => $phoneNumberToSearch,
@@ -342,7 +342,6 @@ class MessageService
             ]);
 
             return true;
-
         } finally {
             // Always reset to master database
             $this->resetToMasterDatabase();
@@ -377,21 +376,21 @@ class MessageService
     {
         // Remove common sandbox prefixes and warnings
         $cleaned = $body;
-        
+
         // Remove "You said :" prefix
         if (str_contains($cleaned, 'You said :')) {
             $cleaned = preg_replace('/^You said\s*:\s*/i', '', $cleaned);
         }
-        
+
         // Remove sandbox configuration warnings
         $cleaned = preg_replace('/\s*Configure your WhatsApp Sandbox\'s Inbound URL.*$/i', '', $cleaned);
         $cleaned = preg_replace('/\s*This is a WhatsApp Sandbox message.*$/i', '', $cleaned);
-        
+
         // Clean up extra whitespace and newlines
         $cleaned = trim($cleaned);
         $cleaned = preg_replace('/\n+/', ' ', $cleaned);
         $cleaned = preg_replace('/\s+/', ' ', $cleaned);
-        
+
         return $cleaned;
     }
 
@@ -402,10 +401,10 @@ class MessageService
     {
         // Remove whatsapp: prefix if present
         $cleanNumber = str_replace('whatsapp:', '', $phoneNumber);
-        
+
         // Remove any other prefixes that might exist
         $cleanNumber = preg_replace('/^[a-zA-Z]+:/', '', $cleanNumber);
-        
+
         return $cleanNumber;
     }
 
@@ -418,7 +417,7 @@ class MessageService
         if (str_contains($phoneNumber, 'whatsapp:')) {
             return MessageLog::TYPE_WHATSAPP;
         }
-        
+
         // Default to SMS
         return MessageLog::TYPE_SMS;
     }
@@ -430,15 +429,15 @@ class MessageService
     {
         // Get all companies
         $companies = Company::with('database')->get();
-        
+
         foreach ($companies as $company) {
             try {
                 // Switch to this tenant's database temporarily
                 $this->switchToTenantDatabase($company);
-                
+
                 // Check if a contact with this phone number exists
                 $contact = Contact::where('phone_no', $phoneNumber)->first();
-                
+
                 if ($contact) {
                     // Reset to master database
                     $this->resetToMasterDatabase();
@@ -447,22 +446,21 @@ class MessageService
                         'contact' => $contact
                     ];
                 }
-                
+
                 // Reset to master database
                 $this->resetToMasterDatabase();
-                
             } catch (\Exception $e) {
                 Log::warning('Failed to check tenant database', [
                     'tenant' => $company->identifier,
                     'error' => $e->getMessage()
                 ]);
-                
+
                 // Reset to master database on error
                 $this->resetToMasterDatabase();
                 continue;
             }
         }
-        
+
         return null;
     }
 
@@ -473,25 +471,24 @@ class MessageService
     {
         // Check in all tenant databases
         $companies = Company::with('database')->get();
-        
+
         foreach ($companies as $company) {
             try {
                 $this->switchToTenantDatabase($company);
-                
+
                 $exists = MessageLog::where('response', 'like', '%"sid":"' . $messageSid . '"%')->exists();
-                
+
                 $this->resetToMasterDatabase();
-                
+
                 if ($exists) {
                     return true;
                 }
-                
             } catch (\Exception $e) {
                 $this->resetToMasterDatabase();
                 continue;
             }
         }
-        
+
         return false;
     }
 
@@ -501,20 +498,20 @@ class MessageService
     public function switchToTenantDatabase(Company $company): void
     {
         $database = $company->database;
-        
+
         if (!$database) {
             throw new \Exception("Database configuration not found for company: {$company->identifier}");
         }
 
         $config = $database->getConnectionConfig();
-        
+
         // Set the tenant connection configuration
         Config::set('database.connections.tenant', $config);
-        
+
         // Clear connection cache and reconnect
         DB::purge('tenant');
         DB::reconnect('tenant');
-        
+
         // Set as default connection
         DB::setDefaultConnection('tenant');
     }
@@ -526,7 +523,7 @@ class MessageService
     {
         // Reset to master database
         DB::setDefaultConnection('mysql');
-        
+
         // Clear tenant connection
         DB::purge('tenant');
     }
@@ -561,7 +558,7 @@ class MessageService
     {
         try {
             $this->switchToTenantDatabase($company);
-            
+
             $stats = [
                 'total_messages' => MessageLog::count(),
                 'incoming_messages' => MessageLog::where('direction', 'incoming')->count(),
@@ -571,10 +568,9 @@ class MessageService
                 'unread_messages' => MessageLog::where('is_read', false)->count(),
                 'recent_messages' => MessageLog::where('created_at', '>=', now()->subDays($days))->count(),
             ];
-            
+
             $this->resetToMasterDatabase();
             return $stats;
-            
         } catch (\Exception $e) {
             $this->resetToMasterDatabase();
             Log::error('Failed to get tenant message stats', [
@@ -617,11 +613,11 @@ class MessageService
 
         // We ONLY want to capture INBOUND messages (messages coming TO your Twilio number)
         // We DON'T want to capture OUTBOUND messages (messages you're sending OUT)
-        
+
         if ($message->direction === 'inbound') {
             return true; // External contact sending message to you - CAPTURE THIS
         }
-        
+
         // Skip outbound and outbound-api messages - these are messages YOU send
         if ($message->direction === 'outbound' || $message->direction === 'outbound-api') {
             return false; // Your system's outgoing messages - DON'T CAPTURE
@@ -640,34 +636,34 @@ class MessageService
             throw new \Exception('No active WhatsApp phone number found');
         }
         $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-    
+
         if (!$phoneNumberId || !$accessToken) {
             throw new \Exception('WhatsApp API credentials not configured');
         }
-        
+
         $endpoint = "https://graph.facebook.com/v23.0/{$phoneNumberId}/messages";
         $cleanPhoneNo = preg_replace('/[^0-9]/', '', $phoneNo);
-        
+
         // Check if contact has messaged us in the last 24 hours
         $canSendText = $this->canSendCustomTextMessage($contact);
-        
+
         if ($canSendText) {
             // Handle attachments for custom message
             if (!empty($attachments)) {
                 // For WhatsApp, we can only send one media at a time
                 $attachment = $attachments[0]; // Take first attachment
-                
+
                 // Upload media to WhatsApp
                 $mediaResult = $this->uploadMediaToWhatsApp($attachment);
-                
+
                 if (!$mediaResult['success']) {
                     throw new \Exception('Failed to upload media: ' . $mediaResult['error']);
                 }
-                
+
                 // Determine media type
                 $mimeType = $attachment->getMimeType();
                 $mediaType = 'document'; // default
-                
+
                 if (str_starts_with($mimeType, 'image/')) {
                     $mediaType = 'image';
                 } elseif (str_starts_with($mimeType, 'video/')) {
@@ -675,7 +671,7 @@ class MessageService
                 } elseif (str_starts_with($mimeType, 'audio/')) {
                     $mediaType = 'audio';
                 }
-                
+
                 // Send media message
                 $payload = [
                     'messaging_product' => 'whatsapp',
@@ -686,12 +682,12 @@ class MessageService
                         'id' => $mediaResult['media_id']
                     ]
                 ];
-                
+
                 // Add caption for image, video, document
                 if (in_array($mediaType, ['image', 'video', 'document']) && !empty($message)) {
                     $payload[$mediaType]['caption'] = $message;
                 }
-                
+
                 Log::info('Sending WhatsApp media message', [
                     'media_type' => $mediaType,
                     'media_id' => $mediaResult['media_id'],
@@ -709,7 +705,7 @@ class MessageService
                         'body' => $message
                     ]
                 ];
-                
+
                 Log::info('Sending WhatsApp text message (within 24h window)');
             }
         } else {
@@ -725,20 +721,20 @@ class MessageService
                     ]
                 ]
             ];
-            
+
             Log::info('Sending WhatsApp template message (outside 24h window)');
         }
-        
+
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $accessToken,
             'Content-Type' => 'application/json',
         ])->post($endpoint, $payload);
-        
+
         Log::info('WhatsApp API response', [
             'status' => $response->status(),
             'body' => $response->body()
         ]);
-        
+
         if ($response->successful()) {
             $responseData = $response->json();
             $whatsappMessageId = $responseData['messages'][0]['id'] ?? 'unknown';
@@ -755,7 +751,7 @@ class MessageService
                 'response' => $response->json(),
             ];
         }
-    } 
+    }
 
     /**
      * Send WhatsApp template message
@@ -765,25 +761,25 @@ class MessageService
         try {
             // Get template details
             $template = WhatsAppTemplate::findOrFail($templateId);
-            
+
             // Get WhatsApp credentials from integrations
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-            
+
             $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
             $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
-            
+
             if ($activeWhatsAppNumber) {
                 $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
             } else {
                 throw new \Exception('No active WhatsApp phone number found');
             }
-            
+
             if (!$accessToken || !$phoneNumberId) {
                 throw new \Exception('WhatsApp integration not configured');
             }
-            
+
             $cleanPhoneNo = preg_replace('/[^0-9]/', '', $phoneNo);
-            
+
             // Prepare template payload
             $payload = [
                 'messaging_product' => 'whatsapp',
@@ -799,7 +795,7 @@ class MessageService
 
             // Build template components from the template structure
             $components = $this->buildTemplateComponents($template, $parameters, $contact);
-            
+
             if (!empty($components)) {
                 $payload['template']['components'] = $components;
             }
@@ -849,7 +845,6 @@ class MessageService
             }
 
             return $messageLog;
-
         } catch (\Exception $e) {
             Log::error('Error sending WhatsApp template message', [
                 'contact_id' => $contact->id,
@@ -882,7 +877,7 @@ class MessageService
         if (!$template->components || !is_array($template->components)) {
             return $components;
         }
-        
+
         foreach ($template->components as $component) {
             // Handle HEADER component
             if ($component['type'] === 'HEADER') {
@@ -891,13 +886,13 @@ class MessageService
                         case 'IMAGE':
                             // Try to get image from media_urls or example
                             $imageUrl = null;
-                            
+
                             if (isset($template->media_urls['IMAGE']['url'])) {
                                 $imageUrl = $template->media_urls['IMAGE']['url'];
                             } elseif (isset($component['example']['header_handle'][0])) {
                                 $imageUrl = $component['example']['header_handle'][0];
                             }
-                            
+
                             if ($imageUrl) {
                                 $components[] = [
                                     'type' => 'header',
@@ -910,7 +905,7 @@ class MessageService
                                         ]
                                     ]
                                 ];
-                                
+
                                 Log::info('Added image header from media_urls', [
                                     'image_url' => $imageUrl
                                 ]);
@@ -921,31 +916,31 @@ class MessageService
                                 ]);
                             }
                             break;
-                            
+
                         case 'VIDEO':
                             $videoParam = null;
-                            
+
                             // Only use public URLs for video templates (same as IMAGE)
                             if (isset($template->media_urls['VIDEO']['url'])) {
                                 $videoUrl = $template->media_urls['VIDEO']['url'];
-                                
+
                                 // Make sure it's a full public URL
                                 if (!str_starts_with($videoUrl, 'http')) {
                                     $videoUrl = url($videoUrl); // Convert to full URL
                                 }
-                                
+
                                 $videoParam = [
                                     'type' => 'video',
                                     'video' => [
                                         'link' => $videoUrl
                                     ]
                                 ];
-                                
+
                                 Log::info('Using video URL for template (same as image)', [
                                     'video_url' => $videoUrl
                                 ]);
                             }
-                            
+
                             if ($videoParam) {
                                 $components[] = [
                                     'type' => 'header',
@@ -958,19 +953,19 @@ class MessageService
                                 ]);
                             }
                             break;
-                            
+
                         case 'DOCUMENT':
                             $documentParam = null;
-                            
+
                             // Only use public URLs for document templates (same as IMAGE)
                             if (isset($template->media_urls['DOCUMENT']['url'])) {
                                 $documentUrl = $template->media_urls['DOCUMENT']['url'];
-                                
+
                                 // Make sure it's a full public URL
                                 if (!str_starts_with($documentUrl, 'http')) {
                                     $documentUrl = url($documentUrl); // Convert to full URL
                                 }
-                                
+
                                 $documentParam = [
                                     'type' => 'document',
                                     'document' => [
@@ -978,13 +973,13 @@ class MessageService
                                         'filename' => $template->media_urls['DOCUMENT']['filename'] ?? basename($documentUrl)
                                     ]
                                 ];
-                                
+
                                 Log::info('Using document URL for template (same as image)', [
                                     'document_url' => $documentUrl,
                                     'filename' => $template->media_urls['DOCUMENT']['filename'] ?? basename($documentUrl)
                                 ]);
                             }
-                            
+
                             if ($documentParam) {
                                 $components[] = [
                                     'type' => 'header',
@@ -1001,32 +996,32 @@ class MessageService
                         case 'LOCATION':
                             // Handle location header
                             $locationParam = null;
-                            
+
                             // First check if location data is available in media_urls
                             if (isset($template->media_urls['LOCATION'])) {
                                 $locationData = $template->media_urls['LOCATION'];
-                                
+
                                 // Build location parameter
                                 $locationParam = [
                                     'type' => 'location',
                                     'location' => []
                                 ];
-                                
+
                                 // Add required fields
                                 if (isset($locationData['latitude']) && isset($locationData['longitude'])) {
                                     $locationParam['location']['latitude'] = (float) $locationData['latitude'];
                                     $locationParam['location']['longitude'] = (float) $locationData['longitude'];
                                 }
-                                
+
                                 // Add optional fields
                                 if (isset($locationData['name'])) {
                                     $locationParam['location']['name'] = $locationData['name'];
                                 }
-                                
+
                                 if (isset($locationData['address'])) {
                                     $locationParam['location']['address'] = $locationData['address'];
                                 }
-                                
+
                                 Log::info('Using location data from media_urls', [
                                     'location_data' => $locationData,
                                     'location_param' => $locationParam
@@ -1043,13 +1038,13 @@ class MessageService
                                         'address' => 'Mumbai, India'
                                     ]
                                 ];
-                                
+
                                 Log::info('Using default location (no location data found in template)', [
                                     'template_id' => $template->id,
                                     'default_location' => $locationParam['location']
                                 ]);
                             }
-                            
+
                             if ($locationParam) {
                                 $components[] = [
                                     'type' => 'header',
@@ -1057,12 +1052,12 @@ class MessageService
                                 ];
                             }
                             break;
-                            
+
                         case 'TEXT':
                             // Handle text headers with variables
                             if (isset($component['text'])) {
                                 $headerPlaceholderCount = preg_match_all('/\{\{(\d+)\}\}/', $component['text'], $matches);
-                                
+
                                 if ($headerPlaceholderCount > 0) {
                                     $headerParameters = [];
                                     for ($i = 0; $i < $headerPlaceholderCount; $i++) {
@@ -1072,7 +1067,7 @@ class MessageService
                                             'text' => $paramValue
                                         ];
                                     }
-                                    
+
                                     $components[] = [
                                         'type' => 'header',
                                         'parameters' => $headerParameters
@@ -1083,18 +1078,18 @@ class MessageService
                     }
                 }
             }
-            
+
             // Handle BODY component (existing code)
             if ($component['type'] === 'BODY' && isset($component['text'])) {
                 $placeholderCount = preg_match_all('/\{\{(\d+)\}\}/', $component['text'], $matches);
-                
+
                 if ($placeholderCount > 0) {
                     $bodyParameters = [];
-                    
+
                     if (empty($parameters)) {
                         $parameters = [$contact->name ?? 'Customer'];
                     }
-                    
+
                     for ($i = 0; $i < $placeholderCount; $i++) {
                         $paramValue = $parameters[$i] ?? 'Customer';
                         $bodyParameters[] = [
@@ -1102,7 +1097,7 @@ class MessageService
                             'text' => $paramValue
                         ];
                     }
-                    
+
                     $components[] = [
                         'type' => 'body',
                         'parameters' => $bodyParameters
@@ -1110,7 +1105,7 @@ class MessageService
                 }
             }
         }
-        
+
         return $components;
     }
 
@@ -1126,13 +1121,13 @@ class MessageService
             'scontent-',
             'lookaside.fbsbx.com'
         ];
-        
+
         foreach ($internalDomains as $domain) {
             if (str_contains($url, $domain)) {
                 return false;
             }
         }
-        
+
         // Check if URL starts with https and is properly formatted
         return filter_var($url, FILTER_VALIDATE_URL) && str_starts_with($url, 'https://');
     }
@@ -1146,19 +1141,19 @@ class MessageService
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
             $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
             $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
-    
+
             if (!$activeWhatsAppNumber || !$accessToken) {
                 return [
                     'success' => false,
                     'error' => 'WhatsApp configuration not found'
                 ];
             }
-    
+
             $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
-    
+
             // Upload media using cURL
             $curl = curl_init();
-    
+
             $postFields = [
                 'messaging_product' => 'whatsapp',
                 'file' => new \CURLFile(
@@ -1167,7 +1162,7 @@ class MessageService
                     $file->getClientOriginalName()
                 )
             ];
-    
+
             curl_setopt_array($curl, [
                 CURLOPT_URL => "https://graph.facebook.com/v23.0/{$phoneNumberId}/media",
                 CURLOPT_RETURNTRANSFER => true,
@@ -1178,43 +1173,42 @@ class MessageService
                 CURLOPT_POSTFIELDS => $postFields,
                 CURLOPT_TIMEOUT => 60,
             ]);
-    
+
             $response = curl_exec($curl);
             $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
             $curlError = curl_error($curl);
             curl_close($curl);
-    
+
             if ($curlError) {
                 throw new \Exception('cURL error: ' . $curlError);
             }
-    
+
             $responseData = json_decode($response, true);
-    
+
             if ($httpCode === 200 && isset($responseData['id'])) {
                 return [
                     'success' => true,
                     'media_id' => $responseData['id']
                 ];
             }
-    
+
             return [
                 'success' => false,
                 'error' => $responseData['error']['message'] ?? 'Failed to upload media'
             ];
-    
         } catch (\Exception $e) {
             Log::error('Error uploading media to WhatsApp', [
                 'error' => $e->getMessage()
             ]);
-    
+
             return [
                 'success' => false,
                 'error' => $e->getMessage()
             ];
         }
     }
-    
-   
+
+
 
     public function canSendCustomTextMessage(Contact $contact): bool
     {
@@ -1226,8 +1220,7 @@ class MessageService
             ->where('created_at', '>=', now()->subHours(24))
             ->orderBy('created_at', 'desc')
             ->first();
-        
+
         return $lastIncomingMessage !== null; // Returns false if no records found
     }
-
 }

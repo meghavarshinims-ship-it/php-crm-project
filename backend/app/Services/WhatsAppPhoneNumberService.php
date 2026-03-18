@@ -19,18 +19,26 @@ class WhatsAppPhoneNumberService
 
     public function __construct()
     {
-         $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-         $this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
-        //$this->accessToken = config('services.meta.token');
-       // $this->businessAccountId = config('services.meta.business_account_id');
-        $this->baseUrl = 'https://graph.facebook.com/v23.0';
+        //      $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+        //      $this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+        //     //$this->accessToken = config('services.meta.token');
+        //   // $this->businessAccountId = config('services.meta.business_account_id');
+        //     $this->baseUrl = 'https://graph.facebook.com/v23.0';
     }
-
+    protected function init()
+    {
+        $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token') ?? '';
+        Log::info('Access Token', [$this->accessToken]);
+        $this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+        // $selectedWaba = WhatsAppWabaAccount::getSelected();
+        // $this->businessAccountId = $selectedWaba ? $selectedWaba->waba_id : (Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id') ?? '');
+    }
     /**
      * Get phone number ID from display number and verify business association
      */
     public function verifyAndGetPhoneNumberId(string $displayPhoneNumber): array
     {
+        $this->init();
         try {
             $url = "{$this->baseUrl}/{$this->businessAccountId}/phone_numbers";
 
@@ -45,7 +53,7 @@ class WhatsAppPhoneNumberService
             }
 
             $phoneNumbers = $response->json()['data'] ?? [];
-            
+
             // Find matching phone number
             $matchingNumber = collect($phoneNumbers)->first(function ($number) use ($displayPhoneNumber) {
                 return $number['display_phone_number'] === $displayPhoneNumber;
@@ -68,7 +76,6 @@ class WhatsAppPhoneNumberService
                 'facebook_data' => null,
                 'message' => 'Phone number not found in business account'
             ];
-
         } catch (\Exception $e) {
             Log::error('Error verifying phone number', [
                 'display_phone_number' => $displayPhoneNumber,
@@ -88,10 +95,12 @@ class WhatsAppPhoneNumberService
      */
     public function createPhoneNumber(string $displayPhoneNumber): array
     {
+        $this->init();
+        Log::info('WhatsApp phone number created successfully');
         try {
             // Get phone numbers from Facebook to find the matching one
             $facebookResult = $this->getPhoneNumbersFromFacebook();
-            
+
             if (!$facebookResult['success']) {
                 return $facebookResult;
             }
@@ -161,7 +170,6 @@ class WhatsAppPhoneNumberService
                 'message' => 'Phone number added successfully',
                 'data' => $phoneNumber->fresh()
             ];
-
         } catch (\Exception $e) {
             Log::error('Error creating WhatsApp phone number', [
                 'display_phone_number' => $displayPhoneNumber,
@@ -181,10 +189,11 @@ class WhatsAppPhoneNumberService
      */
     private function parsePhoneNumberCountry(string $phoneNumber): array
     {
+        $this->init();
         try {
             $phoneUtil = PhoneNumberUtil::getInstance();
             $numberProto = $phoneUtil->parse($phoneNumber, null);
-            
+
             $countryCode = $phoneUtil->getRegionCodeForNumber($numberProto);
             $countryName = $this->getCountryName($countryCode);
 
@@ -192,7 +201,6 @@ class WhatsAppPhoneNumberService
                 'country_code' => $countryCode,
                 'country_name' => $countryName
             ];
-
         } catch (\Exception $e) {
             // Fallback for common country codes
             $fallbackCountries = [
@@ -227,14 +235,34 @@ class WhatsAppPhoneNumberService
      */
     private function getCountryName(string $countryCode): string
     {
+        $this->init();
         $countries = [
-            'US' => 'United States', 'GB' => 'United Kingdom', 'CA' => 'Canada',
-            'AU' => 'Australia', 'DE' => 'Germany', 'FR' => 'France', 'ES' => 'Spain',
-            'IT' => 'Italy', 'BR' => 'Brazil', 'MX' => 'Mexico', 'AR' => 'Argentina',
-            'IN' => 'India', 'JP' => 'Japan', 'KR' => 'South Korea', 'CN' => 'China',
-            'SG' => 'Singapore', 'AE' => 'United Arab Emirates', 'SA' => 'Saudi Arabia',
-            'ZA' => 'South Africa', 'NG' => 'Nigeria', 'EG' => 'Egypt', 'KE' => 'Kenya',
-            'GH' => 'Ghana', 'ZM' => 'Zambia', 'ZW' => 'Zimbabwe', 'SD' => 'Sudan'
+            'US' => 'United States',
+            'GB' => 'United Kingdom',
+            'CA' => 'Canada',
+            'AU' => 'Australia',
+            'DE' => 'Germany',
+            'FR' => 'France',
+            'ES' => 'Spain',
+            'IT' => 'Italy',
+            'BR' => 'Brazil',
+            'MX' => 'Mexico',
+            'AR' => 'Argentina',
+            'IN' => 'India',
+            'JP' => 'Japan',
+            'KR' => 'South Korea',
+            'CN' => 'China',
+            'SG' => 'Singapore',
+            'AE' => 'United Arab Emirates',
+            'SA' => 'Saudi Arabia',
+            'ZA' => 'South Africa',
+            'NG' => 'Nigeria',
+            'EG' => 'Egypt',
+            'KE' => 'Kenya',
+            'GH' => 'Ghana',
+            'ZM' => 'Zambia',
+            'ZW' => 'Zimbabwe',
+            'SD' => 'Sudan'
         ];
 
         return $countries[$countryCode] ?? 'Unknown Country';
@@ -245,9 +273,10 @@ class WhatsAppPhoneNumberService
      */
     private function getMessagingLimit(array $throughput): int
     {
+        $this->init();
         $level = $throughput['level'] ?? 'STANDARD';
 
-        return match(strtoupper($level)) {
+        return match (strtoupper($level)) {
             'HIGH' => 10000,
             'VERY_HIGH' => 100000,
             'STANDARD' => 1000,
@@ -260,6 +289,7 @@ class WhatsAppPhoneNumberService
      */
     public function updatePhoneNumberStatus(WhatsAppPhoneNumber $phoneNumber, bool $isActive): array
     {
+        $this->init();
         try {
             $oldStatus = $phoneNumber->is_active;
 
@@ -286,7 +316,6 @@ class WhatsAppPhoneNumberService
                 'message' => "Phone number {$statusText} successfully",
                 'data' => $phoneNumber->fresh()
             ];
-
         } catch (\Exception $e) {
             Log::error('Error updating phone number status', [
                 'id' => $phoneNumber->id,
@@ -306,6 +335,7 @@ class WhatsAppPhoneNumberService
      */
     public function deletePhoneNumber(WhatsAppPhoneNumber $phoneNumber): array
     {
+        $this->init();
         try {
             $displayPhoneNumber = $phoneNumber->display_phone_number;
             $phoneNumber->delete();
@@ -319,7 +349,6 @@ class WhatsAppPhoneNumberService
                 'success' => true,
                 'message' => 'Phone number deleted successfully'
             ];
-
         } catch (\Exception $e) {
             Log::error('Error deleting phone number', [
                 'id' => $phoneNumber->id,
@@ -335,6 +364,7 @@ class WhatsAppPhoneNumberService
     }
     public function getPhoneNumbersFromFacebook(): array
     {
+        $this->init();
         try {
             if (!$this->accessToken || !$this->businessAccountId) {
                 return [
@@ -360,7 +390,6 @@ class WhatsAppPhoneNumberService
                 'message' => 'Failed to fetch phone numbers from Facebook',
                 'error' => $response->json()
             ];
-
         } catch (\Exception $e) {
             Log::error('Error fetching phone numbers from Facebook', [
                 'error' => $e->getMessage()
@@ -376,71 +405,69 @@ class WhatsAppPhoneNumberService
 
     public function listPhoneNumbers(Request $request)
     {
-
+        $this->init();
         $language = $request->get('lang', 'en');
-    
+
         $query = WhatsAppPhoneNumber::where('business_account_id', $this->businessAccountId);
-    
+
         // Search functionality
         if ($request->filled('search')) {
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('display_phone_number', 'like', "%{$search}%")
-                ->orWhere('verified_name', 'like', "%{$search}%")
-                ->orWhere('business_name', 'like', "%{$search}%")
-                ->orWhere('country_name', 'like', "%{$search}%")
-                ->orWhere('country_code', 'like', "%{$search}%");
-                
+                    ->orWhere('verified_name', 'like', "%{$search}%")
+                    ->orWhere('business_name', 'like', "%{$search}%")
+                    ->orWhere('country_name', 'like', "%{$search}%")
+                    ->orWhere('country_code', 'like', "%{$search}%");
             });
         }
 
-        
+
         // Filter by status
         if ($request->filled('is_active')) {
             $query->where('is_active', $request->boolean('is_active'));
         }
-        
+
         // Filter by verification status
         if ($request->filled('is_business_verified')) {
             $query->where('is_business_verified', $request->boolean('is_business_verified'));
         }
-        
+
         // Filter by quality rating
         if ($request->filled('quality_rating')) {
             $query->where('quality_rating', $request->get('quality_rating'));
         }
-        
+
         // Filter by country
         if ($request->filled('country_code')) {
             $query->where('country_code', $request->get('country_code'));
         }
-        
-    
-           $phones = $query->orderBy('id', 'desc')
-        ->paginate($request->get('per_page', Pagination::PER_PAGE));
 
-    // ✅ Translate dynamic fields
-    $phones->getCollection()->transform(function ($item) use ($language) {
 
-        $item->country_name = DynamicTranslator::auto_translate(
-            $item->country_name,
-            $language
-        );
+        $phones = $query->orderBy('id', 'desc')
+            ->paginate($request->get('per_page', Pagination::PER_PAGE));
 
-        $item->verified_name = DynamicTranslator::auto_translate(
-            $item->verified_name,
-            $language
-        );
+        // ✅ Translate dynamic fields
+        $phones->getCollection()->transform(function ($item) use ($language) {
 
-        $item->business_name = DynamicTranslator::auto_translate(
-            $item->business_name,
-            $language
-        );
+            $item->country_name = DynamicTranslator::auto_translate(
+                $item->country_name,
+                $language
+            );
 
-        return $item;
-    });
+            $item->verified_name = DynamicTranslator::auto_translate(
+                $item->verified_name,
+                $language
+            );
 
-    return $phones;
-    
+            $item->business_name = DynamicTranslator::auto_translate(
+                $item->business_name,
+                $language
+            );
+
+            return $item;
+        });
+
+        return $phones;
     }
 }
