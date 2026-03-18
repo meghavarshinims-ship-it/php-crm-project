@@ -321,8 +321,10 @@ class EmailSequenceController extends Controller
         ];
 
         // Check if Twilio (SMS) is connected in Integrations table
-        $twilioFrom = \App\Models\Tenant\Integration::getValue(\App\Models\Tenant\Integration::PROVIDER_TWILIO, 'from_number');
-        if (!empty($twilioFrom)) {
+        // Twilio is stored as a single JSON blob, not separate key rows
+        $twilioIntegration = \App\Models\Tenant\Integration::where('provider', \App\Models\Tenant\Integration::PROVIDER_TWILIO)->first();
+        $twilioDetails = (!empty($twilioIntegration->value)) ? json_decode($twilioIntegration->value) : null;
+        if (!empty($twilioDetails)) {
             $types[] = [
                 'label' => 'Send SMS',
                 'value' => 'Send SMS'
