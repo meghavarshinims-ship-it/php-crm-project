@@ -49,7 +49,7 @@ export function RecentActivity() {
 
 
   return (
-    <div className='flex flex-col h-full'>
+    <div className={`flex flex-col ${activities?.length === 0 ? 'h-full' : ''}`}>
 
       {activities?.length === 0 ? (
         <div className="flex-1 flex items-center justify-center">

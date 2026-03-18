@@ -251,414 +251,422 @@ export default function ViewScheduleModal({
 
     return (
         <>
-        <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="w-fit max-w-[95vw] md:w-[600px] lg:max-w-[600px] xl:max-w-[33vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
-                {/* Header with Edit button */}
-                <DialogHeader className="p-5 border-b flex justify-end items-center border-0 pb-2">
-                    <div className="flex items-center justify-between gap-3 w-full">
-                        {!isLoading && data && (
-                            <>
-                                {(data.start_time || data.end_time) && (
-                                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                                        {/* <div className="w-[14px] h-[14px] rounded-[4px] shrink-0" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div> */}
-                                        <div className="w-[14px] h-[14px] rounded-[4px] shrink-0" style={{ backgroundColor: data?.appointment_source === "Task Creation" ? "#fae7cd" : (data?.appointment_color || "#4DB251") }}></div>
-                                        {/* <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" /> */}
-                                        {/* <div className="font-medium mb-0 text-sm">Time</div> */}
-                                        <div className="text-lg font-medium truncate">{data?.appointment_title || t("calendar.meeting_details")}</div>
-                                    </div>
-                                )}
-                            </>
-                        )}
-                        <DialogTitle className="text-lg font-semibold flex items-center justify-end gap-3 shrink-0">
-                            {data && (
+            <Dialog open={open} onOpenChange={onClose}>
+                <DialogContent className="w-fit max-w-[95vw] md:w-[600px] lg:max-w-[600px] xl:max-w-[33vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
+                    {/* Header with Edit button */}
+                    <DialogHeader className="p-5 border-b flex justify-end items-center border-0 pb-2">
+                        <div className="flex items-center justify-between gap-3 w-full">
+                            {!isLoading && data && (
                                 <>
-                                    <div className="flex items-center gap-[6px]">
-                                        <Popover
-                                            open={copyPopoverOpen}
-                                            onOpenChange={setCopyPopoverOpen}
-                                        >
-                                            <PopoverTrigger asChild>
-                                                <Button
-                                                    className="px-[6px] h-[22px]"
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    aria-label={t("calendar.copy_to_calendar", "Copy to Calendar")}
-                                                    title={t("calendar.copy_to_calendar", "Copy to Calendar")}
-                                                >
-                                                    <CopyLucide className="h-[14px] w-[14px] text-[#505050]" />
-                                                </Button>
-                                            </PopoverTrigger>
-
-                                            <PopoverContent
-                                                align="end"
-                                                className="w-[320px] space-y-4"
-                                                onOpenAutoFocus={(e) => e.preventDefault()}
+                                    {(data.start_time || data.end_time) && (
+                                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                                            {/* <div className="w-[14px] h-[14px] rounded-[4px] shrink-0" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div> */}
+                                            <div className="w-[14px] h-[14px] rounded-[4px] shrink-0" style={{ backgroundColor: data?.appointment_source === "Task Creation" ? "#fae7cd" : (data?.appointment_color || "#4DB251") }}></div>
+                                            {/* <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" /> */}
+                                            {/* <div className="font-medium mb-0 text-sm">Time</div> */}
+                                            <div className="text-lg font-medium truncate">{data?.appointment_title || t("calendar.meeting_details")}</div>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                            <DialogTitle className="text-lg font-semibold flex items-center justify-end gap-3 shrink-0">
+                                {data && (
+                                    <>
+                                        <div className="flex items-center gap-[6px]">
+                                            <Popover
+                                                open={copyPopoverOpen}
+                                                onOpenChange={setCopyPopoverOpen}
                                             >
-                                                <div>
-                                                    <div className="text-sm font-semibold text-[#111322]">
-                                                        {t("calendar.copy_to_calendar", "Copy to Calendar")}
-                                                    </div>
-                                                </div>
+                                                <PopoverTrigger asChild>
 
-                                                <SearchableSelect
-                                                    value=""
-                                                    placeholder={t("calendar.select_calendar_to_copy", "Select a calendar")}
-                                                    searchPlaceholder={t("common.search")}
-                                                    emptyMessage={t("calendar.no_calendars_found")}
-                                                    isLoading={isLoadingCopyCalendars}
-                                                    options={copyCalendars.map((calendar) => ({
-                                                        label: calendar.name,
-                                                        value: calendar.id?.toString() || "",
-                                                    })).filter((calendar) => calendar.value)}
-                                                    onValueChange={(calendarId) => {
-                                                        if (calendarId) {
-                                                            handleCopyToCalendar(calendarId);
-                                                        }
-                                                    }}
-                                                    className="w-full"
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
-
-                                        <TooltipProvider>
-                                            <Tooltip>
-                                                <TooltipTrigger asChild>
-                                                    <Button className="px-[6px] h-[22px]"
+                                                    <Button
+                                                        className="px-[6px] h-[22px]"
                                                         variant="ghost"
                                                         size="sm"
-                                                        onClick={async () => {
-                                                            try {
-                                                                // ✅ Refetch latest appointment details before opening
-                                                                const freshData = await getAppointmentById(appointmentId!);
-                                                                setIsCopyMode(false);
-                                                                setOpenEditModal(true);
-                                                                setEditData(freshData); // We'll store it in local state below
-                                                            } catch (error) {
-                                                                console.error("❌ Failed to fetch latest appointment details:", error);
-                                                            }
-                                                        }}
+                                                        aria-label={t("calendar.copy_to_calendar", "Copy to Calendar")}
+                                                    //title={t("calendar.copy_to_calendar", "Copy to Calendar")}
                                                     >
-                                                        <img src={EditIcon} className="w-[14px] h-[14px]" alt="Close" />
-                                                    </Button>
-                                                </TooltipTrigger>
-
-                                                <TooltipContent side="top" align="center">
-                                                    {t("common.edit")}
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
-
-
-                                        <AlertDialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
-                                            <AlertDialogTrigger asChild>
-                                                <Button variant="ghost" size="sm" className="px-[6px] h-[22px]">
-                                                    <TooltipProvider>
                                                         <Tooltip>
-                                                            <TooltipTrigger asChild>
-                                                                <span>
-                                                                    <img src={DeleteIcon} className="w-[14px] h-[14px]" alt="Close" />
-                                                                </span>
+                                                            <TooltipTrigger>
+                                                                <CopyLucide className="h-[14px] w-[14px] text-[#505050]" />
                                                             </TooltipTrigger>
-
-                                                            <TooltipContent side="top" align="center">
-                                                                {t("common.delete")}
+                                                            <TooltipContent>
+                                                                <p>{t("calendar.copy_to_calendar", "Copy to Calendar")}</p>
                                                             </TooltipContent>
                                                         </Tooltip>
-                                                    </TooltipProvider>
-                                                </Button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent className="bg-white rounded-lg">
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>{t("calendar.delete_appointment")}</AlertDialogTitle>
-                                                    <AlertDialogDescription>
-                                                        {t("calendar.delete_appointment_confirmation")}
-                                                    </AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel disabled={isDeleting}>{t("common.cancel")}</AlertDialogCancel>
-                                                    <AlertDialogAction
-                                                        onClick={handleDelete}
-                                                        disabled={isDeleting}
-                                                        className="bg-red-600 text-white hover:bg-red-700"
-                                                    >
-                                                        {isDeleting ? t("common.deleting") : t("common.yes_delete")}
-                                                    </AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
+                                                    </Button>
+                                                </PopoverTrigger>
 
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="w-[22px] h-[22px]"
-                                            onClick={onClose}
-                                        >
+                                                <PopoverContent
+                                                    align="end"
+                                                    className="w-[320px] space-y-4"
+                                                    onOpenAutoFocus={(e) => e.preventDefault()}
+                                                >
+                                                    <div>
+                                                        <div className="text-sm font-semibold text-[#111322]">
+                                                            {t("calendar.copy_to_calendar", "Copy to Calendar")}
+                                                        </div>
+                                                    </div>
+
+                                                    <SearchableSelect
+                                                        value=""
+                                                        placeholder={t("calendar.select_calendar_to_copy", "Select a calendar")}
+                                                        searchPlaceholder={t("common.search")}
+                                                        emptyMessage={t("calendar.no_calendars_found")}
+                                                        isLoading={isLoadingCopyCalendars}
+                                                        options={copyCalendars.map((calendar) => ({
+                                                            label: calendar.name,
+                                                            value: calendar.id?.toString() || "",
+                                                        })).filter((calendar) => calendar.value)}
+                                                        onValueChange={(calendarId) => {
+                                                            if (calendarId) {
+                                                                handleCopyToCalendar(calendarId);
+                                                            }
+                                                        }}
+                                                        className="w-full"
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
+
                                             <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                        <span>
-                                                            <img src={CloseIcon} className="w-[14px] h-[14px]" alt="Close" />
-                                                        </span>
+                                                        <Button className="px-[6px] h-[22px]"
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={async () => {
+                                                                try {
+                                                                    // ✅ Refetch latest appointment details before opening
+                                                                    const freshData = await getAppointmentById(appointmentId!);
+                                                                    setIsCopyMode(false);
+                                                                    setOpenEditModal(true);
+                                                                    setEditData(freshData); // We'll store it in local state below
+                                                                } catch (error) {
+                                                                    console.error("❌ Failed to fetch latest appointment details:", error);
+                                                                }
+                                                            }}
+                                                        >
+                                                            <img src={EditIcon} className="w-[14px] h-[14px]" alt="Close" />
+                                                        </Button>
                                                     </TooltipTrigger>
 
                                                     <TooltipContent side="top" align="center">
-                                                        {t("common.close")}
+                                                        {t("common.edit")}
                                                     </TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
-                                        </Button>
-                                    </div>
-                                </>
-                            )}
-                        </DialogTitle>
-                    </div>
-                </DialogHeader>
-
-                <div className="p-5 pt-2 space-y-5">
-                    {isLoading && (
-                        <div className="text-sm text-muted-foreground">{t("common.loading")}</div>
-                    )}
-
-                    {isError && (
-                        <div className="text-sm text-red-500">
-                            {t("calendar.failed_to_fetch_appointment_details")}
-                        </div>
-                    )}
-
-                    {!isLoading && data && (
-                        <>
 
 
-                            {(data.start_time || data.end_time) && (
-                                <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                                            <Clock className="!h-3 !w-3 text-muted-foreground mt-0" />
-                                        </div>
-                                        <label className="text-sm font-medium">{t("common.time")}</label>
-                                    </div>
-                                    <div className="min-w-0 w-full">
-                                        <p className="text-sm text-gray-600 whitespace-pre-line leading-none">
-                                            {formatDateTime(data.start_time, data.end_time)}
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
+                                            <AlertDialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button variant="ghost" size="sm" className="px-[6px] h-[22px]">
+                                                        <TooltipProvider>
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild>
+                                                                    <span>
+                                                                        <img src={DeleteIcon} className="w-[14px] h-[14px]" alt="Close" />
+                                                                    </span>
+                                                                </TooltipTrigger>
 
-                            {data.appointment_source === "Task Creation" && (
-                                <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                                            <svg
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                width="24"
-                                                height="24"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="#4b5563"
-                                                strokeWidth="2"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                className="w-3.5 h-3.5 shrink-0"
+                                                                <TooltipContent side="top" align="center">
+                                                                    {t("common.delete")}
+                                                                </TooltipContent>
+                                                            </Tooltip>
+                                                        </TooltipProvider>
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent className="bg-white rounded-lg">
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>{t("calendar.delete_appointment")}</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            {t("calendar.delete_appointment_confirmation")}
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel disabled={isDeleting}>{t("common.cancel")}</AlertDialogCancel>
+                                                        <AlertDialogAction
+                                                            onClick={handleDelete}
+                                                            disabled={isDeleting}
+                                                            className="bg-red-600 text-white hover:bg-red-700"
+                                                        >
+                                                            {isDeleting ? t("common.deleting") : t("common.yes_delete")}
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="w-[22px] h-[22px]"
+                                                onClick={onClose}
                                             >
-                                                <path d="M8 2v4"></path>
-                                                <path d="M12 2v4"></path>
-                                                <path d="M16 2v4"></path>
-                                                <rect width="16" height="18" x="4" y="4" rx="2"></rect>
-                                                <path d="M8 10h6"></path>
-                                                <path d="M8 14h8"></path>
-                                                <path d="M8 18h5"></path>
-                                            </svg>
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <span>
+                                                                <img src={CloseIcon} className="w-[14px] h-[14px]" alt="Close" />
+                                                            </span>
+                                                        </TooltipTrigger>
+
+                                                        <TooltipContent side="top" align="center">
+                                                            {t("common.close")}
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                            </Button>
                                         </div>
-                                        <label className="text-sm font-medium">{t("common.source")}</label>
-                                    </div>
-                                    <div>
-                                        <div className="text-sm text-gray-600">
-                                            {t("calendar.created_from_task", "Created from Task")}
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
+                                    </>
+                                )}
+                            </DialogTitle>
+                        </div>
+                    </DialogHeader>
+
+                    <div className="p-5 pt-2 space-y-5">
+                        {isLoading && (
+                            <div className="text-sm text-muted-foreground">{t("common.loading")}</div>
+                        )}
+
+                        {isError && (
+                            <div className="text-sm text-red-500">
+                                {t("calendar.failed_to_fetch_appointment_details")}
+                            </div>
+                        )}
+
+                        {!isLoading && data && (
+                            <>
 
 
-                            {(data.guest_list && data.guest_list?.length > 0 ||
-                                data.guest_non_contacts && data.guest_non_contacts?.length > 0) && (
-                                    <div className="flex items-start md:items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
+                                {(data.start_time || data.end_time) && (
+                                    <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
                                         <div className="flex items-center gap-2">
                                             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                                                <img src={UsersIcon} className="w-3 h-3" alt="Close" />
+                                                <Clock className="!h-3 !w-3 text-muted-foreground mt-0" />
                                             </div>
-                                            <label className="text-sm font-medium">
-                                                {data.appointment_source === "Task Creation"
-                                                    ? t("common.contact", "Contact")
-                                                    : t("calendar.guests")}
-                                            </label>
+                                            <label className="text-sm font-medium">{t("common.time")}</label>
                                         </div>
-                                        <div className="overflow-y-auto max-h-[140px] pr-2 custom-scrollbar">
-                                            <div className="flex flex-wrap gap-2 overflow-hidden">
-                                                {data.guest_list?.map((guest: any, idx: number) => {
-                                                    const guestName = getGuestDisplayName(guest, data.appointment_source);
+                                        <div className="min-w-0 w-full">
+                                            <p className="text-sm text-gray-600 whitespace-pre-line leading-none">
+                                                {formatDateTime(data.start_time, data.end_time)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
 
-                                                    return (
-                                                        <div
-                                                            key={`guest-${idx}`}
-                                                            className="flex items-center gap-1 bg-gray-200 pl-[5px] pr-3 py-1 rounded-xl max-w-fit"
-                                                        >
-                                                            {/* <img
+                                {data.appointment_source === "Task Creation" && (
+                                    <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="24"
+                                                    height="24"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="#4b5563"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    className="w-3.5 h-3.5 shrink-0"
+                                                >
+                                                    <path d="M8 2v4"></path>
+                                                    <path d="M12 2v4"></path>
+                                                    <path d="M16 2v4"></path>
+                                                    <rect width="16" height="18" x="4" y="4" rx="2"></rect>
+                                                    <path d="M8 10h6"></path>
+                                                    <path d="M8 14h8"></path>
+                                                    <path d="M8 18h5"></path>
+                                                </svg>
+                                            </div>
+                                            <label className="text-sm font-medium">{t("common.source")}</label>
+                                        </div>
+                                        <div>
+                                            <div className="text-sm text-gray-600">
+                                                {t("calendar.created_from_task", "Created from Task")}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+
+                                {(data.guest_list && data.guest_list?.length > 0 ||
+                                    data.guest_non_contacts && data.guest_non_contacts?.length > 0) && (
+                                        <div className="flex items-start md:items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                                    <img src={UsersIcon} className="w-3 h-3" alt="Close" />
+                                                </div>
+                                                <label className="text-sm font-medium">
+                                                    {data.appointment_source === "Task Creation"
+                                                        ? t("common.contact", "Contact")
+                                                        : t("calendar.guests")}
+                                                </label>
+                                            </div>
+                                            <div className="overflow-y-auto max-h-[140px] pr-2 custom-scrollbar">
+                                                <div className="flex flex-wrap gap-2 overflow-hidden">
+                                                    {data.guest_list?.map((guest: any, idx: number) => {
+                                                        const guestName = getGuestDisplayName(guest, data.appointment_source);
+
+                                                        return (
+                                                            <div
+                                                                key={`guest-${idx}`}
+                                                                className="flex items-center gap-1 bg-gray-200 pl-[5px] pr-3 py-1 rounded-xl max-w-fit"
+                                                            >
+                                                                {/* <img
                                                                 src={defaultAvatar}
                                                                 alt="guest"
                                                                 className="w-5 h-5 rounded-full"
                                                             /> */}
+                                                                <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
+                                                                    {(guestName || "?").charAt(0).toUpperCase()}
+                                                                </div>
+                                                                <span className="text-xs truncate ps-1 leading-normal">
+                                                                    {guestName}
+                                                                </span>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                    {data.guest_non_contacts?.map((guestEmail: string, idx: number) => (
+                                                        <div
+                                                            key={`non-contact-guest-${idx}`}
+                                                            className="flex items-center gap-1 bg-gray-200 pl-[5px] pr-3 py-1 rounded-xl max-w-fit"
+                                                        >
                                                             <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
-                                                                {(guestName || "?").charAt(0).toUpperCase()}
+                                                                {(guestEmail || "?").charAt(0).toUpperCase()}
                                                             </div>
                                                             <span className="text-xs truncate ps-1 leading-normal">
-                                                                {guestName}
+                                                                {guestEmail}
                                                             </span>
                                                         </div>
-                                                    );
-                                                })}
-                                                {data.guest_non_contacts?.map((guestEmail: string, idx: number) => (
-                                                    <div
-                                                        key={`non-contact-guest-${idx}`}
-                                                        className="flex items-center gap-1 bg-gray-200 pl-[5px] pr-3 py-1 rounded-xl max-w-fit"
-                                                    >
-                                                        <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
-                                                            {(guestEmail || "?").charAt(0).toUpperCase()}
-                                                        </div>
-                                                        <span className="text-xs truncate ps-1 leading-normal">
-                                                            {guestEmail}
-                                                        </span>
-                                                    </div>
-                                                ))}
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    )}
+
+                                {data.meeting_url && data.appointment_source !== "Task Creation" && (
+                                    <div className="flex items-start md:items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                                <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
+                                            </div>
+                                            <label className="text-sm font-medium">{t("calendar.meeting_link")}</label>
+                                        </div>
+                                        <div className="overflow-hidden">
+                                            <div className="flex gap-2 items-center">
+                                                {getPlatformIcon(data.meeting_url) && (
+                                                    <img
+                                                        src={getPlatformIcon(data.meeting_url)!}
+                                                        className="w-5 h-4"
+                                                        alt="Platform"
+                                                    />
+                                                )}
+                                                <a
+                                                    href={data.meeting_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-blue-600 text-sm underline break-all"
+                                                >
+                                                    {data.meeting_url}
+                                                </a>
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <div
+                                                                onClick={handleCopyMeetingLink}
+                                                                className="ml-1 cursor-pointer"
+                                                            >
+                                                                <img src={CopyIcon} className="w-[13px] h-[13px] min-w-[13px] min-h-[13px]" alt="Copy" />
+                                                            </div>
+                                                        </TooltipTrigger>
+
+                                                        <TooltipContent side="top" align="center">
+                                                            {t("calendar.copy_link")}
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
                                             </div>
                                         </div>
-
                                     </div>
                                 )}
 
-                            {data.meeting_url && data.appointment_source !== "Task Creation" && (
-                                <div className="flex items-start md:items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                                            <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
+                                {data.meeting_location === "In Person" &&
+                                    data.person_address && data.appointment_source !== "Task Creation" && (
+                                        <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                                    <img src={LoactionIcon} className="w-3 h-3" alt="Close" />
+                                                </div>
+                                                <label className="text-sm font-medium">{t("calendar.location")}</label>
+                                            </div>
+                                            <div>
+                                                <div className="text-sm text-gray-600">
+                                                    {data.person_address}
+                                                </div>
+                                            </div>
                                         </div>
-                                        <label className="text-sm font-medium">{t("calendar.meeting_link")}</label>
-                                    </div>
-                                    <div className="overflow-hidden">
-                                        <div className="flex gap-2 items-center">
-                                            {getPlatformIcon(data.meeting_url) && (
-                                                <img
-                                                    src={getPlatformIcon(data.meeting_url)!}
-                                                    className="w-5 h-4"
-                                                    alt="Platform"
-                                                />
-                                            )}
-                                            <a
-                                                href={data.meeting_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-blue-600 text-sm underline break-all"
-                                            >
-                                                {data.meeting_url}
-                                            </a>
-                                            <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <div
-                                                            onClick={handleCopyMeetingLink}
-                                                            className="ml-1 cursor-pointer"
-                                                        >
-                                                            <img src={CopyIcon} className="w-[13px] h-[13px] min-w-[13px] min-h-[13px]" alt="Copy" />
-                                                        </div>
-                                                    </TooltipTrigger>
+                                    )
+                                }
 
-                                                    <TooltipContent side="top" align="center">
-                                                        {t("calendar.copy_link")}
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            </TooltipProvider>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
 
-                            {data.meeting_location === "In Person" &&
-                                data.person_address && data.appointment_source !== "Task Creation" && (
+
+                                {data.reminder_before_minutes && (
                                     <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
                                         <div className="flex items-center gap-2">
                                             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                                                <img src={LoactionIcon} className="w-3 h-3" alt="Close" />
+                                                <img src={BellIcon} className="w-3 h-3" alt="Close" />
                                             </div>
-                                            <label className="text-sm font-medium">{t("calendar.location")}</label>
+                                            <label className="text-sm font-medium">{t("calendar.reminder")}</label>
                                         </div>
-                                        <div>
-                                            <div className="text-sm text-gray-600">
-                                                {data.person_address}
+                                        <div className="min-w-0 w-full">
+                                            <p className="text-sm text-gray-600 whitespace-pre-line leading-none">
+                                                {formatReminderTime(data.reminder_before_minutes)} {t("calendar.before")}
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {data.additional_info && (
+                                    <div className="flex items-start md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                                <NotebookText className="w-3 h-3 text-muted-foreground" />
                                             </div>
+                                            <label className="text-sm font-medium">{t("calendar.description")}</label>
+                                        </div>
+                                        <div className="min-w-0 w-full overflow-y-auto max-h-[200px] pr-2 custom-scrollbar">
+                                            <p className="text-sm text-gray-600 whitespace-pre-line">
+                                                {data.additional_info}
+                                            </p>
                                         </div>
                                     </div>
-                                )
-                            }
+                                )}
+                            </>
+                        )}
 
+                        {!isLoading && !data && !isError && (
+                            <div className="text-center text-muted-foreground text-sm py-6">
+                                {t("calendar.no_appointment_found")}
+                            </div>
+                        )}
+                    </div>
 
-
-                            {data.reminder_before_minutes && (
-                                <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                                            <img src={BellIcon} className="w-3 h-3" alt="Close" />
-                                        </div>
-                                        <label className="text-sm font-medium">{t("calendar.reminder")}</label>
-                                    </div>
-                                    <div className="min-w-0 w-full">
-                                        <p className="text-sm text-gray-600 whitespace-pre-line leading-none">
-                                            {formatReminderTime(data.reminder_before_minutes)} {t("calendar.before")}
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
-
-                            {data.additional_info && (
-                                <div className="flex items-start md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                                            <NotebookText className="w-3 h-3 text-muted-foreground" />
-                                        </div>
-                                        <label className="text-sm font-medium">{t("calendar.description")}</label>
-                                    </div>
-                                    <div className="min-w-0 w-full overflow-y-auto max-h-[200px] pr-2 custom-scrollbar">
-                                        <p className="text-sm text-gray-600 whitespace-pre-line">
-                                            {data.additional_info}
-                                        </p>
-                                    </div>
-                                </div>
-                            )}
-                        </>
-                    )}
-
-                    {!isLoading && !data && !isError && (
-                        <div className="text-center text-muted-foreground text-sm py-6">
-                            {t("calendar.no_appointment_found")}
-                        </div>
-                    )}
-                </div>
-
-            </DialogContent>
-        </Dialog >
-        <AddScheduleModal
-            open={openEditModal}
-            onClose={() => {
-                setOpenEditModal(false)
-                setIsCopyMode(false)
-            }}
-            isEditMode
-            isCopyMode={isCopyMode}
-            appointmentId={isCopyMode ? "" : appointmentId || ""}
-            editData={editData}
-            appointmentSource={isCopyMode ? "Calendar Source" : editData?.appointment_source || "Calendar Source"}
-            onReset={onReset}
-        />
+                </DialogContent>
+            </Dialog >
+            <AddScheduleModal
+                open={openEditModal}
+                onClose={() => {
+                    setOpenEditModal(false)
+                    setIsCopyMode(false)
+                }}
+                isEditMode
+                isCopyMode={isCopyMode}
+                appointmentId={isCopyMode ? "" : appointmentId || ""}
+                editData={editData}
+                appointmentSource={isCopyMode ? "Calendar Source" : editData?.appointment_source || "Calendar Source"}
+                onReset={onReset}
+            />
         </>
     )
 }
