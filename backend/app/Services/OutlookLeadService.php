@@ -840,6 +840,11 @@ class OutlookLeadService implements LeadServiceInterface
                 }
                 $oldData = $contact->toArray();
                 $contact->update($contactData);
+                try {
+                    app(\App\Services\EmailSequenceService::class)->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('Contact Updated Email Trigger failed: ' . $e->getMessage());
+                }
                 $contact->tags()->sync($contactData['tag_id']);
                 $action = 'updated';
                 $this->createAuditLog($contact, 'updated', $oldData, $contact->toArray());
@@ -848,6 +853,16 @@ class OutlookLeadService implements LeadServiceInterface
                 $contact = Contact::create($contactData);
                 $contact->tags()->sync($contactData['tag_id']);
                 $action = 'created';
+try {
+                            $emailSequenceService = app(\App\Services\EmailSequenceService::class);
+                            $emailSequenceService->triggerWelcomeEmails(
+                                'Contact Created',
+                                'Contact',
+                                $contact->id
+                            );
+                        } catch (\Exception $e) {
+                            \Illuminate\Support\Facades\Log::error('Contact Created Email Trigger failed: ' . $e->getMessage());
+                        }
                 $this->createAuditLog($contact, 'created', [], $contact->toArray());
             }
 

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EmailSequencesStep extends Model
 {
-    use HasFactory,SoftDeletes;
+    use HasFactory, SoftDeletes;
     protected $table = 'email_sequences_steps';
     protected $connection = 'tenant';
     protected $fillable = [
@@ -34,8 +34,9 @@ class EmailSequencesStep extends Model
         'created_ip',
         'record_status',
         'tag_id',
-        'sent_limit'
-    ];   
+        'sent_limit',
+        'content'
+    ];
     public function template()
     {
         return $this->belongsTo(EmailTemplate::class, 'template_id');
@@ -53,6 +54,6 @@ class EmailSequencesStep extends Model
     public function tags()
     {
         return $this->belongsToMany(Tag::class, 'email_sequence_step_tags', 'email_sequences_step_id', 'tag_id')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 }
