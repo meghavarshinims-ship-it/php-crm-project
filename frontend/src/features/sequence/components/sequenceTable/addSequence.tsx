@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/SequenceRichTextEditor";
-import { createEditedtemplate, fetchTags, getEmailTemplates, getTempletById, getWhatsupTemplates, updateExistingtemplate } from "@/api/sequenceApi";
+import { createEditedtemplate, fetchTags, getEmailTemplates, getStepTypes, getTempletById, getWhatsupTemplates, updateExistingtemplate } from "@/api/sequenceApi";
 import RichTextEditor from "@/components/commonTextEditorToolbar/editTemplateEditor"
 import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
 import { MultiSelect } from "../../sequenceMultiSelect";
@@ -332,6 +332,8 @@ export default function AddSequence({
   const [loadingWhatsappTemplates, setLoadingWhatsappTemplates] = useState(false);
   const [selectedTemplateType, setSelectedTemplateType] = useState<any>('')
   const [tags, setTags] = useState<any[]>([]);
+  const [stepTypes, setStepTypes] = useState<any[]>([]);
+  const [loadingStepTypes, setLoadingStepTypes] = useState(false);
   const [formData, setFormData] = useState<SequenceFormData>({
     actionName: "",
     fromName: "",
@@ -357,6 +359,19 @@ export default function AddSequence({
 
 
 
+
+  // Fetch step types from API
+  const fetchStepTypes = async () => {
+    try {
+      setLoadingStepTypes(true);
+      const result = await getStepTypes();
+      setStepTypes(Array.isArray(result) ? result : []);
+    } catch (error) {
+      console.error("❌ Error fetching step types:", error);
+    } finally {
+      setLoadingStepTypes(false);
+    }
+  };
 
   const fetchTemplates = async () => {
     try {
@@ -489,6 +504,7 @@ export default function AddSequence({
     // 1️⃣ Fetch templates (runs when modal opens)
     if (open) {
       fetchTemplates();
+      fetchStepTypes();
     }
 
     // 2️⃣ Fetch tags (only once or when open)
@@ -928,9 +944,24 @@ export default function AddSequence({
                     </SelectTrigger>
                     <SelectContent className="z-111111">
                       <SelectGroup>
-                        <SelectItem value="sendEmail"> {t("sequence.send_email")} </SelectItem>
-                        <SelectItem value="sendWhatApp"> {t("sequence.send_whatsapp")} </SelectItem>
-                        <SelectItem value="sendSMS"> {t("sequence.send_sms")} </SelectItem>
+                        {loadingStepTypes ? (
+                          <SelectItem value="__loading__" disabled>
+                            Loading...
+                          </SelectItem>
+                        ) : stepTypes.length > 0 ? (
+                          stepTypes.map((st: any) => (
+                            <SelectItem key={st.value ?? st.id ?? st.key} value={st.value ?? st.key ?? st.id}>
+                              {st.label ?? st.name ?? st.value}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          // Fallback to static options if API returns empty
+                          <>
+                            <SelectItem value="sendEmail"> {t("sequence.send_email")} </SelectItem>
+                            <SelectItem value="sendWhatApp"> {t("sequence.send_whatsapp")} </SelectItem>
+                            <SelectItem value="sendSMS"> {t("sequence.send_sms")} </SelectItem>
+                          </>
+                        )}
                       </SelectGroup>
                     </SelectContent>
                   </Select>
