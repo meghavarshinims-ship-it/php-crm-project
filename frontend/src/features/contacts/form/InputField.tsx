@@ -32,6 +32,10 @@ interface Props<T extends FieldValues> {
   className?: string;
   disabled?: boolean;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  validatorError?: string | null;
+  clearError?: (field: string) => void;
+  validatorKey?: string | null;
 }
 
 const formatPhoneNumber = (value: string): string => {
@@ -67,6 +71,10 @@ export const InputField = <T extends FieldValues>({
   disabled = false,
   showAsterisk = false,
   onKeyDown,
+  onBlur,
+  validatorError,
+  clearError,
+  validatorKey,
 }: Props<T> & { showAsterisk?: boolean }) => {
   const isPassword = (name as string) === "password"
   const isRequired = showAsterisk || !!rules.required || label.includes("*")
@@ -127,6 +135,10 @@ export const InputField = <T extends FieldValues>({
                       ? field.value
                       : ""
                   }
+                  onBlur={(e) => {
+                    field.onBlur();
+                    if (onBlur) onBlur(e);
+                  }}
                   className={`resize-none h-10 w-full px-3 py-2 text-sm leading-tight ${error ? "border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                 />
               ) : (
@@ -134,6 +146,11 @@ export const InputField = <T extends FieldValues>({
                   type={isPassword ? (isPasswordVisible ? "text" : "password") : type}
                   placeholder={placeholder}
                   {...field}
+                  onFocus={() => {
+                    if (clearError && validatorKey) {
+                      clearError(validatorKey)
+                    }
+                  }}
                   onKeyDown={(e) => {
                     const isPhone = [
                       "cellPhone",
@@ -196,6 +213,10 @@ export const InputField = <T extends FieldValues>({
                         ? field.value
                         : ""
                   }
+                  onBlur={(e) => {
+                    field.onBlur();
+                    if (onBlur) onBlur(e);
+                  }}
                   className={`w-full ${error ? "border-destructive focus:border-destructive border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""} ${isPassword ? "pr-10" : ""
                     }`}
                 />
@@ -217,7 +238,8 @@ export const InputField = <T extends FieldValues>({
               <span>{passwordError}</span>
             </div>
           ) : (
-            <CustomFormMessage error={error as FieldError} />
+            // <CustomFormMessage error={error as FieldError} />
+            <CustomFormMessage error={(error || (validatorError ? { type: 'manual', message: validatorError } : undefined)) as FieldError} />
           )}
         </FormItem>
       )}

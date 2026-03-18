@@ -35,7 +35,7 @@ import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { getUserLocation } from '@/api/Employee'
-import { useEmployeeFormValidator } from '@/features/employees/add/validators'
+import { useEmployeeFormValidator } from '@/features/opportunities/components/OpportunitiesTable/validators'
 import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 import { useRef } from 'react'
 import { usePermissionStore } from '@/stores/permissionStore'
@@ -265,8 +265,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [lastCountry, setLastCountry] = useState<string | null>(null)
 
   const { errors: validatorErrors, validateForm, handleChange, clearError } =
-    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
-
+    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork, { eitherEmailOrPhone: true })
   const fieldLabelsRef = useRef<Record<string, string>>({})
 
   const rawUserData = localStorage.getItem('user_data');
@@ -406,7 +405,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
   const onSubmit = async (data: any) => {
     if (!validateForm(fieldLabelsRef.current)) {
-      toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+      toast.error(t('calendar.errors.required_all_fields'), { duration: 3000 })
       return
     }
     setIsSubmitting(true)
@@ -784,6 +783,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           form={form}
           rules={isRequired ? { required: { value: true, message: `${field.fields?.label} is required` } } : {}}
           handleInputTrim={handleInputTrim}
+          onBlur={(e: any) => handleChange('email', e.target.value, fieldLabel)}
         />
       )
     }
