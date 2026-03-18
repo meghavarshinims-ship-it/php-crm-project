@@ -1097,6 +1097,7 @@
     "import_employees": "Import Employees",
     "job_title": "Job Title",
     "login_details": "Login Details",
+    "user_credentials": "User Credentials",
     "personal_details": "Personal Details",
     "username": "User Name",
     "password": "Password",
@@ -1603,7 +1604,7 @@
     }
   },
   "bussiness_profile": {
-    "placeholder_company_name": "Legal Company Name",
+    "placeholder_company_name": "Company Name",
     "placeholder_country": "Select Country",
     "placeholder_company_email": "Enter Company Email",
     "placeholder_company_phone": "Enter Phone Number",
@@ -1664,12 +1665,12 @@
     "fail_crop_logo": "Failed to crop image",
     "favicon_crop_success": "Favicon cropped successfully",
     "favicon_crop_fail": "Failed to crop favicon",
-    "require_company_name": "Legal Company Name is required",
+    "require_company_name": "Company name is required",
     "require_email": " Email is required",
     "require_phone": "Phone is required",
     "company_profile_update": "Company Profile Updated",
     "fail_company_profile_update": "Failed to Update Company Profile",
-    "company_phone_required": "company phone is required"
+    "company_phone_required": "Company phone is required"
   },
   "product_list": {
     "label_product_name": "Product Name",
@@ -2003,7 +2004,8 @@
       "sunday": "Sunday"
     },
     "email": "email",
-    "send_whatsapp": "Send Whatsapp"
+    "send_whatsapp": "Send Whatsapp",
+    "send_sms": "Send SMS"
   },
   "route_planner": {
     "search_placeholder": "Search contact, company...",

@@ -198,6 +198,13 @@ class EmployeeController extends Controller
                     );
                 });
             }
+            /**
+             * Filter by active status
+             */
+            if (!is_null($request->get('is_active'))) {
+                $query->where('is_active', $request->get('is_active'));
+            }
+
 
             /**
              * Fetch with pagination

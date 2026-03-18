@@ -81,7 +81,7 @@ export const getContactColumns = ({
               className='mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
             />
             <div
-              className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
+              className="pl-4 text-black font-semibold cursor-pointer flex items-center gap-1 mb-1"
               onClick={() => handleSort('first_name', sorting.sortOrder, setSorting)}
             >
               {t("contact.name")}
@@ -135,7 +135,7 @@ export const getContactColumns = ({
         const { t } = useTranslation();
         return (
           <div
-            className="font-bold text-black"
+            className="font-semibold text-black"
           >
             <div className="flex items-center gap-1">
               {t("contact.phone_no")}
@@ -169,7 +169,7 @@ export const getContactColumns = ({
       accessorKey: 'tags',
       header: () => {
         const { t } = useTranslation();
-        return (<div className="font-bold text-black">{t("contact.tags")}</div>)
+        return (<div className="font-semibold text-black">{t("contact.tags")}</div>)
       },
       cell: ({ row }) => {
         const tags = row.original.tags
@@ -213,7 +213,7 @@ export const getContactColumns = ({
         const { t } = useTranslation();
         return (
           <div
-            className="font-bold text-black"
+            className="font-semibold text-black"
           >
             <div className="flex items-center gap-1">
               {t("contact.created_by")}
@@ -260,7 +260,7 @@ export const getContactColumns = ({
         const { t } = useTranslation();
         return (
           <div
-            className="font-bold text-black cursor-pointer"
+            className="font-semibold text-black cursor-pointer"
             onClick={() => handleSort('last_contacted_at', sorting.sortOrder, setSorting)}
           >
             <div className="flex items-center gap-1">
@@ -282,7 +282,7 @@ export const getContactColumns = ({
         const { t } = useTranslation();
         return (
           <div
-            className="font-bold text-black cursor-pointer flex items-center gap-1"
+            className="font-semibold text-black cursor-pointer flex items-center gap-1"
             onClick={() => handleSort('created_at', sorting.sortOrder, setSorting)}
           >
             {t("contact.date")}
@@ -300,7 +300,7 @@ export const getContactColumns = ({
       accessorKey: 'actions',
       header: () => {
         const { t } = useTranslation();
-        return (<div className="font-bold text-black">{t("contact.action")}</div>)
+        return (<div className="font-semibold text-black">{t("contact.action")}</div>)
       },
       enableSorting: false,
       enableHiding: false,

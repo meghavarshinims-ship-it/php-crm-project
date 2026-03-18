@@ -32,7 +32,7 @@ export const getSortIcon = (sort: any) => {
 };
 
 const LostDealsTable: React.FC = () => {
-     const { t } = useTranslation();
+    const { t } = useTranslation();
 
     const [tableData, setTableData] = useState<LostDealRow[]>([]);
     const [searchTriggered, setSearchTriggered] = useState(false);
@@ -58,12 +58,12 @@ const LostDealsTable: React.FC = () => {
     };
 
     const columns: ColumnDef<LostDealRow>[] = [
-        { accessorKey: "Opportunity", header: t("report.opportunity")},
-        { accessorKey: "Source", header:  t("report.source")},
-        { accessorKey: "Value", header:  t("report.value") },
-        { accessorKey: "Stage", header:  t("report.stage") },
+        { accessorKey: "Opportunity", header: t("report.opportunity") },
+        { accessorKey: "Source", header: t("report.source") },
+        { accessorKey: "Value", header: t("report.value") },
+        { accessorKey: "Stage", header: t("report.stage") },
         { accessorKey: "Lost_Date", header: t("report.lost_date") },
-        { accessorKey: "Owner", header:  t("report.owner") },
+        { accessorKey: "Owner", header: t("report.owner") },
     ];
 
     const table = useReactTable({
@@ -99,7 +99,7 @@ const LostDealsTable: React.FC = () => {
                                         {hg.headers.map((header) => (
                                             <th
                                                 key={header.id}
-                                                className="px-4 py-2 text-left border-b border-gray-200 font-medium cursor-pointer select-none"
+                                                className="px-4 py-2 text-left text-black border-b border-gray-200 font-semibold cursor-pointer select-none"
                                                 onClick={header.column.getToggleSortingHandler()}
                                             >
                                                 <div className="flex items-center">
@@ -129,8 +129,8 @@ const LostDealsTable: React.FC = () => {
                                     <tr>
                                         <td colSpan={columns.length} className="text-center py-6 text-gray-500">
                                             {searchTriggered
-                                                ?  t("report.no_data_available")
-                                                :  t("report.click_the_filter")}
+                                                ? t("report.no_data_available")
+                                                : t("report.click_the_filter")}
                                         </td>
                                     </tr>
                                 )}

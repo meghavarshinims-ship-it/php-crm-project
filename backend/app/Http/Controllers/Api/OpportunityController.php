@@ -932,6 +932,9 @@ class OpportunityController extends Controller
         // Update the opportunity
         $opportunity->updateFromRequest($request);
 
+        $opportunity->refresh()->load('source_details');
+
+
         // Reload updated data
         $opportunityResource = new OpportunityResource($opportunity);
 

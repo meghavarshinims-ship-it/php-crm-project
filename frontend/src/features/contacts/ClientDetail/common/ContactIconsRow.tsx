@@ -29,7 +29,7 @@ export const IconsRow: React.FC<IconsRowProps> = ({
     const iconLabels: Record<string, string> = {
         Mail: t('common.email'),
         Phone: t('common.call'),
-        MessageSquareMore: t('common.chat'),
+        MessageSquareMore: t('contact.details.tabs.text'),
         Folder: t('common.documents'),
         Tag: t('common.tags'),
         NotepadText: t('common.task'),

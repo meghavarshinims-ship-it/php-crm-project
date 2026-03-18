@@ -322,7 +322,7 @@ export default function SequenceTableList() {
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className={`text-black font-bold py-[14px] px-5 text-left border-b whitespace-nowrap transition-colors duration-150 group-hover:bg-[#E7EBF5] ${header.column.id === "name" ? "sticky left-0 z-20 bg-[#F3F4F8]" : "bg-[#F3F4F8]"
+                    className={`text-black font-semibold py-[14px] px-5 text-left border-b whitespace-nowrap transition-colors duration-150 group-hover:bg-[#E7EBF5] ${header.column.id === "name" ? "sticky left-0 z-20 bg-[#F3F4F8]" : "bg-[#F3F4F8]"
                       } ${header.column.getCanSort() ? "cursor-pointer" : ""
                       }`}
                     onClick={

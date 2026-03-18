@@ -43,6 +43,11 @@ class ContactService
             }
 
             $contact = Contact::create($data);
+            try {
+                app(\App\Services\EmailSequenceService::class)->triggerWelcomeEmails('Contact Created', 'Contact', $contact->id);
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('Contact Created Email Trigger failed: ' . $e->getMessage());
+            }
 
             if ($request->filled('realtor_info')) {
                 $contact->realtorInfo()->updateOrCreate([], $request->realtor_info);
@@ -73,6 +78,12 @@ class ContactService
 
             $contact->update($data);
 
+            try {
+                app(\App\Services\EmailSequenceService::class)->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('Contact Updated Email Trigger failed: ' . $e->getMessage());
+            }
+
             if ($request->filled('realtor_info')) {
                 $contact->realtorInfo()->updateOrCreate([], $request->realtor_info);
             }
@@ -95,7 +106,7 @@ class ContactService
     }
     public function getContactDetail($id)
     {
-        return Contact::with(['tags', 'employees', 'secondaryContacts', 'notes', 'attachments','tasks','sms','emails','properties'])->findOrFail($id);
+        return Contact::with(['tags', 'employees', 'secondaryContacts', 'notes', 'attachments', 'tasks', 'sms', 'emails', 'properties'])->findOrFail($id);
     }
     public function addAttachment($contactId, $file)
     {

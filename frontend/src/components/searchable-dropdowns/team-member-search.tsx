@@ -102,7 +102,7 @@ export const TeamMemberSearch = ({
         .then((response) => {
           setSelectedTeamMember({
             label: `${response?.data?.first_name ?? 'Unknown'} ${response?.data?.last_name ?? ''}`,
-            value: value as any,
+            value: (value as any).toString(),
           })
         })
         .catch((error) => {
@@ -118,16 +118,20 @@ export const TeamMemberSearch = ({
         value: el.id?.toString(),
       })) ?? []
 
-    if (
-      selectedTeamMember &&
-      !searchOptions.some((opt) => opt.value === selectedTeamMember.value)
-    ) {
-      //return [selectedTeamMember, ...searchOptions]
-      return [selectedTeamMember, ...searchOptions].filter(opt => !excludeIds.includes(opt.value))
-    }
+    // Always merge + deduplicate to avoid race-condition duplicates
+    const combined = selectedTeamMember
+      ? [selectedTeamMember, ...searchOptions]
+      : searchOptions
 
-    //return searchOptions
-    return searchOptions.filter(opt => !excludeIds.includes(opt.value))
+    const seen = new Set<string>()
+    return combined
+      .filter((opt) => {
+        const key = String(opt.value)
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      })
+      .filter(opt => !excludeIds.includes(opt.value))
   }
 
   return (

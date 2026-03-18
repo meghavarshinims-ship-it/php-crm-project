@@ -1098,6 +1098,7 @@
     "import_employees": "कर्मचारी आयात करें",
     "job_title": "कार्य शीर्षक",
     "login_details": "लॉगिन विवरण",
+    "user_credentials": "उपयोगकर्ता के प्रमाण - पत्र",
     "personal_details": "व्यक्तिगत विवरण",
     "username": "उपयोगकर्ता नाम",
     "password": "पासवर्ड",
@@ -1856,7 +1857,8 @@
       "sunday": "रविवार"
     },
     "email": "ईमेल",
-    "send_whatsapp": "व्हाट्सएप भेजें"
+    "send_whatsapp": "व्हाट्सएप भेजें",
+    "send_sms": "एसएमएस भेजें"
   },
   "invoice": {
     "title": "चालान",

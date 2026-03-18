@@ -25,7 +25,8 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
 import { getUserLocation } from '@/api/Employee'
-import { useEmployeeFormValidator } from '@/features/employees/add/validators'
+import { useEmployeeFormValidator } from '@/features/opportunities/components/OpportunitiesTable/validators'
+import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 
 import {
   createOpportunity,
@@ -45,7 +46,7 @@ import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { SearchableSelect } from "@/components/ui/searchable-dropdown"
-import { PhoneInputField } from '@/features/opportunities/add/addOpportunity'
+import { PhoneInputFieldRHF as PhoneInputField } from '@/components/phone/PhoneInputFieldRHF'
 import { InputField } from '@/features/contacts/form/InputField'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import { CheckboxField } from '@/features/contacts/form/CheckboxField'
@@ -54,6 +55,7 @@ import { SearchableSelectField } from '@/components/searchable-dropdowns/Searcha
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { PhoneCountrySyncProvider } from '@/components/phone/PhoneCountrySync'
 
 export function AddOpportunityDialog({
   pipeline,
@@ -61,6 +63,7 @@ export function AddOpportunityDialog({
   open,
   onOpenChange,
   isFromContact = false,
+  opportunityName = '',
   contactId,
   hideBtn = true
 }: {
@@ -71,6 +74,8 @@ export function AddOpportunityDialog({
   isFromContact?: boolean
   contactId?: string | number
   hideBtn?: boolean
+  hideTrigger?: boolean
+  opportunityName?: string
 }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -83,6 +88,21 @@ export function AddOpportunityDialog({
   const [isLoadingFields, setIsLoadingFields] = useState(true)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
 
+  const [popOpen, setPopOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const observer = new MutationObserver(() => {
+      const formEl = document.getElementById('add-opportunity-form')
+      if (formEl) {
+        const hasExpanded = !!formEl.querySelector('[aria-expanded="true"]')
+        setPopOpen(hasExpanded)
+      }
+    })
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded'] })
+    return () => observer.disconnect()
+  }, [open])
+
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
   const [stages, setStages] = useState<{ id: number; name: string }[]>([])
   const [statuses, setStatuses] = useState<any[]>([])
@@ -93,6 +113,7 @@ export function AddOpportunityDialog({
   const [formDataVal, setFormDataVal] = useState<any>({
     phone_number: '',
     work_phone_no: '',
+    email: '',
   })
   const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
   const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
@@ -101,13 +122,14 @@ export function AddOpportunityDialog({
   const [lastCountry, setLastCountry] = useState<string | null>(null)
 
   const { errors: validatorErrors, validateForm, handleChange, clearError } =
-    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
+    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork, { eitherEmailOrPhone: true })
 
   const fieldLabelsRef = useRef<Record<string, string>>({})
 
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const permission = usePermissionStore((state) => state.permissions)
+  const industryType = usePermissionStore((state) => state.industryType)
 
   const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([])
   const [isSearchingPipelines, setIsSearchingPipelines] = useState(false)
@@ -278,21 +300,28 @@ export function AddOpportunityDialog({
         setValue('pipline_id', selectedPipelineId.toString())
       }
 
+      if (opportunityName) {
+        setValue('opportunity_name', opportunityName)
+      }
+
       if (isFromContact && contactId) {
         setValue('contact_id', contactId.toString())
         fillContactDetails(contactId.toString())
       }
     }
-  }, [open, stageId, pipeline, selectedPipelineId, setValue, reset, isFromContact, contactId])
+  }, [open, stageId, pipeline, selectedPipelineId, opportunityName, setValue, reset, isFromContact, contactId])
 
   useEffect(() => {
     const subscription = watch((_value, { name }) => {
       if (name === 'phone_no' || name === 'email') {
-        trigger(['phone_no', 'email']);
+        const isDirty = form.formState.dirtyFields.phone_no || form.formState.dirtyFields.email;
+        if (form.formState.isSubmitted || isDirty) {
+          trigger(['phone_no', 'email']);
+        }
       }
     });
     return () => subscription.unsubscribe();
-  }, [watch, trigger]);
+  }, [watch, trigger, form.formState.isSubmitted, form.formState.dirtyFields]);
 
   const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
     if (dynamicOptions[fieldKey]) return
@@ -346,18 +375,18 @@ export function AddOpportunityDialog({
       const folderId = (field.custom_folder_id || 'no-folder').toString()
       if (!acc[folderId]) {
         acc[folderId] = {
-          name: field.custom_folder?.fields?.label || field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details'),
+          name: field.custom_folder?.fields?.label || (industryType === 'homeBuilder' ? field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details') : t('opportunity.add_opportunity.header_contact_details')),
           fields: []
         }
       }
       acc[folderId].fields.push(field)
       return acc
     }, {} as Record<string, { name: string; fields: CustomField[] }>)
-  }, [customFields, t, i18n.language])
+  }, [customFields, t, i18n.language, industryType])
 
   const onSubmit = async (data: any) => {
     if (!validateForm(fieldLabelsRef.current)) {
-      toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+      toast.error(t('calendar.errors.required_all_fields'), { duration: 3000 })
       return
     }
     setLoading(true)
@@ -427,6 +456,24 @@ export function AddOpportunityDialog({
         const firstName = nameParts[0] || name
         const lastName = nameParts.slice(1).join(' ') || ''
 
+        // Check if email exists before creating contact
+        if (data.email) {
+          try {
+            const searchRes = await axios.get('/contacts_list', {
+              params: { email: data.email }
+            })
+            if (searchRes.data?.data?.length > 0 || searchRes.data?.total > 0 || searchRes.data?.meta?.total > 0) {
+              const errMsg = "The email has already been taken"
+              form.setError('email', { type: 'manual', message: errMsg })
+              toast.error(errMsg, { duration: 3000 })
+              setLoading(false)
+              return
+            }
+          } catch (error: any) {
+            console.error('Email check failed', error)
+          }
+        }
+
         const formData = new FormData()
         formData.append('first_name', firstName)
         if (lastName) {
@@ -466,6 +513,13 @@ export function AddOpportunityDialog({
         navigate({ to: `/${identifier}/opportunities` })
       }
     } catch (error: any) {
+      const errorData = error.response?.data
+      if (errorData?.errors) {
+        Object.entries(errorData.errors).forEach(([key, messages]) => {
+          const message = Array.isArray(messages) ? messages[0] : (messages as string)
+          form.setError(key as any, { type: 'manual', message })
+        })
+      }
       toast.error(error.response?.data?.message || t("opportunity.add_opportunity.opportunity_add_error"), { duration: 3000 })
     } finally {
       setLoading(false)
@@ -507,6 +561,8 @@ export function AddOpportunityDialog({
                     ...prev,
                     phone_number: '',
                   }))
+                  form.clearErrors('email')
+                  form.clearErrors('phone_no')
                 }
               }}
               errorMessage={error?.message}
@@ -567,11 +623,43 @@ export function AddOpportunityDialog({
             validate: {
               eitherRequired: (val: any) => {
                 if (fieldsDisabled) return true;
+                if (!form.formState.isSubmitted && !form.formState.dirtyFields.phone_no && !form.formState.dirtyFields.email) return true;
                 const emailValue = form.getValues('email');
                 const digitsOnly = val ? val.toString().replace(/\D/g, '') : '';
                 const isPhoneProvided = digitsOnly.length > 3;
                 if (!emailValue && !isPhoneProvided) {
                   return t("opportunity.add_opportunity.email_phone_required");
+                }
+                return true;
+              },
+              validPhoneLength: (val: any) => {
+                if (fieldsDisabled) return true;
+                const digitsOnly = val ? val.toString().replace(/\D/g, '') : '';
+                if (digitsOnly.length <= 3) return true;
+
+                const expectedLength = countryPhoneRules[phoneIsoMobile?.toUpperCase() || ""];
+                const countryCodeClean = phoneCountryCodeMobile.replace(/\D/g, "");
+                let numWithoutCountry = digitsOnly;
+                if (numWithoutCountry.startsWith(countryCodeClean)) {
+                  numWithoutCountry = numWithoutCountry.slice(countryCodeClean.length);
+                }
+
+                if (numWithoutCountry.length > 0 && expectedLength !== undefined) {
+                  if (Array.isArray(expectedLength)) {
+                    if (!expectedLength.includes(numWithoutCountry.length)) {
+                      return t("employee.validation.invalid_phone", {
+                        label: label.toLowerCase(),
+                        expectedLength: expectedLength.join(" or ")
+                      }) || "Invalid phone number length";
+                    }
+                  } else {
+                    if (numWithoutCountry.length !== expectedLength) {
+                      return t("employee.validation.invalid_phone", {
+                        label: label.toLowerCase(),
+                        expectedLength
+                      }) || "Invalid phone number length";
+                    }
+                  }
                 }
                 return true;
               }
@@ -592,6 +680,7 @@ export function AddOpportunityDialog({
             validate: {
               eitherRequired: (val: any) => {
                 if (fieldsDisabled) return true;
+                if (!form.formState.isSubmitted && !form.formState.dirtyFields.phone_no && !form.formState.dirtyFields.email) return true;
                 const phoneValue = form.getValues('phone_no');
                 const digitsOnly = phoneValue ? phoneValue.toString().replace(/\D/g, '') : '';
                 const isPhoneProvided = digitsOnly.length > 3;
@@ -599,7 +688,31 @@ export function AddOpportunityDialog({
                   return t("opportunity.add_opportunity.email_phone_required");
                 }
                 return true;
+              },
+              validEmail: (val: any) => {
+                if (fieldsDisabled || !val) return true;
+                //const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+                if (!emailRegex.test(val)) {
+                  return t("employee.validation.invalid_email", { label: "Email" }) || "Invalid email format";
+                }
+                return true;
               }
+            }
+          }}
+          onBlur={async (e) => {
+            const val = e.target.value
+            handleChange('email', val, label)
+            if (fieldsDisabled || !val) return
+            try {
+              const res = await axios.get('/contacts_list', {
+                params: { email: val }
+              })
+              if (res.data?.data?.length > 0 || res.data?.total > 0 || res.data?.meta?.total > 0) {
+                form.setError('email', { type: 'manual', message: "The email has already been taken" })
+              }
+            } catch (error: any) {
+              console.error('Email check failed', error)
             }
           }}
           disabled={fieldsDisabled}
@@ -852,15 +965,26 @@ export function AddOpportunityDialog({
             />
           )
         }
+        const isOppName = field.key === 'opportunity_name';
+        const isEmailField = field.key === 'email' || field.key === 'primaryEmail';
+        const vKey = isOppName ? 'opportunity_name' : (isEmailField ? 'email' : null);
+
         return (
           <InputField
             name={name as any}
-            label={field.key === 'opportunity_name' ? label + "*" : label}
+            // label={field.key === 'opportunity_name' ? label + "*" : label}
+            label={isOppName ? label + "*" : label}
             placeholder={placeholder}
             type={inputType === 'number' || inputType === 'monetary' ? 'number' : 'text'}
             form={form}
             rules={isRequired ? { required: { value: true, message: `${label} is required` } } : {}}
             disabled={fieldsDisabled && (fieldKey === 'email' || fieldKey === 'phone_no')}
+            onBlur={(e) => {
+              if (vKey) handleChange(vKey, e.target.value, label)
+            }}
+            validatorError={vKey ? validatorErrors[vKey] : undefined}
+            clearError={clearError}
+            validatorKey={vKey || undefined}
           />
         )
       case 'multi_line':
@@ -993,72 +1117,79 @@ export function AddOpportunityDialog({
         </DialogTrigger>
       )}
       <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:max-w-[700px] bg-white'>
-        <FormProvider {...form}>
-          <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col h-full max-h-[85vh]'>
-            <div className='px-4 sm:px-6 pt-6 pb-2 border-b'>
-              <DialogHeader className='items-start'>
-                <DialogTitle className='text-lg font-bold'>
-                  {t("opportunity.header_add_opportunity")}
-                </DialogTitle>
-              </DialogHeader>
-            </div>
+        <PhoneCountrySyncProvider initialIsoCode={defaultCountry} initialDialCode={phoneCountryCodeMobile}>
+          <FormProvider {...form}>
+            <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col h-full max-h-[85vh]'>
+              <div className='px-4 sm:px-6 pt-6 pb-2 border-b'>
+                <DialogHeader className='items-start'>
+                  <DialogTitle className='text-lg font-bold'>
+                    {t("opportunity.header_add_opportunity")}
+                  </DialogTitle>
+                </DialogHeader>
+              </div>
 
-            <div className='flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4'>
-              {isLoadingFields ? (
-                <div className="flex h-40 flex-col items-center justify-center gap-2">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                  <p className="text-sm text-muted-foreground">{t("common.loading_fields")}</p>
-                </div>
-              ) : (
-                <div className="space-y-6 pb-4">
-                  {Object.values(groupedFields).reverse().map((group, idx) => (
-                    <Card key={idx} className="p-4 sm:p-6">
-                      <div className="space-y-4">
-                        {group.name && (
-                          <div>
-                            <h3 className="text-lg font-semibold mb-2">
-                              {group.name}
-                            </h3>
-                            <Separator className="mb-4" />
-                          </div>
-                        )}
-                        <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-2 items-start space-y-2'>
-                          {group.fields.map(field => (
-                            <div key={field.id}>
-                              {renderDynamicField(field)}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className='flex items-center justify-end gap-3 border-t px-4 sm:px-6 py-4 '>
-              <DialogClose asChild>
-                <Button variant='outline' type="button" className="px-6">
-                  {t("common.cancel")}
-                </Button>
-              </DialogClose>
-              <Button
-                type='submit'
-                disabled={loading}
-                className=' px-8 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                    {t("common.creating")}
-                  </>
+              {/* <div className='flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4'> */}
+              <div className={`flex-1 ${popOpen || !!openDropdown ? 'overflow-hidden' : 'overflow-y-auto'} overflow-x-hidden px-4 sm:px-6 py-4`}>
+                {isLoadingFields ? (
+                  <div className="flex h-40 flex-col items-center justify-center gap-2">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <p className="text-sm text-muted-foreground">{t("common.loading_fields")}</p>
+                  </div>
                 ) : (
-                  t("common.create")
+                  <div className="space-y-6 pb-4">
+                    {Object.values(groupedFields).reverse().map((group, idx) => (
+                      <Card key={idx} className="p-4 sm:p-6">
+                        <div className="space-y-4">
+                          {group.name && (
+                            <div>
+                              <h3 className="text-lg font-semibold mb-2">
+                                {group.name}
+                              </h3>
+                              <Separator className="mb-4" />
+                            </div>
+                          )}
+                          <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-2 items-start space-y-2'>
+                            {group.fields.map(field => (
+                              <div key={field.id}>
+                                {renderDynamicField(field)}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
                 )}
-              </Button>
-            </div>
-          </form>
-        </FormProvider>
+              </div>
+
+              <div className='flex items-center justify-end gap-3 border-t px-4 sm:px-6 py-4 '>
+                {!isLoadingFields && (
+                  <>
+                    <DialogClose asChild>
+                      <Button variant='outline' type="button" className="px-6">
+                        {t("common.cancel")}
+                      </Button>
+                    </DialogClose>
+                    <Button
+                      type='submit'
+                      disabled={loading}
+                      className=' px-8 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
+                    >
+                      {loading ? (
+                        <>
+                          <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                          {t("common.creating")}
+                        </>
+                      ) : (
+                        t("common.create")
+                      )}
+                    </Button>
+                  </>
+                )}
+              </div>
+            </form>
+          </FormProvider>
+        </PhoneCountrySyncProvider>
       </DialogContent>
     </Dialog>
   )

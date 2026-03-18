@@ -35,9 +35,10 @@ import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { getUserLocation } from '@/api/Employee'
-import { useEmployeeFormValidator } from '@/features/employees/add/validators'
+import { useEmployeeFormValidator } from '@/features/opportunities/components/OpportunitiesTable/validators'
 import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 import { useRef } from 'react'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export type Pipeline = {
   id: number
@@ -264,8 +265,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [lastCountry, setLastCountry] = useState<string | null>(null)
 
   const { errors: validatorErrors, validateForm, handleChange, clearError } =
-    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
-
+    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork, { eitherEmailOrPhone: true })
   const fieldLabelsRef = useRef<Record<string, string>>({})
 
   const rawUserData = localStorage.getItem('user_data');
@@ -305,6 +305,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const selectedPipelineId = useOpportunitiesStore((state) => state.selectedPipeline)
   const queryClient = useQueryClient()
   const { t, i18n } = useTranslation()
+  const industryType = usePermissionStore((state) => state.industryType)
 
   const resetForm = () => {
     reset()
@@ -404,7 +405,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
   const onSubmit = async (data: any) => {
     if (!validateForm(fieldLabelsRef.current)) {
-      toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+      toast.error(t('calendar.errors.required_all_fields'), { duration: 3000 })
       return
     }
     setIsSubmitting(true)
@@ -608,6 +609,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     }
 
     if (field.key === 'followers') {
+      const selectedOwnerId = form.watch('owner_id')
       return (
         <Controller
           key={field.id}
@@ -623,6 +625,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               }}
               className="bg-white"
               placeholder={fieldPlaceholder}
+              excludeIds={selectedOwnerId ? [selectedOwnerId.toString()] : []}
             />
           )}
         />
@@ -780,6 +783,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           form={form}
           rules={isRequired ? { required: { value: true, message: `${field.fields?.label} is required` } } : {}}
           handleInputTrim={handleInputTrim}
+          onBlur={(e: any) => handleChange('email', e.target.value, fieldLabel)}
         />
       )
     }
@@ -920,14 +924,14 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       const folderId = (field.custom_folder_id || 'no-folder').toString()
       if (!acc[folderId]) {
         acc[folderId] = {
-          name: field.custom_folder?.fields?.label || field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details'),
+          name: field.custom_folder?.fields?.label || (industryType === 'homeBuilder' ? field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details') : t('opportunity.add_opportunity.header_contact_details')),
           fields: []
         }
       }
       acc[folderId].fields.push(field)
       return acc
     }, {} as Record<string, { name: string, fields: CustomField[] }>)
-  }, [customFields, t, i18n.language])
+  }, [customFields, t, i18n.language, industryType])
 
 
   return (

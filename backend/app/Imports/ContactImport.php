@@ -144,6 +144,12 @@ class ContactImport
             'agent_id'       => $this->agent->id,
         ]);
 
+        try {
+            app(\App\Services\EmailSequenceService::class)->triggerWelcomeEmails('Contact Created', 'Contact', $contact->id);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Contact Created Email Trigger failed: ' . $e->getMessage());
+        }
+
         // Tags
         if (!empty($row['tags']) && $row['tags'] !== '-') {
             $tagNames = explode(',', $row['tags']);

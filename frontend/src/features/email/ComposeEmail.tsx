@@ -147,7 +147,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       });
     };
 
-    appendRecipients("to_email", "contact_id", selectedTo);
+    appendRecipients("to_email[]", "contact_id[]", selectedTo);
     appendRecipients("cc[]", "cc_contact_id", selectedCc);
     appendRecipients("bcc[]", "bcc_contact_id", selectedBcc);
 

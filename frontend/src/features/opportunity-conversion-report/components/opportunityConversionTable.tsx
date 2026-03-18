@@ -34,30 +34,30 @@ interface OpportunityConversionRow {
 
 const OpportunityConversionTable: React.FC = () => {
   const { t } = useTranslation();
-  
+
   const columns: ColumnDef<OpportunityConversionRow>[] = useMemo(() => [
-    { 
-      accessorKey: "Contact_Name", 
+    {
+      accessorKey: "Contact_Name",
       header: t("report.contact_name") // You might want different keys for each column
     },
-    { 
-      accessorKey: "Source", 
+    {
+      accessorKey: "Source",
       header: t("report.source") // Changed to match the key from previous translations
     },
-    { 
-      accessorKey: "Contact_Date", 
+    {
+      accessorKey: "Contact_Date",
       header: t("report.contact_date") // Changed to appropriate key
     },
-    { 
-      accessorKey: "Opportunities", 
+    {
+      accessorKey: "Opportunities",
       header: t("report.opportunity") // Changed to match previous translation
     },
-    { 
-      accessorKey: "Total_Value", 
+    {
+      accessorKey: "Total_Value",
       header: t("report.total_value") // Changed to match previous translation
     },
-    { 
-      accessorKey: "Conversion_Status", 
+    {
+      accessorKey: "Conversion_Status",
       header: t("report.conversion_status") // Changed to match previous translation
     },
   ], [t]);
@@ -100,7 +100,7 @@ const OpportunityConversionTable: React.FC = () => {
             onSearchTriggered={setSearchTriggered}
             sort_order={sort_order}
             sort_by={sort_by}
-            setLoading={setLoading} 
+            setLoading={setLoading}
             loading={loading}
           />
 
@@ -112,7 +112,7 @@ const OpportunityConversionTable: React.FC = () => {
                     {headerGroup.headers.map((header) => (
                       <th
                         key={header.id}
-                        className="px-4 py-2 text-left border-b border-gray-200 font-medium cursor-pointer select-none"
+                        className="px-4 py-2 text-left text-black border-b border-gray-200 font-semibold cursor-pointer select-none"
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         <div className="flex items-center">
@@ -131,24 +131,25 @@ const OpportunityConversionTable: React.FC = () => {
                   table.getRowModel().rows.map((row) => (
                     <tr key={row.id} className="border border-gray-200 hover:bg-gray-50">
                       {row.getVisibleCells().map((cell) => {
-                        
 
-const cellOutput = cell.column.id === "Conversion_Status" 
-    ? t(`report.${String(cell.getValue())}`)
-    : flexRender(cell.column.columnDef.cell, cell.getContext());
+
+                        const cellOutput = cell.column.id === "Conversion_Status"
+                          ? t(`report.${String(cell.getValue())}`)
+                          : flexRender(cell.column.columnDef.cell, cell.getContext());
                         return (
-                        <td
-                          key={cell.id}
-                          className={`px-4 py-2 border border-gray-200 ${cell.column.id === "Conversion_Status"
+                          <td
+                            key={cell.id}
+                            className={`px-4 py-2 border border-gray-200 ${cell.column.id === "Conversion_Status"
                               ? cell.getValue() === "Converted"
                                 ? "text-green-600 font-medium"
                                 : "text-red-600 font-medium"
                               : ""
-                            }`}
-                        >
-                          {cellOutput}
-                        </td>
-                      )} )}
+                              }`}
+                          >
+                            {cellOutput}
+                          </td>
+                        )
+                      })}
                     </tr>
                   ))}
 

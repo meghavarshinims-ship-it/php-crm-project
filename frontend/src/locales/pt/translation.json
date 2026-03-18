@@ -1086,6 +1086,7 @@
     "import_employees": "Importar Funcionários",
     "job_title": "Cargo",
     "login_details": "Detalhes de Início de Sessão",
+    "user_credentials": "Credenciais do usuário",
     "personal_details": "Dados Pessoais",
     "username": "Nome de Utilizador",
     "password": "Palavra-passe",
@@ -1982,7 +1983,8 @@
       "sunday": "Domingo"
     },
     "email": "email",
-    "send_whatsapp": "Enviar WhatsApp"
+    "send_whatsapp": "Enviar WhatsApp",
+    "send_sms": "Enviar SMS"
   },
   "route_planner": {
     "search_placeholder": "Pesquisar contacto, empresa...",

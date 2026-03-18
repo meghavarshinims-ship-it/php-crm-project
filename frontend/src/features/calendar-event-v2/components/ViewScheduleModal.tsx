@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { NotebookText, Clock } from "lucide-react"
+import { NotebookText, Clock, Copy as CopyLucide } from "lucide-react"
 import { format, parse } from "date-fns"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
@@ -32,6 +32,11 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
 import CloseIcon from "@/assets/close.svg"
 import BellIcon from "@/assets/bell.svg"
 import CopyIcon from "@/assets/copy.svg"
@@ -46,6 +51,9 @@ import ZoomIconScheduleIcon from "@/assets/ZoomIconSchedule.svg"
 import GoogleMeetIcon from "@/assets/GoogleMeetIcon.svg"
 import TeamsIcon from "@/assets/teamsIcon.svg"
 import { useTranslation } from "react-i18next"
+import { getAllCalendarsList } from "../api/get-calendar"
+import { ICalendar } from "@/features/calendar/types"
+import { SearchableSelect } from "@/components/ui/searchable-dropdown"
 
 
 interface ViewScheduleModalProps {
@@ -57,13 +65,17 @@ interface ViewScheduleModalProps {
 
 interface Appointment {
     id: number
+    calendar_id?: number
     appointment_title: string
     start_time: string
     end_time: string
+    user_timezone?: string
     meeting_url?: string
     person_address?: string
     meeting_location?: string
     additional_info?: string
+    reminder_enabled?: boolean
+    reminder_type?: string
     reminder_before_minutes?: string
     guest_list?: any[]
     guest_non_contacts?: string[]
@@ -82,11 +94,13 @@ export default function ViewScheduleModal({
     appointmentId,
     onReset
 }: ViewScheduleModalProps) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const [openEditModal, setOpenEditModal] = useState(false)
     const [editData, setEditData] = useState<Appointment | null>(null);
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [copyPopoverOpen, setCopyPopoverOpen] = useState(false);
+    const [isCopyMode, setIsCopyMode] = useState(false);
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ["appointment", appointmentId,],
@@ -96,16 +110,52 @@ export default function ViewScheduleModal({
         refetchOnWindowFocus: false,
     })
 
-    const handleCopy = () => {
+    const { data: copyCalendarsData, isLoading: isLoadingCopyCalendars } = useQuery({
+        queryKey: ["copy-calendar-options", i18n.language],
+        queryFn: () => getAllCalendarsList(i18n.language, "asc", 1, 100),
+        enabled: copyPopoverOpen,
+        staleTime: 1000 * 60 * 5,
+    })
+
+    const copyCalendars: ICalendar[] = Array.isArray(copyCalendarsData)
+        ? copyCalendarsData
+        : copyCalendarsData?.data || [];
+
+    const getGuestDisplayName = (guest: any, appointmentSource?: string) => {
+        if (typeof guest === "string") return guest;
+
+        return (
+            appointmentSource === "Task Creation"
+                ? guest?.name || guest?.email
+                : guest?.email || guest?.name
+        ) || "Unnamed Guest";
+    };
+
+
+
+    const handleCopyMeetingLink = async () => {
         if (!data?.meeting_url) return;
 
-        navigator.clipboard.writeText(data.meeting_url)
-            .then(() => {
-                toast.success(t('calendar.copy_success'), { duration: 3000 });
-            })
-            .catch(() => {
-                toast.error(t('calendar.copy_error'), { duration: 3000 });
-            });
+        try {
+            await navigator.clipboard.writeText(data.meeting_url);
+            toast.success(t("calendar.copy_success"), { duration: 3000 });
+        } catch {
+            toast.error(t("calendar.copy_error"), { duration: 3000 });
+        }
+    };
+
+    const handleCopyToCalendar = (calendarId: string) => {
+        if (!data || !calendarId) return;
+
+        setEditData({
+            ...data,
+            calendar_id: Number(calendarId),
+            appointment_source: "Calendar Source",
+        });
+        setIsCopyMode(true);
+        setOpenEditModal(true);
+        setCopyPopoverOpen(false);
+        onClose();
     };
 
     const formatDateTime = (start: string, end: string) => {
@@ -200,6 +250,7 @@ export default function ViewScheduleModal({
 
 
     return (
+        <>
         <Dialog open={open} onOpenChange={onClose}>
             <DialogContent className="w-fit max-w-[95vw] md:w-[600px] lg:max-w-[600px] xl:max-w-[33vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
                 {/* Header with Edit button */}
@@ -222,6 +273,53 @@ export default function ViewScheduleModal({
                             {data && (
                                 <>
                                     <div className="flex items-center gap-[6px]">
+                                        <Popover
+                                            open={copyPopoverOpen}
+                                            onOpenChange={setCopyPopoverOpen}
+                                        >
+                                            <PopoverTrigger asChild>
+                                                <Button
+                                                    className="px-[6px] h-[22px]"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    aria-label={t("calendar.copy_to_calendar", "Copy to Calendar")}
+                                                    title={t("calendar.copy_to_calendar", "Copy to Calendar")}
+                                                >
+                                                    <CopyLucide className="h-[14px] w-[14px] text-[#505050]" />
+                                                </Button>
+                                            </PopoverTrigger>
+
+                                            <PopoverContent
+                                                align="end"
+                                                className="w-[320px] space-y-4"
+                                                onOpenAutoFocus={(e) => e.preventDefault()}
+                                            >
+                                                <div>
+                                                    <div className="text-sm font-semibold text-[#111322]">
+                                                        {t("calendar.copy_to_calendar", "Copy to Calendar")}
+                                                    </div>
+                                                </div>
+
+                                                <SearchableSelect
+                                                    value=""
+                                                    placeholder={t("calendar.select_calendar_to_copy", "Select a calendar")}
+                                                    searchPlaceholder={t("common.search")}
+                                                    emptyMessage={t("calendar.no_calendars_found")}
+                                                    isLoading={isLoadingCopyCalendars}
+                                                    options={copyCalendars.map((calendar) => ({
+                                                        label: calendar.name,
+                                                        value: calendar.id?.toString() || "",
+                                                    })).filter((calendar) => calendar.value)}
+                                                    onValueChange={(calendarId) => {
+                                                        if (calendarId) {
+                                                            handleCopyToCalendar(calendarId);
+                                                        }
+                                                    }}
+                                                    className="w-full"
+                                                />
+                                            </PopoverContent>
+                                        </Popover>
+
                                         <TooltipProvider>
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
@@ -232,6 +330,7 @@ export default function ViewScheduleModal({
                                                             try {
                                                                 // ✅ Refetch latest appointment details before opening
                                                                 const freshData = await getAppointmentById(appointmentId!);
+                                                                setIsCopyMode(false);
                                                                 setOpenEditModal(true);
                                                                 setEditData(freshData); // We'll store it in local state below
                                                             } catch (error) {
@@ -397,27 +496,38 @@ export default function ViewScheduleModal({
                                         </div>
                                         <div className="overflow-y-auto max-h-[140px] pr-2 custom-scrollbar">
                                             <div className="flex flex-wrap gap-2 overflow-hidden">
-                                                {data.guest_list?.map((guest: any, idx: number) => (
+                                                {data.guest_list?.map((guest: any, idx: number) => {
+                                                    const guestName = getGuestDisplayName(guest, data.appointment_source);
+
+                                                    return (
+                                                        <div
+                                                            key={`guest-${idx}`}
+                                                            className="flex items-center gap-1 bg-gray-200 pl-[5px] pr-3 py-1 rounded-xl max-w-fit"
+                                                        >
+                                                            {/* <img
+                                                                src={defaultAvatar}
+                                                                alt="guest"
+                                                                className="w-5 h-5 rounded-full"
+                                                            /> */}
+                                                            <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
+                                                                {(guestName || "?").charAt(0).toUpperCase()}
+                                                            </div>
+                                                            <span className="text-xs truncate ps-1 leading-normal">
+                                                                {guestName}
+                                                            </span>
+                                                        </div>
+                                                    );
+                                                })}
+                                                {data.guest_non_contacts?.map((guestEmail: string, idx: number) => (
                                                     <div
-                                                        key={idx}
+                                                        key={`non-contact-guest-${idx}`}
                                                         className="flex items-center gap-1 bg-gray-200 pl-[5px] pr-3 py-1 rounded-xl max-w-fit"
                                                     >
-                                                        {/* <img
-                                                            src={defaultAvatar}
-                                                            alt="guest"
-                                                            className="w-5 h-5 rounded-full"
-                                                        /> */}
                                                         <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
-                                                            {((data.appointment_source === "Task Creation"
-                                                                ? guest?.name || guest?.email
-                                                                : guest?.email || guest?.name) || "?").charAt(0).toUpperCase()}
+                                                            {(guestEmail || "?").charAt(0).toUpperCase()}
                                                         </div>
                                                         <span className="text-xs truncate ps-1 leading-normal">
-                                                            {typeof guest === "string"
-                                                                ? guest
-                                                                : (data.appointment_source === "Task Creation"
-                                                                    ? guest?.name || guest?.email
-                                                                    : guest?.email || guest?.name) || "Unnamed Guest"}
+                                                            {guestEmail}
                                                         </span>
                                                     </div>
                                                 ))}
@@ -456,7 +566,7 @@ export default function ViewScheduleModal({
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
                                                         <div
-                                                            onClick={handleCopy}
+                                                            onClick={handleCopyMeetingLink}
                                                             className="ml-1 cursor-pointer"
                                                         >
                                                             <img src={CopyIcon} className="w-[13px] h-[13px] min-w-[13px] min-h-[13px]" alt="Copy" />
@@ -534,16 +644,21 @@ export default function ViewScheduleModal({
                     )}
                 </div>
 
-                <AddScheduleModal
-                    open={openEditModal}
-                    onClose={() => setOpenEditModal(false)}
-                    isEditMode
-                    appointmentId={appointmentId || ""}
-                    editData={editData}
-                    appointmentSource={editData?.appointment_source || "Calendar Source"}
-                    onReset={onReset}
-                />
             </DialogContent>
         </Dialog >
+        <AddScheduleModal
+            open={openEditModal}
+            onClose={() => {
+                setOpenEditModal(false)
+                setIsCopyMode(false)
+            }}
+            isEditMode
+            isCopyMode={isCopyMode}
+            appointmentId={isCopyMode ? "" : appointmentId || ""}
+            editData={editData}
+            appointmentSource={isCopyMode ? "Calendar Source" : editData?.appointment_source || "Calendar Source"}
+            onReset={onReset}
+        />
+        </>
     )
 }

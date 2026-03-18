@@ -397,11 +397,21 @@ class GoogleAdsLeadService implements LeadServiceInterface
             if ($contact) {
                 $oldData = $contact->toArray();
                 $contact->update($contactData);
+                try {
+                    app(\App\Services\EmailSequenceService::class)->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('Contact Updated Email Trigger failed: ' . $e->getMessage());
+                }
                 $contact->tags()->sync($contactData['tag_id']);
                 $action = 'updated';
                 $this->createAuditLog($contact, 'updated', $oldData, $contact->toArray());
             } else {
                 $contact = Contact::create($contactData);
+                try {
+                    app(\App\Services\EmailSequenceService::class)->triggerWelcomeEmails('Contact Created', 'Contact', $contact->id);
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('Contact Created Email Trigger failed: ' . $e->getMessage());
+                }
                 $contact->tags()->sync($contactData['tag_id']);
                 $action = 'created';
                 $this->createAuditLog($contact, 'created', [], $contact->toArray());

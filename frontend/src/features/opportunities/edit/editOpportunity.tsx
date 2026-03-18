@@ -22,6 +22,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import 'react-phone-input-2/lib/style.css'
+import { parsePhoneNumber, getCountries as getLibCountries, getCountryCallingCode } from 'libphonenumber-js'
 import { toast } from 'sonner'
 import EmptyNoEmail from '@/assets/Contact/1email.png'
 import EmptyNoTask from '@/assets/Contact/3notask.svg'
@@ -52,7 +53,7 @@ import {
 } from '@/api/contact'
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
-import { PhoneInputField } from '@/features/opportunities/add/addOpportunity'
+import { PhoneInputFieldRHF as PhoneInputField } from '@/components/phone/PhoneInputFieldRHF'
 import { InputField } from '@/features/contacts/form/InputField'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import { CheckboxField } from '@/features/contacts/form/CheckboxField'
@@ -62,7 +63,8 @@ import { ContactMultiSearch, ContactSearch } from '@/components/searchable-dropd
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
-import { useEmployeeFormValidator } from '@/features/employees/add/validators'
+import { useEmployeeFormValidator as useOpportunityFormValidator } from '@/features/opportunities/components/OpportunitiesTable/validators'
+import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 import { useConnectionStatusStore } from '@/stores/connectionStatus'
 import { useContactStore } from '@/stores/contactStore'
 import { usePermissionStore } from '@/stores/permissionStore'
@@ -99,6 +101,7 @@ import CreationModel from '../common/CreationModel'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import { getTaskStatusClass } from '@/lib/task-badge-utils'
+import { PhoneCountrySyncProvider } from '@/components/phone/PhoneCountrySync'
 
 
 type Pipeline = {
@@ -2411,6 +2414,21 @@ function FormSkeleton() {
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <div className='space-y-8 p-4'>
+
+
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
+        {t("opportunity.edit_opportunity.header_opportunity_details")}
+      </h3>
+
+      <div className='grid grid-cols-2 gap-4'>
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className='space-y-2'>
+            <Skeleton className='h-4 w-40 bg-gray-200' />
+            <Skeleton className='h-10 w-full bg-gray-200' />
+          </div>
+        ))}
+      </div>
+
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         {industryType === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")}
       </h3>
@@ -2425,19 +2443,6 @@ function FormSkeleton() {
           <Skeleton className='h-4 w-40' />
           <Skeleton className='h-10 w-full' />
         </div>
-      </div>
-
-      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-        {t("opportunity.edit_opportunity.header_opportunity_details")}
-      </h3>
-
-      <div className='grid grid-cols-2 gap-4'>
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className='space-y-2'>
-            <Skeleton className='h-4 w-40 bg-gray-200' />
-            <Skeleton className='h-10 w-full bg-gray-200' />
-          </div>
-        ))}
       </div>
 
       {/* Footer buttons */}
@@ -2483,6 +2488,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [formDataVal, setFormDataVal] = useState<any>({
     mobile_no: '',
     work_phone_no: '',
+    email: '',
+    opportunity_name: '', // Added for validator
   })
   const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
   const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
@@ -2491,7 +2498,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [lastCountry, setLastCountry] = useState<string | null>(null)
 
   const { errors: validatorErrors, validateForm, handleChange, clearError } =
-    useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
+    useOpportunityFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork, { eitherEmailOrPhone: true })
 
   const fieldLabelsRef = useRef<Record<string, string>>({})
 
@@ -2542,14 +2549,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       const folderId = (field.custom_folder_id || 'no-folder').toString()
       if (!acc[folderId]) {
         acc[folderId] = {
-          name: field.custom_folder?.fields?.label || field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details'),
+          name: field.custom_folder?.fields?.label || (industryType === 'homeBuilder' ? field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details') : t('opportunity.add_opportunity.header_contact_details')),
           fields: []
         }
       }
       acc[folderId].fields.push(field)
       return acc
     }, {} as Record<string, { name: string, fields: CustomField[] }>)
-  }, [customFields, t, i18n.language])
+  }, [customFields, t, i18n.language, industryType])
 
   // Fetch static select data
   const fetchSelectData = async () => {
@@ -2579,7 +2586,17 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const form = useForm<FormValues>({
     defaultValues: normalizeOpportunityData(data),
   })
-  const { control, watch, reset, handleSubmit } = form
+  // const { control, watch, reset, handleSubmit } = form
+  const { control, watch, reset, handleSubmit, trigger } = form
+
+  useEffect(() => {
+    const subscription = watch((_value, { name }) => {
+      if (name === 'custom_fields.phone_no' || name === 'custom_fields.email' || name === 'phone_no' || name === 'email' || name === 'opportunity_name' || name === 'custom_fields.opportunity_name') {
+        trigger(['custom_fields.phone_no', 'custom_fields.email', 'phone_no', 'email', 'opportunity_name', 'custom_fields.opportunity_name']);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, trigger]);
 
   const pipelineId = watch('pipline_id')
 
@@ -2623,7 +2640,41 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         ...prev,
         mobile_no: data.phone_no || data.custom_fields?.phone_no || '',
         work_phone_no: data.custom_fields?.work_phone_no || '',
+        email: data.email || data.custom_fields?.email || '',
+        opportunity_name: data.opportunity_name || data.custom_fields?.opportunity_name || '',
       }))
+
+      // Extract country and dial code from phone numbers for validation (Mirroring AddEmployee logic)
+      const handlePhonePrefill = (phoneNo: string, setIso: (v: string) => void, setCode: (v: string) => void) => {
+        if (!phoneNo) return;
+        try {
+          const phoneWithPlus = phoneNo.startsWith('+') ? phoneNo : `+${phoneNo}`;
+          const parsed = parsePhoneNumber(phoneWithPlus);
+          if (parsed?.country) {
+            setIso(parsed.country.toLowerCase());
+            setCode(parsed.countryCallingCode);
+            return;
+          }
+        } catch (e) {
+          // fallback to manual check if just a dial code
+          const countriesList = getLibCountries();
+          const cleanVal = phoneNo.replace(/\D/g, "");
+          for (const country of countriesList) {
+            const callingCode = getCountryCallingCode(country);
+            if (cleanVal === callingCode) {
+              setIso(country.toLowerCase());
+              setCode(callingCode);
+              return;
+            }
+          }
+        }
+      };
+
+      const primaryPhone = data.phone_no || data.custom_fields?.phone_no || '';
+      const workPhone = data.custom_fields?.work_phone_no || '';
+
+      handlePhonePrefill(primaryPhone, setPhoneIsoMobile, setPhoneCountryCodeMobile);
+      handlePhonePrefill(workPhone, setPhoneIsoWork, setPhoneCountryCodeWork);
     }
   }, [data, selectDataLoading, isLoadingFields, customFields.length])
 
@@ -2657,7 +2708,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   // Submit handler
   const onSubmit = async (dataValues: FormValues) => {
     if (!validateForm(fieldLabelsRef.current)) {
-      toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+      toast.error(t('calendar.errors.required_all_fields'), { duration: 3000 })
       return
     }
     try {
@@ -2685,9 +2736,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       // Merge custom fields
       const customFieldsPayload: Record<string, any> = {}
       Object.entries(customFieldsData).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
+        // if (value !== undefined && value !== null && value !== '') {
+        if (value !== undefined && value !== null) {
           const fieldMeta = customFields.find((f) => f.key === key)
-          if (fieldMeta?.deletable) {
+          // if (fieldMeta?.deletable) {
+          if (fieldMeta?.deletable && value !== '') {
             customFieldsPayload[key] = value
           } else {
             // Mapping for core fields if they are in custom_fields
@@ -2695,6 +2748,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               'contact_id': 'contact_id',
               'primaryEmail': 'email',
               'phone_no': 'phone_no',
+              'email': 'email',
               'opportunityName': 'opportunity_name',
               'opportunity_name': 'opportunity_name',
               'pipline_id': 'pipline_id',
@@ -2709,9 +2763,19 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               'followers': 'followers'
             }
             const targetKey = mapping[key] || key
+            let processedValue = value;
+            if (targetKey === 'phone_no') {
+              const digitsOnly = value.toString().replace(/\D/g, "");
+              const dialCodeOnly = phoneCountryCodeMobile.replace(/\D/g, "");
+              if (digitsOnly === dialCodeOnly || digitsOnly === "") {
+                processedValue = "";
+              }
+            }
+
             // Skip overwriting opportunity_value as it is handled via top-level state
             if (targetKey !== 'opportunity_value') {
-              payload[targetKey] = value
+              //payload[targetKey] = value
+              payload[targetKey] = processedValue
             }
             if (targetKey === 'opportunity_value' && value === '') {
               payload[targetKey] = "0"
@@ -2726,7 +2790,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
       const finalPayload = new FormData()
       Object.entries(payload).forEach(([key, value]) => {
-        if (value !== null && value !== undefined && value !== '') {
+        // if (value !== null && value !== undefined && value !== '') {
+        if (value !== null && value !== undefined && (value !== '' || ['email', 'phone_no', 'mobile_no'].includes(key))) {
           if (Array.isArray(value)) {
             value.forEach((v) => finalPayload.append(`${key}[]`, v))
           } else if (typeof value === 'object' && key === 'custom_fields') {
@@ -3004,6 +3069,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     // ========== STANDARD FIELD TYPES (Matching addOpportunity) ==========
 
     if (inputType === 'text' || inputType === 'single_line') {
+      const validatorKey = field.key === 'opportunity_name' ? 'opportunity_name' : null;
+      if (validatorKey) {
+        fieldLabelsRef.current[validatorKey] = fieldLabel;
+      }
       return (
         <InputField
           key={field.id}
@@ -3014,6 +3083,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           form={form}
           rules={isRequired ? { required: { value: true, message: `${field.fields?.label} is required` } } : {}}
           handleInputTrim={handleInputTrim}
+          onBlur={(e) => {
+            if (validatorKey) {
+              handleChange(validatorKey, e.target.value, fieldLabel)
+            }
+          }}
+          validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
+          clearError={clearError}
+          validatorKey={validatorKey || undefined}
         />
       )
     }
@@ -3034,16 +3111,31 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
 
     if (inputType === 'email') {
+      const isPrimaryEmailField = field.key === 'email' || field.key === 'primaryEmail';
+      const validatorKey = isPrimaryEmailField ? 'email' : null;
+      if (validatorKey) {
+        fieldLabelsRef.current[validatorKey] = fieldLabel;
+      }
       return (
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={fieldLabel}
+          //label={fieldLabel}
+          label={isPrimaryEmailField ? fieldLabel + "*" : fieldLabel}
           placeholder={fieldPlaceholder}
           type="email"
           form={form}
           rules={isRequired ? { required: { value: true, message: `${field.fields?.label} is required` } } : {}}
           handleInputTrim={handleInputTrim}
+          onBlur={(e) => {
+            const val = e.target.value
+            if (validatorKey) {
+              handleChange(validatorKey, val, fieldLabel)
+            }
+          }}
+          validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
+          clearError={clearError}
+          validatorKey={validatorKey || undefined}
         />
       )
     }
@@ -3061,7 +3153,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         <PhoneInputField
           key={field.id}
           name={fieldName as any}
-          label={fieldLabel}
+          //label={fieldLabel}
+          label={isMobile ? fieldLabel + "*" : fieldLabel}
           placeholder={fieldPlaceholder}
           onCountryCodeChange={(code) => {
             if (isMobile) setPhoneCountryCodeMobile(code)
@@ -3086,8 +3179,43 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           lastCountry={lastCountry}
           setLastCountry={setLastCountry}
           clearError={clearError}
-          validatorKey={validatorKey}
+          //validatorKey={validatorKey}
+          validatorKey={validatorKey || undefined}
           defaultCountry={defaultCountry}
+          rules={isMobile ? {
+            validate: {
+              validPhoneLength: (val: any) => {
+                const digitsOnly = val ? val.toString().replace(/\D/g, '') : '';
+                if (digitsOnly.length <= 3) return true;
+
+                const expectedLength = countryPhoneRules[phoneIsoMobile?.toUpperCase() || ''];
+                const countryCodeClean = phoneCountryCodeMobile.replace(/\D/g, '');
+                let numWithoutCountry = digitsOnly;
+                if (numWithoutCountry.startsWith(countryCodeClean)) {
+                  numWithoutCountry = numWithoutCountry.slice(countryCodeClean.length);
+                }
+
+                if (numWithoutCountry.length > 0 && expectedLength !== undefined) {
+                  if (Array.isArray(expectedLength)) {
+                    if (!expectedLength.includes(numWithoutCountry.length)) {
+                      return t('employee.validation.invalid_phone', {
+                        label: fieldLabel.toLowerCase(),
+                        expectedLength: expectedLength.join(' or ')
+                      }) || 'Invalid phone number length';
+                    }
+                  } else {
+                    if (numWithoutCountry.length !== expectedLength) {
+                      return t('employee.validation.invalid_phone', {
+                        label: fieldLabel.toLowerCase(),
+                        expectedLength
+                      }) || 'Invalid phone number length';
+                    }
+                  }
+                }
+                return true;
+              }
+            }
+          } : undefined}
         />
       )
     }
@@ -3168,90 +3296,92 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   }
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Render dynamic fields grouped by folders */}
-        <div className="space-y-6">
-          {Object.values(groupedFields)?.reverse()?.map((folder, index) => {
-            // Filter if needed (logic from current editOpportunity)
-            const filteredFields = folder.fields.filter(field => {
-              const fieldIndustryTypes = field.fields?.industry_type || []
-              if (fieldIndustryTypes.length === 0) return true
-              return fieldIndustryTypes.includes(industryType)
-            })
-            if (filteredFields.length === 0) return null
+    <PhoneCountrySyncProvider initialIsoCode={defaultCountry} initialDialCode={phoneCountryCodeMobile}>
+      <FormProvider {...form}>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          {/* Render dynamic fields grouped by folders */}
+          <div className="space-y-6">
+            {Object.values(groupedFields)?.reverse()?.map((folder, index) => {
+              // Filter if needed (logic from current editOpportunity)
+              const filteredFields = folder.fields.filter(field => {
+                const fieldIndustryTypes = field.fields?.industry_type || []
+                if (fieldIndustryTypes.length === 0) return true
+                return fieldIndustryTypes.includes(industryType)
+              })
+              if (filteredFields.length === 0) return null
 
-            return (
-              <Card key={index} className="p-4 sm:p-6">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4">
-                    <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
-                      {folder.name}
-                    </h3>
-                    <Separator className="flex-1" />
+              return (
+                <Card key={index} className="p-4 sm:p-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-4">
+                      <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
+                        {folder.name}
+                      </h3>
+                      <Separator className="flex-1" />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 items-start">
+                      {filteredFields
+                        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                        .map((field) => renderDynamicField(field))}
+                    </div>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 items-start">
-                    {filteredFields
-                      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                      .map((field) => renderDynamicField(field))}
-                  </div>
-                </div>
-              </Card>
-            )
-          })}
-        </div>
+                </Card>
+              )
+            })}
+          </div>
 
-        {/* Attachments section */}
-        <div className='col-span-2'>
-          <Label className='mb-2 ml-2 translate-y-1 text-sm'>
-            {t("opportunity.edit_opportunity.add_attachment")}
-          </Label>
-          <Controller
-            control={control}
-            name='attachments'
-            render={({ field }) => (
-              <DocumentModel
-                field={field}
-                attachments={data?.attachments}
-                setFiles={setFiles}
-                setRemovedFileData={setRemovedFileData}
-                files={files}
-              />
-            )}
-          />
-        </div>
+          {/* Attachments section */}
+          <div className='col-span-2'>
+            <Label className='mb-2 ml-2 translate-y-1 text-sm'>
+              {t("opportunity.edit_opportunity.add_attachment")}
+            </Label>
+            <Controller
+              control={control}
+              name='attachments'
+              render={({ field }) => (
+                <DocumentModel
+                  field={field}
+                  attachments={data?.attachments}
+                  setFiles={setFiles}
+                  setRemovedFileData={setRemovedFileData}
+                  files={files}
+                />
+              )}
+            />
+          </div>
 
-        {/* Submit buttons */}
-        <div className='sticky bottom-0 z-20 bg-white flex flex-col sm:flex-row sm:items-center justify-end px-6 py-4 border-t gap-4'>
-          <Button
-            type='button'
-            variant='outline'
-            className='min-w-[100px]'
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              navigate({ to: `/${identifier}/opportunities/` })
-            }}
-          >
-            {t("common.cancel")}
-          </Button>
-          <Button
-            className='bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] min-w-[120px]'
-            type='submit'
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t("common.updating")}
-              </>
-            ) : (
-              t("common.update")
-            )}
-          </Button>
-        </div>
-      </form>
-    </FormProvider>
+          {/* Submit buttons */}
+          <div className='sticky bottom-0 z-20 bg-white flex flex-col sm:flex-row sm:items-center justify-end px-6 py-4 border-t gap-4'>
+            <Button
+              type='button'
+              variant='outline'
+              className='min-w-[100px]'
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                navigate({ to: `/${identifier}/opportunities/` })
+              }}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              className='bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] min-w-[120px]'
+              type='submit'
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t("common.updating")}
+                </>
+              ) : (
+                t("common.update")
+              )}
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
+    </PhoneCountrySyncProvider>
   )
 }
 

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { countryPhoneRules } from "./phoneRules";
+import { getCountryCallingCode } from "libphonenumber-js";
 
 // -------------------------------------------
 // COMMON VALIDATORS
@@ -83,28 +84,49 @@ const validatePhone = (
   value?: string,
   countryCode?: string,
   iso2?: string,
-  t?: any
+  t?: any,
+  isRequired?: boolean
 ): string | null => {
-  if (!value) return null;
+  // 1. Completely empty
+  if (!value || value.trim().length === 0) {
+    return isRequired ? t("employee.validation.primary_phone_required") : null;
+  }
 
-  const digitsWithoutCountry = stripCountryCode(value.trim(), countryCode ?? "");
+  const cleanValue = value.replace(/\D/g, "");
+  if (cleanValue.length === 0) return isRequired ? t("employee.validation.primary_phone_required") : null;
+
+  // Use iso2 to get the correct country calling code for more reliable stripping
+  let effectiveCountryCode = countryCode;
+  if (iso2) {
+    try {
+      effectiveCountryCode = getCountryCallingCode(iso2.toUpperCase() as any);
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  const stripped = stripCountryCode(value.trim(), effectiveCountryCode ?? "");
+  const digitsWithoutCountry = stripped.replace(/\D/g, "");
+
+  // 2. Contains only dial code (e.g. "+91")
+  if (digitsWithoutCountry.length === 0) {
+    return isRequired ? t("employee.validation.primary_phone_required") : null;
+  }
+
+  // 3. Length validation
   const expectedLength = countryPhoneRules[iso2?.toUpperCase() || ""];
 
-  if (digitsWithoutCountry.length > 0 && expectedLength !== undefined) {
-    if (Array.isArray(expectedLength)) {
-      if (!expectedLength.includes(digitsWithoutCountry.length)) {
-        return t("employee.validation.invalid_phone", {
-          label: label.toLowerCase(),
-          expectedLength: expectedLength.join(" or ")
-        });
-      }
-    } else {
-      if (digitsWithoutCountry.length !== expectedLength) {
-        return t("employee.validation.invalid_phone", {
-          label: label.toLowerCase(),
-          expectedLength
-        });
-      }
+  if (expectedLength !== undefined) {
+    const lengths = Array.isArray(expectedLength) ? expectedLength : [expectedLength];
+    const currentLength = digitsWithoutCountry.length;
+
+    if (!lengths.includes(currentLength)) {
+      // For optional fields, if it's failed but very short, check if it's just a dial code
+      // although digitsWithoutCountry.length === 0 should have caught it if stripped correctly.
+      return t("employee.validation.invalid_phone", {
+        label: label.toLowerCase(),
+        expectedLength: lengths.join(" or ")
+      });
     }
   }
 
@@ -230,7 +252,8 @@ export const useEmployeeFormValidator = (
         formData[mobileField],
         phoneCountryCodeMobile,
         phoneIsoMobile,
-        t
+        t,
+        true
       );
       if (mobErr) {
         newErrors[mobileField] = mobErr;
@@ -244,7 +267,8 @@ export const useEmployeeFormValidator = (
         formData[workField],
         phoneCountryCodeWork,
         phoneIsoWork,
-        t
+        t,
+        false
       );
       if (wpErr) {
         newErrors[workField] = wpErr;
@@ -295,7 +319,7 @@ export const useEmployeeFormValidator = (
       case "phone_no":
       case "phone":
       case "phone_number":
-        error = validatePhone(customLabel || t("common.primary_number"), value, phoneCountryCodeMobile, phoneIsoMobile, t);
+        error = validatePhone(customLabel || t("common.primary_number"), value, phoneCountryCodeMobile, phoneIsoMobile, t, true);
         break;
       case "work_phone_no":
       case "home_phone_no":
@@ -309,7 +333,8 @@ export const useEmployeeFormValidator = (
           value,
           phoneCountryCodeWork,
           phoneIsoWork,
-          t
+          t,
+          false
         );
         break;
       case "password":

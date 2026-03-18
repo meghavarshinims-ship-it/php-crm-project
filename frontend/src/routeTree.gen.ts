@@ -48,6 +48,7 @@ import { Route as IdentifierAuthenticatedTasksIndexRouteImport } from './routes/
 import { Route as IdentifierAuthenticatedSurveyIndexRouteImport } from './routes/$identifier/_authenticated/survey/index'
 import { Route as IdentifierAuthenticatedSitesIndexRouteImport } from './routes/$identifier/_authenticated/sites/index'
 import { Route as IdentifierAuthenticatedSettingsIndexRouteImport } from './routes/$identifier/_authenticated/settings/index'
+import { Route as IdentifierAuthenticatedServiceRequestIndexRouteImport } from './routes/$identifier/_authenticated/service-request/index'
 import { Route as IdentifierAuthenticatedSequenceIndexRouteImport } from './routes/$identifier/_authenticated/sequence/index'
 import { Route as IdentifierAuthenticatedSalesMonthReportIndexRouteImport } from './routes/$identifier/_authenticated/sales-month-report/index'
 import { Route as IdentifierAuthenticatedRouteIndexRouteImport } from './routes/$identifier/_authenticated/route/index'
@@ -332,6 +333,12 @@ const IdentifierAuthenticatedSettingsIndexRoute =
     id: '/',
     path: '/',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
+  } as any)
+const IdentifierAuthenticatedServiceRequestIndexRoute =
+  IdentifierAuthenticatedServiceRequestIndexRouteImport.update({
+    id: '/service-request/',
+    path: '/service-request/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const IdentifierAuthenticatedSequenceIndexRoute =
   IdentifierAuthenticatedSequenceIndexRouteImport.update({
@@ -888,6 +895,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/route': typeof IdentifierAuthenticatedRouteIndexRoute
   '/$identifier/sales-month-report': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
+  '/$identifier/service-request': typeof IdentifierAuthenticatedServiceRequestIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
@@ -1002,6 +1010,7 @@ export interface FileRoutesByTo {
   '/$identifier/route': typeof IdentifierAuthenticatedRouteIndexRoute
   '/$identifier/sales-month-report': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
+  '/$identifier/service-request': typeof IdentifierAuthenticatedServiceRequestIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
@@ -1122,6 +1131,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/route/': typeof IdentifierAuthenticatedRouteIndexRoute
   '/$identifier/_authenticated/sales-month-report/': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   '/$identifier/_authenticated/sequence/': typeof IdentifierAuthenticatedSequenceIndexRoute
+  '/$identifier/_authenticated/service-request/': typeof IdentifierAuthenticatedServiceRequestIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/_authenticated/sites/': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/_authenticated/survey/': typeof IdentifierAuthenticatedSurveyIndexRoute
@@ -1240,6 +1250,7 @@ export interface FileRouteTypes {
     | '/$identifier/route'
     | '/$identifier/sales-month-report'
     | '/$identifier/sequence'
+    | '/$identifier/service-request'
     | '/$identifier/settings/'
     | '/$identifier/sites'
     | '/$identifier/survey'
@@ -1354,6 +1365,7 @@ export interface FileRouteTypes {
     | '/$identifier/route'
     | '/$identifier/sales-month-report'
     | '/$identifier/sequence'
+    | '/$identifier/service-request'
     | '/$identifier/settings'
     | '/$identifier/sites'
     | '/$identifier/survey'
@@ -1473,6 +1485,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/route/'
     | '/$identifier/_authenticated/sales-month-report/'
     | '/$identifier/_authenticated/sequence/'
+    | '/$identifier/_authenticated/service-request/'
     | '/$identifier/_authenticated/settings/'
     | '/$identifier/_authenticated/sites/'
     | '/$identifier/_authenticated/survey/'
@@ -1792,6 +1805,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$identifier/settings/'
       preLoaderRoute: typeof IdentifierAuthenticatedSettingsIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedSettingsRouteRoute
+    }
+    '/$identifier/_authenticated/service-request/': {
+      id: '/$identifier/_authenticated/service-request/'
+      path: '/service-request'
+      fullPath: '/$identifier/service-request'
+      preLoaderRoute: typeof IdentifierAuthenticatedServiceRequestIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
     '/$identifier/_authenticated/sequence/': {
       id: '/$identifier/_authenticated/sequence/'
@@ -2425,6 +2445,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedRouteIndexRoute: typeof IdentifierAuthenticatedRouteIndexRoute
   IdentifierAuthenticatedSalesMonthReportIndexRoute: typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   IdentifierAuthenticatedSequenceIndexRoute: typeof IdentifierAuthenticatedSequenceIndexRoute
+  IdentifierAuthenticatedServiceRequestIndexRoute: typeof IdentifierAuthenticatedServiceRequestIndexRoute
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
   IdentifierAuthenticatedSurveyIndexRoute: typeof IdentifierAuthenticatedSurveyIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
@@ -2554,6 +2575,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedSalesMonthReportIndexRoute,
     IdentifierAuthenticatedSequenceIndexRoute:
       IdentifierAuthenticatedSequenceIndexRoute,
+    IdentifierAuthenticatedServiceRequestIndexRoute:
+      IdentifierAuthenticatedServiceRequestIndexRoute,
     IdentifierAuthenticatedSitesIndexRoute:
       IdentifierAuthenticatedSitesIndexRoute,
     IdentifierAuthenticatedSurveyIndexRoute:

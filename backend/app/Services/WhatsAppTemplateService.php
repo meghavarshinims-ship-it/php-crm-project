@@ -17,10 +17,17 @@ class WhatsAppTemplateService
     public function __construct()
     {
         // $this->accessToken = config('services.meta.token');
-        // $this->businessAccountId = config('services.meta.business_account_id');
-        $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-        //$this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+        // // $this->businessAccountId = config('services.meta.business_account_id');
+        // $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+        // //$this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
 
+        // $selectedWaba = WhatsAppWabaAccount::getSelected();
+        // $this->businessAccountId = $selectedWaba ? $selectedWaba->waba_id : Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+    }
+
+    protected function init()
+    {
+        $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token') ?? '';
         $selectedWaba = WhatsAppWabaAccount::getSelected();
         $this->businessAccountId = $selectedWaba ? $selectedWaba->waba_id : Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
     }
@@ -30,6 +37,7 @@ class WhatsAppTemplateService
      */
     public function createTemplate(WhatsAppTemplate $template): array
     {
+        $this->init();
         $url = "{$this->baseUrl}/{$this->businessAccountId}/message_templates";
 
         $payload = [
@@ -45,7 +53,7 @@ class WhatsAppTemplateService
 
             if ($response->successful()) {
                 $data = $response->json();
-                
+
                 // Update template with WhatsApp template ID
                 $template->update([
                     'template_id' => $data['id'] ?? null,
@@ -55,8 +63,8 @@ class WhatsAppTemplateService
                 Log::info('WhatsApp template created successfully', [
                     'template_id' => $template->id,
                     'whatsapp_template_id' => $data['id'] ?? null,
-                    'url'=> $url,
-                    'response'=> $response
+                    'url' => $url,
+                    'response' => $response
                 ]);
 
                 return [
@@ -76,7 +84,6 @@ class WhatsAppTemplateService
                 'message' => 'Failed to create template',
                 'error' => $response->json()
             ];
-
         } catch (\Exception $e) {
             Log::error('Error creating WhatsApp template', [
                 'error' => $e->getMessage(),
@@ -96,52 +103,52 @@ class WhatsAppTemplateService
      */
     public function editTemplate(string $templateId, array $templateData): array
     {
+        $this->init();
         $url = "{$this->baseUrl}/{$templateId}";
-    
+
         $payload = [
             'name' => $templateData['name'],
             'language' => $templateData['language'],
             'category' => $templateData['category'],
             'components' => $templateData['components']
         ];
-    
+
         try {
             $response = Http::withToken($this->accessToken)
-                ->post($url, $payload); 
-    
+                ->post($url, $payload);
+
             if ($response->successful()) {
                 $data = $response->json();
-                
+
                 Log::info('WhatsApp template updated successfully', [
                     'template_id' => $templateId,
                     'whatsapp_response' => $data
                 ]);
-    
+
                 return [
                     'success' => true,
                     'data' => $data,
                     'message' => 'Template updated and resubmitted for approval'
                 ];
             }
-    
+
             Log::error('Failed to update WhatsApp template', [
                 'template_id' => $templateId,
                 'response' => $response->json(),
                 'status' => $response->status()
             ]);
-    
+
             return [
                 'success' => false,
                 'message' => 'Failed to update template on Facebook',
                 'error' => $response->json()
             ];
-    
         } catch (\Exception $e) {
             Log::error('Error updating WhatsApp template', [
                 'error' => $e->getMessage(),
                 'template_id' => $templateId
             ]);
-    
+
             return [
                 'success' => false,
                 'message' => 'An error occurred while updating template on Facebook',
@@ -155,6 +162,7 @@ class WhatsAppTemplateService
      */
     public function getTemplateStatus(string $templateId): array
     {
+        $this->init();
         $url = "{$this->baseUrl}/{$templateId}";
 
         try {
@@ -172,7 +180,6 @@ class WhatsAppTemplateService
                 'message' => 'Failed to get template status',
                 'error' => $response->json()
             ];
-
         } catch (\Exception $e) {
             return [
                 'success' => false,
@@ -187,6 +194,7 @@ class WhatsAppTemplateService
      */
     public function deleteTemplate(string $templateId, string $templateName): array
     {
+        $this->init();
         $url = "{$this->baseUrl}/{$this->businessAccountId}/message_templates";
 
         try {
@@ -207,7 +215,6 @@ class WhatsAppTemplateService
                 'message' => 'Failed to delete template',
                 'error' => $response->json()
             ];
-
         } catch (\Exception $e) {
             return [
                 'success' => false,
@@ -222,6 +229,7 @@ class WhatsAppTemplateService
      */
     public function getAllTemplates(): array
     {
+        $this->init();
         $url = "{$this->baseUrl}/{$this->businessAccountId}/message_templates";
 
         try {
@@ -240,7 +248,6 @@ class WhatsAppTemplateService
                 'message' => 'Failed to get templates',
                 'error' => $response->json()
             ];
-
         } catch (\Exception $e) {
             return [
                 'success' => false,
@@ -255,6 +262,7 @@ class WhatsAppTemplateService
      */
     public function sendTemplateMessage(string $to, string $templateName, array $parameters = []): array
     {
+        $this->init();
         $phoneNumberId = config('services.whatsapp.phone_number_id');
         $url = "{$this->baseUrl}/{$phoneNumberId}/messages";
 
@@ -292,7 +300,6 @@ class WhatsAppTemplateService
                 'message' => 'Failed to send template message',
                 'error' => $response->json()
             ];
-
         } catch (\Exception $e) {
             return [
                 'success' => false,

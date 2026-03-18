@@ -1086,6 +1086,7 @@
     "import_employees": "استيراد الموظفين",
     "job_title": "المسمى الوظيفي",
     "login_details": "تفاصيل تسجيل الدخول",
+    "user_credentials": "بيانات اعتماد المستخدم",
     "personal_details": "البيانات الشخصية",
     "username": "اسم المستخدم",
     "password": "كلمة المرور",
@@ -1849,7 +1850,8 @@
       "sunday": "الأحد"
     },
     "email": "البريد الإلكتروني",
-    "send_whatsapp": "إرسال واتساب"
+    "send_whatsapp": "إرسال واتساب",
+    "send_sms": "إرسال الرسائل القصيرة"
   },
   "invoice": {
     "title": "الفاتورة",

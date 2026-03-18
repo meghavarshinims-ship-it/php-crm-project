@@ -18,7 +18,7 @@ import { useState, useEffect, ChangeEvent, useRef, useCallback } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, NotebookText, Map, Timer, Loader2, Search, Info, AlertCircle } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer, Loader2, Search, Info, AlertCircle, CalendarIcon } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 import { createAppointment } from "../api/create-appointment"
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce"
@@ -87,6 +87,7 @@ interface AddScheduleModalProps {
   contactId?: string
   editData?: any
   isEditMode?: boolean
+  isCopyMode?: boolean
   appointmentId?: string
   appointmentSource?: string;
   inlineMode?: boolean;
@@ -155,6 +156,7 @@ export default function AddScheduleModal({
   contactId,
   editData,
   isEditMode = false,
+  isCopyMode = false,
   appointmentId,
   opportunityId,
   inlineMode = false,
@@ -169,6 +171,7 @@ export default function AddScheduleModal({
   const { identifier } = useParams({ strict: false })
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
+  const isEditingExisting = isEditMode && !isCopyMode
 
 
   // For MiniCalendar
@@ -734,8 +737,10 @@ export default function AddScheduleModal({
       zoom_account_id: (locationType === 'Online' && selectedPlatform === 'zoom') ? Number(selectedZoomAccountId) : null,
     };
 
+    const shouldUpdateExisting = isEditMode && Boolean(appointmentId) && !isCopyMode;
+
     try {
-      if (isEditMode && appointmentId) {
+      if (shouldUpdateExisting && appointmentId) {
         await axios.put(`/calendar-appointment/event/${appointmentId}`, payload)
         toast.success(t('calendar.update_appointment_success'), { duration: 3000 })
         queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] })
@@ -765,7 +770,7 @@ export default function AddScheduleModal({
       onReset?.()
     } catch (err) {
       console.error("❌ Failed:", err)
-      toast.error(isEditMode ? t("calendar.appointment_upate_error") : t("calendar.appointment_create_error"), { duration: 3000 })
+      toast.error(shouldUpdateExisting ? t("calendar.appointment_upate_error") : t("calendar.appointment_create_error"), { duration: 3000 })
     } finally {
       setIsSaving(false)
     }
@@ -872,7 +877,7 @@ export default function AddScheduleModal({
 
   const handlePlatformChange = async (newPlatform: string) => {
     // If not editing, or no existing meeting URL, or already detached in this session, just switch
-    if (!isEditMode || !editData?.meeting_url || hasDetached) {
+    if (!isEditMode || isCopyMode || !appointmentId || !editData?.meeting_url || hasDetached) {
       setSelectedPlatform(newPlatform);
       return;
     }
@@ -1633,185 +1638,192 @@ export default function AddScheduleModal({
             </div>
             <div className="space-y-2 min-w-0 w-full">
               <div className="text-sm text-muted-foreground flex">
-                {startDate && endDate ? (
-                  <>
-                    <Popover
-                      open={popOpen}
-                      onOpenChange={(open) => {
-                        if (open) {
-                          const s = new Date(startDate)
-                          const dateYmd = formatDateToYMD(s)
-                          setPopDate(dateYmd)
-                        }
-                        setPopOpen(open)
-                      }}
-                    >
-                      <PopoverTrigger asChild>
-                        <div className="underline text-blue-600 flex items-center gap-3 cursor-pointer">
+                <div className="flex gap-3 items-center">
+                  {startDate && endDate ? (
+                    <>
+                      <Popover
+                        open={popOpen}
+                        onOpenChange={(open) => {
+                          if (open) {
+                            const s = new Date(startDate)
+                            const dateYmd = formatDateToYMD(s)
+                            setPopDate(dateYmd)
+                          }
+                          setPopOpen(open)
+                        }}
+                      >
+                        <PopoverTrigger asChild>
+                          <div className="text-[#62748e] flex items-center gap-3 cursor-pointer px-3 py-2 h-[36px] rounded-md border border-gray-300 w-[150px] relative">
+                            <div className="flex items-center gap-1">
+                              <span>
+                                {startDate && !isNaN(new Date(startDate).getTime())
+                                  ? format(new Date(startDate), "MM/dd/yyyy")
+                                  : "--"}
+                              </span>
+                              <CalendarIcon
+                                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#62748e] cursor-pointer"
+                              />
+                            </div>
+                          </div>
+                        </PopoverTrigger>
+
+                        <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
+                          <div className="space-y-3">
+                            <div className="text-xs font-medium mb-[6px]">{t("calendar.select_date_time")}</div>
+                            <div className="grid grid-cols-1 gap-3">
+                              <MiniCalendar
+                                currentDate={currentDate}
+                                setCurrentDate={setCurrentDate}
+                                onDateChange={(ymd) => {
+                                  setPopDate(ymd);
+                                  const [year, month, day] = ymd.split("-").map(Number)
+                                  const selectedDate = new Date(year, month - 1, day)
+
+                                  const currentStart = new Date(startDate);
+                                  const currentEnd = new Date(endDate);
+
+                                  const updatedStart = new Date(
+                                    selectedDate.getFullYear(),
+                                    selectedDate.getMonth(),
+                                    selectedDate.getDate(),
+                                    currentStart.getHours(),
+                                    currentStart.getMinutes()
+                                  );
+                                  const updatedEnd = new Date(
+                                    selectedDate.getFullYear(),
+                                    selectedDate.getMonth(),
+                                    selectedDate.getDate(),
+                                    currentEnd.getHours(),
+                                    currentEnd.getMinutes()
+                                  );
+
+                                  setStartDate(toLocalInput(updatedStart));
+                                  setEndDate(toLocalInput(updatedEnd));
+                                }}
+                              />
+
+                              {/* Timezone */}
+                              <div className="flex flex-col gap-1">
+                                <div className="min-w-0">
+                                  <TimezoneSearch
+                                    value={popTimezone}
+                                    onValueChange={(value) => {
+                                      setPopTimezone(value)
+                                    }}
+                                    errorMessage={errors.timezone}
+                                    required
+                                    showLabel={false}
+                                  />
+                                </div>
+                              </div>
+
+
+                            </div>
+                            <div className="flex justify-end gap-2">
+                              <Button variant="outline" size="sm" onClick={() => setPopOpen(false)}>
+                                {t('common.discard')}
+                              </Button>
+                              <Button size="sm" onClick={() => setPopOpen(false)}>
+                                {t('common.save')}
+                              </Button>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <span className="text-muted-foreground pl-3 hidden">{t('common.to')}</span>
+                      <div className="hidden">
+                        <div
+                          className="inline-block underline ml-3 text-blue-600 cursor-pointer"
+                          onClick={() => {
+                            const s = new Date(startDate)
+                            const dateYmd = formatDateToYMD(s)
+                            setPopDate(dateYmd)
+                            setPopOpen(true)
+                          }}
+                        >
                           <div className="flex items-center gap-1">
                             <span>
-                              {startDate && !isNaN(new Date(startDate).getTime())
-                                ? format(new Date(startDate), "p, MMM d")
+                              {endDate && !isNaN(new Date(endDate).getTime())
+                                ? format(new Date(endDate), "p, MMM d")
                                 : "--"}
                             </span>
                           </div>
                         </div>
-                      </PopoverTrigger>
+                      </div>
+                    </>
+                  ) : null}
 
-                      <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
-                        <div className="space-y-3">
-                          <div className="text-xs font-medium mb-[6px]">{t("calendar.select_date_time")}</div>
-                          <div className="grid grid-cols-1 gap-3">
-                            <MiniCalendar
-                              currentDate={currentDate}
-                              setCurrentDate={setCurrentDate}
-                              onDateChange={(ymd) => {
-                                setPopDate(ymd);
-                                const [year, month, day] = ymd.split("-").map(Number)
-                                const selectedDate = new Date(year, month - 1, day)
 
-                                const currentStart = new Date(startDate);
-                                const currentEnd = new Date(endDate);
+                  {/* Start Time */}
+                  <div>
+                    <label className="text-xs font-medium block mb-1 hidden">
+                      {t('calendar.start_time')} <span className="text-red-600">*</span>
+                    </label>
+                    <Select
+                      value={popSelectedStartTime}
+                      onValueChange={(val) => {
+                        // 1) Update start time label
+                        setPopSelectedStartTime(val);
 
-                                const updatedStart = new Date(
-                                  selectedDate.getFullYear(),
-                                  selectedDate.getMonth(),
-                                  selectedDate.getDate(),
-                                  currentStart.getHours(),
-                                  currentStart.getMinutes()
-                                );
-                                const updatedEnd = new Date(
-                                  selectedDate.getFullYear(),
-                                  selectedDate.getMonth(),
-                                  selectedDate.getDate(),
-                                  currentEnd.getHours(),
-                                  currentEnd.getMinutes()
-                                );
+                        // 2) Calculate new start Date using the chosen label
+                        const baseStart = new Date(startDate || new Date());
+                        const newStart = setTimeOnDate(baseStart, val);
+                        setStartDate(toLocalInput(newStart));
 
-                                setStartDate(toLocalInput(updatedStart));
-                                setEndDate(toLocalInput(updatedEnd));
-                              }}
-                            />
+                        // 3) Auto-set end = start + 30 minutes
+                        const autoEnd = new Date(newStart.getTime() + 30 * 60000);
+                        setEndDate(toLocalInput(autoEnd));
 
-                            {/* Timezone */}
-                            <div className="flex flex-col gap-1">
-                              <div className="min-w-0">
-                                <TimezoneSearch
-                                  value={popTimezone}
-                                  onValueChange={(value) => {
-                                    setPopTimezone(value)
-                                  }}
-                                  errorMessage={errors.timezone}
-                                  required
-                                  showLabel={false}
-                                />
-                              </div>
-                            </div>
-
-                            {/* Start / End Time with static dropdown */}
-                            <div className="grid grid-cols-2 gap-3">
-                              {/* Start Time */}
-                              <div>
-                                <label className="text-xs font-medium block mb-1">
-                                  {t('calendar.start_time')} <span className="text-red-600">*</span>
-                                </label>
-                                <Select
-                                  value={popSelectedStartTime}
-                                  onValueChange={(val) => {
-                                    // 1) Update start time label
-                                    setPopSelectedStartTime(val);
-
-                                    // 2) Calculate new start Date using the chosen label
-                                    const baseStart = new Date(startDate || new Date());
-                                    const newStart = setTimeOnDate(baseStart, val);
-                                    setStartDate(toLocalInput(newStart));
-
-                                    // 3) Auto-set end = start + 30 minutes
-                                    const autoEnd = new Date(newStart.getTime() + 30 * 60000);
-                                    setEndDate(toLocalInput(autoEnd));
-
-                                    // 4) Patch end time dropdown label to match STATIC_TIMES format
-                                    const endLabel = autoEnd.toLocaleTimeString("en-US", {
-                                      hour: "numeric",
-                                      minute: "2-digit",
-                                      hour12: true,
-                                    });
-                                    setPopSelectedEndTime(endLabel);
-                                  }}
-                                >
-                                  <SelectTrigger className="h-10 w-full [&>svg]:!text-black [&>svg]:opacity-100">
-                                    <SelectValue placeholder="Select start time" />
-                                  </SelectTrigger>
-                                  <SelectContent className="z-[1051]">
-                                    {STATIC_TIMES.map((t, idx) => (
-                                      <SelectItem key={idx} value={t}>
-                                        {t}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-
-                              {/* End Time */}
-                              <div>
-                                <label className="text-xs font-medium block mb-1">
-                                  {t("calendar.end_time")} <span className="text-red-600">*</span>
-                                </label>
-                                <Select
-                                  value={popSelectedEndTime}
-                                  onValueChange={(val) => {
-                                    setPopSelectedEndTime(val);
-
-                                    const base = new Date(endDate || new Date());
-                                    const newEnd = setTimeOnDate(base, val);
-                                    setEndDate(toLocalInput(newEnd));
-                                  }}
-                                >
-                                  <SelectTrigger className="h-10 w-full [&>svg]:!text-black [&>svg]:opacity-100">
-                                    <SelectValue placeholder="Select end time" />
-                                  </SelectTrigger>
-                                  <SelectContent className="z-[1051]">
-                                    {getEndTimes(popSelectedStartTime).map((t, idx) => (
-                                      <SelectItem key={idx} value={t}>
-                                        {t}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm" onClick={() => setPopOpen(false)}>
-                              {t('common.discard')}
-                            </Button>
-                            <Button size="sm" onClick={() => setPopOpen(false)}>
-                              {t('common.save')}
-                            </Button>
-                          </div>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                    <span className="text-muted-foreground pl-3">{t('common.to')}</span>
-                    <div
-                      className="inline-block underline ml-3 text-blue-600 cursor-pointer"
-                      onClick={() => {
-                        const s = new Date(startDate)
-                        const dateYmd = formatDateToYMD(s)
-                        setPopDate(dateYmd)
-                        setPopOpen(true)
+                        // 4) Patch end time dropdown label to match STATIC_TIMES format
+                        const endLabel = autoEnd.toLocaleTimeString("en-US", {
+                          hour: "numeric",
+                          minute: "2-digit",
+                          hour12: true,
+                        });
+                        setPopSelectedEndTime(endLabel);
                       }}
                     >
-                      <div className="flex items-center gap-1">
-                        <span>
-                          {endDate && !isNaN(new Date(endDate).getTime())
-                            ? format(new Date(endDate), "p, MMM d")
-                            : "--"}
-                        </span>
-                      </div>
-                    </div>
-                  </>
-                ) : null}
+                      <SelectTrigger className="h-10 w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                        <SelectValue placeholder="Select start time" />
+                      </SelectTrigger>
+                      <SelectContent className="z-[1051] max-h-80">
+                        {STATIC_TIMES.map((t, idx) => (
+                          <SelectItem key={idx} value={t}>
+                            {t}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* End Time */}
+                  <div>
+                    <label className="text-xs font-medium block mb-1 hidden">
+                      {t("calendar.end_time")} <span className="text-red-600">*</span>
+                    </label>
+                    <Select
+                      value={popSelectedEndTime}
+                      onValueChange={(val) => {
+                        setPopSelectedEndTime(val);
+
+                        const base = new Date(endDate || new Date());
+                        const newEnd = setTimeOnDate(base, val);
+                        setEndDate(toLocalInput(newEnd));
+                      }}
+                    >
+                      <SelectTrigger className="h-10 w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                        <SelectValue placeholder="Select end time" />
+                      </SelectTrigger>
+                      <SelectContent className="z-[1051] max-h-80">
+                        {getEndTimes(popSelectedStartTime).map((t, idx) => (
+                          <SelectItem key={idx} value={t}>
+                            {t}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
               </div>
               {errors.date &&
                 <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
@@ -1887,7 +1899,7 @@ export default function AddScheduleModal({
           {/* Main Action Button */}
           <Button onClick={handleSave} disabled={isSaving}>
             {(isSaving) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            {isEditMode ? t('common.update') : t('common.save')}
+            {isEditingExisting ? t('common.update') : t('common.save')}
           </Button>
 
         </div>
@@ -1926,11 +1938,12 @@ export default function AddScheduleModal({
     >
       <DialogContent
         className="w-[95vw] bg-white rounded-2xl p-0 md:max-w-[85%] lg:max-w-[900px] xl:max-w-[1024px]"
+        onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <div className="h-full p-0 space-y-8">
           <div className="mb-0 sticky top-0 bg-white px-5 pt-4 pb-2 rounded-2xl">
             <DialogTitle className="text-lg font-semibold">
-              {isEditMode ? t('calendar.edit_schedule') : t('calendar.add_schedule')}
+              {isEditingExisting ? t('calendar.edit_schedule') : t('calendar.add_schedule')}
             </DialogTitle>
           </div>
 
@@ -2004,13 +2017,13 @@ export default function AddScheduleModal({
                   placeholder={t('calendar.enter_title')}
                   value={title}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
-                  onBlur={() => {
-                    if (!title.trim()) {
-                      setErrors(prev => ({ ...prev, title: t('calendar.errors.title_required', 'Title is required') }));
-                    } else {
-                      setErrors(prev => ({ ...prev, title: undefined }));
-                    }
-                  }}
+                  // onBlur={() => {
+                  //   if (!title.trim()) {
+                  //     setErrors(prev => ({ ...prev, title: t('calendar.errors.title_required', 'Title is required') }));
+                  //   } else {
+                  //     setErrors(prev => ({ ...prev, title: undefined }));
+                  //   }
+                  // }}
                   disabled={!selectedCalendarId}
                 />
                 {errors.title &&
@@ -2433,193 +2446,203 @@ export default function AddScheduleModal({
               </div>
               <div className="space-y-2 min-w-0 w-full flex items-center gap-4 mt-1">
                 <div className="text-sm text-muted-foreground flex mb-0">
-                  {startDate && endDate ? (
-                    <>
-                      <Popover
-                        open={popOpen}
-                        onOpenChange={(open) => {
-                          if (open) {
-                            const s = new Date(startDate)
-                            const dateYmd = formatDateToYMD(s)
-                            setPopDate(dateYmd)
-                          }
-                          setPopOpen(open)
-                        }}
-                      >
-                        <PopoverTrigger asChild>
-                          <div className="underline text-blue-600 flex items-center gap-3 cursor-pointer">
+                  <div className="flex gap-3 items-center">
+
+                    {startDate && endDate ? (
+                      <>
+                        <Popover
+                          open={popOpen}
+                          onOpenChange={(open) => {
+                            if (open) {
+                              const s = new Date(startDate)
+                              const dateYmd = formatDateToYMD(s)
+                              setPopDate(dateYmd)
+                            }
+                            setPopOpen(open)
+                          }}
+                        >
+                          <PopoverTrigger asChild>
+                            <div className="text-[#62748e] flex items-center gap-3 cursor-pointer px-3 py-2 h-[36px] rounded-md border border-gray-300 w-[150px] relative">
+                              <div className="flex items-center gap-1">
+                                <span>
+                                  {startDate && !isNaN(new Date(startDate).getTime())
+                                    ? format(new Date(startDate), "MM/dd/yyyy")
+                                    : "--"}
+                                </span>
+                                <CalendarIcon
+                                  className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#62748e] cursor-pointer"
+                                />
+                              </div>
+                            </div>
+                          </PopoverTrigger>
+
+                          <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
+                            <div className="space-y-3">
+                              <div className="text-xs font-medium mb-[6px]">{t('calendar.select_date_time')}</div>
+                              <div className="grid grid-cols-1 gap-3">
+                                <MiniCalendar
+                                  currentDate={currentDate}
+                                  setCurrentDate={setCurrentDate}
+                                  onDateChange={(ymd) => {
+                                    // Compare UTC vs Local parsing
+                                    console.log("➡️ new Date(ymd):", new Date(ymd));
+                                    console.log("➡️ Local conversion:",
+                                      (() => {
+                                        const [y, m, d] = ymd.split("-").map(Number);
+                                        return new Date(y, m - 1, d);
+                                      })()
+                                    );
+                                    setPopDate(ymd);
+                                    const [year, month, day] = ymd.split("-").map(Number)
+                                    const selectedDate = new Date(year, month - 1, day)
+
+                                    const currentStart = new Date(startDate);
+                                    const currentEnd = new Date(endDate);
+
+                                    const updatedStart = new Date(
+                                      selectedDate.getFullYear(),
+                                      selectedDate.getMonth(),
+                                      selectedDate.getDate(),
+                                      currentStart.getHours(),
+                                      currentStart.getMinutes()
+                                    );
+                                    const updatedEnd = new Date(
+                                      selectedDate.getFullYear(),
+                                      selectedDate.getMonth(),
+                                      selectedDate.getDate(),
+                                      currentEnd.getHours(),
+                                      currentEnd.getMinutes()
+                                    );
+
+                                    setStartDate(toLocalInput(updatedStart));
+                                    setEndDate(toLocalInput(updatedEnd));
+                                  }}
+                                />
+
+                                {/* Timezone */}
+                                <div className="flex flex-col gap-1">
+                                  <div className="min-w-0">
+                                    <TimezoneSearch
+                                      value={popTimezone}
+                                      onValueChange={(value) => {
+                                        setPopTimezone(value)
+                                      }}
+                                      errorMessage={errors.timezone}
+                                      required
+                                      showLabel={false}
+                                    />
+                                  </div>
+                                </div>
+
+
+                              </div>
+                              <div className="flex justify-end gap-2">
+                                <Button variant="outline" size="sm" onClick={() => setPopOpen(false)}>
+                                  {t('common.discard')}
+                                </Button>
+                                <Button size="sm" onClick={() => setPopOpen(false)}>
+                                  {t('common.save')}
+                                </Button>
+                              </div>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                        <span className="text-muted-foreground pl-3 hidden">{t('common.to')}</span>
+                        <div className="hidden">
+                          <div
+                            className="inline-block underline ml-3 text-blue-600 cursor-pointer"
+                            onClick={() => {
+                              const s = new Date(startDate)
+                              const dateYmd = formatDateToYMD(s)
+                              setPopDate(dateYmd)
+                              setPopOpen(true)
+                            }}
+                          >
                             <div className="flex items-center gap-1">
                               <span>
-                                {startDate && !isNaN(new Date(startDate).getTime())
-                                  ? format(new Date(startDate), "p, MMM d, y")
+                                {endDate && !isNaN(new Date(endDate).getTime())
+                                  ? format(new Date(endDate), "p, MMM d, y")
                                   : "--"}
                               </span>
                             </div>
                           </div>
-                        </PopoverTrigger>
+                        </div>
 
-                        <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
-                          <div className="space-y-3">
-                            <div className="text-xs font-medium mb-[6px]">{t('calendar.select_date_time')}</div>
-                            <div className="grid grid-cols-1 gap-3">
-                              <MiniCalendar
-                                currentDate={currentDate}
-                                setCurrentDate={setCurrentDate}
-                                onDateChange={(ymd) => {
-                                  // Compare UTC vs Local parsing
-                                  console.log("➡️ new Date(ymd):", new Date(ymd));
-                                  console.log("➡️ Local conversion:",
-                                    (() => {
-                                      const [y, m, d] = ymd.split("-").map(Number);
-                                      return new Date(y, m - 1, d);
-                                    })()
-                                  );
-                                  setPopDate(ymd);
-                                  const [year, month, day] = ymd.split("-").map(Number)
-                                  const selectedDate = new Date(year, month - 1, day)
+                      </>
+                    ) : null}
 
-                                  const currentStart = new Date(startDate);
-                                  const currentEnd = new Date(endDate);
+                    {/* Start Time */}
+                    <div>
+                      <label className="text-xs font-medium block mb-1 hidden">
+                        {t('calendar.start_time')} <span className="text-red-600">*</span>
+                      </label>
+                      <Select
+                        value={popSelectedStartTime}
+                        onValueChange={(val) => {
+                          // 1) Update start time label
+                          setPopSelectedStartTime(val);
 
-                                  const updatedStart = new Date(
-                                    selectedDate.getFullYear(),
-                                    selectedDate.getMonth(),
-                                    selectedDate.getDate(),
-                                    currentStart.getHours(),
-                                    currentStart.getMinutes()
-                                  );
-                                  const updatedEnd = new Date(
-                                    selectedDate.getFullYear(),
-                                    selectedDate.getMonth(),
-                                    selectedDate.getDate(),
-                                    currentEnd.getHours(),
-                                    currentEnd.getMinutes()
-                                  );
+                          // 2) Calculate new start Date using the chosen label
+                          const baseStart = new Date(startDate || new Date());
+                          const newStart = setTimeOnDate(baseStart, val);
+                          setStartDate(toLocalInput(newStart));
 
-                                  setStartDate(toLocalInput(updatedStart));
-                                  setEndDate(toLocalInput(updatedEnd));
-                                }}
-                              />
+                          // 3) Auto-set end = start + 30 minutes
+                          const autoEnd = new Date(newStart.getTime() + 30 * 60000);
+                          setEndDate(toLocalInput(autoEnd));
 
-                              {/* Timezone */}
-                              <div className="flex flex-col gap-1">
-                                <div className="min-w-0">
-                                  <TimezoneSearch
-                                    value={popTimezone}
-                                    onValueChange={(value) => {
-                                      setPopTimezone(value)
-                                    }}
-                                    errorMessage={errors.timezone}
-                                    required
-                                    showLabel={false}
-                                  />
-                                </div>
-                              </div>
-
-                              {/* Start / End Time with static dropdown */}
-                              <div className="grid grid-cols-2 gap-3">
-                                {/* Start Time */}
-                                <div>
-                                  <label className="text-xs font-medium block mb-1">
-                                    {t('calendar.start_time')} <span className="text-red-600">*</span>
-                                  </label>
-                                  <Select
-                                    value={popSelectedStartTime}
-                                    onValueChange={(val) => {
-                                      // 1) Update start time label
-                                      setPopSelectedStartTime(val);
-
-                                      // 2) Calculate new start Date using the chosen label
-                                      const baseStart = new Date(startDate || new Date());
-                                      const newStart = setTimeOnDate(baseStart, val);
-                                      setStartDate(toLocalInput(newStart));
-
-                                      // 3) Auto-set end = start + 30 minutes
-                                      const autoEnd = new Date(newStart.getTime() + 30 * 60000);
-                                      setEndDate(toLocalInput(autoEnd));
-
-                                      // 4) Patch end time dropdown label to match STATIC_TIMES format
-                                      const endLabel = autoEnd.toLocaleTimeString("en-US", {
-                                        hour: "numeric",
-                                        minute: "2-digit",
-                                        hour12: true,
-                                      });
-                                      setPopSelectedEndTime(endLabel);
-                                    }}
-                                  >
-                                    <SelectTrigger className="h-10 w-full [&>svg]:!text-black [&>svg]:opacity-100">
-                                      <SelectValue placeholder={t('calendar.select_start_time')} />
-                                    </SelectTrigger>
-                                    <SelectContent className="z-[1051] h-80">
-                                      {STATIC_TIMES.map((t, idx) => (
-                                        <SelectItem key={idx} value={t}>
-                                          {t}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-
-                                {/* End Time */}
-                                <div>
-                                  <label className="text-xs font-medium block mb-1">
-                                    {t('calendar.end_time')} <span className="text-red-600">*</span>
-                                  </label>
-                                  <Select
-                                    value={popSelectedEndTime}
-                                    onValueChange={(val) => {
-                                      setPopSelectedEndTime(val);
-
-                                      const base = new Date(endDate || new Date());
-                                      const newEnd = setTimeOnDate(base, val);
-                                      setEndDate(toLocalInput(newEnd));
-                                    }}
-                                  >
-                                    <SelectTrigger className="h-10 w-full [&>svg]:!text-black [&>svg]:opacity-100">
-                                      <SelectValue placeholder={t('calendar.select_end_time')} />
-                                    </SelectTrigger>
-                                    <SelectContent className="z-[1051] h-80">
-                                      {getEndTimes(popSelectedStartTime).map((t, idx) => (
-                                        <SelectItem key={idx} value={t}>
-                                          {t}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="flex justify-end gap-2">
-                              <Button variant="outline" size="sm" onClick={() => setPopOpen(false)}>
-                                {t('common.discard')}
-                              </Button>
-                              <Button size="sm" onClick={() => setPopOpen(false)}>
-                                {t('common.save')}
-                              </Button>
-                            </div>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                      <span className="text-muted-foreground pl-3">{t('common.to')}</span>
-                      <div
-                        className="inline-block underline ml-3 text-blue-600 cursor-pointer"
-                        onClick={() => {
-                          const s = new Date(startDate)
-                          const dateYmd = formatDateToYMD(s)
-                          setPopDate(dateYmd)
-                          setPopOpen(true)
+                          // 4) Patch end time dropdown label to match STATIC_TIMES format
+                          const endLabel = autoEnd.toLocaleTimeString("en-US", {
+                            hour: "numeric",
+                            minute: "2-digit",
+                            hour12: true,
+                          });
+                          setPopSelectedEndTime(endLabel);
                         }}
                       >
-                        <div className="flex items-center gap-1">
-                          <span>
-                            {endDate && !isNaN(new Date(endDate).getTime())
-                              ? format(new Date(endDate), "p, MMM d, y")
-                              : "--"}
-                          </span>
-                        </div>
-                      </div>
-                    </>
-                  ) : null}
+                        <SelectTrigger className="h-10 w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                          <SelectValue placeholder={t('calendar.select_start_time')} />
+                        </SelectTrigger>
+                        <SelectContent className="z-[1051] max-h-80">
+                          {STATIC_TIMES.map((t, idx) => (
+                            <SelectItem key={idx} value={t}>
+                              {t}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* End Time */}
+                    <div>
+                      <label className="text-xs font-medium block mb-1 hidden">
+                        {t('calendar.end_time')} <span className="text-red-600">*</span>
+                      </label>
+                      <Select
+                        value={popSelectedEndTime}
+                        onValueChange={(val) => {
+                          setPopSelectedEndTime(val);
+
+                          const base = new Date(endDate || new Date());
+                          const newEnd = setTimeOnDate(base, val);
+                          setEndDate(toLocalInput(newEnd));
+                        }}
+                      >
+                        <SelectTrigger className="h-10 w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                          <SelectValue placeholder={t('calendar.select_end_time')} />
+                        </SelectTrigger>
+                        <SelectContent className="z-[1051] max-h-80">
+                          {getEndTimes(popSelectedStartTime).map((t, idx) => (
+                            <SelectItem key={idx} value={t}>
+                              {t}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                  </div>
+
                 </div>
 
                 {/* <div className="">
@@ -2735,10 +2758,10 @@ export default function AddScheduleModal({
               {(isSaving) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
 
               {isSaving
-                ? isEditMode
+                ? isEditingExisting
                   ? t('common.updating', 'Updating...')
                   : t('common.saving', 'Saving...')
-                : isEditMode
+                : isEditingExisting
                   ? t('common.update', 'Update')
                   : t('common.save', 'Save')}
             </Button>

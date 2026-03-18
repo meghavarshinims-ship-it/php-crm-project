@@ -291,6 +291,18 @@ class ItMatrixController extends Controller
                     if ($contact) {
                         // Update existing
                         $contact->update($payload);
+
+                        try {
+                            $emailSequenceService = app(\App\Services\EmailSequenceService::class);
+                            $emailSequenceService->triggerWelcomeEmails(
+                                'Contact Updated',
+                                'Contact',
+                                $contact->id
+                            );
+                        } catch (\Exception $e) {
+                            \Illuminate\Support\Facades\Log::error('Contact Updated Email Trigger failed: ' . $e->getMessage());
+                        }
+
                         $status = 'Updated';
                     } else {
                         // Create new
@@ -304,6 +316,16 @@ class ItMatrixController extends Controller
                         $createPayload = array_merge($defaults, $payload);
 
                         $contact = Contact::create($createPayload);
+                        try {
+                            $emailSequenceService = app(\App\Services\EmailSequenceService::class);
+                            $emailSequenceService->triggerWelcomeEmails(
+                                'Contact Created',
+                                'Contact',
+                                $contact->id
+                            );
+                        } catch (\Exception $e) {
+                            \Illuminate\Support\Facades\Log::error('Contact Created Email Trigger failed: ' . $e->getMessage());
+                        }
                         $status = 'Created';
                     }
 

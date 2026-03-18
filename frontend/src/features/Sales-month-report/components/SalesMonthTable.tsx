@@ -92,48 +92,48 @@ const SalesMonthTable: React.FC = () => {
 
                 <CardContent className="p-0">
                     <div className="overflow-x-auto mt-3">
-                    <table className="min-w-full border border-gray-200 text-sm">
-                        <thead className="bg-gray-100">
-                            {table.getHeaderGroups().map((headerGroup) => (
-                                <tr key={headerGroup.id}>
-                                    {headerGroup.headers.map((header) => (
-                                        <th
-                                            key={header.id}
-                                            className="px-4 py-2 text-left border-b border-gray-200 font-medium cursor-pointer select-none whitespace-nowrap"
-                                            onClick={header.column.getToggleSortingHandler()}
-                                        >
-                                            <div className="flex items-center">
-                                                {flexRender(header.column.columnDef.header, header.getContext())}
-                                                {getSortIcon(header.column.getIsSorted())}
-                                            </div>
-                                        </th>
-                                    ))}
-                                </tr>
-                            ))}
-                        </thead>
-
-                        <tbody>
-                            {loading && <SpinnerRow colSpan={columns.length} />}
-                            {!loading &&
-                                table.getRowModel().rows.map((row) => (
-                                    <tr key={row.id} className="hover:bg-gray-50">
-                                        {row.getVisibleCells().map((cell) => (
-                                            <td key={cell.id} className="px-4 py-2 border-b border-gray-200">
-                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                            </td>
+                        <table className="min-w-full border border-gray-200 text-sm">
+                            <thead className="bg-gray-100">
+                                {table.getHeaderGroups().map((headerGroup) => (
+                                    <tr key={headerGroup.id}>
+                                        {headerGroup.headers.map((header) => (
+                                            <th
+                                                key={header.id}
+                                                className="px-4 py-2 text-left text-black border-b border-gray-200 font-semibold cursor-pointer select-none whitespace-nowrap"
+                                                onClick={header.column.getToggleSortingHandler()}
+                                            >
+                                                <div className="flex items-center">
+                                                    {flexRender(header.column.columnDef.header, header.getContext())}
+                                                    {getSortIcon(header.column.getIsSorted())}
+                                                </div>
+                                            </th>
                                         ))}
                                     </tr>
                                 ))}
+                            </thead>
 
-                            {!loading && data.length === 0 && (
-                                <tr>
-                                    <td colSpan={columns.length} className="text-center py-6 text-gray-500">
-                                        {searchTriggered ? t("report.no_data_available") : t("report.click_the_filter")}
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            <tbody>
+                                {loading && <SpinnerRow colSpan={columns.length} />}
+                                {!loading &&
+                                    table.getRowModel().rows.map((row) => (
+                                        <tr key={row.id} className="hover:bg-gray-50">
+                                            {row.getVisibleCells().map((cell) => (
+                                                <td key={cell.id} className="px-4 py-2 border-b border-gray-200">
+                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                                </td>
+                                            ))}
+                                        </tr>
+                                    ))}
+
+                                {!loading && data.length === 0 && (
+                                    <tr>
+                                        <td colSpan={columns.length} className="text-center py-6 text-gray-500">
+                                            {searchTriggered ? t("report.no_data_available") : t("report.click_the_filter")}
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
                     </div>
                 </CardContent>
             </Card>
