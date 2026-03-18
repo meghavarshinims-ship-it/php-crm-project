@@ -13,6 +13,8 @@ use App\Services\EmailSequenceService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Helpers\DynamicTranslator;
 use App\Models\Tenant\WhatsAppTemplate;
+use App\Enums\SequenceTemplateTags as Tags;
+
 
 class EmailSequenceController extends Controller
 {
@@ -343,6 +345,21 @@ class EmailSequenceController extends Controller
             ['data' => $types],
             'Step types retrieved successfully.',
             'No step types found.'
+        );
+    }
+
+
+    public function getTemplateTags()
+    {
+        return $this->emailSequenceService->jsonResponse(
+            [
+                'data' => [
+                    'grouped' => Tags::groupedForApi(),
+                    'flat'    => Tags::flatList(),
+                ]
+            ],
+            'Template tags retrieved successfully.',
+            'No template tags found.'
         );
     }
 
