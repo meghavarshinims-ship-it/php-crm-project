@@ -118,6 +118,7 @@ function AddContact(): React.ReactElement {
   const [phoneIsoWork, setPhoneIsoWork] = useState("in");
   const [lastCountry, setLastCountry] = useState<string | null>(null);
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const [phoneOrEmailError, setPhoneOrEmailError] = useState<string>('');
 
   const { errors: validatorErrors, validateForm, handleChange, clearError } =
     useEmployeeFormValidator(formDataVal, setFormDataVal, null, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
@@ -357,10 +358,39 @@ function AddContact(): React.ReactElement {
   }
 
   const onSubmit = async (data: Contact): Promise<void> => {
-    if (!validateForm(fieldLabelsRef.current)) {
-      toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+    const emailValue = (data.custom_fields?.email as string | undefined)?.trim() || '';
+    const rawPhoneVal = (data.custom_fields?.phone_no as string | undefined) || (formDataVal.mobile_no as string | undefined) || '';
+    // Strip dial code to detect if user has entered an actual number (not just selected a country)
+    const phoneDigitsOnly = rawPhoneVal.replace(/\D/g, '');
+    const dialCodeDigits = phoneCountryCodeMobile.replace(/\D/g, '');
+    const phoneWithoutDialCode = phoneDigitsOnly.startsWith(dialCodeDigits)
+      ? phoneDigitsOnly.slice(dialCodeDigits.length)
+      : phoneDigitsOnly;
+    const phoneValue = phoneWithoutDialCode.trim();
+
+    // Phone-or-email cross-field validation: at least one must be provided
+    if (!emailValue && !phoneValue) {
+      setPhoneOrEmailError(t('contact.add_contact_form.validation_email_or_phone') || 'Phone number or email is required.')
+      // toast.error(t('contact.add_contact_form.validation_email_or_phone'), { duration: 3000 })
       return
+    } else {
+      setPhoneOrEmailError('');
     }
+
+    // Run phone format validation only when phone value is present
+    const phoneIsPresent = !!phoneValue;
+    if (phoneIsPresent) {
+      if (!validateForm(fieldLabelsRef.current)) {
+        toast.error(t('common.please_fix_form_errors'), { duration: 3000 })
+        return
+      }
+    }
+    // Helper: returns null when phone has ≤4 digits total (dial-code-only), preventing server "min 5 chars" errors
+    const sanitizePhone = (rawPhone: string): string | null => {
+      const digits = rawPhone.replace(/\D/g, '');
+      return digits.length > 4 ? rawPhone : null;
+    };
+
     setIsSubmitting(true)
     try {
       const formData = new FormData()
@@ -369,8 +399,18 @@ function AddContact(): React.ReactElement {
       }
       const customFieldsPayload: Record<string, any> = {}
 
+      // Phone-type field keys to sanitize before sending
+      const phoneFieldKeys = new Set(
+        customFields.filter((f) => f.fields?.input_type === 'phone').map((f) => f.key)
+      );
+
       Object.entries(data.custom_fields || {}).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== '') {
+          // Skip phone fields that only contain a dial code (no actual number)
+          if (phoneFieldKeys.has(key) && typeof value === 'string') {
+            const sanitized = sanitizePhone(value);
+            if (!sanitized) return; // drop dial-code-only values
+          }
           const fieldMeta = customFields.find((f) => f.key === key)
           if (fieldMeta?.deletable) {
             customFieldsPayload[key] = value
@@ -422,10 +462,19 @@ function AddContact(): React.ReactElement {
     const subscription = form.watch((_value, { name }) => {
       if (name === 'custom_fields.phone_no' || name === 'custom_fields.email') {
         form.trigger(['custom_fields.phone_no', 'custom_fields.email']);
+        // Clear cross-field error only if a field genuinely has a value
+        // (dial-code-only phone values are NOT considered filled)
+        const emailVal = (form.getValues('custom_fields.email' as any) as string | undefined)?.trim() || '';
+        const rawPhone = (formDataVal.mobile_no as string | undefined) || '';
+        const phoneDigits = rawPhone.replace(/\D/g, '');
+        const phoneActuallyFilled = phoneDigits.length > 4;
+        if (emailVal || phoneActuallyFilled) {
+          setPhoneOrEmailError('');
+        }
       }
     });
     return () => subscription.unsubscribe();
-  }, [form]);
+  }, [form, formDataVal]);
 
   const CustomFormMessage = ({ error, isFileUpload = false, validatorError }: { error?: FieldError | undefined, isFileUpload?: boolean, validatorError?: string }) => {
     if (!error && !validatorError) return null
@@ -755,18 +804,28 @@ function AddContact(): React.ReactElement {
         emailRules.required = { value: true, message: t('contact.email_required') };
       }
 
+      // For the primary email field (key === 'email'), show phone-or-email cross-field error
+      const isMainEmailField = field.key === 'email';
+
       return (
-        <InputField
-          key={field.id}
-          name={fieldName as any}
-          label={fieldLabel}
-          showAsterisk={!!(isRequired === true || (typeof isRequired === 'object' && (isRequired as any).required_without))}
-          placeholder={fieldPlaceholder}
-          type="email"
-          form={form}
-          rules={emailRules}
-          handleInputTrim={handleInputTrim}
-        />
+        <div key={field.id} className="relative">
+          <InputField
+            name={fieldName as any}
+            label={fieldLabel}
+            // showAsterisk={!!(isRequired === true || (typeof isRequired === 'object' && (isRequired as any).required_without) || isMainEmailField)}
+            placeholder={fieldPlaceholder}
+            type="email"
+            form={form}
+            rules={emailRules}
+            handleInputTrim={handleInputTrim}
+          />
+          {isMainEmailField && phoneOrEmailError && !form.getFieldState(fieldName as any).error && (
+            <div className="text-destructive flex items-center gap-1 text-[12px] absolute bottom-[-20px]">
+              <AlertCircle className="h-4 w-4" />
+              <span>{phoneOrEmailError}</span>
+            </div>
+          )}
+        </div>
       )
     }
 
@@ -778,6 +837,11 @@ function AddContact(): React.ReactElement {
       if (validatorKey) {
         fieldLabelsRef.current[validatorKey] = fieldLabel;
       }
+
+      // For mobile field, merge phone-or-email cross-field error with format errors
+      const effectiveValidatorError = validatorKey
+        ? (validatorErrors[validatorKey] || (isMobile ? phoneOrEmailError : undefined))
+        : undefined;
 
       return (
         <PhoneInputField
@@ -800,8 +864,17 @@ function AddContact(): React.ReactElement {
             if (validatorKey) {
               handleChange(validatorKey, value, fieldLabel)
             }
+            // Clear cross-field error when phone has an actual number (not just dial code)
+            if (isMobile) {
+              const digitsOnly = value.replace(/\D/g, '');
+              const dialDigits = phoneCountryCodeMobile.replace(/\D/g, '');
+              const phoneWithout = digitsOnly.startsWith(dialDigits) ? digitsOnly.slice(dialDigits.length) : digitsOnly;
+              if (phoneWithout.trim()) {
+                setPhoneOrEmailError('');
+              }
+            }
           }}
-          validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
+          validatorError={effectiveValidatorError}
           lastCountry={lastCountry}
           setLastCountry={setLastCountry}
           clearError={clearError}

@@ -959,7 +959,7 @@
       "placeholder_last_name": "Enter Last Name",
       "validation_last_name": "Last name is required",
       "validation_last_name_pattern": "Last name can only contain letters and spaces",
-      "validation_email_or_phone": "Either Email Address or Primary Number is required",
+      "validation_email_or_phone": "Either Email or Phone No is required",
       "email": "Email Address",
       "validation_email": "Email is required",
       "validation_email_pattern": "Please enter a valid email address",

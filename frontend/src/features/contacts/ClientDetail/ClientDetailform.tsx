@@ -28,6 +28,7 @@ import {
 } from '@/hooks/queries/useContactQueries';
 
 // Import local components
+import { getCountryCallingCode } from 'libphonenumber-js';
 import { ContactHeader } from './common/ContactHeader';
 import { IconsRow } from './common/ContactIconsRow';
 import { CollapsibleSection } from './common/CollapsibleSection';
@@ -276,8 +277,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [phoneIsoWork, setPhoneIsoWork] = useState<string>('in');
     const [defaultCountry, setDefaultCountry] = useState<string>('in');
     const lastCountry = useRef<string | null>(null);
+    const [phoneOrEmailError, setPhoneOrEmailError] = useState<string>('');
 
-    const { errors: validatorErrors, validateForm, handleChange, clearError } = useEmployeeFormValidator(
+    const { errors: validatorErrors, handleChange, clearError } = useEmployeeFormValidator(
         form.getValues().custom_fields || {},
         (data: any | ((prev: any) => any)) => {
             if (typeof data === 'function') {
@@ -468,14 +470,27 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         }
 
         // Use reset to properly initialize form with all values
-        // This ensures all fields are populated correctly, especially on first load
-        // We wait for customFields.length to ensure metadata is loaded before setting values
         form.reset({
             custom_fields: customFieldsData
         }, {
             keepDefaultValues: false,
             keepValues: false
         });
+
+        // Sync phone country states from the contact's stored country codes
+        // so validateForm() uses the correct country for length validation
+        const mobileIso = (contact.phone_number_country_code || localStorage.getItem('country_code') || 'in').toLowerCase();
+        const workIso = (contact.home_phone_number_country_code || localStorage.getItem('country_code') || 'in').toLowerCase();
+        setPhoneIsoMobile(mobileIso);
+        setPhoneIsoWork(workIso);
+        try {
+            const mobileCode = getCountryCallingCode(mobileIso.toUpperCase() as any);
+            if (mobileCode) setPhoneCountryCodeMobile(String(mobileCode));
+        } catch (_) { /* unknown iso, keep default */ }
+        try {
+            const workCode = getCountryCallingCode(workIso.toUpperCase() as any);
+            if (workCode) setPhoneCountryCodeWork(String(workCode));
+        } catch (_) { /* unknown iso, keep default */ }
 
     }, [contact, customFields.length]);
 
@@ -632,19 +647,50 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     };
 
     const onSubmit = async (data: ContactFormValues) => {
-        const isPhoneValid = validateForm();
-        if (!isPhoneValid) {
+        const customFieldsData = data.custom_fields || {};
+        const emailValue = (customFieldsData.email as string | undefined)?.trim() || '';
+        const rawPhoneVal = (customFieldsData.phone_no as string | undefined) || '';
+        // Strip dial code to detect if user has entered an actual number (not just selected a country)
+        const phoneDigitsOnly = rawPhoneVal.replace(/\D/g, '');
+        const dialCodeDigits = phoneCountryCodeMobile.replace(/\D/g, '');
+        const phoneWithoutDialCode = phoneDigitsOnly.startsWith(dialCodeDigits)
+            ? phoneDigitsOnly.slice(dialCodeDigits.length)
+            : phoneDigitsOnly;
+        const phoneValue = phoneWithoutDialCode.trim();
+
+        // Phone-or-email cross-field validation: at least one must be provided
+        if (!emailValue && !phoneValue) {
+            setPhoneOrEmailError(t('contact.add_contact_form.validation_email_or_phone') || 'Phone number or email is required.');
+            return;
+        } else {
+            setPhoneOrEmailError('');
+        }
+
+        // If the user has interacted with the phone field (validatorErrors set on blur),
+        // block submit when there is an active format error.
+        // We do NOT call validateForm() as it runs employee-specific checks
+        // (first_name min-3, work_email pattern, etc.) that are inappropriate here.
+        const existingPhoneError = validatorErrors['mobile_no'] || validatorErrors['phone_no'];
+        if (phoneValue && existingPhoneError) {
             return;
         }
-        const customFieldsData = data.custom_fields || {};
+
+        // Helper: returns null when phone has fewer than 5 digits (dial-code-only), preventing server validation errors
+        const sanitizePhone = (rawPhone: string | undefined): string | null => {
+            if (!rawPhone) return null;
+            const digits = rawPhone.replace(/\D/g, '');
+            // Most dial codes are 1-4 digits; a valid subscriber number needs additional digits.
+            // If total digit count <= 4, it's just a dial code — send null.
+            return digits.length > 4 ? rawPhone : null;
+        };
 
         // Construct payload from custom_fields
         const payload: any = {
             first_name: customFieldsData.first_name,
             last_name: customFieldsData.last_name,
-            phone_no: customFieldsData.phone_no,
+            phone_no: sanitizePhone(customFieldsData.phone_no),
             phone_number_country_code: customFieldsData.phone_number_country_code,
-            home_phone_no: customFieldsData.home_phone_no,
+            home_phone_no: sanitizePhone(customFieldsData.home_phone_no),
             home_phone_number_country_code: customFieldsData.home_phone_number_country_code,
             email: customFieldsData.email,
             business_email: customFieldsData.business_email,
@@ -1013,8 +1059,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                         onChangeFn={() => {
                             setVerifiedPersonalEmail(false);
                             handleChange(field.key, form.getValues(fieldName as any));
+                            // Clear cross-field error if email is being filled
+                            const val = (form.getValues(fieldName as any) as string | undefined)?.trim() || '';
+                            if (val) setPhoneOrEmailError('');
                         }}
-                        externalError={verifyingPersonalEmailError || validatorErrors[field.key]}
+                        externalError={verifyingPersonalEmailError || validatorErrors[field.key] || (phoneOrEmailError && !form.getFieldState(fieldName as any).error ? phoneOrEmailError : '')}
                     />
                     {verifiedPersonalEmail || form.getValues("custom_fields.is_email_verified") ? (
                         <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
@@ -1092,6 +1141,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             const isWork = field.key === 'workNo' || field.key === 'office_no' || field.key === 'business_phone' || field.key === 'home_phone_no' || field.key === 'secondary_no' || field.key === 'secondary_contact_no' || field.key === 'secondaryContactNo';
             const validatorKey = isPersonal ? 'mobile_no' : (isWork ? 'work_phone_no' : null);
 
+            // For personal phone, merge phone-or-email cross-field error with format errors
+            const effectiveValidatorError = validatorKey
+                ? (validatorErrors[validatorKey] || (isPersonal ? phoneOrEmailError : undefined))
+                : undefined;
+
             return (
                 <PhoneInputField
                     key={field.id}
@@ -1108,7 +1162,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                         if (isPersonal) setPhoneIsoMobile(iso);
                         if (isWork) setPhoneIsoWork(iso);
                     }}
-                    validatorError={validatorKey ? validatorErrors[validatorKey] : undefined}
+                    validatorError={effectiveValidatorError}
                     lastCountry={lastCountry.current}
                     setLastCountry={(iso) => { lastCountry.current = iso; }}
                     validatorKey={validatorKey || undefined}
@@ -1116,6 +1170,15 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     onBlurOverride={(val) => {
                         if (validatorKey) {
                             handleChange(validatorKey, val, fieldLabel);
+                        }
+                        // Clear cross-field error when phone has an actual number (not just dial code)
+                        if (isPersonal) {
+                            const digitsOnly = val.replace(/\D/g, '');
+                            const dialDigits = phoneCountryCodeMobile.replace(/\D/g, '');
+                            const phoneWithout = digitsOnly.startsWith(dialDigits) ? digitsOnly.slice(dialDigits.length) : digitsOnly;
+                            if (phoneWithout.trim()) {
+                                setPhoneOrEmailError('');
+                            }
                         }
                     }}
                     defaultCountry={isPersonal ? phoneIsoMobile : (isWork ? phoneIsoWork : defaultCountry)}
