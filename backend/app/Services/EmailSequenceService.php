@@ -381,7 +381,10 @@ class EmailSequenceService
         ])
             ->where('status', 'opened')
             ->whereHas('sequence', function ($query) {
-                $query->where('publish_at', 1)->where('record_status', 1);
+                $query->where('record_status', 1);
+                if (\Illuminate\Support\Facades\Schema::connection('tenant')->hasColumn('email_sequences', 'publish_at')) {
+                    $query->where('publish_at', 1);
+                }
             })
             ->whereHas('steps', function ($query) use ($now) {
                 $query->where('email_sent', false)
