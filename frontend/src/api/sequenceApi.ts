@@ -180,6 +180,11 @@ export const fetchTags = async (
   return data;
 };
 
+export const getStepTypes = async (): Promise<any[]> => {
+  const { data } = await axios.get("/email-sequences/step-types");
+  return data?.data ?? data ?? [];
+};
+
 
 
 

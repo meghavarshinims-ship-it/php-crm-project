@@ -137,7 +137,7 @@ class EmailSequenceController extends Controller
             'type' => strtolower($type),
             'data' => new EmailSequenceResource($sequence),
             'success' => true,
-        ];        
+        ];
         if (strtolower($type) === 'sequencestep') {
             $responseData['data'] = $this->emailSequenceService->formatSequenceSteps($sequence);
         } elseif (strtolower($type) === 'sequencetabel') {
@@ -303,13 +303,47 @@ class EmailSequenceController extends Controller
             'data' => ['key' => ['Contacts', 'Opportunities', 'Appointments'], 'data' => $this->emailSequenceService->SequenceModel($lang)],
         ], 'Sequence models retrieved successfully.', 'No sequence models found.');
     }
-    public function getSequenceModellist(Request $request,$model)
+    public function getSequenceModellist(Request $request, $model)
     {
-        $lang = $request->input('lang','en');
+        $lang = $request->input('lang', 'en');
         return $this->emailSequenceService->jsonResponse([
-            'data' => $this->emailSequenceService->SequenceModellist($model,$lang),
+            'data' => $this->emailSequenceService->SequenceModellist($model, $lang),
         ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
     }
+
+    public function getStepTypes()
+    {
+        $types = [];
+
+        $types[] = [
+            'label' => 'Send Email',
+            'value' => 'Send Email'
+        ];
+
+        // Check if Twilio (SMS) is connected in Integrations table
+        $twilioFrom = \App\Models\Tenant\Integration::getValue(\App\Models\Tenant\Integration::PROVIDER_TWILIO, 'from_number');
+        if (!empty($twilioFrom)) {
+            $types[] = [
+                'label' => 'Send SMS',
+                'value' => 'Send SMS'
+            ];
+        }
+
+        // Check if WhatsApp is connected in Integrations table
+        if (\App\Models\Tenant\Integration::isWhatsAppConnected()) {
+            $types[] = [
+                'label' => 'Send Whatsapp',
+                'value' => 'Send Whatsapp'
+            ];
+        }
+
+        return $this->emailSequenceService->jsonResponse(
+            ['data' => $types],
+            'Step types retrieved successfully.',
+            'No step types found.'
+        );
+    }
+
     public function whatapp($template_id)
     {
         return $this->emailSequenceService->jsonResponse([

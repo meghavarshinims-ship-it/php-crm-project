@@ -24,21 +24,24 @@ class EmployeeSequencesMail extends Mailable
         $this->sequenceStep = $sequenceStep;
     }
 
-    /**
-     * Build the message.
-     */
     public function build()
     {
         // Replace placeholders (optional)
         $htmlContent = $this->replaceTags($this->sequenceStep->content ?? '');
         $subject = $this->replaceTags($this->sequenceStep->subject ?? 'No Subject');
 
-        return $this->from(
-                $this->sequenceStep->from_email ?? config('mail.from.address'),
-                $this->sequenceStep->from_name ?? config('mail.from.name')
-            )
+        $fromAddress = config('mail.from.address');
+        $fromName = $this->sequenceStep->from_name ?? config('mail.from.name');
+
+        $mail = $this->from($fromAddress, $fromName)
             ->subject($subject)
             ->html($htmlContent);
+
+        if (!empty($this->sequenceStep->from_email)) {
+            $mail->replyTo($this->sequenceStep->from_email, $fromName);
+        }
+
+        return $mail;
     }
 
 
@@ -49,6 +52,7 @@ class EmployeeSequencesMail extends Mailable
 
         $replacements = [
             '{{Contact Name}}'              => $employee->employee_name ?? '',
+            '{{Contact.name}}'              => $employee->employee_name ?? '',
             '{{Email}}'                     => $employee->email ?? '',
             '{{Source}}'                    => $employee->source ?? '',
             '{{Tag}}'                       => $employee->tag ?? '',
@@ -88,7 +92,7 @@ class EmployeeSequencesMail extends Mailable
             '{{Opportunity Stage}}'         => $employee->Opportunity_stage ?? '',
             '{{Opportunity Status}}'        => $employee->Opportunity_status ?? '',
             '{{Opportunity Source}}'       => $employee->Opportunity_source ?? '',
-            '{{Opportunity Business Name}}'       => $employee->business_name ?? '',  
+            '{{Opportunity Business Name}}'       => $employee->business_name ?? '',
             '{{Opportunity Pipeline}}'       => $employee->Opportunity_pipleline ?? '',
             '{{Opportunity Source}}'       => $employee->Opportunity_source ?? '',
         ];

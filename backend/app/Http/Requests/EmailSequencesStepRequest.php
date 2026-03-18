@@ -9,7 +9,7 @@ use App\Models\Tenant\EmailSequence;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use App\Models\Tenant\WhatsAppTemplate;
-use App\Models\Tenant\Tag; 
+use App\Models\Tenant\Tag;
 
 class EmailSequencesStepRequest extends FormRequest
 {
@@ -50,6 +50,7 @@ class EmailSequencesStepRequest extends FormRequest
             'execution_time' => 'nullable|date_format:H:i',
             'step_order' => 'nullable|integer|min:1',
             'sent_limit' => 'nullable|integer|min:0',
+            'content' => 'nullable|string',
         ];
 
         // ✅ If updating, make required fields optional

@@ -55,6 +55,11 @@ class ShopifyWebhookService
 
             if ($contact) {
                 $contact->update($contactData);
+                try {
+                    app(\App\Services\EmailSequenceService::class)->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('Contact Updated Email Trigger failed: ' . $e->getMessage());
+                }
 
                 Log::info('Shopify customer synced successfully', [
                     'shopify_customer_id' => $shopifyCustomerId,
@@ -64,6 +69,11 @@ class ShopifyWebhookService
                 ]);
             } else {
                 $contact = Contact::create($contactData);
+                try {
+                    app(\App\Services\EmailSequenceService::class)->triggerWelcomeEmails('Contact Created', 'Contact', $contact->id);
+                } catch (\Exception $e) {
+                    Log::error('Contact Created Email Trigger failed: ' . $e->getMessage());
+                }
 
                 Log::info('Shopify customer created in CRM', [
                     'shopify_customer_id' => $shopifyCustomerId,

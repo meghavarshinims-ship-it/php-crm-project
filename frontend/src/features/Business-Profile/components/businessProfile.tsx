@@ -7,6 +7,7 @@ import ReactCrop, { Crop, PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
+import { parsePhoneNumber, getCountries as getLibCountries, getCountryCallingCode } from 'libphonenumber-js'
 import fallbackLogo from '@/assets/user.png'
 import fallbackCompanyLogo from '@/assets/logo-img.png'
 import fallbackFavicon from '@/assets/logo-favicon.png'
@@ -45,7 +46,7 @@ import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-searc
 // import { getUserLocation } from '@/api/Employee'
 import { useAuth } from '@/context/AuthContext'
 import { useBrandingStore } from '@/stores/brandingStore'
-import { useEmployeeFormValidator } from '@/features/employees/add/validators'
+import { useBusinessPhoneValidator } from './validators'
 import { countryPhoneRules } from '@/features/employees/add/phoneRules'
 import { PhoneCountrySyncProvider, usePhoneCountrySyncField } from '@/components/phone/PhoneCountrySync'
 
@@ -108,7 +109,8 @@ function CompanyPhoneInput({
         const isoCode = data?.countryCode || ""
         const dialCode = data?.dialCode || ""
         if (lastCountry.current && lastCountry.current !== isoCode) {
-          clearError('phone_no')
+          clearError('phone')
+          setPhoneError('')
         }
         lastCountry.current = isoCode
 
@@ -124,14 +126,22 @@ function CompanyPhoneInput({
           }
         }
 
-        setSelectedPhone(newPhone)
-        setPhoneError('')
+        if (newPhone !== phone) {
+          setSelectedPhone(phone)
+          setTimeout(() => setSelectedPhone(newPhone), 0)
+        } else {
+          setSelectedPhone(newPhone)
+        }
+
+        // setSelectedPhone(newPhone)
+        //setPhoneError('')
         setPhoneIso(isoCode)
         setPhoneCountryCode(dialCode)
         companyPhoneSync.onCountryChange({ isoCode, dialCode })
       }}
       onBlur={() => {
-        handleChange('phone_no', selectedPhone, companyPhoneLabel)
+        setPhoneError('')
+        handleChange('phone', selectedPhone, companyPhoneLabel)
       }}
       inputClass={`flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${phoneError || validatorError ? 'ring-1 ring-destructive border-red-500 focus-within:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
@@ -205,7 +215,8 @@ function WorkPhoneInput({
         const isoCode = data?.countryCode || ""
         const dialCode = data?.dialCode || ""
         if (workLastCountry.current && workLastCountry.current !== isoCode) {
-          clearError('work_phone_no')
+          clearError('work_phone')
+          setError('')
         }
         workLastCountry.current = isoCode
 
@@ -221,14 +232,22 @@ function WorkPhoneInput({
           }
         }
 
-        setSelectedWorkPhone(newPhone)
-        setError('')
+        if (newPhone !== phone) {
+          setSelectedWorkPhone(phone)
+          setTimeout(() => setSelectedWorkPhone(newPhone), 0)
+        } else {
+          setSelectedWorkPhone(newPhone)
+        }
+
+        // setSelectedWorkPhone(newPhone)
+        // setError('')
         setWorkPhoneIso(isoCode)
         setWorkPhoneCountryCode(dialCode)
         workPhoneSync.onCountryChange({ isoCode, dialCode })
       }}
       onBlur={() => {
-        handleChange('work_phone_no', selectedWorkPhone, workPhoneLabel)
+        setError('')
+        handleChange('work_phone', selectedWorkPhone, workPhoneLabel)
       }}
       inputClass={`flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${(error || validatorError) ? 'ring-1 ring-destructive border-red-500 focus-within:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
@@ -337,6 +356,9 @@ export const BusinessProfile = () => {
   const [error, setError] = useState('')
   const [zipCodeError, setZipCodeError] = useState('')
   const [legalnameError, setLegalNameError] = useState('')
+  const [firstNameError, setFirstNameError] = useState('')
+  const [lastNameError, setLastNameError] = useState('')
+  const [resEmailError, setResEmailError] = useState('')
   const [, setIsFetching] = useState<boolean>(false)
 
   const [isPageLoading, setIsPageLoading] = useState(true)
@@ -395,10 +417,7 @@ export const BusinessProfile = () => {
   const [workPhoneIso, setWorkPhoneIso] = useState<string>(defaultWorkPhoneCountry)
   const workLastCountry = useRef<string | null>(null)
 
-  const { errors: validatorErrors, handleChange, clearError } = useEmployeeFormValidator(
-    {},
-    () => { },
-    null,
+  const { errors: validatorErrors, handleChange, clearError, validateAll: validatePhoneForm } = useBusinessPhoneValidator(
     phoneCountryCode,
     workPhoneCountryCode,
     phoneIso,
@@ -836,6 +855,35 @@ export const BusinessProfile = () => {
         if (businessData?.company?.business_registration_no)
           setBusinessRegistrationNo(businessData.company.business_registration_no)
 
+        // Extract country and dial code from phone numbers for validation
+        const handlePhonePrefill = (phoneNo: string, setIso: (v: string) => void, setCode: (v: string) => void) => {
+          if (!phoneNo) return;
+          try {
+            const phoneWithPlus = phoneNo.startsWith('+') ? phoneNo : `+${phoneNo}`;
+            const parsed = parsePhoneNumber(phoneWithPlus);
+            if (parsed?.country) {
+              setIso(parsed.country.toLowerCase());
+              setCode(parsed.countryCallingCode);
+              return;
+            }
+          } catch (e) {
+            // fallback to manual check if just a dial code
+            const countriesList = getLibCountries();
+            const cleanVal = phoneNo.replace(/\D/g, "");
+            for (const country of countriesList) {
+              const callingCode = getCountryCallingCode(country);
+              if (cleanVal === callingCode) {
+                setIso(country.toLowerCase());
+                setCode(callingCode);
+                return;
+              }
+            }
+          }
+        };
+
+        handlePhonePrefill(businessData?.company?.phone, setPhoneIso, setPhoneCountryCode);
+        handlePhonePrefill(businessData?.employee?.mobile_no, setWorkPhoneIso, setWorkPhoneCountryCode);
+
         // Fetch location for defaults
         // const fetchLocationDefaults = async () => {
         //   try {
@@ -883,7 +931,7 @@ export const BusinessProfile = () => {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     // const phoneRegex = /^\+?[0-9\-()]{7,16}$/
-    const phoneCoRegex = /^\+?[0-9\-()]{7,15}$/
+    //const phoneCoRegex = /^\+?[0-9\-()]{7,15}$/
 
     // ---- Legal name ----
     if (!business?.company?.name?.trim()) {
@@ -911,41 +959,110 @@ export const BusinessProfile = () => {
       setEmailError('')
     }
 
-    const phone = selectedPhone.replace(/\s+/g, '')
-
-    // Count ALL digits in the entire phone
-    const totalDigits = phone.replace(/[^\d]/g, '').length
-
-    let isValidPhone = false
-
-    if (phone.startsWith('+')) {
-      isValidPhone = totalDigits >= 11 && totalDigits <= 16
+    // ---- Representative First Name ----
+    if (!selectedFirstName || !selectedFirstName.trim()) {
+      setFirstNameError(t("contact.first_name_required"))
+      if (!firstErrorMessage) firstErrorMessage = t("contact.first_name_required")
+      isValid = false
+    } else if (!/^[A-Za-z\s]+$/.test(selectedFirstName)) {
+      setFirstNameError("Only characters allowed")
+      if (!firstErrorMessage) firstErrorMessage = "Only characters allowed"
+      isValid = false
+    } else if (selectedFirstName.length > 255) {
+      setFirstNameError("Maximum 255 characters allowed")
+      if (!firstErrorMessage) firstErrorMessage = "Maximum 255 characters allowed"
+      isValid = false
     } else {
-      // No country code: need 10-15 digits total
-      isValidPhone = totalDigits >= 10 && totalDigits <= 15
+      setFirstNameError('')
     }
 
-    if (!phone.trim() || !isValidPhone) {
-      setPhoneError(t("bussiness_profile.require_phone"))
-      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.company_phone_required")
+    // ---- Representative Last Name ----
+    if (!selectedLastName || !selectedLastName.trim()) {
+      setLastNameError(t("contact.add_contact_form.validation_last_name"))
+      if (!firstErrorMessage) firstErrorMessage = t("contact.add_contact_form.validation_last_name")
+      isValid = false
+    } else if (!/^[A-Za-z\s]+$/.test(selectedLastName)) {
+      setLastNameError("Only characters allowed")
+      if (!firstErrorMessage) firstErrorMessage = "Only characters allowed"
+      isValid = false
+    } else if (selectedLastName.length > 255) {
+      setLastNameError("Maximum 255 characters allowed")
+      if (!firstErrorMessage) firstErrorMessage = "Maximum 255 characters allowed"
+      isValid = false
+    } else {
+      setLastNameError('')
+    }
+
+    // ---- Representative Email ----
+    const resEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+    if (!selectedResEmail || !selectedResEmail.trim()) {
+      setResEmailError(t("bussiness_profile.require_email"))
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_email")
+      isValid = false
+    } else if (!resEmailRegex.test(selectedResEmail)) {
+      setResEmailError(t("bussiness_profile.valid_email"))
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.valid_email")
+      isValid = false
+    } else {
+      setResEmailError('')
+    }
+
+    const isPhoneValid = validatePhoneForm(selectedPhone, selectedWorkPhone);
+    if (!isPhoneValid) {
+      isValid = false;
+    }
+
+    // Company Phone Required Check (handled by validator, but sync local state)
+    if (!selectedPhone.trim() || validatorErrors.phone) {
+      setPhoneError(validatorErrors.phone || t("bussiness_profile.company_phone_required"))
       isValid = false
     } else {
       setPhoneError('')
     }
-    // ---- Work phone ----
-    const workPhone = selectedWorkPhone?.replace(/\s+/g, '') ?? ''
-    if (!workPhone.trim()) {
-      setError(t("bussiness_profile.require_phone"))
-      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_phone")
-      isValid = false
-    } else if (!phoneCoRegex.test(workPhone)) {
-      setError(t("bussiness_profile.valid_phone"))
-      if (!firstErrorMessage)
-        firstErrorMessage = t("bussiness_profile.valid_phone")
+
+    // Work Phone (Representative Phone) Required Check
+    if (!selectedWorkPhone.trim() || validatorErrors.work_phone) {
+      setError(validatorErrors.work_phone || t("bussiness_profile.require_phone"))
       isValid = false
     } else {
       setError('')
     }
+
+    // const phone = selectedPhone.replace(/\s+/g, '')
+
+    // // Count ALL digits in the entire phone
+    // const totalDigits = phone.replace(/[^\d]/g, '').length
+
+    // let isValidPhone = false
+
+    // if (phone.startsWith('+')) {
+    //   isValidPhone = totalDigits >= 11 && totalDigits <= 16
+    // } else {
+    //   // No country code: need 10-15 digits total
+    //   isValidPhone = totalDigits >= 10 && totalDigits <= 15
+    // }
+
+    // if (!phone.trim() || !isValidPhone) {
+    //   setPhoneError(t("bussiness_profile.require_phone"))
+    //   if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.company_phone_required")
+    //   isValid = false
+    // } else {
+    //   setPhoneError('')
+    // }
+    // // ---- Work phone ----
+    // const workPhone = selectedWorkPhone?.replace(/\s+/g, '') ?? ''
+    // if (!workPhone.trim()) {
+    //   setError(t("bussiness_profile.require_phone"))
+    //   if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_phone")
+    //   isValid = false
+    // } else if (!phoneCoRegex.test(workPhone)) {
+    //   setError(t("bussiness_profile.valid_phone"))
+    //   if (!firstErrorMessage)
+    //     firstErrorMessage = t("bussiness_profile.valid_phone")
+    //   isValid = false
+    // } else {
+    //   setError('')
+    // }
 
     // ✅ show only the first toast message
     if (!isValid && firstErrorMessage) {
@@ -1666,17 +1783,17 @@ export const BusinessProfile = () => {
                       lastCountry={lastCountry}
                       phoneError={phoneError}
                       setPhoneError={setPhoneError}
-                      validatorError={validatorErrors.phone_no}
+                      validatorError={validatorErrors.phone}
                       clearError={clearError}
                       handleChange={handleChange}
                       companyPhonePlaceholder={t("bussiness_profile.placeholder_company_phone")}
                       companyPhoneLabel={t("bussiness_profile.label_company_phone")}
                     />
                   </div>
-                  {(phoneError || validatorErrors.phone_no) && (
+                  {(phoneError || validatorErrors.phone) && (
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
-                      {phoneError || validatorErrors.phone_no}
+                      {phoneError || validatorErrors.phone}
                     </p>
                   )}
                 </div>
@@ -2029,37 +2146,83 @@ export const BusinessProfile = () => {
               </h3>
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
                 <div className='space-y-2'>
-                  <Label className=' text-sm'>{t("contact.first_name")}</Label>
+                  <Label className=' text-sm'>{t("contact.first_name")} <span className='text-red-500'>*</span></Label>
                   <Input
-                    className=' w-full py-4.5 '
+                    className={` w-full py-4.5 ${firstNameError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                     placeholder={t("contact.placeholder_first_name")}
                     value={selectedFirstName}
-                    onChange={(e) => setSelectedFirstName(e.target.value)}
+                    onChange={(e) => {
+                      const value = e.target.value
+                      const regex = /^[A-Za-z\s]*$/
+                      if (!regex.test(value)) {
+                        setFirstNameError('Only characters allowed')
+                        return
+                      }
+                      if (value.length > 255) {
+                        setFirstNameError('Maximum 255 characters allowed')
+                        return
+                      }
+                      setSelectedFirstName(value)
+                      if (value.trim()) setFirstNameError('')
+                    }}
                     disabled={!hasAccess}
                   />
+                  {firstNameError && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {firstNameError}
+                    </p>
+                  )}
                 </div>
                 <div className='space-y-2'>
-                  <Label className=' text-sm'>{t("contact.last_name")}</Label>
-
+                  <Label className=' text-sm'>{t("contact.last_name")} <span className='text-red-500'>*</span></Label>
                   <Input
-                    className=' w-full py-4.5 '
+                    className={` w-full py-4.5 ${lastNameError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                     placeholder={t("contact.placeholder_last_name")}
                     value={selectedLastName}
-                    onChange={(e) => setSelectedLastName(e.target.value)}
+                    onChange={(e) => {
+                      const value = e.target.value
+                      const regex = /^[A-Za-z\s]*$/
+                      if (!regex.test(value)) {
+                        setLastNameError('Only characters allowed')
+                        return
+                      }
+                      if (value.length > 255) {
+                        setLastNameError('Maximum 255 characters allowed')
+                        return
+                      }
+                      setSelectedLastName(value)
+                      if (value.trim()) setLastNameError('')
+                    }}
                     disabled={!hasAccess}
                   />
+                  {lastNameError && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {lastNameError}
+                    </p>
+                  )}
                 </div>
                 <div className='space-y-2'>
                   <Label className=' text-sm'>
-                    {t("bussiness_profile.label_representative_email")}
+                    {t("bussiness_profile.label_representative_email")} <span className='text-red-500'>*</span>
                   </Label>
                   <Input
-                    className=' w-full py-4.5 '
+                    className={` w-full py-4.5 ${resEmailError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                     placeholder={`${t("common.enter")} ${t("bussiness_profile.placeholder_representative_email")}`}
                     value={selectedResEmail}
-                    onChange={(e) => setSelectedResEmail(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedResEmail(e.target.value)
+                      if (resEmailError) setResEmailError('')
+                    }}
                     disabled={!hasAccess}
                   />
+                  {resEmailError && (
+                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {resEmailError}
+                    </p>
+                  )}
                 </div>
                 <div className='space-y-2'>
                   <Label className=' text-sm'>{t("bussiness_profile.label_job_position")} </Label>
@@ -2075,7 +2238,7 @@ export const BusinessProfile = () => {
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
                 <div className='translate-y-[-8px] space-y-2'>
                   <Label className=' text-sm text-nowrap'>
-                    {t("bussiness_profile.label_phone_number")}
+                    {t("bussiness_profile.label_phone_number")} <span className='text-red-500'>*</span>
                   </Label>
                   <div>
                     <WorkPhoneInput
@@ -2089,17 +2252,17 @@ export const BusinessProfile = () => {
                       workLastCountry={workLastCountry}
                       error={error}
                       setError={setError}
-                      validatorError={validatorErrors.work_phone_no}
+                      validatorError={validatorErrors.work_phone}
                       clearError={clearError}
                       handleChange={handleChange}
                       workPhonePlaceholder={t("bussiness_profile.placeholder_company_phone")}
                       workPhoneLabel={t("bussiness_profile.label_phone_number")}
                     />
                   </div>
-                  {(error || validatorErrors.work_phone_no) && (
+                  {(error || validatorErrors.work_phone) && (
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
-                      {error || validatorErrors.work_phone_no}
+                      {error || validatorErrors.work_phone}
                     </p>
                   )}
                 </div>

@@ -1021,9 +1021,9 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                       </Avatar>
                     </div>
 
-                    <div className="flex flex-col space-y-2 ms-0 sm:ms-5">
+                    <div className="flex flex-col space-y-1 ms-0 sm:ms-5">
                       <div className='text-center md:text-left overflow-hidden'>
-                        <p className='text-sm font-medium truncate'>
+                        <p className='text-sm font-medium truncate max-w-66'>
                           {formData.first_name || formData.last_name
                             ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
                             : t('employee.first_name')}
@@ -1033,7 +1033,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                             formData.personal_email ||
                             t('employee.email_address')}
                         </p>
-                        <p className="text-xs text-gray-500 mt-3 w-full">{t('common.supported_file_types_png_jpg')}</p>
+
                       </div>
                       <div className="flex flex-col sm:flex-row gap-3">
                         <Button type="button" onClick={() => fileInputRef.current?.click()} className="bg-[#455DE4] text-white hover:bg-[#455DE4]">
@@ -1078,6 +1078,9 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500 mt-1 w-full">{t('common.supported_file_types_png_jpg')}</p>
                       </div>
                     </div>
                   </div>
