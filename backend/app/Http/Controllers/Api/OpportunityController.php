@@ -932,6 +932,21 @@ class OpportunityController extends Controller
         // Update the opportunity
         $opportunity->updateFromRequest($request);
 
+        // Update the associated contact if details were provided
+        if ($opportunity->contact_id) {
+            $contactData = [];
+            if ($request->has('email')) {
+                $contactData['email'] = $request->email;
+            }
+            if ($request->has('phone_no')) {
+                $contactData['phone_no'] = $request->phone_no;
+            }
+            
+            if (!empty($contactData)) {
+                Contact::where('id', $opportunity->contact_id)->update($contactData);
+            }
+        }
+
         $opportunity->refresh()->load('source_details');
 
 

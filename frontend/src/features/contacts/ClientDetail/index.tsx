@@ -134,9 +134,11 @@ function ClientDetail() {
               </div>
             </div>
 
-            <div className={`col-span-1 md:col-span-8 lg:col-span-6 h-auto overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col bg-white rounded-xl ${!contact ? 'col-span-1 md:col-span-8 lg:col-span-12 xl:col-span-14 lg:h-[calc(100%-45px)]' : 'col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-4 lg:h-full'}`}>
-              <Clientdetailform contactId={contactId} setActiveTab={setActiveTab} setProfileData={setProfileData} />
-            </div>
+            {contact && (
+              <div className={`col-span-1 md:col-span-8 lg:col-span-6 h-auto overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col bg-white rounded-xl ${!contact ? 'col-span-1 md:col-span-8 lg:col-span-12 xl:col-span-14 lg:h-[calc(100%-45px)]' : 'col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-4 lg:h-full'}`}>
+                <Clientdetailform contactId={contactId} setActiveTab={setActiveTab} setProfileData={setProfileData} />
+              </div>
+            )}
 
             {contact && (
               <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0 bg-white rounded-xl">
