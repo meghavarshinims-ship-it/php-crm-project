@@ -4,6 +4,7 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { AlertCircle, EyeIcon, EyeOffIcon, PlusCircle, Trash2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
+import { parsePhoneNumber, getCountries as getLibCountries, getCountryCallingCode } from 'libphonenumber-js'
 import { toast } from 'sonner'
 import { createEmployee, getAllRoleId, getAllTime, getUserLocation, updateEmployee, updateEmployeeProfile, useEmployee } from '@/api/Employee'
 import { getCitiesByState, getCountries, getStatesByCountry, getAllocatedPhones } from '@/api/contact'
@@ -214,7 +215,13 @@ function SyncedPhoneInput({
           }
         }
 
-        setFormData((prev: any) => ({ ...prev, [fieldKey]: newPhone }))
+        if (newPhone !== phone) {
+          setFormData((prev: any) => ({ ...prev, [fieldKey]: phone }));
+          setTimeout(() => setFormData((prev: any) => ({ ...prev, [fieldKey]: newPhone })), 0);
+        } else {
+          setFormData((prev: any) => ({ ...prev, [fieldKey]: newPhone }));
+        }
+        //setFormData((prev: any) => ({ ...prev, [fieldKey]: newPhone }))
 
         if (dialCode || isoCode) {
           syncField.onCountryChange({ dialCode, isoCode })
@@ -582,6 +589,36 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
     setSelectedCountryId(employee.country_id ? String(employee.country_id) : '')
     setSelectedStateId(employee.state_id ? String(employee.state_id) : '')
+
+
+    // Extract country and dial code from phone numbers for validation
+    const handlePhonePrefill = (phoneNo: string, setIso: (v: string) => void, setCode: (v: string) => void) => {
+      if (!phoneNo) return;
+      try {
+        const phoneWithPlus = phoneNo.startsWith('+') ? phoneNo : `+${phoneNo}`;
+        const parsed = parsePhoneNumber(phoneWithPlus);
+        if (parsed?.country) {
+          setIso(parsed.country.toLowerCase());
+          setCode(parsed.countryCallingCode);
+          return;
+        }
+      } catch (e) {
+        // fallback to manual check if just a dial code
+        const countriesList = getLibCountries();
+        const cleanVal = phoneNo.replace(/\D/g, "");
+        for (const country of countriesList) {
+          const callingCode = getCountryCallingCode(country);
+          if (cleanVal === callingCode) {
+            setIso(country.toLowerCase());
+            setCode(callingCode);
+            return;
+          }
+        }
+      }
+    };
+
+    handlePhonePrefill(employee.mobile_no, setPhoneIsoMobile, setPhoneCountryCodeMobile);
+    handlePhonePrefill(employee.work_phone_no, setPhoneIsoWork, setPhoneCountryCodeWork);
   }, [employee])
 
   // When selectedCountryId changes (user or auto set), fetch states
