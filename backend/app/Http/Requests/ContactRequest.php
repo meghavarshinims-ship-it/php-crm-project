@@ -80,7 +80,7 @@ class ContactRequest extends FormRequest
                 "phone_no" => [
                     // "required_without:email",
                     "nullable",
-                    "min:5",
+                    // "min:5",
                     // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                     Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
                 ],
@@ -89,7 +89,7 @@ class ContactRequest extends FormRequest
                 ],
                 "home_phone_no" => [
                     "nullable", 
-                    "min:5", 
+                    // "min:5", 
                     // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'
                 ],
                 "home_phone_number_country_code" => ["nullable"],
