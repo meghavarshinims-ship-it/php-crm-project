@@ -50,85 +50,74 @@ enum SequenceTemplateTags: string
     case OPPORTUNITY_PIPELINE       = '{{Opportunity Pipeline}}';
 
     /**
+     * Strips {{ }} braces to produce a clean human-readable label.
+     */
+    private static function label(self $case): string
+    {
+        return trim(str_replace(['{{', '}}'], '', $case->value));
+    }
+
+    /**
+     * Returns a single tag entry as [label, value].
+     */
+    private static function tag(self $case): array
+    {
+        return [
+            'label' => self::label($case),
+            'value' => $case->value,
+        ];
+    }
+
+    /**
      * Returns all tags grouped by category for API responses.
+     * Each category is an array of {label, value} objects.
      */
     public static function groupedForApi(): array
     {
         return [
             'Contact' => [
-                'label' => str_replace('{{', '', str_replace('}}', '', self::CONTACT_NAME->value)),
-                'value' => self::CONTACT_NAME->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::EMAIL->value)),
-                'value' => self::EMAIL->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::SOURCE->value)),
-                'value' => self::SOURCE->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::TAG->value)),
-                'value' => self::TAG->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::PROJECT_BUDGET->value)),
-                'value' => self::PROJECT_BUDGET->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::JOB_TITLE->value)),
-                'value' => self::JOB_TITLE->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::FACEBOOK_URL->value)),
-                'value' => self::FACEBOOK_URL->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::INSTAGRAM_URL->value)),
-                'value' => self::INSTAGRAM_URL->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::LINKEDIN_URL->value)),
-                'value' => self::LINKEDIN_URL->value,
+                self::tag(self::CONTACT_NAME),
+                self::tag(self::EMAIL),
+                self::tag(self::SOURCE),
+                self::tag(self::TAG),
+                self::tag(self::PROJECT_BUDGET),
+                self::tag(self::JOB_TITLE),
+                self::tag(self::FACEBOOK_URL),
+                self::tag(self::INSTAGRAM_URL),
+                self::tag(self::LINKEDIN_URL),
             ],
             'Notes' => [
-                'label' => str_replace('{{', '', str_replace('}}', '', self::NOTES->value)),
-                'value' => self::NOTES->value,
+                self::tag(self::NOTES),
             ],
             'Task' => [
-                'label' => str_replace('{{', '', str_replace('}}', '', self::TASK_ASSIGNED_TO->value)),
-                'value' => self::TASK_ASSIGNED_TO->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::TASK_DUE_DATE->value)),
-                'value' => self::TASK_DUE_DATE->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::TASK_START_TIME->value)),
-                'value' => self::TASK_START_TIME->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::TASK_DESCRIPTION->value)),
-                'value' => self::TASK_DESCRIPTION->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::TASK_STATUS->value)),
-                'value' => self::TASK_STATUS->value,
-
+                self::tag(self::TASK_ASSIGNED_TO),
+                self::tag(self::TASK_DUE_DATE),
+                self::tag(self::TASK_START_TIME),
+                self::tag(self::TASK_DESCRIPTION),
+                self::tag(self::TASK_STATUS),
+                self::tag(self::TASK_PRIORITY),
             ],
             'Appointment' => [
-                'label' => str_replace('{{', '', str_replace('}}', '', self::APPOINTMENT_MEETING_LINK->value)),
-                'value' => self::APPOINTMENT_MEETING_LINK->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::APPOINTMENT_TITLE->value)),
-                'value' => self::APPOINTMENT_TITLE->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::APPOINTMENT_TIME->value)),
-                'value' => self::APPOINTMENT_TIME->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::APPOINTMENT_DATE->value)),
-                'value' => self::APPOINTMENT_DATE->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::APPOINTMENT_DESCRIPTION->value)),
-                'value' => self::APPOINTMENT_DESCRIPTION->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::APPOINTMENT_LOCATION->value)),
-                'value' => self::APPOINTMENT_LOCATION->value,
+                self::tag(self::APPOINTMENT_MEETING_LINK),
+                self::tag(self::APPOINTMENT_TITLE),
+                self::tag(self::APPOINTMENT_TIME),
+                self::tag(self::APPOINTMENT_DATE),
+                self::tag(self::APPOINTMENT_DESCRIPTION),
+                self::tag(self::APPOINTMENT_LOCATION),
             ],
             'Company' => [
-                'label' => str_replace('{{', '', str_replace('}}', '', self::COMPANY_NAME->value)),
-                'value' => self::COMPANY_NAME->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::SUPPORT_EMAIL->value)),
-                'value' => self::SUPPORT_EMAIL->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::YEAR->value)),
-                'value' => self::YEAR->value,
+                self::tag(self::COMPANY_NAME),
+                self::tag(self::SUPPORT_EMAIL),
+                self::tag(self::YEAR),
             ],
             'Opportunity' => [
-                'label' => str_replace('{{', '', str_replace('}}', '', self::OPPORTUNITY_NAME->value)),
-                'value' => self::OPPORTUNITY_NAME->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::OPPORTUNITY_VALUE->value)),
-                'value' => self::OPPORTUNITY_VALUE->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::OPPORTUNITY_STAGE->value)),
-                'value' => self::OPPORTUNITY_STAGE->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::OPPORTUNITY_STATUS->value)),
-                'value' => self::OPPORTUNITY_STATUS->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::OPPORTUNITY_SOURCE->value)),
-                'value' => self::OPPORTUNITY_SOURCE->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::OPPORTUNITY_BUSINESS_NAME->value)),
-                'value' => self::OPPORTUNITY_BUSINESS_NAME->value,
-                'label' => str_replace('{{', '', str_replace('}}', '', self::OPPORTUNITY_PIPELINE->value)),
-                'value' => self::OPPORTUNITY_PIPELINE->value,
+                self::tag(self::OPPORTUNITY_NAME),
+                self::tag(self::OPPORTUNITY_VALUE),
+                self::tag(self::OPPORTUNITY_STAGE),
+                self::tag(self::OPPORTUNITY_STATUS),
+                self::tag(self::OPPORTUNITY_SOURCE),
+                self::tag(self::OPPORTUNITY_BUSINESS_NAME),
+                self::tag(self::OPPORTUNITY_PIPELINE),
             ],
         ];
     }
@@ -138,9 +127,6 @@ enum SequenceTemplateTags: string
      */
     public static function flatList(): array
     {
-        return array_map(fn($tag) => [
-            'label' => str_replace('{{', '', str_replace('}}', '', $tag->value)),
-            'value' => $tag->value,
-        ], self::cases());
+        return array_map(fn($case) => self::tag($case), self::cases());
     }
 }
