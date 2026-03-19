@@ -3,7 +3,7 @@ import { z } from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { AlertCircle, Eye, EyeOff, Trash2, Upload } from "lucide-react"
+import { Eye, EyeOff, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
@@ -31,7 +31,6 @@ import { useCreateCompany, useCompany, useUpdateCompany, useResellers } from "..
 import { useAuth } from "@/context/AuthContext"
 import { CompanyCreatePayload } from "../api/companyApi"
 import userPlaceholder from '@/assets/user.png';
-import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { parsePhoneNumberFromString, getCountries as getLibCountries, getCountryCallingCode } from 'libphonenumber-js';
 import { useCategories, Category } from "@/lib/api"
@@ -45,9 +44,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { SearchableSelectField } from "@/components/searchable-dropdowns/SearchableSelectField"
-import { countryPhoneRules } from "@/features/employees/add/phoneRules"
 import { PhoneCountrySyncProvider } from "@/components/phone/PhoneCountrySync"
-import { usePhoneCountrySyncField } from "@/components/phone/PhoneCountrySync"
+import { PhoneInputFieldRHF } from "@/components/phone/PhoneInputFieldRHF"
 //import { useQuery } from "@tanstack/react-query"
 //import { getCompanyContacts, getCompanyLoginUrl } from "../api/companyApi"
 
@@ -247,104 +245,6 @@ export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<H
 // Defined OUTSIDE AddCompanyForm so React never remounts them on re-render,
 // which would cause focus loss after a single keystroke (phone) or broken
 // hook calls (logo / favicon render props).
-
-interface CompanyPhoneInputProps {
-  field: any
-  phoneIso: string
-  setPhoneIso: (v: string) => void
-  phoneCountryCode: string
-  setPhoneCountryCode: (v: string) => void
-  lastCountry: React.MutableRefObject<string | null>
-  validatorError: string | undefined
-  clearError: (field: string) => void
-  handleChange: (field: string, value: any, label?: string) => void
-  phonePlaceholder: string
-  phoneLabel: string
-  setFormDataVal: React.Dispatch<React.SetStateAction<any>>
-}
-
-function CompanyPhoneInput({
-  field,
-  phoneIso,
-  setPhoneIso,
-  phoneCountryCode,
-  setPhoneCountryCode,
-  lastCountry,
-  validatorError,
-  clearError,
-  handleChange,
-  phonePlaceholder,
-  phoneLabel,
-  setFormDataVal,
-}: CompanyPhoneInputProps) {
-  const syncField = usePhoneCountrySyncField({
-    value: field.value || "",
-    getLocalDialCode: () => phoneCountryCode,
-    getLocalIsoCode: () => phoneIso,
-    setLocalCountry: ({ dialCode, isoCode }) => {
-      if (dialCode) setPhoneCountryCode(dialCode)
-      if (isoCode) setPhoneIso(isoCode)
-    },
-    setValue: (nextValue) => field.onChange(nextValue),
-    defaultCountry: phoneIso,
-  })
-
-  return (
-    <PhoneInput
-      country={(phoneIso || syncField.getSyncedCountryProp() || "in").toLowerCase()}
-      enableSearch
-      inputProps={{
-        name: field.name,
-        required: true,
-        placeholder: phonePlaceholder,
-        autoFocus: false,
-      }}
-      inputClass={`flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90 ${validatorError ? 'ring-1 ring-destructive border-red-500 focus-within:ring-4 focus-visible:ring-red-500/30' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
-      containerClass={`w-full ${validatorError ? "border-red-500 ring-1 ring-red-500 rounded-md" : ""}`}
-      value={field.value}
-      onChange={(phone: string, data: any) => {
-        const isoCode = data?.countryCode || ""
-        const dialCode = data?.dialCode || ""
-        if (lastCountry.current && lastCountry.current !== isoCode) {
-          clearError('phone')
-        }
-        lastCountry.current = isoCode
-
-        let newPhoneValue = phone;
-        if (isoCode) {
-          const rules = countryPhoneRules[isoCode.toUpperCase()];
-          if (rules) {
-            const maxDigits = Array.isArray(rules) ? Math.max(...rules) : rules;
-            const dialCodeLen = dialCode ? dialCode.length : 0;
-            const cleanVal = phone.replace(/\D/g, "");
-            if (cleanVal.length > dialCodeLen + maxDigits) {
-              newPhoneValue = cleanVal.substring(0, dialCodeLen + maxDigits);
-            }
-          }
-        }
-
-        if (newPhoneValue !== phone) {
-          field.onChange(phone)
-          setTimeout(() => {
-            field.onChange(newPhoneValue)
-            setFormDataVal((prev: any) => ({ ...prev, phone: newPhoneValue }))
-          }, 0)
-        } else {
-          field.onChange(newPhoneValue)
-          setFormDataVal((prev: any) => ({ ...prev, phone: newPhoneValue }))
-        }
-
-        // field.onChange(newPhone)
-        setPhoneIso(isoCode)
-        setPhoneCountryCode(dialCode)
-        syncField.onCountryChange({ isoCode, dialCode })
-      }}
-      onBlur={() => {
-        handleChange('phone', field.value, phoneLabel)
-      }}
-    />
-  )
-}
 
 // Extracted from the FormField render prop — hooks (useState/useEffect) cannot
 // be called inside a plain render callback; they require a real component.
@@ -610,7 +510,7 @@ const AddCompanyForm: React.FC = () => {
 
   const onSubmit = async (data: CompanyFormValues) => {
     if (!validatePhoneForm()) {
-      toast.error('Please fix the errors in the form.', { duration: 3000 })
+      toast.error(t('calendar.errors.required_all_fields'), { duration: 3000 })
       return
     }
     try {
@@ -696,7 +596,7 @@ const AddCompanyForm: React.FC = () => {
       </PageHeader>
 
       <Main className="rounded-xl bg-white px-4 py-6">
-        {isEditMode && loadingCompany ? (
+        {isEditMode && (loadingCompany || !formInitialized.current) ? (
           <AddCompanySkeleton />
         ) : (
           <>
@@ -875,42 +775,26 @@ const AddCompanyForm: React.FC = () => {
                       </div>
 
                       {/* Phone */}
-                      <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
-                        <FormField
-                          control={form.control}
+                      <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4 mt-0.5">
+                        <PhoneInputFieldRHF
                           name="phone"
-                          render={({ field, formState }) => {
-                            const fieldError = formState.errors[field.name]
-                            return (
-                              <FormItem>
-                                <FormLabel className="gap-1">{t("company.form.fields.phone.label", { defaultValue: "Phone Number" })} <span className="text-red-500">*</span></FormLabel>
-                                <FormControl>
-                                  <div className="flex flex-col gap-1 w-full relative">
-                                    <CompanyPhoneInput
-                                      field={field}
-                                      phoneIso={phoneIso}
-                                      setPhoneIso={setPhoneIso}
-                                      phoneCountryCode={phoneCountryCode}
-                                      setPhoneCountryCode={setPhoneCountryCode}
-                                      lastCountry={lastCountry}
-                                      validatorError={validatorErrors.phone}
-                                      clearError={clearError}
-                                      handleChange={handleChange}
-                                      phonePlaceholder={t("company.form.fields.phone.placeholder", { defaultValue: "Enter Phone Number" })}
-                                      phoneLabel={t("company.form.fields.phone.label", { defaultValue: "Phone Number" })}
-                                      setFormDataVal={setFormDataVal}
-                                    />
-                                    {validatorErrors.phone && (
-                                      <p className="text-destructive mt-1.5 flex items-start gap-1 text-xs">
-                                        <AlertCircle className='h-4 w-4' />
-                                        {validatorErrors.phone}
-                                      </p>
-                                    )}
-                                  </div>
-                                </FormControl>
-                                {fieldError && <FormMessage className="text-xs" />}
-                              </FormItem>
-                            )
+                          label={t("company.form.fields.phone.label", { defaultValue: "Phone Number" })}
+                          placeholder={t("company.form.fields.phone.placeholder", { defaultValue: "Enter Phone Number" })}
+                          required={true}
+                          defaultCountry={phoneIso}
+                          validatorError={validatorErrors.phone}
+                          lastCountry={lastCountry.current}
+                          setLastCountry={(iso) => { lastCountry.current = iso; }}
+                          clearError={clearError}
+                          validatorKey="phone"
+                          onCountryCodeChange={setPhoneCountryCode}
+                          onIsoChange={setPhoneIso}
+                          onChangeOverride={(newPhone) => {
+                            setFormDataVal((prev: any) => ({ ...prev, phone: newPhone }));
+                            handleChange("phone", newPhone, t("company.form.fields.phone.label", { defaultValue: "Phone Number" }));
+                          }}
+                          onBlurOverride={(val) => {
+                            handleChange("phone", val, t("company.form.fields.phone.label", { defaultValue: "Phone Number" }));
                           }}
                         />
                       </div>
