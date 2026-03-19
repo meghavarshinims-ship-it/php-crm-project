@@ -39,6 +39,22 @@ import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/featu
 interface SequenceFormData {
     actionName: string;
     subject: string;
+    fromName?: string | null;
+    fromEmail?: string | null;
+    cc?: string | null;
+    bcc?: string | null;
+    template?: string | null;
+    customContent?: string | null;
+    wait_for?: string | null;
+    wait_for_duration?: string | null;
+    execution_time?: string | null;
+    step_type?: string | null;
+    template_id?: number | null;
+    whatsapp_template_id?: number | null;
+    tag_id?: string[];
+    sent_limit?: number;
+    sms_template_id?: number | null;
+    content_type?: string | null
 }
 
 interface Sequence {
@@ -51,14 +67,14 @@ interface Sequence {
     waitUnit?: string;
     executionTime?: string;
     actionName?: string;
-    fromName?: string;
-    fromEmail?: string;
-    cc?: string;
-    bcc?: string;
-    template?: string;
-    customContent?: string;
-    testEmail?: string;
-    wait_for?: string;
+    fromName?: string | null;
+    fromEmail?: string | null;
+    cc?: string | null;
+    bcc?: string | null;
+    template?: string | null;
+    customContent?: string | null;
+    testEmail?: string | null;
+    wait_for?: string | null;
     wait_for_duration?: string | null;
     execution_time?: string | null;
     step_type?: string | null;
@@ -87,7 +103,65 @@ interface Trigger {
     id: number;
     name: string;
     sequences: Sequence[];
-    trigger_model: string
+    trigger_model: string;
+}
+
+interface TrigarListProps {
+    trigarId: number;
+    handleOpenSequenceDrawer: (triggerId: number, index?: number, sequence?: Sequence | null) => void;
+    index: number;
+    sequenceData: any;
+}
+
+interface AddTrigarProps {
+    setTriggerModalOpen: (open: boolean) => void;
+}
+
+interface SequenceCardProps {
+    seq: Sequence;
+    handleOpenSequenceDrawer: (triggerId: number, index?: number, sequence?: Sequence | null) => void;
+    triggerId: number;
+    index: number;
+    isLive?: boolean;
+}
+
+interface SequenceTitleComponentProps {
+    titleError: string;
+    sequenceTitle: string | null;
+    setSequenceTitle: (title: string | null) => void;
+    setTitleError: (error: string) => void;
+    isLive?: boolean;
+}
+
+interface WaitDurationSelectorProps {
+    triggerId: number;
+    seq: Sequence;
+    handleSequenceWaitChange: (triggerId: number, seqId: number, field: "wait_for_duration" | "waitUnit" | "execution_time" | "wait_for", value: any) => void;
+    isLive?: boolean;
+}
+
+interface WorkflowSettingsProps {
+    allowReentry: boolean;
+    setAllowReentry: (v: boolean) => void;
+    allowMultiple: boolean;
+    setAllowMultiple: (v: boolean) => void;
+    allowStopResponse: boolean;
+    setAllowStopResponse: (v: boolean) => void;
+    allowSpecificTime: boolean;
+    setAllowSpecificTime: (v: boolean) => void;
+    allowMarkAsRead: boolean;
+    setAllowMarkAsRead: (v: boolean) => void;
+    selectedDays: string[];
+    toggleDay: (day: string) => void;
+    days: string[];
+    taskReq: any;
+    setTaskReq: (v: any) => void;
+    sequenceId: number | null;
+    sequenceData: any;
+    setSelectedDays: (days: string[]) => void;
+    setActiveTab: (tab: string) => void;
+    setSequenceData: (data: any) => void;
+    timezone: any[];
 }
 
 interface TimePickerProps {
@@ -189,7 +263,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
 
 
 
-const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }: any) => {
+const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }: TrigarListProps) => {
     return (
         <div className="trigger-container">
             {/* Other trigger UI here */}
@@ -201,9 +275,9 @@ const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }:
                             handleOpenSequenceDrawer(trigarId, index, null);
                         }
                     }}
-                    disabled={sequenceData?.publish_at}
+                    disabled={!!sequenceData?.publish_at}
                     className={`relative z-10 border rounded-full px-2 
-            ${sequenceData?.publish_at
+            ${!!sequenceData?.publish_at
                             ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
                             : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
                 >
@@ -215,7 +289,7 @@ const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }:
 };
 
 
-const AddTrigar = ({ setTriggerModalOpen }: any) => {
+const AddTrigar = ({ setTriggerModalOpen }: AddTrigarProps) => {
     const { t } = useTranslation();
 
     return (
@@ -233,24 +307,39 @@ const AddTrigar = ({ setTriggerModalOpen }: any) => {
 }
 
 
-const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) => {
+const stripHtmlTags = (str: string) => {
+    if (!str) return "";
+    return str.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, ' ');
+};
+
+
+const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index, isLive }: SequenceCardProps) => {
     const [actionMenuOpen, setActionMenuOpen] = useState(false);
     const menuRef = useRef(null)
     const { t } = useTranslation();
+
+    // Derive a clean display label from content_type or step_type
+    const rawType = seq.content_type || seq.type || "";
+    const typeLower = rawType.toLowerCase().trim();
+    let typeLabel = "Email";
+    if (typeLower === "sms") typeLabel = "SMS";
+    else if (typeLower.includes("whatsapp")) typeLabel = "WhatsApp";
+    else typeLabel = "Email";
 
     return (
         <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
             <div className="flex justify-between items-center bg-blue-600 text-white pl-4 pr-2 py-2 rounded-t-md">
                 <span className="text-sm font-medium">
-                    {seq.action_name}: {seq.type}
+                    {seq.action_name}: {typeLabel}
                 </span>
                 <div className="relative" ref={menuRef}>
                     <button
-                        onClick={() => setActionMenuOpen((prev) => !prev)}
-                        className="flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 font-medium rounded-md px-2 py-2 text-sm transition-colors shadow-none border border-blue-600"
+                        onClick={() => !isLive && setActionMenuOpen((prev) => !prev)}
+                        disabled={isLive}
+                        className={`flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 font-medium rounded-md px-2 py-2 text-sm transition-colors shadow-none border border-blue-600 ${isLive ? "opacity-50 cursor-not-allowed" : ""}`}
                     >
                         {t("common.action")}
-                        <ChevronDown className="w-4 h-4" />
+                        {!isLive && <ChevronDown className="w-4 h-4" />}
                     </button>
 
                     {actionMenuOpen && (
@@ -282,9 +371,14 @@ const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) 
             </div>
 
             <div className="p-4 bg-white text-gray-700 rounded-b-md">
-                <p className="text-sm">
-                    <strong>{t("sequence.subject")}:</strong> {seq.subject || "No subject"}
+                <p className="text-sm mb-1">
+                    <strong>{t("sequence.subject")}:</strong> {stripHtmlTags(seq.subject || "No subject")}
                 </p>
+                {seq.customContent && (
+                    <p className="text-xs text-gray-500 line-clamp-2 mt-1">
+                        {stripHtmlTags(seq.customContent)}
+                    </p>
+                )}
             </div>
         </Card>
     )
@@ -295,7 +389,8 @@ const SequenceTitleComponent = ({
     sequenceTitle,
     setSequenceTitle,
     setTitleError,
-}: any) => {
+    isLive
+}: SequenceTitleComponentProps) => {
     const { t } = useTranslation();
     return (
         <div className="z-10 w-full mx-auto mt-3 mb-6 relative">
@@ -310,8 +405,9 @@ const SequenceTitleComponent = ({
             <Input
                 type="text"
                 id="seqTitle"
+                disabled={isLive}
                 placeholder={t("sequence.placeholder_sequence_title")}
-                className={`w-full bg-white ${titleError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
+                className={`w-full bg-white ${titleError ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}
                 value={sequenceTitle ?? ""}
                 onChange={(e) => {
                     setSequenceTitle(e.target.value);
@@ -334,7 +430,8 @@ const WaitDurationSelector = ({
     triggerId,
     seq,
     handleSequenceWaitChange,
-}: any) => {
+    isLive
+}: WaitDurationSelectorProps) => {
     const { t } = useTranslation();
 
     return (
@@ -344,6 +441,7 @@ const WaitDurationSelector = ({
             {/* Wait Duration */}
             <input
                 type="text"
+                disabled={isLive}
                 inputMode="decimal" // ✅ allows numeric keypad with decimal support
                 pattern="^\d*\.?\d*$" // ✅ optional decimal
                 value={seq.wait_for_duration ?? "1"}
@@ -362,19 +460,20 @@ const WaitDurationSelector = ({
                     }
                 }}
                 placeholder="duration"
-                className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black
-                              focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className={`w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black
+                              focus:outline-none focus:ring-2 focus:ring-blue-500 ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}
             />
 
 
             {/* Wait Unit */}
             <Select
+                disabled={isLive}
                 value={seq.wait_for || "Days"}
                 onValueChange={(val) =>
                     handleSequenceWaitChange(triggerId, seq.id, "wait_for", val)
                 }
             >
-                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-gray-300 !h-[35px] hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+                <SelectTrigger className={`w-[auto] shadow-none bg-white text-black border-gray-300 !h-[35px] hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2 ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}>
                     <SelectValue placeholder="Days" />
                 </SelectTrigger>
                 <SelectContent>
@@ -412,7 +511,7 @@ const WorkflowSettings = ({
     setActiveTab,
     setSequenceData,
     timezone
-}: any) => {
+}: WorkflowSettingsProps) => {
     console.log("sequenceData===", sequenceData)
 
     const validateTimes = (start: Date, end: Date) => {
@@ -501,9 +600,11 @@ const WorkflowSettings = ({
 
             console.log("✅ Final Workflow Settings Payload:", payload);
             try {
-                const res = await updateSetting(sequenceId, payload);
-                setSequenceData(res)
-                toast.success(t("sequence.workflow_sucess"), { duration: 1000 });
+                if (sequenceId) {
+                    const res = await updateSetting(sequenceId, payload);
+                    setSequenceData(res)
+                    toast.success(t("sequence.workflow_sucess"), { duration: 1000 });
+                }
             } catch (err) {
                 toast.error(t("sequence.workflow_failed"), { duration: 1000 });
                 console.error(err);
@@ -835,15 +936,21 @@ const WorkflowSettings = ({
 
 
 
-const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
+interface ExecutionTimeSelectorProps {
+    value?: string;
+    onChange: (value: string) => void;
+    isLive?: boolean;
+}
+
+const ExecutionTimeSelector = ({ value = "", onChange, isLive }: ExecutionTimeSelectorProps) => {
     const { t } = useTranslation();
 
     return (
         <div className="flex items-center gap-2">
             <span className="text-gray-700 text-sm font-medium">{t("sequence.execution_time")}</span>
 
-            <Select value={value} onValueChange={onChange}>
-                <SelectTrigger className="w-auto shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+            <Select disabled={isLive} value={value} onValueChange={onChange}>
+                <SelectTrigger className={`w-auto shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2 ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}>
                     <SelectValue placeholder="Time" />
                 </SelectTrigger>
 
@@ -894,7 +1001,7 @@ export default function SwitchTabs() {
     const [titleError, setTitleError] = useState<string>("");
     const [isSaving, setIsSaving] = useState(false);
     const [sequenceData, setSequenceData] = useState<any>(null);
-    const [sequenceId, setSequenceId] = useState<any>(null);
+    const [sequenceId, setSequenceId] = useState<number | null>(null);
     const [isPushingLive, setIsPushingLive] = useState(false);
     const [timezones, settimezones] = useState([])
 
@@ -973,9 +1080,15 @@ export default function SwitchTabs() {
             }
 
             if (idToUse) {
-                await PushToLive({ publish_at: 1, record_status: 1 }, idToUse);
+                const res = await PushToLive({ publish_at: 1, record_status: 1 }, idToUse);
+                console.log("✅ Workflow pushed live:", res);
+                
+                // ✅ RE-FETCH to ensure the live status is consistent everywhere
+                const freshData = await getSequenceById(idToUse, i18n.language);
+                setSequenceData(freshData);
+                
                 toast.success(t("sequence.workflow_push_sucess"), { duration: 1000 });
-                handleCancel()
+                // handleCancel() // ❌ Removed so user can see disabled buttons as requested
             } else {
                 toast.error(t("sequence.sequence_title_valid"), { duration: 1000 });
             }
@@ -1069,88 +1182,95 @@ export default function SwitchTabs() {
             }
 
             // ✅ Map sequences with valid sequence_id
-            const updatedSequences = allSequences.map((seq) => ({
-                id: seq.id ?? null,
-                system_type: seq.system_type || "Automated",
-                content_type: seq.content_type || "Email",
-                template_type: seq.template_type || "New Template",
-                template_id: seq.template_id ?? null,
-                sequences_id: newSequenceId,
-                action_name: seq.action_name || null,
-                from_name: seq.fromName || null,
-                from_email: seq.fromEmail || null,
-                cc: seq.cc || null,
-                bcc: seq.bcc || null,
-                subject: seq.subject || null,
-                content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
-                step_type: seq.step_type === "sendSMS" ? "SentSMS" : (seq.step_type || null),
-                wait_for: seq.wait_for || "days",
-                wait_for_duration: seq.wait_for_duration || 1,
-                execution_time: seq.execution_time || null,
-                customContent: seq.customContent || "",
-                content: seq.content_type === "SMS" ? (seq.customContent || seq.action_name || "") : (seq.customContent || ""),
-                step_order: seq.step_order || null,
-                templates: seq?.template || seq?.template,
-                whatsapp_template_id: seq?.whatsapp_template_id,
-                sms_template_id: seq?.sms_template_id || null,
-                tag_id: seq?.tag_id,
-                sent_limit: seq?.sent_limit
-            }));
+            const updatedSequences = allSequences.map((seq) => {
+                // Normalize content_type to exact backend enum values
+                const rawCT = (seq.content_type ?? "").toLowerCase().trim();
+                let contentType: string;
+                if (rawCT === "sms") contentType = "SMS";
+                else if (rawCT.includes("whatsapp")) contentType = "Whatsapp";
+                else contentType = "Email";
 
-            // ✅ Enrich sequences with templates
+                // Normalize step_type to exact backend enum values
+                const rawST = (seq.step_type ?? "").toLowerCase().trim();
+                let stepType: string;
+                if (rawST === "sentsms" || rawST === "send sms" || rawST === "sendsms") stepType = "SentSMS";
+                else if (rawST.includes("whatsapp") || rawST === "sendwhatapp") stepType = "Send Whatsapp";
+                else stepType = "Send Email";
+
+                return {
+                    id: seq.id ?? null,
+                    system_type: seq.system_type || "Automated",
+                    content_type: contentType,
+                    template_type: seq.template_type || "New Template",
+                    template_id: contentType === "Email" ? (seq.template_id ?? null) : null,
+                    whatsapp_template_id: contentType === "Whatsapp" ? (seq.whatsapp_template_id ?? null) : null,
+                    sms_template_id: null,
+                    sequences_id: newSequenceId,
+                    action_name: seq.action_name || null,
+                    from_name: seq.fromName || seq.from_name || null,
+                    from_email: contentType === "Email" ? (seq.fromEmail || seq.from_email || null) : null,
+                    cc: contentType === "Email" ? (seq.cc || null) : null,
+                    bcc: contentType === "Email" ? (seq.bcc || null) : null,
+                    subject: seq.subject || null,
+                    content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
+                    step_type: stepType,
+                    wait_for: seq.wait_for || "Days",
+                    wait_for_duration: seq.wait_for_duration || 1,
+                    execution_time: seq.execution_time || null,
+                    customContent: seq.customContent || "",
+                    content: contentType === "SMS" ? (seq.content || seq.customContent || "") : null,
+                    step_order: seq.step_order || null,
+                    templates: seq?.template || null,
+                    tag_id: seq?.tag_id,
+                    sent_limit: seq?.sent_limit,
+                };
+            });
+
+            // ✅ Enrich Email sequences with templates (Email only — SMS/WhatsApp skip entirely)
             const enrichedSequences = await Promise.all(
                 updatedSequences.map(async (seq) => {
-                    // Only create template if missing
-                    if (!seq.template_id) {
-                        try {
-                            // 1️⃣ Fetch email folders
-                            const emailFoldersRes = await getEmailFolders();
-                            const folders = emailFoldersRes?.data || [];
+                    // Skip template creation for non-email steps
+                    if (seq.content_type !== "Email") return seq;
+                    // Email already has a template selected
+                    if (seq.template_id) return seq;
 
-                            // 2️⃣ Find or create "email sequence" folder
-                            let sequenceFolder = folders.find(
-                                (f: any) => f.name?.toLowerCase() === "email sequence"
-                            );
+                    try {
+                        // 1️⃣ Fetch email folders
+                        const emailFoldersRes = await getEmailFolders();
+                        const folders = emailFoldersRes?.data || [];
 
-                            if (!sequenceFolder) {
-                                sequenceFolder = await createEmailFolder({
-                                    name: "email sequence",
-                                });
-                            }
-
-                            // 3️⃣ Create email template
-                            const newTemplate = await createEmailTemplate({
-                                name: seq.templates || "HTML Template",
-                                subject: seq.subject || "HTML Template",
-                                html_content: seq.customContent || "",
-                                email_template_folder_id: String(sequenceFolder.id),
-                            });
-
-                            console.log("✅ newTemplate =", newTemplate);
-                            const newTemplateRes = newTemplate as any;
-
-                            return {
-                                ...seq,
-                                template_id: newTemplateRes.data.id,
-
-                            };
-                        } catch (err) {
-                            console.error("❌ Failed to create template:", err);
-                            return seq;
+                        // 2️⃣ Find or create "email sequence" folder
+                        let sequenceFolder = folders.find(
+                            (f: any) => f.name?.toLowerCase() === "email sequence"
+                        );
+                        if (!sequenceFolder) {
+                            sequenceFolder = await createEmailFolder({ name: "email sequence" });
                         }
-                    }
 
-                    return seq;
+                        // 3️⃣ Create email template
+                        const newTemplate = await createEmailTemplate({
+                            name: seq.templates || "HTML Template",
+                            subject: seq.subject || "HTML Template",
+                            html_content: seq.customContent || "",
+                            email_template_folder_id: String(sequenceFolder.id),
+                        });
+
+                        console.log("✅ newTemplate =", newTemplate);
+                        const newTemplateRes = newTemplate as any;
+                        return { ...seq, template_id: newTemplateRes.data.id };
+                    } catch (err) {
+                        console.error("❌ Failed to create template:", err);
+                        return seq;
+                    }
                 })
             );
 
             // ✅ LOG FINAL RESULT
             console.log("✅ enrichedSequences =", enrichedSequences);
 
-
-
-            const updateArray = updatedSequences.filter(seq => seq.id && !(seq.id > 9999));
-            const createArray = updatedSequences.filter(seq => !seq.id || seq.id > 9999).map(({ id, ...rest }) => rest);
+            // ✅ Use enrichedSequences (with resolved template_ids) for bulk-store calls
+            const updateArray = enrichedSequences.filter(seq => seq.id && !(seq.id > 9999));
+            const createArray = enrichedSequences.filter(seq => !seq.id || seq.id > 9999).map(({ id, ...rest }) => rest);
 
             if (updateArray.length) await updateEmailSequenceStep(updateArray);
             if (createArray.length) await sequenceSteps(createArray);
@@ -1159,7 +1279,50 @@ export default function SwitchTabs() {
                 `${t("sequence.workflow")} ${sequenceId ? t("sequence.updated") : t("sequence.created")} ${t("sequence.sucessfullly")}`,
                 { duration: 2000 }
             );
-            handleCancel()
+
+            // ✅ RE-FETCH and re-map triggers so cards stay visible with real IDs
+            if (newSequenceId) {
+                const freshData = await getSequenceById(newSequenceId, i18n.language);
+                setSequenceData(freshData);
+
+                if (freshData?.sequences?.length) {
+                    const mappedTriggers = [
+                        {
+                            id: freshData.id,
+                            name: freshData.title || "Default Trigger",
+                            trigger_model: freshData.trigger_model,
+                            sequences: (freshData.sequences || []).map((step: any, idx: number) => ({
+                                id: step.id,
+                                order: step.step_order ?? idx,
+                                action_name: step.action_name || `Step ${idx + 1}`,
+                                type: step.content_type?.toLowerCase() || "email",
+                                content_type: step.content_type || "",
+                                fromName: step.from_name || "",
+                                fromEmail: step.from_email || "",
+                                subject: step.subject || "",
+                                cc: step.cc || "",
+                                bcc: step.bcc || "",
+                                template: step.template_type || "",
+                                customContent: step.customContent || null,
+                                wait_for: step.wait_for || "",
+                                wait_for_duration: step.wait_for_duration || "",
+                                execution_time: step.execution_time ? step.execution_time.slice(0, 5) : "",
+                                step_type: step.step_type || "",
+                                system_type: step.system_type || "",
+                                template_type: step.template_type || "",
+                                template_id: step.template_id || null,
+                                sequences_id: step.sequences_id || null,
+                                content_tags: step.content_tags || "",
+                                step_order: step.step_order || null,
+                                whatsapp_template_id: step.whatsapp_template_id || null,
+                                tag_id: Array.isArray(step.tags) ? step.tags.map((tag: any) => String(tag.id)) : [],
+                                sent_limit: step.sent_limit,
+                            })),
+                        },
+                    ];
+                    setTriggers(mappedTriggers);
+                }
+            }
 
 
             return newSequenceId; // ✅ return the correct sequenceId for Push Live
@@ -1375,7 +1538,7 @@ export default function SwitchTabs() {
                     order: insertIndex ?? t.sequences.length + 1,
                     step_order: insertIndex ?? t.sequences.length + 1,
                     title: data.actionName || `Stage ${t.sequences.length + 1}`,
-                    type: "email", // ✅ default type added
+                    type: data?.content_type?.toLowerCase() || "email",
                     ...data,
                 };
 
@@ -1485,6 +1648,7 @@ export default function SwitchTabs() {
                                 sequenceTitle={sequenceTitle}
                                 setSequenceTitle={setSequenceTitle}
                                 setTitleError={setTitleError}
+                                isLive={!!sequenceData?.publish_at}
                             />
                             {triggers.length === 0 ? (
                                 <AddTrigar setTriggerModalOpen={setTriggerModalOpen} />
@@ -1520,16 +1684,12 @@ export default function SwitchTabs() {
                                             <div className="absolute top-0 bottom-0 left-1/2 transform -translate-x-1/2 w-px bg-gray-300"></div>
 
                                             {/* Add button before first sequence */}
-                                            {triggers.map((trigger, index) => (
-                                                <TrigarList
-                                                    key={trigger.id}
-                                                    trigarId={trigger.id}
-                                                    index={index}
-                                                    handleOpenSequenceDrawer={handleOpenSequenceDrawer}
-                                                    sequenceData={sequenceData}
-                                                />
-
-                                            ))}
+                                            <TrigarList
+                                                trigarId={trigger.id}
+                                                index={index}
+                                                handleOpenSequenceDrawer={handleOpenSequenceDrawer}
+                                                sequenceData={sequenceData}
+                                            />
 
 
                                             {trigger.sequences.map((seq, index) => (
@@ -1549,6 +1709,7 @@ export default function SwitchTabs() {
                                                         {(seq.wait_for === "Days" || seq.wait_for === "Scheduled Days") && (
                                                             <ExecutionTimeSelector
                                                                 value={seq.execution_time || ""}
+                                                                isLive={!!sequenceData?.publish_at}
                                                                 onChange={(val: any) =>
                                                                     handleSequenceWaitChange(trigger.id, seq.id, "execution_time", val)
                                                                 }
@@ -1558,7 +1719,13 @@ export default function SwitchTabs() {
                                                     </div>
 
                                                     {/* SEQUENCE CARD */}
-                                                    <SequenceCard seq={seq} handleOpenSequenceDrawer={handleOpenSequenceDrawer} triggerId={trigger.id} index={index} />
+                                                    <SequenceCard
+                                                        seq={seq}
+                                                        handleOpenSequenceDrawer={handleOpenSequenceDrawer}
+                                                        triggerId={trigger.id}
+                                                        index={index}
+                                                        isLive={!!sequenceData?.publish_at}
+                                                    />
 
                                                     {/* Add button between sequences */}
                                                     <div className="w-full flex justify-center mb-5 mt-4">
@@ -1570,7 +1737,7 @@ export default function SwitchTabs() {
                                                                     handleOpenSequenceDrawer(trigger.id, index + 1);
                                                                 }
                                                             }}
-                                                            disabled={sequenceData?.publish_at}
+                                                            disabled={!!sequenceData?.publish_at}
                                                             className={`relative z-10 border rounded-full px-2 
                                                                      ${sequenceData?.publish_at
                                                                     ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
@@ -1608,7 +1775,7 @@ export default function SwitchTabs() {
 
                         <Button
                             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
-                            disabled={isSaving}
+                            disabled={isSaving || !!sequenceData?.publish_at}
                             onClick={() => handleSaveWorkflow(0, 0)}
                         >
                             {isSaving ? t("sequence.processing") : sequenceId ? t("sequence.update_workflow") : t("sequence.save_workflow")}
