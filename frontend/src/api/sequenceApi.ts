@@ -191,3 +191,8 @@ export const getStepTypes = async (): Promise<any[]> => {
 
 
 
+
+export const getTemplateTags = async (): Promise<any> => {
+  const { data } = await axios.get("/email-sequences/template-tags");
+  return data?.data;
+};
