@@ -192,7 +192,7 @@ export const useEmployeeFormValidator = (
         const newErrors: Record<string, string> = {};
 
         let requiredFields = [
-            "opportunity_name",
+            //"opportunity_name",
             "username",
             "password",
             "first_name",

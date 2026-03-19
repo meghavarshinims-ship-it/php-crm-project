@@ -187,6 +187,7 @@ export const TeamMemberMultiSelect = ({
   className,
   disabled = false,
   excludeIds = [],
+  placeholder,
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [cachedMembers, setCachedMembers] = useState<
@@ -315,7 +316,7 @@ export const TeamMemberMultiSelect = ({
         value={normalizedValue}
         onValueChange={onValueChange}
         disabled={disabled}
-        placeholder={t('common.search')}
+        placeholder={placeholder || t('common.search')}
         searchPlaceholder={t('common.search')}
         emptyMessage="No team members found."
         className={cn('w-full', errorMessage && 'border-destructive', className)}
