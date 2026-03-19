@@ -17,8 +17,8 @@ export interface DocumentItem {
 }
 
 interface GetDocumentColumnsProps {
-  folderId: number
-  onDelete?: (id: number) => void
+    folderId: number
+    onDelete?: (id: number) => void
 }
 
 // ===== Main Component =====
@@ -54,7 +54,7 @@ export const getDocumentColumns = ({ folderId, onDelete }: GetDocumentColumnsPro
             accessorKey: "updated_by.first_name",
             header: () => {
                 const { t } = useTranslation();
-                return <div className="font-semibold">{t("email_template.updated_by")}</div>;
+                return <div className="font-semibold">{t("contact.created_by")}</div>;
             },
             cell: ({ row }) => (
                 <div className="text-gray-600 font-semibold">
@@ -79,7 +79,7 @@ export const getDocumentColumns = ({ folderId, onDelete }: GetDocumentColumnsPro
                 return <div className="font-semibold">{t("common.action")}</div>;
             },
             cell: ({ row }) => (
-                <ActionMenu item={row.original} onDelete={onDelete} folderId={folderId}/>
+                <ActionMenu item={row.original} onDelete={onDelete} folderId={folderId} />
             ),
         },
     ];

@@ -200,17 +200,19 @@ const DocumentListView: React.FC = () => {
 
             {/* 📄 Pagination */}
             {templates.length > 0 && (
-              <Pagination
-                page={page}
-                total={total}
-                pageSize={perPage}
-                lastSize={lastPage}
-                onPageChange={setPage}
-                onPageSizeChange={(newSize) => {
-                  setPageSize(newSize)
-                  setPage(1)
-                }}
-              />
+              <div className="pb-4 pr-3">
+                <Pagination
+                  page={page}
+                  total={total}
+                  pageSize={perPage}
+                  lastSize={lastPage}
+                  onPageChange={setPage}
+                  onPageSizeChange={(newSize) => {
+                    setPageSize(newSize)
+                    setPage(1)
+                  }}
+                />
+              </div>
             )}
 
             {/* </TabsContent> */}

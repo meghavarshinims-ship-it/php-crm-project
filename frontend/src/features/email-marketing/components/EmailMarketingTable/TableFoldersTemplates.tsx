@@ -149,7 +149,7 @@ const DocumentListView: React.FC = () => {
       )}
 
       {templates.length > 0 && (
-        <div className="pb-4">
+        <div className="pb-4 pr-3">
           <Pagination
             page={page}
             total={total}
