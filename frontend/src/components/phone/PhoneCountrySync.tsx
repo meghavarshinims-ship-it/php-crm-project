@@ -36,6 +36,13 @@ export function PhoneCountrySyncProvider({
     });
   }, []);
 
+  // Sync with initial props if they change externally (e.g. after API load)
+  useEffect(() => {
+    if (initialIsoCode || initialDialCode) {
+      publish({ isoCode: initialIsoCode, dialCode: initialDialCode });
+    }
+  }, [initialIsoCode, initialDialCode, publish]);
+
   const value = useMemo<PhoneCountrySyncContextValue>(() => ({ shared, publish }), [shared, publish]);
 
   return <PhoneCountrySyncContext.Provider value={value}>{children}</PhoneCountrySyncContext.Provider>;
@@ -88,7 +95,10 @@ export function usePhoneCountrySyncField(opts: {
     const localDial = (getLocalDialCode?.() ?? "").replace(/\D/g, "");
     const isEmpty = (value ?? "").trim() === "" || isDialCodeOnly(value ?? "", [localDial, sharedDial]);
     if (!isEmpty) return;
-    if (sharedDial === localDial) return;
+
+    // Check if we actually need to change the value (digits only comparison)
+    if (sharedDial === (value ?? "").replace(/\D/g, "")) return;
+    //if (sharedDial === localDial) return;
 
     setLocalCountry?.({ dialCode: sharedDial, isoCode: sync?.shared?.isoCode });
     setValue?.(sharedDial);
