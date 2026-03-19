@@ -485,6 +485,16 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
 
   const prevShowCreationModelRef = useRef(showCreationModel);
   const [shouldScrollToHighlighted, setShouldScrollToHighlighted] = useState(false);
+  const [isCardHighlighted, setIsCardHighlighted] = useState(false);
+
+  useEffect(() => {
+    const handleHighlight = () => {
+      setIsCardHighlighted(true);
+      setTimeout(() => setIsCardHighlighted(false), 3000);
+    };
+    window.addEventListener('highlight-tasks-card', handleHighlight);
+    return () => window.removeEventListener('highlight-tasks-card', handleHighlight);
+  }, []);
 
   useEffect(() => {
     if (prevShowCreationModelRef.current && !showCreationModel && highlightedTaskId) {
@@ -605,7 +615,7 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
   }
 
   return (
-    <Card className='w-full h-1/2 overflow-y-auto border-[#D0D5DD] px-0 pb-4 pt-0 shadow-none block'>
+    <Card className={`w-full h-1/2 overflow-y-auto border-[#D0D5DD] px-0 pb-4 pt-0 block transition-all duration-700 ease-in-out ${isCardHighlighted ? 'shadow-[0_0_5px_rgba(69,93,228,0.5)] border-[#455DE4] scale-[1.001]' : 'shadow-none'}`}>
       <CardContent className={`px-4 ${tasks.length === 0 ? 'h-full' : ''}`}>
         <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>

@@ -565,7 +565,7 @@ function AddContact(): React.ReactElement {
                 controllerField.onChange(uniqueValues)
               }}
               className="bg-white"
-              placeholder={fieldPlaceholder}
+              placeholder="Search Followers"
               excludeIds={ownerId ? [String(ownerId)] : []}
             />
           )}

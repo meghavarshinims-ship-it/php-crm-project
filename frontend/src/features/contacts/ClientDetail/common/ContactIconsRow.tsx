@@ -1,7 +1,7 @@
 // src/components/contact/ContactIconsRow.tsx
 
 import React from 'react';
-import { Mail, Phone, Folder, NotepadText, Tag, MessageSquareMore, MessageCircle } from 'lucide-react';
+import { Mail, Phone, Folder, NotepadText, Tag, MessageSquareMore, MessageCircle, Notebook } from 'lucide-react';
 import {
     Tooltip,
     TooltipContent,
@@ -33,13 +33,14 @@ export const IconsRow: React.FC<IconsRowProps> = ({
         Folder: t('common.documents'),
         Tag: t('common.tags'),
         NotepadText: t('common.task'),
+        Notebook: t('opportunity.opportunity_tab.notes'),
         MessageCircle: t('common.whatsapp'),
     };
 
     return (
         <TooltipProvider>
-            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 w-auto lg:w-full lg:flex-col lg:items-center">
-                {[Phone, MessageSquareMore, MessageCircle, Mail, NotepadText, Folder,].map((Icon, i) => {
+            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2 w-auto lg:w-full lg:flex-col lg:items-center">
+                {[Phone, MessageSquareMore, MessageCircle, Mail, Notebook, NotepadText, Folder,].map((Icon, i) => {
                     const iconMap: Record<any, any> = {
                         MessageSquareMore: MessageSquareMoreIcon,
                         Folder: FolderIcon,
@@ -60,7 +61,7 @@ export const IconsRow: React.FC<IconsRowProps> = ({
                             <TooltipTrigger asChild>
                                 <div
                                     className="brounded-md cursor-pointer flex justify-center items-center"
-                                    style={{ width: '40px', height: '60px' }}
+                                    style={{ width: '28px', height: '56px' }}
                                     onClick={() => {
                                         switch (Icon) {
                                             case MessageSquareMore:
@@ -74,7 +75,11 @@ export const IconsRow: React.FC<IconsRowProps> = ({
                                             //     setOpenShowAllTags(true);
                                             //     break;
                                             case NotepadText:
-                                                setActiveTab("call");
+                                                //setActiveTab("call");
+                                                window.dispatchEvent(new CustomEvent('highlight-tasks-card'));
+                                                break;
+                                            case Notebook:
+                                                setActiveTab("notes");
                                                 break;
                                             case MessageCircle:
                                                 setActiveTab("chat");
