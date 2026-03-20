@@ -40,12 +40,28 @@ class EmailSequenceService
                 Log::info('Email sequence skipped for ' . $model_type . ' ' . $model_id . ' due to DND mail or no tenant database');
                 return;
             }
+
             $this->emailsequencesscheduled($model, $model_type, $model_id);
             $this->sendEmail($model, $model_type, $model_id);
+
+            // ✅ Auto-trigger 'Add Contact Tag' when Contact is Created/Updated with tags
+            if (in_array($model, ['Contact Created', 'Contact Updated'])) {
+                $contactModel = Contact::with('tags')->find($model_id);
+                if ($contactModel && $contactModel->tags->isNotEmpty()) {
+                    Log::info('Auto-triggering Add Contact Tag sequence', [
+                        'model'      => $model,
+                        'contact_id' => $model_id,
+                        'tag_count'  => $contactModel->tags->count(),
+                    ]);
+                    $this->emailsequencesscheduled('Add Contact Tag', $model_type, $model_id);
+                    $this->sendEmail('Add Contact Tag', $model_type, $model_id);
+                }
+            }
         } catch (\Exception $e) {
             Log::error('Error triggering welcome emails: ' . $e->getMessage());
         }
     }
+
     private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
     {
         $sequence = EmailSequence::select('id')
@@ -88,6 +104,12 @@ class EmailSequenceService
             ->orderByRaw('step_order ASC')
             ->orderByRaw("FIELD(wait_for, 'Minutes', 'Hours', 'Days')")
             ->get();
+
+        // ✅ No active steps for this sequence — nothing to schedule
+        if ($sequence_steps->isEmpty()) {
+            return;
+        }
+
         // Fetch contact data to check tags
         $contactModel = $this->getEmployeeDatas($model_type, $model_id);
         $contactTagIds = [];
@@ -97,13 +119,13 @@ class EmailSequenceService
 
         $send_at = Carbon::now('UTC');
         foreach ($sequence_steps as $stp) {
-            // Check if step has tags and if contact matches
-            if ($model == 'Contact Created' && $stp->tags->isNotEmpty()) {
+            if (in_array($model, ['Contact Created', 'Add Contact Tag', 'Contact Updated']) && $stp->tags->isNotEmpty()) {
                 $stepTagIds = $stp->tags->pluck('id')->toArray();
                 if (empty(array_intersect($stepTagIds, $contactTagIds))) {
-                    continue;
+                    continue; // Contact doesn't have any of the required tags for this step
                 }
             }
+
             $duration = (float) $stp->wait_for_duration;
             switch ($stp->wait_for) {
                 case 'Minutes':
