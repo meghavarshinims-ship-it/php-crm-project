@@ -430,21 +430,28 @@ class ContactRequest extends FormRequest
         }
 
         if ($this->isMethod('PUT')) {
+            // On UPDATE: ignore the current contact's own record so their existing
+            // email/phone doesn't trigger a "duplicate" error.
+            // Also exclude soft-deleted contacts from uniqueness checks.
+            $contactId = $this->route('contact')?->id;
+
             $rules['email'] = [
                 'nullable',
                 'email:rfc,dns',
-                Rule::unique('tenant.contacts')
-                    ->ignore($this->route('contact')->id),
+                Rule::unique('tenant.contacts', 'email')
+                    ->whereNull('deleted_at')
+                    ->ignore($contactId),
             ];
 
             $rules['phone_no'] = [
-                "nullable",
-                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
-                Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
+                'nullable',
+                Rule::unique('tenant.contacts', 'phone_no')
+                    ->whereNull('deleted_at')
+                    ->ignore($contactId),
             ];
 
-            $rules["is_email_verified"] = ["nullable", "boolean"];
-            $rules["is_business_email_verified"] = ["nullable", "boolean"];
+            $rules['is_email_verified']          = ['nullable', 'boolean'];
+            $rules['is_business_email_verified'] = ['nullable', 'boolean'];
         }
 
         // Dynamic Custom Fields Validation
