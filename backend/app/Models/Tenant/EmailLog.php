@@ -1040,6 +1040,11 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
                 $mergedBody = self::cleanOutlookHtml("
                         <div>{$newBody}</div>
+                        " . (!empty($largeLinksHtml) ? "
+                        <br><hr>
+                        <h3>Download Attachments</h3>
+                        {$largeLinksHtml}
+                        " : "") . "
                         <br><br>
                         {$outlookReplyHtml}
                     ");
@@ -1070,6 +1075,8 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                     }
                 }
 
+                // NOTE: Microsoft Graph API does NOT support adding attachments via PATCH.
+                // Attachments must be POSTed separately to /messages/{draftId}/attachments.
                 $updatePayload = [
                     'body' => [
                         'contentType' => 'HTML',
@@ -1078,7 +1085,6 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                     'toRecipients' => $toRecipients,
                     'ccRecipients' => $ccRecipients,
                     'bccRecipients' => $bccRecipients,
-                    'attachments' => $attachments,
                 ];
 
                 $patchResponse = Http::withToken($accessToken)
@@ -1086,6 +1092,24 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
                 if (!$patchResponse->successful()) {
                     Log::error('Outlook reply patch failed', ['status' => $patchResponse->status(), 'response' => $patchResponse->json()]);
+                }
+
+                // -------------------------------------------------------
+                // Upload attachments individually to the draft BEFORE send
+                // Graph API requires POST /messages/{id}/attachments per file
+                // -------------------------------------------------------
+                foreach ($attachments as $att) {
+                    $attResponse = Http::withToken($accessToken)
+                        ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/attachments", $att);
+
+                    if (!$attResponse->successful()) {
+                        Log::error('Outlook reply: failed to attach file to draft', [
+                            'draftId'  => $draftId,
+                            'fileName' => $att['name'] ?? 'unknown',
+                            'status'   => $attResponse->status(),
+                            'response' => $attResponse->json(),
+                        ]);
+                    }
                 }
 
                 // STEP 3: Send the reply
@@ -1443,14 +1467,38 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             }
 
             // Process regular attachments
-            foreach ($emailLog->getMedia('attachments') as $attachment) {
+            $mediaItems = $emailLog->getMedia('attachments');
+
+            Log::info('Gmail sendViaGmail: attachment count', [
+                'email_log_id'    => $emailLog->id,
+                'attachment_count' => $mediaItems->count(),
+                'media_ids'       => $mediaItems->pluck('id')->toArray(),
+            ]);
+
+            foreach ($mediaItems as $attachment) {
                 $path     = $attachment->getPath();
                 $fileName = $attachment->file_name;
                 $mime     = $attachment->mime_type;
-                $size     = filesize($path);
+                $size     = file_exists($path) ? filesize($path) : 0;
+
+                Log::info('Gmail sendViaGmail: processing attachment', [
+                    'fileName'    => $fileName,
+                    'path'        => $path,
+                    'file_exists' => file_exists($path),
+                    'size'        => $size,
+                    'mime'        => $mime,
+                ]);
 
                 // Clean filename for UTF-8
                 $fileName = self::cleanUtf8($fileName);
+
+                if (!file_exists($path) || $size === 0) {
+                    Log::error('Gmail sendViaGmail: attachment file missing or empty', [
+                        'fileName' => $fileName,
+                        'path'     => $path,
+                    ]);
+                    continue;
+                }
 
                 if ($size > $MAX_GMAIL) {
                     if ($tenantIdentifier && $company) {

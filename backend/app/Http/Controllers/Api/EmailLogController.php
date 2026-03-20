@@ -380,6 +380,11 @@ class EmailLogController extends Controller
             ]);
             $individualRequest->setUserResolver(fn() => $request->user());
 
+            // ⚡ Forward uploaded files — $request->all() does NOT include files,
+            // they live in $request->files separately. Without this, hasFile('attachments')
+            // returns false and attachments are silently dropped.
+            $individualRequest->files->add($request->allFiles());
+
             // create model first so we can reference relations when creating notification
             $emailLogModel = EmailLog::createFromRequest($individualRequest);
 
