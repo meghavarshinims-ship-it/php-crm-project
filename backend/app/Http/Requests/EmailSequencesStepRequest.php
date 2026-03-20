@@ -23,19 +23,19 @@ class EmailSequencesStepRequest extends FormRequest
     {
         $rules = [
             'system_type' => 'required|in:Automated,Manual',
-            'content_type' => 'required|in:SMS,Email,LinkedIn Connect,LinkedIn Message,(Manual) Task,(Manual) Phone call',
+            'content_type' => 'required|in:SMS,Email,LinkedIn Connect,LinkedIn Message,(Manual) Task,(Manual) Phone call, Whatsapp',
             'template_type' => 'required|in:New Template,New from Existing,Manage Templates',
 
             // Template validation (tenant-safe)
-            'template_id' => ['nullable', Rule::exists(EmailTemplate::class, 'id')],
-            'whatsapp_template_id' => ['nullable', Rule::exists(WhatsAppTemplate::class, 'id')],
+            'template_id' => ['nullable', Rule::exists(EmailTemplate::class , 'id')],
+            'whatsapp_template_id' => ['nullable', Rule::exists(WhatsAppTemplate::class , 'id')],
 
             // Tag validation - Allow Array
-            'tag_id'   => ['nullable', 'array'],
-            'tag_id.*' => ['integer', Rule::exists(Tag::class, 'id')],
+            'tag_id' => ['nullable', 'array'],
+            'tag_id.*' => ['integer', Rule::exists(Tag::class , 'id')],
 
             // ✅ Sequence must exist and be required
-            'sequences_id' => ['required', Rule::exists(EmailSequence::class, 'id')],
+            'sequences_id' => ['required', Rule::exists(EmailSequence::class , 'id')],
 
             'action_name' => 'nullable|string|max:150',
             'from_name' => 'nullable|string|max:150',
@@ -58,7 +58,8 @@ class EmailSequencesStepRequest extends FormRequest
             foreach ($rules as $key => &$rule) {
                 if (is_string($rule)) {
                     $rule = str_replace('required|', 'sometimes|', $rule);
-                } elseif (is_array($rule)) {
+                }
+                elseif (is_array($rule)) {
                     // Remove 'required' and replace with 'sometimes'
                     $rule = array_filter($rule, fn($r) => $r !== 'required');
                     array_unshift($rule, 'sometimes');
@@ -91,7 +92,7 @@ class EmailSequencesStepRequest extends FormRequest
         throw new HttpResponseException(response()->json([
             'success' => false,
             'message' => 'Validation failed.',
-            'errors'  => $validator->errors(),
+            'errors' => $validator->errors(),
         ], 422));
     }
 }

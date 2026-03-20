@@ -36,7 +36,9 @@ const validatePhone = (
 
   // Use iso2 to get the correct country calling code for more reliable stripping
   let effectiveCountryCode = countryCode;
-  if (iso2) {
+  // If iso2 is present but countryCode is generic '1', try to keep the more specific countryCode if it exists
+  const isSpecificCountryCode = countryCode && countryCode.length > 1;
+  if (iso2 && !isSpecificCountryCode) {
     try {
       effectiveCountryCode = getCountryCallingCode(iso2.toUpperCase() as any);
     } catch (e) {

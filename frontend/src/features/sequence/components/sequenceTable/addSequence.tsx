@@ -3,7 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { X, PencilLine, AlertCircle } from "lucide-react";
+import { X, PencilLine, AlertCircle, Braces } from "lucide-react";
 import { useTranslation } from "react-i18next"
 
 
@@ -17,10 +17,14 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/SequenceRichTextEditor";
-import { createEditedtemplate, fetchTags, getEmailTemplates, getStepTypes, getTempletById, getWhatsupTemplates, updateExistingtemplate } from "@/api/sequenceApi";
+import { createEditedtemplate, fetchTags, getEmailTemplates, getStepTypes, getTempletById, updateExistingtemplate } from "@/api/sequenceApi";
+import { getApprovedWhatsAppTemplates } from "@/api/contact";
 import RichTextEditor from "@/components/commonTextEditorToolbar/editTemplateEditor"
 import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
 import { MultiSelect } from "../../sequenceMultiSelect";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Command, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command"
+import { getTemplateTags } from "@/api/sequenceApi";
 
 
 
@@ -56,6 +60,7 @@ export interface SequenceFormData {
   finalText?: string | null;
   id?: number;
   templates: string;
+  content?: string | null;
   whatsapp_template_id: number | null
   tag_id: string[]
   sent_limit?: number;
@@ -112,6 +117,7 @@ export interface FullSequenceData extends SequenceFormData {
   action_name: string;
   from_name: string;
   from_email: string;
+  content?: string | null;  // SMS bulk-store field
 }
 interface WhatsAppTemplate {
   id: number;
@@ -317,7 +323,7 @@ export default function AddSequence({
   const textRef = useRef<HTMLDivElement | null>(null);
   const [attachedFileData, setAttachedFileData] = useState<File[]>([]);
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
-  const [loadingTemplates, setLoadingTemplates] = useState<boolean>(true);
+  const [loadingTemplates, setLoadingTemplates] = useState<boolean>(false);
   const [showCc, setShowCc] = useState<boolean | null>(null);
   const [showBcc, setShowBcc] = useState<boolean | null>(null);
   const [templateData, setTemplateData] = useState<EmailTemplate | null>(null);
@@ -330,10 +336,14 @@ export default function AddSequence({
   const [saving, setSaving] = useState(false);
   const [whatsappTemplates, setWhatsappTemplates] = useState<WhatsAppTemplate[]>([]);
   const [loadingWhatsappTemplates, setLoadingWhatsappTemplates] = useState(false);
-  const [selectedTemplateType, setSelectedTemplateType] = useState<any>('')
   const [tags, setTags] = useState<any[]>([]);
   const [stepTypes, setStepTypes] = useState<any[]>([]);
   const [loadingStepTypes, setLoadingStepTypes] = useState(false);
+  const [templateTags, setTemplateTags] = useState<any>(null);
+  const [loadingTags, setLoadingTags] = useState(false);
+  const [openVariables, setOpenVariables] = useState<string | null>(null); // To track which field's popover is open
+  const lastSelection = useRef<Range | null>(null);
+  const subjectInputRef = useRef<HTMLInputElement | null>(null);
   const [formData, setFormData] = useState<SequenceFormData>({
     actionName: "",
     fromName: "",
@@ -354,8 +364,10 @@ export default function AddSequence({
     sent_limit: 0,
     sms_template_id: null
   });
-  const isEmailStep = formData.step_type === "sendEmail";
-  const isSmsStep = formData.step_type === "sendSMS";
+  const stepTypeLower = (formData.step_type ?? "").toLowerCase().trim();
+  const isEmailStep = stepTypeLower === "send email" || stepTypeLower === "sendemail";
+  const isWhatsAppStep = stepTypeLower === "send whatsapp" || stepTypeLower === "sendwhatsapp" || stepTypeLower === "sendwhatapp";
+  const isSMSStep = stepTypeLower === "send sms" || stepTypeLower === "sendsms";
 
 
 
@@ -376,10 +388,21 @@ export default function AddSequence({
   const fetchTemplates = async () => {
     try {
       setLoadingTemplates(true);
-      const templatesList = await getEmailTemplates();
-      setTemplates(templatesList.data ?? []);  // <-- FIX
+      const res = await getEmailTemplates();
+      // Defensively extract array from various response shapes:
+      // { data: [...] } OR { data: { data: [...] } } OR [...] directly
+      const list = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res?.data?.data)
+            ? res.data.data
+            : [];
+      console.log("✅ Email templates loaded:", list.length, "items");
+      setTemplates(list);
     } catch (error) {
       console.error("❌ Error fetching templates:", error);
+      setTemplates([]);
     } finally {
       setLoadingTemplates(false);
     }
@@ -425,17 +448,16 @@ export default function AddSequence({
 
   const getApprovedWhatsappTemplates = async () => {
     try {
-
       setLoadingWhatsappTemplates(true);
-
-      const res = await getWhatsupTemplates();
-      setWhatsappTemplates(res?.templates)
-      // return res?.data?.templates ?? [];
-
-
+      // Use the same API + extraction as WhatsAppTemplatePopup.tsx:
+      // getApprovedWhatsAppTemplates returns data.data = { templates: [...] }
+      const response = await getApprovedWhatsAppTemplates();
+      const list = Array.isArray(response?.templates) ? response.templates : [];
+      console.log("✅ WhatsApp templates loaded:", list.length, "items", list);
+      setWhatsappTemplates(list);
     } catch (error) {
       console.error("❌ Failed to load WhatsApp templates", error);
-      return [];
+      setWhatsappTemplates([]);
     } finally {
       setLoadingWhatsappTemplates(false);
     }
@@ -444,31 +466,10 @@ export default function AddSequence({
 
 
 
-  useEffect(() => {
-    if (formData.step_type === "sendWhatApp" || formData.step_type === "sendSMS") {
-      setFormData((prev) => ({
-        ...prev,
-        fromEmail: "",
-        cc: "",
-        bcc: "",
-        subject: "",
-        // template: "",
-        // templates: "",
-      }));
-      setShowCc(false);
-      setShowBcc(false);
-      // load whatsapp templates
-      if (formData.step_type === "sendWhatApp") {
-        setLoadingWhatsappTemplates(true);
-        getApprovedWhatsappTemplates();
-      }
-    }
 
 
-    if (formData.step_type === "sendEmail" || formData.step_type === "sendSMS") {
-      fetchTemplates(); // existing email templates
-    }
-  }, [formData.step_type]);
+
+
 
 
 
@@ -501,9 +502,8 @@ export default function AddSequence({
   useEffect(() => {
     const controller = new AbortController();
 
-    // 1️⃣ Fetch templates (runs when modal opens)
+    // Fetch step types on open
     if (open) {
-      fetchTemplates();
       fetchStepTypes();
     }
 
@@ -519,7 +519,8 @@ export default function AddSequence({
     // 3️⃣ Handle EDIT mode
     if (editData && open) {
       const isWhatsapp = !!editData.whatsapp_template_id;
-      const isSms = !!editData.sms_template_id || editData.step_type === "sendSMS" || editData.step_type === "SentSMS";
+      const editStepLower = (editData.step_type ?? "").toLowerCase().trim();
+      const isSms = !!editData.sms_template_id || editStepLower === "send sms" || editStepLower === "sendsms" || editStepLower === "sentsms";
 
       const templateValue = isWhatsapp
         ? String(editData.whatsapp_template_id)
@@ -533,12 +534,20 @@ export default function AddSequence({
       setFormData((prev) => ({
         ...prev,
         ...editData,
-        step_type: isWhatsapp ? "sendWhatApp" : (isSms ? "sendSMS" : "sendEmail"),
+        step_type: isWhatsapp ? "Send Whatsapp" : (isSms ? "Send SMS" : "Send Email"),
         template: templateValue,
         tag_id: Array.isArray(editData.tag_id)
           ? editData.tag_id.map(String)
           : [],
       }));
+
+      // ✅ 2. Load the right templates for edit mode — called once here only
+      if (isWhatsapp) {
+        getApprovedWhatsappTemplates();
+      } else if (!isSms) {
+        fetchTemplates(); // email only
+      }
+      // SMS: no template fetch needed
     }
 
     // 4️⃣ Handle ADD mode (reset form)
@@ -575,21 +584,108 @@ export default function AddSequence({
 
   // ✅ New Effect: Sync Template Data (Subject, Preview Text, etc.)
   useEffect(() => {
-    // 1. Update selectedTemplateType based on step_type
-    if (formData.step_type === 'sendEmail') {
-      setSelectedTemplateType('email');
-    } else if (formData.step_type === 'sendWhatApp') {
-      setSelectedTemplateType('whatsApp');
-    } else if (formData.step_type === 'sendSMS') {
-      setSelectedTemplateType('sms');
+    const fetchTagsData = async () => {
+      try {
+        setLoadingTags(true);
+        const tags = await getTemplateTags();
+        setTemplateTags(tags.data || tags); // handle both {data: ...} and direct
+      } catch (err) {
+        console.error("❌ Failed to fetch template tags:", err);
+      } finally {
+        setLoadingTags(false);
+      }
+    };
+    fetchTagsData();
+  }, []);
+
+  const saveSelection = () => {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
+      if (textRef.current?.contains(range.commonAncestorContainer)) {
+        lastSelection.current = range.cloneRange();
+      }
     }
+  };
+
+  const insertVariable = (tag: any, field: string) => {
+    const token = typeof tag === "string" ? tag : tag.value;
+
+    if (field === "subject") {
+      const input = subjectInputRef.current;
+      if (input) {
+        const start = input.selectionStart || 0;
+        const end = input.selectionEnd || 0;
+        const val = formData.subject || "";
+        const newVal = val.substring(0, start) + token + val.substring(end);
+        setFormData((prev) => ({ ...prev, subject: newVal }));
+        // Set objective cursor position after state update (optional, but good)
+      } else {
+        setFormData((prev) => ({
+          ...prev,
+          subject: prev.subject ? prev.subject + " " + token : token
+        }));
+      }
+    } else if (field === "customContent" && textRef.current) {
+      const selection = window.getSelection();
+      if (lastSelection.current) {
+        selection?.removeAllRanges();
+        selection?.addRange(lastSelection.current);
+      }
+      textRef.current.focus();
+      document.execCommand("insertText", false, " " + token + " ");
+      saveSelection(); // Update for next insertion
+    }
+    setOpenVariables(null);
+  };
+
+  const VariableSelector = ({ field }: { field: string }) => (
+    <Popover open={openVariables === field} onOpenChange={(open) => {
+      if (open) saveSelection();
+      setOpenVariables(open ? field : null);
+    }}>
+      <PopoverTrigger asChild>
+        <Button size="icon" variant="outline" type="button" className="flex-shrink-0 h-9 w-9">
+          <Braces className="h-4 w-4" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[220px] p-0 z-[111112]">
+        <Command>
+          <div className="px-2 pt-2">
+            <CommandInput placeholder="Search attributes..." />
+          </div>
+          <div className="max-h-56 overflow-y-auto">
+            {loadingTags ? (
+              <div className="p-4 text-center text-sm text-gray-500">Loading...</div>
+            ) : templateTags?.grouped ? (
+              Object.entries(templateTags.grouped).map(([group, tags]) => (
+                <CommandGroup key={group} heading={group}>
+                  {(tags as any[]).map((tag) => (
+                    <CommandItem
+                      key={typeof tag === "string" ? tag : tag.value}
+                      onSelect={() => insertVariable(tag, field)}
+                      className="cursor-pointer"
+                    >
+                      <span>{typeof tag === "string" ? tag : tag.label}</span>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              ))
+            ) : (
+              <div className="p-4 text-center text-sm text-gray-500">No attributes found</div>
+            )}
+          </div>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+
+  useEffect(() => {
+    const st = (formData.step_type ?? "").toLowerCase().trim();
 
     // 2. Handle Template Selection Logic
     if (!formData.template || formData.template === "none") {
       setTemplateData(null);
-      // Only clear templates name if we are explicitly setting to none? 
-      // Existing logic: setFormData((prev) => ({ ...prev, templates: "" }));
-      // But we must be careful not to infinite loop if we update formData in effect
       return;
     }
 
@@ -597,8 +693,7 @@ export default function AddSequence({
 
     // Find the template in the appropriate list
     let selected: any = null;
-    if (formData.step_type === "sendWhatApp") {
-      // Only try to find if we have templates loaded
+    if (st === "send whatsapp" || st === "sendwhatsapp" || st === "sendwhatapp") {
       if (whatsappTemplates.length > 0) {
         selected = whatsappTemplates.find(t => t.id === templateId);
       }
@@ -612,12 +707,11 @@ export default function AddSequence({
       setTemplateData(selected);
 
       // Update Subject / Preview Text if needed
-      if (formData.step_type === "sendEmail") {
+      if (st === "send email" || st === "sendemail") {
         if (formData.subject !== selected.subject) {
           setFormData(prev => ({ ...prev, subject: selected.subject }));
         }
-      } else if (formData.step_type === "sendWhatApp") {
-        // For WhatsApp, the "Subject" field acts as Preview Text
+      } else if (st === "send whatsapp" || st === "sendwhatsapp" || st === "sendwhatapp") {
         if (formData.subject !== selected.preview_text) {
           setFormData(prev => ({ ...prev, subject: selected.preview_text }));
         }
@@ -654,6 +748,34 @@ export default function AddSequence({
 
 
   const handleChange = async (field: keyof SequenceFormData, value: string) => {
+    // When the user manually changes step_type, reset all template-related state
+    if (field === "step_type") {
+      setFormData((prev) => ({
+        ...prev,
+        step_type: value,
+        template: "",
+        templates: "",
+        customContent: "",
+        whatsapp_template_id: null,
+        sms_template_id: null,
+        subject: "",
+      }));
+      setTemplateData(null);
+      setSearch("");
+      setTemplates([]);
+      setWhatsappTemplates([]);
+      setErrors((prev) => ({ ...prev, step_type: "", template: "", templates: "" }));
+
+      // Load templates based on new step type
+      const valueLower = value.toLowerCase().trim();
+      if (valueLower === "send email" || valueLower === "sendemail") {
+        fetchTemplates();
+      } else if (valueLower === "send whatsapp" || valueLower === "sendwhatsapp" || valueLower === "sendwhatapp") {
+        getApprovedWhatsappTemplates();
+      }
+      // Send SMS: no templates needed
+      return;
+    }
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: "" }));
   };
@@ -720,12 +842,13 @@ export default function AddSequence({
     ) {
       newErrors.templates = `${t("sequence.template_name")} is required`;
     }
-    if (
-      !isEmailStep &&
-      !formData.template               // WhatsApp or SMS template not selected
-    ) {
-      newErrors.template = isSmsStep ? "SMS template is required" : t("sequence.whatsapp_required");
+
+    // ✅ WhatsApp requires a template (no "none" option)
+    if (isWhatsAppStep && !formData.template) {
+      newErrors.template = t("sequence.whatsapp_required");
     }
+
+    // ✅ SMS has no template — no template validation needed
 
     if (!isEmailStep) {
       if (formData.sent_limit == null) {
@@ -750,48 +873,39 @@ export default function AddSequence({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-
-    // ✅ 1. Validation first
+    // 1. Validation
     const newErrors = validate();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
 
-
     setSaving(true);
 
-
-    let templateIdToUse: number | null = null;
-
+    // Recompute step type inside submit to guarantee latest formData value
+    const submitStepLower = (formData.step_type ?? "").toLowerCase().trim();
+    const submitIsEmail = submitStepLower === "send email" || submitStepLower === "sendemail";
+    const submitIsWhatsApp = submitStepLower === "send whatsapp" || submitStepLower === "sendwhatsapp" || submitStepLower === "sendwhatapp";
+    const submitIsSMS = submitStepLower === "send sms" || submitStepLower === "sendsms";
 
     try {
-      // ✅ CASE 1: Existing template
+      let templateIdToUse: number | null = null;
+
+      // 1️⃣ Logic for template creation (needed for all types now)
       if (formData.template) {
-        templateIdToUse = Number(formData.template);
-      }
-
-
-      // ✅ CASE 2: Template = NONE → create folder + template
-      if (!formData.template) {
+        // Existing template selected
+        templateIdToUse = isWhatsAppStep ? null : Number(formData.template);
+      } else {
+        // "None" selected → create folder + new template
         let sequenceFolder;
-
-
-        // 🟡 STEP 1: Get or create FOLDER
         try {
           const emailFoldersRes = await getEmailFolders();
           const folders = extractData<any[]>(emailFoldersRes) || [];
-
-
           sequenceFolder = folders.find(
             (f) => f?.name?.toLowerCase() === "email sequence"
           );
-
-
           if (!sequenceFolder) {
-            const createdFolderRes = await createEmailFolder({
-              name: "email sequence",
-            });
+            const createdFolderRes = await createEmailFolder({ name: "email sequence" });
             sequenceFolder = extractData<any>(createdFolderRes);
           }
         } catch (err) {
@@ -799,72 +913,60 @@ export default function AddSequence({
           throw new Error("Failed to create or fetch email folder");
         }
 
-
-        // 🟡 STEP 2: Create TEMPLATE
         try {
           const newTemplateRes = await createEmailTemplate({
-            name: formData.templates || "HTML Template",
-            subject: formData.subject || "HTML Template",
+          name: formData.templates || "Sequence Template" + String(Math.ceil(Math.random()*1000)),
+            subject: formData.subject || "Sequence Template",
             html_content: formData.customContent || "",
             email_template_folder_id: String(sequenceFolder.id),
           });
-
-
           const createdTemplate = extractData<any>(newTemplateRes);
           templateIdToUse = createdTemplate.id;
-        } catch (err) {
+        } catch (err: any) {
           console.error("❌ Error creating email template:", err);
-          throw new Error("Failed to create email template");
+          const apiError = err.response?.data?.errors?.name?.[0] || err.response?.data?.message || "Failed to create email template";
+          setErrors((prev) => ({ ...prev, templates: apiError }));
+          setSaving(false);
+          return; // Stop execution to let user fix the error
         }
       }
 
+      const finalContent = templateIdToUse && templateData
+        ? templateData.html_content
+        : formData.customContent;
 
-      // ✅ FINAL CONTENT
-      const finalContent =
-        templateIdToUse && templateData
-          ? templateData.html_content
-          : formData.customContent;
-
-
-      // ✅ FINAL PAYLOAD
       const fullData: FullSequenceData = {
         ...formData,
         system_type: "Automated",
-        content_type: formData.step_type === "sendSMS" ? "SMS" : (formData.step_type === "sendWhatApp" ? "WhatsApp" : "Email"),
-        template_type: templateIdToUse
-          ? "Manage Templates"
-          : "New from Existing",
-        template_id: selectedTemplateType === "email" ? templateIdToUse : null,
+        content_type: submitIsSMS ? "SMS" : submitIsWhatsApp ? "Whatsapp" : "Email",
+        step_type: submitIsSMS ? "SentSMS" : submitIsWhatsApp ? "Send Whatsapp" : "Send Email",
+        template_type: formData.template ? "Manage Templates" : "New Template",
+        template_id: submitIsSMS ? null : templateIdToUse,
+        whatsapp_template_id: submitIsWhatsApp ? (formData.template ? Number(formData.template) : null) : null,
+        sms_template_id: null,
         sequences_id: formData.sequences_id ?? null,
-        whatsapp_template_id: selectedTemplateType === "whatsApp" ? templateIdToUse : null,
-        sms_template_id: selectedTemplateType === "sms" ? templateIdToUse : null,
         action_name: formData.actionName,
         from_name: formData.fromName,
-        from_email: formData.fromEmail,
+        from_email: submitIsEmail ? formData.fromEmail : "",
         content_tags: "{first_name}, {company_name}, {email}",
         step_order: formData.step_order ?? 1,
         id: formData.id ?? Date.now(),
         finalText: finalContent,
         customContent: formData.customContent,
+        content: submitIsSMS ? (formData.customContent ?? "") : null,
         tag_id: formData.tag_id,
-        sent_limit: formData.sent_limit
+        sent_limit: formData.sent_limit,
       };
 
-      console.log("finalContent=======", fullData)
-
-
+      console.log("✅ Sequence payload:", fullData);
       if (onSave) onSave(fullData);
       onClose(false);
 
 
     } catch (error: any) {
       console.error("❌ Sequence save failed:", error);
-
-
-      // ✅ Optional: user-friendly error message
-      // toast.error(error.message || "Failed to save sequence");
     } finally {
-      setSaving(false); // ✅ ALWAYS executed
+      setSaving(false);
     }
   };
 
@@ -873,13 +975,8 @@ export default function AddSequence({
 
 
 
-  const activeTemplates =
-    formData.step_type === "sendWhatApp"
-      ? whatsappTemplates
-      : templates;
-
-
-
+  // SMS has no template dropdown — only Email and WhatsApp use templates
+  const activeTemplates = isWhatsAppStep ? whatsappTemplates : isEmailStep ? templates : [];
 
   const filteredTemplates = (Array.isArray(activeTemplates) ? activeTemplates : [])
     .filter((tpl: any) =>
@@ -908,7 +1005,7 @@ export default function AddSequence({
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
           <Dialog.Content
-            className="fixed top-0 right-0 h-full w-full sm:w-[400px] bg-white shadow-xl border-l border-gray-200
+            className="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white shadow-xl border-l border-gray-200
                      p-4 animate-slideIn z-[100] overflow-y-auto"
           >
             {/* Header */}
@@ -957,9 +1054,9 @@ export default function AddSequence({
                         ) : (
                           // Fallback to static options if API returns empty
                           <>
-                            <SelectItem value="sendEmail"> {t("sequence.send_email")} </SelectItem>
-                            <SelectItem value="sendWhatApp"> {t("sequence.send_whatsapp")} </SelectItem>
-                            <SelectItem value="sendSMS"> {t("sequence.send_sms")} </SelectItem>
+                            <SelectItem value="Send Email"> {t("sequence.send_email")} </SelectItem>
+                            <SelectItem value="Send Whatsapp"> {t("sequence.send_whatsapp")} </SelectItem>
+                            <SelectItem value="Send SMS"> {t("sequence.send_sms")} </SelectItem>
                           </>
                         )}
                       </SelectGroup>
@@ -1186,265 +1283,271 @@ export default function AddSequence({
                 </div>
 
 
-                {/* Template Selection */}
-                <div className="flex flex-col">
-                  <Label className="text-sm font-medium mb-1 block">{t("sequence.template")} <span className="text-red-500">*</span></Label>
+                {/* ─── EMAIL: Template dropdown (with "None") + conditional name/subject/editor ─── */}
+                {isEmailStep && (
+                  <>
+                    {/* Template dropdown */}
+                    <div className="flex flex-col">
+                      <Label className="text-sm font-medium mb-1 block">
+                        {t("sequence.template")} <span className="text-red-500">*</span>
+                      </Label>
+                      <Select
+                        onOpenChange={(open) => {
+                          if (open) {
+                            setTimeout(() => {
+                              document.getElementById("template-search-email")?.focus();
+                            }, 20);
+                          }
+                        }}
+                        onValueChange={(val) => handleChange("template", val === "none" ? "" : val)}
+                        value={formData.template ? String(formData.template) : "none"}
+                      >
+                        <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
+                          <SelectValue placeholder={loadingTemplates ? t("sequence.loading") : t("sequence.placeholder_template")} />
+                        </SelectTrigger>
+                        <SelectContent position="popper" className="z-[111111] p-0 w-full" onCloseAutoFocus={(e) => e.preventDefault()}>
+                          <div className="p-2 border-b bg-white sticky top-0 z-10" onMouseDown={(e) => e.stopPropagation()}>
+                            <Input id="template-search-email" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="h-8" onKeyDown={(e) => e.stopPropagation()} />
+                          </div>
+                          <div className="max-h-[200px] overflow-y-auto">
+                            <SelectGroup>
+                              {/* "None" = custom message — only for email */}
+                              <SelectItem value="none">{t("sequence.none")}</SelectItem>
+                              {loadingTemplates && (
+                                <SelectItem value="__loading_email__" disabled>Loading templates...</SelectItem>
+                              )}
+                              {!loadingTemplates && filteredTemplates.map((tpl: any) => (
+                                <SelectItem key={tpl.id} value={String(tpl.id)} title={tpl.name} className="flex flex-col items-start">
+                                  <span className="font-medium">{truncate(tpl.name, 40)}</span>
+                                </SelectItem>
+                              ))}
+                              {!loadingTemplates && filteredTemplates.length === 0 && (
+                                <SelectItem value="no-results" disabled>{t("sequence.no_result_found")}</SelectItem>
+                              )}
+                            </SelectGroup>
+                          </div>
+                        </SelectContent>
+                      </Select>
+                      {errors.template && (
+                        <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                          <AlertCircle className="h-4 w-4" />
+                          {errors.template}
+                        </p>
+                      )}
+                    </div>
 
-
-                  <Select
-                    onOpenChange={(open) => {
-                      if (open) {
-                        setTimeout(() => {
-                          const inp = document.getElementById("template-search");
-                          inp?.focus();
-                        }, 20);
-                      }
-                    }}
-                    onValueChange={(val) => handleChange("template", val === "none" ? "" : val)}
-                    value={formData.template ? String(formData.template) : "none"}
-                  >
-                    <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
-                      <SelectValue
-                        placeholder={
-                          formData.step_type === "sendWhatApp"
-                            ? loadingWhatsappTemplates
-                              ? "Loading WhatsApp templates..."
-                              : "Select WhatsApp template"
-                            : formData.step_type === "sendSMS"
-                              ? "Select SMS template"
-                              : loadingTemplates
-                                ? t("sequence.loading")
-                                : t("sequence.placeholder_template")
-                        }
-                      />
-
-
-                    </SelectTrigger>
-
-
-                    <SelectContent position="popper" className="z-[111111] p-0 w-full" onCloseAutoFocus={(e) => e.preventDefault()}>
-                      <div className="p-2 border-b bg-white sticky top-0 z-10" onMouseDown={(e) => e.stopPropagation()}>
-                        <Input id="template-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="h-8" onKeyDown={(e) => e.stopPropagation()} />
+                    {/* When "None" selected: show custom template name input */}
+                    {!formData.template && (
+                      <div>
+                        <Label className="text-sm font-medium mb-1 block">
+                          {t("sequence.template_name")} <span className="text-red-500">*</span>
+                        </Label>
+                        <Input
+                          type="text"
+                          placeholder={t("sequence.placeholder_template_name")}
+                          value={formData.templates || ""}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setFormData((prev) => ({ ...prev, templates: value }));
+                            if (errors.templates && value.trim() !== "") {
+                              setErrors((prev) => ({ ...prev, templates: "" }));
+                            }
+                          }}
+                          className={`w-full bg-white ${errors.templates ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
+                        />
+                        {errors.templates && (
+                          <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                            <AlertCircle className="h-4 w-4" />
+                            {errors.templates}
+                          </p>
+                        )}
                       </div>
+                    )}
 
+                    {/* Subject — always shown for email */}
+                    <div>
+                      <Label className="text-sm font-medium mb-1 block">{t("sequence.subject")}</Label>
+                      <div className="flex gap-2 items-center">
+                        <Input
+                          type="text"
+                          ref={subjectInputRef}
+                          placeholder={t("sequence.placeholder_subject")}
+                          value={formData.subject ? formData.subject : templateData?.subject ?? ""}
+                          onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                          className="w-full bg-white"
+                        />
+                        <VariableSelector field="subject" />
+                      </div>
+                      {errors.subject && (
+                        <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                          <AlertCircle className="h-4 w-4" />
+                          {errors.subject}
+                        </p>
+                      )}
+                    </div>
 
-                      <div className="max-h-[200px] overflow-y-auto">
-                        <SelectGroup>
-                          <SelectItem value="none">
-                            {t("sequence.none")}
-                          </SelectItem>
-
-
-                          {!loadingTemplates &&
-                            filteredTemplates.map((tpl: any) => (
-                              <SelectItem
-                                key={tpl.id}
-                                value={String(tpl.id)}
-                                title={tpl.name}
-                                className="flex flex-col items-start"
-                              >
-                                {/* Template Name */}
-                                <span className="font-medium">
-                                  {truncate(tpl.name, 40)}
-                                </span>
-
-
-                                {/* ✅ WhatsApp Preview Text */}
-                                {/* {formData.step_type === "sendWhatApp" && tpl.preview_text && (
-                                  <span className="block text-xs text-gray-500 mt-1">
-                                    {tpl.preview_text.slice(0, 60)}
-                                    {tpl.preview_text.length > 60 ? "…" : ""}
-                                  </span>
-                                )} */}
-                              </SelectItem>
+                    {/* Template preview (existing template selected) OR rich-text editor (None) */}
+                    {templateData ? (
+                      <div className="border rounded-md p-4 bg-gray-50">
+                        <div className="group relative">
+                          <div className="border rounded-md bg-white mb-3 min-h-[260px] max-h-[260px] overflow-hidden">
+                            <div className="origin-top-left scale-[0.60]" style={{ width: "167%" }} dangerouslySetInnerHTML={{ __html: templateData?.html_content || templateData?.preview_text || "<p>No content available</p>" }} />
+                          </div>
+                          <div className="absolute inset-0 flex items-center justify-center opacity-0 backdrop-blur-[1px] scale-90 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.4,0.0,0.2,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto">
+                            <Button type="button" variant="outline" className="flex items-center gap-2 text-left bg-white hover:bg-[#F3F4F8] py-2 px-4" onClick={(e) => handleEdit(e, templateData)}>
+                              <PencilLine className="w-5 h-5 text-muted-foreground" />
+                              <span className="text-md text-muted-foreground font-medium">{t("sequence.button_edit")}</span>
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="text-xs text-gray-600">
+                          <p>{t("sequence.label_created_on")}: <span className="font-medium">{templateData?.created_at ? templateData.created_at.split("T")[0] : "N/A"}</span></p>
+                          <p>{t("sequence.label_updated_on")}: <span className="font-medium">{templateData?.updated_at ?? "N/A"}</span></p>
+                        </div>
+                      </div>
+                    ) : (
+                      /* Custom message editor — shown when "None" is selected */
+                      <div>
+                        <Label className="text-sm font-medium mb-1 block">{t("sequence.message")}</Label>
+                        <div className="flex items-center gap-2 mb-1">
+                          <div className="relative z-[111111] p-0 flex-1">
+                            <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
+                          </div>
+                          <VariableSelector field="customContent" />
+                        </div>
+                        {attachedFileData.length > 0 && (
+                          <div className="mt-2 space-y-1">
+                            {attachedFileData.map((file, index) => (
+                              <div key={index} className="flex items-center justify-between bg-gray-100 px-3 py-2 rounded text-sm">
+                                <span className="truncate">{file.name}</span>
+                                <button type="button" className="text-red-500" onClick={() => setAttachedFileData((prev) => prev.filter((_, i) => i !== index))}>✕</button>
+                              </div>
                             ))}
-
-
-
-
-                          {!loadingTemplates && filteredTemplates.length === 0 && (
-                            <SelectItem value="no-results" disabled>
-                              {t("sequence.no_result_found")}
-                            </SelectItem>
-                          )}
-                        </SelectGroup>
-
-
+                          </div>
+                        )}
+                        <div
+                          ref={textRef}
+                          contentEditable
+                          dir="ltr"
+                          suppressContentEditableWarning
+                          onInput={(e) => handleChange("customContent", e.currentTarget.innerHTML)}
+                          onMouseUp={saveSelection}
+                          onKeyUp={saveSelection}
+                          onBlur={saveSelection}
+                          style={{ border: "1px solid #ccc", padding: "10px", minHeight: "120px", fontSize: "14px" }}
+                        />
                       </div>
-                    </SelectContent>
-                  </Select>
+                    )}
+                  </>
+                )}
 
+                {/* ─── WHATSAPP: Approved template dropdown only — no "None", no custom editor ─── */}
+                {isWhatsAppStep && (
+                  <div className="flex flex-col gap-3">
+                    <div>
+                      <Label className="text-sm font-medium mb-1 block">
+                        {t("sequence.template")} <span className="text-red-500">*</span>
+                      </Label>
+                      <Select
+                        onOpenChange={(open) => {
+                          if (open) {
+                            setTimeout(() => {
+                              document.getElementById("template-search-wa")?.focus();
+                            }, 20);
+                          }
+                        }}
+                        onValueChange={(val) => handleChange("template", val)}
+                        value={formData.template ? String(formData.template) : ""}
+                      >
+                        <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
+                          <SelectValue placeholder={loadingWhatsappTemplates ? "Loading WhatsApp templates..." : "Select WhatsApp template"} />
+                        </SelectTrigger>
+                        <SelectContent position="popper" className="z-[111111] p-0 w-full" onCloseAutoFocus={(e) => e.preventDefault()}>
+                          <div className="p-2 border-b bg-white sticky top-0 z-10" onMouseDown={(e) => e.stopPropagation()}>
+                            <Input id="template-search-wa" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="h-8" onKeyDown={(e) => e.stopPropagation()} />
+                          </div>
+                          <div className="max-h-[200px] overflow-y-auto">
+                            <SelectGroup>
+                              {/* No "None" option for WhatsApp — a template must be selected */}
+                              {loadingWhatsappTemplates && (
+                                <SelectItem value="__loading_wa__" disabled>Loading WhatsApp templates...</SelectItem>
+                              )}
+                              {!loadingWhatsappTemplates && filteredTemplates.map((tpl: any) => (
+                                <SelectItem key={tpl.id} value={String(tpl.id)} title={tpl.name}>
+                                  <div className="flex items-center justify-between w-full gap-2">
+                                    <span className="font-medium truncate">{truncate(tpl.name, 40)}</span>
+                                    {tpl.category === "UTILITY" && (
+                                      <span className="bg-blue-100 text-blue-800 text-[10px] px-2 py-0.5 rounded-full uppercase whitespace-nowrap font-medium border border-blue-200">
+                                        {tpl.category}
+                                      </span>
+                                    )}
+                                  </div>
+                                </SelectItem>
+                              ))}
+                              {!loadingWhatsappTemplates && filteredTemplates.length === 0 && (
+                                <SelectItem value="no-results" disabled>{t("sequence.no_result_found")}</SelectItem>
+                              )}
+                            </SelectGroup>
+                          </div>
+                        </SelectContent>
+                      </Select>
+                      {errors.template && (
+                        <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
+                          <AlertCircle className="h-4 w-4" />
+                          {errors.template}
+                        </p>
+                      )}
+                    </div>
 
-                  {errors.template &&
-                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
-                      <AlertCircle className='h-4 w-4' />
-                      {errors.template}
-                    </p>
-                  }
-                </div>
-
-
-                {/* Show Template Name ONLY when template is NONE */}
-                {!formData.template && isEmailStep && (
-                  <div>
-                    <Label className="text-sm font-medium mb-1 block">
-                      {t("sequence.template_name")}
-                      <span className="text-red-500">*</span>
-                    </Label>
-
-
-                    <Input
-                      type="text"
-                      placeholder={t("sequence.placeholder_template_name")}
-                      value={formData.templates || ""}
-                      onChange={(e) => {
-                        const value = e.target.value;
-
-
-                        setFormData((prev) => ({
-                          ...prev,
-                          templates: value,
-                        }));
-
-
-                        // Only clear error if user is typing AND field has value
-                        if (errors.templates && value.trim() !== "") {
-                          setErrors((prev) => ({ ...prev, templates: "" }));
-                        }
-                      }}
-                      className={`w-full bg-white ${errors.templates ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
-                    />
-
-
-                    {/* ✅ Validation message added here */}
-                    {errors.templates && (
-                      <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
-                        <AlertCircle className='h-4 w-4' />
-                        {errors.templates}
-                      </p>
+                    {/* WhatsApp template preview — shown once a template is selected */}
+                    {templateData && (
+                      <div className="border rounded-md p-4 bg-gray-50">
+                        <div className="border rounded-md bg-white mb-3 min-h-[260px] max-h-[260px] overflow-hidden">
+                          <div className="origin-top-left scale-[0.60]" style={{ width: "167%" }} dangerouslySetInnerHTML={{ __html: templateData?.html_content || templateData?.preview_text || "<p>No content available</p>" }} />
+                        </div>
+                        <div className="text-xs text-gray-600">
+                          <p>{t("sequence.label_created_on")}: <span className="font-medium">{templateData?.created_at ? templateData.created_at.split("T")[0] : "N/A"}</span></p>
+                          <p>{t("sequence.label_updated_on")}: <span className="font-medium">{templateData?.updated_at ?? "N/A"}</span></p>
+                        </div>
+                      </div>
                     )}
                   </div>
                 )}
 
-
-
-
-
-
-
-
-                {/* Subject */}
-                {isEmailStep && <div>
-                  <Label className="text-sm font-medium mb-1 block">{t("sequence.subject")}</Label>
-                  <Input
-                    type="text"
-                    placeholder={t("sequence.placeholder_subject")}
-                    value={formData.subject ? formData.subject : templateData?.subject ?? ""}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full bg-white"
-                  />
-                  {errors.subject &&
-                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
-                      <AlertCircle className='h-4 w-4' />
-                      {errors.subject}
-                    </p>
-                  }
-                </div>
-                }
-                {/* Template Preview / Custom Content */}
-                {templateData ? (
-                  <div className="border rounded-md p-4 bg-gray-50">
-                    <div className="group relative">
-                      <div className="border rounded-md bg-white mb-3 min-h-[260px] max-h-[260px] overflow-hidden">
-                        <div className="origin-top-left scale-[0.60]" style={{ width: "167%" }} dangerouslySetInnerHTML={{ __html: templateData?.html_content || templateData?.preview_text || "<p>No content available</p>" }} />
+                {/* ─── SMS: No template dropdown — plain message editor only ─── */}
+                {isSMSStep && (
+                  <div>
+                    <Label className="text-sm font-medium mb-1 block">{t("sequence.message")}</Label>
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="relative z-[111111] p-0 flex-1">
+                        <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
                       </div>
-
-
-                      {isEmailStep && <div className="absolute inset-0 flex items-center justify-center opacity-0 backdrop-blur-[1px] scale-90 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.4,0.0,0.2,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto">
-                        <Button type="button" variant="outline" className="flex items-center gap-2 text-left bg-white hover:bg-[#F3F4F8] py-2 px-4" onClick={(e) => handleEdit(e, templateData)}>
-                          <PencilLine className="w-5 h-5 text-muted-foreground" />
-                          <span className="text-md text-muted-foreground font-medium">{t("sequence.button_edit")}</span>
-                        </Button>
-                      </div>}
+                      <VariableSelector field="customContent" />
                     </div>
-
-
-                    <div className="text-xs text-gray-600">
-                      <p>
-                        {t("sequence.label_created_on")}:{" "}
-                        <span className="font-medium">
-                          {templateData?.created_at
-                            ? templateData.created_at.split("T")[0]
-                            : "N/A"}
-                        </span>
-                      </p>
-                      <p>
-                        {t("sequence.label_updated_on")}: <span className="font-medium">{templateData?.updated_at ?? "N/A"}</span>
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div  >
-                    <Label className="text-sm font-medium mb-1 block">
-                      {t("sequence.message")}
-                    </Label>
-                    <div className="relative z-[111111] p-0">
-                      <TextEditorToolbar
-                        targetRef={textRef}
-                        setFile={setAttachedFileData}
-                      />
-                    </div>
-
-
-
-
-
-
-                    {/* ✅ SHOW SELECTED FILES */}
                     {attachedFileData.length > 0 && (
                       <div className="mt-2 space-y-1">
                         {attachedFileData.map((file, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center justify-between bg-gray-100 px-3 py-2 rounded text-sm"
-                          >
+                          <div key={index} className="flex items-center justify-between bg-gray-100 px-3 py-2 rounded text-sm">
                             <span className="truncate">{file.name}</span>
-                            <button
-                              type="button"
-                              className="text-red-500"
-                              onClick={() =>
-                                setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
-                              }
-                            >
-                              ✕
-                            </button>
+                            <button type="button" className="text-red-500" onClick={() => setAttachedFileData((prev) => prev.filter((_, i) => i !== index))}>✕</button>
                           </div>
                         ))}
                       </div>
                     )}
-
-
                     <div
                       ref={textRef}
                       contentEditable
                       dir="ltr"
                       suppressContentEditableWarning
-                      onInput={(e) =>
-                        handleChange("customContent", e.currentTarget.innerHTML)
-                      }
-                      style={{
-                        border: "1px solid #ccc",
-                        padding: "10px",
-                        minHeight: "120px",
-                        fontSize: "14px",
-                      }}
+                      onInput={(e) => handleChange("customContent", e.currentTarget.innerHTML)}
+                      onMouseUp={saveSelection}
+                      onKeyUp={saveSelection}
+                      onBlur={saveSelection}
+                      style={{ border: "1px solid #ccc", padding: "10px", minHeight: "120px", fontSize: "14px" }}
                     />
                   </div>
-
-
                 )}
               </div>
-
 
               {/* Footer */}
               <div className="flex justify-end pt-4 border-t mt-3">
@@ -1496,6 +1599,3 @@ export default function AddSequence({
     </>
   );
 }
-
-
-
