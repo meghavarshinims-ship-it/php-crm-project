@@ -44,12 +44,14 @@ class EmailSequenceService
             $this->emailsequencesscheduled($model, $model_type, $model_id);
             $this->sendEmail($model, $model_type, $model_id);
 
-            // ✅ Auto-trigger 'Add Contact Tag' when Contact is Created/Updated with tags
-            if (in_array($model, ['Contact Created', 'Contact Updated'])) {
+            // ✅ Auto-trigger 'Add Contact Tag' for Contact Created only
+            // On create, ALL tags are new by definition — no diff needed
+            // For Contact Updated, the controller uses old-tag diff logic and calls
+            // triggerWelcomeEmails('Add Contact Tag') directly when new tags are detected
+            if ($model === 'Contact Created') {
                 $contactModel = Contact::with('tags')->find($model_id);
                 if ($contactModel && $contactModel->tags->isNotEmpty()) {
-                    Log::info('Auto-triggering Add Contact Tag sequence', [
-                        'model'      => $model,
+                    Log::info('Auto-triggering Add Contact Tag sequence on Contact Created', [
                         'contact_id' => $model_id,
                         'tag_count'  => $contactModel->tags->count(),
                     ]);
@@ -57,6 +59,7 @@ class EmailSequenceService
                     $this->sendEmail('Add Contact Tag', $model_type, $model_id);
                 }
             }
+
         } catch (\Exception $e) {
             Log::error('Error triggering welcome emails: ' . $e->getMessage());
         }
