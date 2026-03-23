@@ -114,6 +114,8 @@ interface SyncedPhoneInputProps {
   defaultCountry: string
   phoneIsoMobile: string
   phoneIsoWork: string
+  phoneCountryCodeMobile: string
+  phoneCountryCodeWork: string
   setPhoneCountryCodeMobile: (v: string) => void
   setPhoneCountryCodeWork: (v: string) => void
   setPhoneIsoMobile: (v: string) => void
@@ -133,6 +135,8 @@ function SyncedPhoneInput({
   defaultCountry,
   phoneIsoMobile,
   phoneIsoWork,
+  phoneCountryCodeMobile,
+  phoneCountryCodeWork,
   setPhoneCountryCodeMobile,
   setPhoneCountryCodeWork,
   setPhoneIsoMobile,
@@ -148,8 +152,8 @@ function SyncedPhoneInput({
 
   const syncField = usePhoneCountrySyncField({
     value: formData[fieldKey] || "",
-    getLocalDialCode: () => localDialRef.current,
-    getLocalIsoCode: () => localIsoRef.current,
+    getLocalDialCode: () => localDialRef.current || (fieldKey === 'mobile_no' ? phoneCountryCodeMobile : phoneCountryCodeWork),
+    getLocalIsoCode: () => localIsoRef.current || (fieldKey === 'mobile_no' ? phoneIsoMobile : phoneIsoWork),
     setLocalCountry: ({ dialCode, isoCode }) => {
       if (typeof dialCode === "string") localDialRef.current = dialCode
       if (typeof isoCode === "string") localIsoRef.current = isoCode
@@ -169,10 +173,7 @@ function SyncedPhoneInput({
 
   return (
     <PhoneInput
-      country={
-        syncField.getSyncedCountryProp() ??
-        (fieldKey === "mobile_no" ? (phoneIsoMobile || defaultCountry) : (phoneIsoWork || defaultCountry))
-      }
+      country={(localIsoRef.current || syncField.getSyncedCountryProp() || (fieldKey === "mobile_no" ? phoneIsoMobile : phoneIsoWork) || defaultCountry).toLowerCase()}
       value={formData[fieldKey] || ''}
       onChange={(phone: string, data: any) => {
         const newCountry = data?.countryCode
@@ -981,7 +982,8 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
         <AddEmployeeSkeleton />
       ) : (
         <>
-          <PhoneCountrySyncProvider initialIsoCode={defaultCountry} initialDialCode={phoneCountryCodeMobile}>
+          {/* PhoneCountrySyncProvider baseline anchors the Primary Number country directly to all empty fields. */}
+          <PhoneCountrySyncProvider initialIsoCode={phoneIsoMobile || defaultCountry} initialDialCode={phoneCountryCodeMobile}>
             <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate autoComplete='off'>
               {/* ---- Autofill Trap Fields (Chrome will autofill these instead) ---- */}
               <input
@@ -1105,6 +1107,8 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                           defaultCountry={defaultCountry}
                           phoneIsoMobile={phoneIsoMobile}
                           phoneIsoWork={phoneIsoWork}
+                          phoneCountryCodeMobile={phoneCountryCodeMobile}
+                          phoneCountryCodeWork={phoneCountryCodeWork}
                           setPhoneCountryCodeMobile={setPhoneCountryCodeMobile}
                           setPhoneCountryCodeWork={setPhoneCountryCodeWork}
                           setPhoneIsoMobile={setPhoneIsoMobile}
