@@ -59,7 +59,6 @@ class EmailSequenceService
                     $this->sendEmail('Add Contact Tag', $model_type, $model_id);
                 }
             }
-
         } catch (\Exception $e) {
             Log::error('Error triggering welcome emails: ' . $e->getMessage());
         }
@@ -230,7 +229,7 @@ class EmailSequenceService
             })
             ->get();
         $employee = $this->getEmployeeData($model, $model_type, $model_id);
-        if (!$employee || !$employee->email) {
+        if (!$employee || (empty($employee->toemail_sequence) && empty($employee->to_phone))) {
             foreach ($scheduledItems as $data) {
                 $step = $data->steps
                     ->where('email_sent', false)
@@ -271,7 +270,9 @@ class EmailSequenceService
             }
 
             if ($step->sequenceStep->template) {
-                if ($employee->dnd_mail == 0 && $employee->record_status == 1) {
+                if (empty($employee->toemail_sequence)) {
+                    $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                } elseif ($employee->dnd_mail == 0 && $employee->record_status == 1) {
                     $sequenceStep = $step->sequenceStep;
                     $template = $sequenceStep->template;
 
@@ -303,7 +304,9 @@ class EmailSequenceService
                     $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
                 }
             } elseif ($step->sequenceStep->whatsappTemplate) {
-                if ($employee->dnd_whatsapp == 0 && $employee->record_status == 1) {
+                if (empty($employee->to_phone)) {
+                    $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                } elseif ($employee->dnd_whatsapp == 0 && $employee->record_status == 1) {
                     $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
                     $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone, $employee->user_type);
                     if ($whatsapplog && $whatsapplog->status == 'sent') {
@@ -318,7 +321,9 @@ class EmailSequenceService
                     $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
                 }
             } elseif ($step->sequenceStep->content) {
-                if ($employee->dnd_sms == 0 && $employee->record_status == 1) {
+                if (empty($employee->to_phone)) {
+                    $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                } elseif ($employee->dnd_sms == 0 && $employee->record_status == 1) {
                     $content = $step->sequenceStep->content;
                     $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type, $employee, $companydata);
                     if ($smslog && $smslog->status == 'sent') {
@@ -427,7 +432,7 @@ class EmailSequenceService
                 continue;
             }
             $employee = $this->getEmployeeData($data->trigger_for, $data->module_type, $data->module_id);
-            if (!$employee || !$employee->email) {
+            if (!$employee || (empty($employee->toemail_sequence) && empty($employee->to_phone))) {
                 foreach ($pendingSteps as $step) {
                     $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
                 }
@@ -441,7 +446,7 @@ class EmailSequenceService
                 $updateData['updated_at'] = Carbon::now('UTC');
                 $data->update($updateData);
                 $this->updateSequences($data->sequences_id);
-                Log::info('Email Sequence Service: No employee found for sequence ' . $data->sequences_id . ' and step ' . $step->id . ' and employee ' . $data->module_id);
+                Log::info('Email Sequence Service: No valid contact information found for sequence ' . $data->sequences_id . ' and step ' . $step->id . ' and employee ' . $data->module_id);
                 continue;
             }
             foreach ($pendingSteps as $step) {
@@ -459,6 +464,10 @@ class EmailSequenceService
                 }
 
                 if ($step->sequenceStep && $step->sequenceStep->template) {
+                    if (empty($employee->toemail_sequence)) {
+                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        continue;
+                    }
                     $template = $sequenceStep->template;
                     $emailData = (object)[
                         'subject'    => $template->subject ?? 'No Subject',
@@ -487,6 +496,10 @@ class EmailSequenceService
                         $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
                     }
                 } elseif ($step->sequenceStep->whatsappTemplate) {
+                    if (empty($employee->to_phone)) {
+                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        continue;
+                    }
                     if ($employee->dnd_whatsapp == 0 && $employee->record_status == 1) {
                         $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
                         $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone, $employee->user_type);
@@ -502,6 +515,10 @@ class EmailSequenceService
                         $step->update(['email_sent' => 4, 'updated_at' => Carbon::now('UTC')]);
                     }
                 } elseif ($step->sequenceStep->content) {
+                    if (empty($employee->to_phone)) {
+                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        continue;
+                    }
                     if ($employee->dnd_sms == 0 && $employee->record_status == 1) {
                         $content = $step->sequenceStep->content;
                         $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type, $employee, $companydata);
