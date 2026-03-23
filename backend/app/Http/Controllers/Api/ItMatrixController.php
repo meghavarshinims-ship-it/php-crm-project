@@ -117,6 +117,51 @@ class ItMatrixController extends Controller
         }
     }
 
+    public function getFields(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'company_name' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try {
+            $companyName = $request->input('company_name');
+            $company = Company::where('name', $companyName)->first();
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            // Switch to Tenant Database
+            $this->tenantService->switchToTenantDatabase($company);
+
+            // Fetch ALL allowed contact fields from Mapping
+            $dynamicFields = \App\Constants\ContactMapping::getDynamicFields();
+
+            return response()->json([
+                'success' => true,
+                'data' => $dynamicFields
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch fields',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     /**
      * Import Matrix - validates token and returns user info.
      *
