@@ -19,7 +19,11 @@ class WhatsAppPhoneNumberService
 
     public function __construct()
     {
-        $this->baseUrl = 'https://graph.facebook.com/v23.0';
+        //      $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
+        //      $this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+        //     //$this->accessToken = config('services.meta.token');
+        //   // $this->businessAccountId = config('services.meta.business_account_id');
+        //     $this->baseUrl = 'https://graph.facebook.com/v23.0';
     }
     protected function init()
     {
