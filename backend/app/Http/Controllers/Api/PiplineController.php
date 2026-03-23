@@ -68,7 +68,9 @@ class PiplineController extends Controller
             })
             ->orderBy('id', 'desc');
 
-        $piplines = $limit === 'all' ? $query->get() : $query->cursorPaginate($limit);
+        $piplines = $limit === 'all' 
+            ? $query->get() 
+            : $query->paginate((int)$limit);
 
         // Calculate total count
         $totalPipelines = $baseQuery->count();
@@ -80,13 +82,13 @@ class PiplineController extends Controller
 
         $meta = [
             'per_page' => $limit === 'all' ? $totalPipelines : $piplines->perPage(),
-            'next_cursor' => $limit === 'all' ? null : $piplines->nextCursor()?->encode(),
-            'prev_cursor' => $limit === 'all' ? null : $piplines->previousCursor()?->encode(),
+            'next_cursor' => null,
+            'prev_cursor' => null,
             'has_more' => $limit === 'all' ? false : $piplines->hasMorePages(),
             'total_pipelines' => (int) $totalPipelines,
             'total' => (int) $totalPipelines,
-            'current_page' => null,
-            'last_page' => null,
+            'current_page' => $limit === 'all' ? 1 : $piplines->currentPage(),
+            'last_page' => $limit === 'all' ? 1 : $piplines->lastPage(),
         ];
 
         return response()->json([
@@ -94,9 +96,9 @@ class PiplineController extends Controller
             'message' => "Piplines retrived successfully",
             'data' => $items,
             'meta' => $meta,
-            'links' => [
-                'next' => $limit === 'all' ? null : $piplines->nextPageUrl(),
-                'prev' => $limit === 'all' ? null : $piplines->previousPageUrl(),
+           'links' => [
+            'next' => $limit === 'all' ? null : $piplines->nextPageUrl(),
+            'prev' => $limit === 'all' ? null : $piplines->previousPageUrl(),
             ],
         ], 200);
     }

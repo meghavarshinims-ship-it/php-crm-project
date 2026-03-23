@@ -252,7 +252,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     public function agent()
     {
-        return $this->belongsTo(Employee::class, "owner_id");
+        return $this->belongsTo(Employee::class, "created_by");
     }
 
     public function pipline()
@@ -391,7 +391,8 @@ class Contact extends Model implements HasMedia, AuditableContract
     public function updateFromRequest(ContactRequest $request)
     {
         $data = $request->getContactPayload();
-        unset($data['agent_id'], $data['agent_assign_date']);
+        unset($data['agent_id'], $data['agent_assign_date'], $data['created_by'], $data['created_at'], $data['created_ip']);
+        unset($data['updated_by'], $data['updated_ip']);
 
         // Filter out unchanged fields with loose comparison to avoid triggering audits for null vs 0/""/etc.
         foreach ($data as $key => $value) {
