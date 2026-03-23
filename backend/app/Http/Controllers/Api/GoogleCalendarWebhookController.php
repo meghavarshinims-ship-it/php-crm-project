@@ -110,35 +110,56 @@ class GoogleCalendarWebhookController extends Controller
             Log::info("Google Webhook: No syncToken, performing full sync");
         }
 
-        try {
-            $events = $service->events->listEvents($calendarId, $params);
-        } catch (\Google\Service\Exception $e) {
-            if ($e->getCode() == 410) {
-                 Log::error("Google Sync Token Invalid (410). Full sync required.");
-                 // Reset sync token to perform full sync next time (or now)? 
-                 // Removing sync token performs full list.
-                 unset($params['syncToken']);
-                 $events = $service->events->listEvents($calendarId, $params);
+        $nextSyncToken = null;
+        $totalItemsProcessed = 0;
+
+        while (true) {
+            try {
+                $events = $service->events->listEvents($calendarId, $params);
+            } catch (\Google\Service\Exception $e) {
+                if ($e->getCode() == 410) {
+                     Log::error("Google Sync Token Invalid (410). Full sync required.");
+                     // Reset sync token to perform full sync next time (or now)? 
+                     // Removing sync token performs full list.
+                     unset($params['syncToken']);
+                     $events = $service->events->listEvents($calendarId, $params);
+                } else {
+                    Log::error('Google Events List Failed: ' . $e->getMessage());
+                    return response()->json(['message' => 'Google API Error'], 500);
+                }
+            }
+
+            $items = $events->getItems();
+            $itemCount = count($items);
+            $totalItemsProcessed += $itemCount;
+
+            Log::info("Google Webhook: Processing page with " . $itemCount . " changed items");
+
+            // Process Items
+            foreach ($items as $event) {
+                $this->processEvent($event);
+            }
+
+            $pageToken = $events->getNextPageToken();
+            if ($pageToken) {
+                $params['pageToken'] = $pageToken;
+                Log::info("Google Webhook: Fetching next page of events");
             } else {
-                Log::error('Google Events List Failed: ' . $e->getMessage());
-                return response()->json(['message' => 'Google API Error'], 500);
+                $nextSyncToken = $events->getNextSyncToken();
+                break;
             }
         }
 
-        $nextSyncToken = $events->getNextSyncToken();
-        $items = $events->getItems();
-
-        Log::info("Google Webhook: Found " . count($items) . " changed items");
-
-        // Process Items
-        foreach ($items as $event) {
-            $this->processEvent($event);
-        }
+        Log::info("Google Webhook: Total items processed: " . $totalItemsProcessed);
 
         // Update Sync Token
-        $watchData['syncToken'] = $nextSyncToken;
-        $integration->update(['value' => Crypt::encryptString(json_encode($watchData))]);
-        Log::info("Google Webhook: Updated syncToken", ['nextSyncToken' => substr($nextSyncToken, 0, 10) . '...']);
+        if ($nextSyncToken) {
+            $watchData['syncToken'] = $nextSyncToken;
+            $integration->update(['value' => Crypt::encryptString(json_encode($watchData))]);
+            Log::info("Google Webhook: Updated syncToken", ['nextSyncToken' => substr($nextSyncToken, 0, 10) . '...']);
+        } else {
+            Log::warning("Google Webhook: No nextSyncToken received from Google");
+        }
 
         return response('OK', 200);
     }
