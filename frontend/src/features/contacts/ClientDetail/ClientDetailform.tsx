@@ -479,8 +479,10 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
         // Sync phone country states from the contact's stored country codes
         // so validateForm() uses the correct country for length validation
-        const mobileIso = (contact.phone_number_country_code || localStorage.getItem('country_code') || 'in').toLowerCase();
-        const workIso = (contact.home_phone_number_country_code || localStorage.getItem('country_code') || 'in').toLowerCase();
+        // Wait, contact.phone_number_country_code is a DIAL CODE (like "91"), not an ISO code (like "in").
+        // We shouldn't use it as an ISO code as that breaks react-phone-input-2 rendering and validation.
+        const mobileIso = (localStorage.getItem('country_code') || 'in').toLowerCase();
+        const workIso = (localStorage.getItem('country_code') || 'in').toLowerCase();
         setPhoneIsoMobile(mobileIso);
         setPhoneIsoWork(workIso);
         try {

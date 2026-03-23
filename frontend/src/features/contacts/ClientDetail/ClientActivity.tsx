@@ -93,6 +93,9 @@ export function identifyMeetingPlatform(url: string): any {
 
 const groupByDate = (activities: any) => {
   return activities.reduce((acc: any, activity: any) => {
+    if (!activity.title || activity.title.trim() === '') {
+      return acc;
+    }
     const date = activity.date_time;
     if (!acc[date]) {
       acc[date] = [];
