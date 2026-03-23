@@ -37,6 +37,7 @@ import { cn } from "@/lib/utils"
 import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor"
 import { useUpdateEmailTemplate, useEmailTemplateById, useEmailFolders } from "../../hooks/useEmailTemplates"
 import { useTranslation } from "react-i18next"
+import { getTemplateTags } from "@/api/sequenceApi"
 
 // ✅ Template Name validation regex
 const templateNameRegex = /^[A-Za-z0-9\s'-]+$/
@@ -54,79 +55,10 @@ interface EditTemplateDialogProps {
   templateId: number | null
 }
 
-const TEMPLATE_VARIABLES: Record<string, string> = {
-  contact_id: "{{Contact.id}}",
-  contact_name: "{{Contact Name}}",
-  email: "{{Email}}",
-  source: "{{Source}}",
-  tags: "{{Tags}}",
-  project_budget: "{{Project Budget}}",
-  job_title: "{{Job Title}}",
-  facebook_url: "{{Facebook Url}}",
-  instagram_url: "{{Instagram Url}}",
-  linkedin_url: "{{LinkedIn Url}}",
-  notes: "{{Notes}}",
-  task_assigned_to: "{{Task Assigned To}}",
-  task_due_date: "{{Task Due Date}}",
-  task_start_time: "{{Task Start Time}}",
-  task_description: "{{Task Description}}",
-  appointment_meeting_link: "{{Appointment Meeting Link}}",
-  appointment_title: "{{Appointment Title}}",
-  appointment_time: "{{Appointment Time}}",
-  appointment_description: "{{Appointment Description}}",
-  appointment_location: "{{Appointment Location}}",
-  company_name: "{{Company Name}}",
-  support_email: "{{Support Email}}",
-  year: "{{Year}}",
-  opportunity_name: "{{Opportunity Name}}",
-  opportunity_value: "{{Opportunity Value}}",
-  opportunity_stage: "{{Opportunity Stage}}",
-  opportunity_status: "{{Opportunity Status}}",
-  opportunity_source: "{{Opportunity Source}}",
-  opportunity_business_name: "{{Opportunity Business Name}}",
-  opportunity_pipeline: "{{Opportunity Pipeline}}",
-  task_status: "{{Task Status}}",
-  task_priority: "{{Task Priority}}"
-};
-
-
-const OPTIONS = [
-  { label: "Contact ID", value: "contact_id" },
-  { label: "Contact Name", value: "contact_name" },
-  { label: "Email", value: "email" },
-  { label: "Source", value: "source" },
-  { label: "Tags", value: "tags" },
-  { label: "Project Budget", value: "project_budget" },
-  { label: "Job Title", value: "job_title" },
-  { label: "Facebook Url", value: "facebook_url" },
-  { label: "Instagram Url", value: "instagram_url" },
-  { label: "LinkedIn Url", value: "linkedin_url" },
-  { label: "Notes", value: "notes" },
-  { label: "Task Assigned To", value: "task_assigned_to" },
-  { label: "Task Due Date", value: "task_due_date" },
-  { label: "Task Start Time", value: "task_start_time" },
-  { label: "Task Description", value: "task_description" },
-  { label: "Appointment Meeting Link", value: "appointment_meeting_link" },
-  { label: "Appointment Title", value: "appointment_title" },
-  { label: "Appointment Time", value: "appointment_time" },
-  { label: "Appointment Description", value: "appointment_description" },
-  { label: "Appointment Location", value: "appointment_location" },
-  { label: "Company Name", value: "company_name" },
-  { label: "Support Email", value: "support_email" },
-  { label: "Year", value: "year" },
-
- 
-  { label: "Opportunity Name", value: "opportunity_name" },
-  { label: "Opportunity Value", value: "opportunity_value" },
-  { label: "Opportunity Stage", value: "opportunity_stage" },
-  { label: "Opportunity Status", value: "opportunity_status" },
-  { label: "Opportunity Source", value: "opportunity_source" },
-  { label: "Opportunity Business Name", value: "opportunity_business_name" },
-  { label: "Opportunity Pipeline", value: "opportunity_pipeline" },
-
-  { label: "Task Status", value: "task_status" },
-  { label: "Task Priority", value: "task_priority" }
-];
+interface TemplateTags {
+  grouped: Record<string, string[]>;
+  flat: { label: string; value: string }[];
+}
 
 export default function EditTemplateDialog({
   open,
@@ -144,7 +76,24 @@ export default function EditTemplateDialog({
   const [htmlCode, setHtmlCode] = useState("")
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [openVariables, setOpenVariables] = useState(false)
+  const [templateTags, setTemplateTags] = useState<TemplateTags | null>(null)
+  const [loadingTags, setLoadingTags] = useState(false)
   const subjectRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        setLoadingTags(true)
+        const tags = await getTemplateTags()
+        setTemplateTags(tags)
+      } catch (err) {
+        console.error("❌ Failed to fetch template tags:", err)
+      } finally {
+        setLoadingTags(false)
+      }
+    }
+    fetchTags()
+  }, [])
 
   // ✅ Prefill data when fetched
   useEffect(() => {
@@ -314,41 +263,43 @@ export default function EditTemplateDialog({
                       className="w-[220px] p-0"
                     >
                       <Command>
-                        <CommandGroup heading="Basic Attributes">
+                        {/* Search input */}
+                        <div className="px-2 pt-2">
+                          <CommandInput placeholder="Search attributes..." />
+                        </div>
 
-                          <hr className="pb-2" />
-
-                          {/* Search input */}
-                          <div className="px-2 pb-2">
-                            <CommandInput placeholder="Search attributes..." />
-                          </div>
-
-                          {/* ✅ Scrollable list container */}
-                          <div
-                            className="max-h-56 overflow-y-auto custom-scroll"
-                            style={{ overscrollBehavior: "contain", pointerEvents: "auto" }}
-                            onWheel={(e) => e.stopPropagation()}
-                          >
-                            {OPTIONS.map((opt) => (
-                              <CommandItem
-                                key={opt.value}
-                                onSelect={() => {
-                                  const token = TEMPLATE_VARIABLES[opt.value];
-                                  if (token) {
-                                    handleFieldChange(
-                                      "subject",
-                                      subject ? subject + " " + token : token
-                                    );
-                                  }
-                                }}
-                                className="cursor-pointer"
-                              >
-                                <span>{opt.label}</span>
-                              </CommandItem>
-                            ))}
-                          </div>
-
-                        </CommandGroup>
+                        <div
+                          className="max-h-56 overflow-y-auto custom-scroll"
+                          style={{ overscrollBehavior: "contain", pointerEvents: "auto" }}
+                          onWheel={(e) => e.stopPropagation()}
+                        >
+                          {loadingTags ? (
+                            <div className="p-4 text-center text-sm text-gray-500">Loading...</div>
+                          ) : templateTags?.grouped ? (
+                            Object.entries(templateTags.grouped).map(([group, tags]) => (
+                              <CommandGroup key={group} heading={group}>
+                                {tags.map((tag: any) => (
+                                  <CommandItem
+                                    key={typeof tag === "string" ? tag : tag.value}
+                                    onSelect={() => {
+                                      const token = typeof tag === "string" ? tag : tag.value;
+                                      handleFieldChange(
+                                        "subject",
+                                        subject ? subject + " " + token : token
+                                      );
+                                      setOpenVariables(false);
+                                    }}
+                                    className="cursor-pointer"
+                                  >
+                                    <span>{typeof tag === "string" ? tag : tag.label}</span>
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            ))
+                          ) : (
+                            <div className="p-4 text-center text-sm text-gray-500">No attributes found</div>
+                          )}
+                        </div>
                       </Command>
                     </PopoverContent>
 

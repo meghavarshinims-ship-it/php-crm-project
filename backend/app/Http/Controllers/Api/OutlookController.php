@@ -140,7 +140,7 @@ class OutlookController extends Controller
             ->post("https://graph.microsoft.com/v1.0/subscriptions", [
                 'changeType'        => 'created',
                 //'notificationUrl'   => route('outlook.webhook'),
-                "notificationUrl"   => "https://api.archesconstructioncrm.com/api/outlook/webhook",
+                "notificationUrl"   => env('APP_URL') . "/api/outlook/webhook",
                 'resource'          => $resource,
                 'expirationDateTime' => now()->addDays(3)->toIso8601String(),
                 'clientState'       => $tenantIdentifier . '|' . $employeeId,

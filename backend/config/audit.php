@@ -87,7 +87,14 @@ return [
     |
     */
 
-    'exclude' => [],
+    'exclude' => [
+        'created_by', 'created_ip', 'created_at',
+        'updated_by', 'updated_ip', 'updated_at',
+        'deleted_by', 'deleted_ip', 'deleted_at',
+        'record_status', 'last_stage_changed_at',
+        'order', 'phone_number_country_code', 'home_phone_number_country_code',
+        'latitude', 'longitude', 'geo_status', 'agent_assign_date'
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -104,7 +111,7 @@ return [
     |
     */
 
-    'empty_values' => true,
+    'empty_values' => false,
     'allowed_empty_values' => [
         'retrieved',
     ],

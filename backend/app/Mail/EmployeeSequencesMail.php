@@ -5,6 +5,8 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use App\Enums\SequenceTemplateTags as Tags;
+
 
 class EmployeeSequencesMail extends Mailable
 {
@@ -51,50 +53,50 @@ class EmployeeSequencesMail extends Mailable
         $company  = $this->company ?? (object)[];
 
         $replacements = [
-            '{{Contact Name}}'              => $employee->employee_name ?? '',
-            '{{Contact.name}}'              => $employee->employee_name ?? '',
-            '{{Email}}'                     => $employee->email ?? '',
-            '{{Source}}'                    => $employee->source ?? '',
-            '{{Tag}}'                       => $employee->tag ?? '',
-            '{{Project Budget}}'            => $employee->project_budget ?? '',
-            '{{Job Title}}'                 => $employee->job_title ?? '',
-            '{{Facebook Url}}'              => $employee->facebook_url ?? '',
-            '{{Instagram Url}}'             => $employee->instagram_url ?? '',
-            '{{Linkedin Url}}'              => $employee->linkedin_url ?? '',
+            // 👤 Contact Info
+            Tags::CONTACT_NAME->value       => $employee->employee_name ?? '',
+            Tags::CONTACT_NAME_ALT->value   => $employee->employee_name ?? '',
+            Tags::EMAIL->value              => $employee->email ?? '',
+            Tags::SOURCE->value             => $employee->source ?? '',
+            Tags::TAG->value                => $employee->tag ?? '',
+            Tags::PROJECT_BUDGET->value     => $employee->project_budget ?? '',
+            Tags::JOB_TITLE->value          => $employee->job_title ?? '',
+            Tags::FACEBOOK_URL->value       => $employee->facebook_url ?? '',
+            Tags::INSTAGRAM_URL->value      => $employee->instagram_url ?? '',
+            Tags::LINKEDIN_URL->value       => $employee->linkedin_url ?? '',
 
             // 📝 Notes
-            '{{Notes}}'                      => $employee->note ?? '',
+            Tags::NOTES->value              => $employee->note ?? '',
 
             // ✅ Task
-            '{{Task Assigned To}}'          => $employee->Task_Assigned_to ?? '',
-            '{{Task Due Date}}'             => $employee->Task_due_date ?? '',
-            '{{Task Start Time}}'           => $employee->Task_start_time ?? '',
-            '{{Task Description}}'          => $employee->Task_description ?? '',
-            '{{Task Status}}'               => $employee->Task_status ?? '',
-            '{{Task Priority}}'             => $employee->Task_priority ?? '',
+            Tags::TASK_ASSIGNED_TO->value   => $employee->Task_Assigned_to ?? '',
+            Tags::TASK_DUE_DATE->value      => $employee->Task_due_date ?? '',
+            Tags::TASK_START_TIME->value    => $employee->Task_start_time ?? '',
+            Tags::TASK_DESCRIPTION->value   => $employee->Task_description ?? '',
+            Tags::TASK_STATUS->value        => $employee->Task_status ?? '',
+            Tags::TASK_PRIORITY->value      => $employee->Task_priority ?? '',
 
             // 📅 Appointment
-            '{{Appointment Meeting Link}}'  => $employee->Appointment_meeting_link ?? '',
-            '{{Appointment Title}}'         => $employee->Appointment_title ?? '',
-            '{{Appointment Time}}'          => $employee->time ?? '',
-            '{{Appointment Date}}'          => $employee->Appointment_date ?? '',
-            '{{Appointment Description}}'   => $employee->Appointment_description ?? '',
-            '{{Appointment Location}}'      => $employee->Appointment_location ?? '',
+            Tags::APPOINTMENT_MEETING_LINK->value   => $employee->Appointment_meeting_link ?? '',
+            Tags::APPOINTMENT_TITLE->value          => $employee->Appointment_title ?? '',
+            Tags::APPOINTMENT_TIME->value           => $employee->time ?? '',
+            Tags::APPOINTMENT_DATE->value           => $employee->Appointment_date ?? '',
+            Tags::APPOINTMENT_DESCRIPTION->value    => $employee->Appointment_description ?? '',
+            Tags::APPOINTMENT_LOCATION->value       => $employee->Appointment_location ?? '',
 
             // 🏢 Company Info
-            '{{Company Name}}'              => $company->company_name ?? '',
-            '{{Support Email}}'             => $company->email ?? '',
-            '{{Year}}'                      => $company->year ?? now()->year,
+            Tags::COMPANY_NAME->value       => $company->company_name ?? '',
+            Tags::SUPPORT_EMAIL->value      => $company->email ?? '',
+            Tags::YEAR->value               => $company->year ?? now()->year,
 
-            //Opportunity
-            '{{Opportunity Name}}'          => $employee->Opportunity_name ?? '',
-            '{{Opportunity Value}}'         => $employee->Opportunity_value ?? '',
-            '{{Opportunity Stage}}'         => $employee->Opportunity_stage ?? '',
-            '{{Opportunity Status}}'        => $employee->Opportunity_status ?? '',
-            '{{Opportunity Source}}'       => $employee->Opportunity_source ?? '',
-            '{{Opportunity Business Name}}'       => $employee->business_name ?? '',
-            '{{Opportunity Pipeline}}'       => $employee->Opportunity_pipleline ?? '',
-            '{{Opportunity Source}}'       => $employee->Opportunity_source ?? '',
+            // 💼 Opportunity
+            Tags::OPPORTUNITY_NAME->value           => $employee->Opportunity_name ?? '',
+            Tags::OPPORTUNITY_VALUE->value          => $employee->Opportunity_value ?? '',
+            Tags::OPPORTUNITY_STAGE->value          => $employee->Opportunity_stage ?? '',
+            Tags::OPPORTUNITY_STATUS->value         => $employee->Opportunity_status ?? '',
+            Tags::OPPORTUNITY_SOURCE->value         => $employee->Opportunity_source ?? '',
+            Tags::OPPORTUNITY_BUSINESS_NAME->value  => $employee->business_name ?? '',
+            Tags::OPPORTUNITY_PIPELINE->value       => $employee->Opportunity_pipleline ?? '',
         ];
 
         // Replace all placeholders in the HTML content

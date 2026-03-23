@@ -181,6 +181,20 @@ function getAuditTitle($audit)
                     return 'Secondary Contact updated';
                 case 'documents':
                     return 'Documents updated';
+                case 'owner_id':
+                case 'agent_id':
+                case 'assigned_to':
+                    $oldEmp = $rawOld ? App\Models\Tenant\Employee::find($rawOld) : null;
+                    $newEmp = $rawNew ? App\Models\Tenant\Employee::find($rawNew) : null;
+                    $oldName = $oldEmp ? trim($oldEmp->first_name . ' ' . $oldEmp->last_name) : $rawOld;
+                    $newName = $newEmp ? trim($newEmp->first_name . ' ' . $newEmp->last_name) : $rawNew;
+                    if (empty($oldName) && !empty($newName)) {
+                        return "Owner set to {$newName}";
+                    } elseif (!empty($oldName) && empty($newName)) {
+                        return "Owner cleared (was {$oldName})";
+                    } else {
+                        return "Owner changed from {$oldName} to {$newName}";
+                    }
                 default:
                            if ($field === 'is_favorite' && $classBaseName === class_basename(EmailLog::class)) {
                         $favoriteTrue = [1, '1', true, 'true'];
@@ -202,9 +216,23 @@ function getAuditTitle($audit)
                     if($classBaseName === class_basename(Contact::class) && $field === 'first_contact_date') {
                         return "Contact ".$audit->event;
                     }
-                    return \Illuminate\Support\Str::of($field)
-                        ->replace('_', ' ')
-                        ->title() . ' updated';
+                    
+                    $label = \Illuminate\Support\Str::of($field)->replace('_', ' ')->title();
+                    
+                    if ((is_scalar($rawOld) || is_null($rawOld)) && (is_scalar($rawNew) || is_null($rawNew))) {
+                        $oldStr = trim((string)$rawOld);
+                        $newStr = trim((string)$rawNew);
+                        
+                        if ($oldStr === '' && $newStr !== '') {
+                            return "{$label} set to {$newStr}";
+                        } elseif ($oldStr !== '' && $newStr === '') {
+                            return "{$label} cleared (was {$oldStr})";
+                        } elseif ($oldStr !== '' && $newStr !== '' && $oldStr !== $newStr) {
+                            return "{$label} changed from {$oldStr} to {$newStr}";
+                        }
+                    }
+
+                    return $label . ' updated';
             }
         }
     }
@@ -408,6 +436,8 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     $label = 'Opportunity Stage';
                 } elseif ($field === 'source_id' || $field === 'opportunity_source') {
                     $label = 'Opportunity Source';
+                } elseif ($field === 'owner_id' || $field === 'agent_id' || $field === 'assigned_to') {
+                    $label = 'Owner';
                 } else {
                     $label = Str::of($field)->snake()->replace('_', ' ')->title();
                 }
@@ -454,7 +484,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     $changes = $formatChanges($oldValues, $newValues);
                     return !empty($changes)
                         ? "Contact was updated: " . implode(', ', $changes)
-                        : "Contact was updated";
+                        : "";
                 }
                 if ($audit->event === "deleted") {
                     return "Contact was deleted";
@@ -480,7 +510,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     }
                     return !empty($changes)
                         ? "Contact " . $contactName . " was updated: " . implode(', ', $changes)
-                        : "Contact " . $contactName . " was updated";
+                        : "";
                 }
                 if ($audit->event === "deleted") {
                     $oldName = ucwords(($oldValues['full_name'] ?? ($oldValues['first_name'] ?? 'Unknown')));
@@ -517,7 +547,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 $changes = $formatChanges($oldValues, $newValues);
                 return !empty($changes)
                     ? "Opportunity {$oppName} was updated: " . implode(', ', $changes)
-                    : "Opportunity {$oppName} was updated";
+                    : "";
             }
             
             if ($audit->event === "deleted") {
@@ -719,6 +749,12 @@ function mapFieldValue($field, $value, $lookups)
             return collect($value)->map(fn($id) => $lookups['cities'][$id] ?? $id)->implode(', ');
         case 'followers':
             return collect($value)->map(fn($id) => $lookups['employees'][$id] ?? $id)->implode(', ');
+        case 'owner_id':
+        case 'agent_id':
+        case 'assigned_to':
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['employees'][$id] ?? $lookups['employees'][(int)$id] ?? $id;
+            })->implode(', ');
         case 'opportunity_stage_id':
             return collect($value)->map(function ($id) use ($lookups) {
                 return $lookups['stages'][$id] ?? $lookups['stages'][(int)$id] ?? $id;

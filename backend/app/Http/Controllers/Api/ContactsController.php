@@ -39,7 +39,7 @@ class ContactsController extends Controller
      */
     public function index(Request $request)
     {
-        
+
         $user = $request->user();
         $data = $request->all();
         $data['view'] = 'list';
@@ -257,10 +257,10 @@ class ContactsController extends Controller
                 "priority" => $contact->priority,
                 "profile" => $contact->profile,
                 // Convert timestamps to user/company timezone with optional translation
-                "created_at" => $contact->created_at 
+                "created_at" => $contact->created_at
                     ? convertTimestampForApi($contact->created_at, $translate, $lang)
                     : null,
-                "last_contacted_at" => $contact->last_contacted_at 
+                "last_contacted_at" => $contact->last_contacted_at
                     ? convertTimestampForApi($contact->last_contacted_at, $translate, $lang)
                     : null,
                 "agent" => $contact->agent ? [
@@ -395,29 +395,37 @@ class ContactsController extends Controller
      */
     public function update(ContactRequest $request, Contact $contact)
     {
+        // 1️⃣ Capture existing tag IDs BEFORE update (to detect new additions)
+        $oldTagIds = $contact->tags()->pluck('tags.id')->toArray();
 
-        if ($request->dnd_mail == 1) {
-            if ($contact->dnd_mail == 0) {
-                try {
-                    $this->emailSequenceService->triggerWelcomeEmails('Contact DND Mail', 'Contact', $contact->id);
-                } catch (\Exception $e) {
-                    // Log the exception or handle it as needed
-
-                }
+        // 2️⃣ Trigger DND Mail if DND just switched ON
+        if ($request->dnd_mail == 1 && $contact->dnd_mail == 0) {
+            try {
+                $this->emailSequenceService->triggerWelcomeEmails('Contact DND Mail', 'Contact', $contact->id);
+            } catch (\Exception $e) {
             }
         }
+
+        // 3️⃣ Perform the update
         $contact = $contact->updateFromRequest($request);
-
-
-
         $contact = new ContactResource($contact);
+
+        // 4️⃣ Trigger Contact Updated sequence
         try {
             $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
         } catch (\Exception $e) {
-            // Log the exception or handle it as needed
-
         }
 
+        // 5️⃣ Only fire 'Add Contact Tag' for tags that are GENUINELY NEW
+        $newTagIds = is_array($request->tags) ? $request->tags : [];
+        $addedTags = array_diff($newTagIds, $oldTagIds);
+
+        if (!empty($addedTags)) {
+            try {
+                $this->emailSequenceService->triggerWelcomeEmails('Add Contact Tag', 'Contact', $contact->id);
+            } catch (\Exception $e) {
+            }
+        }
 
         return apiResponse(200, "Contact updated successfully", $contact);
     }

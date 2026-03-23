@@ -30,12 +30,13 @@ import userPlaceholder from '@/assets/user.png';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { getCitiesByState, getCountries, getStatesByCountry } from '../api/resellerApi'
-import { useEmployeeFormValidator } from '@/features/employees/add/validators'
+import { useResellerPhoneValidator } from './validators'
 import { getUserLocation } from '@/api/Employee'
 import { useRef } from 'react'
-import { PhoneInputField } from '@/features/contacts/ClientDetail/form-fields/ContactFormFields'
+import { PhoneInputFieldRHF } from '@/components/phone/PhoneInputFieldRHF'
 import 'react-phone-input-2/lib/style.css'
 import { PhoneCountrySyncProvider } from '@/components/phone/PhoneCountrySync'
+import { parsePhoneNumberFromString, getCountries as getLibCountries, getCountryCallingCode } from 'libphonenumber-js';
 import {
 
   Tooltip,
@@ -104,10 +105,10 @@ export const createResellerSchema = (t: TFunction, isEdit: boolean) =>
         .transform((val) => val.replace(/\D/g, ''))
         .refine((val) => phoneRegex.test(val), {
           message: t("reseller.form.validation.phone_digits", { defaultValue: "Phone number must contain only digits" }),
-        })
-        .refine((val) => val.length >= 7 && val.length <= 15, {
-          message: t("reseller.form.validation.phone_length", { defaultValue: "Phone number must be between 7 and 15 digits" }),
         }),
+      // .refine((val) => val.length >= 7 && val.length <= 15, {
+      //   message: t("reseller.form.validation.phone_length", { defaultValue: "Phone number must be between 7 and 15 digits" }),
+      // }),
       email: z
         .string()
         .nonempty(t("reseller.form.validation.email_required", { defaultValue: "Email is required" }))
@@ -131,10 +132,10 @@ export const createResellerSchema = (t: TFunction, isEdit: boolean) =>
         .transform((val) => val.replace(/\D/g, ''))
         .refine((val) => phoneRegex.test(val), {
           message: t("reseller.form.validation.business_phone_digits", { defaultValue: "Business phone must contain only digits" }),
-        })
-        .refine((val) => val.length >= 7 && val.length <= 15, {
-          message: t("reseller.form.validation.business_phone_length", { defaultValue: "Business phone must be between 7 and 15 digits" }),
         }),
+      // .refine((val) => val.length >= 7 && val.length <= 15, {
+      //   message: t("reseller.form.validation.business_phone_length", { defaultValue: "Business phone must be between 7 and 15 digits" }),
+      // }),
       address: z
         .string()
         .nonempty(t("reseller.form.validation.address_required", { defaultValue: "Address is required" }))
@@ -311,22 +312,22 @@ const AddResellerForm: React.FC = () => {
   const lastCountryMobile = useRef<string | null>(null)
   const lastCountryWork = useRef<string | null>(null)
 
-  const { errors: validatorErrors, validateForm, handleChange, clearError } = useEmployeeFormValidator(
-    form ? form.getValues() : {},
-    (data: Record<string, string>) => {
-      Object.keys(data).forEach((key) => {
-        form.setValue(key as keyof ResellerFormValues, data[key]);
-      });
-    },
-    undefined,
-    phoneCountryCodeMobile,
-    phoneCountryCodeWork,
-    phoneIsoMobile,
-    phoneIsoWork
+  const [formDataVal, setFormDataVal] = useState<any>({
+    phone_number: '',
+    business_phone: '',
+  })
+
+  const { errors: validatorErrors, validateAll: validatePhoneForm, handleChange, clearError } = useResellerPhoneValidator(
+    formDataVal, setFormDataVal, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork
   )
+
+  const { data: resellerData, isLoading: isFetching } = useReseller(resellerId || 0)
 
   useEffect(() => {
     const detectUserCountry = async () => {
+      if (resellerId) {
+        if (isFetching || resellerData?.phone_number || resellerData?.business_phone) return;
+      }
       try {
         const data = await getUserLocation()
         if (data?.country) {
@@ -344,14 +345,12 @@ const AddResellerForm: React.FC = () => {
       }
     }
     detectUserCountry()
-  }, [])
+  }, [resellerId, resellerData, isFetching])
   const createMutation = useCreateReseller()
   const updateMutation = useUpdateReseller()
   const [countries, setCountries] = useState<{ label: string; value: string }[]>([])
   const [states, setStates] = useState<{ label: string; value: string }[]>([])
   const [cities, setCities] = useState<{ label: string; value: string }[]>([])
-
-  const { data: resellerData, isLoading: isFetching } = useReseller(resellerId || 0)
 
   const [initialStateId, setInitialStateId] = useState<string | null>(null)
   const [initialCityId, setInitialCityId] = useState<string | null>(null)
@@ -397,6 +396,42 @@ const AddResellerForm: React.FC = () => {
           setCities(citiesData.map((c: any) => ({ label: c.label, value: String(c.value) })))
         }
 
+        const handlePhonePrefill = (phoneNo: string, setIso: (v: string) => void, setCode: (v: string) => void) => {
+          if (!phoneNo) return;
+          try {
+            const phoneWithPlus = phoneNo.startsWith('+') ? phoneNo : `+${phoneNo}`;
+            const parsed = parsePhoneNumberFromString(phoneWithPlus);
+            if (parsed?.country) {
+              setIso(parsed.country.toLowerCase());
+              let code: string = parsed.countryCallingCode;
+              // If NANP (code 1) and not US/CA, use the area code as part of the dial code for consistency with react-phone-input-2
+              if (code === '1' && !['US', 'CA'].includes(parsed.country.toUpperCase()) && parsed.nationalNumber.length >= 3) {
+                code = '1' + parsed.nationalNumber.substring(0, 3);
+              }
+              setCode(code as any);
+              return;
+            }
+          } catch (e) {
+            const countriesList = getLibCountries();
+            const cleanVal = phoneNo.replace(/\D/g, "");
+            for (const country of countriesList) {
+              const callingCode = getCountryCallingCode(country);
+              if (cleanVal === callingCode) {
+                setIso(country.toLowerCase());
+                setCode(callingCode);
+                return;
+              }
+            }
+          }
+        };
+
+        if (resellerData.phone_number) {
+          handlePhonePrefill(resellerData.phone_number.toString(), setPhoneIsoMobile, setPhoneCountryCodeMobile);
+        }
+        if (resellerData.business_phone) {
+          handlePhonePrefill(resellerData.business_phone.toString(), setPhoneIsoWork, setPhoneCountryCodeWork);
+        }
+
         form.reset({
           name: resellerData.name || '',
           contact_person: resellerData.contact_person || '',
@@ -412,6 +447,11 @@ const AddResellerForm: React.FC = () => {
           country_id: resellerData.country_id?.toString() ?? '',
           state_id: '',
           city_id: '',
+        })
+
+        setFormDataVal({
+          phone_number: resellerData.phone_number || '',
+          business_phone: resellerData.business_phone || '',
         })
 
         setInitialStateId(resellerData.state_id?.toString() ?? null)
@@ -492,8 +532,8 @@ const AddResellerForm: React.FC = () => {
   }, [cities, initialCityId, form])
 
   const onSubmit = async (data: ResellerFormValues) => {
-    if (!validateForm()) {
-      toast.error('Please fix the errors in the form.')
+    if (!validatePhoneForm()) {
+      toast.error(t('calendar.errors.required_all_fields'), { duration: 3000 })
       return
     }
     const formData = new FormData()
@@ -589,812 +629,776 @@ const AddResellerForm: React.FC = () => {
                   onSubmit={form.handleSubmit(onSubmit)}
                   className=''
                 >
-                <div className='grid grid-cols-12 gap-6 pb-5'>
-                  <input
-                    type="text"
-                    name="fake-username"
-                    autoComplete="username"
-                    className="hidden"
-                    tabIndex={-1}
-                  />
-                  <input
-                    type="password"
-                    name="fake-password"
-                    autoComplete="new-password"
-                    className="hidden"
-                    tabIndex={-1}
-                  />
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name="reseller_logo"
-                      render={({ field }) => {
-                        const [filePreview, setFilePreview] = React.useState<string | null>(null);
-                        const isFile = field.value instanceof File;
+                  <div className='grid grid-cols-12 gap-6 pb-5'>
+                    <input
+                      type="text"
+                      name="fake-username"
+                      autoComplete="username"
+                      className="hidden"
+                      tabIndex={-1}
+                    />
+                    <input
+                      type="password"
+                      name="fake-password"
+                      autoComplete="new-password"
+                      className="hidden"
+                      tabIndex={-1}
+                    />
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name="reseller_logo"
+                        render={({ field }) => {
+                          const [filePreview, setFilePreview] = React.useState<string | null>(null);
+                          const isFile = field.value instanceof File;
 
-                        // Generate preview for uploaded file and cleanup object URL
-                        React.useEffect(() => {
-                          if (isFile) {
-                            const url = URL.createObjectURL(field.value);
-                            setFilePreview(url);
+                          // Generate preview for uploaded file and cleanup object URL
+                          React.useEffect(() => {
+                            if (isFile) {
+                              const url = URL.createObjectURL(field.value);
+                              setFilePreview(url);
 
-                            return () => URL.revokeObjectURL(url); // cleanup
-                          } else {
-                            setFilePreview(null);
-                          }
-                        }, [field.value, isFile]);
+                              return () => URL.revokeObjectURL(url); // cleanup
+                            } else {
+                              setFilePreview(null);
+                            }
+                          }, [field.value, isFile]);
 
-                        // Final image source: uploaded file > existing URL > placeholder
-                        const imageSrc = filePreview || field.value || userPlaceholder;
+                          // Final image source: uploaded file > existing URL > placeholder
+                          const imageSrc = filePreview || field.value || userPlaceholder;
 
-                        return (
-                          <div>
-                            <FormItem className="flex items-center gap-4">
-                              {/* Image Preview */}
-                              <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
-                                <img
-                                  src={imageSrc}
-                                  alt={t("reseller.form.logo_alt", { defaultValue: "Reseller Logo" })}
-                                  className="object-cover w-full h-full"
-                                />
-                              </div>
-
-                              <div className="flex flex-col w-full">
-                                <FormLabel className="text-sm font-medium text-gray-800">
-                                  {t("reseller.form.logo_label", { defaultValue: "Reseller Logo" })}
-                                </FormLabel>
-
-                                {/* Upload + Remove */}
-                                <div className="flex items-center gap-2 mt-1 w-full">
-                                  {/* Upload Button */}
-                                  <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
-                                    <Upload className="h-4 w-4" />
-                                    {t("common.upload", { defaultValue: "Upload" })}
-                                    <input
-                                      type="file"
-                                      accept="image/*"
-                                      onChange={(e) => field.onChange(e.target.files?.[0])}
-                                      className="hidden"
-                                    />
-                                  </label>
-
-                                  {/* Remove Button */}
-                                  {field.value && (
-                                    <TooltipProvider>
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <button
-                                            type="button"
-                                            onClick={() => field.onChange(null)}
-                                            className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
-                                          >
-                                            <Trash2 className="h-4 w-4" />
-                                          </button>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                          <p>Remove</p>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                    </TooltipProvider>
-                                  )}
+                          return (
+                            <div>
+                              <FormItem className="flex items-center gap-4">
+                                {/* Image Preview */}
+                                <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
+                                  <img
+                                    src={imageSrc}
+                                    alt={t("reseller.form.logo_alt", { defaultValue: "Reseller Logo" })}
+                                    className="object-cover w-full h-full"
+                                  />
                                 </div>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  {t("reseller.form.logo_help", { defaultValue: "We support PNG, JPG, GIF under 2MB." })}
-                                </p>
-                              </div>
-                            </FormItem>
-                            <FormMessage />
-                          </div>
-                        );
-                      }}
-                    />
-                  </div>
 
+                                <div className="flex flex-col w-full">
+                                  <FormLabel className="text-sm font-medium text-gray-800">
+                                    {t("reseller.form.logo_label", { defaultValue: "Reseller Logo" })}
+                                  </FormLabel>
 
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name="favicon"
-                      render={({ field }) => {
-                        const [filePreview, setFilePreview] = React.useState<string | null>(null);
-                        const isFile = field.value instanceof File;
+                                  {/* Upload + Remove */}
+                                  <div className="flex items-center gap-2 mt-1 w-full">
+                                    {/* Upload Button */}
+                                    <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
+                                      <Upload className="h-4 w-4" />
+                                      {t("common.upload", { defaultValue: "Upload" })}
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => field.onChange(e.target.files?.[0])}
+                                        className="hidden"
+                                      />
+                                    </label>
 
-                        // Generate preview for uploaded file and cleanup object URL
-                        React.useEffect(() => {
-                          if (isFile) {
-                            const url = URL.createObjectURL(field.value);
-                            setFilePreview(url);
-
-                            return () => URL.revokeObjectURL(url); // cleanup
-                          } else {
-                            setFilePreview(null);
-                          }
-                        }, [field.value, isFile]);
-
-                        // Final image source: uploaded file > existing URL > placeholder
-                        const imageSrc = filePreview || field.value || userPlaceholder;
-
-                        return (
-                          <div>
-                            <FormItem className="flex items-center gap-4">
-                              {/* Image Preview */}
-                              <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
-                                <img
-                                  src={imageSrc}
-                                  alt={t("reseller.form.favicon_alt", { defaultValue: "Reseller Favicon" })}
-                                  className="object-cover w-full h-full"
-                                />
-                              </div>
-
-                              <div className="flex flex-col w-full">
-                                <FormLabel className="text-sm font-medium text-gray-800">
-                                  {t("reseller.form.favicon_label", { defaultValue: "Reseller Favicon" })}
-                                </FormLabel>
-
-                                {/* Upload + Remove */}
-                                <div className="flex items-center gap-2 mt-1 w-full">
-                                  {/* Upload Button */}
-                                  <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
-                                    <Upload className="h-4 w-4" />
-                                    {t("common.upload", { defaultValue: "Upload" })}
-                                    <input
-                                      type="file"
-                                      accept="image/*"
-                                      onChange={(e) => field.onChange(e.target.files?.[0])}
-                                      className="hidden"
-                                    />
-                                  </label>
-
-                                  {/* Remove Button */}
-                                  {field.value && (
-                                    <TooltipProvider>
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <button
-                                            type="button"
-                                            onClick={() => field.onChange(null)}
-                                            className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
-                                          >
-                                            <Trash2 className="h-4 w-4" />
-                                          </button>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                          <p>Remove</p>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                    </TooltipProvider>
-                                  )}
+                                    {/* Remove Button */}
+                                    {field.value && (
+                                      <TooltipProvider>
+                                        <Tooltip>
+                                          <TooltipTrigger asChild>
+                                            <button
+                                              type="button"
+                                              onClick={() => field.onChange(null)}
+                                              className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                                            >
+                                              <Trash2 className="h-4 w-4" />
+                                            </button>
+                                          </TooltipTrigger>
+                                          <TooltipContent>
+                                            <p>Remove</p>
+                                          </TooltipContent>
+                                        </Tooltip>
+                                      </TooltipProvider>
+                                    )}
+                                  </div>
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    {t("reseller.form.logo_help", { defaultValue: "We support PNG, JPG, GIF under 2MB." })}
+                                  </p>
                                 </div>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  {t("reseller.form.favicon_help", { defaultValue: "We support PNG, JPG under 512KB." })}
-                                </p>
-                              </div>
+                              </FormItem>
+                              <FormMessage />
+                            </div>
+                          );
+                        }}
+                      />
+                    </div>
+
+
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name="favicon"
+                        render={({ field }) => {
+                          const [filePreview, setFilePreview] = React.useState<string | null>(null);
+                          const isFile = field.value instanceof File;
+
+                          // Generate preview for uploaded file and cleanup object URL
+                          React.useEffect(() => {
+                            if (isFile) {
+                              const url = URL.createObjectURL(field.value);
+                              setFilePreview(url);
+
+                              return () => URL.revokeObjectURL(url); // cleanup
+                            } else {
+                              setFilePreview(null);
+                            }
+                          }, [field.value, isFile]);
+
+                          // Final image source: uploaded file > existing URL > placeholder
+                          const imageSrc = filePreview || field.value || userPlaceholder;
+
+                          return (
+                            <div>
+                              <FormItem className="flex items-center gap-4">
+                                {/* Image Preview */}
+                                <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
+                                  <img
+                                    src={imageSrc}
+                                    alt={t("reseller.form.favicon_alt", { defaultValue: "Reseller Favicon" })}
+                                    className="object-cover w-full h-full"
+                                  />
+                                </div>
+
+                                <div className="flex flex-col w-full">
+                                  <FormLabel className="text-sm font-medium text-gray-800">
+                                    {t("reseller.form.favicon_label", { defaultValue: "Reseller Favicon" })}
+                                  </FormLabel>
+
+                                  {/* Upload + Remove */}
+                                  <div className="flex items-center gap-2 mt-1 w-full">
+                                    {/* Upload Button */}
+                                    <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
+                                      <Upload className="h-4 w-4" />
+                                      {t("common.upload", { defaultValue: "Upload" })}
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => field.onChange(e.target.files?.[0])}
+                                        className="hidden"
+                                      />
+                                    </label>
+
+                                    {/* Remove Button */}
+                                    {field.value && (
+                                      <TooltipProvider>
+                                        <Tooltip>
+                                          <TooltipTrigger asChild>
+                                            <button
+                                              type="button"
+                                              onClick={() => field.onChange(null)}
+                                              className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                                            >
+                                              <Trash2 className="h-4 w-4" />
+                                            </button>
+                                          </TooltipTrigger>
+                                          <TooltipContent>
+                                            <p>Remove</p>
+                                          </TooltipContent>
+                                        </Tooltip>
+                                      </TooltipProvider>
+                                    )}
+                                  </div>
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    {t("reseller.form.favicon_help", { defaultValue: "We support PNG, JPG under 512KB." })}
+                                  </p>
+                                </div>
+                              </FormItem>
+                              <FormMessage />
+                            </div>
+                          );
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div className='grid grid-cols-12 gap-6 pb-5'>
+                    {/* Reseller Name */}
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name='name'
+                        render={({ field }) => {
+
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.name.label", { defaultValue: "Reseller Name" })} <span className='text-red-500'>*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder={t("reseller.form.fields.name.placeholder", { defaultValue: "Enter Reseller Name" })}
+                                  {...field}
+                                  onKeyDown={allowLettersOnly(field.value)}
+                                />
+                              </FormControl>
+                              <FormMessage />
                             </FormItem>
-                            <FormMessage />
-                          </div>
-                        );
-                      }}
-                    />
-                  </div>
-                </div>
-                <div className='grid grid-cols-12 gap-6 pb-5'>
-                  {/* Reseller Name */}
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name='name'
-                      render={({ field }) => {
+                          )
+                        }}
+                      />
+                    </div>
 
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.name.label", { defaultValue: "Reseller Name" })} <span className='text-red-500'>*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder={t("reseller.form.fields.name.placeholder", { defaultValue: "Enter Reseller Name" })}
-                                {...field}
-                                onKeyDown={allowLettersOnly(field.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  </div>
+                    {/* Contact Person */}
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name='contact_person'
+                        render={({ field }) => {
 
-                  {/* Contact Person */}
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name='contact_person'
-                      render={({ field }) => {
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.contact_person.label", { defaultValue: "Contact Person" })} <span className='text-red-500'>*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder={t("reseller.form.fields.contact_person.placeholder", { defaultValue: "Enter Contact Person" })}
+                                  {...field}
+                                  onKeyDown={allowLettersOnly(field.value)}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    </div>
 
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.contact_person.label", { defaultValue: "Contact Person" })} <span className='text-red-500'>*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder={t("reseller.form.fields.contact_person.placeholder", { defaultValue: "Enter Contact Person" })}
-                                {...field}
-                                onKeyDown={allowLettersOnly(field.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  </div>
+                    {/* Phone Number */}
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4 mt-0.5'>
+                      <PhoneInputFieldRHF
+                        name="phone_number"
+                        label={t("reseller.form.fields.phone.label", { defaultValue: "Phone Number" })}
+                        placeholder={t("reseller.form.fields.phone.placeholder", { defaultValue: "Enter Contact Number" })}
+                        required={true}
+                        defaultCountry={phoneIsoMobile}
+                        validatorError={validatorErrors.phone_number}
+                        lastCountry={lastCountryMobile.current}
+                        setLastCountry={(iso) => { lastCountryMobile.current = iso; }}
+                        clearError={clearError}
+                        validatorKey="phone_number"
+                        onCountryCodeChange={setPhoneCountryCodeMobile}
+                        onIsoChange={setPhoneIsoMobile}
+                        onChangeOverride={(newPhone) => {
+                          setFormDataVal((prev: any) => ({ ...prev, phone_number: newPhone }));
+                          handleChange("phone_number", newPhone, t("reseller.form.fields.phone.label", { defaultValue: "Phone Number" }));
+                        }}
+                        onBlurOverride={(val) => {
+                          handleChange("phone_number", val, t("reseller.form.fields.phone.label", { defaultValue: "Phone Number" }));
+                        }}
+                      />
+                    </div>
 
-                  {/* Phone Number */}
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name='phone_number'
-                      render={({ field }) => {
+                    {/* Email */}
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name='email'
+                        render={({ field }) => {
 
-                        return (
-                          <FormItem>
-                            <FormControl>
-                              <PhoneInputField
-                                {...(field as any)}
-                                control={form.control as any}
-                                label={
-                                  <span className="gap-1">
-                                    {t("reseller.form.fields.phone.label", { defaultValue: "Phone Number" })}{' '}
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.email.label", { defaultValue: "Email" })} <span className='text-red-500'>*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  type='email'
+                                  placeholder={t("reseller.form.fields.email.placeholder", { defaultValue: "Enter Email Address" })}
+                                  {...field}
+                                  name="company_email"
+                                  autoComplete="off"
+                                  inputMode="email"
+                                  disabled={!!resellerId}
+                                  className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
+                                  //onKeyDown={preventLeadingSpace(field.value)}  
+                                  onKeyDown={allowEmailCharacters(field.value)}
+                                  onBlur={(e) => {
+                                    field.onChange(e.target.value.trim().toLowerCase());
+                                  }}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    </div>
+                    {/* Password Fields */}
+                    {!resellerId && (
+                      <>
+                        <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                          <FormField
+                            control={form.control}
+                            name='password'
+                            render={({ field }) => {
+
+                              const [showPassword, setShowPassword] =
+                                React.useState(false)
+                              return (
+                                <FormItem>
+                                  <FormLabel className="gap-1">
+                                    {t("reseller.form.fields.password.label", { defaultValue: "Password" })} <span className='text-red-500'>*</span>
+                                  </FormLabel>
+                                  <FormControl>
+                                    <div className='relative'>
+                                      <Input
+                                        type={showPassword ? 'text' : 'password'}
+                                        placeholder={t("reseller.form.fields.password.placeholder", { defaultValue: "Enter Password" })}
+                                        {...field}
+                                        onKeyDown={preventLeadingSpace(field.value)}
+                                        className="pr-10"
+                                        name="company_password"
+                                        autoComplete="new-password"
+                                      />
+                                      <button
+                                        type='button'
+                                        onClick={() =>
+                                          setShowPassword((prev) => !prev)
+                                        }
+                                        className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
+                                      >
+                                        {showPassword ? (
+                                          <Eye className='h-5 w-5' />
+                                        ) : (
+                                          <EyeOff className='h-5 w-5' />
+                                        )}
+                                      </button>
+                                    </div>
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )
+                            }}
+                          />
+                        </div>
+
+                        <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                          <FormField
+                            control={form.control}
+                            name='confirmPassword'
+                            render={({ field }) => {
+
+                              const [showConfirmPassword, setShowConfirmPassword] =
+                                React.useState(false)
+                              return (
+                                <FormItem>
+                                  <FormLabel className="gap-1">
+                                    {t("reseller.form.fields.confirm_password.label", { defaultValue: "Confirm Password" })}{' '}
                                     <span className='text-red-500'>*</span>
-                                  </span>
-                                }
-                                placeholder={t("reseller.form.fields.phone.placeholder", { defaultValue: "Enter Contact Number" })}
-                                validatorError={validatorErrors.phone_number}
-                                validatorKey="phone_number"
-                                clearError={clearError}
-                                onChangeOverride={(val) => {
-                                  field.onChange(val);
-                                  // handleChange('phone_number', val);
-                                }}
-                                onBlurOverride={(val) => {
-                                  handleChange('phone_number', val, t("reseller.form.fields.phone.label", { defaultValue: "Phone Number" }))
-                                }}
-                                onIsoChange={(iso) => setPhoneIsoMobile(iso)}
-                                onCountryCodeChange={(code) => setPhoneCountryCodeMobile(code)}
-                                lastCountry={lastCountryMobile.current}
-                                setLastCountry={(iso: string) => lastCountryMobile.current = iso}
-                                defaultCountry={phoneIsoMobile}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )
-                      }}
-                    />
+                                  </FormLabel>
+                                  <FormControl>
+                                    <div className='relative'>
+                                      <Input
+                                        type={
+                                          showConfirmPassword ? 'text' : 'password'
+                                        }
+                                        placeholder={t("reseller.form.fields.confirm_password.placeholder", { defaultValue: "Confirm Password" })}
+                                        {...field}
+                                        onKeyDown={preventLeadingSpace(field.value)}
+                                        className="pr-10"
+                                        name="company_confirm_password"
+                                        autoComplete="new-password"
+                                      />
+                                      <button
+                                        type='button'
+                                        onClick={() =>
+                                          setShowConfirmPassword((prev) => !prev)
+                                        }
+                                        className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
+                                      >
+                                        {showConfirmPassword ? (
+                                          <Eye className='h-5 w-5' />
+                                        ) : (
+                                          <EyeOff className='h-5 w-5' />
+                                        )}
+                                      </button>
+                                    </div>
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )
+                            }}
+                          />
+                        </div>
+                      </>
+                    )}
                   </div>
 
-                  {/* Email */}
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name='email'
-                      render={({ field }) => {
+                  <div className='col-span-12 pb-5'>
+                    <h3 className='font-bold mb-3'>
+                      {t("reseller.form.sections.business_details", { defaultValue: "Business Details" })}
+                    </h3>
+                    <Separator />
 
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.email.label", { defaultValue: "Email" })} <span className='text-red-500'>*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                type='email'
-                                placeholder={t("reseller.form.fields.email.placeholder", { defaultValue: "Enter Email Address" })}
-                                {...field}
-                                name="company_email"
-                                autoComplete="off"
-                                inputMode="email"
-                                disabled={!!resellerId}
-                                className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
-                                //onKeyDown={preventLeadingSpace(field.value)}  
-                                onKeyDown={allowEmailCharacters(field.value)}
-                                onBlur={(e) => {
-                                  field.onChange(e.target.value.trim().toLowerCase());
-                                }}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )
-                      }}
-                    />
                   </div>
-                  {/* Password Fields */}
-                  {!resellerId && (
-                    <>
-                      <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                        <FormField
-                          control={form.control}
-                          name='password'
-                          render={({ field }) => {
+                  <div className='grid grid-cols-12 gap-6'>
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name='business_name'
+                        render={({ field }) => {
 
-                            const [showPassword, setShowPassword] =
-                              React.useState(false)
-                            return (
-                              <FormItem>
-                                <FormLabel className="gap-1">
-                                  {t("reseller.form.fields.password.label", { defaultValue: "Password" })} <span className='text-red-500'>*</span>
-                                </FormLabel>
-                                <FormControl>
-                                  <div className='relative'>
-                                    <Input
-                                      type={showPassword ? 'text' : 'password'}
-                                      placeholder={t("reseller.form.fields.password.placeholder", { defaultValue: "Enter Password" })}
-                                      {...field}
-                                      onKeyDown={preventLeadingSpace(field.value)}
-                                      className="pr-10"
-                                      name="company_password"
-                                      autoComplete="new-password"
-                                    />
-                                    <button
-                                      type='button'
-                                      onClick={() =>
-                                        setShowPassword((prev) => !prev)
-                                      }
-                                      className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
-                                    >
-                                      {showPassword ? (
-                                        <Eye className='h-5 w-5' />
-                                      ) : (
-                                        <EyeOff className='h-5 w-5' />
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.business_name.label", { defaultValue: "Business Name" })} <span className='text-red-500'>*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder={t("reseller.form.fields.business_name.placeholder", { defaultValue: "Enter Business Name" })}
+                                  {...field}
+                                  onKeyDown={allowLettersOnly(field.value)}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    </div>
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name='business_niche'
+                        render={({ field }) => {
+
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.business_niche.label", { defaultValue: "Business Niche" })} <span className='text-red-500'>*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder={t("reseller.form.fields.business_niche.placeholder", { defaultValue: "Enter Business Niche" })}
+                                  {...field}
+                                  onKeyDown={allowLettersOnly(field.value)}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    </div>
+                    {/* Business Phone */}
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4 mt-0.5'>
+                      <PhoneInputFieldRHF
+                        name="business_phone"
+                        label={t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" })}
+                        placeholder={t("reseller.form.fields.business_phone.placeholder", { defaultValue: "Enter Business Phone" })}
+                        required={true}
+                        defaultCountry={phoneIsoWork}
+                        validatorError={validatorErrors.business_phone}
+                        lastCountry={lastCountryWork.current}
+                        setLastCountry={(iso) => { lastCountryWork.current = iso; }}
+                        clearError={clearError}
+                        validatorKey="business_phone"
+                        onCountryCodeChange={setPhoneCountryCodeWork}
+                        onIsoChange={setPhoneIsoWork}
+                        onChangeOverride={(newPhone) => {
+                          setFormDataVal((prev: any) => ({ ...prev, business_phone: newPhone }));
+                          handleChange("business_phone", newPhone, t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" }));
+                        }}
+                        onBlurOverride={(val) => {
+                          handleChange("business_phone", val, t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" }));
+                        }}
+                      />
+                    </div>
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name='address'
+                        render={({ field }) => {
+
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.address.label", { defaultValue: "Address" })} <span className='text-red-500'>*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder={t("reseller.form.fields.address.placeholder", { defaultValue: "Enter Address" })}
+                                  {...field}
+                                  onKeyDown={preventLeadingSpace(field.value)}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    </div>
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name="country_id"
+                        render={({ field }) => {
+
+                          // Filtered countries based on search term
+                          const filteredCountries = React.useMemo(() => {
+                            if (!countrySearch) return countries;
+                            return countries.filter((c) =>
+                              c.label.toLowerCase().includes(countrySearch.toLowerCase())
+                            );
+                          }, [countrySearch, countries]);
+
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.country.label", { defaultValue: "Country" })} <span className="text-red-500">*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Select value={field.value || ""} onValueChange={(value) => {
+                                  field.onChange(value);
+                                  setCountrySearch("");
+                                }}
+                                  onOpenChange={(open) => {
+                                    if (open) {
+                                      setTimeout(() => {
+                                        countrySearchRef.current?.focus();
+                                      }, 50);
+                                    } else {
+                                      setCountrySearch("");
+                                    }
+                                  }}>
+                                  <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                                    <SelectValue placeholder={t("reseller.form.fields.country.placeholder", { defaultValue: "Select Country" })} />
+                                  </SelectTrigger>
+
+                                  <SelectContent className="max-h-80 overflow-y-auto">
+                                    {/* Sticky Search Input */}
+                                    {countries?.length > 0 && (
+                                      <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                        <input
+                                          ref={countrySearchRef}
+                                          type="text"
+                                          placeholder={t("reseller.form.fields.country.search", { defaultValue: "Search Country..." })}
+                                          className="w-full px-2 py-1 border rounded"
+                                          value={countrySearch}
+                                          onChange={(e) => setCountrySearch(e.target.value)}
+                                        />
+                                      </div>
+                                    )}
+
+                                    {/* Render filtered countries */}
+                                    {filteredCountries.length > 0
+                                      ? filteredCountries.map((c) => (
+                                        <SelectItem key={c.value} value={c.value}>
+                                          {c.label}
+                                        </SelectItem>
+                                      ))
+                                      : (
+                                        <SelectItem value="na" disabled>
+                                          {t("reseller.form.fields.country.empty", { defaultValue: "No countries available" })}
+                                        </SelectItem>
                                       )}
-                                    </button>
-                                  </div>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )
-                          }}
-                        />
-                      </div>
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    </div>
+                    {/* State Select */}
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name="state_id"
+                        render={({ field }) => {
 
-                      <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                        <FormField
-                          control={form.control}
-                          name='confirmPassword'
-                          render={({ field }) => {
+                          const filteredStates = React.useMemo(() => {
+                            if (!stateSearch) return states;
+                            return states.filter((s) =>
+                              s.label.toLowerCase().includes(stateSearch.toLowerCase())
+                            );
+                          }, [stateSearch, states]);
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.state.label", { defaultValue: "State" })} <span className="text-red-500">*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Select value={field.value || ""} onValueChange={(value) => {
+                                  field.onChange(value);
+                                  setStateSearch("");
+                                }}
+                                  onOpenChange={(open) => {
+                                    if (open) {
+                                      setTimeout(() => {
+                                        stateSearchRef.current?.focus();
+                                      }, 50);
+                                    } else {
+                                      setStateSearch("");
+                                    }
+                                  }}>
+                                  <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                                    <SelectValue placeholder={t("reseller.form.fields.state.placeholder", { defaultValue: "Select State" })} />
+                                  </SelectTrigger>
 
-                            const [showConfirmPassword, setShowConfirmPassword] =
-                              React.useState(false)
-                            return (
-                              <FormItem>
-                                <FormLabel className="gap-1">
-                                  {t("reseller.form.fields.confirm_password.label", { defaultValue: "Confirm Password" })}{' '}
-                                  <span className='text-red-500'>*</span>
-                                </FormLabel>
-                                <FormControl>
-                                  <div className='relative'>
-                                    <Input
-                                      type={
-                                        showConfirmPassword ? 'text' : 'password'
-                                      }
-                                      placeholder={t("reseller.form.fields.confirm_password.placeholder", { defaultValue: "Confirm Password" })}
-                                      {...field}
-                                      onKeyDown={preventLeadingSpace(field.value)}
-                                      className="pr-10"
-                                      name="company_confirm_password"
-                                      autoComplete="new-password"
-                                    />
-                                    <button
-                                      type='button'
-                                      onClick={() =>
-                                        setShowConfirmPassword((prev) => !prev)
-                                      }
-                                      className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
-                                    >
-                                      {showConfirmPassword ? (
-                                        <Eye className='h-5 w-5' />
-                                      ) : (
-                                        <EyeOff className='h-5 w-5' />
+                                  <SelectContent className="max-h-80 overflow-y-auto">
+                                    {/* Sticky search input */}
+                                    {states.length > 0 && (
+                                      <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                        <input
+                                          ref={stateSearchRef}
+                                          type="text"
+                                          placeholder={t("reseller.form.fields.state.search", { defaultValue: "Search State..." })}
+                                          className="w-full px-2 py-1 border rounded"
+                                          value={stateSearch}
+                                          onChange={(e) => setStateSearch(e.target.value)}
+                                        />
+                                      </div>
+                                    )}
+
+                                    {/* Render filtered states */}
+                                    {filteredStates.length > 0
+                                      ? filteredStates.map((s) => (
+                                        <SelectItem key={s.value} value={s.value}>
+                                          {s.label}
+                                        </SelectItem>
+                                      ))
+                                      : (
+                                        <SelectItem value="na" disabled>
+                                          {t("reseller.form.fields.state.empty", { defaultValue: "No states available" })}
+                                        </SelectItem>
                                       )}
-                                    </button>
-                                  </div>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )
-                          }}
-                        />
-                      </div>
-                    </>
-                  )}
-                </div>
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    </div>
 
-                <div className='col-span-12 pb-5'>
-                  <h3 className='font-bold mb-3'>
-                    {t("reseller.form.sections.business_details", { defaultValue: "Business Details" })}
-                  </h3>
-                  <Separator />
+                    {/* City Select */}
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name="city_id"
+                        render={({ field }) => {
 
-                </div>
-                <div className='grid grid-cols-12 gap-6'>
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name='business_name'
-                      render={({ field }) => {
-
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.business_name.label", { defaultValue: "Business Name" })} <span className='text-red-500'>*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder={t("reseller.form.fields.business_name.placeholder", { defaultValue: "Enter Business Name" })}
-                                {...field}
-                                onKeyDown={allowLettersOnly(field.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  </div>
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name='business_niche'
-                      render={({ field }) => {
-
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.business_niche.label", { defaultValue: "Business Niche" })} <span className='text-red-500'>*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder={t("reseller.form.fields.business_niche.placeholder", { defaultValue: "Enter Business Niche" })}
-                                {...field}
-                                onKeyDown={allowLettersOnly(field.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  </div>
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name='business_phone'
-                      render={({ field }) => {
-
-                        return (
-                          <FormItem>
-                            <FormControl>
-                              <PhoneInputField
-                                {...(field as any)}
-                                control={form.control as any}
-                                label={
-                                  <span className="gap-1">
-                                    {t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" })}{' '}
-                                    <span className='text-red-500'>*</span>
-                                  </span>
-                                }
-                                placeholder={t("reseller.form.fields.business_phone.placeholder", { defaultValue: "Enter Business Phone" })}
-                                validatorError={validatorErrors.business_phone}
-                                validatorKey="business_phone"
-                                clearError={clearError}
-                                onChangeOverride={(val) => {
-                                  field.onChange(val);
+                          const filteredCities = React.useMemo(() => {
+                            if (!citySearch) return cities;
+                            return cities.filter((c) =>
+                              c.label.toLowerCase().includes(citySearch.toLowerCase())
+                            );
+                          }, [citySearch, cities]);
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.city.label", { defaultValue: "City" })} <span className="text-red-500">*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Select value={field.value || ""} onValueChange={(value) => {
+                                  field.onChange(value);
+                                  setCitySearch("");
                                 }}
-                                onBlurOverride={(val) => {
-                                  handleChange('business_phone', val, t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" }))
-                                }}
-                                onIsoChange={(iso) => setPhoneIsoWork(iso)}
-                                onCountryCodeChange={(code) => setPhoneCountryCodeWork(code)}
-                                lastCountry={lastCountryWork.current}
-                                setLastCountry={(iso: string) => lastCountryWork.current = iso}
-                                defaultCountry={phoneIsoWork}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  </div>
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name='address'
-                      render={({ field }) => {
+                                  onOpenChange={(open) => {
+                                    if (open) {
+                                      setTimeout(() => {
+                                        citySearchRef.current?.focus();
+                                      }, 50);
+                                    } else {
+                                      setCitySearch("");
+                                    }
+                                  }}>
+                                  <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
+                                    <SelectValue placeholder={t("reseller.form.fields.city.placeholder", { defaultValue: "Select City" })} />
+                                  </SelectTrigger>
 
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.address.label", { defaultValue: "Address" })} <span className='text-red-500'>*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder={t("reseller.form.fields.address.placeholder", { defaultValue: "Enter Address" })}
-                                {...field}
-                                onKeyDown={preventLeadingSpace(field.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  </div>
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name="country_id"
-                      render={({ field }) => {
-
-                        // Filtered countries based on search term
-                        const filteredCountries = React.useMemo(() => {
-                          if (!countrySearch) return countries;
-                          return countries.filter((c) =>
-                            c.label.toLowerCase().includes(countrySearch.toLowerCase())
-                          );
-                        }, [countrySearch, countries]);
-
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.country.label", { defaultValue: "Country" })} <span className="text-red-500">*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Select value={field.value || ""} onValueChange={(value) => {
-                                field.onChange(value);
-                                setCountrySearch("");
-                              }}
-                                onOpenChange={(open) => {
-                                  if (open) {
-                                    setTimeout(() => {
-                                      countrySearchRef.current?.focus();
-                                    }, 50);
-                                  } else {
-                                    setCountrySearch("");
-                                  }
-                                }}>
-                                <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
-                                  <SelectValue placeholder={t("reseller.form.fields.country.placeholder", { defaultValue: "Select Country" })} />
-                                </SelectTrigger>
-
-                                <SelectContent className="max-h-80 overflow-y-auto">
-                                  {/* Sticky Search Input */}
-                                  {countries?.length > 0 && (
-                                    <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
-                                      <input
-                                        ref={countrySearchRef}
-                                        type="text"
-                                        placeholder={t("reseller.form.fields.country.search", { defaultValue: "Search Country..." })}
-                                        className="w-full px-2 py-1 border rounded"
-                                        value={countrySearch}
-                                        onChange={(e) => setCountrySearch(e.target.value)}
-                                      />
-                                    </div>
-                                  )}
-
-                                  {/* Render filtered countries */}
-                                  {filteredCountries.length > 0
-                                    ? filteredCountries.map((c) => (
-                                      <SelectItem key={c.value} value={c.value}>
-                                        {c.label}
-                                      </SelectItem>
-                                    ))
-                                    : (
-                                      <SelectItem value="na" disabled>
-                                        {t("reseller.form.fields.country.empty", { defaultValue: "No countries available" })}
-                                      </SelectItem>
+                                  <SelectContent className="max-h-80 overflow-y-auto">
+                                    {/* Sticky search input */}
+                                    {cities.length > 0 && (
+                                      <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                        <input
+                                          ref={citySearchRef}
+                                          type="text"
+                                          placeholder={t("reseller.form.fields.city.search", { defaultValue: "Search city..." })}
+                                          className="w-full px-2 py-1 border rounded"
+                                          value={citySearch}
+                                          onChange={(e) => setCitySearch(e.target.value)}
+                                        />
+                                      </div>
                                     )}
-                                </SelectContent>
-                              </Select>
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        );
-                      }}
-                    />
-                  </div>
-                  {/* State Select */}
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name="state_id"
-                      render={({ field }) => {
 
-                        const filteredStates = React.useMemo(() => {
-                          if (!stateSearch) return states;
-                          return states.filter((s) =>
-                            s.label.toLowerCase().includes(stateSearch.toLowerCase())
+                                    {/* Render filtered cities */}
+                                    {filteredCities.length > 0
+                                      ? filteredCities.map((c) => (
+                                        <SelectItem key={c.value} value={c.value}>
+                                          {c.label}
+                                        </SelectItem>
+                                      ))
+                                      : (
+                                        <SelectItem value="na" disabled>
+                                          {t("reseller.form.fields.city.empty", { defaultValue: "No cities available" })}
+                                        </SelectItem>
+                                      )}
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
                           );
-                        }, [stateSearch, states]);
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.state.label", { defaultValue: "State" })} <span className="text-red-500">*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Select value={field.value || ""} onValueChange={(value) => {
-                                field.onChange(value);
-                                setStateSearch("");
-                              }}
-                                onOpenChange={(open) => {
-                                  if (open) {
-                                    setTimeout(() => {
-                                      stateSearchRef.current?.focus();
-                                    }, 50);
-                                  } else {
-                                    setStateSearch("");
-                                  }
-                                }}>
-                                <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
-                                  <SelectValue placeholder={t("reseller.form.fields.state.placeholder", { defaultValue: "Select State" })} />
-                                </SelectTrigger>
+                        }}
+                      />
+                    </div>
 
-                                <SelectContent className="max-h-80 overflow-y-auto">
-                                  {/* Sticky search input */}
-                                  {states.length > 0 && (
-                                    <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
-                                      <input
-                                        ref={stateSearchRef}
-                                        type="text"
-                                        placeholder={t("reseller.form.fields.state.search", { defaultValue: "Search State..." })}
-                                        className="w-full px-2 py-1 border rounded"
-                                        value={stateSearch}
-                                        onChange={(e) => setStateSearch(e.target.value)}
-                                      />
-                                    </div>
-                                  )}
+                    <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
+                      <FormField
+                        control={form.control}
+                        name='zip'
+                        render={({ field }) => {
 
-                                  {/* Render filtered states */}
-                                  {filteredStates.length > 0
-                                    ? filteredStates.map((s) => (
-                                      <SelectItem key={s.value} value={s.value}>
-                                        {s.label}
-                                      </SelectItem>
-                                    ))
-                                    : (
-                                      <SelectItem value="na" disabled>
-                                        {t("reseller.form.fields.state.empty", { defaultValue: "No states available" })}
-                                      </SelectItem>
-                                    )}
-                                </SelectContent>
-                              </Select>
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        );
-                      }}
-                    />
+                          return (
+                            <FormItem>
+                              <FormLabel className="gap-1">
+                                {t("reseller.form.fields.zip.label", { defaultValue: "Zip Code" })}<span className='text-red-500'>*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder={t("reseller.form.fields.zip.placeholder", { defaultValue: "Enter Zip Code" })}
+                                  {...field}
+                                  onKeyDown={preventInvalidZipInput(field.value)}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )
+                        }}
+                      />
+                    </div>
                   </div>
 
-                  {/* City Select */}
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name="city_id"
-                      render={({ field }) => {
-
-                        const filteredCities = React.useMemo(() => {
-                          if (!citySearch) return cities;
-                          return cities.filter((c) =>
-                            c.label.toLowerCase().includes(citySearch.toLowerCase())
-                          );
-                        }, [citySearch, cities]);
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.city.label", { defaultValue: "City" })} <span className="text-red-500">*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Select value={field.value || ""} onValueChange={(value) => {
-                                field.onChange(value);
-                                setCitySearch("");
-                              }}
-                                onOpenChange={(open) => {
-                                  if (open) {
-                                    setTimeout(() => {
-                                      citySearchRef.current?.focus();
-                                    }, 50);
-                                  } else {
-                                    setCitySearch("");
-                                  }
-                                }}>
-                                <SelectTrigger className="w-full [&>svg]:!text-black [&>svg]:opacity-100">
-                                  <SelectValue placeholder={t("reseller.form.fields.city.placeholder", { defaultValue: "Select City" })} />
-                                </SelectTrigger>
-
-                                <SelectContent className="max-h-80 overflow-y-auto">
-                                  {/* Sticky search input */}
-                                  {cities.length > 0 && (
-                                    <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
-                                      <input
-                                        ref={citySearchRef}
-                                        type="text"
-                                        placeholder={t("reseller.form.fields.city.search", { defaultValue: "Search city..." })}
-                                        className="w-full px-2 py-1 border rounded"
-                                        value={citySearch}
-                                        onChange={(e) => setCitySearch(e.target.value)}
-                                      />
-                                    </div>
-                                  )}
-
-                                  {/* Render filtered cities */}
-                                  {filteredCities.length > 0
-                                    ? filteredCities.map((c) => (
-                                      <SelectItem key={c.value} value={c.value}>
-                                        {c.label}
-                                      </SelectItem>
-                                    ))
-                                    : (
-                                      <SelectItem value="na" disabled>
-                                        {t("reseller.form.fields.city.empty", { defaultValue: "No cities available" })}
-                                      </SelectItem>
-                                    )}
-                                </SelectContent>
-                              </Select>
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        );
-                      }}
-                    />
+                  {/* Buttons */}
+                  <div className='col-span-12 mt-4 flex justify-end gap-3'>
+                    <Button
+                      type='reset'
+                      variant='outline'
+                      onClick={() => navigate({ to: `/${identifier}/reseller` })}
+                    >
+                      {t("common.cancel", { defaultValue: "Cancel" })}
+                    </Button>
+                    <Button type="submit" disabled={isSubmitting}>
+                      {isSubmitting
+                        ? resellerId
+                          ? t("common.updating", { defaultValue: "Updating..." })
+                          : t("common.submitting", { defaultValue: "Submitting..." })
+                        : resellerId
+                          ? t("common.update", { defaultValue: "Update" })
+                          : t("common.submit", { defaultValue: "Submit" })}
+                    </Button>
                   </div>
-
-                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
-                    <FormField
-                      control={form.control}
-                      name='zip'
-                      render={({ field }) => {
-
-                        return (
-                          <FormItem>
-                            <FormLabel className="gap-1">
-                              {t("reseller.form.fields.zip.label", { defaultValue: "Zip Code" })}<span className='text-red-500'>*</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder={t("reseller.form.fields.zip.placeholder", { defaultValue: "Enter Zip Code" })}
-                                {...field}
-                                onKeyDown={preventInvalidZipInput(field.value)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Buttons */}
-                <div className='col-span-12 mt-4 flex justify-end gap-3'>
-                  <Button
-                    type='reset'
-                    variant='outline'
-                    onClick={() => navigate({ to: `/${identifier}/reseller` })}
-                  >
-                    {t("common.cancel", { defaultValue: "Cancel" })}
-                  </Button>
-                  <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting
-                      ? resellerId
-                        ? t("common.updating", { defaultValue: "Updating..." })
-                        : t("common.submitting", { defaultValue: "Submitting..." })
-                      : resellerId
-                        ? t("common.update", { defaultValue: "Update" })
-                        : t("common.submit", { defaultValue: "Submit" })}
-                  </Button>
-                </div>
                 </form>
               </Form>
             </PhoneCountrySyncProvider>
