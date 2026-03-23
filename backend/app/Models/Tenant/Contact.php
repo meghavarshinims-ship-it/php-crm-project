@@ -393,6 +393,14 @@ class Contact extends Model implements HasMedia, AuditableContract
         $data = $request->getContactPayload();
         unset($data['agent_id'], $data['agent_assign_date']);
 
+        // Filter out unchanged fields with loose comparison to avoid triggering audits for null vs 0/""/etc.
+        foreach ($data as $key => $value) {
+            // Functional check to skip unchanged fields (including null vs 0/"" cases)
+            if ($this->{$key} == $value || (is_null($this->{$key}) && ($value === 0 || $value === "0" || $value === ""))) {
+                unset($data[$key]);
+            }
+        }
+
         $allOld = [];
         $allNew = [];
 

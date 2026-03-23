@@ -38,6 +38,16 @@ trait AuditableTrait
             $data['new_values'] = array_diff_key($data['new_values'], array_flip($ignoreFields));
         }
 
+        // Functional check to filter out pseudo-changes (null vs 0, null vs "", etc.)
+        if (isset($data['new_values']) && isset($data['old_values'])) {
+            foreach ($data['new_values'] as $key => $newValue) {
+                $oldValue = $data['old_values'][$key] ?? null;
+                if ($oldValue == $newValue || (is_null($oldValue) && ($newValue === 0 || $newValue === "0" || $newValue === ""))) {
+                    unset($data['new_values'][$key], $data['old_values'][$key]);
+                }
+            }
+        }
+
         return $data;
     }
 }
