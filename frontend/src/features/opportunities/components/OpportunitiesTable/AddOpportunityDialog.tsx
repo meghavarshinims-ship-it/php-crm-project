@@ -27,6 +27,7 @@ import { Card } from '@/components/ui/card'
 import { getUserLocation } from '@/api/Employee'
 import { useEmployeeFormValidator } from '@/features/opportunities/components/OpportunitiesTable/validators'
 import { countryPhoneRules } from '@/features/employees/add/phoneRules'
+import { getCountryCallingCode } from 'libphonenumber-js'
 
 import {
   createOpportunity,
@@ -271,11 +272,27 @@ export function AddOpportunityDialog({
       setValue('custom_fields.primaryEmail' as any, contact.email || '')
       setValue('custom_fields.phone_no' as any, contact.phone_no || '')
 
+      // Sync both phone and email into formDataVal so the validator's
+      // eitherEmailOrPhone logic sees the correct state (hasEmail = true)
       setFormDataVal((prev: any) => ({
         ...prev,
         phone_number: contact.phone_no || '',
+        email: contact.email || '',
       }))
       clearError('phone_number')
+      clearError('email')
+
+      // Sync phone country states from the contact's stored country code
+      const isoRaw = contact.phone_number_country_code || ''
+      if (isoRaw) {
+        const iso = isoRaw.toLowerCase()
+        setPhoneIsoMobile(iso)
+        setDefaultCountry(iso)
+        try {
+          const dialCode = getCountryCallingCode(iso.toUpperCase() as any)
+          if (dialCode) setPhoneCountryCodeMobile(String(dialCode))
+        } catch (_) { /* unknown iso */ }
+      }
     } catch (error) {
       console.error('Failed to fill contact details', error)
     }
@@ -385,9 +402,17 @@ export function AddOpportunityDialog({
   }, [customFields, t, i18n.language, industryType])
 
   const onSubmit = async (data: any) => {
-    if (!validateForm(fieldLabelsRef.current)) {
-      toast.error(t('calendar.errors.required_all_fields'), { duration: 3000 })
-      return
+    const contactIdVal = data.contact_id || ''
+    const isExistingContact = !!contactIdVal && !contactIdVal.toString().startsWith('NEW_CONTACT:')
+
+    // For existing contacts, phone/email fields are disabled (read-only) and already validated.
+    // Running validateForm() would use stale geo-detected country state and fail non-Indian numbers.
+    // For new contacts, run full validation as before.
+    if (!isExistingContact && !isFromContact) {
+      if (!validateForm(fieldLabelsRef.current)) {
+        toast.error(t('calendar.errors.required_all_fields'), { duration: 3000 })
+        return
+      }
     }
     setLoading(true)
     try {

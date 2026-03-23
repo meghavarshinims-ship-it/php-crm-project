@@ -173,11 +173,11 @@ export function OpenTasks() {
       </CardHeader>
 
       {/* Task List */}
-      <CardContent className="px-0 pt-0 pb-2 flex-1 overflow-y-auto">
+      <CardContent className={`px-0 pt-0 pb-2 flex-1 overflow-y-auto ${tasks.length === 0 ? "h-full" : ""}`}>
         {isLoading ? (
           <OpenTasksSkeleton />
         ) : tasks.length === 0 ? (
-          <div className="flex items-center justify-center">
+          <div className={`flex items-center justify-center ${tasks.length === 0 ? "h-full" : ""}`}>
             <EmptyCardState
               imageSrc={showEmptyIconTask}
               title={t("dashboard.noTasksFound")}

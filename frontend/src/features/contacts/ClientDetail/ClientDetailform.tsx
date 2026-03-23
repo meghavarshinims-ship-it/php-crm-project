@@ -277,6 +277,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [phoneIsoWork, setPhoneIsoWork] = useState<string>('in');
     const [defaultCountry, setDefaultCountry] = useState<string>('in');
     const lastCountry = useRef<string | null>(null);
+    // Tracks whether the contact data effect has already seeded the phone ISO states.
+    // Used to prevent the async geo-detection effect from overwriting them afterwards.
+    const phoneIsoInitializedFromContact = useRef<boolean>(false);
     const [phoneOrEmailError, setPhoneOrEmailError] = useState<string>('');
 
     const { errors: validatorErrors, handleChange, clearError } = useEmployeeFormValidator(
@@ -307,11 +310,17 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 if (data?.country) {
                     const detectedCountry = data.country.iso_code?.toLowerCase() || 'in';
                     setDefaultCountry(detectedCountry);
-                    setPhoneIsoMobile(detectedCountry);
-                    setPhoneIsoWork(detectedCountry);
-                    if (data.country.phone_code) {
-                        setPhoneCountryCodeMobile(String(data.country.phone_code).replace('+', ''));
-                        setPhoneCountryCodeWork(String(data.country.phone_code).replace('+', ''));
+                    // Only apply geo-detected values if the contact-data effect hasn't
+                    // already seeded the phone ISO states. This prevents the async
+                    // response from arriving late and overwriting the contact's stored
+                    // country codes (which caused the UI to flash back to India).
+                    if (!phoneIsoInitializedFromContact.current) {
+                        setPhoneIsoMobile(detectedCountry);
+                        setPhoneIsoWork(detectedCountry);
+                        if (data.country.phone_code) {
+                            setPhoneCountryCodeMobile(String(data.country.phone_code).replace('+', ''));
+                            setPhoneCountryCodeWork(String(data.country.phone_code).replace('+', ''));
+                        }
                     }
                 }
             } catch (error) {
@@ -485,6 +494,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         const workIso = (localStorage.getItem('country_code') || 'in').toLowerCase();
         setPhoneIsoMobile(mobileIso);
         setPhoneIsoWork(workIso);
+        // Mark that contact data has seeded the phone ISO states so the async
+        // geo-detection effect won't overwrite them if it resolves afterwards.
+        phoneIsoInitializedFromContact.current = true;
         try {
             const mobileCode = getCountryCallingCode(mobileIso.toUpperCase() as any);
             if (mobileCode) setPhoneCountryCodeMobile(String(mobileCode));
@@ -680,10 +692,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         // Helper: returns null when phone has fewer than 5 digits (dial-code-only), preventing server validation errors
         const sanitizePhone = (rawPhone: string | undefined): string | null => {
             if (!rawPhone) return null;
-            const digits = rawPhone.replace(/\D/g, '');
+            // const digits = rawPhone.replace(/\D/g, '');
             // Most dial codes are 1-4 digits; a valid subscriber number needs additional digits.
             // If total digit count <= 4, it's just a dial code — send null.
-            return digits.length > 4 ? rawPhone : null;
+            // return digits.length > 4 ? rawPhone : null;
+            return rawPhone;
         };
 
         // Construct payload from custom_fields
@@ -1156,11 +1169,20 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     label={fieldLabel}
                     placeholder={fieldPlaceholder}
                     onCountryCodeChange={(code) => {
-                        form.setValue(`${fieldName}_country_code` as any, code);
                         if (isPersonal) setPhoneCountryCodeMobile(code);
                         if (isWork) setPhoneCountryCodeWork(code);
                     }}
                     onIsoChange={(iso) => {
+                        // Map phone field keys to their actual country-code field names in the form/API
+                        // The backend stores ISO codes (e.g. "hk"), not dial codes (e.g. "852")
+                        const countryCodeFieldMap: Record<string, string> = {
+                            'phone_no': 'custom_fields.phone_number_country_code',
+                            'personalNo': 'custom_fields.phone_number_country_code',
+                            'home_phone_no': 'custom_fields.home_phone_number_country_code',
+                            'workNo': 'custom_fields.home_phone_number_country_code',
+                        };
+                        const countryCodeField = countryCodeFieldMap[field.key] ?? `${fieldName}_country_code`;
+                        form.setValue(countryCodeField as any, iso);
                         if (isPersonal) setPhoneIsoMobile(iso);
                         if (isWork) setPhoneIsoWork(iso);
                     }}
@@ -1364,7 +1386,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
             {/* Form Content */}
             <div className="w-full flex-1 overflow-y-auto px-2 sm:px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                <PhoneCountrySyncProvider initialIsoCode={defaultCountry} initialDialCode={phoneCountryCodeMobile}>
+                <PhoneCountrySyncProvider initialIsoCode="" initialDialCode="">
                     <Form {...form}>
                         <div className="space-y-4">
                         {/* Render Dynamic Fields Grouped by Folders */}

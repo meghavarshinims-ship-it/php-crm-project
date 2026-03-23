@@ -4,17 +4,17 @@ export const countryPhoneRules: Record<string, number | number[]> = {
     DZ: 9, //Algeria
     AD: 6, //Andorra
     AO: 9, //Angola
-    AG: 10, //Antigua and Barbuda
+    AG: 7, //Antigua and Barbuda
     AR: 10, //Argentina
     AM: 8, // Armenia
     AW: 7, // Aruba
     AU: 9, // Australia
     AT: 10, // Austria
     AZ: 9, // Azerbaijan
-    BS: 10, // Bahamas
+    BS: 7, // Bahamas
     BH: 8,  // Bahrain
     BD: 10, // Bangladesh
-    BB: 10, // Barbados
+    BB: 7, // Barbados
     BY: 9,  // Belarus
     BE: 9,  // Belgium
     BZ: 7,  // Belize
@@ -52,7 +52,7 @@ export const countryPhoneRules: Record<string, number | number[]> = {
     DK: 8,   // Denmark
     DJ: 8,   // Djibouti
     DM: 7,   // Dominica
-    DO: 10,  // Dominican Republic
+    DO: 7,  // Dominican Republic
     EC: 9,   // Ecuador
     EG: 10,  // Egypt
     SV: 8,   // El Salvador
@@ -73,7 +73,7 @@ export const countryPhoneRules: Record<string, number | number[]> = {
     GR: 10,  // Greece
     GD: 7,   // Grenada
     GP: 9,   // Guadeloupe
-    GU: 10,  // Guam
+    GU: 7,   // Guam
     GT: 8,   // Guatemala
     GN: 9,   // Guinea
     GW: 8,   // Guinea-Bissau
@@ -151,7 +151,7 @@ export const countryPhoneRules: Record<string, number | number[]> = {
     PH: 10,  // Philippines
     PL: 9,   // Poland
     PT: 9,   // Portugal
-    PR: 10,  // Puerto Rico
+    PR: 7,   // Puerto Rico
     QA: 8,   // Qatar
     RE: 9,   // Réunion
     RO: 9,   // Romania

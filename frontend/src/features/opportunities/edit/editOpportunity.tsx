@@ -2652,7 +2652,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           const parsed = parsePhoneNumber(phoneWithPlus);
           if (parsed?.country) {
             setIso(parsed.country.toLowerCase());
-            setCode(parsed.countryCallingCode);
+            let code: string = parsed.countryCallingCode;
+            // If NANP (code 1) and not US/CA, use the area code as part of the dial code for consistency with react-phone-input-2
+            if (code === '1' && !['US', 'CA'].includes(parsed.country.toUpperCase()) && parsed.nationalNumber.length >= 3) {
+              code = '1' + parsed.nationalNumber.substring(0, 3);
+            }
+            setCode(code as any);
             return;
           }
         } catch (e) {

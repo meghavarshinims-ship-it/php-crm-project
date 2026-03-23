@@ -37,10 +37,14 @@ const validatePhone = (
   if (cleanValue.length === 0) return isRequired ? t("validation.phoneRequired") : null;
 
   // Use iso2 to get the correct country calling code for more reliable stripping
+  // But prefer the passed countryCode if it's already specific (e.g. 4-digit NANP codes)
   let effectiveCountryCode = countryCode;
-  if (iso2) {
+  if (iso2 && (!effectiveCountryCode || effectiveCountryCode === "1")) {
     try {
-      effectiveCountryCode = getCountryCallingCode(iso2.toUpperCase() as any);
+      const libCode = getCountryCallingCode(iso2.toUpperCase() as any);
+      if (libCode) {
+        effectiveCountryCode = libCode;
+      }
     } catch (e) {
       // ignore
     }

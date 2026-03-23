@@ -315,10 +315,14 @@ const MyProfile = () => {
         mobile_no: '',
         work_phone_no: '',
     })
-    const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
-    const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
-    const [phoneIsoMobile, setPhoneIsoMobile] = useState("in")
-    const [phoneIsoWork, setPhoneIsoWork] = useState("in")
+    // const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
+    // const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
+    // const [phoneIsoMobile, setPhoneIsoMobile] = useState("in")
+    // const [phoneIsoWork, setPhoneIsoWork] = useState("in")
+    const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>(localStorage.getItem('country_dial_code') || '91')
+    const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>(localStorage.getItem('country_dial_code') || '91')
+    const [phoneIsoMobile, setPhoneIsoMobile] = useState(localStorage.getItem('country_code')?.toLowerCase() || "in")
+    const [phoneIsoWork, setPhoneIsoWork] = useState(localStorage.getItem('country_code')?.toLowerCase() || "in")
     const lastCountryMobile = useRef<string | null>(null)
     const lastCountryWork = useRef<string | null>(null)
 
@@ -616,7 +620,12 @@ const MyProfile = () => {
                 const parsed = parsePhoneNumber(phoneWithPlus);
                 if (parsed?.country) {
                     setIso(parsed.country.toLowerCase());
-                    setCode(parsed.countryCallingCode);
+                    let code: string = parsed.countryCallingCode;
+                    // If NANP (code 1) and not US/CA, use the area code as part of the dial code for consistency with react-phone-input-2
+                    if (code === '1' && !['US', 'CA'].includes(parsed.country.toUpperCase()) && parsed.nationalNumber.length >= 3) {
+                        code = '1' + parsed.nationalNumber.substring(0, 3);
+                    }
+                    setCode(code as any);
                     return;
                 }
             } catch (e) {
@@ -792,7 +801,7 @@ const MyProfile = () => {
 
         const cleanMobile = phone.replace(/\D/g, "");
         const cleanTelephone = telephone.replace(/\D/g, "");
-        
+
         // If the cleaned phone matches exactly the country code or is empty, consider it empty
         const isMobileEffectivelyEmpty = cleanMobile === phoneCountryCodeMobile || cleanMobile === "";
         const isTelephoneEffectivelyEmpty = cleanTelephone === phoneCountryCodeWork || cleanTelephone === "";

@@ -5,15 +5,15 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
-import MessageSquareMoreIcon from '@/assets/Opportunity/MessageSquareMoreIcon.svg'
-import TaskIcon from '@/assets/Opportunity/TaskIcon.svg'
-import NotesIcon from '@/assets/Opportunity/NotesIcon.svg'
-import EmailIcon from '@/assets/Opportunity/EmailIcon.svg'
+// import MessageSquareMoreIcon from '@/assets/Opportunity/MessageSquareMoreIcon.svg'
+// import TaskIcon from '@/assets/Opportunity/TaskIcon.svg'
+// import NotesIcon from '@/assets/Opportunity/NotesIcon.svg'
+// import EmailIcon from '@/assets/Opportunity/EmailIcon.svg'
 import DollorIcon from '@/assets/Opportunity/dollorIcon.svg'
 import BusinessName from '@/assets/Opportunity/businessName.svg'
 import BusinessSource from '@/assets/Opportunity/businessSource.svg'
 import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
-import { CirclePlus, PhoneIcon, Loader2 } from "lucide-react"
+import { CirclePlus, Loader2, Mail, MessageSquareMore, Notebook, NotepadText, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { getOpportunitiesByStage, getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
@@ -452,7 +452,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
                                                 handleClick(e, "calls")
                                             }}>
-                                                <PhoneIcon className="w-3 h-3" />
+                                                <Phone className="w-3 h-3 text-[#505050]" />
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
@@ -465,11 +465,11 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
                                                 handleClick(e, "text")
                                             }}>
-                                                <img src={MessageSquareMoreIcon} className="w-3 h-3" />
+                                                <MessageSquareMore className="w-3 h-3 text-[#505050]" />
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p> {t("opportunity.list_opportunity.message")}</p>
+                                            <p> {t("opportunity.opportunity_tab.text")}</p>
                                         </TooltipContent>
                                     </Tooltip>
 
@@ -478,7 +478,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
                                                 handleClick(e, "email")
                                             }}>
-                                                <img src={EmailIcon} alt="" className="text-black w-8 h-8" />
+                                                <Mail className="w-3 h-3 text-[#505050]" />
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
@@ -491,7 +491,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
                                                 handleClick(e, "notes")
                                             }}>
-                                                <img src={NotesIcon} alt="" className="text-black w-4 h-4" />
+                                                <Notebook className="w-3 h-3 text-[#505050]" />
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
@@ -504,7 +504,7 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                             <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
                                                 handleClick(e, "tasks")
                                             }}>
-                                                <img src={TaskIcon} alt="" className="text-black w-4 h-4" />
+                                                <NotepadText className="w-3 h-3 text-[#505050]" />
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>

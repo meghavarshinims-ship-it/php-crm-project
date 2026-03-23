@@ -387,8 +387,9 @@ function AddContact(): React.ReactElement {
     }
     // Helper: returns null when phone has ≤4 digits total (dial-code-only), preventing server "min 5 chars" errors
     const sanitizePhone = (rawPhone: string): string | null => {
-      const digits = rawPhone.replace(/\D/g, '');
-      return digits.length > 4 ? rawPhone : null;
+      // const digits = rawPhone.replace(/\D/g, '');
+      // return digits.length > 4 ? rawPhone : null;
+      return rawPhone;
     };
 
     setIsSubmitting(true)
@@ -564,7 +565,7 @@ function AddContact(): React.ReactElement {
                 controllerField.onChange(uniqueValues)
               }}
               className="bg-white"
-              placeholder={fieldPlaceholder}
+              placeholder={t("contact.select_followers")}
               excludeIds={ownerId ? [String(ownerId)] : []}
             />
           )}

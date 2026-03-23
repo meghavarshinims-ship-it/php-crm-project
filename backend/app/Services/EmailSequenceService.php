@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Employee;
 use OwenIt\Auditing\Models\Audit;
 use App\Http\Resources\TagResource;
+use App\Enums\SequenceTemplateTags as Tags;
+
 
 
 use Exception;
@@ -38,12 +40,31 @@ class EmailSequenceService
                 Log::info('Email sequence skipped for ' . $model_type . ' ' . $model_id . ' due to DND mail or no tenant database');
                 return;
             }
+
             $this->emailsequencesscheduled($model, $model_type, $model_id);
             $this->sendEmail($model, $model_type, $model_id);
+
+            // ✅ Auto-trigger 'Add Contact Tag' for Contact Created only
+            // On create, ALL tags are new by definition — no diff needed
+            // For Contact Updated, the controller uses old-tag diff logic and calls
+            // triggerWelcomeEmails('Add Contact Tag') directly when new tags are detected
+            if ($model === 'Contact Created') {
+                $contactModel = Contact::with('tags')->find($model_id);
+                if ($contactModel && $contactModel->tags->isNotEmpty()) {
+                    Log::info('Auto-triggering Add Contact Tag sequence on Contact Created', [
+                        'contact_id' => $model_id,
+                        'tag_count'  => $contactModel->tags->count(),
+                    ]);
+                    $this->emailsequencesscheduled('Add Contact Tag', $model_type, $model_id);
+                    $this->sendEmail('Add Contact Tag', $model_type, $model_id);
+                }
+            }
+
         } catch (\Exception $e) {
             Log::error('Error triggering welcome emails: ' . $e->getMessage());
         }
     }
+
     private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
     {
         $sequence = EmailSequence::select('id')
@@ -86,6 +107,12 @@ class EmailSequenceService
             ->orderByRaw('step_order ASC')
             ->orderByRaw("FIELD(wait_for, 'Minutes', 'Hours', 'Days')")
             ->get();
+
+        // ✅ No active steps for this sequence — nothing to schedule
+        if ($sequence_steps->isEmpty()) {
+            return;
+        }
+
         // Fetch contact data to check tags
         $contactModel = $this->getEmployeeDatas($model_type, $model_id);
         $contactTagIds = [];
@@ -95,13 +122,13 @@ class EmailSequenceService
 
         $send_at = Carbon::now('UTC');
         foreach ($sequence_steps as $stp) {
-            // Check if step has tags and if contact matches
-            if ($model == 'Contact Created' && $stp->tags->isNotEmpty()) {
+            if (in_array($model, ['Contact Created', 'Add Contact Tag', 'Contact Updated']) && $stp->tags->isNotEmpty()) {
                 $stepTagIds = $stp->tags->pluck('id')->toArray();
                 if (empty(array_intersect($stepTagIds, $contactTagIds))) {
-                    continue;
+                    continue; // Contact doesn't have any of the required tags for this step
                 }
             }
+
             $duration = (float) $stp->wait_for_duration;
             switch ($stp->wait_for) {
                 case 'Minutes':
@@ -293,7 +320,7 @@ class EmailSequenceService
             } elseif ($step->sequenceStep->content) {
                 if ($employee->dnd_sms == 0 && $employee->record_status == 1) {
                     $content = $step->sequenceStep->content;
-                    $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type);
+                    $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type, $employee, $companydata);
                     if ($smslog && $smslog->status == 'sent') {
                         Log::info('Cron sequence sms sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
                         $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
@@ -477,7 +504,7 @@ class EmailSequenceService
                 } elseif ($step->sequenceStep->content) {
                     if ($employee->dnd_sms == 0 && $employee->record_status == 1) {
                         $content = $step->sequenceStep->content;
-                        $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type);
+                        $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type, $employee, $companydata);
                         if ($smslog && $smslog->status == 'sent') {
                             Log::info('Cron sequence sms sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
                             $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
@@ -1215,13 +1242,55 @@ class EmailSequenceService
             ['language_code' => 'en_US']
         );
     }
-    public function sentsms($contactId, $message, $contactno, $userType)
+    public function sentsms($contactId, $message, $contactno, $userType, $employee = null, $companydata = null)
     {
         $contact = Contact::findOrFail($contactId);
 
         if (!$contactno) {
             return;
         }
+
+        // Replace template placeholders in the SMS message body
+        if ($employee) {
+            $company = $companydata ?? (object)[];
+            $replacements = [
+                Tags::CONTACT_NAME->value       => $employee->employee_name ?? '',
+                Tags::CONTACT_NAME_ALT->value   => $employee->employee_name ?? '',
+                Tags::EMAIL->value              => $employee->email ?? '',
+                Tags::SOURCE->value             => $employee->source ?? '',
+                Tags::TAG->value                => $employee->tag ?? '',
+                Tags::PROJECT_BUDGET->value     => $employee->project_budget ?? '',
+                Tags::JOB_TITLE->value          => $employee->job_title ?? '',
+                Tags::FACEBOOK_URL->value       => $employee->facebook_url ?? '',
+                Tags::INSTAGRAM_URL->value      => $employee->instagram_url ?? '',
+                Tags::LINKEDIN_URL->value       => $employee->linkedin_url ?? '',
+                Tags::NOTES->value              => $employee->note ?? '',
+                Tags::TASK_ASSIGNED_TO->value   => $employee->Task_Assigned_to ?? '',
+                Tags::TASK_DUE_DATE->value      => $employee->Task_due_date ?? '',
+                Tags::TASK_START_TIME->value    => $employee->Task_start_time ?? '',
+                Tags::TASK_DESCRIPTION->value   => $employee->Task_description ?? '',
+                Tags::TASK_STATUS->value        => $employee->Task_status ?? '',
+                Tags::TASK_PRIORITY->value      => $employee->Task_priority ?? '',
+                Tags::APPOINTMENT_MEETING_LINK->value => $employee->Appointment_meeting_link ?? '',
+                Tags::APPOINTMENT_TITLE->value        => $employee->Appointment_title ?? '',
+                Tags::APPOINTMENT_TIME->value         => $employee->time ?? '',
+                Tags::APPOINTMENT_DATE->value         => $employee->Appointment_date ?? '',
+                Tags::APPOINTMENT_DESCRIPTION->value  => $employee->Appointment_description ?? '',
+                Tags::APPOINTMENT_LOCATION->value     => $employee->Appointment_location ?? '',
+                Tags::COMPANY_NAME->value       => $company->company_name ?? '',
+                Tags::SUPPORT_EMAIL->value      => $company->email ?? '',
+                Tags::YEAR->value               => $company->year ?? now()->year,
+                Tags::OPPORTUNITY_NAME->value          => $employee->Opportunity_name ?? '',
+                Tags::OPPORTUNITY_VALUE->value         => $employee->Opportunity_value ?? '',
+                Tags::OPPORTUNITY_STAGE->value         => $employee->Opportunity_stage ?? '',
+                Tags::OPPORTUNITY_STATUS->value        => $employee->Opportunity_status ?? '',
+                Tags::OPPORTUNITY_SOURCE->value        => $employee->Opportunity_source ?? '',
+                Tags::OPPORTUNITY_BUSINESS_NAME->value => $employee->business_name ?? '',
+                Tags::OPPORTUNITY_PIPELINE->value      => $employee->Opportunity_pipleline ?? '',
+            ];
+            $message = str_replace(array_keys($replacements), array_values($replacements), $message);
+        }
+
         return app(\App\Services\MessageService::class)->send(
             $contact,
             \App\Models\Tenant\MessageLog::TYPE_SMS,
