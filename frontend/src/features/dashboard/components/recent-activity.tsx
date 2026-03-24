@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { getRecentActivity } from "@/api/Dashboard";
 import { toast } from '@/lib/toast-utils'
@@ -60,7 +59,7 @@ export function RecentActivity() {
         </div>
       ) : (
         <>
-          {activities.filter(a => a.title !== '').map((activity) => {
+          {activities.filter(a => a.title !== '').map((activity, index) => {
 
 
             const getIcon = (model: string) => {
@@ -123,18 +122,33 @@ export function RecentActivity() {
 
 
             return (
-              <div
-                key={activity.id}
-                className='flex items-center gap-3 flex-1 min-h-[60px] border-b border-gray-100 last:border-b-0 py-2'
-              >
-                {/* Icon in a fixed indigo-tinted box */}
-                {/* <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-[#EEF2FF] flex items-center justify-center"></div> */}
-                <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-                  {getIcon(activity?.model)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className='text-[14px] font-semibold text-[#1e293b] leading-snug line-clamp-2'>{activity.title}</p>
-                </div>
+
+
+              <div key={`${activity.id}-${index}`}>
+                {activity.title != '' ? (
+                  <>
+                    <div className='flex items-start gap-4 mb-4'>
+                      <div className="col-span-2 pt-1">
+                        {getIcon(activity?.model)}
+                      </div>
+                      <div className="col-span-10">
+                        <div className='flex flex-1 flex-wrap items-start justify-between'>
+                          <div className="space-y-1">
+                            <p className='text-[13px] md:text-[14px] 2xl:text-[15px] font-medium leading-snug'>{activity.title.split('\n')[0]}</p>
+                            {activity.title.includes('\n') && (
+                              <p className='text-muted-foreground text-[11px]'>
+                                {activity.title.split('\n').slice(1).join('\n')}
+                              </p>
+                            )}
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div></div>
+                )}
               </div>
             )
           })}

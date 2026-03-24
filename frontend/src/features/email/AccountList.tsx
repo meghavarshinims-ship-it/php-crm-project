@@ -30,6 +30,7 @@ interface AccountListProps {
     onDisconnect?: (account: Account) => void;
     onAddAccount?: () => void;
     onSignOutAll?: () => void;
+    hideFooter?: boolean;
 }
 
 export default function AccountList({
@@ -38,6 +39,7 @@ export default function AccountList({
     onDisconnect,
     onAddAccount,
     onSignOutAll,
+    hideFooter = false,
 }: AccountListProps) {
     const { t } = useTranslation();
     if (!accounts || accounts.length === 0) {
@@ -150,21 +152,23 @@ export default function AccountList({
             ))}
 
             {/* FOOTER */}
-            <div className="border-t text-xs sm:text-sm flex justify-between">
-                <button
-                    onClick={onAddAccount}
-                    className="w-full text-left px-3 sm:px-4 py-3 hover:bg-gray-100 text-[#64748B]"
-                >
-                    {t("software_integration.gmail_outlook.add_other_account")}
-                </button>
+            {!hideFooter && (
+                <div className="border-t text-xs sm:text-sm flex justify-between">
+                    <button
+                        onClick={onAddAccount}
+                        className="w-full text-left px-3 sm:px-4 py-3 hover:bg-gray-100 text-[#64748B]"
+                    >
+                        {t("software_integration.gmail_outlook.add_other_account")}
+                    </button>
 
-                <button
-                    onClick={onSignOutAll}
-                    className="w-full text-right px-3 sm:px-4 py-3 hover:bg-gray-100 text-red-600"
-                >
-                    {t("software_integration.gmail_outlook.signout_all_account")}
-                </button>
-            </div>
+                    <button
+                        onClick={onSignOutAll}
+                        className="w-full text-right px-3 sm:px-4 py-3 hover:bg-gray-100 text-red-600"
+                    >
+                        {t("software_integration.gmail_outlook.signout_all_account")}
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

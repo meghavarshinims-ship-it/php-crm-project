@@ -683,7 +683,7 @@ export function GoogleMeetConnect() {
     useEffect(() => {
         fetchAccounts()
 
-        const handleMessage = (event: MessageEvent) => {
+        const handleMessage = (event: MessageEvent): void => {
             if (event.data === 'google_calendar_connected') {
                 const now = Date.now()
                 if (now - lastMessageTime.current < 1000) return
@@ -872,7 +872,7 @@ export function TeamsConnect() {
     useEffect(() => {
         fetchAccounts()
 
-        const handleMessage = (event: MessageEvent) => {
+        const handleMessage = (event: MessageEvent): void => {
             if (event.data === 'outlook_calendar_connected') {
                 const now = Date.now()
                 if (now - lastMessageTime.current < 1000) return
@@ -1063,7 +1063,7 @@ export function SlackConnect() {
     useEffect(() => {
         fetchAccounts()
 
-        const handleMessage = (event: MessageEvent) => {
+        const handleMessage = (event: MessageEvent): void => {
             if (event.data === 'slack_connected') {
                 const now = Date.now()
                 if (now - lastMessageTime.current < 1000) return
@@ -1252,7 +1252,7 @@ export function ZoomConnect() {
     useEffect(() => {
         fetchAccounts()
 
-        const handleMessage = (event: MessageEvent) => {
+        const handleMessage = (event: MessageEvent): void => {
             if (event.data === 'zoom_connected') {
                 const now = Date.now()
                 if (now - lastMessageTime.current < 1000) return
@@ -1407,40 +1407,63 @@ export function ZoomConnect() {
 
 export function GoogleDriveConnect() {
     const { t } = useTranslation()
-    const [status, setStatus] = useState<any>(null)
+    const [accounts, setAccounts] = useState<Account[]>([])
     const [loading, setLoading] = useState(true)
-    const [isConnecting, setConnecting] = useState(false)
-    const [isDisconnecting, setDisconnecting] = useState(false)
+    const [connecting, setConnecting] = useState(false)
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
+    const [disconnectLoading, setDisconnectLoading] = useState(false)
+    const [signOutAllOpen, setSignOutAllOpen] = useState(false)
+    const [signOutAllLoading, setSignOutAllLoading] = useState(false)
+    const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
-    const fetchStatus = async () => {
+    const hasAccounts = accounts.length > 0
+    const activeAccount = accounts.find(acc => acc.isActive === 1)
+
+    const fetchAccounts = async () => {
         try {
             const data = await getGoogleDriveStatus()
-            setStatus(data)
+            // Assume the API returns accounts in the same format if multi-account is supported
+            // or map the single status to an accounts array
+            if (data.status === 'connected') {
+                const acc: Account = {
+                    id: 1, // Fallback ID
+                    name: data.email || "Google Drive Account",
+                    email: data.email || "",
+                    isActive: 1,
+                }
+                setAccounts([acc])
+            } else {
+                setAccounts([])
+            }
         } catch (error) {
-            console.error("Error fetching Google Drive status", error)
+            console.error("Failed to fetch Google Drive status", error)
         } finally {
             setLoading(false)
         }
     }
 
     useEffect(() => {
-        fetchStatus()
+        fetchAccounts()
 
+        // Check for success params in URL (for cases where popup redirects parent or no popup used)
         const urlParams = new URLSearchParams(window.location.search)
-        const status = urlParams.get('status')
-        const provider = urlParams.get('provider')
-
-        if (status === 'success' && provider === 'google_drive') {
-            if (window.opener) {
-                window.opener.postMessage('google_drive_connected', window.location.origin)
-                window.close()
-            }
+        if (urlParams.get('status') === 'success' && (urlParams.get('integration') === 'google_drive' || urlParams.get('integration') === 'google-drive')) {
+            toast.success(t('integrations.common.connected_successfully') || "Account connected successfully", { duration: 3000 })
+            // Clean up the URL
+            window.history.replaceState({}, '', window.location.pathname)
         }
 
-        const handleMessage = (event: MessageEvent) => {
+        const handleMessage = (event: MessageEvent): void => {
             if (event.data === 'google_drive_connected') {
-                fetchStatus()
-                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
+                fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully') || "Account connected successfully", { duration: 3000 })
+                setConnecting(false)
             }
         }
 
@@ -1456,6 +1479,9 @@ export function GoogleDriveConnect() {
                 const url = new URL(data.url)
                 url.searchParams.set('from', 'integrations')
                 openPopup(url.toString(), 'google_drive_auth')
+            } else if (data.status === 'connected') {
+                await fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully') || "Account connected successfully", { duration: 3000 })
             }
         } catch (error) {
             console.error(error)
@@ -1466,71 +1492,171 @@ export function GoogleDriveConnect() {
     }
 
     const handleDisconnect = async () => {
-        setDisconnecting(true)
+        setDisconnectLoading(true)
         try {
             await disconnectGoogleDrive()
             toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
-            fetchStatus()
+            setConfirmOpen(false)
+            setSelectedAccount(null)
+            await fetchAccounts()
         } catch (error) {
             console.error(error)
             toast.error(t('integrations.common.disconnection_failed'), { duration: 3000 })
         } finally {
-            setDisconnecting(false)
+            setDisconnectLoading(false)
+        }
+    }
+
+    const handleSignOutAll = async () => {
+        try {
+            setSignOutAllLoading(true)
+            await disconnectGoogleDrive() // Assuming same for all if single
+            setAccounts([])
+            setSignOutAllOpen(false)
+            toast.success(t('integrations.common.disconnected_all_successfully'), { duration: 3000 })
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.failed_sign_out_all'), { duration: 3000 })
+        } finally {
+            setSignOutAllLoading(false)
         }
     }
 
     return (
-        <IntegrationCard
-            name="Google Drive"
-            icon={<img src={DriveIcon} alt="Google Drive" className="w-10 h-10" />}
-            description="Access and manage your Google Drive files directly from the CRM."
-            isConnected={status?.status === 'connected'}
-            isLoading={loading}
-            onConnect={handleConnect}
-            onDisconnect={handleDisconnect}
-            isConnecting={isConnecting}
-            isDisconnecting={isDisconnecting}
-            integrationId="google_drive"
-        />
+        <>
+            <IntegrationCard
+                name="Google Drive"
+                icon={<img src={DriveIcon} alt="Google Drive" className="w-10 h-10" />}
+                description={
+                    activeAccount
+                        ? t('software_integration.connected_to_account', { account: activeAccount.email })
+                        : "Access and manage your Google Drive files directly from the CRM."
+                }
+                isConnected={hasAccounts}
+                isLoading={loading}
+                isConnecting={connecting}
+                onConnect={handleConnect}
+                integrationId="google_drive"
+                connectedCount={accounts.length}
+                customAction={hasAccounts ? (
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant="secondary"
+                                disabled={switching}
+                                className="w-full h-10 font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 flex items-center justify-center gap-2 shadow-none border-0"
+                            >
+                                <Settings className="w-4 h-4 mr-2" />
+                                {switching
+                                    ? t("software_integration.gmail_outlook.switching")
+                                    : t("integrations.common.manage_integration") || "Manage Integration"}
+                            </Button>
+                        </PopoverTrigger>
+
+                        <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                            {loading ? (
+                                <AccountListSkeleton />
+                            ) : (
+                                <AccountList
+                                    accounts={accounts}
+                                    onActivate={async () => {
+                                        // Google Drive usually doesn't have "switch account" in the same way as Calendar 
+                                        // but we keep the structure for consistency
+                                        toast.info("Switching accounts is not yet implemented for Google Drive")
+                                    }}
+                                    onDisconnect={(acc) => {
+                                        setSelectedAccount(acc)
+                                        setConfirmOpen(true)
+                                    }}
+                                    onAddAccount={handleConnect}
+                                    onSignOutAll={() => setSignOutAllOpen(true)}
+                                    hideFooter={true}
+                                />
+                            )}
+                        </PopoverContent>
+                    </Popover>
+                ) : null}
+            />
+
+            <DisconnectConfirmDialog
+                open={confirmOpen}
+                email={selectedAccount?.email ?? null}
+                loading={disconnectLoading}
+                onCancel={() => {
+                    setConfirmOpen(false)
+                    setSelectedAccount(null)
+                }}
+                onConfirm={handleDisconnect}
+            />
+
+            <SignOutAllConfirmDialog
+                open={signOutAllOpen}
+                loading={signOutAllLoading}
+                onCancel={() => setSignOutAllOpen(false)}
+                onConfirm={handleSignOutAll}
+            />
+        </>
     )
 }
 
+
 export function DropboxConnect() {
     const { t } = useTranslation()
-    const [status, setStatus] = useState<any>(null)
+    const [accounts, setAccounts] = useState<Account[]>([])
     const [loading, setLoading] = useState(true)
-    const [isConnecting, setConnecting] = useState(false)
-    const [isDisconnecting, setDisconnecting] = useState(false)
+    const [connecting, setConnecting] = useState(false)
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
+    const [disconnectLoading, setDisconnectLoading] = useState(false)
+    const [signOutAllOpen, setSignOutAllOpen] = useState(false)
+    const [signOutAllLoading, setSignOutAllLoading] = useState(false)
+    const [switching, _setSwitching] = useState(false)
+    const lastMessageTime = useRef<number>(0)
 
-    const fetchStatus = async () => {
+    const hasAccounts = accounts.length > 0
+    const activeAccount = accounts.find(acc => acc.isActive === 1)
+
+    const fetchAccounts = async () => {
         try {
             const data = await getDropboxStatus()
-            setStatus(data)
+            if (data.status === 'connected') {
+                const acc: Account = {
+                    id: 1,
+                    name: data.email || "Dropbox Account",
+                    email: data.email || "",
+                    isActive: 1,
+                }
+                setAccounts([acc])
+            } else {
+                setAccounts([])
+            }
         } catch (error) {
-            console.error("Error fetching Dropbox status", error)
+            console.error("Failed to fetch Dropbox status", error)
         } finally {
             setLoading(false)
         }
     }
 
     useEffect(() => {
-        fetchStatus()
+        fetchAccounts()
 
+        // Check for success params in URL (for cases where popup redirects parent or no popup used)
         const urlParams = new URLSearchParams(window.location.search)
-        const status = urlParams.get('status')
-        const provider = urlParams.get('provider')
-
-        if (status === 'success' && provider === 'dropbox') {
-            if (window.opener) {
-                window.opener.postMessage('dropbox_connected', window.location.origin)
-                window.close()
-            }
+        if (urlParams.get('status') === 'success' && (urlParams.get('integration') === 'dropbox' || urlParams.get('integration') === 'dropbox-integration')) {
+            toast.success(t('integrations.common.connected_successfully') || "Account connected successfully", { duration: 3000 })
+            // Clean up the URL
+            window.history.replaceState({}, '', window.location.pathname)
         }
 
-        const handleMessage = (event: MessageEvent) => {
+        const handleMessage = (event: MessageEvent): void => {
             if (event.data === 'dropbox_connected') {
-                fetchStatus()
-                toast.success(t('integrations.common.connected_successfully'), { duration: 3000 })
+                const now = Date.now()
+                if (now - lastMessageTime.current < 1000) return
+                lastMessageTime.current = now
+
+                fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully') || "Account connected successfully", { duration: 3000 })
+                setConnecting(false)
             }
         }
 
@@ -1542,13 +1668,13 @@ export function DropboxConnect() {
         setConnecting(true)
         try {
             const data = await getDropboxStatus({ from: 'integrations' })
-            console.log('Dropbox handleConnect data:', data)
             if (data.status === 'auth_url' || data.url) {
                 const url = new URL(data.url)
                 url.searchParams.set('from', 'integrations')
                 openPopup(url.toString(), 'dropbox_auth')
-            } else {
-                console.warn('Unexpected Dropbox status:', data)
+            } else if (data.status === 'connected') {
+                await fetchAccounts()
+                toast.success(t('integrations.common.connected_successfully') || "Account connected successfully", { duration: 3000 })
             }
         } catch (error) {
             console.error(error)
@@ -1559,31 +1685,107 @@ export function DropboxConnect() {
     }
 
     const handleDisconnect = async () => {
-        setDisconnecting(true)
+        setDisconnectLoading(true)
         try {
             await disconnectDropbox()
             toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
-            fetchStatus()
+            setConfirmOpen(false)
+            setSelectedAccount(null)
+            await fetchAccounts()
         } catch (error) {
             console.error(error)
             toast.error(t('integrations.common.disconnection_failed'), { duration: 3000 })
         } finally {
-            setDisconnecting(false)
+            setDisconnectLoading(false)
+        }
+    }
+
+    const handleSignOutAll = async () => {
+        try {
+            setSignOutAllLoading(true)
+            await disconnectDropbox()
+            setAccounts([])
+            setSignOutAllOpen(false)
+            toast.success(t('integrations.common.disconnected_all_successfully'), { duration: 3000 })
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.common.failed_sign_out_all'), { duration: 3000 })
+        } finally {
+            setSignOutAllLoading(false)
         }
     }
 
     return (
-        <IntegrationCard
-            name="Dropbox"
-            icon={<img src={DropboxIcon} alt="Dropbox" className="w-10 h-10" />}
-            description="Access and manage your Dropbox files directly from the CRM."
-            isConnected={status?.status === 'connected'}
-            isLoading={loading}
-            onConnect={handleConnect}
-            onDisconnect={handleDisconnect}
-            isConnecting={isConnecting}
-            isDisconnecting={isDisconnecting}
-            integrationId="dropbox"
-        />
+        <>
+            <IntegrationCard
+                name="Dropbox"
+                icon={<img src={DropboxIcon} alt="Dropbox" className="w-10 h-10" />}
+                description={
+                    activeAccount
+                        ? t('software_integration.connected_to_account', { account: activeAccount.email })
+                        : "Access and manage your Dropbox files directly from the CRM."
+                }
+                isConnected={hasAccounts}
+                isLoading={loading}
+                isConnecting={connecting}
+                onConnect={handleConnect}
+                integrationId="dropbox"
+                connectedCount={accounts.length}
+                customAction={hasAccounts ? (
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant="secondary"
+                                disabled={switching}
+                                className="w-full h-10 font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 flex items-center justify-center gap-2 shadow-none border-0"
+                            >
+                                <Settings className="w-4 h-4 mr-2" />
+                                {switching
+                                    ? t("software_integration.gmail_outlook.switching")
+                                    : t("integrations.common.manage_integration") || "Manage Integration"}
+                            </Button>
+                        </PopoverTrigger>
+
+                        <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                            {loading ? (
+                                <AccountListSkeleton />
+                            ) : (
+                                <AccountList
+                                    accounts={accounts}
+                                    onActivate={async () => {
+                                        toast.info("Switching accounts is not yet implemented for Dropbox")
+                                    }}
+                                    onDisconnect={(acc) => {
+                                        setSelectedAccount(acc)
+                                        setConfirmOpen(true)
+                                    }}
+                                    onAddAccount={handleConnect}
+                                    onSignOutAll={() => setSignOutAllOpen(true)}
+                                    hideFooter={true}
+                                />
+                            )}
+                        </PopoverContent>
+                    </Popover>
+                ) : null}
+            />
+
+            <DisconnectConfirmDialog
+                open={confirmOpen}
+                email={selectedAccount?.email ?? null}
+                loading={disconnectLoading}
+                onCancel={() => {
+                    setConfirmOpen(false)
+                    setSelectedAccount(null)
+                }}
+                onConfirm={handleDisconnect}
+            />
+
+            <SignOutAllConfirmDialog
+                open={signOutAllOpen}
+                loading={signOutAllLoading}
+                onCancel={() => setSignOutAllOpen(false)}
+                onConfirm={handleSignOutAll}
+            />
+        </>
     )
 }

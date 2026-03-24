@@ -97,6 +97,9 @@ function apiResponse($code, $message, $data = [], $customMeta = [])
 
 function getAuditTitle($audit)
 {
+    if ($audit->event === 'automation email') {
+        return '';
+    }
     $classBaseName = class_basename($audit->auditable_type);
       $classLabel = $classBaseName;
     if ($classBaseName === class_basename(CalendarAppointment::class)) {
@@ -116,6 +119,14 @@ function getAuditTitle($audit)
     }
 
     if ($audit->event === 'updated') {
+        $ignoreAuditFields = [
+            'created_by', 'created_ip', 'created_at',
+            'updated_by', 'updated_ip', 'updated_at',
+            'deleted_by', 'deleted_ip', 'deleted_at',
+            'record_status', 'last_stage_changed_at',
+            'order', 'phone_number_country_code', 'home_phone_number_country_code',
+        ];
+
         if (isset($modified['message'])) {
             $msg = $modified['message']['new'] ?? $modified['message']['old'];
 
@@ -131,7 +142,10 @@ function getAuditTitle($audit)
         }
 
         foreach ($modified as $field => $change) {
-              $rawOld = $change['old'] ?? null;
+            if (in_array($field, $ignoreAuditFields)) {
+                continue;
+            }
+            $rawOld = $change['old'] ?? null;
             $rawNew = $change['new'] ?? null;
 
             $old = $change['old'] ?? [];
@@ -421,7 +435,13 @@ function getDashboardAuditTitle($audit, $isContact=false)
             'appointment_id',
             'appointment_start_time', 
             'appointment_end_time', 
-            'task_id', 
+            'task_id',
+            'agent_id',
+            'assigned_to',
+            'contact_id',
+            'opportunity_id',
+            'id',
+            'user_id'
         ]);
     }
 
@@ -486,19 +506,19 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
                 // ✅ Custom label handling
                 if ($field === 'opportunity_status_id') {
-                    $label = 'Opportunity Status';
+                    $label = 'Opportunity status';
                 } elseif ($field === 'opportunity_stage_id') {
                     $label = 'Opportunity Stage';
-                } elseif ($field === 'source_id' || $field === 'opportunity_source' || $field === 'source') {
-                    $label = 'Source';
-                } elseif ($field === 'owner_id' || $field === 'agent_id' || $field === 'assigned_to') {
-                    $label = 'Owner';
+                } elseif ($field === 'source_id' || $field === 'opportunity_source') {
+                    $label = 'Opportunity source';
+                } elseif ($field === 'pipline_id' || $field === 'opportunity_pipeline_id') {
+                    $label = 'pipeline name';
+                } elseif ($field === 'owner_id') {
+                    $label = 'Owner name';
                 } elseif ($field === 'home_phone_no' || $field === 'work_phone_no') {
                     $label = 'Secondary No';
-                } elseif ($field === 'phone_no' || $field === 'mobile_no') {
+                } elseif ($field === 'phone_no' || $field === 'mobile_no' || $field === 'phone') {
                     $label = 'Primary No';
-                } elseif ($field === 'utm_url' || $field === 'source_url' || $field === 'sourceurl') {
-                    $label = 'Source URL';
                 } else {
                     $label = Str::of($field)->snake()->replace('_', ' ')->title();
                 }
@@ -506,9 +526,13 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 // Handle many-to-many type fields
                 if (in_array($field, ['tags', 'cities', 'followers', 'homeRequirements'])) {
                     if (empty($oldFormatted) && !empty($newFormatted)) {
-                        $changes[] = "{$label} added: {$newFormatted}";
+                        $changes[] = ($field === 'tags' && $classBaseName === 'Opportunity') 
+                            ? "The tag {$newFormatted} has been added" 
+                            : "{$label} added: {$newFormatted}";
                     } elseif (!empty($oldFormatted) && empty($newFormatted)) {
-                        $changes[] = "{$label} removed: {$oldFormatted}";
+                        $changes[] = ($field === 'tags' && $classBaseName === 'Opportunity') 
+                            ? "The tag {$oldFormatted} has been removed" 
+                            : "{$label} removed: {$oldFormatted}";
                     } else {
                         $changes[] = "{$label} changed from {$oldFormatted} to {$newFormatted}";
                     }
@@ -533,7 +557,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
             $contactName = $contact ? ucwords($contact->full_name ?: $contact->first_name) : 'Unknown';
             if ($isContact) {
                 if ($audit->event === "created") {
-                    return "Contact created";
+                    return "Contact created\nYou can now add appointments, tasks, or notes for this contact";
                 }
                 if ($audit->event === "updated") {
                     if (array_key_exists("message", $newValues)) {
@@ -544,8 +568,8 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
                     $changes = $formatChanges($oldValues, $newValues);
                     return !empty($changes)
-                        ? "Contact was updated: " . implode(', ', $changes)
-                        : "";
+                        ? "Contact was updated\n" . implode(', ', $changes)
+                        : "Contact was updated";
                 }
                 if ($audit->event === "deleted") {
                     return "Contact was deleted";
@@ -553,7 +577,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
             } else {
                 if ($audit->event === "created") {
                     $newName = ucwords(($newValues['full_name'] ?? ($newValues['first_name'] ?? 'Unknown')));
-                    return "Contact " . $newName . " was created";
+                    return "Contact " . $newName . " was created\nYou can now add appointments, tasks, or notes for this contact";
                 }
                 if ($audit->event === "updated") {
                     $changes = $formatChanges($oldValues, $newValues);
@@ -570,8 +594,8 @@ function getDashboardAuditTitle($audit, $isContact=false)
                         }
                     }
                     return !empty($changes)
-                        ? "Contact " . $contactName . " was updated: " . implode(', ', $changes)
-                        : "";
+                        ? "Contact " . $contactName . " was updated\n" . implode(', ', $changes)
+                        : "Contact " . $contactName . " was updated";
                 }
                 if ($audit->event === "deleted") {
                     $oldName = ucwords(($oldValues['full_name'] ?? ($oldValues['first_name'] ?? 'Unknown')));
@@ -595,20 +619,75 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     $message = "Opportunity " . $message;
                 }
                 
+                // Match the colon and replace with newline if present
+                if (strpos($message, ':') !== false) {
+                    $message = str_replace(':', "\n", $message);
+                }
+                
                 return $message . ' for ' . $oppName;
             }
             
             $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? $audit?->auditable?->opportunity_name ?? 'Opportunity';
             
             if ($audit->event === "created") {
-                return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name}" : '');
+                $msg = "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name}" : '');
+                
+                $pipelineId = $newValues['pipline_id'] ?? $audit?->auditable?->pipline_id;
+                $stageId = $newValues['opportunity_stage_id'] ?? $audit?->auditable?->opportunity_stage_id;
+                $value = $newValues['opportunity_value'] ?? $audit?->auditable?->opportunity_value ?? 0;
+                
+                if ($pipelineId && $stageId) {
+                    $pipeline = \App\Models\Tenant\Pipline::find($pipelineId);
+                    $stage = \App\Models\Tenant\OpportunityStage::find($stageId);
+                    
+                    if ($pipeline && $stage) {
+                        $decimals = (floor((float)$value) == (float)$value) ? 0 : 2;
+                        $formattedValue = '$' . number_format((float)$value, $decimals);
+                        $msg .= "\nNew deal added in {$pipeline->name} pipeline under {$stage->name} stage for {$formattedValue}.";
+                    }
+                }
+                
+                return $msg;
             }
             
             if ($audit->event === "updated") {
+                // Check for status + timestamp combined message
+                $statusId = $newValues['opportunity_status_id'] ?? null;
+                $lostAt = $newValues['lost_at'] ?? null;
+                $wonAt = $newValues['won_at'] ?? null;
+                $lastStatusAt = $newValues['last_status_changed_at'] ?? null;
+                
+                $combinedMsg = null;
+                if ($statusId && $lastStatusAt && ($lostAt || $wonAt)) {
+                    $oldStatus = mapFieldValue('opportunity_status_id', $oldValues['opportunity_status_id'] ?? null, $lookups);
+                    $newStatus = mapFieldValue('opportunity_status_id', $statusId, $lookups);
+                    
+                    if ($oldStatus != $newStatus) {
+                        $tsLabel = $lostAt ? "Lost At" : "Won At";
+                        $timestamp = $lostAt ?: $wonAt;
+                        $combinedMsg = "Opportunity status changed from {$oldStatus} to {$newStatus}";
+                        
+                        // Remove these fields from the regular $changes so they aren't duplicated
+                        unset($newValues['opportunity_status_id'], $newValues['lost_at'], $newValues['won_at'], $newValues['last_status_changed_at']);
+                    }
+                }
+
                 $changes = $formatChanges($oldValues, $newValues);
-                return !empty($changes)
-                    ? "Opportunity {$oppName} was updated: " . implode(', ', $changes)
-                    : "";
+                
+                $msg = "Opportunity {$oppName} was updated";
+                if ($combinedMsg || !empty($changes)) {
+                    $msg .= "\n";
+                    if ($combinedMsg) {
+                        $msg .= $combinedMsg;
+                        if (!empty($changes)) {
+                            $msg .= " " . implode(', ', $changes);
+                        }
+                    } else {
+                        $msg .= implode(', ', $changes);
+                    }
+                }
+                
+                return $msg;
             }
             
             if ($audit->event === "deleted") {
@@ -621,12 +700,124 @@ function getDashboardAuditTitle($audit, $isContact=false)
             if ($audit->event === "created") {
                 $title = $newValues['title'] ?? $newValues['appointment_title'] ?? 'Appointment';
                 $appTitle = ($title === 'Appointment') ? '' : " {$title}";
-                return "Calendar appointment{$appTitle} was created" . ($contactName ? " for {$contactName}" : '');
+                $msg = "Calendar appointment{$appTitle} was created" . ($contactName ? " for {$contactName}" : '');
+                
+                $startTime = $newValues['start_time'] ?? $audit->auditable?->start_time ?? null;
+                $endTime = $newValues['end_time'] ?? $audit->auditable?->end_time ?? null;
+                
+                if ($startTime && $endTime) {
+                    $appointmentTz = $newValues['user_timezone'] ?? $audit->auditable?->user_timezone ?? null;
+                    
+                    $startCarbon = convertToUserTimezone($startTime, 'UTC', $appointmentTz);
+                    $endCarbon = convertToUserTimezone($endTime, 'UTC', $appointmentTz);
+                    
+                    if ($startCarbon && $endCarbon) {
+                        $dateStr = $startCarbon->format('d M');
+                        $startStr = $startCarbon->format('g:i A');
+                        $endStr = $endCarbon->format('g:i A');
+                        $msg .= "\nScheduled on {$dateStr} from {$startStr} to {$endStr}.";
+                    }
+                }
+                
+                return $msg;
             }
             if ($audit->event === "updated") {
-                $title = $newValues['title'] ?? $newValues['appointment_title'] ?? $oldValues['title'] ?? $oldValues['appointment_title'] ?? 'Appointment';
+                $title = $newValues['title'] ?? $newValues['appointment_title'] ?? $audit->auditable?->title ?? $oldValues['title'] ?? $oldValues['appointment_title'] ?? 'Appointment';
                 $appTitle = ($title === 'Appointment') ? '' : " {$title}";
-                return "Calendar appointment{$appTitle} was updated" . ($contactName ? " for {$contactName}" : '');
+                
+                $relevantFields = [
+                    'title'             => 'title',
+                    'appointment_title' => 'title',
+                    'start_time'        => 'time',
+                    'end_time'          => 'end time',
+                    'additional_info'   => 'description',
+                    'status'            => 'status',
+                    'priority'          => 'priority',
+                    'user_timezone'     => 'timezone'
+                ];
+                
+                $labeledChanges = [];
+                foreach ($newValues as $k => $v) {
+                    $oldV = $oldValues[$k] ?? null;
+                    
+                    // Normalization for comparison
+                    $normOld = is_scalar($oldV) ? trim((string)$oldV) : json_encode($oldV);
+                    $normNew = is_scalar($v) ? trim((string)$v) : json_encode($v);
+                    
+                    if ($normOld == $normNew) continue;
+
+                    // Handle start_time splitting into date and time
+                    if ($k === 'start_time') {
+                        $oldDate = $oldV ? date('Y-m-d', strtotime((string)$oldV)) : '';
+                        $newDate = $v ? date('Y-m-d', strtotime((string)$v)) : '';
+                        $oldTime = $oldV ? date('H:i', strtotime((string)$oldV)) : '';
+                        $newTime = $v ? date('H:i', strtotime((string)$v)) : '';
+                        
+                        if ($oldDate != $newDate) {
+                            $labeledChanges['date'] = ['old' => $oldDate, 'new' => $newDate, 'label' => 'date'];
+                        }
+                        if ($oldTime != $newTime) {
+                            $labeledChanges['start time'] = ['old' => $oldTime, 'new' => $newTime, 'label' => 'start time'];
+                        }
+                        continue;
+                    }
+
+                    if (isset($relevantFields[$k])) {
+                        $label = $relevantFields[$k];
+                        $labeledChanges[$label] = ['old' => $oldV, 'new' => $v, 'label' => $label];
+                    }
+                }
+                
+                if (count($labeledChanges) === 1) {
+                    $labelKey = array_key_first($labeledChanges);
+                    $change = $labeledChanges[$labelKey];
+                    $label = $change['label'];
+                    $oldVal = $change['old'];
+                    $newVal = $change['new'];
+
+                    // Keep description updates concise (no old/new text dump)
+                    if ($label === 'description') {
+                        $subjectTitle = $title !== 'Appointment' ? $title : 'Appointment';
+                        return "{$subjectTitle} description was updated.";
+                    }
+
+                    // Keep title updates concise (no old/new text dump)
+                    if ($label === 'title') {
+                        $mainMsg = "Calendar appointment{$appTitle} was updated" . ($contactName ? " for {$contactName}" : '') . ".";
+                        $subjectTitle = $title !== 'Appointment' ? $title : 'Appointment';
+                        $mainMsg .= "\n{$subjectTitle} title was updated.";
+                        return $mainMsg;
+                    }
+                    
+                    if ($label === 'date') {
+                        $oldVal = $oldVal ? \Carbon\Carbon::parse($oldVal)->format('d/m/Y') : 'None';
+                        $newVal = \Carbon\Carbon::parse($newVal)->format('d/m/Y');
+                    } elseif (strpos($label, 'time') !== false) {
+                        $oldVal = $oldVal ? date('H:i', strtotime((string)$oldVal)) : 'None';
+                        $newVal = date('H:i', strtotime((string)$newVal));
+                    } elseif ($label === 'status') {
+                        $statusMap = ['todo' => 'Pending', 'in_progress' => 'In Progress', 'done' => 'Completed'];
+                        $oldVal = $statusMap[$oldVal] ?? ucfirst((string)$oldVal);
+                        $newVal = $statusMap[$newVal] ?? ucfirst((string)$newVal);
+                    } elseif (in_array($label, ['title', 'description'])) {
+                        $oldVal = $oldVal ? "'{$oldVal}'" : 'None';
+                        $newVal = "'{$newVal}'";
+                    } else {
+                        $oldVal = $oldVal ? ucfirst((string)$oldVal) : 'None';
+                        $newVal = ucfirst((string)$newVal);
+                    }
+                    
+                    $mainMsg = "Calendar appointment{$appTitle} was updated" . ($contactName ? " for {$contactName}" : '') . ".";
+                    
+                    if ($label === 'title') {
+                        $mainMsg .= "\ntitle was updated from {$oldVal} to {$newVal}.";
+                    } else {
+                        $mainMsg .= "\n{$title} {$label} was updated from {$oldVal} to {$newVal}.";
+                    }
+                    return $mainMsg;
+                }
+                
+                return "Calendar appointment" . ($title !== 'Appointment' ? " {$title}" : "") . " was updated" . ($contactName ? " for {$contactName}" : '') . ".\nMultiple appointment details were updated.";
             }
             if ($audit->event === "deleted") {
                 $title = $oldValues['title'] ?? $oldValues['appointment_title'] ?? 'Appointment';
@@ -638,9 +829,10 @@ function getDashboardAuditTitle($audit, $isContact=false)
         case 'EmailLog':
             if ($audit->event === "created") {
                 $toEmail = $newValues['to_email'] ?? $audit->auditable['to_email'] ?? null;
-                return $toEmail
-                    ? "Email was sent to {$toEmail}" . ($contact ? " regarding {$contact->first_name}" : '')
-                    : "Email was sent" . ($contact ? " regarding {$contact->first_name}" : '');
+                return ($toEmail
+                    ? "Email was sent to {$toEmail}" . ($contact ? " for contact {$contact->first_name}" : '')
+                    : "Email was sent" . ($contact ? " for contact {$contact->first_name}" : ''))
+                    . "\nThe message was successfully delivered with the contact details.";
             }
             if ($audit->event === "updated") {
                 $changes = $formatChanges($oldValues, $newValues);
@@ -676,11 +868,13 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 } else {
                     if ($isMediaMessage) {
                         return "Attachment was sent" 
-                            . ($contact ? " to {$contact->first_name}" : '');
+                            . ($contact ? " to {$contact->first_name}" : "")
+                            . "\nThe template message has been sent to the contact.";
                     } else {
                         return "Message was sent" 
                             . ($contact ? " to {$contact->first_name}" : '') 
-                            . ($msg ? ": {$msg}" : '');
+                            . ($msg ? ": {$msg}" : '')
+                            . "\nThe template message has been sent to the contact.";
                     }
                 }
             }
@@ -731,20 +925,126 @@ function getDashboardAuditTitle($audit, $isContact=false)
             $assignedName = trim(ucwords($assignedName));
 
             if ($audit->event === "created") {
-                return "Task has been created for " . $assignedName . ".";
+                $mainMsg = "Task has been created for " . $assignedName . ".";
+                
+                $taskTitle = $newValues['title'] ?? $audit->auditable?->title ?? '';
+                $dueDate = $newValues['due_date'] ?? $audit->auditable?->due_date ?? null;
+                $startTime = $newValues['start_time'] ?? $audit->auditable?->start_time ?? null;
+                $endTime = $newValues['end_time'] ?? $audit->auditable?->end_time ?? null;
+                
+                if ($taskTitle && $dueDate) {
+                    $dateStr = \Carbon\Carbon::parse($dueDate)->format('d M Y');
+                    $timeStr = "";
+                    if ($startTime && $endTime) {
+                        $startStr = \Carbon\Carbon::parse($startTime)->format('g:i A');
+                        $endStr = \Carbon\Carbon::parse($endTime)->format('g:i A');
+                        $timeStr = " at {$startStr} – {$endStr}";
+                    }
+                    $mainMsg .= "\n{$taskTitle}, scheduled for {$dateStr}{$timeStr}.";
+                }
+                
+                return $mainMsg;
             }
             if ($audit->event === "updated") {
-                $title = $newValues['title'] ?? $oldValues['title'] ?? 'Task';
+                // Use the newest title for the main message
+                $currentTitle = $newValues['title'] ?? $audit->auditable?->title ?? $oldValues['title'] ?? 'Task';
                 $changes = $formatChanges($oldValues, $newValues);
                 
-                // If there are no changes (after filtering), don't show the update
                 if (empty($changes)) {
                     return '';
                 }
                 
-                // Simplified message for Task updates
-                $taskTitle = ($title === 'Task') ? '' : " {$title}";
-                return "Task{$taskTitle} was updated" . ($assignedName ? " for {$assignedName}" : '') . ".";
+                // Fields we want to track specifically for single-field update messages
+                $relevantFields = [
+                    'title'       => 'task title',
+                    'description' => 'description',
+                    'due_date'    => 'date',
+                    'start_date'  => 'date',
+                    'due_time'    => 'start time',
+                    'start_time'  => 'start time',
+                    'end_time'    => 'end time',
+                    'status'      => 'status',
+                    'priority'    => 'priority'
+                ];
+                
+                // Filter to only actual value changes with normalization
+                $labeledChanges = [];
+                foreach ($newValues as $k => $v) {
+                    if (isset($relevantFields[$k])) {
+                        $oldV = $oldValues[$k] ?? null;
+                        
+                        // Normalization
+                        $normOld = is_scalar($oldV) ? trim((string)$oldV) : json_encode($oldV);
+                        $normNew = is_scalar($v) ? trim((string)$v) : json_encode($v);
+                        
+                        if (strpos($k, 'time') !== false) {
+                            $normOld = $oldV ? date('H:i', strtotime((string)$oldV)) : '';
+                            $normNew = $v ? date('H:i', strtotime((string)$v)) : '';
+                        } elseif (strpos($k, 'date') !== false) {
+                            $normOld = $oldV ? date('Y-m-d', strtotime((string)$oldV)) : '';
+                            $normNew = $v ? date('Y-m-d', strtotime((string)$v)) : '';
+                        }
+
+                        if ($normOld != $normNew) {
+                            $label = $relevantFields[$k];
+                            $labeledChanges[$label] = ['key' => $k, 'old' => $oldV, 'new' => $v];
+                        }
+                    }
+                }
+                
+                // If exactly ONE functional label changed (e.g., just 'date')
+                if (count($labeledChanges) === 1) {
+                    $label = array_key_first($labeledChanges);
+                    $changeInfo = $labeledChanges[$label];
+                    $field = $changeInfo['key'];
+                    $oldVal = $changeInfo['old'];
+                    $newVal = $changeInfo['new'];
+
+                    // Keep description updates concise (no old/new text dump)
+                    if ($field === 'description') {
+                        $subjectTitle = $currentTitle !== 'Task' ? $currentTitle : 'Task';
+                        return "{$subjectTitle} description was updated.";
+                    }
+
+                    // Keep title updates concise (no old/new text dump)
+                    if ($field === 'title') {
+                        $mainMsg = "Task " . ($currentTitle !== 'Task' ? "{$currentTitle} " : "") . "was updated" . ($assignedName ? " for {$assignedName}" : '') . ".";
+                        $subjectTitle = $currentTitle !== 'Task' ? $currentTitle : 'Task';
+                        $mainMsg .= "\n{$subjectTitle} title was updated.";
+                        return $mainMsg;
+                    }
+                    
+                    // Formatting based on field type
+                    if (strpos($field, 'date') !== false) {
+                        $oldVal = $oldVal ? \Carbon\Carbon::parse($oldVal)->format('d/m/Y') : 'None';
+                        $newVal = \Carbon\Carbon::parse($newVal)->format('d/m/Y');
+                    } elseif (strpos($field, 'time') !== false) {
+                        $oldVal = $oldVal ? \Carbon\Carbon::parse($oldVal)->format('H:i') : 'None';
+                        $newVal = \Carbon\Carbon::parse($newVal)->format('H:i');
+                    } elseif ($field === 'status') {
+                        $statusMap = ['todo' => 'Pending', 'in_progress' => 'In Progress', 'done' => 'Completed'];
+                        $oldVal = $statusMap[$oldVal] ?? ucfirst((string)$oldVal);
+                        $newVal = $statusMap[$newVal] ?? ucfirst((string)$newVal);
+                    } elseif ($field === 'title' || $field === 'description') {
+                        $oldVal = $oldVal ? "'{$oldVal}'" : 'None';
+                        $newVal = "'{$newVal}'";
+                    } else {
+                        $oldVal = $oldVal ? ucfirst((string)$oldVal) : 'None';
+                        $newVal = ucfirst((string)$newVal);
+                    }
+                    
+                    $mainMsg = "Task " . ($currentTitle !== 'Task' ? "{$currentTitle} " : "") . "was updated" . ($assignedName ? " for {$assignedName}" : '') . ".";
+                    
+                    if ($label === 'task title') {
+                        $mainMsg .= "\ntask title was updated from {$oldVal} to {$newVal}.";
+                    } else {
+                        $mainMsg .= "\n{$currentTitle} {$label} was updated from {$oldVal} to {$newVal}.";
+                    }
+                    return $mainMsg;
+                }
+                
+                // Default message for multiple changes
+                return "Task " . ($currentTitle !== 'Task' ? "{$currentTitle} " : "") . "was updated" . ($assignedName ? " for {$assignedName}" : '') . ".\nMultiple task details were updated.";
             }
             if ($audit->event === "deleted") {
                 $title = $oldValues['title'] ?? 'Task';

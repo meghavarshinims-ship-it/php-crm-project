@@ -244,6 +244,7 @@ export default function OpportunitiesTable() {
                                         pipeline={pipelineData.find((pipeline: any) => pipeline.id === selectedPipeline)}
                                         open={isAddDialogOpen}
                                         onOpenChange={setIsAddDialogOpen}
+                                        hideBtn={false}
                                     />
                                 </div>
                                 <div className='sm:hidden flex items-center gap-3 h-[-webkit-fill-available]'>
@@ -318,6 +319,7 @@ export default function OpportunitiesTable() {
                                     pipeline={pipelineData.find((pipeline: any) => pipeline.id === selectedPipeline)}
                                     open={isAddDialogOpen}
                                     onOpenChange={setIsAddDialogOpen}
+                                    hideBtn={false}
                                 />
                                 {/* <TooltipProvider>
                                     <Tooltip>

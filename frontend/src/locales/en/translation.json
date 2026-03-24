@@ -3571,8 +3571,7 @@
     "body_text": "Body Text",
     "upload": "Upload",
     "remove": "Remove",
-    "attachment_error": "Attachment error",
-    "user_profile_updated": "User profile updated",
+    "user_profile_updated": "My profile updated successfully",
     "profile_removed": "Profile removed successfully",
     "notification": "Notification",
     "mark_as_read": "  Mark all as read",
@@ -3580,9 +3579,7 @@
     "unread": "Unread",
     "unread_notifcation": "No unread notifications",
     "no_notification": "No notifications yet",
-    "attachment_error": "Only one attachment is allowed for the signature. Kindly remove the existing attachment",
-    "user_profile_updated": "User Profile Updated",
-    "profile_removed": "Profile removed successfully"
+    "attachment_error": "Only one attachment is allowed for the signature. Kindly remove the existing attachment"
   },
   "reseller_billing": {
     "add_billing": "Add Billing",
