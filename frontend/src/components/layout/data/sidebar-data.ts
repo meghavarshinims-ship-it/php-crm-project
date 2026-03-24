@@ -392,6 +392,14 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
   }
 
+  // if (company?.crm_type === 'homeBuilder') {
+  //   obj.navGroups?.[0].items?.splice(obj.navGroups?.[0].items?.length - 4, 0, {
+  //     title: t("menu.home_builder"),
+  //     icon: HomeBuilderIcon,
+  //     url: `/${identifier}/employees/home-builder-login`,
+  //   })
+  // }
+
   // ✅ Add Home Builder menu (if applicable)
   if (company?.crm_type === 'homeBuilder') {
     obj.navGroups?.[0].items?.splice(obj.navGroups?.[0].items?.length - 1, 0, {

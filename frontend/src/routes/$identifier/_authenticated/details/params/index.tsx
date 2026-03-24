@@ -23,7 +23,11 @@ function DetailsParams() {
         'slack': 'slack_connected',
         'zoom': 'zoom_connected',
         'gmail': 'gmail_connected',
-        'shopify': 'shopify_connected'
+        'shopify': 'shopify_connected',
+        'google_drive': 'google_drive_connected',
+        'google-drive': 'google_drive_connected',
+        'dropbox': 'dropbox_connected',
+        'dropbox-integration': 'dropbox_connected'
       }
 
       const message = messageMap[integration || '']

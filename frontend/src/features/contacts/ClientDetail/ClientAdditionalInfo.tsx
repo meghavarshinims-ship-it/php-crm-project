@@ -2240,26 +2240,28 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     {activeTab === "chat" ? (
                         <span className="text-black text-lg font-medium">{!showWhatsAppChat ? t("contact.details.sms.title") : t("contact.details.whatsapp_messanger.title")}</span>
                     ) : (
-                        <div className="flex items-center justify-between">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
-                            >
-                                <img src="/images/ClientInfoIcons/filter.svg" alt={t("common.filters", "Filters")} className="w-4 h-4" />
-                                <span className="hidden sm:inline">{t("common.filters", "Filters")}</span>
-                            </Button>
-                            <div className="relative">
-                                <Input
-                                    type="text"
-                                    className="w-full placeholder:p-0 pl-[30px] "
-                                    placeholder={activeTab === 'opportunity' ? t("contact.details.opportunities.search", "Search opportunities...") : (t("contact.details.calls.search") as string)}
-                                    value={searchValues[activeTab] || ""}
-                                    onChange={(e) => handleSearchChange(e.target.value)}
-                                />
-                                <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        hasData(activeTab) && (
+                            <div className="flex items-center justify-between">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="items-center gap-2 text-gray-600 px-3 py-1.5 text-sm hidden"
+                                >
+                                    <img src="/images/ClientInfoIcons/filter.svg" alt={t("common.filters", "Filters")} className="w-4 h-4" />
+                                    <span className="hidden sm:inline">{t("common.filters", "Filters")}</span>
+                                </Button>
+                                <div className="relative">
+                                    <Input
+                                        type="text"
+                                        className="w-full placeholder:p-0 pl-[30px] "
+                                        placeholder={activeTab === 'opportunity' ? t("contact.details.opportunities.search", "Search opportunities...") : (t("contact.details.calls.search") as string)}
+                                        value={searchValues[activeTab] || ""}
+                                        onChange={(e) => handleSearchChange(e.target.value)}
+                                    />
+                                    <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                </div>
                             </div>
-                        </div>
+                        )
                     )}
 
                     {activeTab === "chat" ? (

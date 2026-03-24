@@ -240,7 +240,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                             navigate({ to: `/${identifier}/opportunities/add/pipeline` })
                                         }}                                    >
                                         <CirclePlus className="h-4 w-4" />
-                                        <span className="hidden sm:block">{t('common.add')}</span>                                        
+                                        <span className="hidden sm:block">{t('common.add')}</span>
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -267,7 +267,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] xl:w-[280px] outline-none transition-all
+                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] xl:w-[220px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}
@@ -292,7 +292,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                                 placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-9 pr-4 py-2 border rounded-md w-full sm:w-[220px] xl:w-[280px] outline-none transition-all
+                                className={`pl-9 pr-4 py-2 border rounded-md w-full sm:w-[200px] xl:w-[220px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}
