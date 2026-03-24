@@ -43,17 +43,17 @@ class ItMatrixController extends Controller
         // if (!$identifier) {
         //     return response()->json(['success' => false, 'message' => 'Tenant  missing'], 403);
         // }
-        $masterAdminEmail = strtolower(env('MASTER_ADMIN_EMAIL', ''));
-        $masterAdminPassword = env('MASTER_ADMIN_PASSWORD', '');
-        $tokenName = env('MASTER_ADMIN_NAME', 'masteradmin');
-        if ($masterAdminEmail && $masterAdminEmail === $request->email) {
-            if (($masterAdminPassword == $credentials['password'])) {
-                $masterAdminLogin = $this->check_masterAdminLogin($credentials);
-                return $masterAdminLogin;
-            } else {
-                return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
-            }
-        }
+        // $masterAdminEmail = strtolower(env('MASTER_ADMIN_EMAIL', ''));
+        // $masterAdminPassword = env('MASTER_ADMIN_PASSWORD', '');
+        // $tokenName = env('MASTER_ADMIN_NAME', 'masteradmin');
+        // if ($masterAdminEmail && $masterAdminEmail === $request->email) {
+        //     if (($masterAdminPassword == $credentials['password'])) {
+        //         $masterAdminLogin = $this->check_masterAdminLogin($credentials);
+        //         return $masterAdminLogin;
+        //     } else {
+        //         return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
+        //     }
+        // }
         // return response()->json(['success' => false, 'message' => 'Testing response'.$request->email], 403);
         $masterEmployee = MasterEmployee::where(function ($q) use ($request) {
             $q->where('username', $request->email)
