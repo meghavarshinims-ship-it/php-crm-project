@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Company;
+use App\Models\MasterEmployee;
+use App\Models\Reseller;
+use App\Models\User;
 use App\Models\Tenant\Employee;
 use App\Services\TenantService;
 use Illuminate\Support\Facades\Hash;
@@ -15,6 +18,8 @@ use App\Models\Tenant\Contact;
 use App\Models\Tenant\Tag;
 use Carbon\Carbon;
 use App\Models\Tenant\LeadSource;
+use App\Http\Requests\LoginRequest;
+use Illuminate\Support\Str;
 
 class ItMatrixController extends Controller
 {
@@ -31,90 +36,141 @@ class ItMatrixController extends Controller
      * @param Request $request
      * @return JsonResponse
      */
-    public function login(Request $request): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        // 1. Validate Input
-        $validator = Validator::make($request->all(), [
-            'company_name' => 'required|string',
-            'email' => 'required|string', // Could be email or username
-            'password' => 'required|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
+        $credentials = $request->only(['email', 'password']);
+        //$identifier = $request->attributes->get('requestIdentifier');
+        // if (!$identifier) {
+        //     return response()->json(['success' => false, 'message' => 'Tenant  missing'], 403);
+        // }
+        $masterAdminEmail = strtolower(env('MASTER_ADMIN_EMAIL', ''));
+        $masterAdminPassword = env('MASTER_ADMIN_PASSWORD', '');
+        $tokenName = env('MASTER_ADMIN_NAME', 'masteradmin');
+        if ($masterAdminEmail && $masterAdminEmail === $request->email) {
+            if (($masterAdminPassword == $credentials['password'])) {
+                $masterAdminLogin = $this->check_masterAdminLogin($credentials);
+                return $masterAdminLogin;
+            } else {
+                return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
+            }
         }
+        // return response()->json(['success' => false, 'message' => 'Testing response'.$request->email], 403);
+        $masterEmployee = MasterEmployee::where(function ($q) use ($request) {
+            $q->where('username', $request->email)
+                ->orWhere('work_email', $request->email);
+        })->first();
+        // If employee exists but is inactive, return explicit message
+        if ($masterEmployee && !$masterEmployee->is_active) {
+            return response()->json(['success' => false, 'message' => 'Your account is inactive'], 403);
+        }
+        // MasterEmployee is used only for retrieving company info and verifying existence.
+        // It is NOT used for the main authentication session (Sanctum token is for Tenant/Employee).
+        //$companyId = $masterEmployee ? $masterEmployee->company_id : null;
+        $companyId = MasterEmployee::where('username', $request->email)
+            ->orWhere('work_email', $request->email)
+            ->where("is_active", 1)
+            ->value('company_id');
 
-        $companyName = $request->input('company_name');
-        $email = $request->input('email');
-        $password = $request->input('password');
-
-        // 2. Find Company by Name (Master DB)
-        $company = Company::where('name', $companyName)->first();
-
+        if (!$companyId) {
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
+        }
+        // 1. Find company in parent (master) database
+        $company = Company::where('id', $companyId)->first();
         if (!$company) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Company not found'
-            ], 404);
+            return response()->json(['success' => false, 'message' => 'Company not found'], 403);
+        }
+        $chk_reseller = false;
+
+        if ($company->reseller_id) {
+            $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
+            if ($request->email == $is_reseller_chk->email) {
+                $chk_reseller = true;
+            }
+        }
+        // 2. Find user in parent DB by email and company
+        $user = User::where('company_id', $company->id)
+            ->where(function ($q) use ($request) {
+                $q->where('email', $request->email);
+            })
+            ->first();
+        // 3. Switch to tenant database
+        $this->tenantService->switchToTenantDatabase($company);
+
+        // 4. Find tenant user by email or username
+        // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
+        $tenantUser = Employee::where(function ($query) use ($request) {
+            $query->where('username', $request->email)
+                ->orWhere('work_email', $request->email); // 👈 or condition inside same group
+        })
+            ->where('is_active', 1)
+            ->first();
+
+        if (!$tenantUser) {
+            $tenantUser = Employee::where('work_email', $request->email)->where("is_active", 1)->first();
+        }
+        if ($tenantUser && (class_basename($tenantUser) == class_basename(Employee::class))) {
+            $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
+            $tenantUser->email = $tenantUser->work_email;
+        }
+        if (!$tenantUser) {
+            // $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
+            // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
+            // if ($tenantUser) {
+            //     $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
+            //     $tenantUser->email = $tenantUser->work_email;
+            // }
+        }
+        if (!$user && !$tenantUser) {
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
 
-        try {
-            // 3. Switch to Tenant Database
-            $this->tenantService->switchToTenantDatabase($company);
-
-            // 4. Find User in Tenant Database
-            // Check against username or work_email
-            $employee = Employee::where(function ($query) use ($email) {
-                $query->where('username', $email)
-                    ->orWhere('work_email', $email);
-            })->first();
-
-            // 5. Verify User and Password
-            if (!$employee || !Hash::check($password, $employee->password)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid credentials'
-                ], 401);
-            }
-
-            if (!$employee->is_active) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Account is inactive'
-                ], 403);
-            }
-
-            // 6. Generate Token
-            $token = $employee->createToken('it-matrix-auth-token')->plainTextToken;
-
-            // Load role/permissions if needed (optional, keeping it simple as per request)
-            // $employee->load(['role.permissions']); 
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Login successful',
-                'data' => [
-                    'token' => $token,
-                    'user' => [
-                        'id' => $employee->id,
-                        'name' => $employee->first_name . ' ' . $employee->last_name,
-                        'email' => $employee->work_email,
-                        'company_id' => $company->id,
-                        'company_name' => $company->name,
-                    ]
-                ]
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Authentication failed',
-                'error' => $e->getMessage()
-            ], 500);
+        // Check for email verification
+        if (!$company->email_verified_at && !$chk_reseller && !$company->reseller_id) {
+            return response()->json(['success' => false, 'message' => 'Your account is not verified. Please check your email for the verification link.'], 403);
         }
+
+        if (!$user?->is_active && !$tenantUser) {
+            return response()->json(['success' => false, 'message' => 'Account is inactive'], 403);
+        }
+        // 5. Check password
+        if (!$tenantUser || !Hash::check($credentials['password'], $tenantUser->password)) {
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
+        }
+        // 6. Generate token for tenant user
+        $remember = $request->boolean('remember_me');
+
+        return $this->buildAuthResponse($tenantUser, $company, $remember);
+    }
+
+    public function check_masterAdminLogin(array $credentials): ?JsonResponse
+    {
+        // Create simple token (no encryption)
+        $token = base64_encode(Str::random(40) . time());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Super Admin login successful',
+            'data' => [
+                'is_master_admin' => true,
+                'user' => [
+                    'id' => 0,
+                    'name' => env('MASTER_ADMIN_NAME', 'Master Admin'),
+                    'email' => env('MASTER_ADMIN_EMAIL', ''),
+                    'role' => ['name' => 'Master Admin'],
+                    'permissions' => [''],
+                ],
+                'company' => [
+                    'id' => time(),
+                    'name' => 'admin',
+                    'identifier' => 'admin',
+                    'company_url' => '',
+                    "crm_type" => 'admin',
+                    "logo" => '',
+                    'reseller_id' => 0,
+                ],
+                'token' => $token,
+            ]
+        ]);
     }
 
     public function getFields(Request $request): JsonResponse
@@ -152,7 +208,6 @@ class ItMatrixController extends Controller
                 'success' => true,
                 'data' => $dynamicFields
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
