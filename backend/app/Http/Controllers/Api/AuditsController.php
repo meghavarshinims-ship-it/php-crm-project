@@ -66,10 +66,10 @@ class AuditsController extends Controller
                     });
             });
 
-        // 1 from each model
-        $contact     = (clone $baseQuery)->where("auditable_type", Contact::class)
+        // Keep old model-wise selection, but keep 2 latest contact rows
+        $contactAudits = (clone $baseQuery)->where("auditable_type", Contact::class)
             ->whereIn('event', ['created', 'updated'])
-            ->latest("id")->first();
+            ->latest("id")->limit(2)->get();
         $task     = (clone $baseQuery)->where("auditable_type", Task::class)
             ->whereIn('event', ['created', 'deleted'])
             ->latest("id")->first();
@@ -93,8 +93,10 @@ class AuditsController extends Controller
             ->whereIn('event', ['created', 'updated'])
             ->latest("id")->first();
 
-        // Collect first 4
-        $audits = collect([$contact, $emailLog, $opportunity, $messageLog,$task, $note,$calendarappointment])
+        // Collect selected model entries
+        $audits = collect()
+            ->merge($contactAudits)
+            ->merge([$emailLog, $opportunity, $messageLog, $task, $note, $calendarappointment])
             ->filter()
             ->unique('id');
 
@@ -108,9 +110,9 @@ class AuditsController extends Controller
             CalendarAppointment::class
         ];
 
-        // Now get the latest ANY but not already in the 4
+        // Fill with latest records from allowed models
         $latestAny = (clone $baseQuery)
-            ->whereNotIn('id', $audits->pluck('id')) // exclude already picked
+            ->whereNotIn('id', $audits->pluck('id')->all())
             ->whereIn('auditable_type', $allowedModels)
             ->where(function ($q) {
                 $q->whereNotNull('old_values')->where('old_values', '!=', '[]')
@@ -119,14 +121,22 @@ class AuditsController extends Controller
                     });
             })
             ->latest("id")
-            ->first();
+            ->limit(5)
+            ->get();
 
-        if ($latestAny) {
-            $audits->push($latestAny);
+        if ($latestAny->isNotEmpty()) {
+            $audits = $audits->merge($latestAny);
         }
 
-        // Sort all by latest
-        $audits = $audits->sortByDesc('id')->values();
+        // Sort, remove empty titles, and return top 5 for dashboard card
+        $audits = $audits
+            ->unique('id')
+            ->sortByDesc('id')
+            ->filter(function ($audit) {
+                return trim((string) getDashboardAuditTitle($audit)) !== '';
+            })
+            ->take(5)
+            ->values();
 
         $audits = DashboardAuditResource::collection($audits);
         

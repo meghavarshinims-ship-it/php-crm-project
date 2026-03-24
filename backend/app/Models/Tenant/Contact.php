@@ -28,6 +28,7 @@ use Carbon\Carbon;
 class Contact extends Model implements HasMedia, AuditableContract
 {
     use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait, AuditableTrait;
+    public $isUpdated = false;
 
     protected $connection = 'tenant';
 
@@ -396,6 +397,12 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Filter out unchanged fields with loose comparison to avoid triggering audits for null vs 0/""/etc.
         foreach ($data as $key => $value) {
+            // 👇 Skip country code fields from triggering audit/updates
+            if (in_array($key, ['phone_number_country_code', 'home_phone_number_country_code'])) {
+                unset($data[$key]);
+                continue;
+            }
+
             // Functional check to skip unchanged fields (including null vs 0/"" cases)
             if ($this->{$key} == $value || (is_null($this->{$key}) && ($value === 0 || $value === "0" || $value === ""))) {
                 unset($data[$key]);
@@ -427,9 +434,11 @@ class Contact extends Model implements HasMedia, AuditableContract
             $this->secondaryContact()->create($request->secondary_contacts);
             $newSecondary = $this->secondaryContact()->get()->toArray();
 
-            // We use the relation name as the key so the DynamicTranslator/Audit helper recognizes it
-            $allOld['secondaryContact'] = $oldSecondary;
-            $allNew['secondaryContact'] = $newSecondary;
+            // Compare only if we have data to avoid false positives
+            if (json_encode($oldSecondary) !== json_encode($newSecondary)) {
+                $allOld['secondaryContact'] = $oldSecondary;
+                $allNew['secondaryContact'] = $newSecondary;
+            }
         }
 
         // 4. Capture Realtor Info Changes
@@ -439,13 +448,15 @@ class Contact extends Model implements HasMedia, AuditableContract
             $this->realtorInfo()->create($request->realtor_infos);
             $newRealtorInfo = $this->realtorInfo()->get()->toArray();
 
-            $allOld['realtorInfo'] = $oldRealtorInfo;
-            $allNew['realtorInfo'] = $newRealtorInfo;
+            if (json_encode($oldRealtorInfo) !== json_encode($newRealtorInfo)) {
+                $allOld['realtorInfo'] = $oldRealtorInfo;
+                $allNew['realtorInfo'] = $newRealtorInfo;
+            }
         }
 
         // 5. Sync Relations and Collect Changes
         $relationChanges = $this->syncRelations($request, "Update", false);
-        if (!empty($relationChanges)) {
+        if (!empty($relationChanges['new'])) {
             $allOld = array_merge($allOld, $relationChanges['old'] ?? []);
             $allNew = array_merge($allNew, $relationChanges['new'] ?? []);
         }
@@ -457,6 +468,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // 7. Fire a Single Consolidated Audit
         if (!empty($allNew)) {
+            $this->isUpdated = true;
             $user = request()->user();
             \OwenIt\Auditing\Models\Audit::create([
                 'user_id' => $user?->id,
@@ -482,119 +494,168 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // Communities
         if ($request->communities) {
-            if ($type == "Update") {
-                $this->updateContactUpdatedAt();
-            }
             $old = $this->communities()->pluck('id')->toArray();
-            $this->communities()->sync($request->communities);
-            if ($shouldAudit) {
-                auditRelationChange($this, 'updated', 'communities', $old, $request->communities);
-            } else {
-                $changes['old']['communities'] = $old;
-                $changes['new']['communities'] = $request->communities;
+            $new = $request->communities;
+            
+            // Check if actually different
+            sort($old);
+            sort($new);
+            
+            if ($old != $new) {
+                if ($type == "Update") {
+                    $this->updateContactUpdatedAt();
+                }
+                $this->communities()->sync($request->communities);
+                if ($shouldAudit) {
+                    auditRelationChange($this, 'updated', 'communities', $old, $request->communities);
+                } else {
+                    $changes['old']['communities'] = $old;
+                    $changes['new']['communities'] = $request->communities;
+                }
             }
         }
 
         // Tags
         if ($request->has('tags')) {
-            if ($type == "Update") {
-                $this->updateContactUpdatedAt();
-            }
             $old = $this->tags()->pluck('tag_id')->toArray();
             $new = $request->tags ?? [];
-            $this->tags()->sync($new);
-            if ($shouldAudit) {
-                auditRelationChange($this, 'updated', 'tags', $old, $new);
-            } else {
-                $changes['old']['tags'] = $old;
-                $changes['new']['tags'] = $new;
+            
+            sort($old);
+            sort($new);
+            
+            if ($old != $new) {
+                if ($type == "Update") {
+                    $this->updateContactUpdatedAt();
+                }
+                $this->tags()->sync($new);
+                if ($shouldAudit) {
+                    auditRelationChange($this, 'updated', 'tags', $old, $new);
+                } else {
+                    $changes['old']['tags'] = $old;
+                    $changes['new']['tags'] = $new;
+                }
             }
         }
 
         // HomeRequirements
         if ($request->home_requirements) {
-            if ($type == "Update") {
-                $this->updateContactUpdatedAt();
-            }
             $old = $this->homeRequirements()->pluck('home_requirement_id')->toArray();
-            $this->homeRequirements()->sync($request->home_requirements);
-            if ($shouldAudit) {
-                auditRelationChange($this, 'updated', 'homeRequirements', $old, $request->home_requirements);
-            } else {
-                $changes['old']['homeRequirements'] = $old;
-                $changes['new']['homeRequirements'] = $request->home_requirements;
+            $new = $request->home_requirements;
+            
+            sort($old);
+            sort($new);
+            
+            if ($old != $new) {
+                if ($type == "Update") {
+                    $this->updateContactUpdatedAt();
+                }
+                $this->homeRequirements()->sync($request->home_requirements);
+                if ($shouldAudit) {
+                    auditRelationChange($this, 'updated', 'homeRequirements', $old, $request->home_requirements);
+                } else {
+                    $changes['old']['homeRequirements'] = $old;
+                    $changes['new']['homeRequirements'] = $request->home_requirements;
+                }
             }
         }
 
         // Followers
         if ($request->followers) {
-            if ($type == "Update") {
-                $this->updateContactUpdatedAt();
-            }
             $old = $this->followers()->pluck('follower_id')->toArray();
-            $this->followers()->sync($request->followers);
-            if ($shouldAudit) {
-                auditRelationChange($this, 'updated', 'followers', $old, $request->followers);
-            } else {
-                $changes['old']['followers'] = $old;
-                $changes['new']['followers'] = $request->followers;
+            $new = $request->followers;
+            
+            sort($old);
+            sort($new);
+            
+            if ($old != $new) {
+                if ($type == "Update") {
+                    $this->updateContactUpdatedAt();
+                }
+                $this->followers()->sync($request->followers);
+                if ($shouldAudit) {
+                    auditRelationChange($this, 'updated', 'followers', $old, $request->followers);
+                } else {
+                    $changes['old']['followers'] = $old;
+                    $changes['new']['followers'] = $request->followers;
+                }
             }
         }
 
         // Cities
         if ($request->cities) {
-            if ($type == "Update") {
-                $this->updateContactUpdatedAt();
-            }
             $old = $this->cities()->pluck('city_id')->toArray();
+            $new = $request->cities;
+            
+            sort($old);
+            sort($new = (array)$new);
+            
+            if ($old != $new) {
+                if ($type == "Update") {
+                    $this->updateContactUpdatedAt();
+                }
 
-            DB::connection('tenant')->table('contact_city')->where('contact_id', $this->id)->delete();
-            $data = [];
-            foreach ($request->cities as $cityId) {
-                $data[] = [
-                    'contact_id' => $this->id,
-                    'city_id' => $cityId,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-            }
-            DB::connection('tenant')->table('contact_city')->insert($data);
+                DB::connection('tenant')->table('contact_city')->where('contact_id', $this->id)->delete();
+                $data = [];
+                foreach ($request->cities as $cityId) {
+                    $data[] = [
+                        'contact_id' => $this->id,
+                        'city_id' => $cityId,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                }
+                DB::connection('tenant')->table('contact_city')->insert($data);
 
-            if ($shouldAudit) {
-                auditRelationChange($this, 'updated', 'cities', $old, $request->cities);
-            } else {
-                $changes['old']['cities'] = $old;
-                $changes['new']['cities'] = $request->cities;
+                if ($shouldAudit) {
+                    auditRelationChange($this, 'updated', 'cities', $old, $request->cities);
+                } else {
+                    $changes['old']['cities'] = $old;
+                    $changes['new']['cities'] = $request->cities;
+                }
             }
         }
 
         // Regions
         if ($request->regions) {
-            if ($type == "Update") {
-                $this->updateContactUpdatedAt();
-            }
             $old = $this->regions()->pluck('id')->toArray();
-            $this->regions()->sync($request->regions);
-            if ($shouldAudit) {
-                auditRelationChange($this, 'updated', 'regions', $old, $request->regions);
-            } else {
-                $changes['old']['regions'] = $old;
-                $changes['new']['regions'] = $request->regions;
+            $new = $request->regions;
+            
+            sort($old);
+            sort($new);
+            
+            if ($old != $new) {
+                if ($type == "Update") {
+                    $this->updateContactUpdatedAt();
+                }
+                $this->regions()->sync($request->regions);
+                if ($shouldAudit) {
+                    auditRelationChange($this, 'updated', 'regions', $old, $request->regions);
+                } else {
+                    $changes['old']['regions'] = $old;
+                    $changes['new']['regions'] = $request->regions;
+                }
             }
         }
 
         // Home Designs
         if ($request->home_designs) {
-            if ($type == "Update") {
-                $this->updateContactUpdatedAt();
-            }
             $old = $this->homeDesigns()->pluck('id')->toArray();
-            $this->homeDesigns()->sync($request->home_designs);
-            if ($shouldAudit) {
-                auditRelationChange($this, 'updated', 'homeDesigns', $old, $request->home_designs);
-            } else {
-                $changes['old']['homeDesigns'] = $old;
-                $changes['new']['homeDesigns'] = $request->home_designs;
+            $new = $request->home_designs;
+            
+            sort($old);
+            sort($new);
+            
+            if ($old != $new) {
+                if ($type == "Update") {
+                    $this->updateContactUpdatedAt();
+                }
+                $this->homeDesigns()->sync($request->home_designs);
+                if ($shouldAudit) {
+                    auditRelationChange($this, 'updated', 'homeDesigns', $old, $request->home_designs);
+                } else {
+                    $changes['old']['homeDesigns'] = $old;
+                    $changes['new']['homeDesigns'] = $request->home_designs;
+                }
             }
         }
 

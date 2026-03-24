@@ -412,10 +412,12 @@ class ContactsController extends Controller
         $contact = $contact->updateFromRequest($request);
         $contact = new ContactResource($contact);
 
-        // 4️⃣ Trigger Contact Updated sequence
-        try {
-            $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
-        } catch (\Exception $e) {
+        // 4️⃣ Trigger Contact Updated sequence - ONLY if something actually changed
+        if ($contact->isUpdated) {
+            try {
+                $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+            } catch (\Exception $e) {
+            }
         }
 
         // 5️⃣ Only fire 'Add Contact Tag' for tags that are GENUINELY NEW
