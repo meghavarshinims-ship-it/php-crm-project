@@ -39,90 +39,61 @@ class ItMatrixController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         $credentials = $request->only(['email', 'password']);
-        //$identifier = $request->attributes->get('requestIdentifier');
-        // if (!$identifier) {
-        //     return response()->json(['success' => false, 'message' => 'Tenant  missing'], 403);
-        // }
-        // $masterAdminEmail = strtolower(env('MASTER_ADMIN_EMAIL', ''));
-        // $masterAdminPassword = env('MASTER_ADMIN_PASSWORD', '');
-        // $tokenName = env('MASTER_ADMIN_NAME', 'masteradmin');
-        // if ($masterAdminEmail && $masterAdminEmail === $request->email) {
-        //     if (($masterAdminPassword == $credentials['password'])) {
-        //         $masterAdminLogin = $this->check_masterAdminLogin($credentials);
-        //         return $masterAdminLogin;
-        //     } else {
-        //         return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
-        //     }
-        // }
-        // return response()->json(['success' => false, 'message' => 'Testing response'.$request->email], 403);
+
         $masterEmployee = MasterEmployee::where(function ($q) use ($request) {
             $q->where('username', $request->email)
                 ->orWhere('work_email', $request->email);
         })->first();
-        // If employee exists but is inactive, return explicit message
+
         if ($masterEmployee && !$masterEmployee->is_active) {
             return response()->json(['success' => false, 'message' => 'Your account is inactive'], 403);
         }
-        // MasterEmployee is used only for retrieving company info and verifying existence.
-        // It is NOT used for the main authentication session (Sanctum token is for Tenant/Employee).
-        //$companyId = $masterEmployee ? $masterEmployee->company_id : null;
-        $companyId = MasterEmployee::where('username', $request->email)
-            ->orWhere('work_email', $request->email)
-            ->where("is_active", 1)
-            ->value('company_id');
 
-        if (!$companyId) {
+        if (!$masterEmployee || !$masterEmployee->company_id) {
             return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
-        // 1. Find company in parent (master) database
-        $company = Company::where('id', $companyId)->first();
+        $company = Company::where('id', $masterEmployee->company_id)->first();
+
         if (!$company) {
             return response()->json(['success' => false, 'message' => 'Company not found'], 403);
         }
         $chk_reseller = false;
-
         if ($company->reseller_id) {
             $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
-            if ($request->email == $is_reseller_chk->email) {
+            if ($is_reseller_chk && $request->email == $is_reseller_chk->email) {
                 $chk_reseller = true;
             }
         }
-        // 2. Find user in parent DB by email and company
         $user = User::where('company_id', $company->id)
             ->where(function ($q) use ($request) {
                 $q->where('email', $request->email);
             })
             ->first();
-        // 3. Switch to tenant database
-        $this->tenantService->switchToTenantDatabase($company);
 
-        // 4. Find tenant user by email or username
-        // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
-        $tenantUser = Employee::where(function ($query) use ($request) {
-            $query->where('username', $request->email)
-                ->orWhere('work_email', $request->email); // 👈 or condition inside same group
-        })
+        $this->tenantService->switchToTenantDatabase($company);
+        $tenantUser = Employee::where('id', $masterEmployee->tenant_employee_id)
             ->where('is_active', 1)
             ->first();
 
+        // Fallback: If ID-based lookup fails, try email/username
         if (!$tenantUser) {
-            $tenantUser = Employee::where('work_email', $request->email)->where("is_active", 1)->first();
+            $tenantUser = Employee::where(function ($query) use ($request) {
+                $query->where('username', $request->email)
+                    ->orWhere('work_email', $request->email);
+            })
+                ->where('is_active', 1)
+                ->first();
         }
+
         if ($tenantUser && (class_basename($tenantUser) == class_basename(Employee::class))) {
             $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
             $tenantUser->email = $tenantUser->work_email;
         }
-        if (!$tenantUser) {
-            // $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
-            // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
-            // if ($tenantUser) {
-            //     $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
-            //     $tenantUser->email = $tenantUser->work_email;
-            // }
-        }
+
         if (!$user && !$tenantUser) {
             return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
+
 
         // Check for email verification
         if (!$company->email_verified_at && !$chk_reseller && !$company->reseller_id) {
@@ -133,9 +104,16 @@ class ItMatrixController extends Controller
             return response()->json(['success' => false, 'message' => 'Account is inactive'], 403);
         }
         // 5. Check password
-        if (!$tenantUser || !Hash::check($credentials['password'], $tenantUser->password)) {
+
+        // 5. Check password
+        if (!$tenantUser) {
+            return response()->json(['success' => false, 'message' => 'User not found in tenant database'], 403);
+        }
+
+        if (!Hash::check($credentials['password'], $tenantUser->password)) {
             return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
+
         // 6. Generate token for tenant user
         $remember = $request->boolean('remember_me');
 
