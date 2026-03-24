@@ -166,21 +166,66 @@ function getAuditTitle($audit)
 
             switch ($field) {
                 case 'tags':
-                    return buildChangeTitle($added, $removed, Tag::class, 'Tags');
                 case 'cities':
-                    return buildChangeTitle($added, $removed, City::class, 'Cities');
                 case 'communities':
-                    return buildChangeTitle($added, $removed, Community::class, 'Communities');
                 case 'regions':
-                    return buildChangeTitle($added, $removed, Region::class, 'Regions');
                 case 'homeDesigns':
-                    return buildChangeTitle($added, $removed, HomeDesign::class, 'Home Designs');
+                case 'homeRequirements':
+                    $modelMap = [
+                        'tags' => [Tag::class, 'Tags'],
+                        'cities' => [City::class, 'Cities'],
+                        'communities' => [Community::class, 'Communities'],
+                        'regions' => [Region::class, 'Regions'],
+                        'homeDesigns' => [HomeDesign::class, 'Home Designs'],
+                        'homeRequirements' => [\App\Models\Tenant\HomeRequirement::class, 'Home Requirements'],
+                    ];
+                    [$modelClass, $label] = $modelMap[$field];
+                    $oldNames = $modelClass::whereIn('id', $oldFlat)->pluck('name')->toArray();
+                    $newNames = $modelClass::whereIn('id', $newFlat)->pluck('name')->toArray();
+                    $oldStr = implode(', ', $oldNames);
+                    $newStr = implode(', ', $newNames);
+                    
+                    if (empty($oldStr) && !empty($newStr)) {
+                         return "{$label} set to {$newStr}";
+                    } elseif (!empty($oldStr) && empty($newStr)) {
+                         return "{$label} cleared (was {$oldStr})";
+                    } else {
+                         return "{$label} changed from {$oldStr} to {$newStr}";
+                    }
                 case 'realtorInfo':
                     return 'Realtor Info updated';
                 case 'secondaryContact':
                     return 'Secondary Contact updated';
                 case 'documents':
                     return 'Documents updated';
+                case 'source_id':
+                case 'source':
+                case 'opportunity_source':
+                    $oldSource = $rawOld ? App\Models\Tenant\LeadSource::find($rawOld) : null;
+                    $newSource = $rawNew ? App\Models\Tenant\LeadSource::find($rawNew) : null;
+                    $oldName = $oldSource ? $oldSource->name : $rawOld;
+                    $newName = $newSource ? $newSource->name : $rawNew;
+                    $label = 'Source';
+                    if (empty($oldName) && !empty($newName)) {
+                        return "{$label} set to {$newName}";
+                    } elseif (!empty($oldName) && empty($newName)) {
+                        return "{$label} cleared (was {$oldName})";
+                    } else {
+                        return "{$label} changed from {$oldName} to {$newName}";
+                    }
+                case 'followers':
+                    $oldNames = \App\Models\Tenant\Employee::whereIn('id', $oldFlat)->select('first_name', 'last_name')->get()->map(fn($e) => trim($e->first_name . ' ' . $e->last_name))->toArray();
+                    $newNames = \App\Models\Tenant\Employee::whereIn('id', $newFlat)->select('first_name', 'last_name')->get()->map(fn($e) => trim($e->first_name . ' ' . $e->last_name))->toArray();
+                    $oldStr = implode(', ', $oldNames);
+                    $newStr = implode(', ', $newNames);
+                    $label = 'Followers';
+                    if (empty($oldStr) && !empty($newStr)) {
+                         return "{$label} set to {$newStr}";
+                    } elseif (!empty($oldStr) && empty($newStr)) {
+                         return "{$label} cleared (was {$oldStr})";
+                    } else {
+                         return "{$label} changed from {$oldStr} to {$newStr}";
+                    }
                 case 'owner_id':
                 case 'agent_id':
                 case 'assigned_to':
@@ -217,7 +262,17 @@ function getAuditTitle($audit)
                         return "Contact ".$audit->event;
                     }
                     
-                    $label = \Illuminate\Support\Str::of($field)->replace('_', ' ')->title();
+                    if ($field === 'home_phone_no' || $field === 'work_phone_no') {
+                        $label = 'Secondary No';
+                    } elseif ($field === 'phone_no' || $field === 'mobile_no') {
+                        $label = 'Primary No';
+                    } elseif ($field === 'utm_url' || $field === 'source_url' || $field === 'sourceurl') {
+                        $label = 'Source URL';
+                    } elseif ($field === 'source_id' || $field === 'source' || $field === 'opportunity_source') {
+                        $label = 'Source';
+                    } else {
+                        $label = \Illuminate\Support\Str::of($field)->replace('_', ' ')->title();
+                    }
                     
                     if ((is_scalar($rawOld) || is_null($rawOld)) && (is_scalar($rawNew) || is_null($rawNew))) {
                         $oldStr = trim((string)$rawOld);
@@ -434,10 +489,16 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     $label = 'Opportunity Status';
                 } elseif ($field === 'opportunity_stage_id') {
                     $label = 'Opportunity Stage';
-                } elseif ($field === 'source_id' || $field === 'opportunity_source') {
-                    $label = 'Opportunity Source';
+                } elseif ($field === 'source_id' || $field === 'opportunity_source' || $field === 'source') {
+                    $label = 'Source';
                 } elseif ($field === 'owner_id' || $field === 'agent_id' || $field === 'assigned_to') {
                     $label = 'Owner';
+                } elseif ($field === 'home_phone_no' || $field === 'work_phone_no') {
+                    $label = 'Secondary No';
+                } elseif ($field === 'phone_no' || $field === 'mobile_no') {
+                    $label = 'Primary No';
+                } elseif ($field === 'utm_url' || $field === 'source_url' || $field === 'sourceurl') {
+                    $label = 'Source URL';
                 } else {
                     $label = Str::of($field)->snake()->replace('_', ' ')->title();
                 }
@@ -764,6 +825,7 @@ function mapFieldValue($field, $value, $lookups)
                 return $lookups['statuses'][$id] ?? $lookups['statuses'][(int)$id] ?? $id;
             })->implode(', ');
         case 'source_id':
+        case 'source':
         case 'opportunity_source': 
             return collect($value)->map(function ($id) use ($lookups) {
                 // Try string key first, then integer key

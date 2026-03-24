@@ -228,6 +228,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
     Route::post('/it-matrix/login', [\App\Http\Controllers\Api\ItMatrixController::class, 'login']);
     Route::post('/it-matrix/import-matrix', [\App\Http\Controllers\Api\ItMatrixController::class, 'importMatrix']);
+    Route::post('/it-matrix/get-fields', [\App\Http\Controllers\Api\ItMatrixController::class, 'getFields']);
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
 

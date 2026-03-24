@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
+import { getCountryCallingCode } from 'libphonenumber-js';
 import { useTranslation } from "react-i18next";
 import { FormField, FormControl, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -125,6 +126,18 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
 
     const { field } = useController({ control, name });
     const value = typeof field.value === "string" ? field.value : "";
+
+    // Sync state for pre-populated fields
+    useEffect(() => {
+        if (defaultCountry && !localDialCodeRef.current) {
+            try {
+                localDialCodeRef.current = String(getCountryCallingCode(defaultCountry.toUpperCase() as any)).replace(/\D/g, "");
+                localIsoRef.current = defaultCountry.toLowerCase();
+            } catch (e) {
+                // Ignore invalid defaultCountry
+            }
+        }
+    }, [defaultCountry]);
 
     const syncField = usePhoneCountrySyncField({
         value,

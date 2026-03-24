@@ -181,6 +181,8 @@ class ContactsController extends Controller
             'contacts.utm_campaign',
             'contacts.utm_term',
             'contacts.utm_content',
+            'contacts.created_by',
+            'contacts.updated_by',
         ])
             ->with([
                 'agent' => function ($query) {

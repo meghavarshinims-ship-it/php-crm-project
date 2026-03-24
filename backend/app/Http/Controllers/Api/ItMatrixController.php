@@ -117,6 +117,51 @@ class ItMatrixController extends Controller
         }
     }
 
+    public function getFields(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'company_name' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try {
+            $companyName = $request->input('company_name');
+            $company = Company::where('name', $companyName)->first();
+
+            if (!$company) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Company not found'
+                ], 404);
+            }
+
+            // Switch to Tenant Database
+            $this->tenantService->switchToTenantDatabase($company);
+
+            // Fetch ALL allowed contact fields from Mapping
+            $dynamicFields = \App\Constants\ContactMapping::getDynamicFields();
+
+            return response()->json([
+                'success' => true,
+                'data' => $dynamicFields
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch fields',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     /**
      * Import Matrix - validates token and returns user info.
      *
@@ -184,25 +229,40 @@ class ItMatrixController extends Controller
                 ], 401);
             }
 
+            // Fetch custom field keys once per batch
+            $definedCustomKeys = \App\Models\Tenant\Customfields\CustomFolderField::whereHas('customFolder', function ($q) {
+                $q->where('type', \App\Enums\CustomFolderType::CONTACT);
+            })->where('deletable', true)->pluck('key')->toArray();
+
+            // Fetch ALL allowed contact fields from Mapping
+            $dynamicFields = array_keys(\App\Constants\ContactMapping::getDynamicFields());
+            $staticFields = array_keys(\App\Constants\ContactMapping::STATIC_FIELDS);
+
+            // Ensure essential system keys are allowed
+            $dynamicFields[] = 'phone_number_country_code';
+            $dynamicFields[] = 'owner_id';
+
             // 5. Process Items
             $processed = [];
             $errors = [];
             $successCount = 0;
 
             foreach ($items as $index => $item) {
-                // Extract contact fields
-                $contactData = collect($item)->only([
-                    'first_name',
-                    'last_name',
-                    'email',
-                    'phone_no',
-                    'phone_number_country_code',
-                    'address',
-                    'dob',
-                    'owner_id',
-                    'tags',
-                    'source_name'
-                ])->toArray();
+                // Extract only valid fields based on ContactMapping combining static and custom
+                $contactData = collect($item)->only($dynamicFields)->toArray();
+
+                $customPayload = [];
+                // Group custom fields into JSON payload, keeping static fields natively
+                foreach ($contactData as $key => $val) {
+                    if (in_array($key, $definedCustomKeys)) {
+                        $customPayload[$key] = $val;
+                        unset($contactData[$key]); // Remove from root so it doesn't cause unknown column SQL errors
+                    }
+                }
+
+                if (!empty($customPayload)) {
+                    $contactData['custom_fields'] = $customPayload;
+                }
 
                 // Validate Item
                 $itemValidator = Validator::make($contactData, [
@@ -220,12 +280,45 @@ class ItMatrixController extends Controller
                 }
 
                 try {
-                    // PRE-PROCESS Logic (Phone, DOB, Name)
-                    if (!empty($contactData['dob'])) {
-                        try {
-                            $contactData['dob'] = Carbon::parse($contactData['dob'])->format('Y-m-d');
-                        } catch (\Exception $e) {
-                            unset($contactData['dob']);
+                    // PRE-PROCESS Logic (Phone, DOB, Name, Limits)
+
+                    // First Name Validation (Already partly done by itemValidator, but we check regex & len)
+                    $firstName = $contactData['first_name'] ?? '';
+                    if (strlen($firstName) > 50) {
+                        $errors[] = ['index' => $index, 'email' => $contactData['email'] ?? null, 'error' => "First Name must not exceed 50 characters"];
+                        continue;
+                    } elseif (!empty($firstName) && !preg_match('/^[a-zA-Z\s]+$/', $firstName)) {
+                        $errors[] = ['index' => $index, 'email' => $contactData['email'] ?? null, 'error' => "First Name can only contain letters and spaces"];
+                        continue;
+                    }
+
+                    // Last Name Validation
+                    $lastName = $contactData['last_name'] ?? '';
+                    if ($lastName) {
+                        if (strlen($lastName) > 50 || !preg_match('/^[a-zA-Z\s]+$/', $lastName)) {
+                            unset($contactData['last_name']);
+                        }
+                    }
+
+                    // Gender Validation
+                    $gender = $contactData['gender'] ?? null;
+                    if ($gender) {
+                        $genderLower = strtolower($gender);
+                        if (!in_array($genderLower, ['male', 'female', 'other'])) {
+                            unset($contactData['gender']);
+                        } else {
+                            $contactData['gender'] = $genderLower;
+                        }
+                    }
+
+                    $dateFields = ['dob', 'first_contact_date', 'second_contact_date'];
+                    foreach ($dateFields as $df) {
+                        if (!empty($contactData[$df])) {
+                            try {
+                                $contactData[$df] = Carbon::parse($contactData[$df])->format('Y-m-d');
+                            } catch (\Exception $e) {
+                                unset($contactData[$df]);
+                            }
                         }
                     }
 
@@ -237,39 +330,82 @@ class ItMatrixController extends Controller
                         $contactData['phone_no'] = preg_replace('/[^0-9]/', '', $contactData['phone_no']);
                     }
 
-                    $fullName = trim(($contactData['first_name'] ?? '') . ' ' . ($contactData['last_name'] ?? ''));
-
-                    // Prepare Common Payload
-                    $payload = [
-                        'first_name' => $contactData['first_name'],
-                        'last_name' => $contactData['last_name'] ?? null,
-                        'full_name' => $fullName,
-                        'email' => $contactData['email'],
-                        'phone_no' => $contactData['phone_no'] ?? null,
-                        'address' => $contactData['address'] ?? null,
-                        'country_code' => $contactData['phone_number_country_code'] ?? null,
-                        'dob' => $contactData['dob'] ?? null,
-                        'updated_at' => now(),
-                    ];
-
-
-                    $validFields = ['first_name', 'last_name', 'email', 'phone_no', 'address', 'dob', 'owner_id'];
-                    $payload = [];
-                    foreach ($validFields as $field) {
-                        if (array_key_exists($field, $contactData)) {
-                            $payload[$field] = $contactData[$field];
+                    $lenFields = ['zip_code', 'job_title', 'industry', 'business_name', 'home_budget'];
+                    foreach ($lenFields as $lf) {
+                        if (!empty($contactData[$lf]) && strlen($contactData[$lf]) > 50) {
+                            unset($contactData[$lf]);
                         }
                     }
+
+                    if (!empty($contactData['business_email']) && !filter_var($contactData['business_email'], FILTER_VALIDATE_EMAIL)) {
+                        unset($contactData['business_email']);
+                    }
+
+                    $socialFields = ['facebook_url', 'instagram_url', 'linkedin_url'];
+                    foreach ($socialFields as $sf) {
+                        if (!empty($contactData[$sf]) && !filter_var($contactData[$sf], FILTER_VALIDATE_URL)) {
+                            unset($contactData[$sf]);
+                        }
+                    }
+
+                    // Secondary Contact
+                    $secData = [];
+                    $secFields = [
+                        'secondary_first_name' => 'first_name',
+                        'secondary_last_name' => 'last_name',
+                        'secondary_relationship' => 'relationship',
+                        'secondary_mobile_no' => 'mobile_no',
+                        'secondary_email' => 'email',
+                    ];
+                    $hasSecondary = false;
+                    foreach ($secFields as $reqKey => $dbKey) {
+                        if (array_key_exists($reqKey, $contactData)) {
+                            $val = $contactData[$reqKey];
+                            if ($val !== '' && $val !== null) {
+                                $secData[$dbKey] = $val;
+                                $hasSecondary = true;
+                            }
+                            unset($contactData[$reqKey]);
+                        }
+                    }
+
+                    if ($hasSecondary) {
+                        if (!empty($secData['first_name']) && (strlen($secData['first_name']) > 50 || !preg_match('/^[a-zA-Z\s]+$/', $secData['first_name']))) unset($secData['first_name']);
+                        if (!empty($secData['last_name']) && (strlen($secData['last_name']) > 50 || !preg_match('/^[a-zA-Z\s]+$/', $secData['last_name']))) unset($secData['last_name']);
+                        if (!empty($secData['email']) && !filter_var($secData['email'], FILTER_VALIDATE_EMAIL)) unset($secData['email']);
+                        if (!empty($secData['mobile_no']) && strlen($secData['mobile_no']) > 50) unset($secData['mobile_no']);
+                        if (!empty($secData['relationship'])) {
+                            $relUpper = strtoupper($secData['relationship']);
+                            if (!in_array($relUpper, array_column(\App\Enums\SecondaryContactRealtionshipEnum::cases(), 'value'))) {
+                                unset($secData['relationship']);
+                            } else {
+                                $secData['relationship'] = $relUpper;
+                            }
+                        }
+                    }
+
+                    $fullName = trim(($contactData['first_name'] ?? '') . ' ' . ($contactData['last_name'] ?? ''));
+
+                    // Prepare Common Payload using all non-relationship and valid fields
+                    $excludeFields = ['tags', 'source', 'phone_number_country_code'];
+                    $payload = [];
+                    foreach ($contactData as $field => $value) {
+                        if (!in_array($field, $excludeFields)) {
+                            $payload[$field] = $value;
+                        }
+                    }
+
                     $payload['full_name'] = $fullName;
                     if (array_key_exists('phone_number_country_code', $contactData)) {
                         $payload['country_code'] = $contactData['phone_number_country_code'];
                     }
+                    // dd($contactData);
 
-                    if (!empty($contactData['source_name'])) {
-                        $source = LeadSource::where('name', $contactData['source_name'])->whereNull('deleted_at')->first();
+                    if (!empty($contactData['source'])) {
+                        $source = LeadSource::where('name', $contactData['source'])->whereNull('deleted_at')->first();
                         if (!$source) {
                             $source = LeadSource::create([
-                                'name' => $contactData['source_name'],
+                                'name' => $contactData['source'],
                                 'status' => 'active',
                                 'record_status' => 1,
                             ]);
@@ -291,6 +427,10 @@ class ItMatrixController extends Controller
                     if ($contact) {
                         // Update existing
                         $contact->update($payload);
+
+                        if ($hasSecondary && !empty($secData)) {
+                            $contact->secondaryContact()->updateOrCreate(['contact_id' => $contact->id], $secData);
+                        }
 
                         try {
                             $emailSequenceService = app(\App\Services\EmailSequenceService::class);
@@ -316,6 +456,11 @@ class ItMatrixController extends Controller
                         $createPayload = array_merge($defaults, $payload);
 
                         $contact = Contact::create($createPayload);
+
+                        if ($hasSecondary && !empty($secData)) {
+                            $contact->secondaryContact()->create($secData);
+                        }
+
                         try {
                             $emailSequenceService = app(\App\Services\EmailSequenceService::class);
                             $emailSequenceService->triggerWelcomeEmails(
