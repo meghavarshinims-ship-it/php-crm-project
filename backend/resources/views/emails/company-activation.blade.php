@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activate Your Account</title>
+    <!-- <title>Activate Your Account</title> -->
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -91,8 +91,10 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>🎉 Welcome to {{ config('app.name') }}!</h1>
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #2563eb; margin: 0; font-size: 28px;">
+                🎉 Welcome to {{ config('app.name') }}!
+            </h1>
         </div>
 
         <div class="content">
@@ -103,13 +105,27 @@
             <p>To complete your registration and activate your account, please click the button below:</p>
         </div>
 
-        <div class="button-container">
-            <a href="{{ $activationUrl }}" class="activate-button" target="_blank" rel="noopener noreferrer">Activate My Account</a>
+        <div  class="button-container" style="text-align: center; margin: 35px 0;">
+            <a href="{{ $activationUrl }}" class="activate-button" style="  display: inline-block;
+            padding: 14px 40px;
+            background-color: #2563eb;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            border: unset;
+            transition: background-color 0.3s;" target="_blank" rel="noopener noreferrer">Activate My Account</a>
         </div>
 
-        <div class="info-box">
-            <p><strong>⏰ Important:</strong> This activation link will expire in <strong>{{ $expiryHours }} hours</strong>.</p>
-            <p><strong>📅 Expires on:</strong> {{ $expiresAt }}</p>
+         <div style="background-color: #f0f9ff; padding: 15px; margin: 20px 0; border-radius: 4px;">
+        <p style="margin: 5px 0; font-size: 14px; color: #1e40af;">
+            <strong>⏰ Important:</strong> This activation link will expire in <strong>{{ $expiryHours }} hours</strong>.
+        </p>
+        <p style="margin: 5px 0; font-size: 14px; color: #1e40af;">
+            <strong>📅 Expires on:</strong> {{ $expiresAt }}
+        </p>
         </div>
 
         <div class="content">
