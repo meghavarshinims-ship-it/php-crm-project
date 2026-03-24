@@ -14,10 +14,10 @@
 <table width="600" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
 <tr>
 <td align="center">
-<a href="https://app.archescrm.com/" style="display:inline-block;">
-    <img src="https://app.archescrm.com/images/logo-img.png"
-         alt="Arches CRM"
-         style="display:block; max-width:220px; width:100%; height:auto;">
+<a href="{{ config('app.frontend_url') . '/sign-in' }}" style="display:inline-block;">
+    <img src="{{ env('MAIL_BRAND_LOGO') }}"
+         alt="{{ config('app.name') }}"
+         style="display:block; width:100%; max-width:320px; height:auto; margin-top: 30px;">
 </a>
 </td>
 </tr>
