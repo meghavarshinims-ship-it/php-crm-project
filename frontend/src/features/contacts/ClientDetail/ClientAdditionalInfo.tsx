@@ -1024,7 +1024,7 @@ export function ChatSection({
 
             <div className={`flex-1 overflow-y-auto p-3 space-y-4 h-full bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
                 {/* Infinite scroll trigger at the top */}
-                <div ref={scrollTriggerRef} className={`h-10 w-full flex items-center justify-center ${messages.length === 0 && !isFetchingNextPage ? 'hidden' : ''}`}>
+                <div ref={scrollTriggerRef} className="h-10 w-full flex items-center justify-center">
                     {isFetchingNextPage && (
                         <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
                     )}
@@ -1032,13 +1032,11 @@ export function ChatSection({
 
                 {messages.length === 0 && !isFetchingNextPage ?
                     (
-                        <div className="h-[140px] flex items-center justify-center">
-                            <EmptyCardState
-                                imageSrc={EmptyNoText}
-                                title={t("inbox.no_message")}
-                                description={t("contact.details.sms.empty_message")}
-                            />
-                        </div>
+                        <EmptyCardState
+                            imageSrc={EmptyNoText}
+                            title={t("inbox.no_message")}
+                            description={t("contact.details.sms.empty_message")}
+                        />
                     ) :
                     (
                         <MessagesList
@@ -1729,7 +1727,7 @@ export function DocumentCard({ file, onDelete }: DocumentCardProps) {
                         <div className="text-sm flex items-center gap-2">
                             <img src={getFileIcons(file.name)} alt="" className="w-6 h-6" />
                             <div>
-                                <p className="font-medium truncate w-[calc(100%-20px)]">{file.name}</p>
+                                <p className="font-medium">{file.name}</p>
                                 <p className="text-xs text-gray-500">
                                     {file.size.length > 0 && `- ${file.size} -`} {file.status}
                                 </p>

@@ -54,7 +54,8 @@ interface SequenceFormData {
     tag_id?: string[];
     sent_limit?: number;
     sms_template_id?: number | null;
-    content_type?: string | null
+    content_type?: string | null;
+    email_settings?: { email: string; limit: number }[];
 }
 
 interface Sequence {
@@ -94,9 +95,8 @@ interface Sequence {
     sent_limit?: number
     sms_template_id?: number | null
     content?: string | null
-    finalText?: string | null
-
-
+    finalText?: string | null;
+    email_settings?: any;
 }
 
 interface Trigger {
@@ -1021,6 +1021,7 @@ export default function SwitchTabs() {
 
 
     const searchParams = useSearch<any>({ strict: false } as any);
+    //const isFromList = !!searchParams?.id;
     useEffect(() => {
         if (searchParams?.id) {
             setSequenceId(searchParams.id);
@@ -1083,15 +1084,9 @@ export default function SwitchTabs() {
                 const res = await PushToLive({ publish_at: 1, record_status: 1 }, idToUse);
                 console.log("✅ Workflow pushed live:", res);
 
-                // ✅ Use the Push Live response data directly — most reliable source of publish_at
-                const pushedData = res?.data ?? res;
-                if (pushedData?.publish_at) {
-                    setSequenceData((prev: any) => ({ ...prev, ...pushedData }));
-                } else {
-                    // Fallback: re-fetch if response shape is unexpected
-                    const freshData = await getSequenceById(idToUse, i18n.language);
-                    setSequenceData(freshData);
-                }
+                // ✅ RE-FETCH to ensure the live status is consistent everywhere
+                const freshData = await getSequenceById(idToUse, i18n.language);
+                setSequenceData(freshData);
 
                 toast.success(t("sequence.workflow_push_sucess"), { duration: 1000 });
                 // handleCancel() // ❌ Removed so user can see disabled buttons as requested
@@ -1217,7 +1212,7 @@ export default function SwitchTabs() {
                     from_email: contentType === "Email" ? (seq.fromEmail || seq.from_email || null) : null,
                     cc: contentType === "Email" ? (seq.cc || null) : null,
                     bcc: contentType === "Email" ? (seq.bcc || null) : null,
-                    subject: contentType === "Whatsapp" ? null : seq.subject || null,
+                    subject: seq.subject || null,
                     content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
                     step_type: stepType,
                     wait_for: seq.wait_for || "Days",
@@ -1229,6 +1224,7 @@ export default function SwitchTabs() {
                     templates: seq?.template || null,
                     tag_id: seq?.tag_id,
                     sent_limit: seq?.sent_limit,
+                    email_settings: seq?.email_settings || [],
                 };
             });
 
@@ -1309,7 +1305,14 @@ export default function SwitchTabs() {
                                 cc: step.cc || "",
                                 bcc: step.bcc || "",
                                 template: step.template_type || "",
-                                customContent: step.content || step.customContent || null,
+                                customContent: step.customContent || null,
+                                //wait_for: step.wait_for || "",
+                                //wait_for_duration: step.wait_for_duration || "",
+                                //execution_time: step.execution_time ? step.execution_time.slice(0, 5) : "",
+                                wait_for: step.wait_for || "Minutes",
+                                wait_for_duration: step.wait_for_duration || 1,
+                                //execution_time: step.execution_time || null,
+                                execution_time: step.execution_time ? step.execution_time.slice(0, 5) : "",
                                 step_type: step.step_type || "",
                                 system_type: step.system_type || "",
                                 template_type: step.template_type || "",
@@ -1320,6 +1323,8 @@ export default function SwitchTabs() {
                                 whatsapp_template_id: step.whatsapp_template_id || null,
                                 tag_id: Array.isArray(step.tags) ? step.tags.map((tag: any) => String(tag.id)) : [],
                                 sent_limit: step.sent_limit,
+                                email_settings: step.email_settings || [],
+                                templates: step.templates || "",
                             })),
                         },
                     ];
@@ -1396,9 +1401,9 @@ export default function SwitchTabs() {
                             name: response.title || "Default Trigger",
                             trigger_model: response.trigger_model,
                             sequences: (response.sequences || []).map((step: any, index: number) => {
-                                // const formattedExecutionTime = step.execution_time
-                                //     ? step.execution_time.slice(0, 5)
-                                //     : "";
+                                const formattedExecutionTime = step.execution_time
+                                    ? step.execution_time.slice(0, 5)
+                                    : "";
 
                                 return {
                                     id: step.id,
@@ -1411,12 +1416,29 @@ export default function SwitchTabs() {
                                     cc: step.cc || "",
                                     bcc: step.bcc || "",
                                     template: step.template_type || "",
-                                    customContent: step.content || step.customContent || null,
+                                    customContent: step.customContent || null,
+                                    //wait_for: step.wait_for || "",
+                                    //wait_for_duration: step.wait_for_duration || "",
+                                    execution_time: formattedExecutionTime,
+                                    step_type: step.step_type || "",
+                                    system_type: step.system_type || "",
+                                    content_type: step.content_type || "",
+                                    template_type: step.template_type || "",
+                                    template_id: step.template_id || null,
+                                    sequences_id: step.sequences_id || null,
+                                    content_tags: step.content_tags || "",
+                                    step_order: step.step_order || null,
+                                    publish_at: step.publish_at || false,
                                     whatsapp_template_id: step.whatsapp_template_id || null,
                                     tag_id: Array.isArray(step.tags)
                                         ? step.tags.map((tag: any) => String(tag.id))
                                         : [],
-                                    sent_limit: step.sent_limit
+                                    sent_limit: step.sent_limit,
+                                    email_settings: step.email_settings || [],
+                                    templates: step.templates || "",
+                                    wait_for: step.wait_for || "Minutes",
+                                    wait_for_duration: step.wait_for_duration || 1,
+                                    //execution_time: step.execution_time || null,
                                 };
                             }),
 
@@ -1490,9 +1512,6 @@ export default function SwitchTabs() {
         seqToEdit?: Sequence | null
     ) => {
         console.log("🧩 Opening Drawer:", { triggerId, insertIndex, seqToEdit });
-
-        // Block adding new sequences when live; allow viewing existing ones in read-only
-        if (!!sequenceData?.publish_at && !seqToEdit) return;
 
         setActiveTriggerId(triggerId);
         setInsertPosition(typeof insertIndex === "number" ? insertIndex : null);
@@ -1697,7 +1716,7 @@ export default function SwitchTabs() {
                                                             triggerId={trigger.id}
                                                             seq={seq}
                                                             handleSequenceWaitChange={handleSequenceWaitChange}
-                                                            isLive={!!sequenceData?.publish_at}
+
                                                         />
 
 
@@ -1736,8 +1755,8 @@ export default function SwitchTabs() {
                                                             disabled={!!sequenceData?.publish_at}
                                                             className={`relative z-10 border rounded-full px-2 
                                                                      ${sequenceData?.publish_at
-                                                                        ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
-                                                                        : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
+                                                                    ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
+                                                                    : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
                                                         >
                                                             <span className="text-lg font-semibold">+</span>
                                                         </button>
@@ -1842,7 +1861,6 @@ export default function SwitchTabs() {
                             onClose={setDrawerOpen}
                             index={insertPosition ?? activeIndex}
                             selectedTrigger={triggers}
-                            isLive={!!sequenceData?.publish_at}
                             onSave={(data) =>
                                 handleSaveSequence(
                                     activeTriggerId,
@@ -1873,6 +1891,8 @@ export default function SwitchTabs() {
                                         execution_time: editSequence.execution_time ?? "",
                                         template: editSequence.template ?? "",
                                         customContent: editSequence.customContent ?? "",
+                                        email_settings: editSequence.email_settings || [],
+                                        templates: editSequence.template || "",
                                     }
                                     : null
                             }
