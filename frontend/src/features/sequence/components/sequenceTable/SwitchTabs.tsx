@@ -111,7 +111,6 @@ interface TrigarListProps {
     handleOpenSequenceDrawer: (triggerId: number, index?: number, sequence?: Sequence | null) => void;
     index: number;
     sequenceData: any;
-    isFromList?: boolean;
 }
 
 interface AddTrigarProps {
@@ -264,7 +263,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
 
 
 
-const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData, isFromList }: TrigarListProps) => {
+const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }: TrigarListProps) => {
     return (
         <div className="trigger-container">
             {/* Other trigger UI here */}
@@ -272,13 +271,13 @@ const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData, i
             <div className="w-full flex justify-center mb-5 mt-5">
                 <button
                     onClick={() => {
-                        if (!sequenceData?.publish_at && !isFromList) {
+                        if (!sequenceData?.publish_at) {
                             handleOpenSequenceDrawer(trigarId, index, null);
                         }
                     }}
-                    disabled={!!sequenceData?.publish_at || !!isFromList}
+                    disabled={!!sequenceData?.publish_at}
                     className={`relative z-10 border rounded-full px-2 
-            ${!!sequenceData?.publish_at || !!isFromList
+            ${!!sequenceData?.publish_at
                             ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
                             : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
                 >
@@ -1022,7 +1021,7 @@ export default function SwitchTabs() {
 
 
     const searchParams = useSearch<any>({ strict: false } as any);
-    const isFromList = !!searchParams?.id;
+    //const isFromList = !!searchParams?.id;
     useEffect(() => {
         if (searchParams?.id) {
             setSequenceId(searchParams.id);
@@ -1680,8 +1679,8 @@ export default function SwitchTabs() {
                                                         variant="outline"
                                                         size="sm"
                                                         onClick={() => handleEditTrigger(trigger, index)} // ✅ index-based
-                                                        disabled={!!sequenceData?.publish_at || isFromList}
-                                                        className={(!!sequenceData?.publish_at || isFromList) ? "opacity-50 cursor-not-allowed" : ""}
+                                                        disabled={!!sequenceData?.publish_at}
+                                                        className={(!!sequenceData?.publish_at) ? "opacity-50 cursor-not-allowed" : ""}
                                                     >
                                                         <Edit className="w-4 h-4" />
                                                     </Button>
@@ -1705,7 +1704,6 @@ export default function SwitchTabs() {
                                                 index={index}
                                                 handleOpenSequenceDrawer={handleOpenSequenceDrawer}
                                                 sequenceData={sequenceData}
-                                                isFromList={isFromList}
                                             />
 
 
@@ -1750,18 +1748,15 @@ export default function SwitchTabs() {
                                                             onClick={() => {
                                                                 console.log("sequence 👉", sequenceData);
 
-                                                                if (!sequenceData?.publish_at && !isFromList) {
+                                                                if (!sequenceData?.publish_at) {
                                                                     handleOpenSequenceDrawer(trigger.id, index + 1);
                                                                 }
                                                             }}
-                                                            disabled={!!sequenceData?.publish_at || isFromList}
+                                                            disabled={!!sequenceData?.publish_at}
                                                             className={`relative z-10 border rounded-full px-2 
                                                                      ${sequenceData?.publish_at
                                                                     ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
                                                                     : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
-                                                        // ${sequenceData?.publish_at || isFromList
-                                                        //     ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
-                                                        //     : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
                                                         >
                                                             <span className="text-lg font-semibold">+</span>
                                                         </button>
@@ -1795,7 +1790,7 @@ export default function SwitchTabs() {
 
                         <Button
                             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={isSaving || !!sequenceData?.publish_at || isFromList}
+                            disabled={isSaving || !!sequenceData?.publish_at}
                             onClick={() => handleSaveWorkflow(0, 0)}
                         >
                             {isSaving ? t("sequence.processing") : sequenceId ? t("sequence.update_workflow") : t("sequence.save_workflow")}
@@ -1804,7 +1799,7 @@ export default function SwitchTabs() {
                         {!sequenceData?.publish_at && (
                             <Button
                                 className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
-                                disabled={isPushingLive || isFromList}
+                                disabled={isPushingLive}
                                 onClick={handlePushLive}
                             >
                                 {isPushingLive ? t("sequence.processing") : t("sequence.push_live")}
