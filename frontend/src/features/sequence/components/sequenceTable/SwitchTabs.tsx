@@ -54,7 +54,8 @@ interface SequenceFormData {
     tag_id?: string[];
     sent_limit?: number;
     sms_template_id?: number | null;
-    content_type?: string | null
+    content_type?: string | null;
+    email_settings?: { email: string; limit: number }[];
 }
 
 interface Sequence {
@@ -94,9 +95,8 @@ interface Sequence {
     sent_limit?: number
     sms_template_id?: number | null
     content?: string | null
-    finalText?: string | null
-
-
+    finalText?: string | null;
+    email_settings?: any;
 }
 
 interface Trigger {
@@ -1084,11 +1084,11 @@ export default function SwitchTabs() {
             if (idToUse) {
                 const res = await PushToLive({ publish_at: 1, record_status: 1 }, idToUse);
                 console.log("✅ Workflow pushed live:", res);
-                
+
                 // ✅ RE-FETCH to ensure the live status is consistent everywhere
                 const freshData = await getSequenceById(idToUse, i18n.language);
                 setSequenceData(freshData);
-                
+
                 toast.success(t("sequence.workflow_push_sucess"), { duration: 1000 });
                 // handleCancel() // ❌ Removed so user can see disabled buttons as requested
             } else {
@@ -1225,6 +1225,7 @@ export default function SwitchTabs() {
                     templates: seq?.template || null,
                     tag_id: seq?.tag_id,
                     sent_limit: seq?.sent_limit,
+                    email_settings: seq?.email_settings || [],
                 };
             });
 
@@ -1306,8 +1307,12 @@ export default function SwitchTabs() {
                                 bcc: step.bcc || "",
                                 template: step.template_type || "",
                                 customContent: step.customContent || null,
-                                wait_for: step.wait_for || "",
-                                wait_for_duration: step.wait_for_duration || "",
+                                //wait_for: step.wait_for || "",
+                                //wait_for_duration: step.wait_for_duration || "",
+                                //execution_time: step.execution_time ? step.execution_time.slice(0, 5) : "",
+                                wait_for: step.wait_for || "Minutes",
+                                wait_for_duration: step.wait_for_duration || 1,
+                                //execution_time: step.execution_time || null,
                                 execution_time: step.execution_time ? step.execution_time.slice(0, 5) : "",
                                 step_type: step.step_type || "",
                                 system_type: step.system_type || "",
@@ -1319,6 +1324,8 @@ export default function SwitchTabs() {
                                 whatsapp_template_id: step.whatsapp_template_id || null,
                                 tag_id: Array.isArray(step.tags) ? step.tags.map((tag: any) => String(tag.id)) : [],
                                 sent_limit: step.sent_limit,
+                                email_settings: step.email_settings || [],
+                                templates: step.templates || "",
                             })),
                         },
                     ];
@@ -1411,8 +1418,8 @@ export default function SwitchTabs() {
                                     bcc: step.bcc || "",
                                     template: step.template_type || "",
                                     customContent: step.customContent || null,
-                                    wait_for: step.wait_for || "",
-                                    wait_for_duration: step.wait_for_duration || "",
+                                    //wait_for: step.wait_for || "",
+                                    //wait_for_duration: step.wait_for_duration || "",
                                     execution_time: formattedExecutionTime,
                                     step_type: step.step_type || "",
                                     system_type: step.system_type || "",
@@ -1427,7 +1434,12 @@ export default function SwitchTabs() {
                                     tag_id: Array.isArray(step.tags)
                                         ? step.tags.map((tag: any) => String(tag.id))
                                         : [],
-                                    sent_limit: step.sent_limit
+                                    sent_limit: step.sent_limit,
+                                    email_settings: step.email_settings || [],
+                                    templates: step.templates || "",
+                                    wait_for: step.wait_for || "Minutes",
+                                    wait_for_duration: step.wait_for_duration || 1,
+                                    //execution_time: step.execution_time || null,
                                 };
                             }),
 
@@ -1744,9 +1756,12 @@ export default function SwitchTabs() {
                                                             }}
                                                             disabled={!!sequenceData?.publish_at || isFromList}
                                                             className={`relative z-10 border rounded-full px-2 
-                                                                     ${sequenceData?.publish_at || isFromList
-                                                                        ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
-                                                                        : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
+                                                                     ${sequenceData?.publish_at
+                                                                    ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
+                                                                    : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
+                                                        // ${sequenceData?.publish_at || isFromList
+                                                        //     ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
+                                                        //     : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
                                                         >
                                                             <span className="text-lg font-semibold">+</span>
                                                         </button>
@@ -1881,6 +1896,8 @@ export default function SwitchTabs() {
                                         execution_time: editSequence.execution_time ?? "",
                                         template: editSequence.template ?? "",
                                         customContent: editSequence.customContent ?? "",
+                                        email_settings: editSequence.email_settings || [],
+                                        templates: editSequence.template || "",
                                     }
                                     : null
                             }
