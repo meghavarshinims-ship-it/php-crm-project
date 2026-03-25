@@ -712,6 +712,7 @@ class EmailSequenceService
                     'action_name' => $step->action_name,
                     'from_name' => $step->from_name,
                     'from_email' => $step->from_email,
+                    'email_settings' => $step->email_settings,
                     'cc' => $step->cc,
                     'bcc' => $step->bcc,
                     'subject' => $step->subject,
