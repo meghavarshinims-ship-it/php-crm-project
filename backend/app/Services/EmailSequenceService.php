@@ -383,23 +383,7 @@ class EmailSequenceService
         $content = $sequenceStep->content ?? 'No Content';
         $companyData = $company ?? (object)[];
 
-        $replacements = [
-            Tags::CONTACT_NAME->value       => $employee->employee_name ?? '',
-            Tags::CONTACT_NAME_ALT->value   => $employee->employee_name ?? '',
-            Tags::EMAIL->value              => $employee->email ?? '',
-            Tags::SOURCE->value             => $employee->source ?? '',
-            Tags::TAG->value                => $employee->tag ?? '',
-            Tags::PROJECT_BUDGET->value     => $employee->project_budget ?? '',
-            Tags::JOB_TITLE->value          => $employee->job_title ?? '',
-            Tags::FACEBOOK_URL->value       => $employee->facebook_url ?? '',
-            Tags::INSTAGRAM_URL->value      => $employee->instagram_url ?? '',
-            Tags::LINKEDIN_URL->value       => $employee->linkedin_url ?? '',
-            Tags::NOTES->value              => $employee->note ?? '',
-            Tags::COMPANY_NAME->value       => $companyData->company_name ?? '',
-            Tags::SUPPORT_EMAIL->value      => $companyData->email ?? '',
-            Tags::YEAR->value               => $companyData->year ?? now()->year,
-            // Add other tags as needed from sentsms logic...
-        ];
+        $replacements = $this->getTemplateReplacements($employee, $companyData);
 
         $subject = str_replace(array_keys($replacements), array_values($replacements), $subject);
         $content = str_replace(array_keys($replacements), array_values($replacements), $content);
@@ -1573,42 +1557,8 @@ class EmailSequenceService
 
         // Replace template placeholders in the SMS message body
         if ($employee) {
-            $company = $companydata ?? (object)[];
-            $replacements = [
-                Tags::CONTACT_NAME->value       => $employee->employee_name ?? '',
-                Tags::CONTACT_NAME_ALT->value   => $employee->employee_name ?? '',
-                Tags::EMAIL->value              => $employee->email ?? '',
-                Tags::SOURCE->value             => $employee->source ?? '',
-                Tags::TAG->value                => $employee->tag ?? '',
-                Tags::PROJECT_BUDGET->value     => $employee->project_budget ?? '',
-                Tags::JOB_TITLE->value          => $employee->job_title ?? '',
-                Tags::FACEBOOK_URL->value       => $employee->facebook_url ?? '',
-                Tags::INSTAGRAM_URL->value      => $employee->instagram_url ?? '',
-                Tags::LINKEDIN_URL->value       => $employee->linkedin_url ?? '',
-                Tags::NOTES->value              => $employee->note ?? '',
-                Tags::TASK_ASSIGNED_TO->value   => $employee->Task_Assigned_to ?? '',
-                Tags::TASK_DUE_DATE->value      => $employee->Task_due_date ?? '',
-                Tags::TASK_START_TIME->value    => $employee->Task_start_time ?? '',
-                Tags::TASK_DESCRIPTION->value   => $employee->Task_description ?? '',
-                Tags::TASK_STATUS->value        => $employee->Task_status ?? '',
-                Tags::TASK_PRIORITY->value      => $employee->Task_priority ?? '',
-                Tags::APPOINTMENT_MEETING_LINK->value => $employee->Appointment_meeting_link ?? '',
-                Tags::APPOINTMENT_TITLE->value        => $employee->Appointment_title ?? '',
-                Tags::APPOINTMENT_TIME->value         => $employee->time ?? '',
-                Tags::APPOINTMENT_DATE->value         => $employee->Appointment_date ?? '',
-                Tags::APPOINTMENT_DESCRIPTION->value  => $employee->Appointment_description ?? '',
-                Tags::APPOINTMENT_LOCATION->value     => $employee->Appointment_location ?? '',
-                Tags::COMPANY_NAME->value       => $company->company_name ?? '',
-                Tags::SUPPORT_EMAIL->value      => $company->email ?? '',
-                Tags::YEAR->value               => $company->year ?? now()->year,
-                Tags::OPPORTUNITY_NAME->value          => $employee->Opportunity_name ?? '',
-                Tags::OPPORTUNITY_VALUE->value         => $employee->Opportunity_value ?? '',
-                Tags::OPPORTUNITY_STAGE->value         => $employee->Opportunity_stage ?? '',
-                Tags::OPPORTUNITY_STATUS->value        => $employee->Opportunity_status ?? '',
-                Tags::OPPORTUNITY_SOURCE->value        => $employee->Opportunity_source ?? '',
-                Tags::OPPORTUNITY_BUSINESS_NAME->value => $employee->business_name ?? '',
-                Tags::OPPORTUNITY_PIPELINE->value      => $employee->Opportunity_pipleline ?? '',
-            ];
+            $companyData = $companydata ?? (object)[];
+            $replacements = $this->getTemplateReplacements($employee, $companyData);
             $message = str_replace(array_keys($replacements), array_values($replacements), $message);
         }
 
@@ -1658,5 +1608,43 @@ class EmailSequenceService
                 'auditable_id' => $auditable->id ?? null
             ]);
         }
+    }
+    private function getTemplateReplacements($employee, $companyData)
+    {
+        return [
+            Tags::CONTACT_NAME->value       => $employee->employee_name ?? '',
+            Tags::CONTACT_NAME_ALT->value   => $employee->employee_name ?? '',
+            Tags::EMAIL->value              => $employee->email ?? '',
+            Tags::SOURCE->value             => $employee->source ?? '',
+            Tags::TAG->value                => $employee->tag ?? '',
+            Tags::PROJECT_BUDGET->value     => $employee->project_budget ?? '',
+            Tags::JOB_TITLE->value          => $employee->job_title ?? '',
+            Tags::FACEBOOK_URL->value       => $employee->facebook_url ?? '',
+            Tags::INSTAGRAM_URL->value      => $employee->instagram_url ?? '',
+            Tags::LINKEDIN_URL->value       => $employee->linkedin_url ?? '',
+            Tags::NOTES->value              => $employee->note ?? '',
+            Tags::COMPANY_NAME->value       => $companyData->company_name ?? '',
+            Tags::SUPPORT_EMAIL->value      => $companyData->email ?? '',
+            Tags::YEAR->value               => $companyData->year ?? now()->year,
+            Tags::TASK_ASSIGNED_TO->value   => $employee->Task_Assigned_to ?? '',
+            Tags::TASK_DUE_DATE->value      => $employee->Task_due_date ?? '',
+            Tags::TASK_START_TIME->value    => $employee->Task_start_time ?? '',
+            Tags::TASK_DESCRIPTION->value   => $employee->Task_description ?? '',
+            Tags::TASK_STATUS->value        => $employee->Task_status ?? '',
+            Tags::TASK_PRIORITY->value      => $employee->Task_priority ?? '',
+            Tags::APPOINTMENT_MEETING_LINK->value => $employee->Appointment_meeting_link ?? '',
+            Tags::APPOINTMENT_TITLE->value        => $employee->Appointment_title ?? '',
+            Tags::APPOINTMENT_TIME->value         => $employee->time ?? '',
+            Tags::APPOINTMENT_DATE->value         => $employee->Appointment_date ?? '',
+            Tags::APPOINTMENT_DESCRIPTION->value  => $employee->Appointment_description ?? '',
+            Tags::APPOINTMENT_LOCATION->value     => $employee->Appointment_location ?? '',
+            Tags::OPPORTUNITY_NAME->value          => $employee->Opportunity_name ?? '',
+            Tags::OPPORTUNITY_VALUE->value         => $employee->Opportunity_value ?? '',
+            Tags::OPPORTUNITY_STAGE->value         => $employee->Opportunity_stage ?? '',
+            Tags::OPPORTUNITY_STATUS->value        => $employee->Opportunity_status ?? '',
+            Tags::OPPORTUNITY_SOURCE->value        => $employee->Opportunity_source ?? '',
+            Tags::OPPORTUNITY_BUSINESS_NAME->value => $employee->business_name ?? '',
+            Tags::OPPORTUNITY_PIPELINE->value      => $employee->Opportunity_pipleline ?? '',
+        ];
     }
 }
