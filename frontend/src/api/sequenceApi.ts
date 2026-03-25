@@ -196,3 +196,8 @@ export const getTemplateTags = async (): Promise<any> => {
   const { data } = await axios.get("/email-sequences/template-tags");
   return data?.data;
 };
+
+export const getConnectedAccounts = async (): Promise<any> => {
+  const { data } = await axios.get("/connected-account");
+  return data;
+};

@@ -17,11 +17,12 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/SequenceRichTextEditor";
-import { createEditedtemplate, fetchTags, getEmailTemplates, getStepTypes, getTempletById, updateExistingtemplate } from "@/api/sequenceApi";
+import { getConnectedAccounts, createEditedtemplate, fetchTags, getEmailTemplates, getStepTypes, getTempletById, updateExistingtemplate } from "@/api/sequenceApi";
 import { getApprovedWhatsAppTemplates } from "@/api/contact";
 import RichTextEditor from "@/components/commonTextEditorToolbar/editTemplateEditor"
 import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
-import { MultiSelect } from "../../sequenceMultiSelect";
+import { MultiSelect as SequenceMultiSelect } from "../../sequenceMultiSelect";
+import MultiSelect from "@/components/multi-select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command"
 import { getTemplateTags } from "@/api/sequenceApi";
@@ -65,6 +66,7 @@ export interface SequenceFormData {
   tag_id: string[]
   sent_limit?: number;
   sms_template_id: number | null;
+  email_settings?: { email: string; limit: number }[];
 }
 
 
@@ -115,9 +117,10 @@ export interface EmailTemplate {
 
 export interface FullSequenceData extends SequenceFormData {
   action_name: string;
-  from_name: string;
-  from_email: string;
+  from_name: string | null;
+  from_email: string | null;
   content?: string | null;  // SMS bulk-store field
+  email_settings?: { email: string; limit: number }[];
 }
 interface WhatsAppTemplate {
   id: number;
@@ -329,7 +332,7 @@ export default function AddSequence({
   const [showCc, setShowCc] = useState<boolean | null>(null);
   const [showBcc, setShowBcc] = useState<boolean | null>(null);
   const [templateData, setTemplateData] = useState<EmailTemplate | null>(null);
-  const [error, setError] = useState("");
+  //const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const { t } = useTranslation();
   const [mode, setMode] = useState<"preview" | "edit" | null>(null);
@@ -346,6 +349,25 @@ export default function AddSequence({
   const [openVariables, setOpenVariables] = useState<string | null>(null); // To track which field's popover is open
   const lastSelection = useRef<Range | null>(null);
   const subjectInputRef = useRef<HTMLInputElement | null>(null);
+  const [connectedAccounts, setConnectedAccounts] = useState<any[]>([]);
+  const [loadingConnectedAccounts, setLoadingConnectedAccounts] = useState(false);
+
+  const fetchConnectedAccounts = async () => {
+    try {
+      setLoadingConnectedAccounts(true);
+      const res = await getConnectedAccounts();
+      const list = Array.isArray(res?.data) ? res.data : [];
+      setConnectedAccounts(list.map((item: any) => ({
+        id: item.connected_account,
+        name: item.connected_account,
+      })));
+    } catch (error) {
+      console.error("❌ Error fetching connected accounts:", error);
+    } finally {
+      setLoadingConnectedAccounts(false);
+    }
+  };
+
   const [formData, setFormData] = useState<SequenceFormData>({
     actionName: "",
     fromName: "",
@@ -364,12 +386,19 @@ export default function AddSequence({
     whatsapp_template_id: null,
     tag_id: [],
     sent_limit: 0,
-    sms_template_id: null
+    sms_template_id: null,
+    email_settings: []
   });
   const stepTypeLower = (formData.step_type ?? "").toLowerCase().trim();
   const isEmailStep = stepTypeLower === "send email" || stepTypeLower === "sendemail";
   const isWhatsAppStep = stepTypeLower === "send whatsapp" || stepTypeLower === "sendwhatsapp" || stepTypeLower === "sendwhatapp";
   const isSMSStep = stepTypeLower === "send sms" || stepTypeLower === "sendsms";
+
+  useEffect(() => {
+    if (isEmailStep && open) {
+      fetchConnectedAccounts();
+    }
+  }, [isEmailStep, open]);
 
 
 
@@ -478,18 +507,18 @@ export default function AddSequence({
 
 
 
-  const handleEmailChange = (e: any) => {
-    let value = e.target.value;
-    if (forbiddenChars.test(value)) {
-      value = value.replace(forbiddenChars, "");
-    }
-    handleChange("fromEmail", value);
-    if (value && !emailPattern.test(value)) {
-      setError(t("sequence.valid_email_address"));
-    } else {
-      setError("");
-    }
-  };
+  // const handleEmailChange = (e: any) => {
+  //   let value = e.target.value;
+  //   if (forbiddenChars.test(value)) {
+  //     value = value.replace(forbiddenChars, "");
+  //   }
+  //   handleChange("fromEmail", value);
+  //   if (value && !emailPattern.test(value)) {
+  //     setError(t("sequence.valid_email_address"));
+  //   } else {
+  //     setError("");
+  //   }
+  // };
 
 
   // Fetch templates list on mount
@@ -520,9 +549,19 @@ export default function AddSequence({
 
     // 3️⃣ Handle EDIT mode
     if (editData && open) {
-      const isWhatsapp = !!editData.whatsapp_template_id;
       const editStepLower = (editData.step_type ?? "").toLowerCase().trim();
-      const isSms = !!editData.sms_template_id || editStepLower === "send sms" || editStepLower === "sendsms" || editStepLower === "sentsms";
+      const editContentTypeLower = ((editData as any).content_type ?? "").toLowerCase().trim();
+      const editTypeLower = ((editData as any).type ?? "").toLowerCase().trim();
+
+      const isWhatsapp = !!editData.whatsapp_template_id || 
+                         editStepLower.includes("whatsapp") || 
+                         editContentTypeLower.includes("whatsapp") || 
+                         editTypeLower.includes("whatsapp");
+
+      const isSms = !!editData.sms_template_id || 
+                    editStepLower.includes("sms") || 
+                    editContentTypeLower.includes("sms") || 
+                    editTypeLower.includes("sms");
 
       const templateValue = isWhatsapp
         ? String(editData.whatsapp_template_id)
@@ -532,15 +571,33 @@ export default function AddSequence({
             ? String(editData.template_id)
             : "";
 
-      // ✅ 1. Set step_type FIRST
+      // Extract and safely parse email_settings
+      let emailSettingsRaw = editData.email_settings;
+      if (typeof emailSettingsRaw === "string") {
+        try {
+          emailSettingsRaw = JSON.parse(emailSettingsRaw);
+        } catch (e) {
+          console.error("❌ Failed to parse email_settings string:", e);
+          emailSettingsRaw = [];
+        }
+      }
+
       setFormData((prev) => ({
         ...prev,
         ...editData,
+        actionName: editData.actionName || (editData as any).action_name || "",
+        fromName: editData.fromName || (editData as any).from_name || "",
+        fromEmail: editData.fromEmail || (editData as any).from_email || "",
+        customContent: editData.customContent || (editData as any).custom_content || editData.content || (editData as any).content || "",
         step_type: isWhatsapp ? "Send Whatsapp" : (isSms ? "Send SMS" : "Send Email"),
         template: templateValue,
         tag_id: Array.isArray(editData.tag_id)
           ? editData.tag_id.map(String)
           : [],
+        email_settings: Array.isArray(emailSettingsRaw) ? emailSettingsRaw : [],
+        wait_for: editData.wait_for || (editData as any).wait_for || "",
+        wait_for_duration: editData.wait_for_duration || (editData as any).wait_for_duration || "",
+        subject: editData.subject || (editData as any).subject || "",
       }));
 
       // ✅ 2. Load the right templates for edit mode — called once here only
@@ -572,7 +629,8 @@ export default function AddSequence({
         whatsapp_template_id: null,
         tag_id: [],
         sent_limit: 0,
-        sms_template_id: null
+        sms_template_id: null,
+        email_settings: []
       });
 
       setShowCc(null);
@@ -917,7 +975,7 @@ export default function AddSequence({
 
         try {
           const newTemplateRes = await createEmailTemplate({
-          name: formData.templates || "Sequence Template" + String(Math.ceil(Math.random()*1000)),
+            name: formData.templates || "Sequence Template" + String(Math.ceil(Math.random() * 1000)),
             subject: formData.subject || "Sequence Template",
             html_content: formData.customContent || "",
             email_template_folder_id: String(sequenceFolder.id),
@@ -948,8 +1006,8 @@ export default function AddSequence({
         sms_template_id: null,
         sequences_id: formData.sequences_id ?? null,
         action_name: formData.actionName,
-        from_name: formData.fromName,
-        from_email: submitIsEmail ? formData.fromEmail : "",
+        from_name: submitIsEmail ? null : formData.fromName,
+        from_email: submitIsEmail ? null : formData.fromEmail,
         content_tags: "{first_name}, {company_name}, {email}",
         step_order: formData.step_order ?? 1,
         id: formData.id ?? Date.now(),
@@ -958,6 +1016,7 @@ export default function AddSequence({
         content: submitIsSMS ? (formData.customContent ?? "") : null,
         tag_id: formData.tag_id,
         sent_limit: formData.sent_limit,
+        email_settings: submitIsEmail ? (formData.email_settings || []) : [],
       };
 
       console.log("✅ Sequence payload:", fullData);
@@ -1115,6 +1174,78 @@ export default function AddSequence({
                   </div>
                 )}
 
+                {isEmailStep && (
+                  <div className="space-y-4">
+                    <div>
+                      <Label className="text-sm font-medium mb-1 flex items-center gap-2">
+                        {t("software_integration.gmail_outlook.connected_accounts")}<span className="text-red-500">*</span>
+                        {loadingConnectedAccounts && (
+                          <span className="text-xs text-muted-foreground animate-pulse italic">
+                            Loading...
+                          </span>
+                        )}
+                      </Label>
+                      <MultiSelect
+                        label=""
+                        options={connectedAccounts}
+                        value={formData.email_settings?.map(s => String(s.email)) || []}
+                        onChange={(selectedEmails) => {
+                          const newSettings = selectedEmails.map(email => {
+                            const existing = formData.email_settings?.find(s => s.email === email);
+                            return existing || { email, limit: 1 };
+                          });
+                          setFormData(prev => ({ ...prev, email_settings: newSettings }));
+                        }}
+                        placeholder="accounts"
+                        width="w-full"
+                      />
+                    </div>
+                    {formData.email_settings && formData.email_settings.length > 0 && (
+                      <div className="space-y-3 max-h-[200px] overflow-y-auto">
+                        {formData.email_settings.map((setting, idx) => (
+                          <div key={idx} className="flex items-center gap-3">
+                            <div className="flex-1">
+                              <Input
+                                readOnly
+                                value={setting.email}
+                                className="bg-gray-50 border-gray-200"
+                              />
+                            </div>
+                            <div className="w-24">
+                              <Input
+                                type="number"
+                                min={1}
+                                max={500}
+                                step={1}
+                                disabled={isLive}
+                                placeholder={t("sequence.Limitplaceholder")}
+                                value={setting.limit ?? ""}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  if (value === "") {
+                                    const updated = [...(formData.email_settings || [])];
+                                    updated[idx] = { ...updated[idx], limit: 1 };
+                                    setFormData(prev => ({ ...prev, email_settings: updated }));
+                                    return;
+                                  }
+                                  const num = Number(value);
+                                  if (Number.isNaN(num)) return;
+                                  if (num < 1 || num > 500) return;
+
+                                  const updated = [...(formData.email_settings || [])];
+                                  updated[idx] = { ...updated[idx], limit: num };
+                                  setFormData(prev => ({ ...prev, email_settings: updated }));
+                                }}
+                                className={`text-center ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
 
                 {/* Action Name */}
                 <div>
@@ -1144,7 +1275,7 @@ export default function AddSequence({
                       Tags <span className="text-red-500">*</span>
                     </label>
 
-                    <MultiSelect
+                    <SequenceMultiSelect
                       options={tags}
                       value={formData.tag_id}
                       onChange={(values) =>
@@ -1164,14 +1295,15 @@ export default function AddSequence({
 
 
                 {/* From Name */}
-                <div>
-                  <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_name")}</Label>
-                  <Input type="text" disabled={isLive} placeholder={t("sequence.placeholder_from_name")} value={formData.fromName} onChange={(e) => handleChange("fromName", e.target.value)} className={`w-full ${isLive ? "opacity-75 cursor-not-allowed" : ""}`} />
-                </div>
-
+                {!isEmailStep && (
+                  <div>
+                    <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_name")}</Label>
+                    <Input type="text" disabled={isLive} placeholder={t("sequence.placeholder_from_name")} value={formData.fromName} onChange={(e) => handleChange("fromName", e.target.value)} className={`w-full ${isLive ? "opacity-75 cursor-not-allowed" : ""}`} />
+                  </div>
+                )}
 
                 {/* From Email */}
-                {isEmailStep && <div>
+                {/* {!isEmailStep && <div>
                   <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_email")}</Label>
                   <Input type="text" disabled={isLive} placeholder={t("sequence.placeholder_from_email")} value={formData.fromEmail} onChange={handleEmailChange} className={`w-full ${error ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`} />
                   {error &&
@@ -1180,7 +1312,7 @@ export default function AddSequence({
                       {error}
                     </p>
                   }
-                </div>}
+                </div>} */}
 
 
                 {/* CC / BCC toggles */}
