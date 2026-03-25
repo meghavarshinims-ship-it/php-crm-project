@@ -603,10 +603,10 @@ const WorkflowSettings = ({
                 if (sequenceId) {
                     const res = await updateSetting(sequenceId, payload);
                     setSequenceData(res)
-                    toast.success(t("sequence.workflow_sucess"), { duration: 1000 });
+                    toast.success(t("sequence.workflow_sucess"), { duration: 3000 });
                 }
             } catch (err) {
-                toast.error(t("sequence.workflow_failed"), { duration: 1000 });
+                toast.error(t("sequence.workflow_failed"), { duration: 3000 });
                 console.error(err);
             }
         };
@@ -1088,15 +1088,15 @@ export default function SwitchTabs() {
                 const freshData = await getSequenceById(idToUse, i18n.language);
                 setSequenceData(freshData);
 
-                toast.success(t("sequence.workflow_push_sucess"), { duration: 1000 });
+                toast.success(t("sequence.workflow_push_sucess"), { duration: 3000 });
                 // handleCancel() // ❌ Removed so user can see disabled buttons as requested
             } else {
-                toast.error(t("sequence.sequence_title_valid"), { duration: 1000 });
+                toast.error(t("sequence.sequence_title_valid"), { duration: 3000 });
             }
 
         } catch (error: any) {
             console.error(t("sequence.workflow_push_live_fail"), error);
-            toast.error(t("sequence.workflow_push_fail"), { duration: 1000 });
+            toast.error(t("sequence.workflow_push_fail"), { duration: 3000 });
         } finally {
             setIsPushingLive(false);
         }
@@ -1115,14 +1115,14 @@ export default function SwitchTabs() {
         }
 
         if (!triggers?.length) {
-            toast.error(t("sequence.trigger_require"), { duration: 1000 });
+            toast.error(t("sequence.trigger_require"), { duration: 3000 });
             setIsSaving(false);
             return null;
         }
 
         const allSequences = triggers.flatMap((t) => t.sequences || []);
         if (!allSequences.length) {
-            toast.error(t("sequence.sequence_require"), { duration: 1000 });
+            toast.error(t("sequence.sequence_require"), { duration: 3000 });
             setIsSaving(false);
             return null;
         }
@@ -1279,7 +1279,7 @@ export default function SwitchTabs() {
 
             toast.success(
                 `${t("sequence.workflow")} ${sequenceId ? t("sequence.updated") : t("sequence.created")} ${t("sequence.sucessfullly")}`,
-                { duration: 2000 }
+                { duration: 3000 }
             );
 
             // ✅ RE-FETCH and re-map triggers so cards stay visible with real IDs
@@ -1337,7 +1337,7 @@ export default function SwitchTabs() {
 
         } catch (error) {
             console.error("❌ Error saving workflow:", error);
-            toast.error(t("sequence.save_workflow_fail"), { duration: 2000 });
+            toast.error(t("sequence.save_workflow_fail"), { duration: 3000 });
             return null;
         } finally {
             setIsSaving(false);

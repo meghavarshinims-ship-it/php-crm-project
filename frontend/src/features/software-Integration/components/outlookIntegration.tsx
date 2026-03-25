@@ -75,7 +75,7 @@ export default function OutlookIntegration() {
             await checkOutlookStatus();
         } catch (err) {
             console.error("Disconnect failed", err);
-            toast.error("Failed to disconnect account");
+            toast.error("Failed to disconnect account", { duration: 3000 });
         } finally {
             setDisconnectLoading(false);
         }
@@ -86,11 +86,11 @@ export default function OutlookIntegration() {
             setSignOutAllLoading(true);
             await disconnectOutlook(); // backend signout-all for outlook
             setAccounts([]);
-            toast.success("Signed out from all accounts", { duration: 2000 });
+            toast.success("Signed out from all accounts", { duration: 3000 });
             setSignOutAllOpen(false);
         } catch (err) {
             console.error("Sign out all failed", err);
-            toast.error("Failed to sign out");
+            toast.error("Failed to sign out", { duration: 3000 });
         } finally {
             setSignOutAllLoading(false);
         }
@@ -131,7 +131,7 @@ export default function OutlookIntegration() {
         const workEmail = urlParams.get('work_email');
 
         if (connected === 'connected' && email && (!provider || provider === 'outlook')) {
-            toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 4000 });
+            toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 3000 });
             window.history.replaceState({}, document.title, window.location.pathname);
             refreshOutlookData(true);
         } else if (error && (!provider || provider === 'outlook')) {
@@ -163,9 +163,9 @@ export default function OutlookIntegration() {
             setConnecting(true);
             const authData = await getOutlookAuthUrl();
             window.open(authData.url, "_blank", "noopener,noreferrer");
-            toast.success("Outlook login opened in new tab", { id: "outlook-connect", duration: 2000 });
+            toast.success("Outlook login opened in new tab", { id: "outlook-connect", duration: 3000 });
         } catch (error: any) {
-            toast.error("Outlook login failed");
+            toast.error("Outlook login failed", { duration: 3000 });
         } finally {
             setConnecting(false);
         }
@@ -214,9 +214,9 @@ export default function OutlookIntegration() {
                                         try {
                                             await activateEmail(acc.email);
                                             await loadOutlookAccounts();
-                                            toast.success(`Switched to ${acc.email}`, { id: "switch", duration: 2000 });
+                                            toast.success(`Switched to ${acc.email}`, { id: "switch", duration: 3000 });
                                         } catch {
-                                            toast.error("Failed to switch account", { id: "switch" });
+                                            toast.error("Failed to switch account", { id: "switch" }), { duration: 3000 };
                                         } finally {
                                             setSwitching(false);
                                         }

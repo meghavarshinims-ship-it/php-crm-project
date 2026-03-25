@@ -38,13 +38,13 @@ export const useProducts = () => {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteProduct(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['products'] }),
-    onError: () => toast.error('Failed to delete product'),
+    onError: () => toast.error('Failed to delete product', { duration: 3000 }),
   })
 
   const bulkDeleteMutation = useMutation({
     mutationFn: (ids: number[]) => deleteProducts(ids),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['products'] }),
-    onError: () => toast.error('Failed to delete products'),
+    onError: () => toast.error('Failed to delete products', { duration: 3000 }),
   })
 
   const handleDeleteConfirm = async () => {

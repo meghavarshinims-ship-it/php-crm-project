@@ -2185,7 +2185,7 @@ export const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData
               file: file.name,
               formats: ALLOWED_EXTENSIONS.join(", "),
             }),
-            { duration: 4000 }
+            { duration: 3000 }
           );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
@@ -2198,7 +2198,7 @@ export const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData
               file: file.name,
               size: MAX_FILE_SIZE_MB,
             }),
-            { duration: 4000 }
+            { duration: 3000 }
           );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
@@ -2239,7 +2239,7 @@ export const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData
               file: file.name,
               formats: ALLOWED_EXTENSIONS.join(", "),
             }),
-            { duration: 4000 }
+            { duration: 3000 }
           );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
@@ -2252,7 +2252,7 @@ export const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData
               file: file.name,
               size: MAX_FILE_SIZE_MB,
             }),
-            { duration: 4000 }
+            { duration: 3000 }
           );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }

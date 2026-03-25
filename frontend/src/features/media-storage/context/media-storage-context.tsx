@@ -196,9 +196,9 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
       setTargetProvider(value)
       await setStorageProvider(value)
       const providerLabel = storage_provider_labels[value] ?? value
-      toast.success(`${t('assets.switched_to', 'Switched to')} ${providerLabel}`, { duration: 5000 })
+      toast.success(`${t('assets.switched_to', 'Switched to')} ${providerLabel}`, { duration: 3000 })
     } catch {
-      toast.error(t('common.error_update_storge_provider'))
+      toast.error(t('common.error_update_storge_provider'), { duration: 3000 })
     } finally {
       setTargetProvider(null)
     }
@@ -217,7 +217,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     const fileArray = Array.from(files);
     if (fileArray.length > 20) {
       toast.error(t('common.max_upload_file_limit'), {
-        duration: 4000,
+        duration: 3000,
       });
       return;
     }
@@ -237,7 +237,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
     if (invalidFiles.length > 0) {
       toast.error(`${t('common.un_supported_files')} ${invalidFiles.join(", ")}`, {
-        duration: 4000,
+        duration: 3000,
       });
     }
 

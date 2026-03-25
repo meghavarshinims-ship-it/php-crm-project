@@ -122,7 +122,7 @@ export default function EmailIntegration() {
                 window.opener.postMessage('gmail_connected', window.location.origin);
                 window.close();
             }
-            toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 4000 });
+            toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 3000 });
             // Clean URL
             window.history.replaceState({}, document.title, window.location.pathname);
             refreshGmailData(true);
@@ -166,7 +166,7 @@ export default function EmailIntegration() {
 
             await disconnectSelectedAccount(selectedAccount.email);
 
-            toast.success("Account disconnected", { id: "disconnect-account" });
+            toast.success("Account disconnected", { id: "disconnect-account" }), { duration: 3000 };
 
             setConfirmOpen(false);
             setSelectedAccount(null);
@@ -175,7 +175,7 @@ export default function EmailIntegration() {
             await checkGmailStatus();
         } catch (err) {
             console.error("Disconnect failed", err);
-            toast.error("Failed to disconnect account", { id: "disconnect-account" });
+            toast.error("Failed to disconnect account", { id: "disconnect-account" }), { duration: 3000 };
         } finally {
             setDisconnectLoading(false);
         }
@@ -201,7 +201,7 @@ export default function EmailIntegration() {
                 error.response?.data?.message ||
                 t("software_integration.gmail_outlook.connection_failed");
 
-            toast.error(errorMessage, { duration: 4000 });
+            toast.error(errorMessage, { duration: 3000 });
         } finally {
             setGmailConnecting(false);
         }
@@ -219,13 +219,13 @@ export default function EmailIntegration() {
             await checkGmailStatus();
 
             toast.success("Signed out from all accounts", {
-                duration: 2000,
+                duration: 3000,
             });
 
             setSignOutAllOpen(false);
         } catch (err) {
             console.error("Sign out all failed", err);
-            toast.error("Failed to sign out");
+            toast.error("Failed to sign out"), { duration: 3000 };
         } finally {
             setSignOutAllLoading(false);
         }
@@ -333,9 +333,9 @@ export default function EmailIntegration() {
                                         try {
                                             await activateEmail(acc.email);
                                             await loadGmailAccounts();
-                                            toast.success(`Switched to ${acc.email}`, { id: "switch", duration: 2000 });
+                                            toast.success(`Switched to ${acc.email}`, { id: "switch", duration: 3000 });
                                         } catch {
-                                            toast.error("Failed to switch account", { id: "switch" });
+                                            toast.error("Failed to switch account", { id: "switch" }), { duration: 3000 };
                                         } finally {
                                             setSwitching(false);
                                         }

@@ -88,9 +88,10 @@ export const useUpdateCompany = () => {
     },
     onError: (error: any) => {
       console.error("Failed to update company:", error.response?.data || error)
-      toast.error(
+      const id = toast.error(
         error?.response?.data?.message || t("company.updateError")
       )
+      setTimeout(() => toast.dismiss(id), 3000)
     },
   })
 }
@@ -109,7 +110,8 @@ export const useDeleteCompany = (setPage: (page: number) => void) => {
       setTimeout(() => toast.dismiss(id), 3000)
     },
     onError: () => {
-      toast.error(t("company.deleteError"))
+      const id = toast.error(t("company.deleteError"))
+      setTimeout(() => toast.dismiss(id), 3000)
     },
   })
 }

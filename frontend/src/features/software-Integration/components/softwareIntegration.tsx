@@ -1173,10 +1173,10 @@ export function SlackConnect() {
                                         try {
                                             await setDefaultSlackAccount(acc.id)
                                             await fetchAccounts()
-                                            toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch" })
+                                            toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch", duration: 3000 });
                                         } catch (error) {
                                             console.error(error)
-                                            toast.error(t('integrations.connection_failed'), { id: "switch" })
+                                            toast.error(t('integrations.connection_failed'), { id: "switch", duration: 3000 });
                                         } finally {
                                             _setSwitching(false)
                                         }
@@ -1362,10 +1362,10 @@ export function ZoomConnect() {
                                         try {
                                             await setDefaultZoomAccount(acc.id)
                                             await fetchAccounts()
-                                            toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch" })
+                                            toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch", duration: 3000 });
                                         } catch (error) {
                                             console.error(error)
-                                            toast.error(t('integrations.connection_failed'), { id: "switch" })
+                                            toast.error(t('integrations.connection_failed'), { id: "switch", duration: 3000 });
                                         } finally {
                                             _setSwitching(false)
                                         }

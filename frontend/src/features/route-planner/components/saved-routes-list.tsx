@@ -42,7 +42,7 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
     // Format params for hook
     const params = dateFilter ? { route_date: format(dateFilter, 'yyyy-MM-dd') } : undefined
 
-const { data: routes, isLoading, error } = useSavedRoutes(params?.route_date, i18n.language)
+    const { data: routes, isLoading, error } = useSavedRoutes(params?.route_date, i18n.language)
     const deleteMutation = useDeleteSavedRoute()
     const updateMutation = useUpdateSavedRoute()
 
@@ -64,7 +64,7 @@ const { data: routes, isLoading, error } = useSavedRoutes(params?.route_date, i1
             )
 
             if (isDuplicate) {
-                toast.error(t('route_planner.duplicate_name_error', 'A route with this name already exists.'))
+                toast.error(t('route_planner.duplicate_name_error', 'A route with this name already exists.'), { duration: 3000 })
                 return
             }
 
@@ -76,18 +76,18 @@ const { data: routes, isLoading, error } = useSavedRoutes(params?.route_date, i1
     const handleClearDate = () => {
         setDateFilter(undefined)
     }
-const formatLocalizedDate = (dateString: string) => {
-  if (!dateString) return t('common.no_date')
-  
-  const date = new Date(dateString)
-  const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-  const monthKey = monthNames[date.getMonth()]
-  const month = t(`month.short.${monthKey}`)
-  const day = date.getDate().toString().padStart(2, '0')
-  const year = date.getFullYear()
-  
-  return `${month} ${day}, ${year}`
-}
+    const formatLocalizedDate = (dateString: string) => {
+        if (!dateString) return t('common.no_date')
+
+        const date = new Date(dateString)
+        const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+        const monthKey = monthNames[date.getMonth()]
+        const month = t(`month.short.${monthKey}`)
+        const day = date.getDate().toString().padStart(2, '0')
+        const year = date.getFullYear()
+
+        return `${month} ${day}, ${year}`
+    }
     return (
         <div className="space-y-3 p-4">
             {/* Header with Date Filter */}
@@ -138,8 +138,8 @@ const formatLocalizedDate = (dateString: string) => {
                                     <CardDescription className="flex items-center gap-4 mt-1 text-xs">
                                         <span className="flex items-center gap-1">
                                             <Calendar className="h-3 w-3" />
-                                            {formatLocalizedDate(route.route_date)}                           
-                                                         </span>
+                                            {formatLocalizedDate(route.route_date)}
+                                        </span>
                                         {route.stops?.length > 0 && (
                                             <span className="flex items-center gap-1">
                                                 <MapPin className="h-3 w-3" />

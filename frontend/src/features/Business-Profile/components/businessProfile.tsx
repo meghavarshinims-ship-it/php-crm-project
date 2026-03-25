@@ -723,7 +723,7 @@ export const BusinessProfile = () => {
       setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 })
       setCompletedCrop(null)
 
-      toast.success(t("bussiness_profile.sucess_crop_logo"), { duration: 2000 })
+      toast.success(t("bussiness_profile.sucess_crop_logo"), { duration: 3000 })
     } catch (_err) {
       toast.error(t("bussiness_profile.sucess_crop_logo"), { duration: 3000 })
     }
@@ -753,7 +753,7 @@ export const BusinessProfile = () => {
       setFaviconCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 })
       setFaviconCompletedCrop(null)
 
-      toast.success(t("bussiness_profile.favicon_crop_success") || 'Favicon cropped successfully', { duration: 2000 })
+      toast.success(t("bussiness_profile.favicon_crop_success") || 'Favicon cropped successfully', { duration: 3000 })
     } catch (_err) {
       toast.error(t("bussiness_profile.favicon_crop_fail") || 'Failed to crop favicon', { duration: 3000 })
     }

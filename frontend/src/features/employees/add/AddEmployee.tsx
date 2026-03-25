@@ -474,12 +474,12 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
       const rolesRes = await getAllRoleId(i18n.language)
       setSelectedRoleId(rolesRes)
     } catch {
-      toast.error(t('common.failed_to_load_roles'))
+      toast.error(t('common.failed_to_load_roles'), { duration: 3000 })
     }
   }
 
   const handleSaveRole = async () => {
-    if (!selectedRole) return toast.error(t('user_role.role_name_validation'))
+    if (!selectedRole) return toast.error(t('user_role.role_name_validation'), { duration: 3000 })
 
     const permissionsArray = Object.entries(permissions)
       .flatMap(([key, actions]) =>
@@ -492,7 +492,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
       .filter((id) => id !== null)
 
     if (permissionsArray.length === 0)
-      return toast.error(t('user_role.permission_validation'))
+      return toast.error(t('user_role.permission_validation'), { duration: 3000 })
 
     const obj = { name: selectedRole, permissions: permissionsArray }
     const editObj = { role_name: selectedRole, permissions: permissionsArray }
@@ -657,7 +657,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           }))
         }
       } catch {
-        toast.error(t('common.failed_to_load_states'))
+        toast.error(t('common.failed_to_load_states'), { duration: 3000 })
       }
     })()
   }, [selectedCountryId, i18n.language])
@@ -690,7 +690,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           }))
         }
       } catch {
-        toast.error(t('common.failed_to_load_cities'))
+        toast.error(t('common.failed_to_load_cities'), { duration: 3000 })
       }
     })()
   }, [selectedStateId, i18n.language])
@@ -825,7 +825,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
         await fetchRoles() // ✅ roles load here
       } catch {
-        toast.error('Failed to load static data')
+        toast.error('Failed to load static data', { duration: 3000 })
       } finally {
         setLoadingStatic(false)
       }
@@ -1419,8 +1419,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     </div>
                   </div>
                   {companyData?.crm_type === "homeBuilder" &&
-                    <div className='space-y-2 hidden'>
-                      <Label htmlFor="salesAgentCheckbox" className='cursor-pointer'>{t('employee.sales_agent')}</Label>
+                    <div className='space-y-2 flex items-center gap-2'>
                       <Checkbox
                         id="salesAgentCheckbox"
                         className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
@@ -1429,6 +1428,8 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                           handleChange('is_sales_agent', checked ? "1" : "0")
                         }
                       />
+                      <Label htmlFor="salesAgentCheckbox" className='cursor-pointer -mt-1.5'>{t('employee.sales_agent')}</Label>
+
                     </div>
                   }
                 </div>

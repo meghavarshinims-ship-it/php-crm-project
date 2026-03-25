@@ -39,7 +39,7 @@ export const useChunkUploadMutation = (setUploadProgress: any) => {
            setUploadProgress((prev:any) => ({ ...prev, [result.fileName]: 100 }));
         } else {
            const errorMessage = handleApiError(result.error);
-           toast.error(`${errorMessage} (${result.fileName})`, { duration: 4000 });
+           toast.error(`${errorMessage} (${result.fileName})`, { duration: 3000 });
            setUploadProgress((prev:any) => ({ ...prev, [result.fileName]: -1 }));
         }
       });

@@ -547,7 +547,7 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
       const res = await axios.get(`/tasks/${task.id}`);
       setSelectedTask(res.data.data);
     } catch (err) {
-      toast.error("Failed to fetch task details");
+      toast.error("Failed to fetch task details", { duration: 3000 });
       setShowCreationModel(false);
       console.log(err);
     } finally {

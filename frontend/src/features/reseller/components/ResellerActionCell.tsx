@@ -37,7 +37,7 @@ const ResellerActionCell = ({ row, setPage, t }: ResellerActionCellProps) => {
         setLoading(false)
       },
       onError: (err: { response?: { data?: { message?: string } } }) => {
-        toast.error(err?.response?.data?.message || 'Delete failed')
+        toast.error(err?.response?.data?.message || 'Delete failed', { duration: 3000 })
         setLoading(false)
       },
     })

@@ -86,7 +86,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
 
       toast.success('Login successful!', {
         description: 'Redirecting to dashboard...',
-        duration: 2000,
+        duration: 3000,
       })
 
       form.reset()
@@ -106,48 +106,48 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             if (data.message === 'Account is inactive') {
               toast.error('Account Inactive', {
                 description: 'Your account has been deactivated. Please contact support.',
-                duration: 5000,
+                duration: 3000,
               })
             } else if (data.message === 'No account found with this email address') {
               toast.error('Account Not Found', {
                 description: 'No account found with this email address. Please check your email or contact support.',
-                duration: 5000,
+                duration: 3000,
               })
             } else {
               toast.error('Invalid Credentials', {
                 description: 'Please check your email/username and password and try again.',
-                duration: 5000,
+                duration: 3000,
               })
             }
             break
           case 419:
             toast.error('Session Expired', {
               description: 'Please refresh the page and try again.',
-              duration: 5000,
+              duration: 3000,
             })
             break
           case 422:
             toast.error('Validation Error', {
               description: data.message || 'Please check your input and try again.',
-              duration: 5000,
+              duration: 3000,
             })
             break
           case 500:
             toast.error('Server Error', {
               description: 'Server error. Please try again later.',
-              duration: 5000,
+              duration: 3000,
             })
             break
           default:
             toast.error('Login Failed', {
               description: errorMessage,
-              duration: 5000,
+              duration: 3000,
             })
         }
       } else {
         toast.error('Network Error', {
           description: errorMessage,
-          duration: 5000,
+          duration: 3000,
         })
       }
     }

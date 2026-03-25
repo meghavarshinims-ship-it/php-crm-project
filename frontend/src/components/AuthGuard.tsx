@@ -69,7 +69,7 @@ export function AuthGuard({
     // Protected routes handling
     if (requireAuth) {
       const hasToken = hasStoredToken()
-      
+
       // Critical fix: if isAuthenticated is true but no token, clear auth state
       if (isAuthenticated && !hasToken) {
         console.log('[AuthGuard] Auth state inconsistent - authenticated but no token, logging out')
@@ -99,7 +99,7 @@ export function AuthGuard({
         if (!isOnSignInPage()) {
           toast.error('Session Expired', {
             description: 'Your session has expired. Please sign in again.',
-            duration: 4000,
+            duration: 3000,
           })
           const signInPath = computeSignInPath()
           const redirectUrl = `${signInPath}?redirect=${encodeURIComponent(currentLocation)}`
@@ -117,7 +117,7 @@ export function AuthGuard({
     // For public routes (like sign-in) - redirect authenticated users to their dashboard
     if (!requireAuth) {
       const hasToken = hasStoredToken()
-      
+
       if (isAuthenticated && hasToken && company?.identifier) {
         const dashboardUrl = `/${company.identifier}/`
         if (location.pathname !== dashboardUrl && !location.pathname.startsWith(`/${company.identifier}/`)) {
@@ -165,7 +165,7 @@ export function AuthGuard({
   // For protected routes - check both stored token and auth state
   if (requireAuth) {
     const hasToken = hasStoredToken()
-    
+
     if (!hasToken) {
       return fallback || (
         <div className="min-h-screen flex items-center justify-center">

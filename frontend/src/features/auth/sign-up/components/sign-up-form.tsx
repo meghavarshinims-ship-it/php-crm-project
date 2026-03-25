@@ -406,7 +406,7 @@ export function SignUpForm({
 
   async function onSubmit(data: FormData) {
     if (!validateForm()) {
-      toast.error('Please fix the errors in the form.');
+      toast.error('Please fix the errors in the form.', { duration: 3000 });
       return;
     }
     setIsLoading(true)

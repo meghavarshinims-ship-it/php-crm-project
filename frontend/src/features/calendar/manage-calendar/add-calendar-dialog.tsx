@@ -196,9 +196,9 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
   //     await createCalendar(payload)
 
-  //     toast.success(`Calendar created successfully!`, { duration: 2000 })
+  //     toast.success(`Calendar created successfully!`, { duration: 3000 })
   //   } catch (error) {
-  //     toast.error(`Calendar creation failed!`, { duration: 2000 })
+  //     toast.error(`Calendar creation failed!`, { duration: 3000 })
   //   } finally {
   //     setOpen(false) // close
   //   }
@@ -235,10 +235,10 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
       await createCalendar(payload)
 
-      toast.success(t('calendar.calendar_created_success'), { duration: 2000 })
+      toast.success(t('calendar.calendar_created_success'), { duration: 3000 })
       form.reset() // Reset form after successful submission
     } catch (error) {
-      toast.error(t('calendar.calendar_creation_failed'), { duration: 2000 })
+      toast.error(t('calendar.calendar_creation_failed'), { duration: 3000 })
     } finally {
       setOpen(false) // close
     }

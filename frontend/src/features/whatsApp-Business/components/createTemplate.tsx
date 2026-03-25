@@ -281,7 +281,7 @@ export default function CreateTemplate(type: any) {
                     } else if (result?.message) {
                         errorMessage = result.message;
                     }
-                    toast.error(errorMessage, { duration: 5000 });
+                    toast.error(errorMessage, { duration: 3000 });
                     setLoading(false);
                     return;
                 }
@@ -336,14 +336,14 @@ export default function CreateTemplate(type: any) {
                     }
                 } else {
                     const errorMessage = extractApiErrorMessage(result);
-                    toast.error(errorMessage, { duration: 5000 });
+                    toast.error(errorMessage, { duration: 3000 });
                     setLoading(false);
                     return;
                 }
             }
         } catch (error: any) {
             console.error("Error creating/updating template:", error);
-            toast.error(extractApiErrorMessage(error), { duration: 5000 });
+            toast.error(extractApiErrorMessage(error), { duration: 3000 });
             setLoading(false);
         }
     };

@@ -43,7 +43,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         from: undefined,
         to: undefined,
     });
-const { t, i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
@@ -158,7 +158,7 @@ const { t, i18n } = useTranslation();
             );
         } catch (error) {
             console.error("❌ API Error:", error);
-            toast.error("Failed to fetch opportunity conversion data.");
+            toast.error("Failed to fetch opportunity conversion data.", { duration: 3000 });
         } finally {
             setLoading(false);
         }
@@ -213,7 +213,7 @@ const { t, i18n } = useTranslation();
 
             toast.success(t("common.excel_dowload_success"));
         } catch (_) {
-            toast.error(t("common.excel_dowload_failed"));
+            toast.error(t("common.excel_dowload_failed"), { duration: 3000 });
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
@@ -238,10 +238,10 @@ const { t, i18n } = useTranslation();
         ownerIds.length > 0 ||
         selectedSources.length > 0 ||
         status.length > 0;
- const dateInfo = dateRange?.from
+    const dateInfo = dateRange?.from
         ? `${format(dateRange.from, "dd ")}${t(`months.${format(dateRange.from, "MMM").toLowerCase()}`)} ${format(dateRange.from, "yyyy")} - ${format(dateRange.to!, "dd ")}${t(`months.${format(dateRange.to!, "MMM").toLowerCase()}`)} ${format(dateRange.to!, "yyyy")}`
         : t("common.select_date_range");
-        
+
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
 
@@ -274,7 +274,7 @@ const { t, i18n } = useTranslation();
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] justify-start max-sm:w-full">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                              {dateInfo}
+                            {dateInfo}
                         </Button>
                     </PopoverTrigger>
 
@@ -312,7 +312,7 @@ const { t, i18n } = useTranslation();
 
                 {/* STATUS */}
                 <div className="w-auto max-sm:w-full">
-                   <MultiSelectStatus value={status} onChange={setStatus} />
+                    <MultiSelectStatus value={status} onChange={setStatus} />
                 </div>
 
                 {/* SEARCH + CLEAR BUTTONS */}
@@ -323,7 +323,7 @@ const { t, i18n } = useTranslation();
 
                     >
                         <Search className="w-4 h-4" />
-                        {loading ? t("common.searching") :t("common.search")}
+                        {loading ? t("common.searching") : t("common.search")}
                     </Button>
 
                     {hasActiveFilters && filtersApplied && (
@@ -333,7 +333,7 @@ const { t, i18n } = useTranslation();
                             onClick={handleClearFilters}
                         >
                             <XCircle className="w-4 h-4 text-gray-600" />
-                           { t("common.clear")}
+                            {t("common.clear")}
                         </Button>
                     )}
                 </div>
@@ -345,8 +345,8 @@ const { t, i18n } = useTranslation();
                         onClick={() => setExportMenuOpen((prev) => !prev)}
 
                     >
-                        <FileUp  className="w-4 h-4"/>
-                        {exporting ?   t("common.exporting") :   t("common.label_export")}
+                        <FileUp className="w-4 h-4" />
+                        {exporting ? t("common.exporting") : t("common.label_export")}
                         <ChevronDown className="w-4 h-4 ml-1" />
                     </Button>
 
@@ -356,7 +356,7 @@ const { t, i18n } = useTranslation();
                                 className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
                                 onClick={handleExport}
                             >
-                            {t("common.label_excel")}
+                                {t("common.label_excel")}
                             </div>
                         </div>
                     )}

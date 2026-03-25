@@ -40,18 +40,18 @@ const LinqhiveCard = () => {
         try {
             if (!status?.exists || status?.status === "disconnected") {
                 await createLinqhiveAccount();
-                toast.success(t('integrations.linqhive.config_saved'));
+                toast.success(t('integrations.linqhive.config_saved'), { duration: 3000 });
                 handleSyncProfile();
                 const updatedStatus = await getLinqhiveStatus();
                 setStatus(updatedStatus);
             } else if (status?.exists && status?.status !== "disconnected") {
                 const syncResult = await syncLinqhiveProfile();
                 setProfileLinks(syncResult);
-                toast.success(t('common.loading'));
+                toast.success(t('common.loading'), { duration: 3000 });
                 if (status?.sso_url) window.open(status.sso_url, "_blank", "noopener,noreferrer");
             }
         } catch (error) {
-            toast.error(t('integrations.common.something_went_wrong'));
+            toast.error(t('integrations.common.something_went_wrong'), { duration: 3000 });
             console.error(error);
         } finally {
             setLoading(false);
@@ -62,12 +62,12 @@ const LinqhiveCard = () => {
         setDisconnectLoading(true);
         try {
             await disconnectLinqhiveAccount();
-            toast.success(t('integrations.linqhive.config_deleted'));
+            toast.success(t('integrations.linqhive.config_deleted'), { duration: 3000 });
             setStatus({ exists: false });
             setProfileLinks({});
             setDisconnectModalOpen(false);
         } catch (error) {
-            toast.error(t('integrations.linqhive.delete_failed'));
+            toast.error(t('integrations.linqhive.delete_failed'), { duration: 3000 });
             console.error(error);
         } finally {
             setDisconnectLoading(false);
@@ -78,9 +78,9 @@ const LinqhiveCard = () => {
         try {
             const syncResult = await syncLinqhiveProfile();
             setProfileLinks(syncResult);
-            toast.success(t('common.loading'));
+            toast.success(t('common.loading'), { duration: 3000 });
         } catch (error) {
-            toast.error(t('integrations.common.something_went_wrong'));
+            toast.error(t('integrations.common.something_went_wrong'), { duration: 3000 });
             console.error(error);
         }
     };

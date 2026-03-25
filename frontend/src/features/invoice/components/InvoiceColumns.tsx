@@ -89,11 +89,11 @@ const InvoiceActionsCell = ({ row, t }: { row: any; t: any }) => {
   const handleExport = () => {
     downloadPDF(invoice.id, {
       onSuccess: () => {
-        toast.success(t("invoice.invoice_exported"));
+        toast.success(t("invoice.invoice_exported"), { duration: 3000 });
         setConfirmPDF(false);
       },
       onError: () => {
-        toast.error(t("invoice.invoice_export_failed"));
+        toast.error(t("invoice.invoice_export_failed"), { duration: 3000 });
       },
     });
   };
@@ -103,10 +103,10 @@ const InvoiceActionsCell = ({ row, t }: { row: any; t: any }) => {
       setLoading(true);
       await sendInvoiceRemainder(invoice.id);
 
-      toast.success(`${t("invoice.remainder_to_invoice")} INV-${invoice.id}`);
+      toast.success(`${t("invoice.remainder_to_invoice")} INV-${invoice.id}`, { duration: 3000 });
       setConfirmReminder(false);
     } catch (err) {
-      toast.error(t("invoice.failed_to_send_reminder"));
+      toast.error(t("invoice.failed_to_send_reminder"), { duration: 3000 });
     } finally {
       setLoading(false);
     }
