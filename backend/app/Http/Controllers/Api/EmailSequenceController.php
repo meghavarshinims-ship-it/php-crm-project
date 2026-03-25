@@ -316,18 +316,20 @@ class EmailSequenceController extends Controller
     public function getStepTypes()
     {
         $types = [];
-        if (\App\Models\Tenant\Integration::whereIn('account_identifier', ['email'])->exists()) {
-            $types[] = [
-                'label' => 'Send Email',
-                'value' => 'Email'
-            ];
-        }
+
+        $types[] = [
+            'label' => 'Send Email',
+            'value' => 'Send Email'
+        ];
+
+        // Check if Twilio (SMS) is connected in Integrations table
+        // Twilio is stored as a single JSON blob, not separate key rows
         $twilioIntegration = \App\Models\Tenant\Integration::where('provider', \App\Models\Tenant\Integration::PROVIDER_TWILIO)->first();
         $twilioDetails = (!empty($twilioIntegration->value)) ? json_decode($twilioIntegration->value) : null;
         if (!empty($twilioDetails)) {
             $types[] = [
                 'label' => 'Send SMS',
-                'value' => 'SMS'
+                'value' => 'Send SMS'
             ];
         }
 
@@ -335,7 +337,7 @@ class EmailSequenceController extends Controller
         if (\App\Models\Tenant\Integration::isWhatsAppConnected()) {
             $types[] = [
                 'label' => 'Send Whatsapp',
-                'value' => 'Whatsapp'
+                'value' => 'Send Whatsapp'
             ];
         }
 

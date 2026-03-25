@@ -101,8 +101,10 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
     public static function createFromRequest(EmailLogRequest $request)
     {
+
         self::disableAuditing();
         $emailLog = self::create($request->getEmailLogPayload());
+
 
         // ✅ Auto-link reply to parent message
         if (!empty($request->parent_id)) {
@@ -115,7 +117,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         }
         self::enableAuditing();
 
-        // Attachments
+        // Attachments handling (unchanged)
         if ($request->hasFile('attachments') && is_array($request->attachments)) {
             foreach ($request->attachments as $attachment) {
                 $emailLog->addMedia($attachment)->toMediaCollection('attachments');
@@ -123,48 +125,45 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         }
 
         $user = $request->user();
-        if ($user && !empty($user->email)) {
-            $employee = Employee::where('work_email', $user->email)->first();
-        } elseif ($user && !empty($user->work_email)) {
-            $employee = Employee::where('work_email', $user->work_email)->first();
+
+        if (!empty($user->email)) {
+            $user = Employee::where('work_email', $user->email)->first();
+        } elseif (!empty($user->work_email)) {
+            $user = Employee::where('work_email', $user->work_email)->first();
         } else {
-            $employee = Employee::first();
+            $user = Employee::first();
         }
 
-        $from_email = $request->from_email_address ?? $request->from_email;
-
-        // Use the extracted logic for sending via integrations
-        return self::sendViaIntegration($emailLog, $from_email, $employee, $request);
-    }
-
-    /**
-     * Internal method to handle sending an existing EmailLog through integrations.
-     */
-    public static function sendViaIntegration(EmailLog $emailLog, $fromEmail, ?Employee $employee, $request = null)
-    {
-        $agentEmail   = $employee?->work_email;
+        $agentEmail   = $user?->work_email;
         $adminEmail   = config('mail.from.address');
         $replyToEmail = $agentEmail ?: $adminEmail;
 
         $providerUsed = 'system';
         $mailSent     = false;
+        $form_email = '';
+        if ($request->has('from_email_address')) {
+            $form_email = $request->from_email_address;
+        } else if ($request->has('from_email')) {
+            $form_email = $request->from_email;
+        }
 
-        if (!empty($fromEmail)) {
+        if (isset($form_email) && (!empty($form_email))) {
             $checkIntegration = Integration::whereIn('account_identifier', ['email'])
-                ->where('master_id', $employee?->id)
-                ->where('connected_account', $fromEmail)
+                ->where('master_id', $user?->id)
+                ->where('connected_account', $form_email)
                 ->first();
 
-            if (!$checkIntegration && $fromEmail) {
+            if (!$checkIntegration && $form_email) {
                 $checkIntegration = Integration::where('account_identifier', 'imap_smtp')
                     ->where('master_id', 0)
-                    ->where('connected_account', $fromEmail)
+                    ->where('connected_account', $form_email)
                     ->first();
             }
 
             if ($checkIntegration) {
                 if (preg_match('/^outlook(?:-\d+)?$/', $checkIntegration->provider)) {
-                    $result = self::sendViaOutlook($employee, $emailLog, $request);
+
+                    $result = self::sendViaOutlook($user, $emailLog, $request);
                     if ($result['success']) {
                         $mailSent     = true;
                         $providerUsed = $checkIntegration->provider;
@@ -174,17 +173,19 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                             'references' => $result['references'] ?? null,
                             'thread_id'  => $result['thread_id'] ?? null,
                             'mail_user_id' => $result['mail_user_id'] ?? null,
-                            'connected_email' => $fromEmail ?? null,
+                            'connected_email' => $form_email ?? null,
                         ]);
                         self::enableAuditing();
                     }
                 } else if (preg_match('/^gmail(?:-\d+)?$/', $checkIntegration->provider)) {
+
                     $gmailIntegration = Integration::where('account_identifier', 'email')
-                        ->where('connected_account', $fromEmail)
-                        ->where('master_id', $employee?->id)
+                        ->where('connected_account', $form_email)
+                        //->where('key', 'access_token')
+                        ->where('master_id', $user?->id)
                         ->first();
 
-                    $result = self::sendViaGmail($employee, $emailLog, $request, $gmailIntegration);
+                    $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
                     if ($result['success']) {
                         $mailSent     = true;
                         $providerUsed = $checkIntegration->provider;
@@ -192,7 +193,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                         $emailLog->update([
                             'message_id' => $result['message_id'] ?? null,
                             'thread_id'  => $result['thread_id'] ?? null,
-                            'connected_email' => $fromEmail ?? null,
+                            'connected_email' => $form_email ?? null,
                         ]);
                         self::enableAuditing();
                     }
@@ -203,13 +204,15 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                         $providerUsed = 'imap_smtp';
                         self::disableAuditing();
                         $emailLog->update([
-                            'connected_email' => $fromEmail,
+                            'connected_email' => $form_email,
                         ]);
                         self::enableAuditing();
                     }
                 }
             } else {
-                auditRelationChange($emailLog, 'created', "email", null, "Account not connected ({$fromEmail})", false);
+                // Add audit log
+                auditRelationChange($emailLog, 'created', "email", null, "Account not connected", false);
+
                 return $emailLog;
             }
         } else {
@@ -226,15 +229,16 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 }
             }
 
-            // ✅ 2️⃣ Outlook (Fallback default for user)
+            // ✅ 2️⃣ Outlook
             if (!$mailSent) {
                 $outlookIntegration = Integration::where('provider', Integration::PROVIDER_OUTLOOK)
                     ->where('key', 'config')
-                    ->where('master_id', $employee?->id)
+                    ->where('master_id', $user?->id)
                     ->first();
 
                 if ($outlookIntegration) {
-                    $result = self::sendViaOutlook($employee, $emailLog, $request);
+
+                    $result = self::sendViaOutlook($user, $emailLog, $request);
                     if ($result['success']) {
                         $mailSent     = true;
                         $providerUsed = Integration::PROVIDER_OUTLOOK;
@@ -251,15 +255,16 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 }
             }
 
-            // ✅ 3️⃣ Gmail (Fallback default for user)
+
+            // ✅ 3️⃣ Gmail
             if (!$mailSent) {
                 $gmailIntegration = Integration::where('provider', Integration::PROVIDER_GMAIL)
                     ->where('key', 'access_token')
-                    ->where('master_id', $employee?->id)
+                    ->where('master_id', $user?->id)
                     ->first();
 
                 if ($gmailIntegration) {
-                    $result = self::sendViaGmail($employee, $emailLog, $request, $gmailIntegration);
+                    $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
                     if ($result['success']) {
                         $mailSent     = true;
                         $providerUsed = Integration::PROVIDER_GMAIL;
@@ -277,6 +282,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             if (!$mailSent) {
                 $cc  = is_string($emailLog->cc)  ? json_decode($emailLog->cc, true)  : $emailLog->cc;
                 $bcc = is_string($emailLog->bcc) ? json_decode($emailLog->bcc, true) : $emailLog->bcc;
+                // dd($bcc);
 
                 Mail::to($emailLog->to_email)
                     ->cc($cc ?? [])
@@ -287,25 +293,26 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             }
         }
 
-        // Finalize email log entry
+
+        // Update email log
         self::disableAuditing();
         $emailLog->update([
             'sent_at'    => now(),
             'status'     => self::STATUS_SENT,
+            'contact_id' => $request->contact_id,
             'provider'   => $providerUsed,
         ]);
         self::enableAuditing();
 
-        // Update contact last activity
-        if ($emailLog->contact_id) {
-            $contact = Contact::find($emailLog->contact_id);
-            if ($contact) {
-                $contact->disableAuditing();
-                $contact->updateContactUpdatedAt();
-                $contact->enableAuditing();
-            }
+        // Update contact "last updated" timestamp
+        $contact = Contact::find($request->contact_id);
+        if ($contact) {
+            $contact->disableAuditing();
+            $contact->updateContactUpdatedAt();
+            $contact->enableAuditing();
         }
 
+        // Add audit log
         auditRelationChange($emailLog, 'created', "email", null, "Email sent via {$providerUsed}", false);
 
         return $emailLog;

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EmailSequencesStepRequest;
 use App\Models\Tenant\EmailSequencesStep;
-use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -22,28 +21,6 @@ class EmailSequencesStepController extends Controller
         // Include soft-deleted records if needed
         $steps = EmailSequencesStep::with(['template', 'sequence'])->latest()->get();
         return response()->json($steps);
-    }
-
-    /**
-     * Get all connected email accounts for the current user.
-     */
-    public function getConnectedEmails()
-    {
-        $user = auth()->user();
-        if (!$user) {
-            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
-        }
-
-        $integrations = Integration::whereIn('account_identifier', ['email'])
-            ->where('master_id', $user->id)
-            ->whereNotNull('connected_account')
-            ->select('id', 'connected_account as email', 'provider', 'status', 'is_default')
-            ->get();
-
-        return response()->json([
-            'success' => true,
-            'data' => $integrations
-        ]);
     }
 
     public function store(EmailSequencesStepRequest $request)

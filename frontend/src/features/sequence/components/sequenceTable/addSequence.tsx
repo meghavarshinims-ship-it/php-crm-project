@@ -138,8 +138,7 @@ interface AddSequenceProps {
   onSave?: (data: FullSequenceData) => void;
   editData?: Partial<SequenceFormData> | null;
   index?: number;
-  selectedTrigger?: any;
-  isLive?: boolean;
+  selectedTrigger?: any
 }
 
 
@@ -318,8 +317,7 @@ export default function AddSequence({
   onSave,
   editData,
   index,
-  selectedTrigger,
-  isLive = false,
+  selectedTrigger
 }: AddSequenceProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const textRef = useRef<HTMLDivElement | null>(null);
@@ -1014,29 +1012,12 @@ export default function AddSequence({
             <div className="flex justify-between items-center mb-4 border-b pb-3">
               {/* Step Type */}
               <div>
-                <div className="flex items-center gap-2">
-                  <Dialog.Title className="text-lg font-semibold leading-none">
-                    {isLive
-                      ? t("sequence.button_view_action") || "View Action"
-                      : editData
-                        ? t("sequence.button_edit_action")
-                        : t("sequence.label_action")
-                    }
-                  </Dialog.Title>
-                  {isLive && (
-                    <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 text-xs font-medium px-2 py-0.5 rounded-full border border-green-200">
-                      <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
-                      Live
-                    </span>
-                  )}
-                </div>
-                <Dialog.Description className="text-xs text-gray-500 mb-0 mt-2">
-                  {isLive
-                    ? "This workflow is live. Fields are read-only."
-                    : editData
-                      ? t("sequence.action_desc_update")
-                      : t("sequence.action_desc_add")
+                <Dialog.Title className="text-lg font-semibold leading-none">
+                  {editData ? t("sequence.button_edit_action") : t("sequence.label_action")
                   }
+                </Dialog.Title>
+                <Dialog.Description className="text-xs text-gray-500 mb-0 mt-2">
+                  {editData ? t("sequence.action_desc_update") : t("sequence.action_desc_add")}
                 </Dialog.Description>
               </div>
               <button onClick={() => onClose(false)} className="p-1 rounded-full hover:bg-gray-100">
@@ -1054,8 +1035,8 @@ export default function AddSequence({
                   <Label className="text-sm font-medium mb-1 block">
                     {t("sequence.step_type")} <span className="text-red-500">*</span>
                   </Label>
-                  <Select disabled={isLive} value={formData.step_type || ""} onValueChange={(val) => handleChange("step_type", val)}>
-                    <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.step_type ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}>
+                  <Select value={formData.step_type || ""} onValueChange={(val) => handleChange("step_type", val)}>
+                    <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.step_type ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                       <SelectValue placeholder={t("sequence.placeholder_step_type")} />
                     </SelectTrigger>
                     <SelectContent className="z-111111">
@@ -1099,11 +1080,10 @@ export default function AddSequence({
                       min={1}
                       max={500}
                       step={1}
-                      disabled={isLive}
                       placeholder={t("sequence.Limitplaceholder")}
                       value={formData.sent_limit ?? ""}
                       onChange={(e) => handleLimitChange(e.target.value)}
-                      className={`w-full ${errors.sent_limit ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}
+                      className={`w-full ${errors.sent_limit ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                     />
 
                     {errors.sent_limit && (
@@ -1123,11 +1103,10 @@ export default function AddSequence({
                   </Label>
                   <Input
                     type="text"
-                    disabled={isLive}
                     placeholder={t("sequence.placeholder_action_name")}
                     value={formData.actionName}
                     onChange={(e) => handleChange("actionName", e.target.value)}
-                    className={`w-full ${errors.actionName ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}
+                    className={`w-full ${errors.actionName ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                   />
                   {errors.actionName &&
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
@@ -1166,14 +1145,14 @@ export default function AddSequence({
                 {/* From Name */}
                 <div>
                   <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_name")}</Label>
-                  <Input type="text" disabled={isLive} placeholder={t("sequence.placeholder_from_name")} value={formData.fromName} onChange={(e) => handleChange("fromName", e.target.value)} className={`w-full ${isLive ? "opacity-75 cursor-not-allowed" : ""}`} />
+                  <Input type="text" placeholder={t("sequence.placeholder_from_name")} value={formData.fromName} onChange={(e) => handleChange("fromName", e.target.value)} className="w-full" />
                 </div>
 
 
                 {/* From Email */}
                 {isEmailStep && <div>
                   <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_email")}</Label>
-                  <Input type="text" disabled={isLive} placeholder={t("sequence.placeholder_from_email")} value={formData.fromEmail} onChange={handleEmailChange} className={`w-full ${error ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`} />
+                  <Input type="text" placeholder={t("sequence.placeholder_from_email")} value={formData.fromEmail} onChange={handleEmailChange} className={`w-full ${error ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
                   {error &&
                     <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
@@ -1185,10 +1164,10 @@ export default function AddSequence({
 
                 {/* CC / BCC toggles */}
                 {isEmailStep && <div className="flex gap-2">
-                  <Button type="button" disabled={isLive} variant="outline" onClick={() => setShowCc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}>
+                  <Button type="button" variant="outline" onClick={() => setShowCc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"}`}>
                     {t("sequence.cc")}
                   </Button>
-                  <Button type="button" disabled={isLive} variant="outline" onClick={() => setShowBcc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showBcc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}>
+                  <Button type="button" variant="outline" onClick={() => setShowBcc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showBcc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"}`}>
                     {t("sequence.bcc")}
                   </Button>
                 </div>}
@@ -1197,7 +1176,7 @@ export default function AddSequence({
                 {showCc && (
                   <div className="transition-all">
                     <Label className="text-sm font-medium mb-1 block"> {t("sequence.cc")}</Label>
-                    <Input type="text" disabled={isLive} placeholder={t("sequence.placeholder_cc")} value={formData.cc ?? ""} onChange={(e) => handleEmailListChange("cc", e.target.value)} className={`w-full ${errors.cc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`} />
+                    <Input type="text" placeholder={t("sequence.placeholder_cc")} value={formData.cc ?? ""} onChange={(e) => handleEmailListChange("cc", e.target.value)} className={`w-full ${errors.cc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
                     {errors.cc &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
@@ -1211,7 +1190,7 @@ export default function AddSequence({
                 {showBcc && (
                   <div className="transition-all">
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.bcc")}</Label>
-                    <Input type="text" disabled={isLive} placeholder={t("sequence.placeholder_bcc")} value={formData.bcc ?? ""} onChange={(e) => handleEmailListChange("bcc", e.target.value)} className={`w-full ${errors.bcc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`} />
+                    <Input type="text" placeholder={t("sequence.placeholder_bcc")} value={formData.bcc ?? ""} onChange={(e) => handleEmailListChange("bcc", e.target.value)} className={`w-full ${errors.bcc ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`} />
                     {errors.bcc &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
@@ -1225,8 +1204,8 @@ export default function AddSequence({
                 <div className="flex flex-col gap-4 w-full max-w-md">
                   <div className="flex flex-col">
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.wait_for")} <span className="text-red-500">*</span></Label>
-                    <Select disabled={isLive} value={formData.wait_for || ""} onValueChange={(val) => handleChange("wait_for", val)}>
-                      <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 rounded-md px-2 py-1 [&>svg]:!text-black [&>svg]:opacity-100 ${errors.wait_for ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}>
+                    <Select value={formData.wait_for || ""} onValueChange={(val) => handleChange("wait_for", val)}>
+                      <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 rounded-md px-2 py-1 [&>svg]:!text-black [&>svg]:opacity-100 ${errors.wait_for ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                         <SelectValue placeholder={t("sequence.placeholder_wait_for")} />
                       </SelectTrigger>
                       <SelectContent className="z-[111111]">
@@ -1250,7 +1229,6 @@ export default function AddSequence({
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.wait_duration")} <span className="text-red-500">*</span></Label>
                     <Input
                       type="text"
-                      disabled={isLive}
                       placeholder={t("sequence.placeholder_wait_duration")}
                       inputMode="decimal"
                       value={formData.wait_for_duration ?? ""}
@@ -1264,7 +1242,7 @@ export default function AddSequence({
                           handleChange("wait_for_duration", val);
                         }
                       }}
-                      className={`w-full ${errors.wait_for_duration ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}
+                      className={`w-full ${errors.wait_for_duration ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                     />
                     {errors.wait_for_duration &&
                       <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
@@ -1278,8 +1256,8 @@ export default function AddSequence({
                   {(formData.wait_for === "Days" || formData.wait_for === "Scheduled Days") && (
                     <div className="flex flex-col">
                       <label className="text-sm font-medium mb-1">{t("sequence.execution_time")} </label>
-                      <Select disabled={isLive} value={formData.execution_time || ""} onValueChange={(val) => handleChange("execution_time", val)}>
-                        <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 focus:outline-none rounded-md px-2 py-1 [&>svg]:!text-black [&>svg]:opacity-100 ${errors.execution_time ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}>
+                      <Select value={formData.execution_time || ""} onValueChange={(val) => handleChange("execution_time", val)}>
+                        <SelectTrigger className={`w-full shadow-none text-black border hover:bg-gray-200 focus:outline-none rounded-md px-2 py-1 [&>svg]:!text-black [&>svg]:opacity-100 ${errors.execution_time ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                           <SelectValue placeholder={t("sequence.placeholder_execution_timer")} />
                         </SelectTrigger>
                         <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
@@ -1314,7 +1292,6 @@ export default function AddSequence({
                         {t("sequence.template")} <span className="text-red-500">*</span>
                       </Label>
                       <Select
-                        disabled={isLive}
                         onOpenChange={(open) => {
                           if (open) {
                             setTimeout(() => {
@@ -1325,7 +1302,7 @@ export default function AddSequence({
                         onValueChange={(val) => handleChange("template", val === "none" ? "" : val)}
                         value={formData.template ? String(formData.template) : "none"}
                       >
-                        <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}>
+                        <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                           <SelectValue placeholder={loadingTemplates ? t("sequence.loading") : t("sequence.placeholder_template")} />
                         </SelectTrigger>
                         <SelectContent position="popper" className="z-[111111] p-0 w-full" onCloseAutoFocus={(e) => e.preventDefault()}>
@@ -1367,7 +1344,6 @@ export default function AddSequence({
                         </Label>
                         <Input
                           type="text"
-                          disabled={isLive}
                           placeholder={t("sequence.placeholder_template_name")}
                           value={formData.templates || ""}
                           onChange={(e) => {
@@ -1377,7 +1353,7 @@ export default function AddSequence({
                               setErrors((prev) => ({ ...prev, templates: "" }));
                             }
                           }}
-                          className={`w-full bg-white ${errors.templates ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}
+                          className={`w-full bg-white ${errors.templates ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
                         />
                         {errors.templates && (
                           <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
@@ -1394,14 +1370,13 @@ export default function AddSequence({
                       <div className="flex gap-2 items-center">
                         <Input
                           type="text"
-                          disabled={isLive}
                           ref={subjectInputRef}
                           placeholder={t("sequence.placeholder_subject")}
                           value={formData.subject ? formData.subject : templateData?.subject ?? ""}
                           onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                          className={`w-full bg-white ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}
+                          className="w-full bg-white"
                         />
-                        {!isLive && <VariableSelector field="subject" />}
+                        <VariableSelector field="subject" />
                       </div>
                       {errors.subject && (
                         <p className="text-destructive mt-1 flex items-start gap-1 text-xs">
@@ -1418,15 +1393,12 @@ export default function AddSequence({
                           <div className="border rounded-md bg-white mb-3 min-h-[260px] max-h-[260px] overflow-hidden">
                             <div className="origin-top-left scale-[0.60]" style={{ width: "167%" }} dangerouslySetInnerHTML={{ __html: templateData?.html_content || templateData?.preview_text || "<p>No content available</p>" }} />
                           </div>
-                          {/* Edit button — hidden when live */}
-                          {!isLive && (
-                            <div className="absolute inset-0 flex items-center justify-center opacity-0 backdrop-blur-[1px] scale-90 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.4,0.0,0.2,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto">
-                              <Button type="button" variant="outline" className="flex items-center gap-2 text-left bg-white hover:bg-[#F3F4F8] py-2 px-4" onClick={(e) => handleEdit(e, templateData)}>
-                                <PencilLine className="w-5 h-5 text-muted-foreground" />
-                                <span className="text-md text-muted-foreground font-medium">{t("sequence.button_edit")}</span>
-                              </Button>
-                            </div>
-                          )}
+                          <div className="absolute inset-0 flex items-center justify-center opacity-0 backdrop-blur-[1px] scale-90 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.4,0.0,0.2,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto">
+                            <Button type="button" variant="outline" className="flex items-center gap-2 text-left bg-white hover:bg-[#F3F4F8] py-2 px-4" onClick={(e) => handleEdit(e, templateData)}>
+                              <PencilLine className="w-5 h-5 text-muted-foreground" />
+                              <span className="text-md text-muted-foreground font-medium">{t("sequence.button_edit")}</span>
+                            </Button>
+                          </div>
                         </div>
                         <div className="text-xs text-gray-600">
                           <p>{t("sequence.label_created_on")}: <span className="font-medium">{templateData?.created_at ? templateData.created_at.split("T")[0] : "N/A"}</span></p>
@@ -1437,15 +1409,13 @@ export default function AddSequence({
                       /* Custom message editor — shown when "None" is selected */
                       <div>
                         <Label className="text-sm font-medium mb-1 block">{t("sequence.message")}</Label>
-                        {!isLive && (
-                          <div className="flex items-center gap-2 mb-1">
-                            <div className="relative z-[111111] p-0 flex-1">
-                              <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
-                            </div>
-                            <VariableSelector field="customContent" />
+                        <div className="flex items-center gap-2 mb-1">
+                          <div className="relative z-[111111] p-0 flex-1">
+                            <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
                           </div>
-                        )}
-                        {!isLive && attachedFileData.length > 0 && (
+                          <VariableSelector field="customContent" />
+                        </div>
+                        {attachedFileData.length > 0 && (
                           <div className="mt-2 space-y-1">
                             {attachedFileData.map((file, index) => (
                               <div key={index} className="flex items-center justify-between bg-gray-100 px-3 py-2 rounded text-sm">
@@ -1457,20 +1427,14 @@ export default function AddSequence({
                         )}
                         <div
                           ref={textRef}
-                          contentEditable={!isLive}
+                          contentEditable
                           dir="ltr"
                           suppressContentEditableWarning
-                          onInput={!isLive ? (e) => handleChange("customContent", e.currentTarget.innerHTML) : undefined}
-                          onMouseUp={!isLive ? saveSelection : undefined}
-                          onKeyUp={!isLive ? saveSelection : undefined}
-                          onBlur={!isLive ? saveSelection : undefined}
-                          style={{
-                            border: "1px solid #ccc",
-                            padding: "10px",
-                            minHeight: "120px",
-                            fontSize: "14px",
-                            ...(isLive ? { backgroundColor: "#f9fafb", cursor: "not-allowed", opacity: 0.75 } : {}),
-                          }}
+                          onInput={(e) => handleChange("customContent", e.currentTarget.innerHTML)}
+                          onMouseUp={saveSelection}
+                          onKeyUp={saveSelection}
+                          onBlur={saveSelection}
+                          style={{ border: "1px solid #ccc", padding: "10px", minHeight: "120px", fontSize: "14px" }}
                         />
                       </div>
                     )}
@@ -1485,7 +1449,6 @@ export default function AddSequence({
                         {t("sequence.template")} <span className="text-red-500">*</span>
                       </Label>
                       <Select
-                        disabled={isLive}
                         onOpenChange={(open) => {
                           if (open) {
                             setTimeout(() => {
@@ -1496,7 +1459,7 @@ export default function AddSequence({
                         onValueChange={(val) => handleChange("template", val)}
                         value={formData.template ? String(formData.template) : ""}
                       >
-                        <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""} ${isLive ? "opacity-75 cursor-not-allowed" : ""}`}>
+                        <SelectTrigger className={`w-full bg-white [&>svg]:!text-black [&>svg]:opacity-100 ${errors.template ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : ""}`}>
                           <SelectValue placeholder={loadingWhatsappTemplates ? "Loading WhatsApp templates..." : "Select WhatsApp template"} />
                         </SelectTrigger>
                         <SelectContent position="popper" className="z-[111111] p-0 w-full" onCloseAutoFocus={(e) => e.preventDefault()}>
@@ -1555,15 +1518,13 @@ export default function AddSequence({
                 {isSMSStep && (
                   <div>
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.message")}</Label>
-                    {!isLive && (
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="relative z-[111111] p-0 flex-1">
-                          <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
-                        </div>
-                        <VariableSelector field="customContent" />
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="relative z-[111111] p-0 flex-1">
+                        <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
                       </div>
-                    )}
-                    {!isLive && attachedFileData.length > 0 && (
+                      <VariableSelector field="customContent" />
+                    </div>
+                    {attachedFileData.length > 0 && (
                       <div className="mt-2 space-y-1">
                         {attachedFileData.map((file, index) => (
                           <div key={index} className="flex items-center justify-between bg-gray-100 px-3 py-2 rounded text-sm">
@@ -1575,20 +1536,14 @@ export default function AddSequence({
                     )}
                     <div
                       ref={textRef}
-                      contentEditable={!isLive}
+                      contentEditable
                       dir="ltr"
                       suppressContentEditableWarning
-                      onInput={!isLive ? (e) => handleChange("customContent", e.currentTarget.innerHTML) : undefined}
-                      onMouseUp={!isLive ? saveSelection : undefined}
-                      onKeyUp={!isLive ? saveSelection : undefined}
-                      onBlur={!isLive ? saveSelection : undefined}
-                      style={{
-                        border: "1px solid #ccc",
-                        padding: "10px",
-                        minHeight: "120px",
-                        fontSize: "14px",
-                        ...(isLive ? { backgroundColor: "#f9fafb", cursor: "not-allowed", opacity: 0.75 } : {}),
-                      }}
+                      onInput={(e) => handleChange("customContent", e.currentTarget.innerHTML)}
+                      onMouseUp={saveSelection}
+                      onKeyUp={saveSelection}
+                      onBlur={saveSelection}
+                      style={{ border: "1px solid #ccc", padding: "10px", minHeight: "120px", fontSize: "14px" }}
                     />
                   </div>
                 )}
@@ -1597,25 +1552,23 @@ export default function AddSequence({
               {/* Footer */}
               <div className="flex justify-end pt-4 border-t mt-3">
                 <div className="flex gap-2">
-                  <Button variant="outline" onClick={() => onClose(false)}>
-                    {isLive ? t("common.close") || "Close" : t("sequence.button_cancel")}
+                  <Button variant="outline" onClick={() => onClose(false)}>{t("sequence.button_cancel")}</Button>
+                  <Button
+                    type="submit"
+                    className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white"
+                    disabled={saving}
+                  >
+                    {saving
+                      ? editData
+                        ? t("sequence.update_action")
+                        : t("sequence.save_action")
+                      : editData
+                        ? t("sequence.update_action")
+                        : t("sequence.save_action")
+                    }
                   </Button>
-                  {!isLive && (
-                    <Button
-                      type="submit"
-                      className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white"
-                      disabled={saving}
-                    >
-                      {saving
-                        ? editData
-                          ? t("sequence.update_action")
-                          : t("sequence.save_action")
-                        : editData
-                          ? t("sequence.update_action")
-                          : t("sequence.save_action")
-                      }
-                    </Button>
-                  )}
+
+
                 </div>
               </div>
             </form>

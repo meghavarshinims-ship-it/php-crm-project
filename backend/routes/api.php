@@ -494,7 +494,6 @@ Route::prefix('v1')->group(function () {
 
         Route::prefix('email-sequences-steps')->group(function () {
             Route::get('/', [EmailSequencesStepController::class, 'index']);
-            Route::get('/connected-emails', [EmailSequencesStepController::class, 'getConnectedEmails']);
             Route::post('/', [EmailSequencesStepController::class, 'store']);
             Route::get('/trashed', [EmailSequencesStepController::class, 'trashed']);
             Route::get('/{id}', [EmailSequencesStepController::class, 'show']);

@@ -1,18 +1,18 @@
 <?php
-
+ 
 namespace App\Http\Requests;
-
+ 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
-
+ 
 class EmailSequenceStatusUpdateRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return true;
     }
-
+ 
     public function rules(): array
     {
         return [
@@ -40,7 +40,7 @@ class EmailSequenceStatusUpdateRequest extends FormRequest
             'from_number' => 'nullable|string|max:191',
             'mark_as_read' => 'nullable|boolean',
             'record_status' => 'nullable|integer|in:0,1',
-            'publish_at' => 'nullable|integer|in:0,1',
+            'publish_at'=>'nullable|integer|in:0,1',
         ];
     }
 
@@ -93,3 +93,4 @@ class EmailSequenceStatusUpdateRequest extends FormRequest
         ], 422));
     }
 }
+ 

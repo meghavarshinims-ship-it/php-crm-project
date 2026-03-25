@@ -111,6 +111,7 @@ interface TrigarListProps {
     handleOpenSequenceDrawer: (triggerId: number, index?: number, sequence?: Sequence | null) => void;
     index: number;
     sequenceData: any;
+    isFromList?: boolean;
 }
 
 interface AddTrigarProps {
@@ -263,7 +264,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
 
 
 
-const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }: TrigarListProps) => {
+const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData, isFromList }: TrigarListProps) => {
     return (
         <div className="trigger-container">
             {/* Other trigger UI here */}
@@ -271,13 +272,13 @@ const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }:
             <div className="w-full flex justify-center mb-5 mt-5">
                 <button
                     onClick={() => {
-                        if (!sequenceData?.publish_at) {
+                        if (!sequenceData?.publish_at && !isFromList) {
                             handleOpenSequenceDrawer(trigarId, index, null);
                         }
                     }}
-                    disabled={!!sequenceData?.publish_at}
+                    disabled={!!sequenceData?.publish_at || !!isFromList}
                     className={`relative z-10 border rounded-full px-2 
-            ${!!sequenceData?.publish_at
+            ${!!sequenceData?.publish_at || !!isFromList
                             ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
                             : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
                 >
@@ -1021,6 +1022,7 @@ export default function SwitchTabs() {
 
 
     const searchParams = useSearch<any>({ strict: false } as any);
+    const isFromList = !!searchParams?.id;
     useEffect(() => {
         if (searchParams?.id) {
             setSequenceId(searchParams.id);
@@ -1082,17 +1084,11 @@ export default function SwitchTabs() {
             if (idToUse) {
                 const res = await PushToLive({ publish_at: 1, record_status: 1 }, idToUse);
                 console.log("✅ Workflow pushed live:", res);
-
-                // ✅ Use the Push Live response data directly — most reliable source of publish_at
-                const pushedData = res?.data ?? res;
-                if (pushedData?.publish_at) {
-                    setSequenceData((prev: any) => ({ ...prev, ...pushedData }));
-                } else {
-                    // Fallback: re-fetch if response shape is unexpected
-                    const freshData = await getSequenceById(idToUse, i18n.language);
-                    setSequenceData(freshData);
-                }
-
+                
+                // ✅ RE-FETCH to ensure the live status is consistent everywhere
+                const freshData = await getSequenceById(idToUse, i18n.language);
+                setSequenceData(freshData);
+                
                 toast.success(t("sequence.workflow_push_sucess"), { duration: 1000 });
                 // handleCancel() // ❌ Removed so user can see disabled buttons as requested
             } else {
@@ -1217,7 +1213,7 @@ export default function SwitchTabs() {
                     from_email: contentType === "Email" ? (seq.fromEmail || seq.from_email || null) : null,
                     cc: contentType === "Email" ? (seq.cc || null) : null,
                     bcc: contentType === "Email" ? (seq.bcc || null) : null,
-                    subject: contentType === "Whatsapp" ? null : seq.subject || null,
+                    subject: seq.subject || null,
                     content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
                     step_type: stepType,
                     wait_for: seq.wait_for || "Days",
@@ -1309,7 +1305,10 @@ export default function SwitchTabs() {
                                 cc: step.cc || "",
                                 bcc: step.bcc || "",
                                 template: step.template_type || "",
-                                customContent: step.content || step.customContent || null,
+                                customContent: step.customContent || null,
+                                wait_for: step.wait_for || "",
+                                wait_for_duration: step.wait_for_duration || "",
+                                execution_time: step.execution_time ? step.execution_time.slice(0, 5) : "",
                                 step_type: step.step_type || "",
                                 system_type: step.system_type || "",
                                 template_type: step.template_type || "",
@@ -1396,9 +1395,9 @@ export default function SwitchTabs() {
                             name: response.title || "Default Trigger",
                             trigger_model: response.trigger_model,
                             sequences: (response.sequences || []).map((step: any, index: number) => {
-                                // const formattedExecutionTime = step.execution_time
-                                //     ? step.execution_time.slice(0, 5)
-                                //     : "";
+                                const formattedExecutionTime = step.execution_time
+                                    ? step.execution_time.slice(0, 5)
+                                    : "";
 
                                 return {
                                     id: step.id,
@@ -1411,7 +1410,19 @@ export default function SwitchTabs() {
                                     cc: step.cc || "",
                                     bcc: step.bcc || "",
                                     template: step.template_type || "",
-                                    customContent: step.content || step.customContent || null,
+                                    customContent: step.customContent || null,
+                                    wait_for: step.wait_for || "",
+                                    wait_for_duration: step.wait_for_duration || "",
+                                    execution_time: formattedExecutionTime,
+                                    step_type: step.step_type || "",
+                                    system_type: step.system_type || "",
+                                    content_type: step.content_type || "",
+                                    template_type: step.template_type || "",
+                                    template_id: step.template_id || null,
+                                    sequences_id: step.sequences_id || null,
+                                    content_tags: step.content_tags || "",
+                                    step_order: step.step_order || null,
+                                    publish_at: step.publish_at || false,
                                     whatsapp_template_id: step.whatsapp_template_id || null,
                                     tag_id: Array.isArray(step.tags)
                                         ? step.tags.map((tag: any) => String(tag.id))
@@ -1490,9 +1501,6 @@ export default function SwitchTabs() {
         seqToEdit?: Sequence | null
     ) => {
         console.log("🧩 Opening Drawer:", { triggerId, insertIndex, seqToEdit });
-
-        // Block adding new sequences when live; allow viewing existing ones in read-only
-        if (!!sequenceData?.publish_at && !seqToEdit) return;
 
         setActiveTriggerId(triggerId);
         setInsertPosition(typeof insertIndex === "number" ? insertIndex : null);
@@ -1660,8 +1668,8 @@ export default function SwitchTabs() {
                                                         variant="outline"
                                                         size="sm"
                                                         onClick={() => handleEditTrigger(trigger, index)} // ✅ index-based
-                                                        disabled={!!sequenceData?.publish_at}
-                                                        className={(!!sequenceData?.publish_at) ? "opacity-50 cursor-not-allowed" : ""}
+                                                        disabled={!!sequenceData?.publish_at || isFromList}
+                                                        className={(!!sequenceData?.publish_at || isFromList) ? "opacity-50 cursor-not-allowed" : ""}
                                                     >
                                                         <Edit className="w-4 h-4" />
                                                     </Button>
@@ -1685,6 +1693,7 @@ export default function SwitchTabs() {
                                                 index={index}
                                                 handleOpenSequenceDrawer={handleOpenSequenceDrawer}
                                                 sequenceData={sequenceData}
+                                                isFromList={isFromList}
                                             />
 
 
@@ -1697,7 +1706,7 @@ export default function SwitchTabs() {
                                                             triggerId={trigger.id}
                                                             seq={seq}
                                                             handleSequenceWaitChange={handleSequenceWaitChange}
-                                                            isLive={!!sequenceData?.publish_at}
+
                                                         />
 
 
@@ -1729,13 +1738,13 @@ export default function SwitchTabs() {
                                                             onClick={() => {
                                                                 console.log("sequence 👉", sequenceData);
 
-                                                                if (!sequenceData?.publish_at) {
+                                                                if (!sequenceData?.publish_at && !isFromList) {
                                                                     handleOpenSequenceDrawer(trigger.id, index + 1);
                                                                 }
                                                             }}
-                                                            disabled={!!sequenceData?.publish_at}
+                                                            disabled={!!sequenceData?.publish_at || isFromList}
                                                             className={`relative z-10 border rounded-full px-2 
-                                                                     ${sequenceData?.publish_at
+                                                                     ${sequenceData?.publish_at || isFromList
                                                                         ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
                                                                         : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
                                                         >
@@ -1771,7 +1780,7 @@ export default function SwitchTabs() {
 
                         <Button
                             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={isSaving || !!sequenceData?.publish_at}
+                            disabled={isSaving || !!sequenceData?.publish_at || isFromList}
                             onClick={() => handleSaveWorkflow(0, 0)}
                         >
                             {isSaving ? t("sequence.processing") : sequenceId ? t("sequence.update_workflow") : t("sequence.save_workflow")}
@@ -1780,7 +1789,7 @@ export default function SwitchTabs() {
                         {!sequenceData?.publish_at && (
                             <Button
                                 className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
-                                disabled={isPushingLive}
+                                disabled={isPushingLive || isFromList}
                                 onClick={handlePushLive}
                             >
                                 {isPushingLive ? t("sequence.processing") : t("sequence.push_live")}
@@ -1842,7 +1851,6 @@ export default function SwitchTabs() {
                             onClose={setDrawerOpen}
                             index={insertPosition ?? activeIndex}
                             selectedTrigger={triggers}
-                            isLive={!!sequenceData?.publish_at}
                             onSave={(data) =>
                                 handleSaveSequence(
                                     activeTriggerId,

@@ -10,22 +10,9 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use App\Models\Tenant\WhatsAppTemplate;
 use App\Models\Tenant\Tag;
-use App\Models\Tenant\Contact;
-use App\Models\Tenant\Integration;
 
 class EmailSequencesStepRequest extends FormRequest
 {
-    /**
-     * Prepare the data for validation.
-     */
-    protected function prepareForValidation(): void
-    {
-        if (is_string($this->email_settings)) {
-            $this->merge([
-                'email_settings' => json_decode($this->email_settings, true),
-            ]);
-        }
-    }
     public function authorize(): bool
     {
         // Allow all authenticated users (customize if needed)
@@ -46,8 +33,6 @@ class EmailSequencesStepRequest extends FormRequest
             // Tag validation - Allow Array
             'tag_id' => ['nullable', 'array'],
             'tag_id.*' => ['integer', Rule::exists(Tag::class, 'id')],
-            'contact_id' => ['nullable', 'array'],
-            'contact_id.*' => ['integer', Rule::exists(Contact::class, 'id')],
 
             // ✅ Sequence must exist and be required
             'sequences_id' => ['required', Rule::exists(EmailSequence::class, 'id')],
@@ -55,23 +40,6 @@ class EmailSequencesStepRequest extends FormRequest
             'action_name' => 'nullable|string|max:150',
             'from_name' => 'nullable|string|max:150',
             'from_email' => 'nullable|email|max:150',
-            'email_settings' => 'nullable|array',
-            'email_settings.*.email' => [
-                'nullable',
-                'email:rfc',
-                function ($attribute, $value, $fail) {
-                    $user = auth()->user();
-                    $checkIntegration = Integration::whereIn('account_identifier', ['email'])
-                        ->where('master_id', $user?->id)
-                        ->where('connected_account', $value)
-                        ->first();
-
-                    if (!$checkIntegration) {
-                        $fail("The email {$value} is not connected in your integrations.");
-                    }
-                }
-            ],
-            'email_settings.*.limit' => 'nullable|integer|min:1',
             'cc' => 'nullable|string|max:255',
             'bcc' => 'nullable|string|max:255',
             'subject' => 'nullable|string|max:255',
