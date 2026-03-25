@@ -11,6 +11,11 @@ class EmailSequencesStep extends Model
     use HasFactory, SoftDeletes;
     protected $table = 'email_sequences_steps';
     protected $connection = 'tenant';
+
+    protected $casts = [
+        'email_settings' => 'json'
+    ];
+
     protected $fillable = [
         'system_type',
         'step_order',
@@ -22,6 +27,7 @@ class EmailSequencesStep extends Model
         'action_name',
         'from_name',
         'from_email',
+        'email_settings',
         'cc',
         'bcc',
         'subject',

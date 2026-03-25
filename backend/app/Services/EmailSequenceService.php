@@ -21,6 +21,8 @@ use App\Models\Tenant\Employee;
 use OwenIt\Auditing\Models\Audit;
 use App\Http\Resources\TagResource;
 use App\Enums\SequenceTemplateTags as Tags;
+use App\Models\Tenant\EmailLog;
+use App\Models\Tenant\Integration;
 
 
 
@@ -261,11 +263,12 @@ class EmailSequenceService
             }
 
 
-            // --- Sent Limit Check ---
-            if ($this->isDailyLimitReached($data, $step)) {
-                // Reschedule current step for tomorrow
-                // $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
-                // $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
+            // --- Sent Limit Check & Sender Selection ---
+            $sender = $this->pickAvailableSender($step->sequenceStep);
+
+            if (!$sender) {
+                // If all senders reached their limit, skip for now.
+                // The cron will pick it up tomorrow or when another sender is free.
                 continue;
             }
 
@@ -286,16 +289,17 @@ class EmailSequenceService
                     ];
                     // dd($emailData);
                     try {
-                        $this->sendEmailToEmployee($companydata, $emailData, $employee);
+                        $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
                         $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
 
                         // Log the email send event
                         $this->createAuditLog($employee, 'automation email', [], [
                             'sequence_step_id' => $step->id,
                             'template_id' => $template->id,
+                            'sender_email' => $sender['email'],
                             'sent_at' => now(),
                         ], $step->created_by);
-                        Log::info('Cron sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        Log::info('Cron sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null, 'sender' => $sender['email']]);
                     } catch (\Exception $e) {
                         Log::error('SendEmailToEmployee Error: ' . $e->getMessage());
                         $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
@@ -352,7 +356,7 @@ class EmailSequenceService
             $this->updateSequences($data->sequences_id);
         }
     }
-    private function sendEmailToEmployee($company, $sequenceStep, $employee)
+    private function sendEmailToEmployee($company, $sequenceStep, $employee, $fromEmail = null)
     {
         $ccEmails = !empty($sequenceStep->cc_email)
             ? array_map('trim', explode(',', $sequenceStep->cc_email))
@@ -376,7 +380,76 @@ class EmailSequenceService
         if (!empty($bccEmails)) {
             $mail->bcc(is_array($bccEmails) ? $bccEmails : explode(',', $bccEmails));
         }
+
+        // ✅ If a specific sender email is provided (from the rotation logic)
+        // attempt to send via Integration and create an EmailLog entry.
+        if (!empty($fromEmail)) {
+            // 1. Create the EmailLog record to track the send
+            $emailLog = EmailLog::create([
+                'contact_id'  => $employee->contact_id,
+                'subject'     => $sequenceStep->subject,
+                'body'        => $sequenceStep->content,
+                'from_email'  => $fromEmail,
+                'from_name'   => $sequenceStep->from_name,
+                'to_email'    => $tomail,
+                'cc'          => !empty($ccEmails) ? $ccEmails : null,
+                'bcc'         => !empty($bccEmails) ? $bccEmails : null,
+                'status'      => 'PENDING',
+                'created_by'  => $employee->contact_id ?? 0,
+            ]);
+
+            // 2. Identify the employee who owns this connected account for integration lookup
+            $senderEmployee = Employee::where('work_email', $fromEmail)->first();
+
+            // 3. Send via Integration (Gmail/Outlook/SMTP)
+            return EmailLog::sendViaIntegration($emailLog, $fromEmail, $senderEmployee);
+        }
+
+        // Fallback to basic Laravel Mail (SMTP)
         $mail->send(new EmployeeSequencesMail($company, $employee, $sequenceStep));
+    }
+
+    private function pickAvailableSender($sequenceStep)
+    {
+        $settings = $sequenceStep->email_settings; // Cast as array in Model
+
+        if (empty($settings) || !is_array($settings)) {
+            // Fallback to legacy fields if JSON is empty
+            $email = $sequenceStep->from_email;
+            $limit = $sequenceStep->sent_limit ?? 0;
+
+            if (empty($email)) return null;
+
+            if ($this->checkLimitForEmail($email, $limit)) {
+                return ['email' => $email, 'limit' => $limit];
+            }
+            return null;
+        }
+
+        // Filter and rotate through authorized settings
+        foreach ($settings as $setting) {
+            $email = $setting['email'] ?? null;
+            $limit = (int)($setting['limit'] ?? 0);
+
+            if (!$email) continue;
+
+            if ($this->checkLimitForEmail($email, $limit)) {
+                return $setting;
+            }
+        }
+
+        return null;
+    }
+
+    private function checkLimitForEmail($email, $limit)
+    {
+        if ($limit <= 0) return true; // Unlimited
+
+        $sentToday = EmailLog::where('connected_email', $email)
+            ->whereDate('sent_at', Carbon::today('UTC'))
+            ->count();
+
+        return $sentToday < $limit;
     }
     private function updateSequences($Sequencesid)
     {
@@ -455,11 +528,10 @@ class EmailSequenceService
                     continue;
                 }
 
-                // --- Sent Limit Check ---
-                if ($this->isDailyLimitReached($data, $step)) {
-                    // Reschedule current step for tomorrow
-                    // $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
-                    // $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
+                // --- Sent Limit Check & Sender Selection ---
+                $sender = $this->pickAvailableSender($sequenceStep);
+
+                if (!$sender) {
                     continue;
                 }
 
@@ -472,22 +544,23 @@ class EmailSequenceService
                     $emailData = (object)[
                         'subject'    => $template->subject ?? 'No Subject',
                         'content'    => $template->html_content ?? 'No Content',
-                        'from_email' => $sequenceStep->from_email ?? 'noreply@demo-company.com',
+                        'from_email' => $sender['email'],
                         'from_name'  => $sequenceStep->from_name ?? 'Demo Company',
                         'cc_email'   => $sequenceStep->cc,
                         'bcc_email'  => $sequenceStep->bcc,
                     ];
                     if ($employee->dnd_mail == 0 && $employee->record_status == 1) {
                         try {
-                            $this->sendEmailToEmployee($companydata, $emailData, $employee);
+                            $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
                             $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
 
                             // Log the cron-triggered send
                             $this->createAuditLog($employee, 'automation email', [], [
                                 'step_id' => $step->id,
+                                'sender_email' => $sender['email'],
                                 'cron_run_at' => now(),
                             ], $step->created_by);
-                            Log::info('Cron sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                            Log::info('Cron sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null, 'sender' => $sender['email']]);
                         } catch (\Exception $e) {
                             Log::error('SendEmailToEmployee Error: ' . $e->getMessage());
                             $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
@@ -552,21 +625,7 @@ class EmailSequenceService
 
     private function isDailyLimitReached($schedule, $step)
     {
-        // Determine the limit: prioritize schedule-level, then step-level (EmailSequencesStep)
-        $limit = $step->sequenceStep->sent_limit ?? 0;
-        // dd($limit);
-
-        if ($limit <= 0) {
-            return false; // Unlimited
-        }
-
-        // Count how many messages (Email or WhatsApp) were sent today for this specific schedule
-        $sentToday = EmailSequencesScheduledStep::where('sequences_steps_id', $step->sequenceStep->id)
-            ->where('email_sent', 1)
-            ->whereDate('updated_at', Carbon::today('UTC'))
-            ->count();
-
-        return $sentToday >= $limit;
+        return $this->pickAvailableSender($step->sequenceStep) === null;
     }
 
     private function getEmployeeData($trigger_for, $module_type, $module_id)
@@ -1036,9 +1095,9 @@ class EmailSequenceService
                 'Add Contact Tag',
                 'Notes Created',
                 'Task Created',
-                'Contact DND Mail'
+                'Contact DND Mail',
+                'Email Campaign'
             ], $lang),
-
             'Opportunities' => $this->translateTriggers([
                 'Opportunity Created',
                 'Opportunity Updated',
