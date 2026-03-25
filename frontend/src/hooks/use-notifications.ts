@@ -89,10 +89,10 @@ export function useNotifications(fetchList: boolean = false) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['notification-count'] });
-      toast.success('All notifications marked as read', { duration: 1500 });
+      toast.success('All notifications marked as read', { duration: 3000 });
     },
     onError: () => {
-      toast.error('Failed to mark all notifications as read', { duration: 2000 });
+      toast.error('Failed to mark all notifications as read', { duration: 3000 });
     },
   });
 

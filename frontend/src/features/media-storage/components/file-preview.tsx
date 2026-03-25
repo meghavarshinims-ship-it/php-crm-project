@@ -51,9 +51,9 @@ export function FilePreviewModal({
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(file.url as string)
-      toast.success(t("assets.link_copied"), { duration: 2000 })
+      toast.success(t("assets.link_copied"), { duration: 3000 })
     } catch (_) {
-      toast.error(t('common.failed_to_copy_link'), { duration: 2000 })
+      toast.error(t('common.failed_to_copy_link'), { duration: 3000 })
     }
   }
 

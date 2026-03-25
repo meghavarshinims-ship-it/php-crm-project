@@ -63,11 +63,11 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
 
             await addNotes(formData)
             await fetchExistingNotes()
-            toast.success(t('route_planner.note_saved', 'Note saved successfully'))
+            toast.success(t('route_planner.note_saved', 'Note saved successfully'), { duration: 3000 })
             setNote('')
         } catch (error) {
             console.error('Failed to save note:', error)
-            toast.error(t('route_planner.note_save_failed', 'Failed to save note'))
+            toast.error(t('route_planner.note_save_failed', 'Failed to save note'), { duration: 3000 })
         } finally {
             setLoading(false)
         }
@@ -141,7 +141,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                                         </p>
                                         <p className="text-gray-800 mt-2 italic">
                                             {noteItem.date && format(new Date(noteItem.date), 'MMM dd, yyyy | h:mm a')} -&nbsp;
-                                            {noteItem.agent?.first_name} {noteItem.agent?.last_name} 
+                                            {noteItem.agent?.first_name} {noteItem.agent?.last_name}
                                         </p>
                                     </div>
                                 ))}

@@ -294,17 +294,24 @@ class EmailSequenceService
                     ];
                     // dd($emailData);
                     try {
-                        $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
-                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                        $emailLog = $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
+                        if ($emailLog && $emailLog->status == EmailLog::STATUS_SENT) {
+                            $step->update(['email_sent' => 1, 'updated_at' => Carbon::now('UTC')]);
 
-                        // Log the email send event
-                        $this->createAuditLog($employee, 'automation email', [], [
-                            'sequence_step_id' => $step->id,
-                            'template_id' => $template->id,
-                            'sender_email' => $sender['email'],
-                            'sent_at' => now(),
-                        ], $step->created_by);
-                        Log::info('Cron sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null, 'sender' => $sender['email']]);
+                            // ✅ Update contact last contacted date
+                            $employee->update(['last_contacted_at' => Carbon::now('UTC')]);
+
+                            // Log the email send event
+                            $this->createAuditLog($employee, 'automation email', [], [
+                                'sequence_step_id' => $step->id,
+                                'template_id' => $template->id,
+                                'sender_email' => $sender['email'],
+                                'sent_at' => now(),
+                            ], $step->created_by);
+                            Log::info('Immediate sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null, 'sender' => $sender['email']]);
+                        } else {
+                            $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        }
                     } catch (\Exception $e) {
                         Log::error('SendEmailToEmployee Error: ' . $e->getMessage());
                         $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
@@ -504,14 +511,14 @@ class EmailSequenceService
             ];
 
             $response = Http::withToken($accessToken)->post("https://graph.microsoft.com/v1.0/me/sendMail", $payload);
-            
+
             if ($response->status() === 401) {
                 $accessToken = $this->refreshOutlookToken($integration);
                 $response = Http::withToken($accessToken)->post("https://graph.microsoft.com/v1.0/me/sendMail", $payload);
             }
 
             if ($response->successful()) {
-                usleep(500000); 
+                usleep(500000);
                 $sentMsg = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")->json();
                 $msg = $sentMsg['value'][0] ?? null;
 
@@ -535,7 +542,7 @@ class EmailSequenceService
         try {
             $accessToken = $this->refreshGmailToken($integration);
             $subject = $this->encodeSubject($emailLog->subject);
-            
+
             $boundary = uniqid("np", true);
             $rawMessage = "From: {$fromEmail}\r\n";
             $rawMessage .= "To: {$emailLog->to_email}\r\n";
@@ -616,11 +623,11 @@ class EmailSequenceService
         if ($integration->key === 'refresh_token') {
             $refreshToken = $integration->value;
         } else {
-             $refreshRow = Integration::where('master_id', $integration->master_id)
+            $refreshRow = Integration::where('master_id', $integration->master_id)
                 ->where('connected_account', $integration->connected_account)
                 ->where('key', 'refresh_token')
                 ->first();
-             $refreshToken = $refreshRow ? $refreshRow->value : $integration->value;
+            $refreshToken = $refreshRow ? $refreshRow->value : $integration->value;
         }
 
         $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
@@ -636,7 +643,10 @@ class EmailSequenceService
         throw new \Exception("Gmail Token Refresh Failed");
     }
 
-    private function encodeSubject($subject) { return "=?UTF-8?B?" . base64_encode($subject) . "?="; }
+    private function encodeSubject($subject)
+    {
+        return "=?UTF-8?B?" . base64_encode($subject) . "?=";
+    }
     private function pickAvailableSender($sequenceStep)
     {
         $settings = $sequenceStep->email_settings; // Cast as array in Model
@@ -779,16 +789,23 @@ class EmailSequenceService
                     ];
                     if ($employee->dnd_mail == 0 && $employee->record_status == 1) {
                         try {
-                            $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
-                            $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                            $emailLog = $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
+                            if ($emailLog && $emailLog->status == EmailLog::STATUS_SENT) {
+                                $step->update(['email_sent' => 1, 'updated_at' => Carbon::now('UTC')]);
 
-                            // Log the cron-triggered send
-                            $this->createAuditLog($employee, 'automation email', [], [
-                                'step_id' => $step->id,
-                                'sender_email' => $sender['email'],
-                                'cron_run_at' => now(),
-                            ], $step->created_by);
-                            Log::info('Cron sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null, 'sender' => $sender['email']]);
+                                // ✅ Update contact last contacted date
+                                // $employee->update(['last_contacted_at' => Carbon::now('UTC')]);
+
+                                // Log the cron-triggered send
+                                $this->createAuditLog($employee, 'automation email', [], [
+                                    'step_id' => $step->id,
+                                    'sender_email' => $sender['email'],
+                                    'cron_run_at' => now(),
+                                ], $step->created_by);
+                                Log::info('Cron sequence email sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null, 'sender' => $sender['email']]);
+                            } else {
+                                $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                            }
                         } catch (\Exception $e) {
                             Log::error('SendEmailToEmployee Error: ' . $e->getMessage());
                             $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
@@ -1554,8 +1571,6 @@ class EmailSequenceService
         if (!$contactno) {
             return;
         }
-
-        // Replace template placeholders in the SMS message body
         if ($employee) {
             $companyData = $companydata ?? (object)[];
             $replacements = $this->getTemplateReplacements($employee, $companyData);

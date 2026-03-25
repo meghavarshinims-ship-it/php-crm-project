@@ -129,7 +129,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       setFile(null)
     } catch (error) {
       console.log(error)
-      toast.error(t('import_export.failed_import_opportunity'))
+      toast.error(t('import_export.failed_import_opportunity'), { duration: 3000 })
     } finally {
       setLoading(false)
     }

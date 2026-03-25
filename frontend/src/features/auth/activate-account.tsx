@@ -249,10 +249,10 @@ export default function ActivateAccount() {
       toast.loading('Sending a new activation link...')
       await api.company.resendActivation(companyEmail, 'expired')
       toast.dismiss()
-      toast.success('A new activation email has been sent to your inbox.')
+      toast.success('A new activation email has been sent to your inbox.', { duration: 3000 })
     } catch (error: any) {
       toast.dismiss()
-      toast.error(error.response?.data?.message || 'Failed to send email.')
+      toast.error(error.response?.data?.message || 'Failed to send email.', { duration: 3000 })
     }
   }
 
@@ -308,7 +308,7 @@ export default function ActivateAccount() {
           navigate({ to: `/${company.identifier}` })
         }, 800)
       } else {
-        toast.success('Account setup complete! Please log in.')
+        toast.success('Account setup complete! Please log in.', { duration: 3000 })
         setTimeout(() => {
           navigate({ to: '/sign-in' })
         }, 800)
@@ -318,7 +318,7 @@ export default function ActivateAccount() {
       clearInterval(animationInterval)
       console.error("Workspace creation failed", error)
       setIsCreatingWorkspace(false)
-      toast.error('Encountered an error during setup. Please try refreshing or contact support.')
+      toast.error('Encountered an error during setup. Please try refreshing or contact support.', { duration: 3000 })
     }
   }, [data, navigate, loginDirectly])
 

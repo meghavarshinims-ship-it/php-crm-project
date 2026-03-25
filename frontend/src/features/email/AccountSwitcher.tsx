@@ -138,7 +138,7 @@ export default function AccountSwitcherEnhanced({
             await activateEmail(acc.email);
         } catch (err) {
             console.error("Failed to activate email:", err);
-            toast.error("Failed to activate email");
+            toast.error("Failed to activate email", { duration: 3000 });
         }
     };
 
@@ -150,7 +150,7 @@ export default function AccountSwitcherEnhanced({
 
             await disconnectSelectedAccount(selectedAccount.email);
 
-            toast.success("Account disconnected");
+            toast.success("Account disconnected", { duration: 3000 });
 
             // Update UI
             setAccounts(prev =>
@@ -169,7 +169,7 @@ export default function AccountSwitcherEnhanced({
             setSelectedAccount(null);
         } catch (err) {
             console.error("Disconnect failed", err);
-            toast.error("Failed to disconnect account");
+            toast.error("Failed to disconnect account", { duration: 3000 });
         } finally {
             setDisconnectLoading(false);
         }
@@ -182,7 +182,7 @@ export default function AccountSwitcherEnhanced({
             await signOutAllAccount();
 
             toast.success("Signed out from all accounts", {
-                duration: 2000,
+                duration: 3000,
             });
 
             setAccounts([]);
@@ -192,7 +192,7 @@ export default function AccountSwitcherEnhanced({
             onSignOutAll?.();
         } catch (err) {
             console.error("Failed to sign out:", err);
-            toast.error("Sign out failed");
+            toast.error("Sign out failed", { duration: 3000 });
         } finally {
             setSignOutAllLoading(false);
         }

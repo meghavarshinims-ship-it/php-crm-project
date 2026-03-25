@@ -68,12 +68,12 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             setVisibleMonth(firstDay);
 
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500, lang:i18n.language}, );
+                const res = await listTeamMembers({ page: 1, limit: 500, lang: i18n.language },);
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch { }
 
             try {
-                const res = await listSources({ page: 1, limit: 500},  i18n.language );
+                const res = await listSources({ page: 1, limit: 500 }, i18n.language);
                 setSources(res || []);
                 setSourceIds(res?.map((s: any) => s.id) || []);
             } catch { }
@@ -115,7 +115,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             );
 
         } catch {
-            toast.error( t("report.fetch_data_fail"));
+            toast.error(t("report.fetch_data_fail"), { duration: 3000 });
         } finally {
             setLoading(false);
             setFiltersApplied(true);
@@ -132,7 +132,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     };
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning( t("report.placeholder_date_range_warning"));
+            toast.warning(t("report.placeholder_date_range_warning"));
             return;
         }
 
@@ -169,7 +169,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 };
                 reader.readAsText(response.data);
 
-                toast.error( t("report.excel_error"));
+                toast.error(t("report.excel_error"), { duration: 3000 });
                 return;
             }
 
@@ -186,9 +186,9 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             a.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success(t("report.excel_download"));
+            toast.success(t("report.excel_download"), { duration: 3000 });
         } catch (err) {
-            toast.error(t("report.excel_export_fail"));
+            toast.error(t("report.excel_export_fail"), { duration: 3000 });
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
@@ -207,26 +207,26 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] justify-start max-sm:w-full">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                           {dateInfo}
+                            {dateInfo}
                         </Button>
                     </PopoverTrigger>
 
                     <PopoverContent className="w-auto p-2" align="start">
-                       <Calendar
-                                                   mode="range"
-                                                   numberOfMonths={2}
-                                                   selected={dateRange}
-                                                   onSelect={(value) => setDateRange(value || undefined)}
-                                                   month={visibleMonth}
-                                                   onMonthChange={setVisibleMonth}
-                                                   initialFocus
-                                                   showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
-                                               />
+                        <Calendar
+                            mode="range"
+                            numberOfMonths={2}
+                            selected={dateRange}
+                            onSelect={(value) => setDateRange(value || undefined)}
+                            month={visibleMonth}
+                            onMonthChange={setVisibleMonth}
+                            initialFocus
+                            showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
+                        />
                     </PopoverContent>
                 </Popover>
 
                 <div className="w-[220px] max-sm:w-full">
-                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder={t("common.placeholder_employee")}/>
+                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder={t("common.placeholder_employee")} />
                 </div>
 
                 <div className="w-[220px] max-sm:w-full">
@@ -236,7 +236,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 <div className="flex gap-2">
                     <Button onClick={handleSearch} disabled={loading}>
                         <Search className="w-4 h-4" />
-                        {loading ? t("common.searching"):  t("common.search")}
+                        {loading ? t("common.searching") : t("common.search")}
                     </Button>
 
                     {filtersApplied && (
@@ -247,8 +247,8 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 </div>
                 <div className="relative ml-auto" ref={menuRef}>
                     <Button variant="outline" className="h-[36px]" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
-                        <FileUp  className="w-4 h-4"/>
-                        {exporting ? t("common.exporting"):  t("common.label_export")}
+                        <FileUp className="w-4 h-4" />
+                        {exporting ? t("common.exporting") : t("common.label_export")}
                         <ChevronDown className="w-4 h-4" />
                     </Button>
 
@@ -258,7 +258,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                                 className="px-4 py-2 cursor-pointer hover:bg-gray-50"
                                 onClick={handleExport}
                             >
-                                { t("common.label_excel")}
+                                {t("common.label_excel")}
                             </div>
                         </div>
                     )}

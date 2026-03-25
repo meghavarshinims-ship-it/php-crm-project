@@ -578,7 +578,7 @@ const AddResellerForm: React.FC = () => {
           .flat()
           .map((msg) => String(msg))
           .join('\n')
-        toast.error(messages, { duration: 5000 })
+        toast.error(messages, { duration: 3000 })
 
         Object.entries(apiErrors).forEach(([field, messages]) => {
           form.setError(field as keyof ResellerFormValues, {

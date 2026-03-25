@@ -279,7 +279,7 @@ export function SourceSelect({
                                             onClick={() => {
                                                 onChange(s.name)
                                                 setOpen(false)
-                                                toast.success(`Selected source: ${s.name}`)
+                                                toast.success(`Selected source: ${s.name}`, { duration: 3000 })
                                             }}
                                             className='w-full text-left px-3 py-2 hover:bg-gray-100'
                                         >

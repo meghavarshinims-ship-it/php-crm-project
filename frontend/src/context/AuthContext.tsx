@@ -189,13 +189,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setAuthData(validToken, userData, companyData)
       toast.success('Login successful!', {
         description: 'Redirecting to Contacts...',
-        duration: 2000,
+        duration: 3000,
       })
     } catch (error: any) {
       clearAuthData()
       throw error
     } finally {
-        setLoading(false)
+      setLoading(false)
     }
   }
 

@@ -226,7 +226,7 @@ export function CustomFieldsList() {
                 setShowBulkMoveDialog(true);
             }).catch(() => {
                 setIsLoading(false);
-                toast.error(t('custom_fields.messages.load_folders_failed'));
+                toast.error(t('custom_fields.messages.load_folders_failed'), { duration: 3000 });
             });
         } else {
             setShowBulkMoveDialog(true);

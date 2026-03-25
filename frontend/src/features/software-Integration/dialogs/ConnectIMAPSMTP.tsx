@@ -190,7 +190,7 @@ export const ConnectIMAPSMTP = ({
             refreshData()
         } catch (error: any) {
             const errorMessage = error?.response?.data?.message || t("email_account.toast_save_failed")
-            toast.error(errorMessage, { duration: 5000 })
+            toast.error(errorMessage, { duration: 3000 })
         } finally {
             setConnecting(false)
             setIsSaving(false)
@@ -209,19 +209,19 @@ export const ConnectIMAPSMTP = ({
             if (response.success) {
                 toast.success(
                     response.message || t("email_account.test_email_success"),
-                    { duration: 5000 }
+                    { duration: 3000 }
                 )
             } else {
                 toast.error(
                     response.message || t("email_account.test_email_failed"),
-                    { duration: 5000 }
+                    { duration: 3000 }
                 )
             }
         } catch (error: any) {
             toast.dismiss(loadingToast)
             toast.error(
                 error?.response?.data?.message || t("email_account.test_email_failed"),
-                { duration: 5000 }
+                { duration: 3000 }
             )
         } finally {
             setIsTesting(false)

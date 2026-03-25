@@ -30,7 +30,7 @@ const DeleteConfirmDialog = ({ open, setOpen, onConfirm, count }: Props) => {
             setOpen(false)
         } catch (error) {
             console.error("Failed to delete", error)
-            toast.error("Failed to delete. Please try again.")
+            toast.error("Failed to delete. Please try again.", { duration: 3000 });
         } finally {
             setLoading(false)
         }

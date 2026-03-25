@@ -468,7 +468,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                     setBodyText(noteData.note);
                     setAttachedFileData(noteData.attachments);
                 } catch (err) {
-                    toast.error("Failed to load note");
+                    toast.error("Failed to load note", { duration: 3000 });
                     console.log(err);
                     setBodyText("");
                     setAttachedFileData([]);
@@ -1857,7 +1857,7 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
                 if (!isAllowedFileType(file.name)) {
                     toast.error(
                         `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
-                        { duration: 4000 }
+                        { duration: 3000 }
                     );
                     setDisabled(true);
                     return Object.assign(file, { invalid: true });
@@ -1866,7 +1866,7 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
                 // Check file size
                 const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB;
                 if (isTooLarge) {
-                    toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 });
+                    toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 3000 });
                     setDisabled(true);
                     return Object.assign(file, { invalid: true });
                 }
@@ -1899,7 +1899,7 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
                 if (!isAllowedFileType(file.name)) {
                     toast.error(
                         `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
-                        { duration: 4000 }
+                        { duration: 3000 }
                     );
                     setDisabled(true);
                     return Object.assign(file, { invalid: true });
@@ -1908,7 +1908,7 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
                 // Check file size
                 const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB;
                 if (isTooLarge) {
-                    toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 });
+                    toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 3000 });
                     setDisabled(true);
                     return Object.assign(file, { invalid: true });
                 }

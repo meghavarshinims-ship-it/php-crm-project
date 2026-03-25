@@ -266,7 +266,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     if (invalidFiles.length) {
       toast.error(
         `Invalid file type:\n${invalidFiles.join(", ")}`,
-        { duration: 5000 }
+        { duration: 3000 }
       )
     }
 

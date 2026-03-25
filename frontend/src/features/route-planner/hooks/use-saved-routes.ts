@@ -33,11 +33,11 @@ export const useCreateSavedRoute = () => {
     mutationFn: createSavedRoute,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-routes'] })
-      toast.success(t('route_planner.route_saved_successfully'))
+      toast.success(t('route_planner.route_saved_successfully'), { duration: 3000 })
     },
     onError: (error: any) => {
       console.error('Failed to save route:', error)
-      toast.error(t('route_planner.failed_to_save_route'))
+      toast.error(t('route_planner.failed_to_save_route'), { duration: 3000 })
     }
   })
 }
@@ -50,11 +50,11 @@ export const useUpdateSavedRoute = () => {
     mutationFn: ({ id, name }: { id: string | number, name: string }) => updateSavedRoute(id, { name }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-routes'] })
-      toast.success(t('route_planner.route_renamed_successfully'))
+      toast.success(t('route_planner.route_renamed_successfully'), { duration: 3000 })
     },
     onError: (error: any) => {
       console.error('Failed to update route:', error)
-      toast.error(t('route_planner.failed_to_rename_route'))
+      toast.error(t('route_planner.failed_to_rename_route'), { duration: 3000 })
     }
   })
 }
@@ -67,11 +67,11 @@ export const useDeleteSavedRoute = () => {
     mutationFn: deleteSavedRoute,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-routes'] })
-      toast.success(t('route_planner.route_deleted_successfully'))
+      toast.success(t('route_planner.route_deleted_successfully'), { duration: 3000 })
     },
     onError: (error: any) => {
       console.error('Failed to delete route:', error)
-      toast.error(t('route_planner.failed_to_delete_route'))
+      toast.error(t('route_planner.failed_to_delete_route'), { duration: 3000 })
     }
   })
 }

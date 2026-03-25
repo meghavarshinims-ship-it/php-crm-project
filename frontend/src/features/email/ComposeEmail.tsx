@@ -119,12 +119,12 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       (!!selectedTo && typeof selectedTo === "object");
 
     if (!hasTo) {
-      toast.error(t("contact.details.email_box.validation_add_recipient"), { duration: 2000 });
+      toast.error(t("contact.details.email_box.validation_add_recipient"), { duration: 3000 });
       return;
     }
 
     if (!subject.trim()) {
-      toast.error(t("contact.details.email_box.validation_add_subject"), { duration: 2000 });
+      toast.error(t("contact.details.email_box.validation_add_subject"), { duration: 3000 });
       return;
     }
 
@@ -162,11 +162,11 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     setIsSending(true);
     try {
       await composeEmail(formData);
-      toast.success(t("contact.details.email_box.email_sent_successfully"), { duration: 1000 });
+      toast.success(t("contact.details.email_box.email_sent_successfully"), { duration: 3000 });
       resetForm();
       onClose?.();
     } catch (_) {
-      toast.error(t("contact.details.email_box.send_failed"), { duration: 1000 });
+      toast.error(t("contact.details.email_box.send_failed"), { duration: 3000 });
     } finally {
       setIsSending(false);
     }
@@ -201,7 +201,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     if (invalidFiles.length) {
       toast.error(
         `Invalid file type:\n${invalidFiles.join(", ")}`,
-        { duration: 5000 }
+        { duration: 3000 }
       )
     }
 

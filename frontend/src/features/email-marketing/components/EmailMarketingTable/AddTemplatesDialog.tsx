@@ -223,7 +223,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
       console.error("❌ Failed to create template:", error)
       //alert("Failed to save template. Please try again.")
       toast.error("Template already exists. Failed to save. Please try again.", {
-        duration: 4000, // 4 seconds
+        duration: 3000, // 3 seconds
       })
     }
   }

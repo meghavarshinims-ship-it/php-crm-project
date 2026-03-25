@@ -44,7 +44,7 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
 
   const handleExportPDF = async () => {
     if (!userLocation) {
-      toast.error(t('route_planner.location_required_for_export'))
+      toast.error(t('route_planner.location_required_for_export'), { duration: 3000 })
       return
     }
     setIsExporting(true)
@@ -52,7 +52,7 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
       await exportRouteToPDF(route, userLocation, leads)
     } catch (error) {
       console.error('Error exporting PDF:', error)
-      toast.error(t('route_planner.export_pdf_failed'))
+      toast.error(t('route_planner.export_pdf_failed'), { duration: 3000 })
     } finally {
       setIsExporting(false)
     }

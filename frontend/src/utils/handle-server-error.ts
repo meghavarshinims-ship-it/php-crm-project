@@ -20,5 +20,5 @@ export function handleServerError(error: unknown) {
     errMsg = error.response?.data.title ?? error.response?.data.message ?? errMsg
   }
 
-  toast.error(errMsg)
+  toast.error(errMsg, { duration: 3000 })
 }

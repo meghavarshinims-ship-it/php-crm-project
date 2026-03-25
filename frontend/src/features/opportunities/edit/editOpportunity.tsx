@@ -2063,7 +2063,8 @@ function normalizeOpportunityData(apiData: any): FormValues {
     'opportunity_value': apiData?.opportunity_value ?? '',
     'owner_id': apiData?.owner?.id ?? null,
     'tags': apiData?.tags?.map((t: any) => t.id) ?? [],
-    'source_id': apiData?.source_id ?? null,
+    'source_id': apiData?.source_id ?? apiData?.source_detail?.id ?? null,
+    'opportunity_source': apiData?.opportunity_source ?? apiData?.source_detail?.id ?? null,
     'followers': apiData?.followers?.map((f: any) => f.id) ?? [],
     'industry_type_id': apiData?.industry_type?.id ?? apiData?.industryType?.id ?? null,
     'follow_up_id': apiData?.follow_up?.id ?? apiData?.followUp?.id ?? null,
@@ -2091,7 +2092,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
     owner_id: apiData?.owner?.id?.toString() ?? '',
     followers: apiData?.followers?.map((t: any) => t.id) ?? [],
     business_name: apiData?.business_name ?? '',
-    opportunity_source: apiData?.opportunity_source ?? '',
+    opportunity_source: apiData?.opportunity_source ?? apiData?.source_detail?.id?.toString() ?? '',
     tags: Array.from(new Set([
       ...(apiData?.contact?.tags?.map((t: any) => t.id) ?? []),
       ...(apiData?.tags?.map((t: any) => t.id) ?? [])
@@ -2185,7 +2186,7 @@ export const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData
               file: file.name,
               formats: ALLOWED_EXTENSIONS.join(", "),
             }),
-            { duration: 4000 }
+            { duration: 3000 }
           );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
@@ -2198,7 +2199,7 @@ export const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData
               file: file.name,
               size: MAX_FILE_SIZE_MB,
             }),
-            { duration: 4000 }
+            { duration: 3000 }
           );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
@@ -2239,7 +2240,7 @@ export const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData
               file: file.name,
               formats: ALLOWED_EXTENSIONS.join(", "),
             }),
-            { duration: 4000 }
+            { duration: 3000 }
           );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
@@ -2252,7 +2253,7 @@ export const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData
               file: file.name,
               size: MAX_FILE_SIZE_MB,
             }),
-            { duration: 4000 }
+            { duration: 3000 }
           );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }

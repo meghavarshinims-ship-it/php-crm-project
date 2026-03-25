@@ -71,7 +71,7 @@ export function CalendarDay({
             'text-sm font-medium',
             !isCurrentMonth && 'text-muted-foreground',
             isToday &&
-              'flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs text-white'
+            'flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs text-white'
           )}
         >
           {dayNumber}
@@ -137,11 +137,11 @@ const Event = ({
   const handleCopy = () => {
     const textToCopy = `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`
     navigator.clipboard.writeText(textToCopy)
-    toast.success('Link copied to clipboard', { duration: 2000 })
+    toast.success('Link copied to clipboard', { duration: 3000 })
     setCopied(true)
 
     // Reset icon after 2 seconds
-    setTimeout(() => setCopied(false), 2000)
+    setTimeout(() => setCopied(false), 3000)
   }
 
   console.log(event?.meta?.calendar?.meeting_colour)
@@ -152,11 +152,11 @@ const Event = ({
         <div
           key={event.id}
           className='cursor-pointer space-y-1 p-2'
-          // onClick={(e) => {
-          //   e.stopPropagation()
-          //   e.preventDefault()
-          //   console.log('Event clicked', event)
-          // }}
+        // onClick={(e) => {
+        //   e.stopPropagation()
+        //   e.preventDefault()
+        //   console.log('Event clicked', event)
+        // }}
         >
           {event.type === 'blocked' ? (
             <div className='text-sm font-medium text-pink-700'>
@@ -192,7 +192,7 @@ const Event = ({
                           `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`
                         )
                         toast.success('Link copied to clipboard', {
-                          duration: 2000,
+                          duration: 3000,
                         })
                       }}
                     />

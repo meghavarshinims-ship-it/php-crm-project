@@ -120,7 +120,7 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
 
       toast.success("Password Reset Successful!", {
         description: response.data?.message || "You can now log in with your new password.",
-        duration: 4000,
+        duration: 3000,
       })
 
       form.reset()
@@ -131,7 +131,7 @@ export function ResetPasswordForm({ className, ...props }: ResetFormProps) {
 
       toast.error("Reset Failed", {
         description: errorMessage,
-        duration: 4000,
+        duration: 3000,
       })
     } finally {
       setIsLoading(false)

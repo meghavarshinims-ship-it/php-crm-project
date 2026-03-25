@@ -54,7 +54,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             setBodyText(noteData.note);
             setAttachedFileData(noteData.attachments);
         } catch (err) {
-            toast.error("Failed to load note");
+            toast.error("Failed to load note", { duration: 3000 });
             console.log(err);
         } finally {
             setFetching(false);

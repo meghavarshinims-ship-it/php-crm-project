@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 
 export default function RoutePlanner() {
   const { state, actions } = useRoutePlanner()
-  const {t} = useTranslation()
+  const { t } = useTranslation()
   const {
     searchQuery,
     selectedLeads,
@@ -164,7 +164,7 @@ export default function RoutePlanner() {
     if (!refLead.lat || !refLead.lng || refLead.lat === 0 || refLead.lng === 0) {
       console.log('Lead has no valid coordinates:', refLead.lat, refLead.lng)
       // Import toast at top of file if not already
-      toast.error(t('route_planner.appointment_no_location_coordinates'))
+      toast.error(t('route_planner.appointment_no_location_coordinates'), { duration: 3000 })
       return
     }
 
@@ -221,7 +221,7 @@ export default function RoutePlanner() {
 
     } catch (error) {
       console.error('Error finding nearby:', error)
-      toast.error(t('route_planner.error_loading_nearby_contacts'))
+      toast.error(t('route_planner.error_loading_nearby_contacts'), { duration: 3000 })
       // Fallback to just appointments if API fails
       const nearby = findNearbyLeads(leadId, filteredLeads, 10)
       setNearbyLeads(nearby)
@@ -325,8 +325,8 @@ export default function RoutePlanner() {
               isCalculating={isCalculating}
               hoveredLeadId={hoveredLeadId}
               setHoveredLeadId={setHoveredLeadId}
-            userLocation={userLocation} // Pass dynamic location
-            locationError={locationError} // Pass location error
+              userLocation={userLocation} // Pass dynamic location
+              locationError={locationError} // Pass location error
               timeFilter={timeFilter}
               sortBy={sortBy}
               onTimeFilterChange={setTimeFilter}
@@ -335,7 +335,7 @@ export default function RoutePlanner() {
               onDateChange={setTargetDate}
               isLoading={isLoading}
               onLoadRoute={loadSavedRoute}
-            // Nearby props
+              // Nearby props
               referenceLeadId={referenceLeadId}
               nearbyLeads={nearbyLeads}
               showNearbyPanel={showNearbyPanel}

@@ -179,12 +179,12 @@ export function SourceSelect({
   // }, [sources])
 
   useEffect(() => {
-  if (sources && sources.length > 0) {
-    const formatted = formatSourceName(sources)
-    setLocalSources(formatted)
-  } else {
-    setLocalSources([])
-  }
+    if (sources && sources.length > 0) {
+      const formatted = formatSourceName(sources)
+      setLocalSources(formatted)
+    } else {
+      setLocalSources([])
+    }
   }, [sources])
 
   return (
@@ -280,7 +280,7 @@ export function SourceSelect({
                         onChange(s.name)
                         setOpen(false)
                         toast.success(
-                          t("source_selected", { source: s.name })
+                          t("source_selected", { source: s.name }), { duration: 3000 }
                         );
                       }}
                       className='w-full text-left px-3 py-2 hover:bg-gray-100'

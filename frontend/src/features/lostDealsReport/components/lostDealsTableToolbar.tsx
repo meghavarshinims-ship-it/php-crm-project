@@ -46,8 +46,8 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     });
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
-         const { t , i18n} = useTranslation();
-    
+    const { t, i18n } = useTranslation();
+
     const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
     const [exporting, setExporting] = useState(false);
@@ -63,7 +63,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         setLoading(true)
         const fetchSources = async () => {
             try {
-                const res = await listSources({ page: 1, limit: 500}, i18n.language );
+                const res = await listSources({ page: 1, limit: 500 }, i18n.language);
                 setSources(res || []);
             } catch (error) {
                 console.error("❌ Failed to fetch sources:", error);
@@ -100,7 +100,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
         } catch (error) {
             console.error("❌ API Error:", error);
-            toast.error(t("report.fetch_data_fail"));
+            toast.error(t("report.fetch_data_fail"), { duration: 3000 });
         } finally {
             setLoading(false);
         }
@@ -152,11 +152,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             a.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success(t("report.downloaded"));
+            toast.success(t("report.downloaded"), { duration: 3000 });
 
         } catch (error) {
             console.error(error);
-            toast.error(t("report.export_failed"));
+            toast.error(t("report.export_failed"), { duration: 3000 });
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
@@ -193,10 +193,10 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
     const hasActiveFilters =
         dateRange?.from || ownerIds.length > 0 || sourceIds.length > 0;
- const dateInfo = dateRange?.from
+    const dateInfo = dateRange?.from
         ? `${format(dateRange.from, "dd ")}${t(`months.${format(dateRange.from, "MMM").toLowerCase()}`)} ${format(dateRange.from, "yyyy")} - ${format(dateRange.to!, "dd ")}${t(`months.${format(dateRange.to!, "MMM").toLowerCase()}`)} ${format(dateRange.to!, "yyyy")}`
         : t("common.select_date_range");
-        
+
     return (
         <div className="flex flex-col lg:flex-row justify-between w-full gap-4 bg-white mb-3">
 
@@ -226,31 +226,31 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                     </PopoverContent>
                 </Popover>
                 <div className="w-full sm:w-[240px]">
-                   <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder={t("common.placeholder_employee")} />
+                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder={t("common.placeholder_employee")} />
                 </div>
                 <div className="w-full sm:w-[240px]">
-                  <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
+                    <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
                 </div>
 
                 {/* SEARCH */}
                 <div className="flex justify-between gap-2">
-                <Button
-                    className=" h-[36px]"
-                    onClick={handleSearch}
-                    disabled={loading || exporting}
-                >
-                    <Search className="w-4 h-4 mr-1" />
-                    {loading ? t("common.searching") : t("common.search")}
-                </Button>
-
-                {hasActiveFilters && filtersApplied && (
-                    <Button variant="outline" className="h-[36px]" onClick={handleClearFilters}>
-                        <XCircle className="w-4 h-4 mr-1" />
-                          {t("common.clear")}
+                    <Button
+                        className=" h-[36px]"
+                        onClick={handleSearch}
+                        disabled={loading || exporting}
+                    >
+                        <Search className="w-4 h-4 mr-1" />
+                        {loading ? t("common.searching") : t("common.search")}
                     </Button>
-                )}
+
+                    {hasActiveFilters && filtersApplied && (
+                        <Button variant="outline" className="h-[36px]" onClick={handleClearFilters}>
+                            <XCircle className="w-4 h-4 mr-1" />
+                            {t("common.clear")}
+                        </Button>
+                    )}
                 </div>
-                 {/* EXPORT */}
+                {/* EXPORT */}
                 <div className="relative ml-auto" ref={menuRef}>
                     <Button
                         variant="outline"
@@ -258,7 +258,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                         onClick={() => setExportMenuOpen((p) => !p)}
                         disabled={loading || exporting}
                     >
-                        <FileUp  className="w-4 h-4"/>
+                        <FileUp className="w-4 h-4" />
                         {exporting ? t("common.exporting") : t("common.label_export")}
                         <ChevronDown className="w-4 h-4 ml-1" />
                     </Button>

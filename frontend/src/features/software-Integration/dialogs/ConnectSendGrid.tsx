@@ -81,13 +81,13 @@ export const ConnectSendGrid = ({
     setIsSubmitting(true);
     try {
       await createSendGridDetails(finalValues);
-      toast.success(t('software_integration.sendgrid.config_saved'));
+      toast.success(t('software_integration.sendgrid.config_saved'), { duration: 3000 });
       setOpen(false);
       setViewOpen(true);
       setSavedConfig(values);
       useConnectionStatusStore.getState().setSendGridConnectionStatus(true);
     } catch (error) {
-      toast.error(t('software_integration.sendgrid.config_save_failed'));
+      toast.error(t('software_integration.sendgrid.config_save_failed'), { duration: 3000 });
     } finally {
       setConnecting(false);
       setIsSubmitting(false);
@@ -102,10 +102,10 @@ export const ConnectSendGrid = ({
       setSavedConfig(null);
       setViewOpen(false);
       setOpenDelete(false);
-      toast.error(t('software_integration.sendgrid.config_deleted'));
+      toast.error(t('software_integration.sendgrid.config_deleted'), { duration: 3000 });
       useConnectionStatusStore.getState().setSendGridConnectionStatus(false);
     } catch {
-      toast.error(t('software_integration.sendgrid.delete_failed'));
+      toast.error(t('software_integration.sendgrid.delete_failed'), { duration: 3000 });
     } finally {
       setDisconnecting(false);
       setIsDeleting(false);
