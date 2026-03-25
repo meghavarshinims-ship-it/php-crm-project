@@ -69,7 +69,7 @@ class StoreOpportunityContactRequest extends OpportunityRequest
             "email" => [
                 "nullable",
                 "required_without:phone_no",
-                "email:rfc,dns",
+                "email:rfc",
             ],
             "phone_no" => [
                 "nullable",
