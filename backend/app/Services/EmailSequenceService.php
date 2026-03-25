@@ -9,6 +9,7 @@ use App\Models\Tenant\EmailSequencesStep;
 use App\Models\Tenant\EmailSequencesScheduledStep;
 use App\Models\Tenant\Contact;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Mail\EmployeeSequencesMail;
 use App\Models\Tenant\Note;
@@ -23,6 +24,10 @@ use App\Http\Resources\TagResource;
 use App\Enums\SequenceTemplateTags as Tags;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\Integration;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Storage;
 
 
 
@@ -38,7 +43,7 @@ class EmailSequenceService
             $contact = $this->getEmployeeDatas($model_type, $model_id);
             $tenantDb = \Illuminate\Support\Facades\DB::connection('tenant')->getDatabaseName();
 
-            if (($contact->dnd_mail == 1 && $contact->dnd_sms == 1 && $contact->dnd_whatsapp == 1) || (!auth()->check() && empty($tenantDb))) {
+            if (($contact->dnd_mail == 1 && $contact->dnd_sms == 1 && $contact->dnd_whatsapp == 1) || (!Auth::check() && empty($tenantDb))) {
                 Log::info('Email sequence skipped for ' . $model_type . ' ' . $model_id . ' due to DND mail or no tenant database');
                 return;
             }
@@ -83,7 +88,7 @@ class EmailSequenceService
                 'sequences_id' => $seq->id,
                 'status' => 'opened',
                 'persentage_of_come' => 0,
-                'created_by' => auth()->id() ?? null,
+                'created_by' => Auth::id() ?? null,
                 'created_ip' => request()->ip(),
             ]);
             if (in_array($model, ['Birthday Reminder'])) {
@@ -181,15 +186,15 @@ class EmailSequenceService
                 'sequences_steps_id' => $stp->id,
                 'step_order'         => $stp->step_order ?? 1,
                 'execution_datetime' => $send_at->toDateTimeString(),
-                'created_by'         => auth()->id() ?? null,
+                'created_by'         => Auth::id() ?? null,
                 'created_ip'         => request()->ip(),
             ]);
         }
     }
     private function sendEmail($model, $model_type, $model_id)
     {
-        if (auth()->check()) {
-            $user = auth()->user();
+        if (Auth::check()) {
+            $user = Auth::user();
             $Company = User::where('email', $user->work_email)->first();
             $companydata = (object)[
                 'company_name' => $Company->company->name ?? 'CRM',
@@ -372,43 +377,282 @@ class EmailSequenceService
             $bccFromEmployee = array_map('trim', explode(',', $employee->bccemail_sequence));
             $bccEmails = array_merge($bccEmails, $bccFromEmployee);
         }
+
+        // --- Placeholder Replacement (Tags) ---
+        $subject = $sequenceStep->subject ?? 'No Subject';
+        $content = $sequenceStep->content ?? 'No Content';
+        $companyData = $company ?? (object)[];
+
+        $replacements = [
+            Tags::CONTACT_NAME->value       => $employee->employee_name ?? '',
+            Tags::CONTACT_NAME_ALT->value   => $employee->employee_name ?? '',
+            Tags::EMAIL->value              => $employee->email ?? '',
+            Tags::SOURCE->value             => $employee->source ?? '',
+            Tags::TAG->value                => $employee->tag ?? '',
+            Tags::PROJECT_BUDGET->value     => $employee->project_budget ?? '',
+            Tags::JOB_TITLE->value          => $employee->job_title ?? '',
+            Tags::FACEBOOK_URL->value       => $employee->facebook_url ?? '',
+            Tags::INSTAGRAM_URL->value      => $employee->instagram_url ?? '',
+            Tags::LINKEDIN_URL->value       => $employee->linkedin_url ?? '',
+            Tags::NOTES->value              => $employee->note ?? '',
+            Tags::COMPANY_NAME->value       => $companyData->company_name ?? '',
+            Tags::SUPPORT_EMAIL->value      => $companyData->email ?? '',
+            Tags::YEAR->value               => $companyData->year ?? now()->year,
+            // Add other tags as needed from sentsms logic...
+        ];
+
+        $subject = str_replace(array_keys($replacements), array_values($replacements), $subject);
+        $content = str_replace(array_keys($replacements), array_values($replacements), $content);
+
         $tomail = $employee->toemail_sequence;
-        $mail = Mail::to($tomail);
-        if (!empty($ccEmails)) {
-            $mail->cc(is_array($ccEmails) ? $ccEmails : explode(',', $ccEmails));
-        }
-        if (!empty($bccEmails)) {
-            $mail->bcc(is_array($bccEmails) ? $bccEmails : explode(',', $bccEmails));
-        }
 
-        // ✅ If a specific sender email is provided (from the rotation logic)
-        // attempt to send via Integration and create an EmailLog entry.
+        // 1. Create the EmailLog record to track the send (Always log for history)
+        $emailLog = EmailLog::create([
+            'contact_id'  => $employee->contact_id,
+            'subject'     => $subject,
+            'body'        => $content,
+            'from_email'  => $fromEmail,
+            'from_name'   => $sequenceStep->from_name,
+            'to_email'    => $tomail,
+            'cc'          => !empty($ccEmails) ? $ccEmails : null,
+            'bcc'         => !empty($bccEmails) ? $bccEmails : null,
+            'status'      => 'PENDING',
+            'created_by'  => $employee->contact_id ?? 0,
+        ]);
+
+
+        // 3. Send via Integration (Gmail/Outlook/SMTP)
+        // This will now use either the specified account or default integration/system fallbacks
+        return $this->sendViaIntegration($emailLog, $fromEmail);
+    }
+    private function sendViaIntegration(EmailLog $emailLog, $fromEmail)
+    {
+        $providerUsed = 'system';
+        $mailSent     = false;
+
         if (!empty($fromEmail)) {
-            // 1. Create the EmailLog record to track the send
-            $emailLog = EmailLog::create([
-                'contact_id'  => $employee->contact_id,
-                'subject'     => $sequenceStep->subject,
-                'body'        => $sequenceStep->content,
-                'from_email'  => $fromEmail,
-                'from_name'   => $sequenceStep->from_name,
-                'to_email'    => $tomail,
-                'cc'          => !empty($ccEmails) ? $ccEmails : null,
-                'bcc'         => !empty($bccEmails) ? $bccEmails : null,
-                'status'      => 'PENDING',
-                'created_by'  => $employee->contact_id ?? 0,
-            ]);
+            $checkIntegration = Integration::whereIn('account_identifier', ['email', 'imap_smtp'])
+                ->where('connected_account', $fromEmail)
+                ->first();
 
-            // 2. Identify the employee who owns this connected account for integration lookup
-            $senderEmployee = Employee::where('work_email', $fromEmail)->first();
-
-            // 3. Send via Integration (Gmail/Outlook/SMTP)
-            return EmailLog::sendViaIntegration($emailLog, $fromEmail, $senderEmployee);
+            if ($checkIntegration) {
+                if (preg_match('/^outlook(?:-\d+)?$/', $checkIntegration->provider)) {
+                    $result = $this->sendViaOutlookIntegration($emailLog, $fromEmail, $checkIntegration);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = $checkIntegration->provider;
+                        EmailLog::disableAuditing();
+                        $emailLog->update([
+                            'message_id' => $result['message_id'] ?? null,
+                            'references' => $result['references'] ?? null,
+                            'thread_id'  => $result['thread_id'] ?? null,
+                            'mail_user_id' => $result['mail_user_id'] ?? null,
+                            'connected_email' => $fromEmail,
+                        ]);
+                        EmailLog::enableAuditing();
+                    }
+                } else if (preg_match('/^gmail(?:-\d+)?$/', $checkIntegration->provider)) {
+                    $result = $this->sendViaGmailIntegration($emailLog, $fromEmail, $checkIntegration);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = $checkIntegration->provider;
+                        EmailLog::disableAuditing();
+                        $emailLog->update([
+                            'message_id' => $result['message_id'] ?? null,
+                            'thread_id'  => $result['thread_id'] ?? null,
+                            'connected_email' => $fromEmail,
+                        ]);
+                        EmailLog::enableAuditing();
+                    }
+                } else if ($checkIntegration->provider === 'imap_smtp') {
+                    $result = $this->sendViaCustomSmtpIntegration($emailLog, $fromEmail, $checkIntegration);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = 'imap_smtp';
+                        $emailLog->update(['connected_email' => $fromEmail]);
+                    }
+                }
+            }
         }
 
-        // Fallback to basic Laravel Mail (SMTP)
-        $mail->send(new EmployeeSequencesMail($company, $employee, $sequenceStep));
+        // Fallback to System SMTP
+        if (!$mailSent) {
+            $replyToEmail = config('mail.from.address');
+            $cc  = is_string($emailLog->cc)  ? json_decode($emailLog->cc, true)  : $emailLog->cc;
+            $bcc = is_string($emailLog->bcc) ? json_decode($emailLog->bcc, true) : $emailLog->bcc;
+
+            Mail::to($emailLog->to_email)
+                ->cc($cc ?? [])
+                ->bcc($bcc ?? [])
+                ->send(new \App\Mail\EmailMailable($emailLog, $replyToEmail));
+
+            $providerUsed = 'system';
+        }
+
+        $emailLog->update([
+            'sent_at'  => now(),
+            'status'   => 'SENT',
+            'provider' => $providerUsed,
+        ]);
+
+        return $emailLog;
+    }
+    private function sendViaOutlookIntegration(EmailLog $emailLog, $fromEmail, $integration)
+    {
+        try {
+            $config = json_decode($integration->value, true);
+            $accessToken = $config['access_token'];
+
+            $payload = [
+                'message' => [
+                    'subject' => $emailLog->subject,
+                    'body' => [
+                        'contentType' => 'HTML',
+                        'content' => $emailLog->body,
+                    ],
+                    'toRecipients' => [
+                        ['emailAddress' => ['address' => $emailLog->to_email]],
+                    ],
+                    'ccRecipients' => collect($emailLog->cc ?? [])->map(fn($e) => ['emailAddress' => ['address' => $e]])->toArray(),
+                    'bccRecipients' => collect($emailLog->bcc ?? [])->map(fn($e) => ['emailAddress' => ['address' => $e]])->toArray(),
+                ],
+                'saveToSentItems' => true,
+            ];
+
+            $response = Http::withToken($accessToken)->post("https://graph.microsoft.com/v1.0/me/sendMail", $payload);
+            
+            if ($response->status() === 401) {
+                $accessToken = $this->refreshOutlookToken($integration);
+                $response = Http::withToken($accessToken)->post("https://graph.microsoft.com/v1.0/me/sendMail", $payload);
+            }
+
+            if ($response->successful()) {
+                usleep(500000); 
+                $sentMsg = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")->json();
+                $msg = $sentMsg['value'][0] ?? null;
+
+                return [
+                    'success' => true,
+                    'message_id' => $msg['internetMessageId'] ?? null,
+                    'references' => $msg['id'] ?? null,
+                    'thread_id' => $msg['conversationId'] ?? null,
+                    'mail_user_id' => $msg['id'] ?? null,
+                ];
+            }
+            return ['success' => false];
+        } catch (\Exception $e) {
+            Log::error("Sequence Outlook Send Error: " . $e->getMessage());
+            return ['success' => false];
+        }
     }
 
+    private function sendViaGmailIntegration(EmailLog $emailLog, $fromEmail, $integration)
+    {
+        try {
+            $accessToken = $this->refreshGmailToken($integration);
+            $subject = $this->encodeSubject($emailLog->subject);
+            
+            $boundary = uniqid("np", true);
+            $rawMessage = "From: {$fromEmail}\r\n";
+            $rawMessage .= "To: {$emailLog->to_email}\r\n";
+            $rawMessage .= "Subject: {$subject}\r\n";
+            $rawMessage .= "MIME-Version: 1.0\r\n";
+            $rawMessage .= "Content-Type: text/html; charset=utf-8\r\n\r\n";
+            $rawMessage .= $emailLog->body;
+
+            $raw = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($rawMessage));
+
+            $response = Http::withToken($accessToken)->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", ['raw' => $raw]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'success' => true,
+                    'message_id' => $data['id'],
+                    'thread_id' => $data['threadId']
+                ];
+            }
+            return ['success' => false];
+        } catch (\Exception $e) {
+            Log::error("Sequence Gmail Send Error: " . $e->getMessage());
+            return ['success' => false];
+        }
+    }
+
+    private function sendViaCustomSmtpIntegration(EmailLog $emailLog, $fromEmail, $integration)
+    {
+        try {
+            $config = json_decode($integration->value, true);
+            Config::set([
+                'mail.mailers.sequence_smtp' => [
+                    'transport' => 'smtp',
+                    'host' => $config['mail_host'],
+                    'port' => $config['mail_port'],
+                    'encryption' => ($config['mail_encryption'] === 'none') ? null : $config['mail_encryption'],
+                    'username' => $config['mail_username'],
+                    'password' => $config['mail_password'],
+                ],
+            ]);
+
+            Mail::mailer('sequence_smtp')->to($emailLog->to_email)
+                ->cc($emailLog->cc ?? [])
+                ->bcc($emailLog->bcc ?? [])
+                ->send(new \App\Mail\EmailMailable($emailLog, $fromEmail));
+
+            return ['success' => true];
+        } catch (\Exception $e) {
+            Log::error("Sequence SMTP Send Error: " . $e->getMessage());
+            return ['success' => false];
+        }
+    }
+
+    private function refreshOutlookToken($integration)
+    {
+        $config = json_decode($integration->value, true);
+        $response = Http::asForm()->post(config('services.microsoft.authority') . '/oauth2/v2.0/token', [
+            'client_id' => config('services.microsoft.client_id'),
+            'client_secret' => config('services.microsoft.client_secret'),
+            'grant_type' => 'refresh_token',
+            'refresh_token' => $config['refresh_token'],
+        ]);
+
+        if ($response->successful()) {
+            $data = $response->json();
+            $config['access_token'] = $data['access_token'];
+            if (isset($data['refresh_token'])) $config['refresh_token'] = $data['refresh_token'];
+            $integration->update(['value' => json_encode($config)]);
+            return $config['access_token'];
+        }
+        throw new \Exception("Outlook Token Refresh Failed");
+    }
+
+    private function refreshGmailToken($integration)
+    {
+        $refreshToken = null;
+        if ($integration->key === 'refresh_token') {
+            $refreshToken = $integration->value;
+        } else {
+             $refreshRow = Integration::where('master_id', $integration->master_id)
+                ->where('connected_account', $integration->connected_account)
+                ->where('key', 'refresh_token')
+                ->first();
+             $refreshToken = $refreshRow ? $refreshRow->value : $integration->value;
+        }
+
+        $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+            'client_id' => env("GOOGLE_EMAIL_CLIENT_ID"),
+            'client_secret' => env("GOOGLE_EMAIL_CLIENT_SECRET"),
+            'refresh_token' => $refreshToken,
+            'grant_type' => 'refresh_token',
+        ]);
+
+        if ($response->successful()) {
+            return $response->json()['access_token'];
+        }
+        throw new \Exception("Gmail Token Refresh Failed");
+    }
+
+    private function encodeSubject($subject) { return "=?UTF-8?B?" . base64_encode($subject) . "?="; }
     private function pickAvailableSender($sequenceStep)
     {
         $settings = $sequenceStep->email_settings; // Cast as array in Model
