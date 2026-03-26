@@ -221,7 +221,7 @@ class EmailSequenceService
         $cutoffTime = $now->copy()->addMinutes(2);
         $scheduledItems = EmailSequencesScheduled::with([
             'steps' => function ($q) use ($cutoffTime) {
-                $q->where('email_sent', false)
+                $q->where('email_sent', 0)
                     ->where('execution_datetime', '<=', $cutoffTime);
             },
             'steps.sequenceStep.template',
@@ -231,7 +231,7 @@ class EmailSequenceService
             ->where('module_type', $model_type)
             ->where('module_id', $model_id)
             ->whereHas('steps', function ($query) use ($cutoffTime) {
-                $query->where('email_sent', false)
+                $query->where('email_sent', 0)
                     ->where('execution_datetime', '<=', $cutoffTime);
             })
             ->get();
@@ -239,7 +239,7 @@ class EmailSequenceService
         if (!$employee || (empty($employee->toemail_sequence) && empty($employee->to_phone))) {
             foreach ($scheduledItems as $data) {
                 $step = $data->steps
-                    ->where('email_sent', false)
+                    ->where('email_sent', 0)
                     ->where('step_order', 1)
                     ->first();
                 if ($step) {
@@ -260,7 +260,7 @@ class EmailSequenceService
         }
         foreach ($scheduledItems as $data) {
             $step = $data->steps
-                ->where('email_sent', false)
+                ->where('email_sent', 0)
                 ->where('step_order', 1)
                 ->first();
             if (!$step || !$step->sequenceStep) {
@@ -296,7 +296,12 @@ class EmailSequenceService
                     try {
                         $emailLog = $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
                         if ($emailLog && $emailLog->status == EmailLog::STATUS_SENT) {
-                            $step->update(['email_sent' => 1, 'updated_at' => Carbon::now('UTC')]);
+                            $step->update([
+                                'email_sent' => 1, 
+                                'message_id' => $emailLog->message_id,
+                                'email_log_id' => $emailLog->id,
+                                'updated_at' => Carbon::now('UTC')
+                            ]);
 
                             // ✅ Update contact last contacted date
                             $employee->update(['last_contacted_at' => Carbon::now('UTC')]);
@@ -326,10 +331,15 @@ class EmailSequenceService
                     $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
                     $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone, $employee->user_type);
                     if ($whatsapplog && $whatsapplog->status == 'sent') {
-                        Log::info('Cron sequence whatsapp sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
-                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                        Log::info('Immediate sequence whatsapp sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        $step->update([
+                            'email_sent' => 1,
+                            'message_id' => $whatsapplog->message_id ?? null,
+                            'email_log_id' => $whatsapplog->id,
+                            'updated_at' => Carbon::now('UTC')
+                        ]);
                     } else {
-                        Log::error('Cron sequence whatsapp sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        Log::error('Immediate sequence whatsapp sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
                         $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
                     }
                 } else {
@@ -343,10 +353,15 @@ class EmailSequenceService
                     $content = $step->sequenceStep->content;
                     $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type, $employee, $companydata);
                     if ($smslog && $smslog->status == 'sent') {
-                        Log::info('Cron sequence sms sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
-                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                        Log::info('Immediate sequence sms sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        $step->update([
+                            'email_sent' => 1,
+                            'message_id' => $smslog->message_id ?? null,
+                            'email_log_id' => $smslog->id,
+                            'updated_at' => Carbon::now('UTC')
+                        ]);
                     } else {
-                        Log::error('Cron sequence sms sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
+                        Log::error('Immediate sequence sms sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
                         $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
                     }
                 } else {
@@ -357,7 +372,7 @@ class EmailSequenceService
             $data->unsetRelation('steps');
             $data->load('steps');
             $totalSteps = $data->steps->count();
-            $completedSteps = $data->steps->where('email_sent', true)->count();
+            $completedSteps = $data->steps->where('email_sent', 1)->count();
             $percentage = $totalSteps > 0 ? ($completedSteps / $totalSteps) * 100 : 0;
             $updateData = ['persentage_of_come' => $percentage];
             $updateData['updated_at'] = Carbon::now('UTC');
@@ -697,8 +712,8 @@ class EmailSequenceService
         $sendercount = 0;
         foreach ($sequenceData->schedules as $scheduleItem) {
             $totalStepsCount += $scheduleItem->steps->count();
-            $activeStepsCount += $scheduleItem->steps->where('email_sent', false)->count();
-            $sendercount += $scheduleItem->steps->where('email_sent', true)->count();
+            $activeStepsCount += $scheduleItem->steps->where('email_sent', 0)->count();
+            $sendercount += $scheduleItem->steps->where('email_sent', 1)->count();
         }
         $sequenceData->update([
             'total_enrolled'   => $totalStepsCount,
@@ -711,7 +726,7 @@ class EmailSequenceService
         $now = Carbon::now('UTC');
         $scheduledItems = EmailSequencesScheduled::with([
             'steps' => function ($q) use ($now) {
-                $q->where('email_sent', false)
+                $q->where('email_sent', 0)
                     ->where('record_status', 1)
                     ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
                     ->orderBy('id', 'asc')
@@ -730,14 +745,14 @@ class EmailSequenceService
                 }
             })
             ->whereHas('steps', function ($query) use ($now) {
-                $query->where('email_sent', false)
+                $query->where('email_sent', 0)
                     ->where('record_status', 1)
                     ->where('execution_datetime', '<=', $now->copy()->addMinutes(5));
             })
             ->get();
         foreach ($scheduledItems as $data) {
             $pendingSteps = $data->steps
-                ->where('email_sent', false)
+                ->where('email_sent', 0)
                 ->where('record_status', 1);
             if ($pendingSteps->isEmpty()) {
                 continue;
@@ -791,7 +806,12 @@ class EmailSequenceService
                         try {
                             $emailLog = $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
                             if ($emailLog && $emailLog->status == EmailLog::STATUS_SENT) {
-                                $step->update(['email_sent' => 1, 'updated_at' => Carbon::now('UTC')]);
+                                $step->update([
+                                    'email_sent' => 1, 
+                                    'message_id' => $emailLog->message_id,
+                                    'email_log_id' => $emailLog->id,
+                                    'updated_at' => Carbon::now('UTC')
+                                ]);
 
                                 // ✅ Update contact last contacted date
                                 // $employee->update(['last_contacted_at' => Carbon::now('UTC')]);
@@ -823,7 +843,12 @@ class EmailSequenceService
                         $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone, $employee->user_type);
                         if ($whatsapplog && $whatsapplog->status == 'sent') {
                             Log::info('Cron sequence whatsapp sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
-                            $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                            $step->update([
+                                'email_sent' => 1,
+                                'message_id' => $whatsapplog->message_id ?? null,
+                                'email_log_id' => $whatsapplog->id,
+                                'updated_at' => Carbon::now('UTC')
+                            ]);
                         } else {
                             Log::error('Cron sequence whatsapp sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
                             $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
@@ -842,7 +867,12 @@ class EmailSequenceService
                         $smslog = $this->sentsms($employee->contact_id, $content, $employee->to_phone, $employee->user_type, $employee, $companydata);
                         if ($smslog && $smslog->status == 'sent') {
                             Log::info('Cron sequence sms sent successfully', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
-                            $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                            $step->update([
+                                'email_sent' => 1,
+                                'message_id' => $smslog->message_id ?? null,
+                                'email_log_id' => $smslog->id,
+                                'updated_at' => Carbon::now('UTC')
+                            ]);
                         } else {
                             Log::error('Cron sequence sms sending failed', ['step_id' => $step->id, 'contact_id' => $employee->contact_id ?? null]);
                             $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
@@ -856,7 +886,7 @@ class EmailSequenceService
             $data->unsetRelation('steps');
             $data->load('steps');
             $totalSteps = $data->steps->count();
-            $completedSteps = $data->steps->where('email_sent', true)->count();
+            $completedSteps = $data->steps->where('email_sent', 1)->count();
             $percentage = $totalSteps > 0 ? ($completedSteps / $totalSteps) * 100 : 0;
             $updateData = ['persentage_of_come' => $percentage];
             $updateData['updated_at'] = Carbon::now('UTC');
