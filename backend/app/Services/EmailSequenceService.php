@@ -50,11 +50,6 @@ class EmailSequenceService
 
             $this->emailsequencesscheduled($model, $model_type, $model_id);
             $this->sendEmail($model, $model_type, $model_id);
-
-            // ✅ Auto-trigger 'Add Contact Tag' for Contact Created only
-            // On create, ALL tags are new by definition — no diff needed
-            // For Contact Updated, the controller uses old-tag diff logic and calls
-            // triggerWelcomeEmails('Add Contact Tag') directly when new tags are detected
             if ($model === 'Contact Created') {
                 $contactModel = Contact::with('tags')->find($model_id);
                 if ($contactModel && $contactModel->tags->isNotEmpty()) {
@@ -70,12 +65,77 @@ class EmailSequenceService
             Log::error('Error triggering welcome emails: ' . $e->getMessage());
         }
     }
+    public function triggerEmailscampain()
+    {
+        try {
+            $sequences = EmailSequence::select('id')
+                ->active()
+                ->where('publish_at', 1)
+                ->where('status', 'Active')
+                ->where('trigger_event', 'Email Campaign')
+                ->get();
+
+            if ($sequences->isEmpty()) {
+                return;
+            }
+
+            foreach ($sequences as $seq) {
+                // Get all steps with content_setting for this sequence
+                $sequence_steps = EmailSequencesStep::where('record_status', 1)
+                    ->where('sequences_id', $seq->id)
+                    ->whereNotNull('content_setting')
+                    ->get();
+
+                if ($sequence_steps->isEmpty()) {
+                    continue;
+                }
+
+                // Collect all unique contact IDs from steps
+                $contactIds = [];
+                foreach ($sequence_steps as $stp) {
+                    $cs = $stp->content_setting;
+                    if (!empty($cs['content_id']) && is_array($cs['content_id'])) {
+                        $contactIds = array_merge($contactIds, $cs['content_id']);
+                    }
+                }
+                $contactIds = array_unique($contactIds);
+
+                foreach ($contactIds as $contactId) {
+                    // 1. Check if already scheduled for this sequence
+                    $exists = EmailSequencesScheduled::where('sequences_id', $seq->id)
+                        ->where('module_id', $contactId)
+                        ->where('module_type', 'Contacts')
+                        ->exists();
+
+                    if ($exists) {
+                        continue;
+                    }
+
+                    // 2. Fetch contact and check DND
+                    $contact = Contact::find($contactId);
+                    if (!$contact || ($contact->dnd_mail == 1 && $contact->dnd_sms == 1 && $contact->dnd_whatsapp == 1)) {
+                        continue;
+                    }
+
+                    // 3. Trigger scheduling
+                    Log::info("Cron triggering Email Campaign for Contact: {$contactId} in Sequence: {$seq->id}");
+                    $this->emailsequencesscheduled('Email Campaign', 'Contacts', $contactId);
+                    $seq->update([
+                        'status' => 'Completed',
+                    ]);
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Error in triggerEmailscampain cron: ' . $e->getMessage());
+        }
+    }
 
     private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
     {
         $sequence = EmailSequence::select('id')
             ->active()->where('publish_at', 1)
             ->where('trigger_event', $model)
+
             ->get();
         if ($sequence->isEmpty()) {
             return;
@@ -739,6 +799,7 @@ class EmailSequenceService
     }
     public function CronsendEmail($companydata)
     {
+        $this->triggerEmailscampain();
         $now = Carbon::now('UTC');
         $scheduledItems = EmailSequencesScheduled::with([
             'steps' => function ($q) use ($now) {
@@ -1054,6 +1115,7 @@ class EmailSequenceService
             case 'Add Contact Tag':
             case 'Birthday Reminder':
             case 'Contact DND Mail':
+            case 'Email Campaign':
                 $contact = Contact::with(['tags', 'owner'])->find($module_id);
                 if ($contact) {
                     if ($module_type == 'Contact Updated' || $module_type == 'Add Contact Tag') {
