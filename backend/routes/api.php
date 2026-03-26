@@ -472,7 +472,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/get-sequence-model-list/{model}', [EmailSequenceController::class, 'getSequenceModellist']);
             Route::get('/step-types', [EmailSequenceController::class, 'getStepTypes']);
             Route::get('/template-tags', [EmailSequenceController::class, 'getTemplateTags']);
-            Route::get('/check-contact-sequence', [EmailSequenceController::class, 'checkcontactsequence']);
+            Route::post('/check-contact-sequence', [EmailSequenceController::class, 'checkcontactsequence']);
             Route::get('/{id}/{type?}', [EmailSequenceController::class, 'show'])->where('type', 'full|sequencetabel|sequencestep');
             Route::put('/{id}', [EmailSequenceController::class, 'update']);
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
@@ -1022,7 +1022,7 @@ Route::prefix('v1')->group(function () {
         // Reorder Opportunities
         //----------------------------------
         Route::post('/opportunities-reorder', [OpportunityController::class, 'reorderOpportunities']);
-                Route::post('/opportunities-bulk-transfer', [OpportunityController::class, 'bulkTransfer']);
+        Route::post('/opportunities-bulk-transfer', [OpportunityController::class, 'bulkTransfer']);
 
         // Export Opportunities
         //----------------------------------
