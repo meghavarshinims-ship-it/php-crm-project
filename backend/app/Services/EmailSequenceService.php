@@ -135,6 +135,22 @@ class EmailSequenceService
                 }
             }
 
+            if (!empty($stp->content_setting) && $model == 'Email Campaign') {
+                $cs = $stp->content_setting;
+
+                // If content_id list is provided, only schedule for those specific IDs
+                if (!empty($cs['content_id']) && is_array($cs['content_id'])) {
+                    if (!in_array($model_id, $cs['content_id'])) {
+                        Log::info('Sequence step skipped: ID mismatch in content_setting', [
+                            'step_id'      => $stp->id,
+                            'model_id'    => $model_id,
+                            'allowed_ids' => $cs['content_id']
+                        ]);
+                        continue;
+                    }
+                }
+            }
+
             $duration = (float) $stp->wait_for_duration;
             switch ($stp->wait_for) {
                 case 'Minutes':
@@ -297,7 +313,7 @@ class EmailSequenceService
                         $emailLog = $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
                         if ($emailLog && $emailLog->status == EmailLog::STATUS_SENT) {
                             $step->update([
-                                'email_sent' => 1, 
+                                'email_sent' => 1,
                                 'message_id' => $emailLog->message_id,
                                 'email_log_id' => $emailLog->id,
                                 'updated_at' => Carbon::now('UTC')
@@ -807,7 +823,7 @@ class EmailSequenceService
                             $emailLog = $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
                             if ($emailLog && $emailLog->status == EmailLog::STATUS_SENT) {
                                 $step->update([
-                                    'email_sent' => 1, 
+                                    'email_sent' => 1,
                                     'message_id' => $emailLog->message_id,
                                     'email_log_id' => $emailLog->id,
                                     'updated_at' => Carbon::now('UTC')
