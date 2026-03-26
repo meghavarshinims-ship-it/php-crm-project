@@ -374,14 +374,22 @@ class EmailSequenceController extends Controller
 
     public function checkcontactsequence(Request $request)
     {
+        if (!$request->has('Contact_id') || !$request->has('sent_type')) {
+            return $this->emailSequenceService->jsonResponse(
+                ['data' => ['select' => [], 'rejec' => []]],
+                'Contact_id and sent_type are required payload fields.',
+                'Validation failed: payload both is required.'
+            );
+        }
+
         $contactIds = $request->input('Contact_id', []);
-        $sentType = $request->input('sent_type', 'Send Email');
+        $sentType = $request->input('sent_type');
 
         if (empty($contactIds)) {
             return $this->emailSequenceService->jsonResponse(
-                ['select' => [], 'rejec' => []],
-                'No contacts provided.',
-                'No contacts provided.'
+                ['data' => ['select' => [], 'rejec' => []]],
+                'No contacts provided in Contact_id.',
+                'Contact identification required.'
             );
         }
 
@@ -423,19 +431,13 @@ class EmailSequenceController extends Controller
         // Add non-existent IDs to rejected
         $existingIds = $contacts->pluck('id')->toArray();
         $missingIds = array_diff($contactIds, $existingIds);
-        foreach ($missingIds as $id) {
-            $rejected[] = [
-                'id' => (int) $id,
-                'name' => 'Unknown',
-                'reason' => 'Contact not found'
-            ];
-        }
 
         return $this->emailSequenceService->jsonResponse(
             [
                 'data' => [
                     'select' => $selected,
-                    'rejec' => $rejected
+                    'rejecd' => $rejected,
+                    'missing' => $missingIds
                 ]
             ],
             'Contact validation completed.',
