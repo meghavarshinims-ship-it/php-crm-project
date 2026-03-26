@@ -22,7 +22,7 @@ class PiplineController extends Controller
      */
     public function index(Request $request)
     {
-        $limit   = $request->get('limit', 'all');
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         //\Log::info('Invalid credentials',[auth()->user()->role->slug]);
         $role = auth()->user()->role->slug;
         $loggedin_id = Auth::id();
