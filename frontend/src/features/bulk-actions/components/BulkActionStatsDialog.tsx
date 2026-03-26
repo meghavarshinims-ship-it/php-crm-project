@@ -10,8 +10,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useBulkActionStats, useDownloadBulkActionReport } from '../hooks/useBulkActions';
-import DataTableCursorPagination from '@/components/common-table/pagination/DataTableCursorPagination';
-import { ColumnDef } from '@tanstack/react-table';
+import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination';
+import { ColumnDef, useReactTable, getCoreRowModel } from '@tanstack/react-table';
 import type { LogEntry, BulkActionStatsResponse } from '../types/bulk-actions.types';
 import { CommonTable } from '@/components/common-table/CommonTable';
 import { api } from '@/lib/api';
@@ -77,7 +77,8 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
 }) => {
     const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState<'all' | 'success' | 'warning' | 'error'>('all');
-    const [cursor, setCursor] = useState<number | null>(null);
+    const [page, setPage] = useState<number>(1);
+    const [pageToCursor, setPageToCursor] = useState<Record<number, number | null>>({ 1: null });
     const [currentLogs, setCurrentLogs] = useState<LogEntry[]>([]);
     const [paginationKey, setPaginationKey] = useState(0); // Force refresh key
 
@@ -99,47 +100,61 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         return status;
     };
 
-    // Reset cursor and force pagination refresh when tab changes
+    // Reset page and force pagination refresh when tab changes
     useEffect(() => {
-        setCursor(null);
+        setPage(1);
+        setPageToCursor({ 1: null });
         setCurrentLogs([]);
-        setPaginationKey(prev => prev + 1); // This forces DataTableCursorPagination to refetch
+        setPaginationKey(prev => prev + 1);
     }, [activeTab]);
 
     // Reset everything when dialog opens/closes or actionId changes
     useEffect(() => {
         if (open && actionId) {
             setActiveTab('all');
-            setCursor(null);
+            setPage(1);
+            setPageToCursor({ 1: null });
             setCurrentLogs([]);
             setPaginationKey(prev => prev + 1);
         }
     }, [open, actionId]);
 
-    // Function to fetch page data for cursor pagination
-    const fetchPageData = async (pageCursor: number | null) => {
-        if (!actionId) return { data: [], meta: { pagination: { next_cursor: null, has_more: false }, total: 0 } };
+    // Function to fetch page data for pagination
+    const fetchPageData = async (pageNum: number) => {
+        if (!actionId) return { data: [], meta: { last_page: 0, per_page: 25, total: 0 } };
 
-        const params: any = {};
-        if (pageCursor) params.cursor = pageCursor;
+        const params: any = {
+            limit: 25, // Backend might use limit
+            per_page: 25, // Or per_page
+            cursor: pageToCursor[pageNum] || null,
+            lang: i18n.language,
+        };
 
-        // Add status filter based on active tab
         if (activeTab !== 'all') {
             params.status = activeTab;
         }
 
-        params.lang = i18n.language
-
         const response = await api.contacts.getBulkActionStats(actionId, params);
         const responseData = response.data.data as unknown as BulkActionStatsResponse;
 
+        // Store next cursor for the next page if available
+        if (responseData.pagination?.next_cursor) {
+            setPageToCursor(prev => ({
+                ...prev,
+                [pageNum + 1]: responseData.pagination.next_cursor
+            }));
+        }
+
+        const total = activeTab === 'all'
+            ? responseData.totals.total_rows
+            : responseData.totals[`${activeTab}_count` as keyof typeof responseData.totals] as number;
+
         return {
-            data: responseData.logs,
+            data: responseData.logs || [],
             meta: {
-                pagination: responseData.pagination,
-                total: activeTab === 'all'
-                    ? responseData.totals.total_rows
-                    : responseData.totals[`${activeTab}_count` as keyof typeof responseData.totals] as number
+                total,
+                last_page: Math.ceil(total / 25),
+                per_page: 25
             },
         };
     };
@@ -225,6 +240,12 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
             ),
         },
     ];
+
+    const table = useReactTable({
+        data: currentLogs,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+    });
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
@@ -361,14 +382,16 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                 }
                             />
                         </div>
-                        {/* Cursor Pagination - Key prop forces remount on tab change */}
-                        <DataTableCursorPagination
+                        {/* New Pagination */}
+                        <DataTableNewPagination
                             key={`${actionId}-${activeTab}-${paginationKey}`}
-                            cursor={cursor}
-                            setCursor={setCursor}
+                            table={table}
+                            page={page}
+                            setPage={setPage}
                             fetchPage={fetchPageData}
                             onPageData={setCurrentLogs}
                             moduleKey={`bulk-action-logs-${activeTab}-${actionId}`}
+                            usePageMeta={true}
                         />
 
                         {/* Download Button - Sticky */}
