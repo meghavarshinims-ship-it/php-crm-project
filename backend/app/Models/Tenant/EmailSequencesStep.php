@@ -13,7 +13,8 @@ class EmailSequencesStep extends Model
     protected $connection = 'tenant';
 
     protected $casts = [
-        'email_settings' => 'json'
+        'email_settings' => 'json',
+        'content_setting' => 'json'
     ];
 
     protected $fillable = [
@@ -28,6 +29,7 @@ class EmailSequencesStep extends Model
         'from_name',
         'from_email',
         'email_settings',
+        'content_setting',
         'cc',
         'bcc',
         'subject',
