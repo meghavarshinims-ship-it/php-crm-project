@@ -648,7 +648,8 @@ export function AddOpportunityDialog({
             validate: {
               eitherRequired: (val: any) => {
                 if (fieldsDisabled) return true;
-                if (!form.formState.isSubmitted && !form.formState.dirtyFields.phone_no && !form.formState.dirtyFields.email) return true;
+                //if (!form.formState.isSubmitted && !form.formState.dirtyFields.phone_no && !form.formState.dirtyFields.email) return true;
+                if (!form.formState.isSubmitted) return true;
                 const emailValue = form.getValues('email');
                 const digitsOnly = val ? val.toString().replace(/\D/g, '') : '';
                 const isPhoneProvided = digitsOnly.length > 3;
@@ -705,7 +706,8 @@ export function AddOpportunityDialog({
             validate: {
               eitherRequired: (val: any) => {
                 if (fieldsDisabled) return true;
-                if (!form.formState.isSubmitted && !form.formState.dirtyFields.phone_no && !form.formState.dirtyFields.email) return true;
+                //if (!form.formState.isSubmitted && !form.formState.dirtyFields.phone_no && !form.formState.dirtyFields.email) return true;
+                if (!form.formState.isSubmitted) return true;
                 const phoneValue = form.getValues('phone_no');
                 const digitsOnly = phoneValue ? phoneValue.toString().replace(/\D/g, '') : '';
                 const isPhoneProvided = digitsOnly.length > 3;
