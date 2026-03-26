@@ -123,6 +123,8 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
 }) => {
     const localDialCodeRef = useRef<string>("");
     const localIsoRef = useRef<string>("");
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [openUp, setOpenUp] = useState(false);
 
     const { field } = useController({ control, name });
     const value = typeof field.value === "string" ? field.value : "";
@@ -153,14 +155,24 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
         defaultCountry,
     });
 
+    const handleDropdownToggle = () => {
+        if (containerRef.current) {
+            const rect = containerRef.current.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            // Standard dropdown height is ~300px with search
+            setOpenUp(spaceBelow < 300 && rect.top > 300);
+        }
+    };
+
     return (
         <FormItem>
             <FormLabel>{label}</FormLabel>
             <FormControl>
-                <div className="flex flex-col gap-1 w-full relative">
+                <div className="flex flex-col gap-1 w-full relative" ref={containerRef} onClick={handleDropdownToggle}>
                     <PhoneInput
                         country={syncField.getSyncedCountryProp() ?? defaultCountry}
                         enableSearch
+                        dropdownClass={cn(openUp && "open-up-dropdown")}
                         inputProps={{
                             name,
                             placeholder,
