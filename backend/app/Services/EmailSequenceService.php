@@ -1783,115 +1783,30 @@ class EmailSequenceService
      *
      * @param \App\Models\Tenant\AiLog $aiLog
      */
-    public function processAiReply($aiLog)
+    public function processAiReply($id)
     {
-        try {
-            Log::info("Processing AI Reply Trigger", ['ai_log_id' => $aiLog->id]);
-
-            // 1. Get the AI sentiment classification
-            $aiData           = json_decode($aiLog->response_text, true);
-            $aiClassification = strtolower(trim($aiData['summary']['classification'] ?? ''));
-
-            // 2. Find the incoming reply email for this contact (to use as thread context)
-            $messageLog = EmailLog::where('contact_id', $aiLog->id)
-                ->whereIn('status', [EmailLog::STATUS_RECEIVED, 'received', 'reply'])
-                ->latest('id')
-                ->first();
-
-            if (!$messageLog) {
-                Log::warning("processAiReply: No incoming reply email found for contact ID: {$aiLog->contact_id}. Need a 'RECEIVED' mail to link thread.", ['contact_id' => $aiLog->contact_id]);
-                return;
-            }
-
-            Log::info("processAiReply: Found incoming email to thread against.", ['email_id' => $messageLog->id, 'thread_id' => $messageLog->thread_id]);
-
-            // 3. Get ALL active (opened) enrollments for this contact
-            $EmailSequencesScheduledstep=EmailSequencesScheduledse
-            $enrollments = EmailSequencesScheduled::where('module_id', $aiLog->contact_id)
-                // ->whereIn('status', ['opened', 'active'])
-                ->get();
-
-            Log::info("processAiReply: Found " . $enrollments->count() . " active enrollments for contact.", ['contact_id' => $aiLog->contact_id]);
-
-            if ($enrollments->isEmpty()) {
-                // Fallback: try any enrollment regardless of status
-                $enrollments = EmailSequencesScheduled::where('module_id', $aiLog->contact_id)
-                    ->latest('id')
-                    ->take(1)
-                    ->get();
-                Log::info("processAiReply: No active enrollments, checking latest fallback.", ['found' => $enrollments->count()]);
-            }
-
-            if ($enrollments->isEmpty()) {
-                Log::warning("processAiReply: No enrollments found for contact ID: {$aiLog->contact_id}");
-                return;
-            }
-
-            foreach ($enrollments as $enrollment) {
-                $sequence = $enrollment->sequence;
-
-                // 4. Stop on Response safety check
-                if ($sequence && $sequence->stop_on_response && $enrollment->status !== 'closed') {
-                    $enrollment->update(['status' => 'closed']);
-                    Log::info("Sequence '{$sequence->name}' stopped for contact {$aiLog->contact_id}.");
-                }
-
-                // 5. Find the last SENT step for this enrollment
-                $lastSentScheduledStep = EmailSequencesScheduledStep::where('scheduled_id', $enrollment->id)
-                    ->where('email_sent', 1)
-                    ->latest('id')
-                    ->first();
-
-                if ($lastSentScheduledStep) {
-                    $parentStepId = $lastSentScheduledStep->sequences_steps_id;
-                    Log::info("processAiReply: Checking branches for enrollment {$enrollment->id}. Parent Step ID: {$parentStepId}");
-
-                    // 6. Find child branch steps of the last sent step
-                    $childSteps = EmailSequencesStep::where('EmailSequencesStep_id', $parentStepId)
-                        ->where('record_status', 1)
-                        ->whereNotNull('reply')
-                        ->get();
-
-                    if ($childSteps->isEmpty()) {
-                        Log::info("processAiReply: No branch child steps found for parent step ID: {$parentStepId}.");
-                        continue;
-                    }
-
-                    // 7. Match sentiment and send immediately
-                    foreach ($childSteps as $stepConfig) {
-                        $replyFinder = $stepConfig->reply;
-                        $isMatch     = false;
-
-                        // Simple flat array match: ["positive"] or ["negative"]
-                        if (is_array($replyFinder) && in_array($aiClassification, $replyFinder)) {
-                            $isMatch = true;
-                        }
-
-                        // Structured match: {"type": ["sentiment"], "value": ["positive", "negative"]}
-                        if (
-                            is_array($replyFinder)
-                            && !empty($replyFinder['type'])
-                            && !empty($replyFinder['value'])
-                            && in_array('sentiment', (array)$replyFinder['type'])
-                            && in_array($aiClassification, (array)$replyFinder['value'])
-                        ) {
-                            $isMatch = true;
-                        }
-
-                        if ($isMatch) {
-                            Log::info("Branch match! Sending step ID: {$stepConfig->id} ({$aiClassification}) for enrollment: {$enrollment->id}");
-                            // Send immediately as a reply in the same thread
-                            $this->scheduleSpecificStep($stepConfig, $enrollment, $aiClassification, $messageLog);
-                        } else {
-                            Log::info("No match for branch step {$stepConfig->id}. Expected classification: " . (is_array($replyFinder) ? json_encode($replyFinder) : $replyFinder));
+        $messageLog = EmailLog::where('id', $id)
+            // ->whereIn('status', [EmailLog::STATUS_RECEIVED, 'received', 'reply'])
+            ->latest('id')
+            ->first();
+        $enrollments = EmailSequencesScheduledStep::where('email_log_id', $messageLog->id)
+            // ->whereIn('status', ['opened', 'active'])
+            ->first();
+        $step = EmailSequencesStep::where('EmailSequencesStep_id', $enrollments->sequences_steps_id)
+            ->first();
+        $sequence = EmailSequence::where('id', $step->sequences_id)
+            ->first();
+        if ($sequence->model == 'email campaign') {
+            if ($step->reply) {
+                $reply = json_decode($step->reply, true);
+                if ($reply['type'] == 'Contains Keyword') {
+                    $keywords = $reply['value'];
+                    foreach ($keywords as $keyword) {
+                        if (strpos($messageLog->content, $keyword) !== false) {
                         }
                     }
-                } else {
-                    Log::info("processAiReply: No sent steps found for enrollment ID: {$enrollment->id}. Cannot branch without a parent thread.");
                 }
             }
-        } catch (\Exception $e) {
-            Log::error("Error in processAiReply: " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
         }
     }
 
