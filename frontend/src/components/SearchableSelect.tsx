@@ -71,9 +71,18 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
   return (
     <Popover open={open} onOpenChange={setOpen} >
       <PopoverTrigger asChild>
-        <Button variant="outline" className="justify-start w-full bg-white sm:min-w-[375px]">
-          {selectedTags.length > 0 ? selectedTags.map((tag: any) => tag.name).join(", ") : t("contact.create_or_search_tags")}
-          <ChevronDown className='ml-auto size-4 opacity-100 text-black' />
+        <Button variant="outline" className="justify-between w-full bg-white sm:min-w-[calc(100%-100px)] px-3 overflow-hidden">
+          <span className="truncate flex-1 text-left">
+            {selectedTags.length > 0
+              ? selectedTags.map((tag: any) => tag.name).join(", ")
+              : t("contact.create_or_search_tags")}
+          </span>
+          {selectedTags.length > 0 && (
+            <span className="shrink-0 text-xs text-muted-foreground ml-1 hidden">
+              ({selectedTags.length})
+            </span>
+          )}
+          <ChevronDown className='ml-2 size-4 opacity-100 text-black shrink-0' />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="p-0 min-w-[375px] w-auto" onWheel={(e) => e.stopPropagation()}>

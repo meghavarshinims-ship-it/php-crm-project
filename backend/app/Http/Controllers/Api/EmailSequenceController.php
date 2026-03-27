@@ -13,6 +13,7 @@ use App\Services\EmailSequenceService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Helpers\DynamicTranslator;
 use App\Models\Tenant\WhatsAppTemplate;
+use App\Models\Tenant\Contact;
 use App\Enums\SequenceTemplateTags as Tags;
 
 
@@ -367,7 +368,80 @@ class EmailSequenceController extends Controller
     public function whatapp($template_id)
     {
         return $this->emailSequenceService->jsonResponse([
-            'data' => $this->emailSequenceService->whatappmessagesent(18064994, $template_id),
+            'data' => $this->emailSequenceService->whatappmessagesent(18064994, $template_id, null, null),
         ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
+    }
+
+    public function checkcontactsequence(Request $request)
+    {
+        if (!$request->has('Contact_id') || !$request->has('sent_type')) {
+            return $this->emailSequenceService->jsonResponse(
+                ['data' => ['select' => [], 'rejec' => []]],
+                'Contact_id and sent_type are required payload fields.',
+                'Validation failed: payload both is required.'
+            );
+        }
+
+        $contactIds = $request->input('Contact_id', []);
+        $sentType = $request->input('sent_type');
+
+        if (empty($contactIds)) {
+            return $this->emailSequenceService->jsonResponse(
+                ['data' => ['select' => [], 'rejec' => []]],
+                'No contacts provided in Contact_id.',
+                'Contact identification required.'
+            );
+        }
+
+        $contacts = Contact::whereIn('id', $contactIds)->get();
+        $selected = [];
+        $rejected = [];
+
+        foreach ($contacts as $contact) {
+            $isValid = false;
+            $reason = '';
+
+            if ($sentType === 'Send Email') {
+                if (!empty($contact->email)) {
+                    $isValid = true;
+                } else {
+                    $reason = 'Missing email address';
+                }
+            } elseif (in_array($sentType, ['Send SMS', 'Send Whatsapp'])) {
+                if (!empty($contact->phone_no)) {
+                    $isValid = true;
+                } else {
+                    $reason = 'Missing phone number';
+                }
+            } else {
+                $isValid = true;
+            }
+
+            if ($isValid) {
+                $selected[] = $contact->id;
+            } else {
+                $rejected[] = [
+                    'id' => $contact->id,
+                    'name' => trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? '')),
+                    'reason' => $reason
+                ];
+            }
+        }
+
+        // Add non-existent IDs to rejected
+        $existingIds = $contacts->pluck('id')->toArray();
+        $missingIds = array_diff($contactIds, $existingIds);
+
+        return $this->emailSequenceService->jsonResponse(
+            [
+                'data' => [
+                    'select' => $selected,
+                    'rejecd' => $rejected,
+                    'missing' => $missingIds
+                ]
+            ],
+            'Contact validation completed.',
+            'No contacts found to validate.'
+        );
     }
 }
