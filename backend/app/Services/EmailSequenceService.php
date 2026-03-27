@@ -1082,6 +1082,9 @@ class EmailSequenceService
                     'whatsapp_template_id' => $step->whatsapp_template_id,
                     'sent_limit' => $step->sent_limit,
                     'content' => $step->content,
+                    'reply' => $step->reply,
+                    'EmailSequencesStep_id' => $step->EmailSequencesStep_id,
+                    'content_setting' => $step->content_setting,
                     'tags' => TagResource::collection($step->tags),
                 ];
             })
