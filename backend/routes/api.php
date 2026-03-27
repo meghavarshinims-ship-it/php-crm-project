@@ -634,6 +634,7 @@ Route::prefix('v1')->group(function () {
         // Route::delete('contact-tasks/{task}', [\App\Http\Controllers\Api\ContactController::class, 'deleteTask']);
         // Route::post('contact-tasks/{task}/complete', [\App\Http\Controllers\Api\ContactController::class, 'markTaskCompleted']);
         // Route::post('contacts/{contact}/send-sms', [\App\Http\Controllers\Api\ContactController::class, 'sendSms']);
+        Route::get('/contacts-by-pipeline-stage', [\App\Http\Controllers\Api\ContactsController::class, 'getByPipelineStage']);
 
         // Common Routes
         //----------------------------------
@@ -941,6 +942,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/contacts-upload-file', [ContactUploadController::class, 'store']);
         // Route::get('/contacts-upload-mapping/{upload_id}', [ContactUploadController::class, 'getMappingArray']);
         Route::post('/contacts-upload-mapping-save/{upload_id}', [ContactUploadController::class, 'savemapping']);
+        Route::post('/contacts-upload-check-existence/{upload_id}', [ContactUploadController::class, 'checkExistence']);
         Route::get('/contact-uploads/{upload_id}/logs', [ContactUploadController::class, 'getUploadLogs']);
         Route::get('/contact-download-logs/{upload_id}', [ContactUploadController::class, 'downloadCsv']);
 
