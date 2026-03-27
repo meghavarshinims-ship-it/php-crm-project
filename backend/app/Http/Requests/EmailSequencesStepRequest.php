@@ -93,6 +93,8 @@ class EmailSequencesStepRequest extends FormRequest
             'sent_limit' => 'nullable|integer|min:0',
             'content' => 'nullable|string',
             'reply' => 'nullable|array',
+            'reply.type' => 'nullable|array', // Changed to array per request
+            'reply.value' => 'nullable|array',
             'EmailSequencesStep_id' => ['nullable', Rule::exists(EmailSequencesStep::class, 'id')],
         ];
 
