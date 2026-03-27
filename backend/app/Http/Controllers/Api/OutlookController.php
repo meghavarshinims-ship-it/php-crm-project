@@ -423,9 +423,13 @@ class OutlookController extends Controller
                 ]
             );
 
-            // ⚡ TRIGGER SEQUENCE REPLY LOGIC (Stop on Response)
+            // ⚡ TRIGGER SEQUENCE REPLY LOGIC (Keyword-based auto-reply)
             try {
-                app(\App\Services\EmailSequenceService::class)->processAiReply($emailLog);
+                Log::info("Outlook webhook: triggering processAiReply", [
+                    'parentId'   => $parent?->id,    // SENT email - used to find scheduled step
+                    'incomingId' => $emailLog->id,   // RECEIVED email - used for body/keyword matching
+                ]);
+                app(\App\Services\EmailSequenceService::class)->processAiReply($parent?->id, $emailLog->id);
             } catch (\Exception $e) {
                 Log::error("Sequence trigger failed in Outlook webhook: " . $e->getMessage());
             }

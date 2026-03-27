@@ -872,9 +872,13 @@ class GmailWebhookController extends Controller
                 'connected_email' => $replyData['connected_email']
             ]);
 
-            // ⚡ TRIGGER SEQUENCE REPLY LOGIC (Stop on Response)
+            // ⚡ TRIGGER SEQUENCE REPLY LOGIC (Keyword-based auto-reply)
             try {
-                app(\App\Services\EmailSequenceService::class)->processAiReply($emailLog);
+                Log::info("Gmail webhook: triggering processAiReply", [
+                    'parentId'   => $originalEmail?->id,  // SENT email - used to find scheduled step
+                    'incomingId' => $emailLog->id,         // RECEIVED email - used for body/keyword matching
+                ]);
+                app(\App\Services\EmailSequenceService::class)->processAiReply($originalEmail?->id, $emailLog->id);
             } catch (\Exception $e) {
                 Log::error("Sequence trigger failed in Gmail webhook: " . $e->getMessage());
             }

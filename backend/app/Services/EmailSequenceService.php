@@ -1776,37 +1776,102 @@ class EmailSequenceService
             Tags::OPPORTUNITY_PIPELINE->value      => $employee->Opportunity_pipleline ?? '',
         ];
     }
-    /**
-     * Handles sequence branching and "Stop on Response" logic after AI analysis.
-     * Gets all active enrollments for the contact, finds the last sent step,
-     * matches the AI sentiment (positive/negative), and sends the reply immediately.
-     *
-     * @param \App\Models\Tenant\AiLog $aiLog
-     */
-    public function processAiReply($id)
+
+    public function processAiReply($parentId, $incomingId = null)
     {
-        $messageLog = EmailLog::where('id', $id)
-            // ->whereIn('status', [EmailLog::STATUS_RECEIVED, 'received', 'reply'])
-            ->latest('id')
-            ->first();
-        $enrollments = EmailSequencesScheduledStep::where('email_log_id', $messageLog->id)
-            // ->whereIn('status', ['opened', 'active'])
-            ->first();
-        $step = EmailSequencesStep::where('EmailSequencesStep_id', $enrollments->sequences_steps_id)
-            ->first();
-        $sequence = EmailSequence::where('id', $step->sequences_id)
-            ->first();
-        if ($sequence->model == 'email campaign') {
-            if ($step->reply) {
-                $reply = json_decode($step->reply, true);
-                if ($reply['type'] == 'Contains Keyword') {
-                    $keywords = $reply['value'];
-                    foreach ($keywords as $keyword) {
-                        if (strpos($messageLog->content, $keyword) !== false) {
+        try {
+            Log::info("processAiReply: Starting. Parent (sent) ID: {$parentId}, Incoming (received) ID: {$incomingId}");
+
+            // 1. Find the INCOMING reply email (for body/thread context)
+            $incomingLog = $incomingId ? EmailLog::find($incomingId) : null;
+            Log::info("processAiReply: Incoming email log ID: " . ($incomingLog?->id ?? 'none'));
+
+            // 2. Find the scheduled step that sent the parent email
+            //    email_log_id stores the ID of the SENT email (parent)
+            $scheduledStep = EmailSequencesScheduledStep::where('email_log_id', $parentId)->first();
+            if (!$scheduledStep) {
+                Log::warning("processAiReply: No scheduled step found with email_log_id: {$parentId}");
+                return null;
+            }
+            Log::info("processAiReply: Found scheduled step ID: {$scheduledStep->id}");
+
+            // 3. Find the child branch steps of the last sent step
+            $childSteps = EmailSequencesStep::where('EmailSequencesStep_id', $scheduledStep->sequences_steps_id)
+                ->where('record_status', 1)
+                ->whereNotNull('reply')
+                ->get();
+
+            if ($childSteps->isEmpty()) {
+                Log::info("processAiReply: No child branch steps found for parent step ID: {$scheduledStep->sequences_steps_id}");
+                return null;
+            }
+
+            // 4. Get the enrollment
+            $enrollment = EmailSequencesScheduled::find($scheduledStep->scheduled_id);
+            if (!$enrollment) {
+                Log::warning("processAiReply: Enrollment not found for scheduled_id: {$scheduledStep->scheduled_id}");
+                return null;
+            }
+
+            // 5. Prepare the body for matching (from the INCOMING/received reply email)
+            $body      = $incomingLog?->body ?? '';
+            $bodyLower = strtolower(strip_tags($body));
+            $bodyExact    = trim($bodyLower);
+
+            // 6. Loop through all branch steps and check for a match
+            foreach ($childSteps as $childStep) {
+                $reply   = is_array($childStep->reply) ? $childStep->reply : json_decode($childStep->reply, true);
+                $type    = $reply['type']  ?? '';
+                $values  = (array)($reply['value'] ?? []);
+                $isMatch = false;
+
+                Log::info("processAiReply: Checking branch step ID: {$childStep->id}, type: {$type}, values: " . json_encode($values));
+
+                if ($type === 'Contains Keyword') {
+                    // Match if keyword exists anywhere in the body
+                    foreach ($values as $keyword) {
+                        if (str_contains($bodyLower, strtolower(trim($keyword)))) {
+                            Log::info("processAiReply: [Contains Keyword] Match found: '{$keyword}'");
+                            $isMatch = true;
+                            break;
+                        }
+                    }
+                } elseif ($type === 'Exact Match') {
+                    // Match if the entire body exactly equals the keyword
+                    foreach ($values as $keyword) {
+                        if ($bodyExact === strtolower(trim($keyword))) {
+                            Log::info("processAiReply: [Exact Match] Match found: '{$keyword}'");
+                            $isMatch = true;
+                            break;
+                        }
+                    }
+                } elseif ($type === 'Regex Pattern') {
+                    // Match if the body matches a regular expression
+                    foreach ($values as $pattern) {
+                        if (@preg_match($pattern, $body)) {
+                            Log::info("processAiReply: [Regex Pattern] Match found with pattern: '{$pattern}'");
+                            $isMatch = true;
+                            break;
                         }
                     }
                 }
+
+                // 7. If matched, send the auto-reply immediately
+                if ($isMatch) {
+                    Log::info("processAiReply: Auto-reply triggered! Sending step ID: {$childStep->id} for enrollment: {$enrollment->id}");
+                    // Use incoming email as thread context; fall back to finding parent email
+                    $threadContext = $incomingLog ?? EmailLog::find($parentId);
+                    $this->scheduleSpecificStep($childStep, $enrollment, $type, $threadContext);
+                    return "Auto-reply sent for step: {$childStep->id}";
+                }
             }
+
+            Log::info("processAiReply: No branch match found. Parent ID: {$parentId}, Incoming ID: {$incomingId}");
+            return null;
+
+        } catch (\Exception $e) {
+            Log::error("processAiReply: Failed - " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return null;
         }
     }
 
