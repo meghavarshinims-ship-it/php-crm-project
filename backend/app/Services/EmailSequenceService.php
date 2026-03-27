@@ -1856,11 +1856,20 @@ class EmailSequenceService
                     }
                 }
 
-                // 7. If matched, send the auto-reply immediately
+                // 7. If matched, send the auto-reply immediately in the SAME thread
                 if ($isMatch) {
                     Log::info("processAiReply: Auto-reply triggered! Sending step ID: {$childStep->id} for enrollment: {$enrollment->id}");
-                    // Use incoming email as thread context; fall back to finding parent email
+
+                    // Thread context: use the INCOMING (received) email so our reply
+                    // goes back to the contact in the same conversation thread
                     $threadContext = $incomingLog ?? EmailLog::find($parentId);
+
+                    Log::info("processAiReply: Thread context", [
+                        'thread_id'    => $threadContext?->thread_id,
+                        'in_reply_to'  => $threadContext?->message_id,
+                        'reply_to_email' => $threadContext?->from_email,
+                    ]);
+
                     $this->scheduleSpecificStep($childStep, $enrollment, $type, $threadContext);
                     return "Auto-reply sent for step: {$childStep->id}";
                 }

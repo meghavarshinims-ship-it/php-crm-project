@@ -82,7 +82,11 @@ class EmailLogResource extends JsonResource
             "contact" => new EmailLogContactResource(
                 $this->contact
             ),
-            'replies' => EmailLogResource::collection($this->replies),
+            // Only load replies at the top level to prevent circular reference / stack overflow
+            'replies' => $this->parent_id === null
+                ? EmailLogResource::collection($this->replies)
+                : [],
+
             'connected_email' => $this->connected_email,
             'provider'       => $provider
         ];
