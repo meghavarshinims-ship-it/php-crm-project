@@ -1389,122 +1389,122 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 <PhoneCountrySyncProvider initialIsoCode="" initialDialCode="">
                     <Form {...form}>
                         <div className="space-y-4">
-                        {/* Render Dynamic Fields Grouped by Folders */}
-                        {Object.entries(
-                            customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
-                                const folderId = field.custom_folder_id || 'no-folder';
-                                if (!acc[folderId]) acc[folderId] = {
-                                    folder: field.custom_folder || field.folder,
-                                    fields: []
-                                };
-                                acc[folderId].fields.push(field);
-                                return acc;
-                            }, {} as Record<string, { folder: any, fields: CustomField[] }>)
-                        ).map(([folderId, { folder, fields }]) => {
-                            const industryType = permission === 'homeBuilder' ? 'homeBuilder' : 'default';
-                            const folderIndustryTypes = folder?.fields?.industry_type || [];
+                            {/* Render Dynamic Fields Grouped by Folders */}
+                            {Object.entries(
+                                customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
+                                    const folderId = field.custom_folder_id || 'no-folder';
+                                    if (!acc[folderId]) acc[folderId] = {
+                                        folder: field.custom_folder || field.folder,
+                                        fields: []
+                                    };
+                                    acc[folderId].fields.push(field);
+                                    return acc;
+                                }, {} as Record<string, { folder: any, fields: CustomField[] }>)
+                            ).map(([folderId, { folder, fields }]) => {
+                                const industryType = permission === 'homeBuilder' ? 'homeBuilder' : 'default';
+                                const folderIndustryTypes = folder?.fields?.industry_type || [];
 
-                            // Filter folder based on industry type
-                            if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
-                                return null;
-                            }
+                                // Filter folder based on industry type
+                                if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
+                                    return null;
+                                }
 
-                            // Filter fields based on industry type
-                            const filteredFields = fields.filter(field => {
-                                const fieldIndustryTypes = field.fields?.industry_type || [];
-                                if (fieldIndustryTypes.length === 0) return true;
-                                return fieldIndustryTypes.includes(permission);
-                            });
+                                // Filter fields based on industry type
+                                const filteredFields = fields.filter(field => {
+                                    const fieldIndustryTypes = field.fields?.industry_type || [];
+                                    if (fieldIndustryTypes.length === 0) return true;
+                                    return fieldIndustryTypes.includes(permission);
+                                });
 
-                            if (filteredFields.length === 0) return null;
+                                if (filteredFields.length === 0) return null;
 
-                            // Get folder label
-                            const folderLabel = folder?.fields?.labels?.[industryType] ||
-                                folder?.fields?.label ||
-                                folder?.key ||
-                                t("custom_fields.title");
+                                // Get folder label
+                                const folderLabel = folder?.fields?.labels?.[industryType] ||
+                                    folder?.fields?.label ||
+                                    folder?.key ||
+                                    t("custom_fields.title");
 
-                            const dndKeys = ['dnd_call', 'dnd_mail', 'dnd_sms', 'dnd_whatsapp'];
-                            const dndFieldsInFolder = filteredFields.filter(f => dndKeys.includes(f.key));
-                            const nonDNDFieldsInFolder = filteredFields.filter(f => !dndKeys.includes(f.key) && f.key !== 'dnd_all');
+                                const dndKeys = ['dnd_call', 'dnd_mail', 'dnd_sms', 'dnd_whatsapp'];
+                                const dndFieldsInFolder = filteredFields.filter(f => dndKeys.includes(f.key));
+                                const nonDNDFieldsInFolder = filteredFields.filter(f => !dndKeys.includes(f.key) && f.key !== 'dnd_all');
 
-                            return (
-                                <CollapsibleSection
-                                    key={folderId}
-                                    title={folderLabel}
-                                    sectionId={folderId}
-                                    activeSection={activeSection}
-                                    isCollapsed={true}
-                                    onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
-                                >
-                                    <div className="space-y-4">
-                                        {/* Regular fields rendering */}
-                                        {nonDNDFieldsInFolder.length > 0 && (
-                                            <div className="space-y-4">
-                                                {nonDNDFieldsInFolder
-                                                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                                                    .map((field) => renderDynamicField(field))
-                                                }
-                                            </div>
-                                        )}
+                                return (
+                                    <CollapsibleSection
+                                        key={folderId}
+                                        title={folderLabel}
+                                        sectionId={folderId}
+                                        activeSection={activeSection}
+                                        isCollapsed={true}
+                                        onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
+                                    >
+                                        <div className="space-y-4">
+                                            {/* Regular fields rendering */}
+                                            {nonDNDFieldsInFolder.length > 0 && (
+                                                <div className="space-y-4">
+                                                    {nonDNDFieldsInFolder
+                                                        // .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                                        .map((field) => renderDynamicField(field))
+                                                    }
+                                                </div>
+                                            )}
 
-                                        {/* Special handling for DND fields within this folder */}
-                                        {dndFieldsInFolder.length > 0 && (
-                                            <div className="space-y-2 mt-4 pt-4 border-t">
-                                                {/* DND All Checkbox */}
-                                                <CheckboxRow
-                                                    label={t("contact.details.dnd_all")}
-                                                    checked={allSelected}
-                                                    indeterminate={someSelected}
-                                                    onChange={toggleAll}
-                                                />
+                                            {/* Special handling for DND fields within this folder */}
+                                            {dndFieldsInFolder.length > 0 && (
+                                                <div className="space-y-2 mt-4 pt-4 border-t">
+                                                    {/* DND All Checkbox */}
+                                                    <CheckboxRow
+                                                        label={t("contact.details.dnd_all")}
+                                                        checked={allSelected}
+                                                        indeterminate={someSelected}
+                                                        onChange={toggleAll}
+                                                    />
 
-                                                <hr className="my-4" />
+                                                    <hr className="my-4" />
 
-                                                {/* Map only the DND fields that exist in this folder */}
-                                                {dndFieldsInFolder
-                                                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                                                    .map(field => {
-                                                        const name = `custom_fields.${field.key}`;
-                                                        const label = field.fields?.label || field.key;
-                                                        return (
-                                                            <Controller
-                                                                key={field.id}
-                                                                control={form.control}
-                                                                name={name as any}
-                                                                render={({ field: controllerField }) => (
-                                                                    <CheckboxRow
-                                                                        label={label}
-                                                                        checked={controllerField.value === 1}
-                                                                        onChange={() => controllerField.onChange(controllerField.value === 1 ? 0 : 1)}
-                                                                    />
-                                                                )}
-                                                            />
-                                                        );
-                                                    })
-                                                }
-                                            </div>
-                                        )}
-                                    </div>
-                                </CollapsibleSection>
-                            );
-                        })}
-                    </div>
+                                                    {/* Map only the DND fields that exist in this folder */}
+                                                    {dndFieldsInFolder
+                                                        // .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                                        .map(field => {
+                                                            const name = `custom_fields.${field.key}`;
+                                                            const label = field.fields?.label || field.key;
+                                                            return (
+                                                                <Controller
+                                                                    key={field.id}
+                                                                    control={form.control}
+                                                                    name={name as any}
+                                                                    render={({ field: controllerField }) => (
+                                                                        <CheckboxRow
+                                                                            label={label}
+                                                                            checked={controllerField.value === 1}
+                                                                            onChange={() => controllerField.onChange(controllerField.value === 1 ? 0 : 1)}
+                                                                        />
+                                                                    )}
+                                                                />
+                                                            );
+                                                        })
+                                                    }
+                                                </div>
+                                            )}
+                                        </div>
+                                    </CollapsibleSection>
+                                );
+                            })}
+                        </div>
 
-                    {/* Submit Button */}
-                    <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
-                        <Button
-                            onClick={form.handleSubmit(onSubmit)}
-                            className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
-                            disabled={updateContactMutation.isPending}
-                        >
-                            {updateContactMutation.isPending ? (
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            ) : (
-                                ` ${permission === 'homeBuilder' ? t("contact.details.realtor_update_but") + ' ' + t("contact.details.realtor_buyer_details") : t("contact.details.realtor_update_but") + ' ' + t("contact.details.realtor_contact_details")}`
-                            )}
-                        </Button>
-                    </div>
+                        {/* Submit Button */}
+                        <div className="pt-4 pb-2 lg:sticky lg:bottom-0 lg:z-10 bg-white">
+                            <Button
+                                onClick={form.handleSubmit(onSubmit)}
+                                className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
+                                disabled={updateContactMutation.isPending}
+                            >
+                                {updateContactMutation.isPending ? (
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                ) : (
+                                    ` ${permission === 'homeBuilder' ? t("contact.details.realtor_update_but") + ' ' + t("contact.details.realtor_buyer_details") : t("contact.details.realtor_update_but") + ' ' + t("contact.details.realtor_contact_details")}`
+                                )}
+                            </Button>
+                        </div>
                     </Form>
                 </PhoneCountrySyncProvider>
             </div>

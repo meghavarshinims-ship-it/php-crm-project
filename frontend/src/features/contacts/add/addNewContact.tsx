@@ -1117,7 +1117,7 @@ function AddContact(): React.ReactElement {
                                     </div>
                                   )}
                                   {nonDNDFieldsInFolder
-                                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                    // .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
                                     .map((field) => renderDynamicField(field))}
                                 </div>
                               )}
@@ -1137,7 +1137,7 @@ function AddContact(): React.ReactElement {
 
                                   {/* Map only the DND fields that exist in this folder */}
                                   {dndFieldsInFolder
-                                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                    // .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
                                     .map(field => {
                                       const name = `custom_fields.${field.key}`;
                                       const label = field.fields?.label || field.key;
