@@ -8,22 +8,32 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // 1. Update Configuration Table (email_sequences_steps)
         Schema::table('email_sequences_steps', function (Blueprint $table) {
+            if (!Schema::hasColumn('email_sequences_steps', 'reply')) {
+                $table->json('reply')->nullable()->after('content');
+            }
 
-            // Add columns
-            $table->json('reply')->nullable()->after('content');
+            if (!Schema::hasColumn('email_sequences_steps', 'EmailSequencesStep_id')) {
+                $table->unsignedBigInteger('EmailSequencesStep_id')
+                    ->nullable()
+                    ->after('reply');
 
-            $table->unsignedBigInteger('email_sequences_step_id')
-                ->nullable()
-                ->after('reply');
+                // Self-referencing foreign key
+                $table->foreign('EmailSequencesStep_id', 'fk_ess_parent_step')
+                    ->references('id')
+                    ->on('email_sequences_steps')
+                    ->nullOnDelete();
+            }
+        });
 
-            // Self-referencing foreign key
-            $table->foreign('email_sequences_step_id', 'fk_ess_parent_step')
-                ->references('id')
-                ->on('email_sequences_steps')
-                ->nullOnDelete();
+        // 2. Update Execution Table (email_scheduled_steps)
+        Schema::table('email_scheduled_steps', function (Blueprint $table) {
+            if (!Schema::hasColumn('email_scheduled_steps', 'type')) {
+                $table->string('type', 50)->nullable()->after('sequences_steps_id');
+            }
 
-            // Indexes
+            // Indexes for better performance
             $table->index('scheduled_id');
             $table->index('sequences_steps_id');
             $table->index('email_sent');
@@ -41,22 +51,22 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('email_sequences_steps', function (Blueprint $table) {
-
-            // Drop foreign key first
-            $table->dropForeign('fk_ess_parent_step');
-
-            // Drop indexes
-            $table->dropIndex('idx_ess_cron_fetch');
+        // 1. Rollback Execution Table (email_scheduled_steps)
+        Schema::table('email_scheduled_steps', function (Blueprint $table) {
+            $table->dropIndex(['idx_ess_cron_fetch']);
             $table->dropIndex(['scheduled_id']);
             $table->dropIndex(['sequences_steps_id']);
             $table->dropIndex(['email_sent']);
             $table->dropIndex(['execution_datetime']);
             $table->dropIndex(['type']);
             $table->dropIndex(['record_status']);
+            $table->dropColumn('type');
+        });
 
-            // Drop columns
-            $table->dropColumn(['reply', 'email_sequences_step_id']);
+        // 2. Rollback Configuration Table (email_sequences_steps)
+        Schema::table('email_sequences_steps', function (Blueprint $table) {
+            $table->dropForeign('fk_ess_parent_step');
+            $table->dropColumn(['reply', 'EmailSequencesStep_id']);
         });
     }
 };

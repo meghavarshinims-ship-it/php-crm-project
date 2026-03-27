@@ -82,8 +82,11 @@ class EmailSequenceService
             foreach ($sequences as $seq) {
                 // Get all steps with content_setting for this sequence
                 $sequence_steps = EmailSequencesStep::where('record_status', 1)
-                    ->where('EmailSequencesStep_id', 0)
-                    ->where('reply', NULL)
+                    ->where(function($q) {
+                        $q->whereNull('EmailSequencesStep_id')
+                          ->orWhere('EmailSequencesStep_id', 0);
+                    })
+                    ->whereNull('reply')
                     ->where('sequences_id', $seq->id)
                     ->whereNotNull('content_setting')
                     ->get();
@@ -169,8 +172,11 @@ class EmailSequenceService
     {
         $sequence_steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
-            ->where('EmailSequencesStep_id', 0)
-            ->where('reply', NULL)
+            ->where(function($q) {
+                $q->whereNull('EmailSequencesStep_id')
+                  ->orWhere('EmailSequencesStep_id', 0);
+            })
+            ->whereNull('reply')
             ->with([
                 'tags'
             ])
