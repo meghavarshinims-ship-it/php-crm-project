@@ -560,10 +560,9 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     return "Contact created\nYou can now add appointments, tasks, or notes for this contact";
                 }
                 if ($audit->event === "updated") {
-                    if (array_key_exists("message", $newValues)) {
-                        if ($newValues["message"] == "Call connected") {
-                            return $newValues["message"];
-                        }
+                    // Prioritize custom message (e.g., from automation)
+                    if (array_key_exists("message", $newValues) && !empty($newValues['message'])) {
+                        return $newValues["message"];
                     }
 
                     $changes = $formatChanges($oldValues, $newValues);
@@ -580,19 +579,18 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     return "Contact " . $newName . " was created\nYou can now add appointments, tasks, or notes for this contact";
                 }
                 if ($audit->event === "updated") {
-                    $changes = $formatChanges($oldValues, $newValues);
-                    if (array_key_exists("message", $newValues)) {
-                        if ($newValues["message"] == "Call connected") {
-                            return $newValues["message"] . " for contact " . $contactName;
+                    // Prioritize custom message (e.g., from automation)
+                    if (array_key_exists("message", $newValues) && !empty($newValues['message'])) {
+                        $msg = $newValues["message"];
+                        // If it's a call/task message, append contact name for clarity
+                        if (in_array($msg, ['Call connected', 'Call disconnected', 'Call pending']) || 
+                            strpos($msg, 'Task') !== false || strpos($msg, 'Email') !== false) {
+                            return $msg . " for contact " . $contactName;
                         }
-                        // Check for task-related messages
-                        if (strpos($newValues["message"], 'Task Added') !== false) {
-                            return "Contact " . $contactName . " was updated: Task Added";
-                        }
-                        if (strpos($newValues["message"], 'Task updated') !== false) {
-                            return "Contact " . $contactName . " was updated: Task updated";
-                        }
+                        return $msg;
                     }
+
+                    $changes = $formatChanges($oldValues, $newValues);
                     return !empty($changes)
                         ? "Contact " . $contactName . " was updated\n" . implode(', ', $changes)
                         : "Contact " . $contactName . " was updated";

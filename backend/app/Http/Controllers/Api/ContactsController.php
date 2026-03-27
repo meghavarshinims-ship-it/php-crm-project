@@ -595,4 +595,22 @@ class ContactsController extends Controller
 
         return apiResponse(200, "Contacts for campaign retrieved successfully", $data);
     }
+        public function getByPipelineStage(Request $request)
+    {
+        $pipelineId = $request->query('pipeline_id');
+        $stageId = $request->query('stage_id');
+
+        if (!$pipelineId || !$stageId) {
+            return apiResponse(400, "Pipeline ID and Stage ID are required");
+        }
+
+        $contacts = Contact::whereHas('opportunities', function ($query) use ($pipelineId, $stageId) {
+            $query->where('pipline_id', $pipelineId)
+                ->where('opportunity_stage_id', $stageId);
+        })
+            ->where('contacts.record_status', 1)
+            ->get(['contacts.id', 'contacts.email', 'contacts.phone_no']);
+
+        return apiResponse(200, "Contacts retrieved successfully", $contacts);
+    }
 }

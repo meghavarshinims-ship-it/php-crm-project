@@ -39,8 +39,19 @@ class AuditsController extends Controller
                     ->orWhereRaw("JSON_LENGTH(new_values) > 0");
             })
             ->latest("id")
-            ->paginate($limit);
-        $audits = AuditResource::collection($auditLogs);        
+            ->get()
+            ->filter(function ($audit) {
+                return trim((string) getDashboardAuditTitle($audit)) !== '';
+            })
+            ->take($limit);
+
+        $audits = AuditResource::collection($auditLogs);
+
+        // Deduplicate audits that have the same title and time (to avoid UI redundancy)
+        $audits = collect($audits->toArray($request))->unique(function ($item) {
+            return ($item['title'] ?? '') . ($item['date_time'] ?? '') . ($item['time'] ?? '');
+        })->values();
+
         return apiResponse(200, "Activities retrieved successfully", $audits);
     }
 

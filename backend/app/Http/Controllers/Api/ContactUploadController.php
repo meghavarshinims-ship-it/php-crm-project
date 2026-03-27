@@ -178,9 +178,23 @@ public function store(Request $request)
     {
         $request->validate([
             'mapping' => 'required|array',
+            'check_existence' => 'boolean'
         ]);
 
         $upload = ContactUpload::findOrFail($upload_id);
+        
+
+        // Always check existence if requested (usually from Map CSV Headers "Next" click)
+        if ($request->get('check_existence', true)) {
+            $check = $this->runExistenceCheck($upload, $request->mapping);
+            if ($check && $check['already_exists']) {
+                return apiResponse(400, "Contacts already exist", [
+                    'duplicate_count' => $check['duplicate_count'],
+                    'duplicates' => $check['duplicates']
+                ]);
+            }
+        }
+
         $upload->mapping = $request->mapping;
         $upload->status = 'Queued';
         $upload->processing_status = 'queued';
@@ -192,6 +206,99 @@ public function store(Request $request)
             'file_name' => $upload->file_name,
             'mapping' => $upload->mapping
         ]);
+    }
+
+    /**
+     * Internal existence check logic
+     */
+    private function runExistenceCheck($upload, $mapping)
+    {
+        $filePath = storage_path('app/' . $upload->file_path);
+
+        if (!file_exists($filePath)) {
+            return null;
+        }
+
+        $emailHeader = null;
+        $phoneHeader = null;
+
+        foreach ($mapping as $csvHeader => $dbField) {
+            if ($dbField === 'email') $emailHeader = $csvHeader;
+            if ($dbField === 'phone_no') $phoneHeader = $csvHeader;
+        }
+
+        if (!$emailHeader && !$phoneHeader) {
+            return [
+                'total_rows' => 0,
+                'duplicate_count' => 0,
+                'duplicates' => [],
+                'already_exists' => false
+            ];
+        }
+
+        $emailsInFile = [];
+        $phonesInFile = [];
+        
+        $handle = fopen($filePath, 'r');
+        if (!$handle) return null;
+
+        $headers = fgetcsv($handle);
+        if (!$headers) {
+            fclose($handle);
+            return [
+                'total_rows' => 0,
+                'duplicate_count' => 0,
+                'duplicates' => [],
+                'already_exists' => false
+            ];
+        }
+        
+        $headers = array_map('trim', $this->sanitizeUtf8($headers));
+        
+        $emailIdx = $emailHeader !== null ? array_search(trim($emailHeader), $headers) : false;
+        $phoneIdx = $phoneHeader !== null ? array_search(trim($phoneHeader), $headers) : false;
+
+        $totalRows = 0;
+        while (($row = fgetcsv($handle)) !== false) {
+            $totalRows++;
+            
+            if ($emailIdx !== false && !empty($row[$emailIdx])) {
+                $email = trim($this->sanitizeUtf8($row[$emailIdx]));
+                if ($email) $emailsInFile[] = $email;
+            }
+            
+            if ($phoneIdx !== false && !empty($row[$phoneIdx])) {
+                $phoneRaw = $this->sanitizeUtf8($row[$phoneIdx]);
+                $phone = preg_replace('/[^0-9]/', '', $phoneRaw);
+                if ($phone) $phonesInFile[] = $phone;
+            }
+        }
+        fclose($handle);
+
+        $foundEmails = [];
+        if (!empty($emailsInFile)) {
+            $foundEmails = \App\Models\Tenant\Contact::whereIn('email', array_unique($emailsInFile))
+                ->pluck('email')
+                ->toArray();
+        }
+
+        $foundPhones = [];
+        if (!empty($phonesInFile)) {
+            $foundPhones = \App\Models\Tenant\Contact::whereIn('phone_no', array_unique($phonesInFile))
+                ->pluck('phone_no')
+                ->toArray();
+        }
+
+        $allDuplicates = array_values(array_unique(array_merge($foundEmails, $foundPhones)));
+
+        return [
+            'total_rows' => $totalRows,
+            'duplicate_count' => count($allDuplicates),
+            'duplicates' => $allDuplicates,
+            'found_emails' => $foundEmails,
+            'found_phones' => $foundPhones,
+            'already_exists' => count($allDuplicates) > 0
+        ];
     }
 
 public function getUserUploads(Request $request)
