@@ -1877,7 +1877,6 @@ class EmailSequenceService
 
             Log::info("processAiReply: No branch match found. Parent ID: {$parentId}, Incoming ID: {$incomingId}");
             return null;
-
         } catch (\Exception $e) {
             Log::error("processAiReply: Failed - " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
             return null;
@@ -2036,6 +2035,35 @@ class EmailSequenceService
             Log::info("scheduleSpecificStep: Preparing reply for " . $contact->email);
 
             $fromEmail = $stepConfig->from_email ?? $enrollment->sequence?->from_email ?? null;
+
+            // --- 2.5. FORCE use of parent's email for replies ---
+            // When replying to an incoming email, use the SAME email address that received the message.
+            // This ensures replies come from the correct inbox (Gmail/Outlook/custom SMTP).
+            if ($incomingReply) {
+                $parentEmail = EmailLog::find($incomingReply->parent_id);
+                if (!$parentEmail && !empty($incomingReply->in_reply_to)) {
+                    // Try to find parent by in_reply_to message_id
+                    $parentEmail = EmailLog::where('message_id', $incomingReply->in_reply_to)->first();
+                }
+                if (!$parentEmail && !empty($incomingReply->thread_id)) {
+                    // Fallback: find the sent email in the same thread
+                    $parentEmail = EmailLog::where('thread_id', $incomingReply->thread_id)
+                        ->where('id', '<', $incomingReply->id)
+                        ->where(function ($q) {
+                            $q->where('status', 'SENT')->orWhere('status', 'sent');
+                        })
+                        ->orderBy('id', 'desc')
+                        ->first();
+                }
+
+                if ($parentEmail && !empty($parentEmail->connected_email)) {
+                    Log::info("scheduleSpecificStep: Forcing from_email to parent's connected_email: {$parentEmail->connected_email}");
+                    $fromEmail = $parentEmail->connected_email;
+                } elseif ($parentEmail && !empty($parentEmail->from_email)) {
+                    Log::info("scheduleSpecificStep: Forcing from_email to parent's from_email: {$parentEmail->from_email}");
+                    $fromEmail = $parentEmail->from_email;
+                }
+            }
 
             // --- 3. Placeholder replacements ---
             $tenantDb      = \Illuminate\Support\Facades\DB::connection('tenant')->getDatabaseName();
