@@ -82,6 +82,8 @@ class EmailSequenceService
             foreach ($sequences as $seq) {
                 // Get all steps with content_setting for this sequence
                 $sequence_steps = EmailSequencesStep::where('record_status', 1)
+                    ->where('EmailSequencesStep_id', 0)
+                    ->where('reply', NULL)
                     ->where('sequences_id', $seq->id)
                     ->whereNotNull('content_setting')
                     ->get();
@@ -167,6 +169,8 @@ class EmailSequenceService
     {
         $sequence_steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
+            ->where('EmailSequencesStep_id', 0)
+            ->where('reply', NULL)
             ->with([
                 'tags'
             ])
@@ -257,11 +261,16 @@ class EmailSequenceService
                 }
             }
             $send_at->setTimezone('UTC');
+
+            // ✅ Set type: First step is 'direct', others are 'reply'
+            $type = ($stp->step_order == 1) ? 'direct' : 'reply';
+
             EmailSequencesScheduledStep::create([
                 'scheduled_id'       => $schedule_id,
                 'sequences_steps_id' => $stp->id,
                 'step_order'         => $stp->step_order ?? 1,
                 'execution_datetime' => $send_at->toDateTimeString(),
+                'type'               => $type,
                 'created_by'         => Auth::id() ?? null,
                 'created_ip'         => request()->ip(),
             ]);
@@ -1769,5 +1778,74 @@ class EmailSequenceService
             Tags::OPPORTUNITY_BUSINESS_NAME->value => $employee->business_name ?? '',
             Tags::OPPORTUNITY_PIPELINE->value      => $employee->Opportunity_pipleline ?? '',
         ];
+    }
+    /**
+     * Handles sequence branching and "Stop on Response" logic after AI analysis.
+     */
+    public function processAiReply($agentId, $contactId, $aiResponse)
+    {
+        $sentiment = $aiResponse['sentiment'] ?? 'neutral';
+
+        // 1. Find all active sequence enrollments for this contact
+        $activeEnrollments = EmailSequencesScheduled::where('module_id', $contactId)
+            ->where('status', 'opened')
+            ->get();
+
+        foreach ($activeEnrollments as $enrollment) {
+            $sequence = $enrollment->sequence;
+            if (!$sequence) continue;
+
+            // 2. "Stop on Response" logic
+            if ($sequence->stop_on_response) {
+                $enrollment->update(['status' => 'closed']);
+
+                // Update stats (using soft decrements/increments)
+                $sequence->decrement('active_enrolled');
+                $sequence->increment('emails_replied');
+
+                Log::info("Sequence '{$sequence->name}' stopped for Contact ID: {$contactId} due to incoming reply.");
+            }
+
+            // 3. Branching Logic based on the last SENT step in this enrollment
+            $lastSentStep = EmailSequencesScheduledStep::where('scheduled_id', $enrollment->id)
+                ->where('email_sent', 1)
+                ->orderBy('execution_datetime', 'desc')
+                ->first();
+
+            if ($lastSentStep) {
+                $stepConfig = $lastSentStep->sequenceStep;
+                if ($stepConfig) {
+                    $replyConfig = $stepConfig->reply; // JSON field
+                    $targetSequenceId = null;
+                    $targetStepId = null;
+
+                    // Check for specific branches in the JSON config
+                    if ($sentiment === 'positive' && !empty($replyConfig['positive'])) {
+                        $targetSequenceId = $replyConfig['positive']['sequence_id'] ?? null;
+                        $targetStepId = $replyConfig['positive']['step_id'] ?? null;
+                    } elseif ($sentiment === 'negative' && !empty($replyConfig['negative'])) {
+                        $targetSequenceId = $replyConfig['negative']['sequence_id'] ?? null;
+                        $targetStepId = $replyConfig['negative']['step_id'] ?? null;
+                    }
+
+                    // Fallback to the direct EmailSequencesStep_id column if positive sentiment
+                    if ($sentiment === 'positive' && !$targetStepId && $stepConfig->EmailSequencesStep_id) {
+                        $targetStepId = $stepConfig->EmailSequencesStep_id;
+                    }
+
+                    // Perform the branch: Trigger a new sequence
+                    if ($targetSequenceId) {
+                        Log::info("AI branching: Enrolling Contact {$contactId} into Sequence {$targetSequenceId} (Sentiment: {$sentiment})");
+                        // We use the 'Email Campaign' logic to trigger a specific sequence
+                        $this->emailsequencesscheduled('AI Branch', 'Contacts', $contactId);
+                    }
+
+                    // Perform the branch: Jump to a specific step (Future enhancement)
+                    if ($targetStepId) {
+                        Log::info("AI branching: Contact {$contactId} would jump to Step {$targetStepId}");
+                    }
+                }
+            }
+        }
     }
 }

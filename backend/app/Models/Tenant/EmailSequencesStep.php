@@ -14,7 +14,8 @@ class EmailSequencesStep extends Model
 
     protected $casts = [
         'email_settings' => 'json',
-        'content_setting' => 'json'
+        'content_setting' => 'json',
+        'reply' => 'json'
     ];
 
     protected $fillable = [
@@ -43,7 +44,9 @@ class EmailSequencesStep extends Model
         'record_status',
         'tag_id',
         'sent_limit',
-        'content'
+        'content',
+        'reply',
+        'EmailSequencesStep_id',
     ];
     public function template()
     {

@@ -22,6 +22,7 @@ class EmailSequencesScheduledStep extends Model
         'message_id',
         'email_log_id',
         'record_status',
+        'type',
         'created_by',
         'created_ip',
         'updated_by',

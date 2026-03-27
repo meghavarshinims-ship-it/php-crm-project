@@ -12,6 +12,7 @@ use App\Models\Tenant\WhatsAppTemplate;
 use App\Models\Tenant\Tag;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Integration;
+use App\Models\Tenant\EmailSequencesStep;
 use Illuminate\Support\Facades\Auth;
 
 class EmailSequencesStepRequest extends FormRequest
@@ -91,6 +92,8 @@ class EmailSequencesStepRequest extends FormRequest
             'step_order' => 'nullable|integer|min:1',
             'sent_limit' => 'nullable|integer|min:0',
             'content' => 'nullable|string',
+            'reply' => 'nullable|array',
+            'EmailSequencesStep_id' => ['nullable', Rule::exists(EmailSequencesStep::class, 'id')],
         ];
 
         // ✅ If updating, make required fields optional
