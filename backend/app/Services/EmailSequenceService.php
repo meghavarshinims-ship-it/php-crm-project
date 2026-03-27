@@ -1805,14 +1805,18 @@ class EmailSequenceService
                 ->first();
 
             if (!$messageLog) {
-                Log::warning("processAiReply: No incoming reply email found for contact ID: {$aiLog->contact_id}");
+                Log::warning("processAiReply: No incoming reply email found for contact ID: {$aiLog->contact_id}. Need a 'RECEIVED' mail to link thread.", ['contact_id' => $aiLog->contact_id]);
                 return;
             }
+
+            Log::info("processAiReply: Found incoming email to thread against.", ['email_id' => $messageLog->id, 'thread_id' => $messageLog->thread_id]);
 
             // 3. Get ALL active (opened) enrollments for this contact
             $enrollments = EmailSequencesScheduled::where('module_id', $aiLog->contact_id)
                 ->whereIn('status', ['opened', 'active'])
                 ->get();
+
+            Log::info("processAiReply: Found " . $enrollments->count() . " active enrollments for contact.", ['contact_id' => $aiLog->contact_id]);
 
             if ($enrollments->isEmpty()) {
                 // Fallback: try any enrollment regardless of status
@@ -1820,6 +1824,7 @@ class EmailSequenceService
                     ->latest('id')
                     ->take(1)
                     ->get();
+                Log::info("processAiReply: No active enrollments, checking latest fallback.", ['found' => $enrollments->count()]);
             }
 
             if ($enrollments->isEmpty()) {
@@ -1842,50 +1847,52 @@ class EmailSequenceService
                     ->latest('id')
                     ->first();
 
-                if (!$lastSentScheduledStep) {
-                    Log::info("processAiReply: No sent steps found for enrollment ID: {$enrollment->id}. Skipping.");
-                    continue;
-                }
+                if ($lastSentScheduledStep) {
+                    $parentStepId = $lastSentScheduledStep->sequences_steps_id;
+                    Log::info("processAiReply: Checking branches for enrollment {$enrollment->id}. Parent Step ID: {$parentStepId}");
 
-                $parentStepId = $lastSentScheduledStep->sequences_steps_id;
+                    // 6. Find child branch steps of the last sent step
+                    $childSteps = EmailSequencesStep::where('EmailSequencesStep_id', $parentStepId)
+                        ->where('record_status', 1)
+                        ->whereNotNull('reply')
+                        ->get();
 
-                // 6. Find child branch steps of the last sent step
-                $childSteps = EmailSequencesStep::where('EmailSequencesStep_id', $parentStepId)
-                    ->where('record_status', 1)
-                    ->whereNotNull('reply')
-                    ->get();
-
-                if ($childSteps->isEmpty()) {
-                    Log::info("processAiReply: No branch child steps found for parent step ID: {$parentStepId}.");
-                    continue;
-                }
-
-                // 7. Match sentiment and send immediately
-                foreach ($childSteps as $stepConfig) {
-                    $replyFinder = $stepConfig->reply;
-                    $isMatch     = false;
-
-                    // Simple flat array match: ["positive"] or ["negative"]
-                    if (is_array($replyFinder) && in_array($aiClassification, $replyFinder)) {
-                        $isMatch = true;
+                    if ($childSteps->isEmpty()) {
+                        Log::info("processAiReply: No branch child steps found for parent step ID: {$parentStepId}.");
+                        continue;
                     }
 
-                    // Structured match: {"type": ["sentiment"], "value": ["positive", "negative"]}
-                    if (
-                        is_array($replyFinder)
-                        && !empty($replyFinder['type'])
-                        && !empty($replyFinder['value'])
-                        && in_array('sentiment', (array)$replyFinder['type'])
-                        && in_array($aiClassification, (array)$replyFinder['value'])
-                    ) {
-                        $isMatch = true;
-                    }
+                    // 7. Match sentiment and send immediately
+                    foreach ($childSteps as $stepConfig) {
+                        $replyFinder = $stepConfig->reply;
+                        $isMatch     = false;
 
-                    if ($isMatch) {
-                        Log::info("Branch match! Sending step ID: {$stepConfig->id} ({$aiClassification}) for enrollment: {$enrollment->id}");
-                        // Send immediately as a reply in the same thread
-                        $this->scheduleSpecificStep($stepConfig, $enrollment, $aiClassification, $messageLog);
+                        // Simple flat array match: ["positive"] or ["negative"]
+                        if (is_array($replyFinder) && in_array($aiClassification, $replyFinder)) {
+                            $isMatch = true;
+                        }
+
+                        // Structured match: {"type": ["sentiment"], "value": ["positive", "negative"]}
+                        if (
+                            is_array($replyFinder)
+                            && !empty($replyFinder['type'])
+                            && !empty($replyFinder['value'])
+                            && in_array('sentiment', (array)$replyFinder['type'])
+                            && in_array($aiClassification, (array)$replyFinder['value'])
+                        ) {
+                            $isMatch = true;
+                        }
+
+                        if ($isMatch) {
+                            Log::info("Branch match! Sending step ID: {$stepConfig->id} ({$aiClassification}) for enrollment: {$enrollment->id}");
+                            // Send immediately as a reply in the same thread
+                            $this->scheduleSpecificStep($stepConfig, $enrollment, $aiClassification, $messageLog);
+                        } else {
+                            Log::info("No match for branch step {$stepConfig->id}. Expected classification: " . (is_array($replyFinder) ? json_encode($replyFinder) : $replyFinder));
+                        }
                     }
+                } else {
+                    Log::info("processAiReply: No sent steps found for enrollment ID: {$enrollment->id}. Cannot branch without a parent thread.");
                 }
             }
         } catch (\Exception $e) {
@@ -1932,6 +1939,7 @@ class EmailSequenceService
         }
 
         if (!$parentEmail && !empty($messageLog->thread_id)) {
+            Log::info("getEnrollmentFromReply: Searching by thread_id: " . $messageLog->thread_id);
             $parentEmail = EmailLog::where('thread_id', $messageLog->thread_id)
                 ->where('id', '<', $messageLog->id)
                 ->where(function ($q) {
@@ -1942,8 +1950,11 @@ class EmailSequenceService
         }
 
         if (!$parentEmail) {
+            Log::warning("getEnrollmentFromReply: Could not find parent email for log ID: " . $messageLog->id);
             return null;
         }
+
+        Log::info("getEnrollmentFromReply: Found parent email ID: " . $parentEmail->id);
 
         // 2. Find the scheduled step record that sent this parent email
         $scheduledStepRecord = EmailSequencesScheduledStep::where('email_log_id', $parentEmail->id)->first();
@@ -1953,8 +1964,11 @@ class EmailSequenceService
         }
 
         if (!$scheduledStepRecord) {
+            Log::warning("getEnrollmentFromReply: Could not find scheduled step record for parent email ID: " . $parentEmail->id);
             return null;
         }
+
+        Log::info("getEnrollmentFromReply: Found scheduled step ID: " . $scheduledStepRecord->id . ", Enrollment ID: " . $scheduledStepRecord->scheduled_id);
 
         $enrollment = EmailSequencesScheduled::where('id', $scheduledStepRecord->scheduled_id)
             ->first();
@@ -1973,15 +1987,11 @@ class EmailSequenceService
     /**
      * Immediately sends a branch email as a reply to the contact's original message thread.
      * Stores two logs: EmailSequencesScheduledStep (audit) + EmailLog (the actual email sent).
-     *
-     * @param EmailSequencesStep $stepConfig
-     * @param EmailSequencesScheduled $enrollment
-     * @param string $sentiment  e.g. 'positive' | 'negative'
-     * @param EmailLog|null $incomingReply  The received email to reply to (for threading)
      */
     protected function scheduleSpecificStep($stepConfig, $enrollment, $sentiment, $incomingReply = null)
     {
         try {
+            Log::info("scheduleSpecificStep: Starting immediate dispatch for branch step {$stepConfig->id} (Sentiment: {$sentiment})", ['enrollment_id' => $enrollment->id]);
             $now = Carbon::now('UTC');
 
             // --- 1. Template content ---
@@ -1995,6 +2005,8 @@ class EmailSequenceService
                 Log::warning("scheduleSpecificStep: Cannot find contact for enrollment ID: " . $enrollment->id);
                 return;
             }
+
+            Log::info("scheduleSpecificStep: Preparing reply for " . $contact->email);
 
             $fromEmail = $stepConfig->from_email ?? $enrollment->sequence?->from_email ?? null;
 
@@ -2026,6 +2038,7 @@ class EmailSequenceService
                 $replyToMessageId = $incomingReply->message_id;
                 $threadId         = $incomingReply->thread_id;
                 $parentLogId      = $incomingReply->id;
+                Log::info("scheduleSpecificStep: Thread context found from incomingReply ID: {$incomingReply->id}");
             } else {
                 // Fallback: find the latest sent email for this enrollment
                 $latestStep = EmailSequencesScheduledStep::where('scheduled_id', $enrollment->id)
@@ -2038,6 +2051,7 @@ class EmailSequenceService
                     $replyToMessageId = $sentLog?->message_id;
                     $threadId         = $sentLog?->thread_id;
                     $parentLogId      = $sentLog?->id;
+                    Log::info("scheduleSpecificStep: Thread context fallback found from parent log ID: {$parentLogId}");
                 }
             }
 
@@ -2064,6 +2078,12 @@ class EmailSequenceService
             // --- 7. Send immediately via Gmail / Outlook / SMTP ---
             $sentEmailLog = $this->sendReplyViaIntegration($emailLog, $fromEmail, $threadId, $replyToMessageId);
             $sentOk = $sentEmailLog && $sentEmailLog->status === EmailLog::STATUS_SENT;
+
+            if ($sentOk) {
+                Log::info("scheduleSpecificStep: SUCCESS - Email sent for step {$stepConfig->id}");
+            } else {
+                Log::error("scheduleSpecificStep: FAILED - Email send failed for step {$stepConfig->id}");
+            }
 
             // --- 8. Create the ScheduledStep audit log ---
             EmailSequencesScheduledStep::create([
