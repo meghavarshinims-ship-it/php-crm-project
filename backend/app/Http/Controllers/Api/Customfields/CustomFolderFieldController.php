@@ -21,49 +21,47 @@ class CustomFolderFieldController extends Controller
         $this->customFieldsService = $customFieldsService;
     }
 
-public function index(Request $request)
-{
-    $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-    
-    $query = CustomFolderField::select(
-        'id',
-        'custom_folder_id',
-        'key',
-        'label',
-        'fields',
-        'sort_order',
-        'deletable',
-        'created_at',
-        'updated_at'
-    )->with('customFolder');
+    public function index(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-    $query->applyFilters($request->all());
+        $query = CustomFolderField::select(
+            'id',
+            'custom_folder_id',
+            'key',
+            'label',
+            'fields',
+            'sort_order',
+            'deletable',
+            'created_at',
+            'updated_at'
+        )->with('customFolder');
 
-    if ($limit === 'all') {
-        $data = $query
-            ->orderBy('sort_order', 'ASC')
-            ->orderBy('id', 'ASC')
-            ->get();
-    } else {
-        $perPage = $limit ? (int) $limit : min((int) $request->get('per_page', 10), 100);
-        $data = $query
-            ->orderBy('sort_order', 'ASC')
-            ->orderBy('id', 'ASC')
-            ->paginate($perPage);
+        $query->applyFilters($request->all());
+
+        if ($limit === 'all') {
+            $data = $query
+                ->orderBy('id', 'ASC')
+                ->get();
+        } else {
+            $perPage = $limit ? (int) $limit : min((int) $request->get('per_page', 10), 100);
+            $data = $query
+                ->orderBy('id', 'ASC')
+                ->paginate($perPage);
+        }
+
+        // Create the resource collection
+        $resourceCollection = \App\Http\Resources\CustomFolderFieldResource::collection($data);
+
+        // Pass the request to the Resource collection
+        $resourceCollection->additional(['request' => $request->all()]);
+
+        return $this->customFieldsService->jsonResponse(
+            $resourceCollection,
+            'Custom folder fields fetched successfully.',
+            'No custom folder fields found.'
+        );
     }
-
-    // Create the resource collection
-    $resourceCollection = \App\Http\Resources\CustomFolderFieldResource::collection($data);
-    
-    // Pass the request to the Resource collection
-    $resourceCollection->additional(['request' => $request->all()]);
-
-    return $this->customFieldsService->jsonResponse(
-        $resourceCollection,
-        'Custom folder fields fetched successfully.',
-        'No custom folder fields found.'
-    );
-}
 
 
     public function store(Request $request)
@@ -85,7 +83,7 @@ public function index(Request $request)
             'fields'    => 'required|array',
             'sort_order' => 'integer'
         ]);
-        
+
         $validated['deletable'] = true;
 
         $field = CustomFolderField::create($validated);
