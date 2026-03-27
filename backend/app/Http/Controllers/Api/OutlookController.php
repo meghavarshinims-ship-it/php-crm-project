@@ -423,6 +423,13 @@ class OutlookController extends Controller
                 ]
             );
 
+            // ⚡ TRIGGER SEQUENCE REPLY LOGIC (Stop on Response)
+            try {
+                app(\App\Services\EmailSequenceService::class)->processIncomingReply($emailLog);
+            } catch (\Exception $e) {
+                Log::error("Sequence trigger failed in Outlook webhook: " . $e->getMessage());
+            }
+
             /**
              * 6️⃣ Handle attachments (new)
              * Use Microsoft Graph API to list and download attachments for the message

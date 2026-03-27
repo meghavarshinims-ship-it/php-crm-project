@@ -886,6 +886,13 @@ class GmailWebhookController extends Controller
                 'connected_email' => $replyData['connected_email']
             ]);
 
+            // ⚡ TRIGGER SEQUENCE REPLY LOGIC (Stop on Response)
+            try {
+                app(\App\Services\EmailSequenceService::class)->processIncomingReply($emailLog);
+            } catch (\Exception $e) {
+                Log::error("Sequence trigger failed in Gmail webhook: " . $e->getMessage());
+            }
+
             // Store attachments using addMedia
             if (!empty($replyData['attachments'])) {
                 $this->storeEmailAttachmentsWithAddMedia($emailLog, $replyData['attachments']);
