@@ -93,7 +93,7 @@ class EmailSequencesStepRequest extends FormRequest
             'sent_limit' => 'nullable|integer|min:0',
             'content' => 'nullable|string',
             'reply' => 'nullable|array',
-            'reply.type' => 'nullable|string|in:positive,negative',
+            'reply.type' => 'nullable|string|in:Contains Keyword,Exact Match,Regex Pattern',
             'reply.value' => 'nullable|array', // e.g., ['positive', 'negative']
             'EmailSequencesStep_id' => ['nullable', Rule::exists(EmailSequencesStep::class, 'id')],
         ];
