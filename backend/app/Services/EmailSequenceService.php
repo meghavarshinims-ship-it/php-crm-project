@@ -90,6 +90,7 @@ class EmailSequenceService
                     ->where('sequences_id', $seq->id)
                     ->whereNotNull('content_setting')
                     ->get();
+                dd($sequence_steps);
 
                 if ($sequence_steps->isEmpty()) {
                     continue;
@@ -106,17 +107,6 @@ class EmailSequenceService
                 $contactIds = array_unique($contactIds);
 
                 foreach ($contactIds as $contactId) {
-                    // 1. Check if already scheduled for this sequence
-                    $exists = EmailSequencesScheduled::where('sequences_id', $seq->id)
-                        ->where('module_id', $contactId)
-                        ->where('module_type', 'Contacts')
-                        ->exists();
-
-                    if ($exists) {
-                        continue;
-                    }
-
-                    // 2. Fetch contact and check DND
                     $contact = Contact::find($contactId);
                     if (!$contact || ($contact->dnd_mail == 1 && $contact->dnd_sms == 1 && $contact->dnd_whatsapp == 1)) {
                         continue;
@@ -1967,8 +1957,7 @@ class EmailSequenceService
         }
 
         $enrollment = EmailSequencesScheduled::where('id', $scheduledStepRecord->scheduled_id)
-
-            ->get();
+            ->first();
 
         if (!$enrollment) {
             return null;
