@@ -1907,15 +1907,21 @@ class EmailSequenceService
     public function processIncomingReply($messageLog)
     {
         try {
+            Log::info("processIncomingReply: Handling incoming mail ID {$messageLog->id} for 'Stop on Response' check.");
             $result = $this->getEnrollmentFromReply($messageLog);
-            if (!$result) return;
+            if (!$result) {
+                Log::info("processIncomingReply: No matching enrollment found for mail ID {$messageLog->id}");
+                return;
+            }
 
             $enrollment = $result['enrollment'];
             $sequence = $enrollment->sequence;
 
             if ($sequence && $sequence->stop_on_response) {
                 $enrollment->update(['status' => 'closed']);
-                Log::info("Sequence '{$sequence->name}' stopped immediately for Contact ID: {$messageLog->contact_id} due to reply.");
+                Log::info("Sequence '{$sequence->name}' STOPPED (closed) for Contact ID: {$messageLog->contact_id} due to reply.");
+            } else {
+                Log::info("Sequence '{$sequence->name}' remains active. 'Stop on Response' is NOT enabled.");
             }
         } catch (\Exception $e) {
             Log::error("Immediate sequence reply processing failed: " . $e->getMessage());

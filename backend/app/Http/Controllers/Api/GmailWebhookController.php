@@ -30,14 +30,14 @@ class GmailWebhookController extends Controller
     public function handleGmailWebhook(Request $request, $tenantId, $employeeId = null): JsonResponse
     {
         try {
-            
-           
-            
+
+
+
             // Find and configure tenant database
             $company = Company::on('mysql')->where('identifier', $tenantId)->first();
 
             if (!$company) {
-                
+
                 return response()->json(['message' => 'Tenant not found'], 404);
             }
 
@@ -49,7 +49,6 @@ class GmailWebhookController extends Controller
             // Verify database connection works
             try {
                 DB::connection('tenant')->getPdo();
-                
             } catch (\Exception $e) {
                 Log::error('Failed to connect to tenant database', [
                     'tenant_id' => $tenantId,
@@ -61,27 +60,27 @@ class GmailWebhookController extends Controller
 
             // Decode the Pub/Sub message
             $payload = $request->getContent();
-            
+
             $decodedMessage = json_decode($payload, true);
-           
-            
-            
+
+
+
             if (isset($decodedMessage['message']['data'])) {
                 $messageData = json_decode(base64_decode($decodedMessage['message']['data']), true);
-                  
+
                 if (isset($messageData['emailAddress']) && isset($messageData['historyId'])) {
-                   
-                
+
+
                     // If no employee ID provided, try to find it by email address
                     if (!$employeeId) {
                         $employeeId = $this->findEmployeeByEmail($messageData['emailAddress']);
-                        
                     }
 
                     $this->processGmailHistoryChange(
                         $messageData['emailAddress'],
                         $messageData['historyId'],
-                        $employeeId,$decodedMessage['subscription']
+                        $employeeId,
+                        $decodedMessage['subscription']
                     );
                 }
             }
@@ -107,14 +106,14 @@ class GmailWebhookController extends Controller
         try {
             // Look for Gmail integration with this email address
             $integrations = Integration::on('tenant')
-                ->where('provider', 'like','gmail')
+                ->where('provider', 'like', 'gmail')
                 ->where('key', 'email')
                 ->where('value', $emailAddress)
                 ->get();
 
             if ($integrations->count() > 0) {
                 $employeeId = $integrations->first()->master_id;
-                
+
                 return $employeeId;
             }
 
@@ -129,12 +128,12 @@ class GmailWebhookController extends Controller
             foreach ($accessTokenIntegrations as $integration) {
                 $profileEmail = $this->getGmailProfileEmail($integration->value);
                 if ($profileEmail === $emailAddress) {
-                    
+
                     return $integration->master_id;
                 }
             }
 
-            
+
             return null;
         } catch (\Exception $e) {
             Log::error('Error finding employee by email', [
@@ -170,21 +169,21 @@ class GmailWebhookController extends Controller
     /**
      * Process Gmail history changes to detect replies for specific employee
      */
-    private function processGmailHistoryChange(string $emailAddress, string $historyId, $employeeId = null, $subscription=null): void
+    private function processGmailHistoryChange(string $emailAddress, string $historyId, $employeeId = null, $subscription = null): void
     {
-        
+
         try {
-            
-             
+
+
             $accessToken = $this->getEmployeeIntegrationValue('access_token', $employeeId, $subscription);
-            
+
             $lastHistoryId = $this->getEmployeeIntegrationValue('history_id', $employeeId, $subscription);
 
             if (!$accessToken) {
-                
+
                 // Try to find any Gmail integration if no specific employee
                 if (!$employeeId) {
-                    
+
                     $accessToken = $this->getEmployeeIntegrationValue('access_token', null, $subscription);
                     if (!$accessToken) {
                         return;
@@ -195,35 +194,35 @@ class GmailWebhookController extends Controller
             }
 
             // Check if token is expired and refresh if needed
-            if ($this->isTokenExpired($employeeId,$subscription)) {
-                
-                $refreshResult = $this->refreshToken($employeeId,$subscription );
+            if ($this->isTokenExpired($employeeId, $subscription)) {
+
+                $refreshResult = $this->refreshToken($employeeId, $subscription);
                 if (!$refreshResult) {
-                    
+
                     return;
                 }
                 $accessToken = $this->getEmployeeIntegrationValue('access_token', $employeeId, $subscription);
             }
-               
+
             // First, get the current profile to get a valid history ID
             $profileResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
             ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
 
             if (!$profileResponse->successful()) {
-               
+
                 return;
             }
 
             $profileData = $profileResponse->json();
             $currentHistoryId = $profileData['historyId'];
 
-            
+
 
             // Use the stored history ID if available, otherwise use current - 100 for safety
             $startHistoryId = $lastHistoryId ?: (string)((int)$currentHistoryId - 100);
-            
-           
+
+
             // Get history changes
             $historyResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
@@ -232,40 +231,39 @@ class GmailWebhookController extends Controller
                 'historyTypes' => 'messageAdded'
             ]);
 
-           
-            
+
+
             if ($historyResponse->successful()) {
                 $historyData = $historyResponse->json();
 
-               
+
 
                 if (isset($historyData['history'])) {
                     Log::info('access-Token', [
-                $historyResponse->successful()
-            ]);
+                        $historyResponse->successful()
+                    ]);
                     foreach ($historyData['history'] as $historyItem) {
                         if (isset($historyItem['messagesAdded'])) {
                             foreach ($historyItem['messagesAdded'] as $messageAdded) {
-                                Log::info('Process New Message',[$accessToken, $messageAdded['message']['id'], $employeeId]);
+                                Log::info('Process New Message', [$accessToken, $messageAdded['message']['id'], $employeeId]);
                                 $this->processNewMessage($accessToken, $messageAdded['message']['id'], $employeeId);
                             }
                         }
                     }
                 } else {
-                    
                 }
 
                 // Update last processed history ID to current for this employee
-                $this->setEmployeeIntegrationValue('history_id', $currentHistoryId, $employeeId,$subscription);
+                $this->setEmployeeIntegrationValue('history_id', $currentHistoryId, $employeeId, $subscription);
             } else {
                 $errorData = $historyResponse->json();
-                
+
 
                 // If history ID is too old, reset to current and try a simple message list
                 if (isset($errorData['error']['code']) && $errorData['error']['code'] == 404) {
-                   
+
                     $this->fetchRecentMessages($accessToken, $employeeId);
-                    $this->setEmployeeIntegrationValue('history_id', $currentHistoryId, $employeeId,$subscription);
+                    $this->setEmployeeIntegrationValue('history_id', $currentHistoryId, $employeeId, $subscription);
                 }
             }
         } catch (\Exception $e) {
@@ -282,7 +280,7 @@ class GmailWebhookController extends Controller
     /**
      * Helper method to get integration value for specific employee
      */
-    private function getEmployeeIntegrationValue(string $key, $employeeId = null, $subscription=null): ?string
+    private function getEmployeeIntegrationValue(string $key, $employeeId = null, $subscription = null): ?string
     {
         try {
             //  Log::error('Subscription Id', [
@@ -295,7 +293,7 @@ class GmailWebhookController extends Controller
                     ->where('master_id', $employeeId)
                     ->first();
 
-               return $integration ? $integration->value : null;
+                return $integration ? $integration->value : null;
             } else {
                 // Fallback to old method without master_id or any Gmail integration
                 $integration = Integration::on('tenant')
@@ -304,7 +302,7 @@ class GmailWebhookController extends Controller
                     ->orderBy('updated_at', 'desc')
                     ->first();
 
-                
+
 
                 return $integration ? $integration->value : null;
             }
@@ -321,13 +319,13 @@ class GmailWebhookController extends Controller
     /**
      * Helper method to set integration value for specific employee
      */
-    private function setEmployeeIntegrationValue(string $key, string $value, $employeeId = null, $subscription=null): void
+    private function setEmployeeIntegrationValue(string $key, string $value, $employeeId = null, $subscription = null): void
     {
         try {
-           
+
             // $provider = Integration::on('tenant')->where('value','like','%'.$subscription.'%')->where('provider','like','%gmail%')->first();
             // $provider = $provider->provider;
-           
+
             if ($employeeId) {
                 Integration::on('tenant')->updateOrCreate(
                     [
@@ -354,8 +352,6 @@ class GmailWebhookController extends Controller
                     ]
                 );
             }
-
-           
         } catch (\Exception $e) {
             Log::error('Error setting employee integration value', [
                 'key' => $key,
@@ -372,7 +368,7 @@ class GmailWebhookController extends Controller
     private function fetchRecentMessages(string $accessToken, $employeeId = null): void
     {
         try {
-            
+
 
             $messagesResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
@@ -384,16 +380,15 @@ class GmailWebhookController extends Controller
             if ($messagesResponse->successful()) {
                 $messagesData = $messagesResponse->json();
 
-                
+
 
                 if (isset($messagesData['messages'])) {
                     foreach ($messagesData['messages'] as $message) {
-                       
+
                         $this->processNewMessage($accessToken, $message['id'], $employeeId);
                     }
                 }
             } else {
-                
             }
         } catch (\Exception $e) {
             Log::error('Error fetching recent messages', [
@@ -406,15 +401,15 @@ class GmailWebhookController extends Controller
     /**
      * Process new message to check if it's a reply to our sent emails
      */
-     private function setIntegrationValue(string $key, string $value, $employeeId = null, $email_add): void
+    private function setIntegrationValue(string $key, string $value, $employeeId = null, $email_add): void
     {
         try {
-           
-            $provider = Integration::on('tenant')->where('connected_account',$email_add)->where('provider','like','%gmail%')->first();
-             $provider = $provider->provider;
-            
+
+            $provider = Integration::on('tenant')->where('connected_account', $email_add)->where('provider', 'like', '%gmail%')->first();
+            $provider = $provider->provider;
+
             if ($employeeId) {
-                 
+
                 Integration::on('tenant')->updateOrCreate(
                     [
                         'provider' => $provider,
@@ -430,7 +425,7 @@ class GmailWebhookController extends Controller
                 // Fallback to old method without master_id
                 Integration::on('tenant')->updateOrCreate(
                     [
-                        'provider' =>$provider,
+                        'provider' => $provider,
                         'key' => $key,
                         'master_id' => null
                     ],
@@ -440,8 +435,6 @@ class GmailWebhookController extends Controller
                     ]
                 );
             }
-
-          
         } catch (\Exception $e) {
             Log::error('Error setting employee integration value', [
                 'key' => $key,
@@ -454,13 +447,13 @@ class GmailWebhookController extends Controller
     private function processNewMessage(string $accessToken, string $messageId, $employeeId = null): void
     {
         try {
-            
+
             $messageResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
             ])->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$messageId}");
 
             if (!$messageResponse->successful()) {
-               
+
                 return;
             }
 
@@ -473,9 +466,9 @@ class GmailWebhookController extends Controller
             $inReplyTo = '';
             $references = '';
             $threadId = $message['threadId'] ?? '';
-            
+
             foreach ($headers as $header) {
-               switch ($header['name']) {
+                switch ($header['name']) {
                     case 'Subject':
                         $subject = $header['value'];
                         break;
@@ -485,8 +478,8 @@ class GmailWebhookController extends Controller
                     case 'To':
                         $to = $this->extractEmail($header['value']);
                         // $to = $header['value'];
-                        $this->setIntegrationValue('access_token',$accessToken,$employeeId,$to);
-                         break;
+                        $this->setIntegrationValue('access_token', $accessToken, $employeeId, $to);
+                        break;
                     case 'In-Reply-To':
                         $inReplyTo = $header['value'];
                         break;
@@ -499,22 +492,22 @@ class GmailWebhookController extends Controller
                 }
             }
 
-            
+
 
             // Check if this is a reply to our sent email (employee-specific)
             $isReply = $this->isReplyToSentEmail($subject, $inReplyTo, $references, $threadId, $employeeId);
-            Log::info('isReply',[$isReply]);
-            
+            Log::info('isReply', [$isReply]);
+
             if ($isReply) {
-                
-               $body = $this->extractMessageBody($message['payload']);
-               
-               $body = $this->cleanEmailBody($body);
+
+                $body = $this->extractMessageBody($message['payload']);
+
+                $body = $this->cleanEmailBody($body);
 
                 // Extract attachments from the message
                 $attachments = $this->extractAttachments($message['payload'], $accessToken, $messageId);
 
-               
+
                 // Store the reply in database
                 $this->storeEmailReply([
                     'gmail_message_header_id' => $messageIdHeader,
@@ -529,43 +522,40 @@ class GmailWebhookController extends Controller
                     'received_at' => now(),
                     'employee_id' => $employeeId,
                     'attachments' => $attachments,
-                    'connected_email'=> $to
+                    'connected_email' => $to
                 ]);
-
-                
             } else {
-             
             }
         } catch (\Exception $e) {
-            Log::error('Error processing new Gmail message', [  
+            Log::error('Error processing new Gmail message', [
                 'employee_id' => $employeeId,
                 'message_id' => $messageId,
                 'error' => $e->getMessage()
             ]);
         }
     }
-    
+
     private function cleanEmailBody($body)
     {
         // Remove duplicate email addresses in angle brackets after "From:"
         $body = preg_replace('/(<b>From:<\/b>\s+)([^\s<]+@[^\s<]+)\s*&lt;\2&gt;/i', '$1$2', $body);
-        
+
         // Also handle regular angle brackets (non-HTML encoded) if present
         $body = preg_replace('/(<b>From:<\/b>\s+)([^\s<]+@[^\s<]+)\s*<\2>/i', '$1$2', $body);
-        
+
         return $body;
     }
-    
+
     private function extractEmail(string $value): string
     {
         // Match email inside <>
         if (preg_match('/<([^>]+)>/', $value, $matches)) {
             return trim($matches[1]);
         }
-    
+
         // If no <> found, clean and validate directly
         $value = trim($value);
-    
+
         return filter_var($value, FILTER_VALIDATE_EMAIL) ? $value : '';
     }
 
@@ -577,11 +567,11 @@ class GmailWebhookController extends Controller
         $attachments = [];
 
         try {
-            
+
 
             // Check for attachments in the main payload
             if (isset($payload['body']['attachmentId']) && !empty($payload['filename'])) {
-                
+
                 $attachment = $this->processAttachment($payload, $accessToken, $messageId);
                 if ($attachment) {
                     $attachments[] = $attachment;
@@ -590,13 +580,13 @@ class GmailWebhookController extends Controller
 
             // Check for attachments in parts
             if (isset($payload['parts'])) {
-                
-                
+
+
                 $partAttachments = $this->extractAttachmentsFromParts($payload['parts'], $accessToken, $messageId);
                 $attachments = array_merge($attachments, $partAttachments);
             }
 
-            
+
 
             return $attachments;
         } catch (\Exception $e) {
@@ -616,12 +606,12 @@ class GmailWebhookController extends Controller
         $attachments = [];
 
         foreach ($parts as $index => $part) {
-            
+
 
             // Check if this part has an attachment
             if (isset($part['body']['attachmentId']) && !empty($part['filename'])) {
-               
-                
+
+
                 $attachment = $this->processAttachment($part, $accessToken, $messageId);
                 if ($attachment) {
                     $attachments[] = $attachment;
@@ -630,7 +620,7 @@ class GmailWebhookController extends Controller
 
             // Recursively check nested parts
             if (isset($part['parts'])) {
-                
+
                 $nestedAttachments = $this->extractAttachmentsFromParts($part['parts'], $accessToken, $messageId);
                 $attachments = array_merge($attachments, $nestedAttachments);
             }
@@ -651,18 +641,18 @@ class GmailWebhookController extends Controller
             $size = $part['body']['size'] ?? 0;
 
             if (!$attachmentId || empty($filename)) {
-               
+
                 return null;
             }
 
-           
+
             // Fetch attachment data from Gmail API
             $attachmentResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
             ])->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$messageId}/attachments/{$attachmentId}");
 
             if (!$attachmentResponse->successful()) {
-               
+
                 return null;
             }
 
@@ -670,7 +660,7 @@ class GmailWebhookController extends Controller
             $data = $attachmentData['data'] ?? null;
 
             if (!$data) {
-                
+
                 return null;
             }
 
@@ -682,7 +672,7 @@ class GmailWebhookController extends Controller
             $baseName = pathinfo($filename, PATHINFO_FILENAME);
             $uniqueFilename = $baseName . '_' . uniqid() . '.' . $fileExtension;
 
-            
+
 
             return [
                 'original_filename' => $filename,
@@ -692,7 +682,6 @@ class GmailWebhookController extends Controller
                 'attachment_id' => $attachmentId,
                 'decoded_data' => $decodedData // Include decoded data for addMedia
             ];
-
         } catch (\Exception $e) {
             Log::error('Error processing attachment', [
                 'message_id' => $messageId,
@@ -709,27 +698,26 @@ class GmailWebhookController extends Controller
     private function isReplyToSentEmail(string $subject, string $inReplyTo, string $references, string $threadId, $employeeId = null): bool
     {
         try {
-            
+
             $query = \App\Models\Tenant\EmailLog::on('tenant')->where('email_type', 'sent');
 
             if ($employeeId) {
                 //$query->where('agent_id', $employeeId);
             }
 
-          
+
 
             // Method 3: Check if subject indicates a reply and we have the original
             if (preg_match('/^(Re:|RE:)/i', $subject)) {
                 $cleanSubject = preg_replace('/^(Re:|RE:|Fwd:|FWD:)\s*/i', '', $subject);
 
-                
+
 
                 $sentEmail = $query->where('subject', $cleanSubject)->first();
                 if ($sentEmail) {
-                    
+
                     return true;
                 } else {
-                   
                 }
             }
 
@@ -749,22 +737,22 @@ class GmailWebhookController extends Controller
     private function extractMessageBody(array $payload): string
     {
         try {
-            
+
 
             // If there's direct body data (simple single-part message)
             if (isset($payload['body']['data']) && !empty($payload['body']['data'])) {
                 $body = base64_decode(str_replace(['-', '_'], ['+', '/'], $payload['body']['data']));
-                
+
                 return $body;
             }
 
             // If there are parts (multipart message, possibly with attachments)
             if (isset($payload['parts'])) {
-                
+
                 return $this->extractBodyFromParts($payload['parts']);
             }
 
-           
+
             return '';
         } catch (\Exception $e) {
             Log::error('Error extracting message body', [
@@ -786,35 +774,33 @@ class GmailWebhookController extends Controller
             $mimeType = $part['mimeType'] ?? '';
             $filename = $part['filename'] ?? '';
 
-           
+
             // Skip attachments (parts with filenames)
             if (!empty($filename)) {
-                
+
                 continue;
             }
 
             // Extract text content from non-attachment parts
             if (isset($part['body']['data']) && !empty($part['body']['data'])) {
                 $bodyContent = base64_decode(str_replace(['-', '_'], ['+', '/'], $part['body']['data']));
-                
+
                 if ($mimeType === 'text/html') {
                     $htmlBody = $bodyContent;
-                    
                 } elseif ($mimeType === 'text/plain') {
                     $textBody = $bodyContent;
-                   
                 }
             }
 
             // Recursively check nested parts (for complex multipart structures)
             if (isset($part['parts'])) {
-               
-                
+
+
                 $nestedBody = $this->extractBodyFromParts($part['parts']);
                 if (!empty($nestedBody)) {
                     // If we haven't found a body yet, use the nested body
                     if (empty($htmlBody) && empty($textBody)) {
-                       
+
                         return $nestedBody;
                     }
                 }
@@ -823,12 +809,12 @@ class GmailWebhookController extends Controller
 
         // Prefer HTML body over text body (more formatting preserved)
         if (!empty($htmlBody)) {
-            
+
             return $htmlBody;
         }
 
         if (!empty($textBody)) {
-           
+
             return $textBody;
         }
 
@@ -841,7 +827,7 @@ class GmailWebhookController extends Controller
     private function storeEmailReply(array $replyData): void
     {
         try {
-           
+
 
             // Find the original sent email by thread_id, message_id, or subject
             $originalEmail = $this->findOriginalEmail(
@@ -854,15 +840,15 @@ class GmailWebhookController extends Controller
             // Extract sender email from "Name <email@domain.com>" format
             $fromEmail = $this->extractEmailAddress($replyData['from']);
 
-           
+
             // Find or create contact
             $contact = $this->findOrCreateContact($fromEmail, $replyData['from']);
-            
-            
-            Log::info('email log reply details',[$replyData]);
-            
-         
-          
+
+
+            Log::info('email log reply details', [$replyData]);
+
+
+
 
             // Store the reply in email_logs table
             $emailLog = \App\Models\Tenant\EmailLog::on('tenant')->create([
@@ -897,7 +883,6 @@ class GmailWebhookController extends Controller
             if (!empty($replyData['attachments'])) {
                 $this->storeEmailAttachmentsWithAddMedia($emailLog, $replyData['attachments']);
             } else {
-                
             }
 
             // Mark original email as having replies if found
@@ -918,7 +903,7 @@ class GmailWebhookController extends Controller
 
                 // Title remains unchanged (contact name is used in frontend directly)
                 $title = "Email received from {$contactName}";
-                
+
                 // Description: show message preview or attachment info only
                 if (!empty($preview)) {
                     $description = $preview;
@@ -947,8 +932,6 @@ class GmailWebhookController extends Controller
                     'contact_id' => $contact->id
                 ]);
             }
-
-           
         } catch (\Exception $e) {
             // Log::error('Error storing email reply in database', [
             //     'employee_id' => $replyData['employee_id'] ?? null,
@@ -965,14 +948,14 @@ class GmailWebhookController extends Controller
     private function storeEmailAttachmentsWithAddMedia(\App\Models\Tenant\EmailLog $emailLog, array $attachments): void
     {
         try {
-            
+
 
             foreach ($attachments as $index => $attachment) {
-                
+
 
                 // Create temporary file directly from decoded data
                 $tempFilePath = $this->createTempFileFromGmailData($attachment);
-                
+
                 if ($tempFilePath) {
                     // Use addMedia just like in EmailLog::createFromRequest
                     $emailLog->addMedia($tempFilePath)
@@ -989,15 +972,9 @@ class GmailWebhookController extends Controller
                     if (file_exists($tempFilePath)) {
                         unlink($tempFilePath);
                     }
-
-                    
                 } else {
-                   
                 }
             }
-
-            
-
         } catch (\Exception $e) {
             Log::error('Error storing email attachments with addMedia', [
                 'email_log_id' => $emailLog->id,
@@ -1024,7 +1001,7 @@ class GmailWebhookController extends Controller
             // Create temporary file
             $tempDir = sys_get_temp_dir();
             $tempFilePath = $tempDir . '/' . uniqid('gmail_attachment_') . '_' . $attachment['stored_filename'];
-            
+
             if (file_put_contents($tempFilePath, $attachment['decoded_data']) === false) {
                 Log::error('Failed to create temporary file', [
                     'temp_path' => $tempFilePath,
@@ -1033,10 +1010,9 @@ class GmailWebhookController extends Controller
                 return null;
             }
 
-           
+
 
             return $tempFilePath;
-
         } catch (\Exception $e) {
             Log::error('Error creating temporary file from Gmail data', [
                 'filename' => $attachment['original_filename'] ?? 'unknown',
@@ -1052,7 +1028,7 @@ class GmailWebhookController extends Controller
     private function findOriginalEmail(?string $threadId, ?string $inReplyTo, string $subject, $employeeId = null): ?\App\Models\Tenant\EmailLog
     {
         try {
-            
+
             $query = \App\Models\Tenant\EmailLog::on('tenant')->where('email_type', 'sent');
 
             // Add employee filter if available
@@ -1060,13 +1036,13 @@ class GmailWebhookController extends Controller
                 //$query->where('agent_id', $employeeId);
             }
 
-           
+
 
             // Method 1: Find by thread ID
             if ($threadId) {
                 $originalEmail = $query->where('thread_id', $threadId)->first();
                 if ($originalEmail) {
-                   
+
                     return $originalEmail;
                 }
             }
@@ -1076,7 +1052,7 @@ class GmailWebhookController extends Controller
                 $cleanInReplyTo = trim($inReplyTo, '<>');
                 $originalEmail = $query->where('message_id', $cleanInReplyTo)->first();
                 if ($originalEmail) {
-                   
+
                     return $originalEmail;
                 }
             }
@@ -1085,13 +1061,13 @@ class GmailWebhookController extends Controller
             if (preg_match('/^(Re:|RE:)/i', $subject)) {
                 $cleanSubject = preg_replace('/^(Re:|RE:|Fwd:|FWD:)\s*/i', '', $subject);
 
-               
+
                 // Create fresh query for subject matching - SAME AS isReplyToSentEmail
                 $subjectQuery = \App\Models\Tenant\EmailLog::on('tenant')->where('email_type', 'sent');
                 $originalEmail = $subjectQuery->where('subject', $cleanSubject)->first();
 
                 if ($originalEmail) {
-                    
+
                     return $originalEmail;
                 } else {
                     // Debug: Let's see what subjects we DO have
@@ -1099,8 +1075,6 @@ class GmailWebhookController extends Controller
                         ->where('email_type', 'sent')
                         ->pluck('subject', 'id')
                         ->toArray();
-
-                    
                 }
             }
 
@@ -1159,10 +1133,7 @@ class GmailWebhookController extends Controller
                 'email' => $email,
                 'source' => 'gmail_reply'
             ]);
-
-           
         } else {
-            
         }
 
         return $contact;
@@ -1171,7 +1142,7 @@ class GmailWebhookController extends Controller
     /**
      * Check if token is expired for specific employee
      */
-    private function isTokenExpired($employeeId = null, $subscription=null): bool
+    private function isTokenExpired($employeeId = null, $subscription = null): bool
     {
         $expiresAt = $this->getEmployeeIntegrationValue('expires_at', $employeeId, $subscription);
         if (!$expiresAt) {
@@ -1183,12 +1154,12 @@ class GmailWebhookController extends Controller
     /**
      * Refresh Gmail token for specific employee
      */
-    private function refreshToken($employeeId = null, $subscription=null): bool
+    private function refreshToken($employeeId = null, $subscription = null): bool
     {
         try {
             $refreshToken = $this->getEmployeeIntegrationValue('refresh_token', $employeeId, $subscription);
             if (!$refreshToken) {
-                
+
                 return false;
             }
 
@@ -1201,14 +1172,14 @@ class GmailWebhookController extends Controller
 
             if ($response->successful()) {
                 $data = $response->json();
-                $this->setEmployeeIntegrationValue('access_token', $data['access_token'], $employeeId,$subscription);
-                $this->setEmployeeIntegrationValue('expires_at', now()->addSeconds((int)$data['expires_in'])->toDateTimeString(), $employeeId,$subscription);
+                $this->setEmployeeIntegrationValue('access_token', $data['access_token'], $employeeId, $subscription);
+                $this->setEmployeeIntegrationValue('expires_at', now()->addSeconds((int)$data['expires_in'])->toDateTimeString(), $employeeId, $subscription);
 
-               
+
                 return true;
             }
 
-            
+
             return false;
         } catch (\Exception $e) {
             Log::error('Failed to refresh Gmail token', [
