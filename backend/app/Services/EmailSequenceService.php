@@ -1791,13 +1791,6 @@ class EmailSequenceService
             $aiData           = json_decode($aiLog->response_text, true);
             $aiClassification = strtolower(trim($aiData['summary']['classification'] ?? ''));
 
-            if (!$aiClassification) {
-                Log::warning("processAiReply: No classification found in AI response.", ['ai_log_id' => $aiLog->id]);
-                return;
-            }
-
-            Log::info("AI Classification: {$aiClassification} for Contact ID: {$aiLog->contact_id}");
-
             // 2. Find the incoming reply email for this contact (to use as thread context)
             $messageLog = EmailLog::where('contact_id', $aiLog->contact_id)
                 ->whereIn('status', [EmailLog::STATUS_RECEIVED, 'received', 'reply'])
@@ -1813,7 +1806,7 @@ class EmailSequenceService
 
             // 3. Get ALL active (opened) enrollments for this contact
             $enrollments = EmailSequencesScheduled::where('module_id', $aiLog->contact_id)
-                ->whereIn('status', ['opened', 'active'])
+                // ->whereIn('status', ['opened', 'active'])
                 ->get();
 
             Log::info("processAiReply: Found " . $enrollments->count() . " active enrollments for contact.", ['contact_id' => $aiLog->contact_id]);
@@ -1928,7 +1921,7 @@ class EmailSequenceService
             // 2. Manual Keyword-Based Branching (Instant Reply)
             $parentStepRecord = $result['scheduled_step'];
             $parentStepId     = $parentStepRecord->sequences_steps_id;
-            
+
             $childSteps = EmailSequencesStep::where('EmailSequencesStep_id', $parentStepId)
                 ->where('record_status', 1)
                 ->whereNotNull('reply')
