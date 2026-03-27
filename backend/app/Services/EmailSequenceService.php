@@ -90,8 +90,6 @@ class EmailSequenceService
                     ->where('sequences_id', $seq->id)
                     ->whereNotNull('content_setting')
                     ->get();
-                dd($sequence_steps);
-
                 if ($sequence_steps->isEmpty()) {
                     continue;
                 }
@@ -1795,7 +1793,7 @@ class EmailSequenceService
             $aiClassification = strtolower(trim($aiData['summary']['classification'] ?? ''));
 
             // 2. Find the incoming reply email for this contact (to use as thread context)
-            $messageLog = EmailLog::where('contact_id', $aiLog->contact_id)
+            $messageLog = EmailLog::where('contact_id', $aiLog->id)
                 ->whereIn('status', [EmailLog::STATUS_RECEIVED, 'received', 'reply'])
                 ->latest('id')
                 ->first();
@@ -1808,6 +1806,7 @@ class EmailSequenceService
             Log::info("processAiReply: Found incoming email to thread against.", ['email_id' => $messageLog->id, 'thread_id' => $messageLog->thread_id]);
 
             // 3. Get ALL active (opened) enrollments for this contact
+            $EmailSequencesScheduledstep=EmailSequencesScheduledse
             $enrollments = EmailSequencesScheduled::where('module_id', $aiLog->contact_id)
                 // ->whereIn('status', ['opened', 'active'])
                 ->get();
