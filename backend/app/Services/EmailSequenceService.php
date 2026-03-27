@@ -1915,13 +1915,48 @@ class EmailSequenceService
             }
 
             $enrollment = $result['enrollment'];
-            $sequence = $enrollment->sequence;
+            $sequence   = $enrollment->sequence;
 
+            // 1. Stop on Response Logic
             if ($sequence && $sequence->stop_on_response) {
                 $enrollment->update(['status' => 'closed']);
                 Log::info("Sequence '{$sequence->name}' STOPPED (closed) for Contact ID: {$messageLog->contact_id} due to reply.");
             } else {
                 Log::info("Sequence '{$sequence->name}' remains active. 'Stop on Response' is NOT enabled.");
+            }
+
+            // 2. Manual Keyword-Based Branching (Instant Reply)
+            $parentStepRecord = $result['scheduled_step'];
+            $parentStepId     = $parentStepRecord->sequences_steps_id;
+            
+            $childSteps = EmailSequencesStep::where('EmailSequencesStep_id', $parentStepId)
+                ->where('record_status', 1)
+                ->whereNotNull('reply')
+                ->get();
+
+            if ($childSteps->isEmpty()) {
+                Log::info("processIncomingReply: No branch child steps found for parent step ID: {$parentStepId}. Manual branching skipped.");
+                return;
+            }
+
+            $incomingBody = strtolower(strip_tags($messageLog->body));
+
+            foreach ($childSteps as $stepConfig) {
+                // $replyFinder structure: {"type":"positive","value":["yes", "confirm"]}
+                $replyFinder = $stepConfig->reply;
+                if (!is_array($replyFinder)) continue;
+
+                $keywords = $replyFinder['value'] ?? [];
+                if (!is_array($keywords)) continue;
+
+                foreach ((array)$keywords as $keyword) {
+                    if (str_contains($incomingBody, strtolower(trim($keyword)))) {
+                        Log::info("Manual keyword match! Found '{$keyword}' in body. Sending branch step ID: {$stepConfig->id} for enrollment: {$enrollment->id}");
+                        // Send immediately as a reply in the same thread
+                        $this->scheduleSpecificStep($stepConfig, $enrollment, "manual:{$keyword}", $messageLog);
+                        return; // Stop after first match is triggered
+                    }
+                }
             }
         } catch (\Exception $e) {
             Log::error("Immediate sequence reply processing failed: " . $e->getMessage());
@@ -1977,7 +2012,9 @@ class EmailSequenceService
         Log::info("getEnrollmentFromReply: Found scheduled step ID: " . $scheduledStepRecord->id . ", Enrollment ID: " . $scheduledStepRecord->scheduled_id);
 
         $enrollment = EmailSequencesScheduled::where('id', $scheduledStepRecord->scheduled_id)
-            ->first();
+            ->get();
+        foreach ($enrollment as $key => $value) {
+        }
 
         if (!$enrollment) {
             return null;
