@@ -874,7 +874,7 @@ class GmailWebhookController extends Controller
 
             // ⚡ TRIGGER SEQUENCE REPLY LOGIC (Stop on Response)
             try {
-                app(\App\Services\EmailSequenceService::class)->processIncomingReply($emailLog);
+                app(\App\Services\EmailSequenceService::class)->processAiReply($emailLog);
             } catch (\Exception $e) {
                 Log::error("Sequence trigger failed in Gmail webhook: " . $e->getMessage());
             }
