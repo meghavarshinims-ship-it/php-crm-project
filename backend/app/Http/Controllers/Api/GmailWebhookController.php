@@ -872,6 +872,19 @@ class GmailWebhookController extends Controller
                 'connected_email' => $replyData['connected_email']
             ]);
 
+            $parent = \App\Models\Tenant\EmailLog::on('tenant')->where('thread_id', $replyData['thread_id'])->first();
+            try {
+                Log::info("Outlook webhook: triggering processAiReply", [
+                    'parentId'   => $parent?->id,    // SENT email - used to find scheduled step
+                    'incomingId' => $emailLog->id,   // RECEIVED email - used for body/keyword matching
+                ]);
+                app(\App\Services\EmailSequenceService::class)->processAiReply($parent?->id, $emailLog->id);
+            } catch (\Exception $e) {
+                Log::error("Sequence trigger failed in Outlook webhook: " . $e->getMessage());
+            }
+
+
+
             // ⚡ TRIGGER SEQUENCE REPLY LOGIC (Keyword-based auto-reply)
             try {
                 Log::info("Gmail webhook: triggering processAiReply", [
