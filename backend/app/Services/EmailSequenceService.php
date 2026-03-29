@@ -1813,6 +1813,22 @@ class EmailSequenceService
                 return null;
             }
 
+            // ✅ ONE REPLY IN ONE SEQUENCE STEP: Prevent duplicate replies for the same contact in the same sequence
+            // Check if a reply has already been sent for this enrollment (contact + sequence)
+            $contactId = $incomingLog?->contact_id ?? $enrollment->module_id;
+            $existingReply = EmailSequencesScheduledStep::where('scheduled_id', $enrollment->id)
+                ->where('type', 'reply')
+                ->where('email_sent', 1)
+                ->whereHas('sequence', function ($q) use ($contactId) {
+                    $q->where('module_id', $contactId);
+                })
+                ->exists();
+
+            if ($existingReply) {
+                Log::info("processAiReply: Reply already processed for this enrollment and contact. Skipping duplicate reply. Parent ID: {$parentId}, Incoming ID: {$incomingId}, Contact ID: {$contactId}");
+                return null;
+            }
+
             // 5. Prepare the body for matching (from the INCOMING/received reply email)
             $body      = $incomingLog?->body ?? '';
             $bodyLower = strtolower(strip_tags($body));
@@ -1899,6 +1915,24 @@ class EmailSequenceService
 
             $enrollment = $result['enrollment'];
             $sequence   = $enrollment->sequence;
+            $parentStepRecord = $result['scheduled_step'];
+            $parentStepId     = $parentStepRecord->sequences_steps_id;
+
+            // ✅ ONE REPLY IN ONE SEQUENCE STEP: Prevent duplicate replies for the same contact in the same sequence
+            // Check if a reply has already been sent for this enrollment (contact + sequence)
+            $contactId = $messageLog->contact_id ?? $enrollment->module_id;
+            $existingReply = EmailSequencesScheduledStep::where('scheduled_id', $enrollment->id)
+                ->where('type', 'reply')
+                ->where('email_sent', 1)
+                ->whereHas('sequence', function ($q) use ($contactId) {
+                    $q->where('module_id', $contactId);
+                })
+                ->exists();
+
+            if ($existingReply) {
+                Log::info("processIncomingReply: Reply already processed for this enrollment and contact. Skipping duplicate reply for Contact ID: {$contactId}, Mail ID: {$messageLog->id}");
+                return;
+            }
 
             // 1. Stop on Response Logic
             if ($sequence && $sequence->stop_on_response) {
@@ -1909,9 +1943,6 @@ class EmailSequenceService
             }
 
             // 2. Manual Keyword-Based Branching (Instant Reply)
-            $parentStepRecord = $result['scheduled_step'];
-            $parentStepId     = $parentStepRecord->sequences_steps_id;
-
             $childSteps = EmailSequencesStep::where('EmailSequencesStep_id', $parentStepId)
                 ->where('record_status', 1)
                 ->whereNotNull('reply')
