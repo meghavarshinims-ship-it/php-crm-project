@@ -1100,7 +1100,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
                       <p className='text-muted-foreground text-xs'>
                         {date} {event.time}
                       </p>
-                      <p className='text-xs 2xl:text-sm font-medium'>{event.message}</p>
+                      <p className='text-xs 2xl:text-sm font-medium whitespace-pre-line'>{event.message}</p>
                     </div>
                   </div>
                 ))}

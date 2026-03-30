@@ -446,6 +446,14 @@ class Contact extends Model implements HasMedia, AuditableContract
 
             $allOld[$field] = $oldVal;
             $allNew[$field] = $newVal;
+
+            if ($field === 'phone_no') {
+                $allOld['phone_number_country_code'] = $oldData['phone_number_country_code'] ?? null;
+                $allNew['phone_number_country_code'] = $this->phone_number_country_code;
+            } elseif ($field === 'home_phone_no') {
+                $allOld['home_phone_number_country_code'] = $oldData['home_phone_number_country_code'] ?? null;
+                $allNew['home_phone_number_country_code'] = $this->home_phone_number_country_code;
+            }
         }
 
         // Explicit boolean audit for is_email_verified:
@@ -532,7 +540,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
             if ($shouldAudit) {
                 auditRelationChange($this, 'updated', 'communities', $old, $request->communities);
-            } elseif ($oldSorted !== $newSorted) {
+            } elseif ($oldSorted != $newSorted) {
                 $changes['old']['communities'] = $old;
                 $changes['new']['communities'] = $request->communities;
             }
@@ -554,7 +562,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
             if ($shouldAudit) {
                 auditRelationChange($this, 'updated', 'tags', $old, $new);
-            } elseif ($oldSorted !== $newSorted) {
+            } elseif ($oldSorted != $newSorted) {
                 $changes['old']['tags'] = $old;
                 $changes['new']['tags'] = $new;
             }
@@ -574,7 +582,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
             if ($shouldAudit) {
                 auditRelationChange($this, 'updated', 'homeRequirements', $old, $request->home_requirements);
-            } elseif ($oldSorted !== $newSorted) {
+            } elseif ($oldSorted != $newSorted) {
                 $changes['old']['homeRequirements'] = $old;
                 $changes['new']['homeRequirements'] = $request->home_requirements;
             }
@@ -594,7 +602,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
             if ($shouldAudit) {
                 auditRelationChange($this, 'updated', 'followers', $old, $request->followers);
-            } elseif ($oldSorted !== $newSorted) {
+            } elseif ($oldSorted != $newSorted) {
                 $changes['old']['followers'] = $old;
                 $changes['new']['followers'] = $request->followers;
             }
@@ -626,7 +634,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
             if ($shouldAudit) {
                 auditRelationChange($this, 'updated', 'cities', $old, $request->cities);
-            } elseif ($oldSorted !== $newSorted) {
+            } elseif ($oldSorted != $newSorted) {
                 $changes['old']['cities'] = $old;
                 $changes['new']['cities'] = $request->cities;
             }

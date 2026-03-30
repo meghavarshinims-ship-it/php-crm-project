@@ -142,6 +142,7 @@ function getAuditTitle($audit)
             return json_encode($msg);
         }
 
+        $allChanges = [];
         foreach ($modified as $field => $change) {
             if (in_array($field, $ignoreAuditFields)) {
                 continue;
@@ -165,7 +166,8 @@ function getAuditTitle($audit)
 
             // For complex structures like nested arrays or key-value data
             if (!$isSimpleList($old) || !$isSimpleList($new)) {
-                return ucfirst($field) . ' updated';
+                $allChanges[] = ucfirst($field) . ' updated';
+                continue;
             }
 
             $flatten = fn($arr) => array_filter($arr, fn($item) => is_scalar($item));
@@ -178,6 +180,10 @@ function getAuditTitle($audit)
 
             $added = array_diff($newFlat, $oldFlat);
             $removed = array_diff($oldFlat, $newFlat);
+
+            if (empty($added) && empty($removed) && in_array($field, ['tags', 'cities', 'communities', 'regions', 'homeDesigns', 'homeRequirements', 'followers'])) {
+                continue;
+            }
 
             switch ($field) {
                 case 'tags':
@@ -201,18 +207,22 @@ function getAuditTitle($audit)
                     $newStr = implode(', ', $newNames);
                     
                     if (empty($oldStr) && !empty($newStr)) {
-                         return "{$label} set to {$newStr}";
+                         $allChanges[] = "{$label} set to {$newStr}";
                     } elseif (!empty($oldStr) && empty($newStr)) {
-                         return "{$label} cleared (was {$oldStr})";
+                         $allChanges[] = "{$label} cleared (was {$oldStr})";
                     } else {
-                         return "{$label} changed from {$oldStr} to {$newStr}";
+                         $allChanges[] = "{$label} changed from {$oldStr} to {$newStr}";
                     }
+                    break;
                 case 'realtorInfo':
-                    return 'Realtor Info updated';
+                    $allChanges[] = 'Realtor Info updated';
+                    break;
                 case 'secondaryContact':
-                    return 'Secondary Contact updated';
+                    $allChanges[] = 'Secondary Contact updated';
+                    break;
                 case 'documents':
-                    return 'Documents updated';
+                    $allChanges[] = 'Documents updated';
+                    break;
                 case 'source_id':
                 case 'source':
                 case 'opportunity_source':
@@ -222,12 +232,13 @@ function getAuditTitle($audit)
                     $newName = $newSource ? $newSource->name : $rawNew;
                     $label = 'Source';
                     if (empty($oldName) && !empty($newName)) {
-                        return "{$label} set to {$newName}";
+                        $allChanges[] = "{$label} set to {$newName}";
                     } elseif (!empty($oldName) && empty($newName)) {
-                        return "{$label} cleared (was {$oldName})";
+                        $allChanges[] = "{$label} cleared (was {$oldName})";
                     } else {
-                        return "{$label} changed from {$oldName} to {$newName}";
+                        $allChanges[] = "{$label} changed from {$oldName} to {$newName}";
                     }
+                    break;
                 case 'followers':
                     $oldNames = \App\Models\Tenant\Employee::whereIn('id', $oldFlat)->select('first_name', 'last_name')->get()->map(fn($e) => trim($e->first_name . ' ' . $e->last_name))->toArray();
                     $newNames = \App\Models\Tenant\Employee::whereIn('id', $newFlat)->select('first_name', 'last_name')->get()->map(fn($e) => trim($e->first_name . ' ' . $e->last_name))->toArray();
@@ -235,12 +246,13 @@ function getAuditTitle($audit)
                     $newStr = implode(', ', $newNames);
                     $label = 'Followers';
                     if (empty($oldStr) && !empty($newStr)) {
-                         return "{$label} set to {$newStr}";
+                         $allChanges[] = "{$label} set to {$newStr}";
                     } elseif (!empty($oldStr) && empty($newStr)) {
-                         return "{$label} cleared (was {$oldStr})";
+                         $allChanges[] = "{$label} cleared (was {$oldStr})";
                     } else {
-                         return "{$label} changed from {$oldStr} to {$newStr}";
+                         $allChanges[] = "{$label} changed from {$oldStr} to {$newStr}";
                     }
+                    break;
                 case 'owner_id':
                 case 'agent_id':
                 case 'assigned_to':
@@ -249,32 +261,38 @@ function getAuditTitle($audit)
                     $oldName = $oldEmp ? trim($oldEmp->first_name . ' ' . $oldEmp->last_name) : $rawOld;
                     $newName = $newEmp ? trim($newEmp->first_name . ' ' . $newEmp->last_name) : $rawNew;
                     if (empty($oldName) && !empty($newName)) {
-                        return "Owner set to {$newName}";
+                        $allChanges[] = "Owner set to {$newName}";
                     } elseif (!empty($oldName) && empty($newName)) {
-                        return "Owner cleared (was {$oldName})";
+                        $allChanges[] = "Owner cleared (was {$oldName})";
                     } else {
-                        return "Owner changed from {$oldName} to {$newName}";
+                        $allChanges[] = "Owner changed from {$oldName} to {$newName}";
                     }
+                    break;
                 default:
                            if ($field === 'is_favorite' && $classBaseName === class_basename(EmailLog::class)) {
                         $favoriteTrue = [1, '1', true, 'true'];
                         $favoriteFalse = [0, '0', false, 'false'];
 
                         if (in_array($rawNew, $favoriteTrue, true)) {
-                            return 'Email marked as Favorite';
+                            $allChanges[] = 'Email marked as Favorite';
+                            break;
                         }
                         if (in_array($rawNew, $favoriteFalse, true)) {
-                            return 'Email removed from Favorites';
+                            $allChanges[] = 'Email removed from Favorites';
+                            break;
                         }
                         if ($rawOld !== null) {
-                            return in_array($rawOld, $favoriteTrue, true)
+                            $allChanges[] = in_array($rawOld, $favoriteTrue, true)
                                 ? 'Email removed from Favorites'
                                 : 'Email marked as Favorite';
+                            break;
                         }
-                        return 'Email removed from Favorites';
+                        $allChanges[] = 'Email removed from Favorites';
+                        break;
                     }
                     if($classBaseName === class_basename(Contact::class) && $field === 'first_contact_date') {
-                        return "Contact ".$audit->event;
+                        $allChanges[] = "Contact ".$audit->event;
+                        break;
                     }
                     
                     if ($field === 'home_phone_no' || $field === 'work_phone_no') {
@@ -297,12 +315,32 @@ function getAuditTitle($audit)
                         if ($wasVerified === $isVerified) {
                             continue 2; // no real change
                         }
-                        return $isVerified ? 'Email Verified' : 'Email Unverified';
+                        $allChanges[] = $isVerified ? 'Email Verified' : 'Email Unverified';
+                        break;
                     }
                     
                     if ((is_scalar($rawOld) || is_null($rawOld)) && (is_scalar($rawNew) || is_null($rawNew))) {
                         $oldStr = trim((string)$rawOld);
                         $newStr = trim((string)$rawNew);
+
+                        // Format phone numbers to include '+country_code ' prefix unconditionally
+                        if (in_array($field, ['phone_no', 'mobile_no', 'phone', 'home_phone_no', 'work_phone_no'])) {
+                            $formatPhoneStr = function($number) {
+                                if (!$number) return $number;
+                                if (str_contains($number, '+') && str_contains($number, ' ')) return $number;
+                                $cleanNumber = preg_replace('/[^0-9+]/', '', (string)$number);
+                                if (!str_starts_with($cleanNumber, '+')) $cleanNumber = '+' . $cleanNumber;
+                                try {
+                                    $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
+                                    $parsed = $phoneUtil->parse($cleanNumber, null);
+                                    return '+' . $parsed->getCountryCode() . ' ' . $parsed->getNationalNumber();
+                                } catch (\Exception $e) {
+                                    return $number;
+                                }
+                            };
+                            $oldStr = $formatPhoneStr($oldStr);
+                            $newStr = $formatPhoneStr($newStr);
+                        }
 
                         // Treat null/empty and 0/false as equivalent (no real boolean change)
                         $normOld = ($oldStr === '' || $oldStr === '0' || $oldStr === 'false') ? '' : $oldStr;
@@ -310,16 +348,22 @@ function getAuditTitle($audit)
                         if ($normOld === $normNew) {
                             continue 2; // No meaningful change (e.g. null → 0), skip to next field
                         } elseif ($oldStr === '' && $newStr !== '') {
-                            return "{$label} set to {$newStr}";
+                            $allChanges[] = "{$label} set to {$newStr}";
                         } elseif ($oldStr !== '' && $newStr === '') {
-                            return "{$label} cleared (was {$oldStr})";
+                            $allChanges[] = "{$label} cleared (was {$oldStr})";
                         } elseif ($oldStr !== '' && $newStr !== '' && $oldStr !== $newStr) {
-                            return "{$label} changed from {$oldStr} to {$newStr}";
+                            $allChanges[] = "{$label} changed from {$oldStr} to {$newStr}";
                         }
+                        break;
                     }
 
-                    return $label . ' updated';
+                    $allChanges[] = $label . ' updated';
+                    break;
             }
+        }
+
+        if (!empty($allChanges)) {
+            return implode(".\n", array_unique($allChanges)) . ".";
         }
     }
 
@@ -427,7 +471,13 @@ function getDashboardAuditTitle($audit, $isContact=false)
     }
 
     $classBaseName = class_basename($audit->auditable_type);
-    $contact = $audit->contact_id ? Contact::find($audit->contact_id) : null;
+    
+    $contact = null;
+    if (!empty($audit->contact_id)) {
+        $contact = \App\Models\Tenant\Contact::find($audit->contact_id);
+    } elseif ($classBaseName === 'Contact') {
+        $contact = \App\Models\Tenant\Contact::find($audit->auditable_id);
+    }
 
     $oldValues = is_array($audit->old_values)
         ? $audit->old_values
@@ -464,6 +514,9 @@ function getDashboardAuditTitle($audit, $isContact=false)
     }
 
     // Filter out ignored fields BEFORE formatting
+    $oldValuesRaw = $oldValues;
+    $newValuesRaw = $newValues;
+
     $oldValues = array_diff_key($oldValues, array_flip($ignoreAuditFields));
     $newValues = array_diff_key($newValues, array_flip($ignoreAuditFields));
 
@@ -472,7 +525,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
     }
 
     // Format field changes
-    $formatChanges = function ($oldValues, $newValues) use ($lookups, $classBaseName) {
+    $formatChanges = function ($oldValues, $newValues) use ($lookups, $classBaseName, $oldValuesRaw, $newValuesRaw, $contact) {
         $changes = [];
 
         foreach ($newValues as $field => $new) {
@@ -517,6 +570,37 @@ function getDashboardAuditTitle($audit, $isContact=false)
             $oldFormatted = mapFieldValue($field, $old, $lookups);
             $newFormatted = mapFieldValue($field, $new, $lookups);
 
+            // Format phone numbers to include '+country_code ' prefix using libphonenumber unconditionally
+            if (in_array($field, ['phone_no', 'mobile_no', 'phone', 'home_phone_no', 'work_phone_no'])) {
+                $formatPhoneStr = function($number) {
+                    if (!$number) return $number;
+                    
+                    // If it already contains a '+' and a space, assume it's already well-formatted
+                    if (str_contains($number, '+') && str_contains($number, ' ')) return $number;
+
+                    // Clean the string (except + if they mistakenly typed it)
+                    $cleanNumber = preg_replace('/[^0-9+]/', '', (string)$number);
+                    if (!str_starts_with($cleanNumber, '+')) {
+                        $cleanNumber = '+' . $cleanNumber;
+                    }
+
+                    try {
+                        $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
+                        $parsed = $phoneUtil->parse($cleanNumber, null);
+                        
+                        $cc = $parsed->getCountryCode();
+                        $national = $parsed->getNationalNumber();
+                        
+                        return '+' . $cc . ' ' . $national;
+                    } catch (\Exception $e) {
+                        return $number;
+                    }
+                };
+
+                $oldFormatted = $formatPhoneStr($oldFormatted);
+                $newFormatted = $formatPhoneStr($newFormatted);
+            }
+
             if ((is_array($old) || is_array($new)) && !in_array($field, ['tags', 'cities', 'followers', 'homeRequirements'])) {
                 $changes[] = Str::of($field)->snake()->replace('_', ' ')->title() . " was updated";
                 continue;
@@ -539,8 +623,8 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     $label = 'Opportunity status';
                 } elseif ($field === 'opportunity_stage_id') {
                     $label = 'Opportunity Stage';
-                } elseif ($field === 'source_id' || $field === 'opportunity_source') {
-                    $label = 'Opportunity source';
+                } elseif ($field === 'source_id' || $field === 'source' || $field === 'opportunity_source') {
+                    $label = 'Source';
                 } elseif ($field === 'pipline_id' || $field === 'opportunity_pipeline_id') {
                     $label = 'pipeline name';
                 } elseif ($field === 'owner_id') {
@@ -599,7 +683,9 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     if (empty($changes)) {
                         return null; // No meaningful changes — frontend should hide this entry
                     }
-                    return implode(', ', $changes);
+                    $delimiter = $isContact ? ".\n" : ", ";
+                    $trailing = $isContact ? "." : "";
+                    return implode($delimiter, array_unique($changes)) . $trailing;
                 }
                 if ($audit->event === "deleted") {
                     return "Contact was deleted";
@@ -622,9 +708,12 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     }
 
                     $changes = $formatChanges($oldValues, $newValues);
-                    return !empty($changes)
-                        ? "Contact " . $contactName . " was updated\n" . implode(', ', $changes)
-                        : "Contact " . $contactName . " was updated";
+                    if (empty($changes)) {
+                        return null;
+                    }
+                    $delimiter = $isContact ? ".\n" : ", ";
+                    $trailing = $isContact ? "." : "";
+                    return "Contact " . $contactName . " was updated\n" . implode($delimiter, array_unique($changes)) . $trailing;
                 }
                 if ($audit->event === "deleted") {
                     $oldName = ucwords(($oldValues['full_name'] ?? ($oldValues['first_name'] ?? 'Unknown')));
@@ -1107,6 +1196,7 @@ function preloadAuditLookups()
         'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT_WS(' ', first_name, last_name)"), 'id')->toArray(),
         'stages'    => \App\Models\Tenant\OpportunityStage::pluck('name', 'id')->toArray(),
         'statuses'  => \App\Models\Tenant\OpportunityStatus::pluck('status', 'id')->toArray(),
+        'sources'   => \App\Models\Tenant\LeadSource::pluck('name', 'id')->toArray(),
         'homeRequirements'=> \App\Models\Tenant\HomeRequirement::pluck('name', 'id')->toArray(),
     ];
 }
