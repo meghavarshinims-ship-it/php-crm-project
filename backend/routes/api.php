@@ -480,6 +480,7 @@ Route::prefix('v1')->group(function () {
             Route::patch('/{id}/restore', [EmailSequenceController::class, 'restore']);
             Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);
             Route::post('/{id}/publish', [EmailSequenceController::class, 'togglePublish']);
+            Route::post('/check-reply', [EmailSequenceController::class, 'checkreply']);
         });
         Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);

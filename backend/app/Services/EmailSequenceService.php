@@ -82,15 +82,14 @@ class EmailSequenceService
             foreach ($sequences as $seq) {
                 // Get all steps with content_setting for this sequence
                 $sequence_steps = EmailSequencesStep::where('record_status', 1)
-                    ->where(function($q) {
+                    ->where(function ($q) {
                         $q->whereNull('EmailSequencesStep_id')
-                          ->orWhere('EmailSequencesStep_id', 0);
+                            ->orWhere('EmailSequencesStep_id', 0);
                     })
                     ->whereNull('reply')
                     ->where('sequences_id', $seq->id)
                     ->whereNotNull('content_setting')
                     ->get();
-
                 if ($sequence_steps->isEmpty()) {
                     continue;
                 }
@@ -106,17 +105,6 @@ class EmailSequenceService
                 $contactIds = array_unique($contactIds);
 
                 foreach ($contactIds as $contactId) {
-                    // 1. Check if already scheduled for this sequence
-                    $exists = EmailSequencesScheduled::where('sequences_id', $seq->id)
-                        ->where('module_id', $contactId)
-                        ->where('module_type', 'Contacts')
-                        ->exists();
-
-                    if ($exists) {
-                        continue;
-                    }
-
-                    // 2. Fetch contact and check DND
                     $contact = Contact::find($contactId);
                     if (!$contact || ($contact->dnd_mail == 1 && $contact->dnd_sms == 1 && $contact->dnd_whatsapp == 1)) {
                         continue;
@@ -172,9 +160,9 @@ class EmailSequenceService
     {
         $sequence_steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
-            ->where(function($q) {
+            ->where(function ($q) {
                 $q->whereNull('EmailSequencesStep_id')
-                  ->orWhere('EmailSequencesStep_id', 0);
+                    ->orWhere('EmailSequencesStep_id', 0);
             })
             ->whereNull('reply')
             ->with([
@@ -1092,6 +1080,9 @@ class EmailSequenceService
                     'whatsapp_template_id' => $step->whatsapp_template_id,
                     'sent_limit' => $step->sent_limit,
                     'content' => $step->content,
+                    'reply' => $step->reply,
+                    'EmailSequencesStep_id' => $step->EmailSequencesStep_id,
+                    'content_setting' => $step->content_setting,
                     'tags' => TagResource::collection($step->tags),
                 ];
             })
@@ -1785,73 +1776,587 @@ class EmailSequenceService
             Tags::OPPORTUNITY_PIPELINE->value      => $employee->Opportunity_pipleline ?? '',
         ];
     }
-    /**
-     * Handles sequence branching and "Stop on Response" logic after AI analysis.
-     */
-    public function processAiReply($agentId, $contactId, $aiResponse)
+
+    public function processAiReply($parentId, $incomingId = null)
     {
-        $sentiment = $aiResponse['sentiment'] ?? 'neutral';
+        try {
+            Log::info("processAiReply: Starting. Parent (sent) ID: {$parentId}, Incoming (received) ID: {$incomingId}");
 
-        // 1. Find all active sequence enrollments for this contact
-        $activeEnrollments = EmailSequencesScheduled::where('module_id', $contactId)
-            ->where('status', 'opened')
-            ->get();
+            // 1. Find the INCOMING reply email (for body/thread context)
+            $incomingLog = $incomingId ? EmailLog::find($incomingId) : null;
+            Log::info("processAiReply: Incoming email log ID: " . ($incomingLog?->id ?? 'none'));
 
-        foreach ($activeEnrollments as $enrollment) {
-            $sequence = $enrollment->sequence;
-            if (!$sequence) continue;
+            // 2. Find the scheduled step that sent the parent email
+            //    email_log_id stores the ID of the SENT email (parent)
+            $scheduledStep = EmailSequencesScheduledStep::where('email_log_id', $parentId)->first();
+            if (!$scheduledStep) {
+                Log::warning("processAiReply: No scheduled step found with email_log_id: {$parentId}");
+                return null;
+            }
+            Log::info("processAiReply: Found scheduled step ID: {$scheduledStep->id}");
 
-            // 2. "Stop on Response" logic
-            if ($sequence->stop_on_response) {
-                $enrollment->update(['status' => 'closed']);
+            // 3. Find the child branch steps of the last sent step
+            $childSteps = EmailSequencesStep::where('EmailSequencesStep_id', $scheduledStep->sequences_steps_id)
+                ->where('record_status', 1)
+                ->whereNotNull('reply')
+                ->get();
 
-                // Update stats (using soft decrements/increments)
-                $sequence->decrement('active_enrolled');
-                $sequence->increment('emails_replied');
-
-                Log::info("Sequence '{$sequence->name}' stopped for Contact ID: {$contactId} due to incoming reply.");
+            if ($childSteps->isEmpty()) {
+                Log::info("processAiReply: No child branch steps found for parent step ID: {$scheduledStep->sequences_steps_id}");
+                return null;
             }
 
-            // 3. Branching Logic based on the last SENT step in this enrollment
-            $lastSentStep = EmailSequencesScheduledStep::where('scheduled_id', $enrollment->id)
+            // 4. Get the enrollment
+            $enrollment = EmailSequencesScheduled::find($scheduledStep->scheduled_id);
+            if (!$enrollment) {
+                Log::warning("processAiReply: Enrollment not found for scheduled_id: {$scheduledStep->scheduled_id}");
+                return null;
+            }
+
+            // ✅ ONE REPLY IN ONE SEQUENCE STEP: Prevent duplicate replies for the same contact in the same sequence
+            // Check if a reply has already been sent for this enrollment (contact + sequence)
+            $contactId = $incomingLog?->contact_id ?? $enrollment->module_id;
+            $existingReply = EmailSequencesScheduledStep::where('scheduled_id', $enrollment->id)
+                ->where('type', 'reply')
                 ->where('email_sent', 1)
-                ->orderBy('execution_datetime', 'desc')
-                ->first();
+                ->whereHas('sequence', function ($q) use ($contactId) {
+                    $q->where('module_id', $contactId);
+                })
+                ->exists();
 
-            if ($lastSentStep) {
-                $stepConfig = $lastSentStep->sequenceStep;
-                if ($stepConfig) {
-                    $replyConfig = $stepConfig->reply; // JSON field
-                    $targetSequenceId = null;
-                    $targetStepId = null;
+            if ($existingReply) {
+                Log::info("processAiReply: Reply already processed for this enrollment and contact. Skipping duplicate reply. Parent ID: {$parentId}, Incoming ID: {$incomingId}, Contact ID: {$contactId}");
+                return null;
+            }
 
-                    // Check for specific branches in the JSON config
-                    if ($sentiment === 'positive' && !empty($replyConfig['positive'])) {
-                        $targetSequenceId = $replyConfig['positive']['sequence_id'] ?? null;
-                        $targetStepId = $replyConfig['positive']['step_id'] ?? null;
-                    } elseif ($sentiment === 'negative' && !empty($replyConfig['negative'])) {
-                        $targetSequenceId = $replyConfig['negative']['sequence_id'] ?? null;
-                        $targetStepId = $replyConfig['negative']['step_id'] ?? null;
+            // 5. Prepare the body for matching (from the INCOMING/received reply email)
+            $body      = $incomingLog?->body ?? '';
+            $bodyLower = strtolower(strip_tags($body));
+            $bodyExact    = trim($bodyLower);
+
+            // 6. Loop through all branch steps and check for a match
+            foreach ($childSteps as $childStep) {
+                $reply   = is_array($childStep->reply) ? $childStep->reply : json_decode($childStep->reply, true);
+                $type    = $reply['type']  ?? '';
+                $values  = (array)($reply['value'] ?? []);
+                $isMatch = false;
+
+                Log::info("processAiReply: Checking branch step ID: {$childStep->id}, type: {$type}, values: " . json_encode($values));
+
+                if ($type === 'Contains Keyword') {
+                    // Match if keyword exists anywhere in the body
+                    foreach ($values as $keyword) {
+                        if (str_contains($bodyLower, strtolower(trim($keyword)))) {
+                            Log::info("processAiReply: [Contains Keyword] Match found: '{$keyword}'");
+                            $isMatch = true;
+                            break;
+                        }
                     }
-
-                    // Fallback to the direct EmailSequencesStep_id column if positive sentiment
-                    if ($sentiment === 'positive' && !$targetStepId && $stepConfig->EmailSequencesStep_id) {
-                        $targetStepId = $stepConfig->EmailSequencesStep_id;
+                } elseif ($type === 'Exact Match') {
+                    // Match if the entire body exactly equals the keyword
+                    foreach ($values as $keyword) {
+                        if ($bodyExact === strtolower(trim($keyword))) {
+                            Log::info("processAiReply: [Exact Match] Match found: '{$keyword}'");
+                            $isMatch = true;
+                            break;
+                        }
                     }
-
-                    // Perform the branch: Trigger a new sequence
-                    if ($targetSequenceId) {
-                        Log::info("AI branching: Enrolling Contact {$contactId} into Sequence {$targetSequenceId} (Sentiment: {$sentiment})");
-                        // We use the 'Email Campaign' logic to trigger a specific sequence
-                        $this->emailsequencesscheduled('AI Branch', 'Contacts', $contactId);
+                } elseif ($type === 'Regex Pattern') {
+                    // Match if the body matches a regular expression
+                    foreach ($values as $pattern) {
+                        if (@preg_match($pattern, $body)) {
+                            Log::info("processAiReply: [Regex Pattern] Match found with pattern: '{$pattern}'");
+                            $isMatch = true;
+                            break;
+                        }
                     }
+                }
 
-                    // Perform the branch: Jump to a specific step (Future enhancement)
-                    if ($targetStepId) {
-                        Log::info("AI branching: Contact {$contactId} would jump to Step {$targetStepId}");
+                // 7. If matched, send the auto-reply immediately in the SAME thread
+                if ($isMatch) {
+                    Log::info("processAiReply: Auto-reply triggered! Sending step ID: {$childStep->id} for enrollment: {$enrollment->id}");
+
+                    // Thread context: use the INCOMING (received) email so our reply
+                    // goes back to the contact in the same conversation thread
+                    $threadContext = $incomingLog ?? EmailLog::find($parentId);
+
+                    Log::info("processAiReply: Thread context", [
+                        'thread_id'    => $threadContext?->thread_id,
+                        'in_reply_to'  => $threadContext?->message_id,
+                        'reply_to_email' => $threadContext?->from_email,
+                    ]);
+
+                    $this->scheduleSpecificStep($childStep, $enrollment, $type, $threadContext);
+                    return "Auto-reply sent for step: {$childStep->id}";
+                }
+            }
+
+            Log::info("processAiReply: No branch match found. Parent ID: {$parentId}, Incoming ID: {$incomingId}");
+            return null;
+        } catch (\Exception $e) {
+            Log::error("processAiReply: Failed - " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return null;
+        }
+    }
+
+    /**
+     * Handles immediate "Stop on Response" logic when an email arrives.
+     * This runs before AI sentiment analysis to ensure wait/followup steps don't fire.
+     */
+    public function processIncomingReply($messageLog)
+    {
+        try {
+            Log::info("processIncomingReply: Handling incoming mail ID {$messageLog->id} for 'Stop on Response' check.");
+            $result = $this->getEnrollmentFromReply($messageLog);
+            if (!$result) {
+                Log::info("processIncomingReply: No matching enrollment found for mail ID {$messageLog->id}");
+                return;
+            }
+
+            $enrollment = $result['enrollment'];
+            $sequence   = $enrollment->sequence;
+            $parentStepRecord = $result['scheduled_step'];
+            $parentStepId     = $parentStepRecord->sequences_steps_id;
+
+            // ✅ ONE REPLY IN ONE SEQUENCE STEP: Prevent duplicate replies for the same contact in the same sequence
+            // Check if a reply has already been sent for this enrollment (contact + sequence)
+            $contactId = $messageLog->contact_id ?? $enrollment->module_id;
+            $existingReply = EmailSequencesScheduledStep::where('scheduled_id', $enrollment->id)
+                ->where('type', 'reply')
+                ->where('email_sent', 1)
+                ->whereHas('sequence', function ($q) use ($contactId) {
+                    $q->where('module_id', $contactId);
+                })
+                ->exists();
+
+            if ($existingReply) {
+                Log::info("processIncomingReply: Reply already processed for this enrollment and contact. Skipping duplicate reply for Contact ID: {$contactId}, Mail ID: {$messageLog->id}");
+                return;
+            }
+
+            // 1. Stop on Response Logic
+            if ($sequence && $sequence->stop_on_response) {
+                $enrollment->update(['status' => 'closed']);
+                Log::info("Sequence '{$sequence->name}' STOPPED (closed) for Contact ID: {$messageLog->contact_id} due to reply.");
+            } else {
+                Log::info("Sequence '{$sequence->name}' remains active. 'Stop on Response' is NOT enabled.");
+            }
+
+            // 2. Manual Keyword-Based Branching (Instant Reply)
+            $childSteps = EmailSequencesStep::where('EmailSequencesStep_id', $parentStepId)
+                ->where('record_status', 1)
+                ->whereNotNull('reply')
+                ->get();
+
+            if ($childSteps->isEmpty()) {
+                Log::info("processIncomingReply: No branch child steps found for parent step ID: {$parentStepId}. Manual branching skipped.");
+                return;
+            }
+
+            $incomingBody = strtolower(strip_tags($messageLog->body));
+
+            foreach ($childSteps as $stepConfig) {
+                // $replyFinder structure: {"type":"positive","value":["yes", "confirm"]}
+                $replyFinder = $stepConfig->reply;
+                if (!is_array($replyFinder)) continue;
+
+                $keywords = $replyFinder['value'] ?? [];
+                if (!is_array($keywords)) continue;
+
+                foreach ((array)$keywords as $keyword) {
+                    if (str_contains($incomingBody, strtolower(trim($keyword)))) {
+                        Log::info("Manual keyword match! Found '{$keyword}' in body. Sending branch step ID: {$stepConfig->id} for enrollment: {$enrollment->id}");
+                        // Send immediately as a reply in the same thread
+                        $this->scheduleSpecificStep($stepConfig, $enrollment, "manual:{$keyword}", $messageLog);
+                        return; // Stop after first match is triggered
                     }
                 }
             }
+        } catch (\Exception $e) {
+            Log::error("Immediate sequence reply processing failed: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Helper to find active enrollment and the parent step record for a reply.
+     */
+    protected function getEnrollmentFromReply($messageLog)
+    {
+        // 1. Find the parent sent email to identify which step this is a reply to
+        $parentEmail = null;
+
+        if (!empty($messageLog->parent_id)) {
+            $parentEmail = EmailLog::find($messageLog->parent_id);
+        }
+
+        if (!$parentEmail && !empty($messageLog->in_reply_to)) {
+            $parentEmail = EmailLog::where('message_id', $messageLog->in_reply_to)->first();
+        }
+
+        if (!$parentEmail && !empty($messageLog->thread_id)) {
+            Log::info("getEnrollmentFromReply: Searching by thread_id: " . $messageLog->thread_id);
+            $parentEmail = EmailLog::where('thread_id', $messageLog->thread_id)
+                ->where('id', '<', $messageLog->id)
+                ->where(function ($q) {
+                    $q->where('status', 'SENT')->orWhere('status', 'sent');
+                })
+                ->orderBy('id', 'desc')
+                ->first();
+        }
+
+        if (!$parentEmail) {
+            Log::warning("getEnrollmentFromReply: Could not find parent email for log ID: " . $messageLog->id);
+            return null;
+        }
+
+        Log::info("getEnrollmentFromReply: Found parent email ID: " . $parentEmail->id);
+
+        // 2. Find the scheduled step record that sent this parent email
+        $scheduledStepRecord = EmailSequencesScheduledStep::where('email_log_id', $parentEmail->id)->first();
+        if (!$scheduledStepRecord) {
+            // Fallback: search by message_id
+            $scheduledStepRecord = EmailSequencesScheduledStep::where('message_id', $parentEmail->message_id)->first();
+        }
+
+        if (!$scheduledStepRecord) {
+            Log::warning("getEnrollmentFromReply: Could not find scheduled step record for parent email ID: " . $parentEmail->id);
+            return null;
+        }
+
+        Log::info("getEnrollmentFromReply: Found scheduled step ID: " . $scheduledStepRecord->id . ", Enrollment ID: " . $scheduledStepRecord->scheduled_id);
+
+        $enrollment = EmailSequencesScheduled::where('id', $scheduledStepRecord->scheduled_id)
+            ->get();
+        foreach ($enrollment as $key => $value) {
+        }
+
+        if (!$enrollment) {
+            return null;
+        }
+
+        return [
+            'enrollment' => $enrollment,
+            'scheduled_step' => $scheduledStepRecord,
+            'parent_log' => $parentEmail
+        ];
+    }
+
+    /**
+     * Immediately sends a branch email as a reply to the contact's original message thread.
+     * Stores two logs: EmailSequencesScheduledStep (audit) + EmailLog (the actual email sent).
+     */
+    protected function scheduleSpecificStep($stepConfig, $enrollment, $sentiment, $incomingReply = null)
+    {
+        try {
+            Log::info("scheduleSpecificStep: Starting immediate dispatch for branch step {$stepConfig->id} (Sentiment: {$sentiment})", ['enrollment_id' => $enrollment->id]);
+            $now = Carbon::now('UTC');
+
+            // --- 1. Template content ---
+            $template = $stepConfig->template;
+            $subject  = $template?->subject ?? $stepConfig->subject ?? 'Follow-up';
+            $content  = $template?->html_content ?? $stepConfig->content ?? '';
+
+            // --- 2. Contact & sender ---
+            $contact = Contact::find($enrollment->module_id ?? $enrollment->contact_id ?? null);
+            if (!$contact) {
+                Log::warning("scheduleSpecificStep: Cannot find contact for enrollment ID: " . $enrollment->id);
+                return;
+            }
+
+            Log::info("scheduleSpecificStep: Preparing reply for " . $contact->email);
+
+            $fromEmail = $stepConfig->from_email ?? $enrollment->sequence?->from_email ?? null;
+
+            // --- 2.5. FORCE use of parent's email for replies ---
+            // When replying to an incoming email, use the SAME email address that received the message.
+            // This ensures replies come from the correct inbox (Gmail/Outlook/custom SMTP).
+            if ($incomingReply) {
+                $parentEmail = EmailLog::find($incomingReply->parent_id);
+                if (!$parentEmail && !empty($incomingReply->in_reply_to)) {
+                    // Try to find parent by in_reply_to message_id
+                    $parentEmail = EmailLog::where('message_id', $incomingReply->in_reply_to)->first();
+                }
+                if (!$parentEmail && !empty($incomingReply->thread_id)) {
+                    // Fallback: find the sent email in the same thread
+                    $parentEmail = EmailLog::where('thread_id', $incomingReply->thread_id)
+                        ->where('id', '<', $incomingReply->id)
+                        ->where(function ($q) {
+                            $q->where('status', 'SENT')->orWhere('status', 'sent');
+                        })
+                        ->orderBy('id', 'desc')
+                        ->first();
+                }
+
+                if ($parentEmail && !empty($parentEmail->connected_email)) {
+                    Log::info("scheduleSpecificStep: Forcing from_email to parent's connected_email: {$parentEmail->connected_email}");
+                    $fromEmail = $parentEmail->connected_email;
+                } elseif ($parentEmail && !empty($parentEmail->from_email)) {
+                    Log::info("scheduleSpecificStep: Forcing from_email to parent's from_email: {$parentEmail->from_email}");
+                    $fromEmail = $parentEmail->from_email;
+                }
+            }
+
+            // --- 3. Placeholder replacements ---
+            $tenantDb      = \Illuminate\Support\Facades\DB::connection('tenant')->getDatabaseName();
+            $companyRecord = \App\Models\Company::where('database_name', $tenantDb)->first();
+            $companyData   = (object)[
+                'company_name' => $companyRecord?->name ?? 'CRM',
+                'email'        => $companyRecord?->email ?? 'noreply@crm.com',
+                'year'         => date('Y'),
+            ];
+            $employee = (object)[
+                'contact_id'       => $contact->id,
+                'toemail_sequence' => $contact->email,
+                'first_name'       => $contact->first_name,
+                'last_name'        => $contact->last_name,
+                'phone_no'         => $contact->phone_no,
+            ];
+            $replacements = $this->getTemplateReplacements($employee, $companyData);
+            $subject = str_replace(array_keys($replacements), array_values($replacements), $subject);
+            $content = str_replace(array_keys($replacements), array_values($replacements), $content);
+
+            // --- 4. Thread context from the incoming reply ---
+            $replyToMessageId = null;
+            $threadId         = null;
+            $parentLogId      = null;
+
+            if ($incomingReply) {
+                $replyToMessageId = $incomingReply->message_id;
+                $threadId         = $incomingReply->thread_id;
+                $parentLogId      = $incomingReply->id;
+                Log::info("scheduleSpecificStep: Thread context found from incomingReply ID: {$incomingReply->id}");
+            } else {
+                // Fallback: find the latest sent email for this enrollment
+                $latestStep = EmailSequencesScheduledStep::where('scheduled_id', $enrollment->id)
+                    ->where('email_sent', 1)
+                    ->whereNotNull('email_log_id')
+                    ->latest('id')
+                    ->first();
+                if ($latestStep) {
+                    $sentLog          = EmailLog::find($latestStep->email_log_id);
+                    $replyToMessageId = $sentLog?->message_id;
+                    $threadId         = $sentLog?->thread_id;
+                    $parentLogId      = $sentLog?->id;
+                    Log::info("scheduleSpecificStep: Thread context fallback found from parent log ID: {$parentLogId}");
+                }
+            }
+
+            // --- 5. Build subject as a reply ---
+            $replySubject = 'Re: ' . ltrim(preg_replace('/^Re:\s*/i', '', $subject));
+
+            // --- 6. Create the EmailLog record (with reply headers) ---
+            $emailLog = EmailLog::create([
+                'contact_id'  => $contact->id,
+                'agent_id'    => $enrollment->agent_id ?? null,
+                'parent_id'   => $parentLogId,
+                'in_reply_to' => $replyToMessageId,
+                'thread_id'   => $threadId,
+                'subject'     => $replySubject,
+                'body'        => $content,
+                'from_email'  => $fromEmail,
+                'from_name'   => $stepConfig->from_name ?? null,
+                'to_email'    => $contact->email,
+                'status'      => 'PENDING',
+                'email_type'  => 'sent',
+                'created_by'  => $enrollment->agent_id ?? null,
+            ]);
+
+            // --- 7. Send immediately via Gmail / Outlook / SMTP ---
+            $sentEmailLog = $this->sendReplyViaIntegration($emailLog, $fromEmail, $threadId, $replyToMessageId);
+            $sentOk = $sentEmailLog && $sentEmailLog->status === EmailLog::STATUS_SENT;
+
+            if ($sentOk) {
+                Log::info("scheduleSpecificStep: SUCCESS - Email sent for step {$stepConfig->id}");
+            } else {
+                Log::error("scheduleSpecificStep: FAILED - Email send failed for step {$stepConfig->id}");
+            }
+
+            // --- 8. Create the ScheduledStep audit log ---
+            EmailSequencesScheduledStep::create([
+                'scheduled_id'       => $enrollment->id,
+                'sequences_steps_id' => $stepConfig->id,
+                'step_order'         => $stepConfig->step_order,
+                'execution_datetime' => $now->toDateTimeString(),
+                'email_sent'         => $sentOk ? 1 : 2,
+                'email_log_id'       => $emailLog->id,
+                'message_id'         => $sentEmailLog?->message_id ?? null,
+                'record_status'      => 1,
+                'type'               => 'reply',
+                'created_by'         => null,
+                'created_ip'         => '127.0.0.1',
+            ]);
+
+            // --- 9. Re-open enrollment if branch is continuing ---
+            if ($enrollment->status === 'closed') {
+                $enrollment->update(['status' => 'opened']);
+            }
+
+            Log::info("Branch step ID {$stepConfig->id} sent immediately (sentiment: {$sentiment}). EmailLog: {$emailLog->id}, Sent: " . ($sentOk ? 'YES' : 'NO'));
+        } catch (\Exception $e) {
+            Log::error("scheduleSpecificStep failed: " . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+        }
+    }
+
+    /**
+     * Sends an EmailLog as a threaded reply via whatever integration is configured.
+     */
+    protected function sendReplyViaIntegration(EmailLog $emailLog, $fromEmail, $threadId = null, $inReplyToMessageId = null)
+    {
+        $providerUsed = 'system';
+        $mailSent     = false;
+
+        if (!empty($fromEmail)) {
+            $integration = Integration::whereIn('account_identifier', ['email', 'imap_smtp'])
+                ->where('connected_account', $fromEmail)
+                ->first();
+
+            if ($integration) {
+                if (preg_match('/^outlook(?:-\d+)?$/', $integration->provider)) {
+                    $result = $this->sendOutlookReply($emailLog, $fromEmail, $integration, $threadId, $inReplyToMessageId);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = $integration->provider;
+                        EmailLog::disableAuditing();
+                        $emailLog->update([
+                            'message_id'      => $result['message_id'] ?? null,
+                            'thread_id'       => $result['thread_id'] ?? $threadId,
+                            'references'      => $result['references'] ?? null,
+                            'mail_user_id'    => $result['mail_user_id'] ?? null,
+                            'connected_email' => $fromEmail,
+                        ]);
+                        EmailLog::enableAuditing();
+                    }
+                } elseif (preg_match('/^gmail(?:-\d+)?$/', $integration->provider)) {
+                    $result = $this->sendGmailReply($emailLog, $fromEmail, $integration, $threadId, $inReplyToMessageId);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = $integration->provider;
+                        EmailLog::disableAuditing();
+                        $emailLog->update([
+                            'message_id'      => $result['message_id'] ?? null,
+                            'thread_id'       => $result['thread_id'] ?? $threadId,
+                            'connected_email' => $fromEmail,
+                        ]);
+                        EmailLog::enableAuditing();
+                    }
+                } elseif ($integration->provider === 'imap_smtp') {
+                    $result = $this->sendViaCustomSmtpIntegration($emailLog, $fromEmail, $integration);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = 'imap_smtp';
+                    }
+                }
+            }
+        }
+
+        // Fallback: system SMTP
+        if (!$mailSent) {
+            Mail::to($emailLog->to_email)->send(new \App\Mail\EmailMailable($emailLog, $fromEmail ?? config('mail.from.address')));
+            $providerUsed = 'system';
+        }
+
+        $emailLog->update([
+            'sent_at'  => now(),
+            'status'   => 'SENT',
+            'provider' => $providerUsed,
+        ]);
+
+        return $emailLog;
+    }
+
+    /**
+     * Send an Outlook reply in the same conversation thread.
+     */
+    protected function sendOutlookReply(EmailLog $emailLog, $fromEmail, $integration, $threadId = null, $inReplyToMessageId = null)
+    {
+        try {
+            $config      = json_decode($integration->value, true);
+            $accessToken = $config['access_token'];
+
+            // Try Graph /reply if we have a Graph message ID (no @ sign means it's a Graph ID, not Internet Message ID)
+            if ($inReplyToMessageId && !str_contains($inReplyToMessageId, '@')) {
+                $response = Http::withToken($accessToken)
+                    ->post("https://graph.microsoft.com/v1.0/me/messages/{$inReplyToMessageId}/reply", [
+                        'comment' => $emailLog->body,
+                    ]);
+
+                if ($response->status() === 401) {
+                    $accessToken = $this->refreshOutlookToken($integration);
+                    $response    = Http::withToken($accessToken)
+                        ->post("https://graph.microsoft.com/v1.0/me/messages/{$inReplyToMessageId}/reply", [
+                            'comment' => $emailLog->body,
+                        ]);
+                }
+
+                if ($response->successful()) {
+                    usleep(500000);
+                    $sentMsg = Http::withToken($accessToken)
+                        ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+                        ->json();
+                    $msg = $sentMsg['value'][0] ?? null;
+                    return [
+                        'success'     => true,
+                        'message_id'  => $msg['internetMessageId'] ?? null,
+                        'references'  => $msg['id'] ?? null,
+                        'thread_id'   => $msg['conversationId'] ?? $threadId,
+                        'mail_user_id' => $msg['id'] ?? null,
+                    ];
+                }
+            }
+
+            // Fallback: regular sendMail via Outlook (still in same conversation if subject matches)
+            return $this->sendViaOutlookIntegration($emailLog, $fromEmail, $integration);
+        } catch (\Exception $e) {
+            Log::error("Outlook Reply Send Error: " . $e->getMessage());
+            return ['success' => false];
+        }
+    }
+
+    /**
+     * Send a Gmail reply in the same thread using In-Reply-To + threadId.
+     */
+    protected function sendGmailReply(EmailLog $emailLog, $fromEmail, $integration, $threadId = null, $inReplyToMessageId = null)
+    {
+        try {
+            $accessToken = $this->refreshGmailToken($integration);
+            $subject     = $this->encodeSubject($emailLog->subject);
+
+            // Build RFC-2822 message with threading headers
+            $rawMessage  = "From: {$fromEmail}\r\n";
+            $rawMessage .= "To: {$emailLog->to_email}\r\n";
+            $rawMessage .= "Subject: {$subject}\r\n";
+            if ($inReplyToMessageId) {
+                $rawMessage .= "In-Reply-To: {$inReplyToMessageId}\r\n";
+                $rawMessage .= "References: {$inReplyToMessageId}\r\n";
+            }
+            $rawMessage .= "MIME-Version: 1.0\r\n";
+            $rawMessage .= "Content-Type: text/html; charset=utf-8\r\n\r\n";
+            $rawMessage .= $emailLog->body;
+
+            $raw = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($rawMessage));
+
+            $payload = ['raw' => $raw];
+            if ($threadId) {
+                $payload['threadId'] = $threadId; // Gmail threads replies by threadId
+            }
+
+            $response = Http::withToken($accessToken)
+                ->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'success'    => true,
+                    'message_id' => $data['id'],
+                    'thread_id'  => $data['threadId'],
+                ];
+            }
+
+            Log::error("Gmail reply failed: " . json_encode($response->json()));
+            return ['success' => false];
+        } catch (\Exception $e) {
+            Log::error("Gmail Reply Send Error: " . $e->getMessage());
+            return ['success' => false];
         }
     }
 }

@@ -65,7 +65,6 @@ class ProcessAiMailSummaryCommand extends Command
                 DB::purge('tenant');
                 $this->line("🧹 Disconnected from {$tenantDb}");
                 $this->line(str_repeat('-', 60));
-
             } catch (\Throwable $e) {
                 Log::error("❌ Tenant [{$tenantDb}] Error: " . $e->getMessage());
                 $this->error("❌ Error processing tenant [{$tenantDb}]: " . $e->getMessage());
@@ -113,7 +112,7 @@ class ProcessAiMailSummaryCommand extends Command
                 $emails = EmailLog::where('agent_id', $agent_id)
                     ->where('contact_id', $contact_id)
                     ->orderBy('id', 'asc')
-                    ->get(['id', 'to_email', 'subject', 'status', 'body','created_at']);
+                    ->get(['id', 'to_email', 'subject', 'status', 'body', 'created_at']);
 
                 if ($emails->isEmpty()) {
                     DB::commit();
@@ -617,8 +616,7 @@ PROMPT;
 
                 DB::commit();
                 $processed++;
-
-           } catch (\Exception $e) {
+            } catch (\Exception $e) {
                 DB::rollBack();
                 $errors++;
 
@@ -632,8 +630,6 @@ PROMPT;
                 // Send SendGrid alert email
                 $this->sendErrorAlert(DB::connection('tenant')->getDatabaseName(), $agent_id, $contact_id, $errorMsg);
             }
-
-
         }
 
         $this->info("✅ Processed={$processed}, Blocked={$blocked}, Errors={$errors}");
@@ -694,7 +690,7 @@ PROMPT;
     /**
      * 🧠 Chat Completion — Generate Summary + Reply
      */
-   private function callOpenAIChat(string $apiKey, string $model, string $prompt): array
+    private function callOpenAIChat(string $apiKey, string $model, string $prompt): array
     {
         $url = "https://api.openai.com/v1/chat/completions";
         $payload = [
@@ -732,73 +728,73 @@ PROMPT;
         return $data;
     }
 
-/**
- * Call the Gemini (Google Generative Language) API.
- *
- * Supports Gemini-2.5-Flash and future models that use the v1beta endpoint.
- * Requires an API key from https://aistudio.google.com/app/apikey
- */
-private function callGeminiChat(string $apiKey, string $model, string $prompt): array
-{
-    // Google’s current documented endpoint (for Gemini 2.x)
-    $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+    /**
+     * Call the Gemini (Google Generative Language) API.
+     *
+     * Supports Gemini-2.5-Flash and future models that use the v1beta endpoint.
+     * Requires an API key from https://aistudio.google.com/app/apikey
+     */
+    private function callGeminiChat(string $apiKey, string $model, string $prompt): array
+    {
+        // Google’s current documented endpoint (for Gemini 2.x)
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
-    // Payload matches Google’s example exactly
-    $payload = [
-        "contents" => [
-            [
-                "parts" => [
-                    ["text" => $prompt]
+        // Payload matches Google’s example exactly
+        $payload = [
+            "contents" => [
+                [
+                    "parts" => [
+                        ["text" => $prompt]
+                    ]
                 ]
             ]
-        ]
-    ];
+        ];
 
-    $ch = curl_init();
-    curl_setopt_array($ch, [
-        CURLOPT_URL => $url,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => [
-            "x-goog-api-key: {$apiKey}",
-            "Content-Type: application/json"
-        ],
-        CURLOPT_POSTFIELDS => json_encode($payload),
-        CURLOPT_TIMEOUT => 90,
-        CURLOPT_SSL_VERIFYPEER => false, // safe to disable in local/WAMP
-        CURLOPT_SSL_VERIFYHOST => false,
-    ]);
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => [
+                "x-goog-api-key: {$apiKey}",
+                "Content-Type: application/json"
+            ],
+            CURLOPT_POSTFIELDS => json_encode($payload),
+            CURLOPT_TIMEOUT => 90,
+            CURLOPT_SSL_VERIFYPEER => false, // safe to disable in local/WAMP
+            CURLOPT_SSL_VERIFYHOST => false,
+        ]);
 
-    $response = curl_exec($ch);
-    if (curl_errno($ch)) {
-        $error = curl_error($ch);
+        $response = curl_exec($ch);
+        if (curl_errno($ch)) {
+            $error = curl_error($ch);
+            curl_close($ch);
+            throw new \Exception("Gemini API cURL Error: {$error}");
+        }
+
         curl_close($ch);
-        throw new \Exception("Gemini API cURL Error: {$error}");
+
+        $data = json_decode($response, true);
+
+        // Handle API-level errors cleanly
+        if (isset($data['error'])) {
+            throw new \Exception("Gemini API Error: " . $data['error']['message']);
+        }
+
+        // Extract the generated text (per docs structure)
+        $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
+        if (!$text) {
+            throw new \Exception("Invalid response from Gemini: " . json_encode($data));
+        }
+
+        // Return unified structure similar to OpenAI call
+        return [
+            'candidates' => [[
+                'content' => ['parts' => [['text' => $text]]],
+            ]],
+            'raw' => $data,
+        ];
     }
-
-    curl_close($ch);
-
-    $data = json_decode($response, true);
-
-    // Handle API-level errors cleanly
-    if (isset($data['error'])) {
-        throw new \Exception("Gemini API Error: " . $data['error']['message']);
-    }
-
-    // Extract the generated text (per docs structure)
-    $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
-    if (!$text) {
-        throw new \Exception("Invalid response from Gemini: " . json_encode($data));
-    }
-
-    // Return unified structure similar to OpenAI call
-    return [
-        'candidates' => [[
-            'content' => ['parts' => [['text' => $text]]],
-        ]],
-        'raw' => $data,
-    ];
-}
 
     /**
      * Normalize the AI response into the expected schema.
@@ -857,69 +853,69 @@ private function callGeminiChat(string $apiKey, string $model, string $prompt): 
 
         return $response;
     }
-private function getActiveIntegration(): array
-{
-    // Fetch all AI-related integrations
-    $records = Integration::whereIn('provider', ['OpenAI', 'Gemini'])
-        ->get(['provider', 'key', 'value'])
-        ->groupBy('provider');
+    private function getActiveIntegration(): array
+    {
+        // Fetch all AI-related integrations
+        $records = Integration::whereIn('provider', ['OpenAI', 'Gemini'])
+            ->get(['provider', 'key', 'value'])
+            ->groupBy('provider');
 
-    if ($records->isEmpty()) {
-        throw new \Exception("No AI integration found. Please connect OpenAI or Gemini.");
+        if ($records->isEmpty()) {
+            throw new \Exception("No AI integration found. Please connect OpenAI or Gemini.");
+        }
+
+        // Prefer OpenAI if both exist
+        $provider = $records->has('OpenAI') ? 'OpenAI' : ($records->has('Gemini') ? 'Gemini' : null);
+        if (!$provider) {
+            throw new \Exception("No valid AI provider found in integrations table.");
+        }
+
+        // Pick the first available model–key pair for the chosen provider
+        $record = $records[$provider]->first();
+        if (!$record) {
+            throw new \Exception("Integration record for {$provider} is missing key/value data.");
+        }
+
+        $model = $record->key;     // model name (e.g. gpt-4.1-mini)
+        $apiKey = $record->value;  // API key
+
+        if (empty($apiKey)) {
+            throw new \Exception("Missing API key for {$provider} integration.");
+        }
+
+        return [
+            'provider' => $provider,
+            'model' => $model,
+            'api_key' => $apiKey,
+        ];
     }
 
-    // Prefer OpenAI if both exist
-    $provider = $records->has('OpenAI') ? 'OpenAI' : ($records->has('Gemini') ? 'Gemini' : null);
-    if (!$provider) {
-        throw new \Exception("No valid AI provider found in integrations table.");
-    }
 
-    // Pick the first available model–key pair for the chosen provider
-    $record = $records[$provider]->first();
-    if (!$record) {
-        throw new \Exception("Integration record for {$provider} is missing key/value data.");
-    }
+    /**
+     * 📧 Send error alert via SendGrid
+     */
+    /**
+     * 📧 Send error alert via SendGrid (.env based)
+     */
+    /**
+     * 📧 Send error alert via SendGrid (.env based)
+     */
+    private function sendErrorAlert($tenantDb, $agent_id, $contact_id, $errorMessage)
+    {
+        try {
+            // ✅ Apply SendGrid SMTP configuration directly from .env
+            \Config::set([
+                'mail.mailers.smtp.host' => env('MAIL_HOST', 'smtp.sendgrid.net'),
+                'mail.mailers.smtp.port' => env('MAIL_PORT', 587),
+                'mail.mailers.smtp.username' => env('MAIL_USERNAME', 'apikey'),
+                'mail.mailers.smtp.password' => env('MAIL_PASSWORD'),
+                'mail.from.address' => env('MAIL_FROM_ADDRESS', 'noreply@skadits.com'),
+                'mail.from.name' => env('MAIL_FROM_NAME', config('app.name')),
+            ]);
 
-    $model = $record->key;     // model name (e.g. gpt-4.1-mini)
-    $apiKey = $record->value;  // API key
-
-    if (empty($apiKey)) {
-        throw new \Exception("Missing API key for {$provider} integration.");
-    }
-
-    return [
-        'provider' => $provider,
-        'model' => $model,
-        'api_key' => $apiKey,
-    ];
-}
-
-
-/**
- * 📧 Send error alert via SendGrid
- */
-/**
- * 📧 Send error alert via SendGrid (.env based)
- */
-/**
- * 📧 Send error alert via SendGrid (.env based)
- */
-private function sendErrorAlert($tenantDb, $agent_id, $contact_id, $errorMessage)
-{
-    try {
-        // ✅ Apply SendGrid SMTP configuration directly from .env
-        \Config::set([
-            'mail.mailers.smtp.host' => env('MAIL_HOST', 'smtp.sendgrid.net'),
-            'mail.mailers.smtp.port' => env('MAIL_PORT', 587),
-            'mail.mailers.smtp.username' => env('MAIL_USERNAME', 'apikey'),
-            'mail.mailers.smtp.password' => env('MAIL_PASSWORD'),
-            'mail.from.address' => env('MAIL_FROM_ADDRESS', 'noreply@skadits.com'),
-            'mail.from.name' => env('MAIL_FROM_NAME', config('app.name')),
-        ]);
-
-        // 📨 Prepare email subject & body
-        $subject = "🚨 AI Mail Summary Cron Failed for Tenant: {$tenantDb}";
-        $body = "
+            // 📨 Prepare email subject & body
+            $subject = "🚨 AI Mail Summary Cron Failed for Tenant: {$tenantDb}";
+            $body = "
             <h2>AI Mail Summary Cron Error</h2>
             <p><strong>Tenant DB:</strong> {$tenantDb}</p>
             <p><strong>Agent ID:</strong> {$agent_id}</p>
@@ -929,21 +925,18 @@ private function sendErrorAlert($tenantDb, $agent_id, $contact_id, $errorMessage
             <p><small>Generated at: " . now()->format('Y-m-d H:i:s') . "</small></p>
         ";
 
-        // 🧠 Send email using Laravel Mail (Symfony Mailer compatible)
-        \Mail::send([], [], function ($message) use ($subject, $body) {
-            $message->to('ragulkumar@skadits.com')
-                ->cc([ 'subburaj@skadits.com']) 
-                ->subject($subject)
-                ->html($body); 
-        });
+            // 🧠 Send email using Laravel Mail (Symfony Mailer compatible)
+            \Mail::send([], [], function ($message) use ($subject, $body) {
+                $message->to('ragulkumar@skadits.com')
+                    ->cc(['subburaj@skadits.com'])
+                    ->subject($subject)
+                    ->html($body);
+            });
 
 
-        Log::info("📨 Alert email sent successfully for tenant DB: {$tenantDb}");
-    } catch (\Throwable $ex) {
-        Log::error("❌ Failed to send alert email for tenant DB: {$tenantDb} — " . $ex->getMessage());
+            Log::info("📨 Alert email sent successfully for tenant DB: {$tenantDb}");
+        } catch (\Throwable $ex) {
+            Log::error("❌ Failed to send alert email for tenant DB: {$tenantDb} — " . $ex->getMessage());
+        }
     }
-}
-
-
-
 }

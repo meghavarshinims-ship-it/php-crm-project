@@ -365,10 +365,10 @@ class EmailSequenceController extends Controller
         );
     }
 
-    public function whatapp($template_id)
+    public function checkreply()
     {
         return $this->emailSequenceService->jsonResponse([
-            'data' => $this->emailSequenceService->whatappmessagesent(18064994, $template_id, null, null),
+            'data' => $this->emailSequenceService->processAiReply(360),
         ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
     }
 
