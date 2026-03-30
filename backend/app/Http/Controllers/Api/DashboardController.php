@@ -19,59 +19,76 @@ class DashboardController extends Controller
     /**
      * Display dashboard summary data
      */
-  public function index(Request $request)
+    public function index(Request $request)
 {
     try {
         $user = $request->user();
 
         // ✅ Params
         $filter = $request->get('filter', 'monthly');
-        $type   = $request->get('type'); // pipeline | revenue | conversion | contact
+        $type   = $request->get('type');
 
-        // ✅ Validate filter
-        if (!in_array($filter, ['weekly', 'monthly'])) {
+        // ✅ ADD custom support here
+        if (!in_array($filter, ['weekly', 'monthly', 'custom'])) {
             $filter = 'monthly';
         }
 
-        // ✅ Date range switch (for logging/debug only)
-        switch ($filter) {
-            case 'weekly':
-                $startDate = now()->startOfWeek()->toDateString();
-                $endDate   = now()->endOfWeek()->toDateString();
-                break;
+        $startDate = $request->get('start_date');
+        $endDate   = $request->get('end_date');
 
-            case 'monthly':
-            default:
-                $startDate = now()->startOfMonth()->toDateString();
-                $endDate   = now()->endOfMonth()->toDateString();
-                break;
+        // ✅ Fix: ensure custom dates are valid
+        if ($filter === 'custom') {
+            if (!$startDate || !$endDate) {
+                return response()->json([
+                    'code' => 400,
+                    'message' => 'Start date and end date are required for custom filter'
+                ], 400);
+            }
+
+            // normalize format
+            $startDate = \Carbon\Carbon::parse($startDate)->toDateString();
+            $endDate   = \Carbon\Carbon::parse($endDate)->toDateString();
         }
 
-        // ✅ Fetch business profile
+        // ✅ Date fallback (only if NOT custom)
+        if ($filter === 'weekly') {
+            $startDate = now()->startOfWeek()->toDateString();
+            $endDate   = now()->endOfWeek()->toDateString();
+
+        } elseif ($filter === 'monthly') {
+            $startDate = now()->startOfMonth()->toDateString();
+            $endDate   = now()->endOfMonth()->toDateString();
+        }
+
+        // ✅ Profile
         $profileResponse = app(BusinessProfileController::class)
             ->getBusinessProfile($request);
         $profile = $profileResponse->getData(true);
 
-        // ✅ Fetch stats based on type (if provided), otherwise fetch all
         $types = $type ? explode(',', $type) : [];
 
+        // ✅ PASS DATES TO ALL SERVICES (IMPORTANT 🔥)
+
         $closedRevenueStats = (empty($types) || in_array('revenue', $types)) 
-            ? app(OpportunityService::class)->getClosedRevenueStats($user, $filter) 
+            ? app(OpportunityService::class)
+                ->getClosedRevenueStats($user, $filter, $startDate, $endDate) 
             : null;
 
         $pipelinedRevenueStats = (empty($types) || in_array('pipeline', $types)) 
-            ? app(OpportunityService::class)->getPiplenedRevenueStats($user, $filter) 
+            ? app(OpportunityService::class)
+                ->getPiplenedRevenueStats($user, $filter, $startDate, $endDate) 
             : null;
 
         $conversionStats = (empty($types) || in_array('conversion', $types)) 
-            ? app(OpportunityService::class)->getConversionStats($user, $filter) 
+            ? app(OpportunityService::class)
+                ->getConversionStats($user, $filter, $startDate, $endDate) 
             : null;
 
         $contactStats = (empty($types) || in_array('contact', $types)) 
-            ? app(OpportunityService::class)->getContactStats($user, $filter) 
+            ? app(OpportunityService::class)
+                ->getContactStats($user, $filter, $startDate, $endDate) 
             : null;
 
-        // ✅ Final response
         return response()->json([
             'status' => 'success',
             'message' => 'Dashboard data retrieved successfully',
@@ -85,7 +102,6 @@ class DashboardController extends Controller
                     'conversion_rate' => $conversionStats,
                     'new_leads'       => $contactStats,
                 ],
-                // 🔍 Info for frontend toggle
                 'context' => [
                     'filter' => $filter,
                     'type' => $type,

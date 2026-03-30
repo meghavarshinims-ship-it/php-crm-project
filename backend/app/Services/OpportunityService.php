@@ -54,144 +54,171 @@ class OpportunityService
     /**
      * Closed Revenue Stats
      */
-    public function getClosedRevenueStats($user, $filter = 'monthly')
+    public function getClosedRevenueStats($user, $filter = 'monthly', $startDate = null, $endDate = null)
     {
         $now = Carbon::now();
 
-        if ($filter === 'weekly') {
+        if ($filter === 'custom' && $startDate && $endDate) {
+
+            $thisPeriodStart = Carbon::parse($startDate)->startOfDay();
+            $thisPeriodEnd   = Carbon::parse($endDate)->endOfDay();
+
+            $days = Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate));
+
+            $lastPeriodStart = Carbon::parse($startDate)->subDays($days + 1)->startOfDay();
+            $lastPeriodEnd   = Carbon::parse($startDate)->subDay()->endOfDay();
+
+        } elseif ($filter === 'weekly') {
+
             $thisPeriodStart = $now->copy()->startOfWeek();
             $thisPeriodEnd   = $now->copy()->endOfWeek();
+
             $lastPeriodStart = $now->copy()->subWeek()->startOfWeek();
             $lastPeriodEnd   = $now->copy()->subWeek()->endOfWeek();
+
         } else {
+
             $thisPeriodStart = $now->copy()->startOfMonth();
             $thisPeriodEnd   = $now->copy()->endOfMonth();
+
             $lastPeriodStart = $now->copy()->subMonth()->startOfMonth();
             $lastPeriodEnd   = $now->copy()->subMonth()->endOfMonth();
         }
 
-        $query = Opportunity::where('record_status', 1)
-            ->whereHas('opportunityStatus', function ($q) {
-                $q->whereRaw('LOWER(status) = ?', ['won']);
+        // ✅ BASE QUERY
+        $baseQuery = Opportunity::query()
+            ->where('record_status', 1)
+            ->whereIn('opportunity_status_id', function ($q) {
+                $q->select('id')
+                ->from('opportunity_statuses')
+                ->whereRaw('LOWER(status) = ?', ['won']);
             });
 
-        $this->applyUserFilter($query, $user);
+        // ✅ APPLY USER FILTER
+        $this->applyUserFilter($baseQuery, $user);
 
-        $totalClosedRevenue = (clone $query)->sum('opportunity_value');
-        $thisMonthRevenue = (clone $query)->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd])->sum('opportunity_value');
-        $lastMonthRevenue = (clone $query)->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd])->sum('opportunity_value');
+        // ✅ TOTAL
+        $totalClosedRevenue = (clone $baseQuery)->sum('opportunity_value') ?? 0;
 
-        // $pointsChange = $thisMonthRevenue - $lastMonthRevenue;
-        // $percentageChange = $lastMonthRevenue > 0
-        //     ? (($thisMonthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100
-        //     : ($thisMonthRevenue > 0 ? 100 : 0);
+        // ✅ THIS PERIOD (FIXED)
+        $thisPeriodRevenue = (clone $baseQuery)
+            ->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd])
+            ->sum('opportunity_value') ?? 0;
 
-        // $percentageChange = max(min($percentageChange, 100), -100);
-        // $trend = $pointsChange > 0 ? 'increase' : ($pointsChange < 0 ? 'decrease' : 'no change');
+        // ✅ LAST PERIOD (FIXED)
+        $lastPeriodRevenue = (clone $baseQuery)
+            ->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd])
+            ->sum('opportunity_value') ?? 0;
 
         return [
-            'total_closed_revenue'  => number_format($totalClosedRevenue),
-            'this_month_revenue'    => number_format($thisMonthRevenue),
-            'last_month_revenue'    => number_format($lastMonthRevenue),
-            // 'points_change'         => round($pointsChange, 2),
-            // 'percentage_change'     => round($percentageChange, 2),
-            // 'trend'                 => $trend,
+            'total_closed_revenue' => number_format($totalClosedRevenue),
+            'this_month_revenue'   => number_format($thisPeriodRevenue),
+            'last_month_revenue'   => number_format($lastPeriodRevenue),
         ];
     }
-
     /**
      * Pipelined Revenue Stats
      */
-    public function getPiplenedRevenueStats($user, $filter = 'monthly')
+    public function getPiplenedRevenueStats($user, $filter = 'monthly', $startDate = null, $endDate = null)
     {
     $roleService = app(\App\Services\RoleService::class);
-            $superAdminRole = $roleService->getRoleBySlug(RoleConstants::EMPLOYEEE_SUPER_ADMIN);
-            $adminRole = $roleService->getRoleBySlug(RoleConstants::ADMINISTRATOR);
+    $superAdminRole = $roleService->getRoleBySlug(RoleConstants::EMPLOYEEE_SUPER_ADMIN);
+    $adminRole = $roleService->getRoleBySlug(RoleConstants::ADMINISTRATOR);
 
-        $now = Carbon::now();
+    $now = Carbon::now();
 
-        if ($filter === 'weekly') {
+        if ($filter === 'custom' && $startDate && $endDate) {
+
+            $thisPeriodStart = Carbon::parse($startDate)->startOfDay();
+            $thisPeriodEnd   = Carbon::parse($endDate)->endOfDay();
+
+            $days = Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate));
+
+            $lastPeriodStart = Carbon::parse($startDate)->subDays($days + 1)->startOfDay();
+            $lastPeriodEnd   = Carbon::parse($startDate)->subDay()->endOfDay();
+
+        } elseif ($filter === 'weekly') {
+
             $thisPeriodStart = $now->copy()->startOfWeek();
             $thisPeriodEnd   = $now->copy()->endOfWeek();
+
             $lastPeriodStart = $now->copy()->subWeek()->startOfWeek();
             $lastPeriodEnd   = $now->copy()->subWeek()->endOfWeek();
+
         } else {
+
             $thisPeriodStart = $now->copy()->startOfMonth();
             $thisPeriodEnd   = $now->copy()->endOfMonth();
+
             $lastPeriodStart = $now->copy()->subMonth()->startOfMonth();
             $lastPeriodEnd   = $now->copy()->subMonth()->endOfMonth();
         }
 
-        // Exclude statuses
-        $excludedStatuses = ['abandon', 'lost'];
+         $excludedStatuses = ['abandon', 'lost'];
 
-        // Base query
-        $query = Opportunity::where('record_status', 1)
+    // ✅ Base query (DO NOT EXECUTE DIRECTLY)
+        $baseQuery = Opportunity::where('record_status', 1)
             ->whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
                 $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
             });
 
-        // Restrict access for non-admin users
         if (!in_array($user->role_id, [$superAdminRole->id, $adminRole->id])) {
-            
-            $query->where(function ($q) use ($user) {
+            $baseQuery->where(function ($q) use ($user) {
                 $q->where('owner_id', $user->id)
                 ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                    $followerQuery->where('employees.id', $user->id); // fully qualified
+                    $followerQuery->where('employees.id', $user->id);
                 });
             });
         }
 
-        // Total revenue (excluding abandoned/lost)
-        $totalRevenue = $query->sum('opportunity_value');
+    // ✅ FIXED: Always use clone
+         $totalRevenue = (clone $baseQuery)->sum('opportunity_value');
 
-        // This month revenue
-        $thisMonthRevenue = (clone $query)
-            ->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd])
-            ->sum('opportunity_value');
+         $thisMonthRevenue = (clone $baseQuery)
+        ->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd])
+        ->sum('opportunity_value');
 
-        // Last month revenue
-        $lastMonthRevenue = (clone $query)
+        $lastMonthRevenue = (clone $baseQuery)
             ->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd])
             ->sum('opportunity_value');
-
-        // Comparison
-        // Comparison
-        // $pointsChange = $thisMonthRevenue - $lastMonthRevenue;
-
-        // $percentageChange = $lastMonthRevenue > 0
-        //     ? (($thisMonthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100
-        //     : ($thisMonthRevenue > 0 ? 100 : 0);
-
-        // $percentageChange = max(min($percentageChange, 100), -100);
-
-        // $trend = $pointsChange > 0 ? 'increase' : ($pointsChange < 0 ? 'decrease' : 'no change');
 
         return [
             'total_revenue'       => number_format($totalRevenue),
             'this_month_revenue'  => number_format($thisMonthRevenue),
             'last_month_revenue'  => number_format($lastMonthRevenue),
-            // 'points_change'       => round($pointsChange, 2),
-            // 'percentage_change'   => round($percentageChange, 2),
-            // 'trend'               => $trend, // increase / decrease / no change
         ];
     }
 
     /**
      * Contact Stats
      */
-    public function getContactStats($user, $filter = 'monthly')
-    {
-        $now = Carbon::now();
+    public function getContactStats($user, $filter = 'monthly', $startDate = null, $endDate = null)   
+     {
+      $now = Carbon::now();
 
-        if ($filter === 'weekly') {
+        if ($filter === 'custom' && $startDate && $endDate) {
+
+            $thisPeriodStart = Carbon::parse($startDate)->startOfDay();
+            $thisPeriodEnd   = Carbon::parse($endDate)->endOfDay();
+
+            $days = Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate));
+
+            $lastPeriodStart = Carbon::parse($startDate)->subDays($days + 1)->startOfDay();
+            $lastPeriodEnd   = Carbon::parse($startDate)->subDay()->endOfDay();
+
+        } elseif ($filter === 'weekly') {
+
             $thisPeriodStart = $now->copy()->startOfWeek();
             $thisPeriodEnd   = $now->copy()->endOfWeek();
+
             $lastPeriodStart = $now->copy()->subWeek()->startOfWeek();
             $lastPeriodEnd   = $now->copy()->subWeek()->endOfWeek();
+
         } else {
+
             $thisPeriodStart = $now->copy()->startOfMonth();
             $thisPeriodEnd   = $now->copy()->endOfMonth();
+
             $lastPeriodStart = $now->copy()->subMonth()->startOfMonth();
             $lastPeriodEnd   = $now->copy()->subMonth()->endOfMonth();
         }
@@ -229,7 +256,7 @@ class OpportunityService
     /**
      * Conversion Stats
      */
-    public function getConversionStats($user, $filter = 'monthly')
+    public function getConversionStats($user, $filter = 'monthly', $startDate = null, $endDate = null)
     {
         $roleService = app(\App\Services\RoleService::class);
         $superAdminRole = $roleService->getRoleBySlug(\App\Constants\Role::EMPLOYEEE_SUPER_ADMIN);
@@ -237,61 +264,98 @@ class OpportunityService
 
         $now = Carbon::now();
 
-        if ($filter === 'weekly') {
+        // 📅 Period selection
+        if ($filter === 'custom' && $startDate && $endDate) {
+
+            $thisPeriodStart = Carbon::parse($startDate)->startOfDay();
+            $thisPeriodEnd   = Carbon::parse($endDate)->endOfDay();
+
+            $days = Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate));
+
+            $lastPeriodStart = Carbon::parse($startDate)->subDays($days + 1)->startOfDay();
+            $lastPeriodEnd   = Carbon::parse($startDate)->subDay()->endOfDay();
+
+        } elseif ($filter === 'weekly') {
+
             $thisPeriodStart = $now->copy()->startOfWeek();
             $thisPeriodEnd   = $now->copy()->endOfWeek();
+
             $lastPeriodStart = $now->copy()->subWeek()->startOfWeek();
             $lastPeriodEnd   = $now->copy()->subWeek()->endOfWeek();
+
         } else {
+
             $thisPeriodStart = $now->copy()->startOfMonth();
             $thisPeriodEnd   = $now->copy()->endOfMonth();
+
             $lastPeriodStart = $now->copy()->subMonth()->startOfMonth();
             $lastPeriodEnd   = $now->copy()->subMonth()->endOfMonth();
         }
 
-        // Base query for contacts
+        // 🧱 Base query
         $baseQuery = Contact::query();
 
-        // Apply role-based restriction for non-admin users
         if (!in_array($user->role_id, [$superAdminRole->id, $adminRole->id])) {
             $baseQuery->where('agent_id', $user->id);
         }
 
-        $totalContacts = $baseQuery->count();
-        $totalConvertedContacts = (clone $baseQuery)->whereHas('opportunities')->count();
+        // ✅ TOTAL
+        $totalContacts = (clone $baseQuery)->count();
 
-        $thisMonthConvertedContacts = (clone $baseQuery)->whereHas('opportunities', function ($q) use ($thisPeriodStart, $thisPeriodEnd) {
-            $q->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd]);
-        })->count();
+        $totalConvertedContacts = (clone $baseQuery)
+            ->whereHas('opportunities')
+            ->count();
 
-        $lastMonthConvertedContacts = (clone $baseQuery)->whereHas('opportunities', function ($q) use ($lastPeriodStart, $lastPeriodEnd) {
-            $q->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd]);
-        })->count();
+        // ✅ THIS PERIOD
+        $thisPeriodContacts = (clone $baseQuery)
+            ->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd])
+            ->count();
 
-        $overallRate = $totalContacts ? ($totalConvertedContacts / $totalContacts) * 100 : 0;
-        $thisMonthRate = $totalContacts ? ($thisMonthConvertedContacts / $totalContacts) * 100 : 0;
-        $lastMonthRate = $totalContacts ? ($lastMonthConvertedContacts / $totalContacts) * 100 : 0;
+        $thisPeriodConvertedContacts = (clone $baseQuery)
+            ->whereHas('opportunities', function ($q) use ($thisPeriodStart, $thisPeriodEnd) {
+                $q->whereBetween('created_at', [$thisPeriodStart, $thisPeriodEnd]);
+            })
+            ->count();
 
-        // $pointsChange = $thisMonthRate - $lastMonthRate;
-        // $percentageChange = $lastMonthRate
-        //     ? (($thisMonthRate - $lastMonthRate) / $lastMonthRate) * 100
-        //     : ($thisMonthRate > 0 ? 100 : 0);
-        
-        // $percentageChange = max(min($percentageChange, 100), -100);
+        // ✅ LAST PERIOD
+        $lastPeriodContacts = (clone $baseQuery)
+            ->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd])
+            ->count();
 
-        // $trend = $pointsChange > 0 ? 'increase' : ($pointsChange < 0 ? 'decrease' : 'no change');
+        $lastPeriodConvertedContacts = (clone $baseQuery)
+            ->whereHas('opportunities', function ($q) use ($lastPeriodStart, $lastPeriodEnd) {
+                $q->whereBetween('created_at', [$lastPeriodStart, $lastPeriodEnd]);
+            })
+            ->count();
+
+        // 🧮 RATES
+        $overallRate = $totalContacts
+            ? ($totalConvertedContacts / $totalContacts) * 100
+            : 0;
+
+        $thisPeriodRate = $thisPeriodContacts
+            ? ($thisPeriodConvertedContacts / $thisPeriodContacts) * 100
+            : 0;
+
+        $lastPeriodRate = $lastPeriodContacts
+            ? ($lastPeriodConvertedContacts / $lastPeriodContacts) * 100
+            : 0;
 
         return [
             'total_contacts' => $totalContacts,
             'total_converted_contacts' => $totalConvertedContacts,
             'overall_conversion_rate' => round($overallRate, 2),
-            'this_month_converted_contacts' => $thisMonthConvertedContacts,
-            'this_month_conversion_rate' => round($thisMonthRate, 2),
-            'last_month_converted_contacts' => $lastMonthConvertedContacts,
-            'last_month_conversion_rate' => round($lastMonthRate, 2),
-            // 'percentage_points_change' => round($pointsChange, 2),
-            // 'percentage_change' => round($percentageChange, 2),
-            // 'trend' => $trend,
+
+            // ✅ MAIN VALUE
+            'conversion_rate' => round($thisPeriodRate, 2),
+
+            'this_period_contacts' => $thisPeriodContacts,
+            'this_period_converted_contacts' => $thisPeriodConvertedContacts,
+            'this_period_conversion_rate' => round($thisPeriodRate, 2),
+
+            'last_period_contacts' => $lastPeriodContacts,
+            'last_period_converted_contacts' => $lastPeriodConvertedContacts,
+            'last_period_conversion_rate' => round($lastPeriodRate, 2),
         ];
     }
 
@@ -369,50 +433,79 @@ class OpportunityService
     }
     public function getSourceStats($request, $user)
     {
-         $lang = $request->get('lang', 'en');
+        $lang = $request->get('lang', 'en');
 
         $request->merge([
             'translation' => true,
             'lang' => $lang,
         ]);
+
         $roleService = app(\App\Services\RoleService::class);
         $superAdminRole = $roleService->getRoleBySlug(RoleConstants::EMPLOYEEE_SUPER_ADMIN);
         $adminRole = $roleService->getRoleBySlug(RoleConstants::ADMINISTRATOR);
 
-        // Build base query with only necessary joins
-        $query = Opportunity::query()
-            ->leftJoin('lead_sources', 'opportunities.opportunity_source', '=', 'lead_sources.id')
+        // Subquery to resolve names first (Avoids Group By errors)
+        $subQuery = Opportunity::query()
             ->join('opportunity_statuses', 'opportunities.opportunity_status_id', '=', 'opportunity_statuses.id')
+            ->leftJoin('contacts', 'opportunities.contact_id', '=', 'contacts.id')
+            ->leftJoin('lead_sources', function ($join) {
+                $join->on('opportunities.source_id', '=', 'lead_sources.id')
+                     ->orOn('opportunities.opportunity_source', '=', 'lead_sources.id')
+                     ->orOn('opportunities.opportunity_source', '=', 'lead_sources.name')
+                     ->orOn('opportunities.source', '=', 'lead_sources.id')
+                     ->orOn('opportunities.source', '=', 'lead_sources.name')
+                     ->orOn('contacts.source_id', '=', 'lead_sources.id')
+                     ->orOn('contacts.source', '=', 'lead_sources.id')
+                     ->orOn('contacts.source', '=', 'lead_sources.name');
+            })
+            ->leftJoin('social_references', 'contacts.social_reference_id', '=', 'social_references.id')
             ->select([
-                'opportunities.opportunity_source',
-                \DB::raw('COALESCE(lead_sources.name, "Unknown") as source_name'),
-                \DB::raw('COUNT(*) as total_leads'),
-                \DB::raw('SUM(CAST(opportunities.opportunity_value AS DECIMAL(10,2))) as total_value'),
-                \DB::raw('SUM(CASE WHEN LOWER(opportunity_statuses.status) = "open" THEN 1 ELSE 0 END) as open'),
-                \DB::raw('SUM(CASE WHEN LOWER(opportunity_statuses.status) = "won" THEN 1 ELSE 0 END) as won'),
-                \DB::raw('SUM(CASE WHEN LOWER(opportunity_statuses.status) = "lost" THEN 1 ELSE 0 END) as lost'),
-                \DB::raw('SUM(CASE WHEN LOWER(opportunity_statuses.status) = "abandon" THEN 1 ELSE 0 END) as abandon'),
-            ])
-            ->groupBy('opportunities.opportunity_source', \DB::raw('COALESCE(lead_sources.name, "Unknown")'));
+                'opportunities.id',
+                'opportunities.opportunity_value',
+                'opportunities.pipline_id',
+                'opportunities.owner_id',
+                'opportunity_statuses.status',
+                \DB::raw('COALESCE(
+                    lead_sources.name, 
+                    social_references.name, 
+                    NULLIF(opportunities.opportunity_source, ""), 
+                    NULLIF(opportunities.source, ""), 
+                    NULLIF(contacts.source, ""), 
+                    "Unknown"
+                ) as resolved_source_name'),
+            ]);
 
-        // Restrict access for non-admin users
+        // Access restriction (inside subquery or as a filter)
         if (!in_array($user->role_id, [$superAdminRole->id, $adminRole->id])) {
-            $query->where(function ($q) use ($user) {
+            $subQuery->where(function ($q) use ($user) {
                 $q->where('opportunities.owner_id', $user->id)
-                ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                    $followerQuery->where('employees.id', $user->id);
+                ->orWhereHas('followers', function ($f) use ($user) {
+                    $f->where('employees.id', $user->id);
                 });
             });
         }
 
         if ($request->filled('pipeline_id')) {
-            $query->where('opportunities.pipline_id', $request->pipeline_id);
+            $subQuery->where('opportunities.pipline_id', $request->pipeline_id);
         }
 
-        // Get aggregated results
-        $results = $query->get();
+        // Final Aggregation
+        $results = \DB::connection('tenant')
+            ->table(\DB::raw("({$subQuery->toSql()}) as t"))
+            ->mergeBindings($subQuery->getQuery())
+            ->select([
+                'resolved_source_name as source_name',
+                \DB::raw('COUNT(*) as total_leads'),
+                \DB::raw('SUM(CAST(opportunity_value AS DECIMAL(10,2))) as total_value'),
+                \DB::raw('SUM(CASE WHEN LOWER(status) = "open" THEN 1 ELSE 0 END) as open'),
+                \DB::raw('SUM(CASE WHEN LOWER(status) = "won" THEN 1 ELSE 0 END) as won'),
+                \DB::raw('SUM(CASE WHEN LOWER(status) = "lost" THEN 1 ELSE 0 END) as lost'),
+                \DB::raw('SUM(CASE WHEN LOWER(status) = "abandon" THEN 1 ELSE 0 END) as abandon'),
+            ])
+            ->groupBy('resolved_source_name')
+            ->get();
 
-        // Format data with translations
+        // Format and filter data
         $data = $results->map(function ($item) use ($lang) {
             $totalLeads = $item->total_leads;
             $won = $item->won ?? 0;
@@ -426,16 +519,26 @@ class OpportunityService
                 'total_leads' => $totalLeads,
                 'total_value' => (float) $item->total_value,
                 'win_rate' => round($winRate, 2),
-                'open' => $item->open ?? 0,
-                'won' => $won,
-                'lost' => $item->lost ?? 0,
-                'abandon' => $item->abandon ?? 0,
+                'open' => (int) ($item->open ?? 0),
+                'won' => (int) $won,
+                'lost' => (int) ($item->lost ?? 0),
+                'abandon' => (int) ($item->abandon ?? 0),
+                'raw_source' => $sourceName // Temporary for filtering
             ];
-        })->sortByDesc('total_leads')->values();
+        })
+        ->filter(function ($item) {
+            return !in_array($item['raw_source'], ['Unknown', 'unknown']);
+        })
+        ->map(function ($item) {
+            unset($item['raw_source']); // Remove helper
+            return $item;
+        })
+        ->sortByDesc('total_leads')
+        ->values();
 
         // Pagination
-        $page = $request->get('page', 1);
-        $limit = $request->get('limit', 10);
+        $page = (int) $request->get('page', 1);
+        $limit = (int) $request->get('limit', 10);
         $total = $data->count();
 
         $paginatedItems = $data->forPage($page, $limit)->values();
@@ -630,4 +733,4 @@ class OpportunityService
             });
         }
     }
-}
+} 
