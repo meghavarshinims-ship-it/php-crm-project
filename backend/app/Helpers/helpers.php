@@ -125,6 +125,7 @@ function getAuditTitle($audit)
             'deleted_by', 'deleted_ip', 'deleted_at',
             'record_status', 'last_stage_changed_at',
             'order', 'phone_number_country_code', 'home_phone_number_country_code',
+            'currently_renting',
         ];
 
         if (isset($modified['message'])) {
@@ -287,12 +288,28 @@ function getAuditTitle($audit)
                     } else {
                         $label = \Illuminate\Support\Str::of($field)->replace('_', ' ')->title();
                     }
+
+                    // Special handling for is_email_verified boolean field
+                    if ($field === 'is_email_verified') {
+                        $trueVals = [1, '1', true, 'true'];
+                        $wasVerified = in_array($rawOld, $trueVals, true);
+                        $isVerified  = in_array($rawNew, $trueVals, true);
+                        if ($wasVerified === $isVerified) {
+                            continue 2; // no real change
+                        }
+                        return $isVerified ? 'Email Verified' : 'Email Unverified';
+                    }
                     
                     if ((is_scalar($rawOld) || is_null($rawOld)) && (is_scalar($rawNew) || is_null($rawNew))) {
                         $oldStr = trim((string)$rawOld);
                         $newStr = trim((string)$rawNew);
-                        
-                        if ($oldStr === '' && $newStr !== '') {
+
+                        // Treat null/empty and 0/false as equivalent (no real boolean change)
+                        $normOld = ($oldStr === '' || $oldStr === '0' || $oldStr === 'false') ? '' : $oldStr;
+                        $normNew = ($newStr === '' || $newStr === '0' || $newStr === 'false') ? '' : $newStr;
+                        if ($normOld === $normNew) {
+                            continue 2; // No meaningful change (e.g. null → 0), skip to next field
+                        } elseif ($oldStr === '' && $newStr !== '') {
                             return "{$label} set to {$newStr}";
                         } elseif ($oldStr !== '' && $newStr === '') {
                             return "{$label} cleared (was {$oldStr})";
@@ -427,6 +444,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
         'deleted_by', 'deleted_ip', 'deleted_at',
         'record_status', 'last_stage_changed_at',
         'order', 'phone_number_country_code', 'home_phone_number_country_code',
+        'currently_renting',
     ];
 
     // 👇 Add Task-specific fields to ignore
@@ -481,6 +499,18 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 } else {
                     $changes[] = "{$prefix}removed from Favorites";
                 }
+                continue;
+            }
+
+            // Handle is_email_verified BEFORE mapFieldValue — uses raw boolean semantics
+            if ($field === 'is_email_verified') {
+                $trueVals = [1, '1', true, 'true'];
+                $wasVerified = in_array($old, $trueVals, true);
+                $isVerified  = in_array($new, $trueVals, true);
+                if ($wasVerified !== $isVerified) {
+                    $changes[] = $isVerified ? 'Email Verified' : 'Email Unverified';
+                }
+                // Always skip further processing for this field
                 continue;
             }
 
@@ -566,9 +596,10 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     }
 
                     $changes = $formatChanges($oldValues, $newValues);
-                    return !empty($changes)
-                        ? "Contact was updated\n" . implode(', ', $changes)
-                        : "Contact was updated";
+                    if (empty($changes)) {
+                        return null; // No meaningful changes — frontend should hide this entry
+                    }
+                    return implode(', ', $changes);
                 }
                 if ($audit->event === "deleted") {
                     return "Contact was deleted";

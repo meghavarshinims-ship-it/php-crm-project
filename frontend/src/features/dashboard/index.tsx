@@ -216,13 +216,17 @@ type ConversionRate = {
   total_contacts: number;
   total_converted_contacts: number;
   overall_conversion_rate: number;
-  this_month_converted_contacts: number;
-  this_month_conversion_rate: number;
-  last_month_converted_contacts: number;
-  last_month_conversion_rate: number;
-  percentage_points_change: number;
-  percentage_change: number;
-  trend: "increase" | "decrease" | "no change";
+  conversion_rate: number;
+  this_period_contacts: number;
+  this_period_converted_contacts: number;
+  this_period_conversion_rate: number;
+  last_period_contacts: number;
+  last_period_converted_contacts: number;
+  last_period_conversion_rate: number;
+  this_month_converted_contacts?: number;
+  this_month_conversion_rate?: number;
+  last_month_converted_contacts?: number;
+  last_month_conversion_rate?: number;
 };
 
 type Metrics = {
@@ -631,7 +635,10 @@ export default function Dashboard() {
       maximumFractionDigits: 1,
     }).format(number);
   };
-
+    
+   const getConversionMetricValue = (conversionRate?: Partial<ConversionRate> | null) => {
+    return conversionRate?.this_period_conversion_rate ?? 0;
+  };
 
   // Fetch on mount
   useEffect(() => {
@@ -837,8 +844,11 @@ export default function Dashboard() {
             {/* Conversion Rate Card */}
             <MetricCardWithFilter
               title={t("dashboard.conversionRate")}
-              value={`${conversionMetric || dashMetrics?.metrics?.conversion_rate?.this_month_conversion_rate || '0'}%`}
-              loading={conversionLoading}
+              value={`${
+              conversionMetric !== null
+                ? conversionMetric
+                : getConversionMetricValue(dashMetrics?.metrics?.conversion_rate)
+                 }%`} loading={conversionLoading}
               defaultValue="0%"
               bgColor="#ECF6FE"
               iconBgColor="#CCE7FD"
@@ -849,7 +859,9 @@ export default function Dashboard() {
                   const toDate = dateRange?.to ? formatDateForApi(dateRange.to) : undefined;
 
                   const data = await getFilteredMetrics(filter, 'conversion', fromDate, toDate, i18n.language);
-                  setConversionMetric(data?.metrics?.conversion_rate?.this_month_conversion_rate || data?.value || '0');
+                  setConversionMetric(
+                   String(getConversionMetricValue(data?.metrics?.conversion_rate))
+                   );
                 } catch (error) {
                   handleApiError(error, "Failed to fetch conversion metrics");
                 } finally {
