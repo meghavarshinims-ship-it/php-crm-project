@@ -123,22 +123,21 @@ function getAuditTitle($audit)
             'created_by', 'created_ip', 'created_at',
             'updated_by', 'updated_ip', 'updated_at',
             'deleted_by', 'deleted_ip', 'deleted_at',
-            'record_status', 'last_stage_changed_at',
-            'order', 'phone_number_country_code', 'home_phone_number_country_code',
+            'record_status', 'last_stage_changed_at', 'last_status_changed_at', 'won_at', 'lost_at',
+            'order', 'phone_number_country_code', 'home_phone_number_country_code', 'country_code',
             'currently_renting',
         ];
 
+        // 🚨 GLOBAL PHONE LENGTH FILTER: Skip if old AND new are just country codes (<= 4 digits)
+        $isJustCountryCode = function($val) {
+            $digits = preg_replace('/[^0-9]/', '', (string)$val);
+            return strlen($digits) > 0 && strlen($digits) <= 4;
+        };
+
         if (isset($modified['message'])) {
             $msg = $modified['message']['new'] ?? $modified['message']['old'];
-
-            if (is_string($msg)) {
-                return $msg;
-            }
-
-            if (is_array($msg)) {
-                return implode(', ', $msg);
-            }
-
+            if (is_string($msg)) return $msg;
+            if (is_array($msg)) return implode(', ', $msg);
             return json_encode($msg);
         }
 
@@ -147,8 +146,15 @@ function getAuditTitle($audit)
             if (in_array($field, $ignoreAuditFields)) {
                 continue;
             }
+
             $rawOld = $change['old'] ?? null;
             $rawNew = $change['new'] ?? null;
+
+            if (in_array($field, ['phone_no', 'mobile_no', 'home_phone_no', 'work_phone_no', 'phone'])) {
+                if (($isJustCountryCode($rawOld) || empty($rawOld)) && ($isJustCountryCode($rawNew) || empty($rawNew))) {
+                    continue;
+                }
+            }
 
             $old = $change['old'] ?? [];
             $new = $change['new'] ?? [];
@@ -492,8 +498,8 @@ function getDashboardAuditTitle($audit, $isContact=false)
         'created_by', 'created_ip', 'created_at',
         'updated_by', 'updated_ip', 'updated_at',
         'deleted_by', 'deleted_ip', 'deleted_at',
-        'record_status', 'last_stage_changed_at',
-        'order', 'phone_number_country_code', 'home_phone_number_country_code',
+        'record_status', 'last_stage_changed_at', 'last_status_changed_at', 'won_at', 'lost_at',
+        'order', 'phone_number_country_code', 'home_phone_number_country_code', 'country_code',
         'currently_renting',
     ];
 
@@ -530,6 +536,18 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
         foreach ($newValues as $field => $new) {
             $old = $oldValues[$field] ?? null;
+
+            // 🚨 GLOBAL PHONE LENGTH FILTER for Dashboard: Skip if old AND new are just country codes (<= 4 digits)
+            $isJustCountryCode = function($val) {
+                $digits = preg_replace('/[^0-9]/', '', (string)$val);
+                return strlen($digits) > 0 && strlen($digits) <= 4;
+            };
+
+            if (in_array($field, ['phone_no', 'mobile_no', 'home_phone_no', 'work_phone_no', 'phone', 'country_code', 'phone_number_country_code'])) {
+                if (($isJustCountryCode($old) || empty($old)) && ($isJustCountryCode($new) || empty($new))) {
+                    continue;
+                }
+            }
 
             if (array_key_exists("message", $newValues)) {
                 $changes[] = $new;
@@ -1194,6 +1212,7 @@ function preloadAuditLookups()
         'tags'      => Tag::pluck('name', 'id')->toArray(),
         'cities'    => City::pluck('name', 'id')->toArray(),
         'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT_WS(' ', first_name, last_name)"), 'id')->toArray(),
+        'pipelines' => \App\Models\Tenant\Pipline::pluck('name', 'id')->toArray(),
         'stages'    => \App\Models\Tenant\OpportunityStage::pluck('name', 'id')->toArray(),
         'statuses'  => \App\Models\Tenant\OpportunityStatus::pluck('status', 'id')->toArray(),
         'sources'   => \App\Models\Tenant\LeadSource::pluck('name', 'id')->toArray(),
@@ -1238,6 +1257,11 @@ function mapFieldValue($field, $value, $lookups)
         case 'opportunity_stage_id':
             return collect($value)->map(function ($id) use ($lookups) {
                 return $lookups['stages'][$id] ?? $lookups['stages'][(int)$id] ?? $id;
+            })->implode(', ');
+        case 'pipline_id':
+        case 'opportunity_pipeline_id':
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['pipelines'][$id] ?? $lookups['pipelines'][(int)$id] ?? $id;
             })->implode(', ');
         case 'opportunity_status_id':
             return collect($value)->map(function ($id) use ($lookups) {
