@@ -31,8 +31,18 @@ import { AlertCircle, Check, ChevronDown, Clock, Edit, PencilLine } from "lucide
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import React from "react";
-import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { useNavigate, useParams, useSearch, useBlocker } from "@tanstack/react-router";
 import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 // import SequenceTableList from "../../sequenceTableList";
 
@@ -56,6 +66,8 @@ interface SequenceFormData {
     sms_template_id?: number | null;
     content_type?: string | null;
     email_settings?: { email: string; limit: number }[];
+    match_type?: string | null;
+    trigger_keyword?: string | null;
 }
 
 interface Sequence {
@@ -97,6 +109,8 @@ interface Sequence {
     content?: string | null
     finalText?: string | null;
     email_settings?: any;
+    match_type?: string | null;
+    trigger_keyword?: string | null;
 }
 
 interface Trigger {
@@ -104,6 +118,7 @@ interface Trigger {
     name: string;
     sequences: Sequence[];
     trigger_model: string;
+    audience?: any;
 }
 
 interface TrigarListProps {
@@ -981,8 +996,45 @@ const ExecutionTimeSelector = ({ value = "", onChange, isLive }: ExecutionTimeSe
 
 
 
+
+const reconstructAudience = (contentSetting: any) => {
+    if (!contentSetting || !contentSetting.model || contentSetting.model === "null") return null;
+
+    const sourceMap: Record<string, string> = {
+        "CRM Contacts": "crm_contacts",
+        "Pipeline and Opportunities": "pipelines",
+        "Import CSV": "csv",
+        "Manual Entry": "manual"
+    };
+
+    const source = sourceMap[contentSetting.model] || "crm_contacts";
+    const contacts = Array.isArray(contentSetting.content_id) ? contentSetting.content_id : [];
+
+    const audience: any = {
+        source,
+        contacts,
+    };
+
+    if (source === "pipelines" && contentSetting.submodel) {
+        try {
+            // submodel format: "{pipeline_id, stage_id}"
+            const match = contentSetting.submodel.match(/\{([^,]+),\s*([^}]+)\}/);
+            if (match) {
+                audience.pipeline_id = match[1].trim();
+                const stageId = match[2].trim();
+                audience.opportunity_stage_id = stageId === "null" ? null : stageId;
+            }
+        } catch (e) {
+            console.error("Failed to parse submodel", contentSetting.submodel);
+        }
+    }
+
+    return audience;
+};
+
 export default function SwitchTabs() {
-    const { t, i18n } = useTranslation();   // ← inside component (ok)
+
+    const { t, i18n } = useTranslation();
 
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1007,6 +1059,31 @@ export default function SwitchTabs() {
 
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false } as any) as any;
+
+    const isEmailCampaign = triggers.some(t => t.name === "Email Campaign");
+    const noSequences = triggers.every(t => !t.sequences || t.sequences.length === 0);
+
+    const blocker = useBlocker({
+        shouldBlockFn: () => {
+            return isEmailCampaign && noSequences && !isSaving && !sequenceData?.publish_at;
+        },
+        withResolver: true,
+    });
+
+
+
+    useEffect(() => {
+        const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+            if (isEmailCampaign && noSequences && !isSaving && !sequenceData?.publish_at) {
+                e.preventDefault();
+                const msg = "Can you please finish your sequence flow, otherwise your email campaign step flow was not saved. If you want to proceed to click confirm button and If click back button, the rest of the sequence need to do that";
+                e.returnValue = msg;
+                return msg;
+            }
+        };
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    }, [isEmailCampaign, noSequences, isSaving, sequenceData]);
 
     const handleCancel = () => {
         navigate({
@@ -1039,32 +1116,42 @@ export default function SwitchTabs() {
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
     // ✅ Add or Update Trigger
-    const handleAddTrigger = (triggerData: { trigger_model: string; name: string }) => {
+    const handleAddTrigger = (triggerData: { trigger_model: string; name: string; audience?: any }) => {
+        let nextTriggers;
+        let nextIndex = selectedIndex;
+
         if (selectedIndex !== null) {
             // Update existing trigger
-            setTriggers((prev) =>
-                prev.map((t, i) =>
-                    i === selectedIndex
-                        ? { ...t, name: triggerData.name, trigger_model: triggerData.trigger_model }
-                        : t
-                )
+            nextTriggers = triggers.map((t, i) =>
+                i === selectedIndex
+                    ? { ...t, name: triggerData.name, trigger_model: triggerData.trigger_model, audience: triggerData.audience }
+                    : t
             );
         } else {
             // Add new trigger
-            setTriggers((prev) => [
-                ...prev,
-                {
-                    id: Date.now(),
-                    name: triggerData.name,
-                    trigger_model: triggerData.trigger_model,
-                    sequences: [],
-                },
-            ]);
+            const newTrigger = {
+                id: Date.now(),
+                name: triggerData.name,
+                trigger_model: triggerData.trigger_model,
+                audience: triggerData.audience,
+                sequences: [],
+            };
+            nextTriggers = [...triggers, newTrigger];
+            nextIndex = triggers.length; // current triggers.length is the index for the new element
         }
 
+        setTriggers(nextTriggers);
         setTriggerModalOpen(false);
-        setSelectedTrigger(null);
-        setSelectedIndex(null);
+
+        // If it's an intermediate save for Email Campaign (no audience yet),
+        // we keep the selection so the next save (with audience) updates it.
+        if (triggerData.name === "Email Campaign" && !triggerData.audience) {
+            setSelectedIndex(nextIndex);
+            // We don't clear selectedTrigger/selectedIndex here
+        } else {
+            setSelectedTrigger(null);
+            setSelectedIndex(null);
+        }
     };
 
 
@@ -1122,7 +1209,11 @@ export default function SwitchTabs() {
 
         const allSequences = triggers.flatMap((t) => t.sequences || []);
         if (!allSequences.length) {
-            toast.error(t("sequence.sequence_require"), { duration: 3000 });
+            if (triggers.some(t => t.name === "Email Campaign")) {
+                toast.error(t("sequence.sequence_require"), { duration: 3000 });
+            } else {
+                toast.error(t("sequence.sequence_require"), { duration: 3000 });
+            }
             setIsSaving(false);
             return null;
         }
@@ -1168,7 +1259,8 @@ export default function SwitchTabs() {
                 ...defaultSequenceData,
                 name: sequenceTitle,
                 trigger_event: triggers[0].name,
-                trigger_model: triggers[0]?.trigger_model
+                trigger_model: triggers[0]?.trigger_model,
+                audience: triggers[0]?.audience
             };
 
             let newSequenceId = sequenceId;
@@ -1181,6 +1273,36 @@ export default function SwitchTabs() {
                 newSequenceId = response.id; // Capture the new workflow ID
                 setSequenceId(newSequenceId);
             }
+
+            // ✅ Extra Payload Logic for Email Campaign trigger
+            let contentSetting: any = null;
+            const trigger = triggers[0];
+            if (trigger?.name === "Email Campaign" && trigger?.trigger_model === "Contacts" && trigger?.audience) {
+                const aud = trigger.audience;
+                let modelName = "";
+                let submodel = "null";
+
+                if (aud.source === "crm_contacts") modelName = "CRM Contacts";
+                else if (aud.source === "pipelines") {
+                    modelName = "Pipeline and Opportunities";
+                    submodel = `{${aud.pipeline_id}, ${aud.opportunity_stage_id || "null"}}`;
+                }
+                else if (aud.source === "csv") modelName = "Import CSV";
+                else if (aud.source === "manual") modelName = "Manual Entry";
+
+                if (modelName) {
+                    contentSetting = {
+                        content_id: aud.contacts ? aud.contacts.map((id: any) => Number(id)) : [],
+                        value: "null",
+                        model: modelName,
+                        submodel: submodel
+                    };
+                }
+            }
+
+            // ✅ Find the parent step ID (step_order: 1) for Email Campaign automation rules
+            const parentStep = allSequences.find((s: any) => (s as any).step_order === 1);
+            const parentId = parentStep?.id && (typeof parentStep.id === 'number' && parentStep.id < 9999999999) ? parentStep.id : null;
 
             // ✅ Map sequences with valid sequence_id
             const updatedSequences = allSequences.map((seq) => {
@@ -1198,33 +1320,51 @@ export default function SwitchTabs() {
                 else if (rawST.includes("whatsapp") || rawST === "sendwhatapp") stepType = "Send Whatsapp";
                 else stepType = "Send Email";
 
-                return {
+                const isAutomationRule = trigger?.name === "Email Campaign" && trigger?.trigger_model === "Contacts" && (seq as any).step_order !== 1;
+                const replyObj = isAutomationRule ? {
+                    type: (seq as any).match_type || "Contains Keyword",
+                    value: (seq as any).trigger_keyword ? (seq as any).trigger_keyword.split(",").map((s: string) => s.trim()).filter((s: string) => s !== "") : []
+                } : null;
+
+                const basePayload = {
                     id: seq.id ?? null,
                     system_type: seq.system_type || "Automated",
                     content_type: contentType,
                     template_type: seq.template_type || "New Template",
                     template_id: contentType === "Email" ? (seq.template_id ?? null) : null,
-                    whatsapp_template_id: contentType === "Whatsapp" ? (seq.whatsapp_template_id ?? null) : null,
-                    sms_template_id: null,
                     sequences_id: newSequenceId,
                     action_name: seq.action_name || null,
+                    subject: seq.subject || null,
+                    step_type: stepType,
+                    reply: replyObj,
+                    // Keep these for enrichment logic below
+                    templates: seq?.template || null,
+                    customContent: seq.customContent || "",
+                    step_order: seq.step_order || null,
+                    ...(isAutomationRule ? { EmailSequencesStep_id: parentId } : {})
+                };
+
+                if (isAutomationRule) {
+                    return basePayload;
+                }
+
+                return {
+                    ...basePayload,
+                    whatsapp_template_id: contentType === "Whatsapp" ? (seq.whatsapp_template_id ?? null) : null,
+                    sms_template_id: null,
                     from_name: seq.fromName || seq.from_name || null,
                     from_email: contentType === "Email" ? (seq.fromEmail || seq.from_email || null) : null,
                     cc: contentType === "Email" ? (seq.cc || null) : null,
                     bcc: contentType === "Email" ? (seq.bcc || null) : null,
-                    subject: seq.subject || null,
                     content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
-                    step_type: stepType,
                     wait_for: seq.wait_for || "Days",
                     wait_for_duration: seq.wait_for_duration || 1,
                     execution_time: seq.execution_time || null,
-                    customContent: seq.customContent || "",
                     content: contentType === "SMS" ? (seq.content || seq.customContent || "") : null,
-                    step_order: seq.step_order || null,
-                    templates: seq?.template || null,
                     tag_id: seq?.tag_id,
                     sent_limit: seq?.sent_limit,
                     email_settings: seq?.email_settings || [],
+                    content_setting: contentSetting,
                 };
             });
 
@@ -1251,9 +1391,9 @@ export default function SwitchTabs() {
 
                         // 3️⃣ Create email template
                         const newTemplate = await createEmailTemplate({
-                            name: seq.templates || "HTML Template",
+                            name: (seq as any).templates || "HTML Template",
                             subject: seq.subject || "HTML Template",
-                            html_content: seq.customContent || "",
+                            html_content: (seq as any).customContent || "",
                             email_template_folder_id: String(sequenceFolder.id),
                         });
 
@@ -1267,15 +1407,76 @@ export default function SwitchTabs() {
                 })
             );
 
-            // ✅ LOG FINAL RESULT
-            console.log("✅ enrichedSequences =", enrichedSequences);
+            // ✅ Final Filtering for Automation Rules before API calls
+            const finalSequences = enrichedSequences.map((seq: any) => {
+                const isAuto = trigger?.name === "Email Campaign" && trigger?.trigger_model === "Contacts" && seq.step_order !== 1;
+                if (!isAuto) return seq;
 
-            // ✅ Use enrichedSequences (with resolved template_ids) for bulk-store calls
-            const updateArray = enrichedSequences.filter(seq => seq.id && !(seq.id > 9999));
-            const createArray = enrichedSequences.filter(seq => !seq.id || seq.id > 9999).map(({ id, ...rest }) => rest);
+                // Return ONLY the fields requested by the user for Automation Rules
+                return {
+                    system_type: seq.system_type,
+                    content_type: seq.content_type,
+                    template_type: seq.template_type,
+                    template_id: seq.template_id,
+                    sequences_id: seq.sequences_id,
+                    action_name: seq.action_name,
+                    subject: seq.subject,
+                    step_type: seq.step_type,
+                    EmailSequencesStep_id: seq.EmailSequencesStep_id,
+                    reply: seq.reply,
+                    // We still keep 'id' internally for the filter below, but it's okay if it's passed or we can remove it in the next step
+                    id: seq.id
+                };
+            });
 
-            if (updateArray.length) await updateEmailSequenceStep(updateArray);
-            if (createArray.length) await sequenceSteps(createArray);
+            // ✅ Use finalSequences for bulk-store calls
+            if (trigger?.name === "Email Campaign" && trigger?.trigger_model === "Contacts") {
+                const step1 = finalSequences.find((s: any) => s.step_order === 1);
+                const automationRules = finalSequences.filter((s: any) => s.step_order !== 1);
+
+                let realParentId = step1?.id && step1.id < 9999999999 ? step1.id : null;
+
+                // 1. Save or Update Step 1
+                if (step1) {
+                    if (!realParentId) {
+                        // Create Step 1
+                        const { id, ...rest } = step1;
+                        const res = await sequenceSteps([rest]);
+                        const createdStep = Array.isArray(res) ? res[0] : res;
+                        realParentId = createdStep?.id;
+                        
+                        // Wait as requested
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                    } else {
+                        // Update Step 1
+                        await updateEmailSequenceStep([step1]);
+                        
+                        // Wait as requested
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                    }
+                }
+
+                // 2. Save Automation Rules with realParentId
+                if (realParentId) {
+                    const rulesWithParentId = automationRules.map((rule: any) => ({
+                        ...rule,
+                        EmailSequencesStep_id: realParentId
+                    }));
+
+                    const rulesToUpdate = rulesWithParentId.filter((seq: any) => seq.id && seq.id < 9999999999);
+                    const rulesToCreate = rulesWithParentId.filter((seq: any) => !seq.id || seq.id > 9999999999).map(({ id, ...rest }: any) => rest);
+
+                    if (rulesToUpdate.length) await updateEmailSequenceStep(rulesToUpdate);
+                    if (rulesToCreate.length) await sequenceSteps(rulesToCreate);
+                }
+            } else {
+                // Original bulk save for other triggers
+                const updateArray = finalSequences.filter(seq => seq.id && !(seq.id > 9999999999));
+                const createArray = finalSequences.filter(seq => !seq.id || seq.id > 9999999999).map(({ id, ...rest }) => rest);
+
+                if (updateArray.length) await updateEmailSequenceStep(updateArray);
+                if (createArray.length) await sequenceSteps(createArray);
+            }
 
             toast.success(
                 `${t("sequence.workflow")} ${sequenceId ? t("sequence.updated") : t("sequence.created")} ${t("sequence.sucessfullly")}`,
@@ -1293,6 +1494,7 @@ export default function SwitchTabs() {
                             id: freshData.id,
                             name: freshData.title || "Default Trigger",
                             trigger_model: freshData.trigger_model,
+                            audience: freshData.audience ?? (freshData.sequences?.[0]?.content_setting ? reconstructAudience(freshData.sequences[0].content_setting) : null),
                             sequences: (freshData.sequences || []).map((step: any, idx: number) => ({
                                 id: step.id,
                                 order: step.step_order ?? idx,
@@ -1325,6 +1527,10 @@ export default function SwitchTabs() {
                                 sent_limit: step.sent_limit,
                                 email_settings: step.email_settings || [],
                                 templates: step.templates || "",
+                                match_type: step.reply?.type || "Contains Keyword",
+                                trigger_keyword: Array.isArray(step.reply?.value)
+                                    ? step.reply.value.join(", ")
+                                    : (step.reply?.value || ""),
                             })),
                         },
                     ];
@@ -1400,6 +1606,7 @@ export default function SwitchTabs() {
                             id: response.id,
                             name: response.title || "Default Trigger",
                             trigger_model: response.trigger_model,
+                            audience: response.audience ?? (response.sequences?.[0]?.content_setting ? reconstructAudience(response.sequences[0].content_setting) : null),
                             sequences: (response.sequences || []).map((step: any, index: number) => {
                                 const formattedExecutionTime = step.execution_time
                                     ? step.execution_time.slice(0, 5)
@@ -1438,6 +1645,10 @@ export default function SwitchTabs() {
                                     templates: step.templates || "",
                                     wait_for: step.wait_for || "Minutes",
                                     wait_for_duration: step.wait_for_duration || 1,
+                                    match_type: step.reply?.type || "Contains Keyword",
+                                    trigger_keyword: Array.isArray(step.reply?.value)
+                                        ? step.reply.value.join(", ")
+                                        : (step.reply?.value || ""),
                                     //execution_time: step.execution_time || null,
                                 };
                             }),
@@ -1893,6 +2104,8 @@ export default function SwitchTabs() {
                                         customContent: editSequence.customContent ?? "",
                                         email_settings: editSequence.email_settings || [],
                                         templates: editSequence.template || "",
+                                        match_type: editSequence.match_type || "Contains Keyword",
+                                        trigger_keyword: editSequence.trigger_keyword || "",
                                     }
                                     : null
                             }
@@ -1904,6 +2117,21 @@ export default function SwitchTabs() {
             )}
 
 
+            {/* Blocker Confirmation Dialog */}
+            <AlertDialog open={blocker?.status === 'blocked'}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>{t("common.confirm")}</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Can you please finish your sequence flow, otherwise your email campaign step flow was not saved. If you want to proceed to click confirm button and If click back button, the rest of the sequence need to do that
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => blocker?.reset?.()}>Back</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => blocker?.proceed?.()}>Confirm</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }

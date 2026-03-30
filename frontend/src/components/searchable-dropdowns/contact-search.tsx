@@ -228,6 +228,9 @@ type MultiProps = {
   label?: string | ReactNode
   required?: boolean
   disabled?: boolean
+  hideLabel?: boolean
+  className?: string
+  placeholder?: string
 }
 
 export const ContactMultiSearch = ({
@@ -237,6 +240,9 @@ export const ContactMultiSearch = ({
   label,
   required,
   disabled = false,
+  hideLabel = false,
+  className,
+  placeholder,
 }: MultiProps) => {
   const [contactSearch, setContactSearch] = useState('')
   const [cachedContacts, setCachedContacts] = useState<
@@ -349,19 +355,21 @@ export const ContactMultiSearch = ({
 
 
   return (
-    <div>
-      {label ? (
-        label
-      ) : (
-        <Label className='mb-1'>
-          Contact {required && <span className='text-destructive'>*</span>}
-        </Label>
+    <div className={className}>
+      {!hideLabel && (
+        label ? (
+          label
+        ) : (
+          <Label className='mb-1'>
+            Contact {required && <span className='text-destructive'>*</span>}
+          </Label>
+        )
       )}
       <SearchableMultiSelect
         value={normalizedValue}
         onValueChange={onValueChange}
         disabled={disabled}
-        placeholder={t("opportunity.add_opportunity.contact_select")}
+        placeholder={placeholder || t("opportunity.add_opportunity.contact_select")}
         searchPlaceholder={t("opportunity.add_opportunity.search_placeholder")}
         emptyMessage={t("opportunity.add_opportunity.no_contact_found")}
         className={cn('w-full', errorMessage && 'border-destructive')}
