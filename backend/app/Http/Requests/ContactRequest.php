@@ -39,7 +39,7 @@ class ContactRequest extends FormRequest
         }
         
         // Sanitize phone numbers that are just country codes (<= 4 digits) to null
-        foreach (['phone_no', 'home_phone_no', 'office_no'] as $field) {
+        foreach (['phone_no', 'home_phone_no'] as $field) {
             if ($this->has($field) && is_string($this->input($field))) {
                 $val = trim($this->input($field));
                 $digits = preg_replace('/[^0-9]/', '', $val);
