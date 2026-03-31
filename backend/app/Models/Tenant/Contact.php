@@ -48,6 +48,8 @@ class Contact extends Model implements HasMedia, AuditableContract
         'shopify_synced_at' => 'datetime',
     ];
 
+    public $was_updated_in_last_request = false;
+
     public const GENDER_MALE = 'MALE';
     public const GENDER_FEMALE = 'FEMALE';
     public const GENDER_OTHER = 'OTHER';
@@ -467,26 +469,49 @@ class Contact extends Model implements HasMedia, AuditableContract
         }
 
         // 3. Capture Secondary Contact Changes
-        if ($request->secondary_contacts && count($request->secondary_contacts)) {
-            $oldSecondary = $this->secondaryContact()->get()->toArray();
-            $this->secondaryContact()->delete();
-            $this->secondaryContact()->create($request->secondary_contacts);
-            $newSecondary = $this->secondaryContact()->get()->toArray();
+        if ($request->has('secondary_contacts')) {
+            $newSecondary = is_array($request->secondary_contacts) ? array_values($request->secondary_contacts) : [];
+            $oldSecondary = $this->secondaryContact()->get()->makeHidden(['id', 'contact_id', 'created_at', 'updated_at'])->toArray();
+            
+            // Clean up both for a true comparison
+            $cleanArray = function($arr) {
+                return array_map(function($item) {
+                     return array_filter($item, fn($k) => !in_array($k, ['id', 'contact_id', 'created_at', 'updated_at']), ARRAY_FILTER_USE_KEY);
+                }, $arr);
+            };
 
-            // We use the relation name as the key so the DynamicTranslator/Audit helper recognizes it
-            $allOld['secondaryContact'] = $oldSecondary;
-            $allNew['secondaryContact'] = $newSecondary;
+            $oldCompare = $cleanArray($oldSecondary);
+            $newCompare = $cleanArray($newSecondary);
+
+            if (json_encode($oldCompare) !== json_encode($newCompare)) {
+                $this->secondaryContact()->delete();
+                if (!empty($newSecondary)) {
+                    $this->secondaryContact()->createMany($newSecondary);
+                }
+                $allOld['secondaryContact'] = $oldSecondary;
+                $allNew['secondaryContact'] = $newSecondary;
+            }
         }
 
         // 4. Capture Realtor Info Changes
-        if ($request->realtor_infos && count($request->realtor_infos)) {
-            $oldRealtorInfo = $this->realtorInfo()->get()->toArray();
-            $this->realtorInfo()->delete();
-            $this->realtorInfo()->create($request->realtor_infos);
-            $newRealtorInfo = $this->realtorInfo()->get()->toArray();
+        if ($request->has('realtor_infos')) {
+            $newRealtorInfo = is_array($request->realtor_infos) ? array_values($request->realtor_infos) : [];
+            $oldRealtorInfo = $this->realtorInfo()->get()->makeHidden(['id', 'contact_id', 'created_at', 'updated_at'])->toArray();
 
-            $allOld['realtorInfo'] = $oldRealtorInfo;
-            $allNew['realtorInfo'] = $newRealtorInfo;
+            $cleanArray = function($arr) {
+                return array_map(function($item) {
+                     return array_filter($item, fn($k) => !in_array($k, ['id', 'contact_id', 'created_at', 'updated_at']), ARRAY_FILTER_USE_KEY);
+                }, $arr);
+            };
+
+            if (json_encode($cleanArray($oldRealtorInfo)) !== json_encode($cleanArray($newRealtorInfo))) {
+                $this->realtorInfo()->delete();
+                if (!empty($newRealtorInfo)) {
+                    $this->realtorInfo()->createMany($newRealtorInfo);
+                }
+                $allOld['realtorInfo'] = $oldRealtorInfo;
+                $allNew['realtorInfo'] = $newRealtorInfo;
+            }
         }
 
         // 5. Sync Relations and Collect Changes
@@ -503,6 +528,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         // 7. Fire a Single Consolidated Audit
         if (!empty($allNew)) {
+            $this->was_updated_in_last_request = true;
             $user = request()->user();
             \OwenIt\Auditing\Models\Audit::create([
                 'user_id' => $user?->id,

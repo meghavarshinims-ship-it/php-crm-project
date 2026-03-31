@@ -126,7 +126,12 @@ function getAuditTitle($audit)
             'record_status', 'last_stage_changed_at', 'last_status_changed_at', 'won_at', 'lost_at',
             'order', 'phone_number_country_code', 'home_phone_number_country_code', 'country_code',
             'currently_renting',
+            'provider', 'sent_at', 'delivered_at', 'message_id', 'thread_id', 'references', 'in_reply_to', 'connected_email', 'mail_user_id', 'gmail_message_header_id',
         ];
+
+        if (in_array($classBaseName, ['EmailLog', 'MessageLog'])) {
+            $ignoreAuditFields[] = 'status';
+        }
 
         // 🚨 GLOBAL PHONE LENGTH FILTER: Skip if old AND new are just country codes (<= 4 digits)
         $isJustCountryCode = function($val) {
@@ -501,6 +506,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
         'record_status', 'last_stage_changed_at', 'last_status_changed_at', 'won_at', 'lost_at',
         'order', 'phone_number_country_code', 'home_phone_number_country_code', 'country_code',
         'currently_renting',
+        'provider', 'sent_at', 'delivered_at', 'message_id', 'thread_id', 'references', 'in_reply_to', 'connected_email', 'mail_user_id', 'gmail_message_header_id',
     ];
 
     // 👇 Add Task-specific fields to ignore
@@ -517,6 +523,10 @@ function getDashboardAuditTitle($audit, $isContact=false)
             'id',
             'user_id'
         ]);
+    }
+    
+    if (in_array($classBaseName, ['EmailLog', 'MessageLog'])) {
+        $ignoreAuditFields[] = 'status';
     }
 
     // Filter out ignored fields BEFORE formatting
@@ -982,9 +992,10 @@ function getDashboardAuditTitle($audit, $isContact=false)
             }
             if ($audit->event === "updated") {
                 $changes = $formatChanges($oldValues, $newValues);
-                return !empty($changes)
-                    ? "Email was updated: " . implode(', ', $changes)
-                    : "Email was updated";
+                if (empty($changes)) {
+                    return null;
+                }
+                return "Email was updated: " . implode(', ', $changes);
             }
             if ($audit->event === "deleted") {
                 $toEmail = $oldValues['to_email'] ?? $audit->auditable['to_email'] ?? null;
@@ -1042,6 +1053,10 @@ function getDashboardAuditTitle($audit, $isContact=false)
                             . ($msg ? ": {$msg}" : '');
                     }
                 } else {
+                    $changes = $formatChanges($oldValues, $newValues);
+                    if (empty($changes)) {
+                        return null;
+                    }
                     if ($isMediaMessage) {
                         return "Attachment was updated" 
                             . ($contact ? " for {$contact->first_name}" : '');
