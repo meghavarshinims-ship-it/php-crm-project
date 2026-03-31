@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { X, PencilLine, AlertCircle, Braces } from "lucide-react";
 import { useTranslation } from "react-i18next"
+import { useNavigate, useParams } from "@tanstack/react-router";
 
 
 import {
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/SequenceRichTextEditor";
-import { getConnectedAccounts, createEditedtemplate, fetchTags, getEmailTemplates, getStepTypes, getTempletById, updateExistingtemplate } from "@/api/sequenceApi";
+import { getConnectedAccounts, createEditedtemplate, fetchTags, getEmailTemplates, getStepTypes, getTempletById, updateExistingtemplate, checkContactSequence } from "@/api/sequenceApi";
 import { getApprovedWhatsAppTemplates } from "@/api/contact";
 import RichTextEditor from "@/components/commonTextEditorToolbar/editTemplateEditor"
 import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
@@ -70,6 +71,7 @@ export interface SequenceFormData {
   match_type?: string | null;
   trigger_keyword?: string | null;
   EmailSequencesStep_id?: number | null;
+  validated_contacts?: number[] | null;
 }
 
 
@@ -131,6 +133,7 @@ export interface FullSequenceData extends SequenceFormData {
     type: string | null;
     value: string[];
   } | null;
+  validated_contacts?: number[] | null;
 }
 interface WhatsAppTemplate {
   id: number;
@@ -333,6 +336,8 @@ export default function AddSequence({
   index,
   selectedTrigger
 }: AddSequenceProps) {
+  const navigate = useNavigate();
+  const { identifier } = useParams({ strict: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const textRef = useRef<HTMLDivElement | null>(null);
   const [attachedFileData, setAttachedFileData] = useState<File[]>([]);
@@ -360,6 +365,8 @@ export default function AddSequence({
   const subjectInputRef = useRef<HTMLInputElement | null>(null);
   const [connectedAccounts, setConnectedAccounts] = useState<any[]>([]);
   const [loadingConnectedAccounts, setLoadingConnectedAccounts] = useState(false);
+  const [rejectedContactsError, setRejectedContactsError] = useState<string | null>(null);
+  const [validatedContacts, setValidatedContacts] = useState<number[] | null>(null);
 
   const fetchConnectedAccounts = async () => {
     try {
@@ -413,6 +420,46 @@ export default function AddSequence({
     }
   }, [isEmailStep, open]);
 
+  useEffect(() => {
+    if (!open || !isEmailCampaign || isAutomationRuleUI || !selectedTrigger?.[0]?.audience?.contacts?.length || !formData.step_type) {
+      return;
+    }
+
+    let isMounted = true;
+    const validateContacts = async () => {
+      try {
+        const payload = {
+          Contact_id: selectedTrigger[0].audience.contacts.map((id: any) => Number(id)),
+          sent_type: formData.step_type
+        };
+        const res = await checkContactSequence(payload);
+        if (isMounted && res?.data) {
+          setValidatedContacts(res.data.select || []);
+          const rejectedCount = (res.data.rejecd?.length || 0) + (res.data.missing?.length || 0);
+          if (rejectedCount > 0) {
+            const valueLower = (formData.step_type ?? "").toLowerCase().trim();
+            const isEmailType = valueLower === "send email" || valueLower === "sendemail";
+            const reqField = isEmailType ? "an email" : "a phone number";
+            setRejectedContactsError(`${rejectedCount} contacts rejected. Please add ${reqField} to proceed. `);
+          } else {
+            setRejectedContactsError(null);
+          }
+        }
+      } catch (err) {
+        if (isMounted) setRejectedContactsError(null);
+        console.error("Failed to validate contacts:", err);
+      }
+    };
+
+    validateContacts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [formData.step_type, open, isEmailCampaign, isAutomationRuleUI, selectedTrigger]);
+
+
+
 
 
 
@@ -421,7 +468,20 @@ export default function AddSequence({
     try {
       setLoadingStepTypes(true);
       const result = await getStepTypes();
-      setStepTypes(Array.isArray(result) ? result : []);
+      if (result && result.status === false) {
+        setStepTypes([{ label: "No data was found.", value: "no_data", disabled: true }]);
+        setErrors((prev) => ({ ...prev, step_type: "Can you integrate the Email or Twilio account configuration" }));
+      } else {
+        const list = result?.data ?? result ?? [];
+        setStepTypes(Array.isArray(list) ? list : []);
+        setErrors((prev) => {
+          const newErrs = { ...prev };
+          if (newErrs.step_type === "Can you integrate the Email or Twilio account configuration") {
+            delete newErrs.step_type;
+          }
+          return newErrs;
+        });
+      }
     } catch (error) {
       console.error("❌ Error fetching step types:", error);
     } finally {
@@ -1061,6 +1121,7 @@ export default function AddSequence({
         match_type: isAutomationRuleUI ? formData.match_type : null,
         trigger_keyword: isAutomationRuleUI ? formData.trigger_keyword : null,
         EmailSequencesStep_id: isAutomationRuleUI ? (selectedTrigger?.[0]?.sequences?.[0]?.id && selectedTrigger?.[0]?.sequences?.[0]?.id < 9999999999 ? selectedTrigger?.[0]?.sequences?.[0]?.id : null) : null,
+        validated_contacts: validatedContacts,
       };
 
       // ✅ RESTRICTED PAYLOAD for automation rules
@@ -1192,6 +1253,7 @@ export default function AddSequence({
                         ) : stepTypes.length > 0 ? (
                           stepTypes
                             .filter((st: any) => {
+                              if (st.value === "no_data") return true;
                               if (isAutomationRuleUI) {
                                 const firstStepType = selectedTrigger?.[0]?.sequences?.[0]?.step_type;
                                 if (firstStepType) {
@@ -1203,7 +1265,7 @@ export default function AddSequence({
                               return true;
                             })
                             .map((st: any) => (
-                              <SelectItem key={st.value ?? st.id ?? st.key} value={st.value ?? st.key ?? st.id}>
+                              <SelectItem key={st.value ?? st.id ?? st.key} value={st.value ?? st.key ?? st.id} disabled={st.disabled}>
                                 {st.label ?? st.name ?? st.value}
                               </SelectItem>
                             ))
@@ -1219,11 +1281,45 @@ export default function AddSequence({
                     </SelectContent>
                   </Select>
                   {errors.step_type &&
-                    <p className='text-destructive mt-1 flex items-start gap-1 text-xs'>
-                      <AlertCircle className='h-4 w-4' />
-                      {errors.step_type}
-                    </p>
+                    <div className='text-destructive mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4 shrink-0 mt-0.5' />
+                      {errors.step_type === "Can you integrate the Email or Twilio account configuration" ? (
+                        <span className="leading-relaxed">
+                          Can you integrate the Email or Twilio account{" "}
+                          <span
+                            className="underline cursor-pointer hover:text-red-700 font-semibold"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              const id = (identifier as string) || window.location.pathname.split("/")[1] || "";
+                              navigate({ to: `/${id}/integrations` });
+                            }}
+                          >
+                            learn more
+                          </span>
+                        </span>
+                      ) : (
+                        <span>{errors.step_type}</span>
+                      )}
+                    </div>
                   }
+                  {rejectedContactsError && (
+                    <div className='text-gray-500 mt-1 flex items-start gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4 shrink-0 mt-0.5' />
+                      <span className="leading-relaxed">
+                        {rejectedContactsError}
+                        <span
+                          className="underline cursor-pointer hover:text-red-700 font-semibold text-blue-500"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            const id = window.location.pathname.split("/")[1] || "";
+                            navigate({ to: `/${id}/contact` });
+                          }}
+                        >
+                          Learn More
+                        </span>
+                      </span>
+                    </div>
+                  )}
                 </div>
                 {!isEmailStep && (
                   <div>
@@ -1822,27 +1918,27 @@ export default function AddSequence({
               </div>
 
               {/* Footer */}
-                <div className="flex justify-end pt-4 border-t mt-3">
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => onClose(false)}>{t("sequence.button_cancel")}</Button>
-                    <Button
-                      type="submit"
-                      className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white"
-                      disabled={saving}
-                    >
-                      {saving
-                        ? editData
-                          ? t("sequence.update_action")
-                          : t("sequence.save_action")
-                        : editData
-                          ? t("sequence.update_action")
-                          : t("sequence.save_action")
-                      }
-                    </Button>
+              <div className="flex justify-end pt-4 border-t mt-3">
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => onClose(false)}>{t("sequence.button_cancel")}</Button>
+                  <Button
+                    type="submit"
+                    className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white"
+                    disabled={saving}
+                  >
+                    {saving
+                      ? editData
+                        ? t("sequence.update_action")
+                        : t("sequence.save_action")
+                      : editData
+                        ? t("sequence.update_action")
+                        : t("sequence.save_action")
+                    }
+                  </Button>
 
 
-                  </div>
                 </div>
+              </div>
             </form>
           </Dialog.Content>
         </Dialog.Portal>

@@ -111,6 +111,7 @@ interface Sequence {
     email_settings?: any;
     match_type?: string | null;
     trigger_keyword?: string | null;
+    validated_contacts?: any[];
 }
 
 interface Trigger {
@@ -1299,8 +1300,13 @@ export default function SwitchTabs() {
                 }
 
                 if (modelName) {
+                    const step1 = allSequences.find((s: any) => (s as any).step_order === 1);
+                    const finalContacts = step1?.validated_contacts !== undefined
+                        ? step1.validated_contacts
+                        : aud.contacts ? aud.contacts.map((id: any) => Number(id)) : [];
+
                     contentSetting = {
-                        content_id: aud.contacts ? aud.contacts.map((id: any) => Number(id)) : [],
+                        content_id: finalContacts,
                         value: sequenceTitle || "null",
                         model: modelName,
                         submodel: submodel
