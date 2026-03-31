@@ -635,8 +635,8 @@ export default function Dashboard() {
       maximumFractionDigits: 1,
     }).format(number);
   };
-    
-   const getConversionMetricValue = (conversionRate?: Partial<ConversionRate> | null) => {
+
+  const getConversionMetricValue = (conversionRate?: Partial<ConversionRate> | null) => {
     return conversionRate?.this_period_conversion_rate ?? 0;
   };
 
@@ -756,7 +756,16 @@ export default function Dashboard() {
 
 
 
-  const COLORS = ['#4B5AF1', '#53C68C', '#F5A524', '#F36D38']
+  const getDynamicColor = (index: number) => {
+    // Golden angle (137.5 degrees) provides the best distribution of hues
+    const h = (index * 137.5) % 360;
+    // Vary saturation and lightness based on index to ensure high visual variety (dark, dim, light, etc.)
+    const s = 65 + (index * 13) % 25; // 65-90%
+    const l = 35 + (index * 17) % 45; // 35-80%
+    return `hsl(${h}, ${s}%, ${l}%)`;
+  };
+
+  // const COLORS = ['#4B5AF1', '#53C68C', '#F5A524', '#F36D38']
   const COLORSV = ["#FDE9EA", "#FCE2E3", "#FAD3D6", "#F9C5C8", "#F7B6BA"];
 
   const [employeeName, setEmployeeName] = useState<string>("");
@@ -844,11 +853,10 @@ export default function Dashboard() {
             {/* Conversion Rate Card */}
             <MetricCardWithFilter
               title={t("dashboard.conversionRate")}
-              value={`${
-              conversionMetric !== null
-                ? conversionMetric
-                : getConversionMetricValue(dashMetrics?.metrics?.conversion_rate)
-                 }%`} loading={conversionLoading}
+              value={`${conversionMetric !== null
+                  ? conversionMetric
+                  : getConversionMetricValue(dashMetrics?.metrics?.conversion_rate)
+                }%`} loading={conversionLoading}
               defaultValue="0%"
               bgColor="#ECF6FE"
               iconBgColor="#CCE7FD"
@@ -860,8 +868,8 @@ export default function Dashboard() {
 
                   const data = await getFilteredMetrics(filter, 'conversion', fromDate, toDate, i18n.language);
                   setConversionMetric(
-                   String(getConversionMetricValue(data?.metrics?.conversion_rate))
-                   );
+                    String(getConversionMetricValue(data?.metrics?.conversion_rate))
+                  );
                 } catch (error) {
                   handleApiError(error, "Failed to fetch conversion metrics");
                 } finally {
@@ -1372,7 +1380,7 @@ export default function Dashboard() {
                           {leadChart.map((_, index) => (
                             <Cell
                               key={`cell-${index}`}
-                              fill={COLORS[index % COLORS.length]}
+                              fill={getDynamicColor(index)}
                               className="outline-none focus:outline-none"
                             />
                           ))}
@@ -1389,7 +1397,6 @@ export default function Dashboard() {
 
                         <Legend
                           verticalAlign="bottom"
-                          height={40}
                           iconSize={8}
                           iconType="circle"
                           formatter={(value) => {

@@ -201,7 +201,7 @@ export function CommonTable<TData extends RowData>({
                 {headerGroup.headers.map((header) => (
                   <TableCell
                     key={header.id}
-                    className={`${(header.id === 'name' || header.id === 'Opportunity Name') ? 'sticky xl:static left-0 xl:left-auto z-20 xl:z-auto bg-[#F3F4F8]' : 'bg-[#F3F4F8]'} transition-colors duration-150 will-change-transform group-hover:bg-[#E7EBF5]`}
+                    className={`${(header.id === 'name' || header.id === 'Opportunity Name') ? 'sticky left-0 z-20 bg-[#F3F4F8]' : 'bg-[#F3F4F8]'} transition-colors duration-150 will-change-transform group-hover:bg-[#E7EBF5]`}
                   >
                     {header.isPlaceholder
                       ? null
@@ -225,7 +225,7 @@ export function CommonTable<TData extends RowData>({
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     key={cell.id}
-                    className={`${(cell.column.id === 'name' || cell.column.id === 'Opportunity Name') ? 'sticky xl:static left-0 xl:left-auto z-10 xl:z-auto bg-white xl:bg-transparent before:absolute xl:before:hidden before:bottom-0 before:left-0 before:h-[0.5px] before:w-full before:bg-[#E7EBF5]' : ''} transition-colors duration-150 will-change-transform group-hover:bg-[#E7EBF5]`}
+                    className={`${(cell.column.id === 'name' || cell.column.id === 'Opportunity Name') ? 'sticky left-0 z-10 bg-white before:absolute before:bottom-0 before:left-0 before:h-[0.5px] before:w-full before:bg-[#E7EBF5]' : ''} transition-colors duration-150 will-change-transform group-hover:bg-[#E7EBF5]`}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
