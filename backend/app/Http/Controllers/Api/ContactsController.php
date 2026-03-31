@@ -252,7 +252,7 @@ class ContactsController extends Controller
                 "first_name" => $firstName,
                 "last_name" => $lastName ?? '',
                 "email" => $contact->email,
-                "phone_no" => $contact->phone_no,
+                "phone_no" => $this->formatPhone($contact->phone_no),
                 "home_phone_no" => $contact->home_phone_no,
                 "office_no" => $contact->office_no,
                 "status" => $contact->status,
@@ -306,6 +306,22 @@ class ContactsController extends Controller
         ], 200);
     }
 
+    private function formatPhone($phone)
+    {
+        if (!$phone) {
+            return null;
+        }
+
+        // Remove spaces and special characters if needed
+        $cleanPhone = trim($phone);
+
+        // If only country code (like "91" or very short length)
+        if (strlen($cleanPhone) <= 4) {
+            return null;
+        }
+
+        return $cleanPhone;
+    }
     private function buildCursorLinks($data, $request)
     {
         return [

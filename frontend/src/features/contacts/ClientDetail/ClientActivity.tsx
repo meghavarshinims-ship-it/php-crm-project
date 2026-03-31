@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog';
-import { Trash2, Edit2, Download, CalendarIcon, FileText, X, Eye, Flag, Loader, User } from 'lucide-react';
+import { Trash2, Edit2, Download, CalendarIcon, X, Eye, Flag, Loader, User, NotepadText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useInfiniteTasks } from '@/hooks/queries/useContactQueries';
 import CreationModel, { getFileIcons } from './common/CreationModel';
@@ -622,7 +622,7 @@ function TasksCards({ contactId, openedTaskIdRef }: { contactId: number, openedT
       <CardContent className={`px-4 ${tasks.length === 0 ? 'h-full' : ''}`}>
         <div className='sticky top-0 z-1 bg-white pt-3 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
-            <FileText className="w-4 h-4 text-gray-500" />
+            <NotepadText className="w-4 h-4 text-gray-500" />
             <CardTitle className="font-semibold">{t("common.tasks", "Tasks")}</CardTitle>
           </div>
           <TooltipProvider>
@@ -907,7 +907,7 @@ function TaskPreviewDialog({ task, open, onOpenChange, onEdit }: any) {
           {/* Header */}
           <div className="flex justify-between items-start mb-4">
             <div className="flex gap-3 items-center">
-              <FileText className="w-6 h-6 text-gray-400 stroke-[1.5px]" />
+              <NotepadText className="w-6 h-6 text-gray-400 stroke-[1.5px]" />
               <DialogTitle className="text-lg font-semibold text-[#101828] capitalize">{task.title}</DialogTitle>
             </div>
             <div className="flex items-center gap-1">
