@@ -429,12 +429,12 @@ class ContactsController extends Controller
         $contact = new ContactResource($contact);
 
         // 4️⃣ Trigger Contact Updated sequence - ONLY if something actually changed
-        if ($contact->isUpdated) {
-            try {
-                $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
-            } catch (\Exception $e) {
-            }
+
+        try {
+            $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+        } catch (\Exception $e) {
         }
+
 
         // 5️⃣ Only fire 'Add Contact Tag' for tags that are GENUINELY NEW
         $newTagIds = is_array($request->tags) ? $request->tags : [];
@@ -611,7 +611,7 @@ class ContactsController extends Controller
 
         return apiResponse(200, "Contacts for campaign retrieved successfully", $data);
     }
-        public function getByPipelineStage(Request $request)
+    public function getByPipelineStage(Request $request)
     {
         $pipelineId = $request->query('pipeline_id');
         $stageId = $request->query('stage_id');
