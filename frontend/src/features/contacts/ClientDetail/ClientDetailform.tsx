@@ -1263,15 +1263,23 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     validatorKey={validatorKey || undefined}
                     clearError={clearError}
                     onBlurOverride={(val) => {
+                        const digitsOnly = val.replace(/\D/g, '');
+                        const dialDigits = (isPersonal ? phoneCountryCodeMobile : phoneCountryCodeWork).replace(/\D/g, '');
+                        const phoneWithout = digitsOnly.startsWith(dialDigits) ? digitsOnly.slice(dialDigits.length) : digitsOnly;
+                        const hasPhone = !!phoneWithout.trim();
+
                         if (validatorKey) {
-                            handleChange(validatorKey, val, fieldLabel);
+                            if (hasPhone) {
+                                // Phone has content — run format validation as usual
+                                handleChange(validatorKey, val, fieldLabel);
+                            } else {
+                                // Phone was cleared — wipe any lingering format error
+                                clearError(validatorKey);
+                            }
                         }
-                        // Clear cross-field error when phone has an actual number (not just dial code)
+                        // Clear cross-field error when phone has been cleared OR has a real number
                         if (isPersonal) {
-                            const digitsOnly = val.replace(/\D/g, '');
-                            const dialDigits = phoneCountryCodeMobile.replace(/\D/g, '');
-                            const phoneWithout = digitsOnly.startsWith(dialDigits) ? digitsOnly.slice(dialDigits.length) : digitsOnly;
-                            if (phoneWithout.trim()) {
+                            if (!hasPhone || phoneWithout.trim()) {
                                 setPhoneOrEmailError('');
                             }
                         }

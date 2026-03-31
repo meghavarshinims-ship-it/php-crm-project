@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useRef, useCallback, useMemo } from "react"
+import { useEffect, useState, useRef, useCallback, useMemo, createContext, useContext } from "react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -13,10 +13,10 @@ import DollorIcon from '@/assets/Opportunity/dollorIcon.svg'
 import BusinessName from '@/assets/Opportunity/businessName.svg'
 import BusinessSource from '@/assets/Opportunity/businessSource.svg'
 import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
-import { CirclePlus, Loader2, Mail, MessageSquareMore, Notebook, NotepadText, Phone } from "lucide-react"
+import { CirclePlus, Loader2, Mail, MessageSquareMore, Notebook, NotepadText, Phone, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { getOpportunitiesByStage, getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
+import { getOpportunitiesByStage, getOpportunityStages, reorderOpportunity, updateOpportunity, deleteOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
@@ -32,6 +32,19 @@ import {
 } from "@/components/ui/tooltip"
 import { buildApiParams } from "./FiltersPanel"
 import { useTranslation } from "react-i18next"
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+
+// Context to pass delete handler down to DraggableCard without prop drilling
+const KanbanDeleteContext = createContext<(dealId: string, dealName: string) => void>(() => {});
 
 
 type Deal = {
@@ -239,6 +252,7 @@ interface DraggableCardProps {
 }
 
 function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
+    const onDeleteDeal = useContext(KanbanDeleteContext);
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
     const [isDragging, setIsDragging] = useState(false);
@@ -511,6 +525,24 @@ function DraggableCard({ deal, index, onDrop }: DraggableCardProps) {
                                             <p>{t("opportunity.list_opportunity.task")}</p>
                                         </TooltipContent>
                                     </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button
+                                                variant="ghost"
+                                                className="h-6 w-6 p-0 hover:bg-red-50"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    onDeleteDeal(deal.id, deal.opp_name);
+                                                }}
+                                            >
+                                                <Trash2 className="w-3 h-3 text-red-500" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Delete</p>
+                                        </TooltipContent>
+                                    </Tooltip>
                                 </div>
                             </TooltipProvider>
                         </div>
@@ -781,6 +813,10 @@ export default function KanbanBoard() {
     const [columnData, setColumnData] = useState<any>(null);
     const { identifier } = useParams({ strict: false });
     const { i18n, t } = useTranslation();
+    // Delete confirmation state
+    const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; dealId: string; dealName: string }>(
+        { open: false, dealId: '', dealName: '' }
+    );
     const queryClient = useQueryClient();
     const boardScrollRef = useRef<HTMLDivElement>(null);
     const horizontalScrollCleanupRef = useRef<(() => void) | null>(null);
@@ -981,6 +1017,30 @@ export default function KanbanBoard() {
             ));
         }
     }, [columns, selectedPipeline, identifier, activeFilters, i18n.language, searchedValue, t]);
+
+    // Mutation for deleting an opportunity
+    const deleteMutation = useMutation({
+        mutationFn: async (dealId: string) => {
+            return await deleteOpportunity(dealId);
+        },
+        onSuccess: (_, dealId) => {
+            toast.success(t("opportunity.kanban_view.opportunity_deleted", { defaultValue: "Opportunity deleted successfully" }), { duration: 3000 });
+            // Optimistically remove from UI
+            setColumns(prev => prev.map(col => ({
+                ...col,
+                deals: col.deals.filter(d => String(d.id) !== String(dealId)),
+                count: col.deals.some(d => String(d.id) === String(dealId)) ? col.count - 1 : col.count,
+            })));
+            queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
+        },
+        onError: () => {
+            toast.error(t("opportunity.kanban_view.opportunity_delete_failed", { defaultValue: "Failed to delete opportunity" }), { duration: 3000 });
+        }
+    });
+
+    const handleDeleteDeal = useCallback((dealId: string, dealName: string) => {
+        setDeleteConfirm({ open: true, dealId, dealName });
+    }, []);
 
     // Mutation for reordering deals
     const reorderMutation = useMutation({
@@ -1199,6 +1259,7 @@ export default function KanbanBoard() {
     }
 
     return (
+        <KanbanDeleteContext.Provider value={handleDeleteDeal}>
         <div>
             {columns.length === 0 ? (
                 <div className="flex items-center justify-center h-40">
@@ -1269,6 +1330,33 @@ export default function KanbanBoard() {
                 />
             )}
 
+            {/* Delete Confirmation Dialog */}
+            <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => setDeleteConfirm(prev => ({ ...prev, open }))}>
+                <AlertDialogContent className="bg-white">
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Opportunity</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Are you sure you want to delete <span className="font-semibold">&ldquo;{deleteConfirm.dealName}&rdquo;</span>? This action cannot be undone.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => setDeleteConfirm({ open: false, dealId: '', dealName: '' })}>
+                            Cancel
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                            className="bg-red-600 hover:bg-red-700 text-white"
+                            onClick={() => {
+                                deleteMutation.mutate(deleteConfirm.dealId);
+                                setDeleteConfirm({ open: false, dealId: '', dealName: '' });
+                            }}
+                        >
+                            {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Delete'}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
         </div>
+        </KanbanDeleteContext.Provider>
     );
 }
