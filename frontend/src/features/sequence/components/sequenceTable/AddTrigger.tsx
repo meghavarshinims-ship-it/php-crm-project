@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, X, Loader2, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next"
+import { formatPhoneNumber } from '@/utils/numberFormat';
 
 import {
     Select,
@@ -1185,9 +1186,13 @@ export default function AddTrigger({
                                                                 {loadingAudienceData ? (
                                                                     <SelectItem value="loading" disabled>Loading...</SelectItem>
                                                                 ) : (
-                                                                    pipelines.map(p => (
-                                                                        <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>
-                                                                    ))
+                                                                pipelines.map(p => (
+                                                                    <SelectItem key={p.id} value={String(p.id)} title={p.name}>
+                                                                        <span className="block truncate max-w-[200px] sm:max-w-[220px]">
+                                                                            {p.name}
+                                                                        </span>
+                                                                    </SelectItem>
+                                                                ))
                                                                 )}
                                                             </SelectContent>
                                                         </Select>
@@ -1209,7 +1214,11 @@ export default function AddTrigger({
                                                             </SelectTrigger>
                                                             <SelectContent className="z-[51]">
                                                                 {stages.map(s => (
-                                                                    <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                                                                    <SelectItem key={s.id} value={String(s.id)} title={s.name}>
+                                                                        <span className="block truncate max-w-[200px] sm:max-w-[220px]">
+                                                                            {s.name}
+                                                                        </span>
+                                                                    </SelectItem>
                                                                 ))}
                                                             </SelectContent>
                                                         </Select>
@@ -1285,7 +1294,7 @@ export default function AddTrigger({
                                                                                 <div className="flex items-center gap-2 text-[11px] text-[#6B7280]">
                                                                                     <span className="truncate max-w-[150px]">{contact.email}</span>
                                                                                     {(contact.email && (contact.mobile_no || contact.phone_no)) ? <span className="w-1 h-1 rounded-full bg-gray-300" /> : null}
-                                                                                    <span>{contact.mobile_no || contact.phone_no}</span>
+                                                                                    <span>{(contact.mobile_no || contact.phone_no) ? formatPhoneNumber(String(contact.mobile_no || contact.phone_no).replace(/\s+/g, "")) : ""}</span>
                                                                                 </div>
                                                                             </div>
                                                                             <button
@@ -1433,7 +1442,7 @@ export default function AddTrigger({
                                                                         <div className="flex items-center gap-2 text-[11px] text-[#6B7280]">
                                                                             <span>{contact.email}</span>
                                                                             <span className="w-1 h-1 rounded-full bg-gray-300" />
-                                                                            <span>{contact.mobile_no || contact.phone_no}</span>
+                                                                            <span>{(contact.mobile_no || contact.phone_no) ? formatPhoneNumber(String(contact.mobile_no || contact.phone_no).replace(/\s+/g, "")) : ""}</span>
                                                                         </div>
                                                                     </div>
                                                                     <button

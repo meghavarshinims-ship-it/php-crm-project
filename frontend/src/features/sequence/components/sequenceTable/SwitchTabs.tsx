@@ -2028,15 +2028,13 @@ export default function SwitchTabs() {
                             {isSaving ? t("sequence.processing") : sequenceId ? t("sequence.update_workflow") : t("sequence.save_workflow")}
                         </Button>
 
-                        {!sequenceData?.publish_at && (
-                            <Button
-                                className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
-                                disabled={isPushingLive}
-                                onClick={handlePushLive}
-                            >
-                                {isPushingLive ? t("sequence.processing") : t("sequence.push_live")}
-                            </Button>
-                        )}
+                        <Button
+                            className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={isPushingLive || !!sequenceData?.publish_at}
+                            onClick={handlePushLive}
+                        >
+                            {isPushingLive ? t("sequence.processing") : t("sequence.push_live")}
+                        </Button>
                     </div>
 
                 </TabsContent>
