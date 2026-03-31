@@ -360,9 +360,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     useEffect(() => {
         if (!contact) return;
 
-        // If an upload was pending and the server has now returned the new profile URL,
+        // If an upload was pending and the server has now returned a real (non-blob) profile URL,
         // revoke the blob URL and clear the action — the avatar will show contact.profile.
-        if (profileAction?.type === 'upload' && contact.profile) {
+        // We explicitly exclude blob: URLs to avoid clearing prematurely when the cache
+        // still holds the optimistic blob patch from onSubmit.
+        if (profileAction?.type === 'upload' && contact.profile && !contact.profile.startsWith('blob:')) {
             URL.revokeObjectURL(profileAction.preview);
             setProfileAction(null);
         }
@@ -503,10 +505,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
         // Sync phone country states from the contact's stored country codes
         // so validateForm() uses the correct country for length validation
-        // Wait, contact.phone_number_country_code is a DIAL CODE (like "91"), not an ISO code (like "in").
-        // We shouldn't use it as an ISO code as that breaks react-phone-input-2 rendering and validation.
-        const mobileIso = (localStorage.getItem('country_code') || 'in').toLowerCase();
-        const workIso = (localStorage.getItem('country_code') || 'in').toLowerCase();
+        const mobileIso = (contact.phone_number_country_code || localStorage.getItem('country_code') || 'in').toLowerCase();
+        const workIso = (contact.home_phone_number_country_code || localStorage.getItem('country_code') || 'in').toLowerCase();
         setPhoneIsoMobile(mobileIso);
         setPhoneIsoWork(workIso);
         // Mark that contact data has seeded the phone ISO states so the async
@@ -853,10 +853,20 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     //     { duration: 3000 }
                     // );
                 }
-                // Upload: do NOT clear profileAction here.
-                // The local preview stays visible until the contact query
-                // refetches and contact.profile has the new server URL.
-                // Clearing happens in the contact useEffect below.
+                // Upload: patch the cache with the local blob preview so the old photo
+                // never flashes back during the refetch gap. The useEffect above will
+                // clear profileAction once the server URL (non-blob) arrives.
+                if (!isRemove && profileAction?.type === 'upload') {
+                    queryClient.setQueriesData(
+                        {
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'detail' &&
+                                query.queryKey[2] === normalizedContactId,
+                        },
+                        (old: any) => (old ? { ...old, profile: profileAction.preview } : old)
+                    );
+                }
             } else {
                 const error = (profileResult as PromiseRejectedResult).reason;
                 const msg = isRemove
