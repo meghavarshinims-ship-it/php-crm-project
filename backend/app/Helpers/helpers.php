@@ -694,6 +694,10 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 if ($audit->event === "updated") {
                     // Prioritize custom message (e.g., from automation)
                     if (array_key_exists("message", $newValues) && !empty($newValues['message'])) {
+                        if ($newValues["message"] === 'Document Uploaded' || $newValues["message"] === 'Documents Uploaded') {
+                            $subMsg = $newValues["message"] === 'Documents Uploaded' ? 'Documents have been added.' : 'Document has been added.';
+                            return $newValues["message"] . "\n" . $subMsg;
+                        }
                         return $newValues["message"];
                     }
 
@@ -722,6 +726,12 @@ function getDashboardAuditTitle($audit, $isContact=false)
                             strpos($msg, 'Task') !== false || strpos($msg, 'Email') !== false) {
                             return $msg . " for contact " . $contactName;
                         }
+                        
+                        if ($msg === 'Document Uploaded' || $msg === 'Documents Uploaded') {
+                            $subMsg = $msg === 'Documents Uploaded' ? 'Documents have been added.' : 'Document has been added.';
+                            return $msg . "\n" . $subMsg;
+                        }
+                        
                         return $msg;
                     }
 
