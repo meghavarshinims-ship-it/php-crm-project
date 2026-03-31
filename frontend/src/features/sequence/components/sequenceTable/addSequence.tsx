@@ -120,11 +120,17 @@ export interface EmailTemplate {
 
 export interface FullSequenceData extends SequenceFormData {
   action_name: string;
-  from_name: string | null;
-  from_email: string | null;
+  from_name?: string | null;
+  from_email?: string | null;
   content?: string | null;  // SMS bulk-store field
   email_settings?: { email: string; limit: number }[];
   EmailSequencesStep_id?: number | null;
+  type?: string | null;
+  value?: string[];
+  reply?: {
+    type: string | null;
+    value: string[];
+  } | null;
 }
 interface WhatsAppTemplate {
   id: number;
@@ -1056,6 +1062,44 @@ export default function AddSequence({
         trigger_keyword: isAutomationRuleUI ? formData.trigger_keyword : null,
         EmailSequencesStep_id: isAutomationRuleUI ? (selectedTrigger?.[0]?.sequences?.[0]?.id && selectedTrigger?.[0]?.sequences?.[0]?.id < 9999999999 ? selectedTrigger?.[0]?.sequences?.[0]?.id : null) : null,
       };
+
+      // ✅ RESTRICTED PAYLOAD for automation rules
+      if (isEmailCampaign && isAutomationRuleUI) {
+        const restrictedData: FullSequenceData = {
+          system_type: "Automated",
+          content_type: submitIsSMS ? "SMS" : submitIsWhatsApp ? "Whatsapp" : "Email",
+          template_type: formData.template ? "Manage Templates" : "New Template",
+          template_id: submitIsSMS ? null : templateIdToUse,
+          sequences_id: formData.sequences_id ?? null,
+          action_name: formData.actionName,
+          subject: formData.subject,
+          step_type: submitIsSMS ? "SentSMS" : submitIsWhatsApp ? "Send Whatsapp" : "Send Email",
+          EmailSequencesStep_id: fullData.EmailSequencesStep_id,
+          reply: {
+            type: formData.match_type,
+            value: formData.trigger_keyword ? formData.trigger_keyword.split(",").map((v) => v.trim()) : [],
+          },
+          match_type: formData.match_type,
+          trigger_keyword: formData.trigger_keyword,
+          type: formData.match_type,
+          value: formData.trigger_keyword ? formData.trigger_keyword.split(",").map((v) => v.trim()) : [],
+          actionName: formData.actionName,
+          fromName: formData.fromName,
+          fromEmail: formData.fromEmail,
+          from_name: formData.fromName || null,
+          from_email: formData.fromEmail || null,
+          templates: formData.templates,
+          whatsapp_template_id: formData.whatsapp_template_id,
+          tag_id: formData.tag_id,
+          sms_template_id: formData.sms_template_id,
+          id: formData.id ?? Date.now(),
+        } as any;
+
+        console.log("✅ Restricted Sequence payload:", restrictedData);
+        if (onSave) onSave(restrictedData);
+        onClose(false);
+        return;
+      }
 
       console.log("✅ Sequence payload:", fullData);
       if (onSave) onSave(fullData);

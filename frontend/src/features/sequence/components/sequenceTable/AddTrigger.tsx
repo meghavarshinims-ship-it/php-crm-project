@@ -22,7 +22,8 @@ import { ContactMultiSearch } from "@/components/searchable-dropdowns/contact-se
 import { getPipelines, getOpportunityStages } from "@/api/Opportunity";
 import { cn } from "@/lib/utils";
 import { useFileUpload } from "@/features/upload/hooks/useContactUpload";
-import { FieldMappingStep } from "./FieldMappingStep";
+import { CSVUploadFlow } from "./CSVUploadFlow";
+import { ApiResponse } from "./FieldMappingStep";
 import { toast } from "@/lib/toast-utils";
 import { createContact, deleteContacts, getContactById } from "@/api/contact";
 import PhoneInput from "react-phone-input-2";
@@ -34,7 +35,7 @@ interface AddTriggerProps {
     open: boolean;
     onClose: (open: boolean) => void;
     onSave: (trigger: { trigger_model: string, name: string, audience?: any }) => void;
-    existingTrigger?: { trigger_model: string, name: string, audience?: any } | null;
+    existingTrigger?: { trigger_model: string, name: string, audience?: any, sequences?: any[] } | null;
 }
 
 export default function AddTrigger({
@@ -67,7 +68,11 @@ export default function AddTrigger({
     const [showAudienceModal, setShowAudienceModal] = useState(false);
     const [audienceSource, setAudienceSource] = useState<string>("crm_contacts");
     const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+    const [showModuleChangeAlert, setShowModuleChangeAlert] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [showManualEntryCloseAlert, setShowManualEntryCloseAlert] = useState(false);
+    // 'back' = navigate back to trigger drawer, 'close' = close everything
+    const [manualCloseIntent, setManualCloseIntent] = useState<'back' | 'close'>('close');
 
     // For CRM Contacts
     const [selectedContacts, setSelectedContacts] = useState<any[]>([]);
@@ -81,7 +86,9 @@ export default function AddTrigger({
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [fileError, setFileError] = useState<string>("");
     const [isMappingMode, setIsMappingMode] = useState(false);
-    const [mappingResponse, setMappingResponse] = useState<any>(null);
+    const [mappingResponse, setMappingResponse] = useState<ApiResponse | null>(null);
+    const [csvImportedContacts, setCsvImportedContacts] = useState<any[]>([]);
+    const [csvImportedIds, setCsvImportedIds] = useState<number[]>([]);
     const [currentMappings, setCurrentMappings] = useState<Record<string, string>>({});
     const { uploadFileAsync, isUploading } = useFileUpload();
 
@@ -112,8 +119,13 @@ export default function AddTrigger({
     // Load workflow modules on open
     useEffect(() => {
         if (open) {
+            // We only fetch modules once per open if not already loaded
+            if (modules.length === 0) {
+                fetchModules();
+            }
+
             setError("");
-            setErrors({ module: "", trigger: "" }); // ✅ reset validation errors
+            setErrors({ module: "", trigger: "" });
 
             if (existingTrigger) {
                 setSelectedModule(existingTrigger.trigger_model);
@@ -130,9 +142,46 @@ export default function AddTrigger({
                     } else if (aud.source === "pipelines") {
                         setSelectedPipeline(String(aud.pipeline_id || ""));
                         setSelectedStage(String(aud.opportunity_stage_id || "all"));
+                    } else if (aud.source === "csv" && aud.contacts) {
+                        const ids = aud.contacts.map((id: any) => Number(id));
+                        setCsvImportedIds(ids);
+
+                        // Populate mapping response for UI display (file name, etc.)
+                        if (aud.upload_id) {
+                            setMappingResponse({
+                                upload_id: aud.upload_id,
+                                file_name: aud.file_name || (typeof aud.file === 'object' ? aud.file?.name : aud.file) || "Imported CSV",
+                                type: "edit",
+                                static_mapping: {},
+                                file_mapping: []
+                            } as ApiResponse);
+                        }
+
+                        const fetchCSVContacts = async (contactIds: number[]) => {
+                            if (contactIds.length === 0) return;
+                            try {
+                                setLoadingAudienceData(true);
+                                // Use allSettled so a single bad ID doesn't blank the whole list
+                                const results = await Promise.allSettled(
+                                    contactIds.slice(0, 100).map(id => getContactById(id))
+                                );
+                                const validContacts = results
+                                    .filter(r => r.status === 'fulfilled' && r.value)
+                                    .map(r => (r as PromiseFulfilledResult<any>).value);
+                                if (validContacts.length > 0) {
+                                    setCsvImportedContacts(validContacts);
+                                }
+                            } catch (error) {
+                                console.error("Failed to fetch CSV contacts", error);
+                            } finally {
+                                setLoadingAudienceData(false);
+                            }
+                        };
+                        fetchCSVContacts(ids);
                     } else if (aud.source === "manual" && aud.contacts) {
                         // Fetch full contact details for manual entries
                         const fetchManualContacts = async (ids: any[]) => {
+                            if (ids.length === 0) return;
                             try {
                                 setLoadingAudienceData(true);
                                 const contacts = await Promise.all(
@@ -156,8 +205,6 @@ export default function AddTrigger({
                 setIsSubmitted(false);
                 resetAudienceStates();
             }
-
-            fetchModules();
         }
     }, [open, existingTrigger]);
 
@@ -246,7 +293,10 @@ export default function AddTrigger({
         setIsMappingMode(false);
         setMappingResponse(null);
         setCurrentMappings({});
+        setCsvImportedContacts([]);
+        setCsvImportedIds([]);
         setManuallyAddedContacts([]);
+        setAudienceErrors({ contacts: "", pipeline: "", stage: "", file: "" });
     };
 
     const handleContactMappingClick = async (e: React.MouseEvent) => {
@@ -453,6 +503,53 @@ export default function AddTrigger({
         }
     };
 
+    const handleRemoveCSVContact = async (index: number) => {
+        const contactToRemove = csvImportedContacts[index];
+        // contactToRemove is always a full CRM contact object fetched via getContactById,
+        // so contactToRemove.id is the real CRM contact ID — never fall back to contact_id.
+        const contactId = contactToRemove?.id;
+
+        if (!contactId) {
+            console.error('Contact ID missing for deletion', contactToRemove);
+            // Still remove from local list so the UI stays clean
+            setCsvImportedContacts(prev => prev.filter((_, i) => i !== index));
+            toast.success("Contact removed from list", { duration: 2000 });
+            return;
+        }
+
+        try {
+            await deleteContacts({ ids: [Number(contactId)] });
+
+            const removedId = Number(contactId);
+            setCsvImportedContacts(prev => prev.filter((_, i) => i !== index));
+            // Keep csvImportedIds in sync — this is what gets sent to bulk-store API
+            setCsvImportedIds(prev => prev.filter(id => id !== removedId));
+
+            toast.success("Contact deleted successfully", { duration: 3000 });
+        } catch (error: any) {
+            console.error('Failed to delete contact', error);
+            toast.error("Failed to delete contact from CRM", { duration: 3000 });
+        }
+    };
+
+    const handleClearAllCSVContacts = async () => {
+        if (csvImportedIds.length === 0 && csvImportedContacts.length === 0) return;
+
+        try {
+            setLoadingAudienceData(true);
+            const idsToDelete = csvImportedIds.length > 0 ? csvImportedIds : csvImportedContacts.map(c => Number(c.id || (c as any).contact_id));
+            await deleteContacts({ ids: idsToDelete });
+            setCsvImportedContacts([]);
+            setCsvImportedIds([]);
+            toast.success("All imported contacts deleted successfully", { duration: 3000 });
+        } catch (error: any) {
+            console.error('Failed to delete contacts', error);
+            toast.error("Failed to delete contacts from CRM", { duration: 3000 });
+        } finally {
+            setLoadingAudienceData(false);
+        }
+    };
+
     const handleSave = () => {
         const newErrors = {
             module: "",
@@ -473,6 +570,12 @@ export default function AddTrigger({
         }
 
         const isEmailCampaign = selectedModule === "Contacts" && selectedTrigger === "Email Campaign";
+
+        const isPreviouslyEmailCampaign = existingTrigger?.trigger_model === "Contacts" && existingTrigger?.name === "Email Campaign";
+        if (existingTrigger && isPreviouslyEmailCampaign && !isEmailCampaign) {
+            setShowModuleChangeAlert(true);
+            return;
+        }
 
         if (isEmailCampaign) {
             setShowAudienceModal(true);
@@ -509,9 +612,20 @@ export default function AddTrigger({
             }
         }
 
-        if (audienceSource === "csv" && !selectedFile) {
-            newErrors.file = "Please upload csv file";
-            hasError = true;
+        if (audienceSource === "csv") {
+            const hasExistingContacts = csvImportedContacts.length > 0 || csvImportedIds.length > 0;
+
+            if (!hasExistingContacts && !selectedFile && !mappingResponse) {
+                // No file chosen and no existing contacts
+                newErrors.file = "Please upload csv file";
+                hasError = true;
+            } else if (!hasExistingContacts && selectedFile && !mappingResponse) {
+                // File chosen but mapping not completed yet and no existing contacts
+                newErrors.file = "Please complete the contact mapping step first";
+                hasError = true;
+            }
+            // If they have existing contacts, we allow submit even if they started picking a new file but didn't map it,
+            // because they can just stick with the previous list.
         }
 
         if (audienceSource === "manual" && manuallyAddedContacts.length === 0) {
@@ -579,8 +693,22 @@ export default function AddTrigger({
                     setManuallyAddedContacts([]);
                 }
             } else if (audienceSource === "csv") {
+                // Determine final contacts — prefer explicit IDs, then derive from imported contacts
+                if (csvImportedIds.length > 0) {
+                    finalContacts = csvImportedIds.map(id => ({ id }));
+                } else if (csvImportedContacts.length > 0) {
+                    // csvImportedContacts may be log entries (contact_id) or full CRM objects (id)
+                    finalContacts = csvImportedContacts.map(c => ({
+                        id: c.id || (c as any).contact_id
+                    })).filter(c => !!c.id);
+                }
+
+                if (!finalContacts || finalContacts.length === 0) {
+                    setAudienceErrors(prev => ({ ...prev, file: "Please upload and process a CSV file first" }));
+                    setShowConfirmDialog(false);
+                    return;
+                }
                 // Reset CRM Contacts
-                finalContacts = [];
                 setSelectedContacts([]);
                 // Reset Pipeline
                 setSelectedPipeline("");
@@ -618,10 +746,11 @@ export default function AddTrigger({
                 name: selectedTrigger,
                 audience: {
                     source: audienceSource,
-                    contacts: finalContacts.map(c => c.id),
+                    contacts: finalContacts.map(c => Number(c.id || (c as any).contact_id)),
                     pipeline_id: selectedPipeline,
                     opportunity_stage_id: selectedStage === "all" ? null : selectedStage,
                     file: selectedFile,
+                    file_name: selectedFile?.name || mappingResponse?.file_name,
                     upload_id: mappingResponse?.upload_id
                 }
             });
@@ -655,6 +784,35 @@ export default function AddTrigger({
         }
     };
 
+    const handleConfirmModuleChange = async () => {
+        if (existingTrigger && existingTrigger.sequences) {
+            const idsToDelete = existingTrigger.sequences
+                .filter((s: any) => s.step_order > 1 && s.id && s.id < 9999999999)
+                .map((s: any) => s.id);
+
+            if (idsToDelete.length > 0) {
+                try {
+                    // Force delete each child action ID to permanently remove from backend
+                    await Promise.all(idsToDelete.map(id =>
+                        axios.delete(`email-sequences-steps/${id}/force`)
+                    ));
+                } catch (err) {
+                    console.error("❌ Failed to force delete old actions:", err);
+                }
+            }
+
+            // Keep only the first action
+            existingTrigger.sequences = existingTrigger.sequences.filter((s: any) => (s as any).step_order === 1);
+        }
+
+        onSave({
+            trigger_model: selectedModule,
+            name: selectedTrigger,
+            audience: existingTrigger?.audience
+        });
+        setShowModuleChangeAlert(false);
+        onClose(false);
+    };
 
     return (
         <Dialog.Root
@@ -832,12 +990,81 @@ export default function AddTrigger({
                     >
                         {isMappingMode && mappingResponse ? (
                             <div className="overflow-y-auto max-h-[calc(100vh-100px)]">
-                                <FieldMappingStep
+                                <CSVUploadFlow
                                     initiatedResponse={mappingResponse}
                                     initialMappings={currentMappings}
-                                    onContinue={(mappings) => {
+                                    onComplete={async (mappings, uploadId, contactIds, contactDetails) => {
                                         setCurrentMappings(mappings);
+                                        const updatedMappingRes = { ...mappingResponse, upload_id: uploadId } as ApiResponse;
+                                        setMappingResponse(updatedMappingRes);
+                                        setCsvImportedIds(contactIds); // Persist all imported IDs
+
+                                        // Step 1: Immediately show log entries so the list appears right away
+                                        // This makes the list visible instantly without waiting for API calls
+                                        if (contactDetails && contactDetails.length > 0) {
+                                            setCsvImportedContacts(contactDetails);
+                                        }
+
+                                        // Step 2: Close the mapping view so the audience modal reappears
+                                        setAudienceSource("csv");
                                         setIsMappingMode(false);
+
+                                        // Step 3: Process and fetch full contact details
+                                        setLoadingAudienceData(true);
+                                        try {
+                                            let allContactIds = [...contactIds];
+
+                                            // If IDs are missing but we have emails, fetch them from the API
+                                            if (contactDetails && contactDetails.length > 0) {
+                                                const logsMissingIds = contactDetails.filter(log => !log.contact_id && log.email);
+
+                                                if (logsMissingIds.length > 0) {
+                                                    const fetchedIdsResults = await Promise.allSettled(
+                                                        logsMissingIds.map(async (log) => {
+                                                            const res = await axios.get('/contacts_list', { params: { email: log.email } });
+                                                            const contacts = res.data?.data || [];
+                                                            return contacts[0]?.id;
+                                                        })
+                                                    );
+
+                                                    fetchedIdsResults.forEach(result => {
+                                                        if (result.status === 'fulfilled' && result.value) {
+                                                            if (!allContactIds.includes(Number(result.value))) {
+                                                                allContactIds.push(Number(result.value));
+                                                            }
+                                                        }
+                                                    });
+                                                }
+                                            }
+
+                                            // Update the final IDs state
+                                            setCsvImportedIds(allContactIds);
+
+                                            // Toast alert with all finalized contact IDs
+                                            if (allContactIds.length > 0) {
+                                                toast.success(`Total newly created contacts: ${allContactIds.length}`, {
+                                                    duration: 3000,
+                                                });
+                                            }
+
+                                            // Upgrade the display list to full CRM objects (includes .id for deletion and phone numbers)
+                                            if (allContactIds.length > 0) {
+                                                const results = await Promise.allSettled(
+                                                    allContactIds.slice(0, 100).map(id => getContactById(id))
+                                                );
+                                                const validContacts = results
+                                                    .filter(r => r.status === 'fulfilled' && r.value)
+                                                    .map(r => (r as PromiseFulfilledResult<any>).value);
+
+                                                if (validContacts.length > 0) {
+                                                    setCsvImportedContacts(validContacts);
+                                                }
+                                            }
+                                        } catch (err) {
+                                            console.error("Failed to process and fetch imported contact details", err);
+                                        } finally {
+                                            setLoadingAudienceData(false);
+                                        }
                                     }}
                                     onBack={() => setIsMappingMode(false)}
                                 />
@@ -856,8 +1083,13 @@ export default function AddTrigger({
 
                                     <button
                                         onClick={() => {
-                                            resetAudienceStates();
-                                            setShowAudienceModal(false);
+                                            if (audienceSource === "manual" && manuallyAddedContacts.length > 0) {
+                                                setManualCloseIntent('close');
+                                                setShowManualEntryCloseAlert(true);
+                                            } else {
+                                                resetAudienceStates();
+                                                setShowAudienceModal(false);
+                                            }
                                         }}
                                         className="p-1 rounded-full hover:bg-gray-100 transition-colors"
                                     >
@@ -999,7 +1231,14 @@ export default function AddTrigger({
                                         )} onClick={() => setAudienceSource("csv")}>
                                             <div className="flex items-start justify-between">
                                                 <div className="space-y-1">
-                                                    <p className="font-semibold text-[14px] text-[#111827]">CSV Upload</p>
+                                                    <div className="flex items-center gap-2">
+                                                        <p className="font-semibold text-[14px] text-[#111827]">CSV Upload</p>
+                                                        {csvImportedContacts.length > 0 && (
+                                                            <span className="text-[10px] bg-[#5B5BD6]/10 text-[#5B5BD6] px-2 py-0.5 rounded-full font-bold">
+                                                                {csvImportedContacts.length} Imported
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                     <p className="text-[12px] text-[#6B7280]">Import a list from a .CSV file</p>
                                                 </div>
                                                 <RadioGroupItem value="csv" id="csv" className="mt-1" />
@@ -1007,6 +1246,65 @@ export default function AddTrigger({
 
                                             {audienceSource === "csv" && (
                                                 <div className="mt-2 pt-2 border-t border-gray-100 flex flex-col gap-3">
+                                                    {/* CSV Imported Contacts List Card (Appears after import) */}
+                                                    {(loadingAudienceData || csvImportedContacts.length > 0) && (
+                                                        <div className="mt-2 p-4 rounded-xl border border-[#D1E0FF] bg-white shadow-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                                                            <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
+                                                                <p className="text-[14px] font-bold text-[#111827]">Successfully Imported Contacts</p>
+                                                                <div className="flex items-center gap-3">
+                                                                    <span className="text-[11px] font-bold bg-[#5B5BD6]/10 text-[#5B5BD6] px-2 py-0.5 rounded-full">
+                                                                        {csvImportedIds.length || csvImportedContacts.length} Total
+                                                                    </span>
+                                                                    {(csvImportedIds.length > 0 || csvImportedContacts.length > 0) && (
+                                                                        <button
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                handleClearAllCSVContacts();
+                                                                            }}
+                                                                            className="text-[11px] text-red-500 hover:text-red-600 hover:underline font-semibold"
+                                                                        >
+                                                                            Clear All
+                                                                        </button>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+
+                                                            {loadingAudienceData && csvImportedContacts.length === 0 ? (
+                                                                <div className="p-8 text-center bg-gray-50 rounded-lg">
+                                                                    <Loader2 className="h-6 w-6 animate-spin mx-auto text-[#5B5BD6] mb-2" />
+                                                                    <p className="text-xs text-gray-500 font-medium">Fetching imported contact details...</p>
+                                                                </div>
+                                                            ) : (
+                                                                <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+                                                                    {csvImportedContacts.map((contact, idx) => (
+                                                                        <div key={contact.id || (contact as any).contact_id || idx} className="flex items-center justify-between p-2.5 rounded-lg bg-[#F9FAFB] border border-gray-100 hover:border-[#5B5BD6]/30 transition-all group">
+                                                                            <div className="flex flex-col gap-0.5">
+                                                                                <span className="text-[12px] font-bold text-[#111827]">
+                                                                                    {contact.first_name} {contact.last_name}
+                                                                                </span>
+                                                                                <div className="flex items-center gap-2 text-[11px] text-[#6B7280]">
+                                                                                    <span className="truncate max-w-[150px]">{contact.email}</span>
+                                                                                    {(contact.email && (contact.mobile_no || contact.phone_no)) ? <span className="w-1 h-1 rounded-full bg-gray-300" /> : null}
+                                                                                    <span>{contact.mobile_no || contact.phone_no}</span>
+                                                                                </div>
+                                                                            </div>
+                                                                            <button
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    handleRemoveCSVContact(idx);
+                                                                                }}
+                                                                                className="p-1.5 rounded-md text-[#9CA3AF] hover:text-red-500 hover:bg-red-100 transition-all"
+                                                                                title="Remove from campaign"
+                                                                            >
+                                                                                <Trash2 className="w-4 h-4" />
+                                                                            </button>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
+
                                                     <div className="flex items-center justify-between">
                                                         <p className="text-[12px] text-[#4B5563]">Upload a .CSV file — rows will be converted to contacts</p>
                                                         <button
@@ -1036,12 +1334,13 @@ export default function AddTrigger({
                                                             onChange={handleFileChange}
                                                             onClick={(e) => e.stopPropagation()}
                                                         />
-                                                        {selectedFile && (
+                                                        {(selectedFile || mappingResponse) && (
                                                             <span className="text-xs text-[#6B7280] truncate max-w-[200px]">
-                                                                {selectedFile.name}
+                                                                {selectedFile?.name || mappingResponse?.file_name}
                                                             </span>
                                                         )}
                                                     </div>
+
                                                     {audienceErrors.file && (
                                                         <p className="text-red-500 text-xs flex items-center gap-1 mt-1">
                                                             <AlertCircle className="h-4 w-4" />
@@ -1077,30 +1376,28 @@ export default function AddTrigger({
                                                             {fileError}
                                                         </p>
                                                     )}
+
+                                                    {/* Notes Section - Only appears for CSV Upload */}
+                                                    <div className="mt-4 p-4 rounded-xl border border-[#D1E0FF] bg-[#F0F7FF]" onClick={(e) => e.stopPropagation()}>
+                                                        <p className="text-[14px] font-semibold text-[#1E3A8A] mb-3">Before uploading:</p>
+                                                        <ul className="space-y-2">
+                                                            {[
+                                                                "Maximum file size is 24 MB",
+                                                                "Ensure your CSV file has headers in the first row",
+                                                                "Remove any special characters from column names",
+                                                                "Include country code before phone numbers (e.g., +1, +91)",
+                                                                "Make sure email addresses and phone numbers are properly formatted"
+                                                            ].map((note, index) => (
+                                                                <li key={index} className="flex items-start gap-2 text-[12px] text-[#1E40AF]">
+                                                                    <span className="mt-1.5 w-1 h-1 rounded-full bg-[#1E40AF] shrink-0" />
+                                                                    {note}
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
                                                 </div>
                                             )}
                                         </div>
-
-                                        {/* Notes Section - Only appears for CSV Upload */}
-                                        {audienceSource === "csv" && (
-                                            <div className="p-4 rounded-xl border border-[#D1E0FF] bg-[#F0F7FF]">
-                                                <p className="text-[14px] font-semibold text-[#1E3A8A] mb-3">Before uploading:</p>
-                                                <ul className="space-y-2">
-                                                    {[
-                                                        "Maximum file size is 24 MB",
-                                                        "Ensure your CSV file has headers in the first row",
-                                                        "Remove any special characters from column names",
-                                                        "Include country code before phone numbers (e.g., +1, +91)",
-                                                        "Make sure email addresses and phone numbers are properly formatted"
-                                                    ].map((note, index) => (
-                                                        <li key={index} className="flex items-start gap-2 text-[12px] text-[#1E40AF]">
-                                                            <span className="mt-1.5 w-1 h-1 rounded-full bg-[#1E40AF] shrink-0" />
-                                                            {note}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                        )}
 
                                         <div className={cn(
                                             "relative flex flex-col p-4 rounded-xl border transition-all cursor-pointer",
@@ -1248,9 +1545,14 @@ export default function AddTrigger({
                                     <Button
                                         variant={"outline"}
                                         onClick={() => {
-                                            resetAudienceStates();
-                                            setShowAudienceModal(false);
-                                            onClose(true); // Open the back modal
+                                            if (audienceSource === "manual" && manuallyAddedContacts.length > 0) {
+                                                setManualCloseIntent('back');
+                                                setShowManualEntryCloseAlert(true);
+                                            } else {
+                                                resetAudienceStates();
+                                                setShowAudienceModal(false);
+                                                onClose(true); // Open the back modal
+                                            }
                                         }}
                                         className="text-[#6B7280] font-medium hover:text-[#111827] transition-colors"
                                     >
@@ -1271,7 +1573,7 @@ export default function AddTrigger({
                 </Dialog.Portal>
             </Dialog.Root>
             {/* CONFIRMATION DIALOG */}
-            <Dialog.Root open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+            <Dialog.Root open={Boolean(showConfirmDialog)} onOpenChange={setShowConfirmDialog}>
                 <Dialog.Portal>
                     <Dialog.Overlay className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm" />
                     <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[420px] bg-white shadow-2xl rounded-2xl p-6 z-[101] outline-none">
@@ -1304,6 +1606,114 @@ export default function AddTrigger({
                                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white px-6 py-2 h-[36px]"
                                 >
                                     {loadingAudienceData ? <Loader2 className="w-4 h-4 animate-spin" /> : "Confirm"}
+                                </Button>
+                            </div>
+                        </div>
+                    </Dialog.Content>
+                </Dialog.Portal>
+            </Dialog.Root>
+
+            {/* MODULE CHANGE CONFIRMATION DIALOG */}
+            <Dialog.Root open={Boolean(showModuleChangeAlert)} onOpenChange={setShowModuleChangeAlert}>
+                <Dialog.Portal>
+                    <Dialog.Overlay className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm" />
+                    <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[420px] bg-white shadow-2xl rounded-2xl p-6 z-[101] outline-none">
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-3 text-amber-500">
+                                <AlertCircle className="w-6 h-6" />
+                                <Dialog.Title className="text-lg font-bold text-gray-900">
+                                    Confirmation
+                                </Dialog.Title>
+                            </div>
+
+                            <Dialog.Description className="text-sm text-gray-600 leading-relaxed">
+                                If you want to change trigger module Email Campaign to Others, Which your previous complete the Action setup has been deleted.
+                            </Dialog.Description>
+
+                            <div className="flex justify-end gap-3 mt-6">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setShowModuleChangeAlert(false)}
+                                    className="px-4 py-2 border-gray-200 text-gray-600 hover:bg-gray-50 h-[36px]"
+                                >
+                                    Close
+                                </Button>
+                                <Button
+                                    onClick={handleConfirmModuleChange}
+                                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white px-6 py-2 h-[36px]"
+                                >
+                                    Okay
+                                </Button>
+                            </div>
+                        </div>
+                    </Dialog.Content>
+                </Dialog.Portal>
+            </Dialog.Root>
+
+            {/* MANUAL ENTRY CLOSE ALERT */}
+            <Dialog.Root open={showManualEntryCloseAlert} onOpenChange={setShowManualEntryCloseAlert}>
+                <Dialog.Portal>
+                    <Dialog.Overlay className="fixed inset-0 z-[110] bg-black/40 backdrop-blur-sm" />
+                    <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[440px] bg-white shadow-2xl rounded-2xl p-6 z-[111] outline-none">
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-3 text-amber-500">
+                                <AlertCircle className="w-6 h-6" />
+                                <Dialog.Title className="text-lg font-bold text-gray-900">
+                                    Unsaved Contacts
+                                </Dialog.Title>
+                            </div>
+
+                            <Dialog.Description className="text-sm text-gray-600 leading-relaxed">
+                                If you want to close this dialog, do you want to keep the previously created contact list?
+                                <br /><br />
+                                Click <span className="font-semibold text-gray-800">OK</span> to keep the list, or click <span className="font-semibold text-red-500">No</span> to delete the contact list created from manual entry.
+                            </Dialog.Description>
+
+                            <div className="flex justify-end gap-3 mt-6">
+                                {/* Close = stay on manual entry screen */}
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setShowManualEntryCloseAlert(false)}
+                                    className="px-4 py-2 border-gray-200 text-gray-500 hover:bg-gray-50 h-[36px]"
+                                >
+                                    Close
+                                </Button>
+                                {/* No = delete contacts */}
+                                <Button
+                                    variant="outline"
+                                    onClick={async () => {
+                                        setShowManualEntryCloseAlert(false);
+                                        try {
+                                            setLoadingAudienceData(true);
+                                            const ids = manuallyAddedContacts.map((c: any) => Number(c.id)).filter(Boolean);
+                                            if (ids.length > 0) {
+                                                await deleteContacts({ ids });
+                                            }
+                                            setManuallyAddedContacts([]);
+                                            setSelectedContacts([]);
+                                        } catch (err) {
+                                            console.error('Failed to delete manual contacts', err);
+                                        } finally {
+                                            setLoadingAudienceData(false);
+                                        }
+                                        resetAudienceStates();
+                                        setShowAudienceModal(false);
+                                        if (manualCloseIntent === 'back') onClose(true);
+                                    }}
+                                    className="px-5 py-2 border-red-200 text-red-500 hover:bg-red-50 h-[36px]"
+                                >
+                                    No
+                                </Button>
+                                {/* OK = keep contacts, just navigate */}
+                                <Button
+                                    onClick={() => {
+                                        setShowManualEntryCloseAlert(false);
+                                        setShowAudienceModal(false);
+                                        if (manualCloseIntent === 'back') onClose(true);
+                                    }}
+                                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white px-6 py-2 h-[36px]"
+                                >
+                                    OK
                                 </Button>
                             </div>
                         </div>

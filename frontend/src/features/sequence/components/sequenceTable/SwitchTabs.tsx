@@ -1004,6 +1004,7 @@ const reconstructAudience = (contentSetting: any) => {
         "CRM Contacts": "crm_contacts",
         "Pipeline and Opportunities": "pipelines",
         "Import CSV": "csv",
+        "Contact": "csv",
         "Manual Entry": "manual"
     };
 
@@ -1282,18 +1283,25 @@ export default function SwitchTabs() {
                 let modelName = "";
                 let submodel = "null";
 
-                if (aud.source === "crm_contacts") modelName = "CRM Contacts";
+                if (aud.source === "crm_contacts") {
+                    modelName = "CRM Contacts";
+                }
                 else if (aud.source === "pipelines") {
                     modelName = "Pipeline and Opportunities";
                     submodel = `{${aud.pipeline_id}, ${aud.opportunity_stage_id || "null"}}`;
                 }
-                else if (aud.source === "csv") modelName = "Import CSV";
-                else if (aud.source === "manual") modelName = "Manual Entry";
+                else if (aud.source === "csv") {
+                    modelName = "Import CSV";
+                    //submodel = "Sales Promotion";
+                }
+                else if (aud.source === "manual") {
+                    modelName = "Manual Entry";
+                }
 
                 if (modelName) {
                     contentSetting = {
                         content_id: aud.contacts ? aud.contacts.map((id: any) => Number(id)) : [],
-                        value: "null",
+                        value: sequenceTitle || "null",
                         model: modelName,
                         submodel: submodel
                     };
@@ -1410,11 +1418,12 @@ export default function SwitchTabs() {
             // ✅ Final Filtering for Automation Rules before API calls
             const finalSequences = enrichedSequences.map((seq: any) => {
                 const isAuto = trigger?.name === "Email Campaign" && trigger?.trigger_model === "Contacts" && seq.step_order !== 1;
+                
                 if (!isAuto) return seq;
 
-                // Return ONLY the fields requested by the user for Automation Rules
+                // For ALL automation rules, strictly follow the requested payload
                 return {
-                    system_type: seq.system_type,
+                    system_type: seq.system_type || "Automated",
                     content_type: seq.content_type,
                     template_type: seq.template_type,
                     template_id: seq.template_id,
@@ -1424,7 +1433,7 @@ export default function SwitchTabs() {
                     step_type: seq.step_type,
                     EmailSequencesStep_id: seq.EmailSequencesStep_id,
                     reply: seq.reply,
-                    // We still keep 'id' internally for the filter below, but it's okay if it's passed or we can remove it in the next step
+                    // We still keep 'id' internally for the update/create filtering logic below
                     id: seq.id
                 };
             });
@@ -1444,13 +1453,13 @@ export default function SwitchTabs() {
                         const res = await sequenceSteps([rest]);
                         const createdStep = Array.isArray(res) ? res[0] : res;
                         realParentId = createdStep?.id;
-                        
+
                         // Wait as requested
                         await new Promise(resolve => setTimeout(resolve, 2000));
                     } else {
                         // Update Step 1
                         await updateEmailSequenceStep([step1]);
-                        
+
                         // Wait as requested
                         await new Promise(resolve => setTimeout(resolve, 2000));
                     }
