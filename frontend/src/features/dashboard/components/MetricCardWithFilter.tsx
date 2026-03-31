@@ -48,7 +48,7 @@ export function MetricCardWithFilter({
     onFilterChange,
     showTooltip = false,
 }: MetricCardWithFilterProps) {
-    const [selectedFilter, setSelectedFilter] = useState<FilterOption>('weekly');
+    const [selectedFilter, setSelectedFilter] = useState<FilterOption>('monthly');
     const [fromDate, setFromDate] = useState<Date | undefined>(undefined);
     const [toDate, setToDate] = useState<Date | undefined>(undefined);
     const [openFromDate, setOpenFromDate] = useState(false);

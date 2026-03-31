@@ -64,6 +64,7 @@ export interface TotalsInfo {
 
 export interface LogEntry {
   id: number;
+  contact_id?: number | null;
   row_number: number;
   status: string;
   first_name: string;

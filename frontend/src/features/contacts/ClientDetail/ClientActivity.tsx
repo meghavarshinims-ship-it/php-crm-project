@@ -1055,8 +1055,9 @@ function RecentActivities({ contactId }: { contactId: number }) {
   const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
   const { data: activities = [], isLoading, isFetching } = useRecentActivities(contactId, i18n.language);
-  const groupedActivities = groupByDate(activities);
-
+  // Filter out activities with no meaningful title (backend returns null for phantom-change audits)
+  const meaningfulActivities = activities.filter((a: any) => a.title && String(a.title).trim() !== '');
+  const groupedActivities = groupByDate(meaningfulActivities);
   if (isLoading || isFetching) {
     return <RecentActivitiesSkeleton />;
   }
@@ -1099,7 +1100,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
                       <p className='text-muted-foreground text-xs'>
                         {date} {event.time}
                       </p>
-                      <p className='text-xs 2xl:text-sm font-medium'>{event.message}</p>
+                      <p className='text-xs 2xl:text-sm font-medium whitespace-pre-line'>{event.message}</p>
                     </div>
                   </div>
                 ))}
