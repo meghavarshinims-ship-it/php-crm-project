@@ -24,7 +24,6 @@ import {
     useRelationships,
     useUpdateContact,
     useUpdateProfilePicture,
-    contactKeys,
 } from '@/hooks/queries/useContactQueries';
 
 // Import local components
@@ -146,6 +145,15 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [activeSection, setActiveSection] = useState<string | null>('1');
     const [openShowAllTags, setOpenShowAllTags] = useState(false);
     const [contactTags, setContactTags] = useState<Tag[]>([]);
+    // Single discriminated-union for pending profile action.
+    // 'upload'  → user picked a new image (file + local preview URL)
+    // 'remove'  → user clicked the X button
+    // null      → no pending profile change
+    type ProfileAction =
+        | { type: 'upload'; file: File; preview: string }
+        | { type: 'remove' }
+        | null;
+    const [profileAction, setProfileAction] = useState<ProfileAction>(null);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
     const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
     const [verifyingPersonalEmailError, setVerifyingPersonalEmailError] = useState('');
@@ -351,6 +359,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     // Populate form when contact data loads
     useEffect(() => {
         if (!contact) return;
+
+        // If an upload was pending and the server has now returned the new profile URL,
+        // revoke the blob URL and clear the action — the avatar will show contact.profile.
+        if (profileAction?.type === 'upload' && contact.profile) {
+            URL.revokeObjectURL(profileAction.preview);
+            setProfileAction(null);
+        }
 
         // Set profile data for parent component
         if (contact?.first_name || contact?.last_name) {
@@ -590,74 +605,51 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
     // ==================== HANDLERS ====================
 
-    const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleProfileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        // ✅ Allowed types
-        const allowedTypes = ['image/jpeg', 'image/png']
+        // Validate file type
+        const allowedTypes = ['image/jpeg', 'image/png'];
         if (!allowedTypes.includes(file.type)) {
-            toast.error(t('product_list.validation.image_type') || 'Only JPG or PNG files are allowed.', {
-                duration: 3000,
-            })
-            e.target.value = ''
-            return
-        }
-
-        // ✅ Max size 2MB
-        if (file.size > 2 * 1024 * 1024) {
-            toast.error(t('bussiness_profile.logo_upload_size') || 'Image size must be under 2MB.', {
-                duration: 3000,
-            })
-            e.target.value = ''
-            return
-        }
-
-        const normalizedContactId = Number(contactId);
-        if (!normalizedContactId) {
-            toast.error(t('contact.missing_contact_id') || 'Missing contact id, please refresh and try again', { duration: 3000 });
+            toast.error(t('product_list.validation.image_type') || 'Only JPG or PNG files are allowed.', { duration: 3000 });
+            e.target.value = '';
             return;
         }
 
-        updateProfilePictureMutation.mutate(
-            { contactId: normalizedContactId, data: { file, type: "Update" } },
-            {
-                onSuccess: async (_) => {
-                    await queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
-                    toast.success(t('contact.profile_picture_updated_successfully') || 'Profile picture updated successfully', { duration: 3000 });
-                    queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
-                    queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) });
-                    queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
-                    queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
-                },
-                onError: (error: any) => {
-                    toast.error(t('contact.failed_to_upload_profile_picture') || 'Failed to upload profile picture', { duration: 3000 });
-                    console.error("Upload failed:", error.response?.data || error.message);
-                }
-            }
-        );
+        // Validate file size (max 2MB)
+        if (file.size > 2 * 1024 * 1024) {
+            toast.error(t('bussiness_profile.logo_upload_size') || 'Image size must be under 2MB.', { duration: 3000 });
+            e.target.value = '';
+            return;
+        }
+
+        // Revoke any existing blob URL to avoid memory leaks
+        if (profileAction?.type === 'upload') {
+            URL.revokeObjectURL(profileAction.preview);
+        }
+
+        const preview = URL.createObjectURL(file);
+        setProfileAction({ type: 'upload', file, preview });
+        e.target.value = '';
     };
 
-    const handleProfileRemove = async () => {
-        const normalizedContactId = Number(contactId);
-        if (!normalizedContactId) {
-            toast.error(t('contact.missing_contact_id') || 'Missing contact id, please refresh and try again', { duration: 3000 });
+    const handleProfileRemove = () => {
+        // If there is no existing profile on the server, this is just
+        // cancelling a pending upload — don't schedule a Remove API call.
+        if (!contact?.profile) {
+            if (profileAction?.type === 'upload') {
+                URL.revokeObjectURL(profileAction.preview);
+            }
+            setProfileAction(null);
             return;
         }
 
-        updateProfilePictureMutation.mutate(
-            { contactId: normalizedContactId, data: { file: null, type: "Remove" } },
-            {
-                onSuccess: async (_) => {
-                    await queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
-                    toast.success(t('contact.profile_picture_removed_successfully') || 'Profile picture removed successfully', { duration: 3000 });
-                },
-                onError: (error: any) => {
-                    toast.error(t('contact.failed_to_remove_profile_picture') || 'Failed to remove profile picture', { duration: 3000 });
-                    console.error("Removal failed:", error.response?.data || error.message);
-                }
-            }
-        );
+        // Revoke any pending upload blob URL before switching to remove
+        if (profileAction?.type === 'upload') {
+            URL.revokeObjectURL(profileAction.preview);
+        }
+        setProfileAction({ type: 'remove' });
     };
 
     const onSubmit = async (data: ContactFormValues) => {
@@ -791,31 +783,100 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             cleanedPayload.followers = [];
         }
 
-        updateContactMutation.mutate(
-            { data: cleanedPayload, contactId },
-            {
-                onSuccess: () => {
-                    toast.success(
-                        `${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details_small") : t("opportunity.add_opportunity.header_contact_details")} ${t('common.updated_successfully_small')}`,
-                        { duration: 3000 }
-                    );
-                },
-                onError: (error: any) => {
-                    const errorData = error.response?.data;
-                    if (errorData?.errors) {
-                        Object.entries(errorData.errors).forEach(([key, messages]) => {
-                            const message = Array.isArray(messages) ? messages[0] : (messages as string);
-                            form.setError(`custom_fields.${key}` as any, { message });
-                        });
-                    }
-                    toast.error(
-                        `Failed to update ${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")}: ` +
-                        (errorData?.message || 'Unknown error'),
-                        { duration: 3000 }
-                    );
-                }
+        const normalizedContactId = Number(contactId);
+
+        // Build the list of API calls to run concurrently.
+        // mutateAsync is used so we can await both and handle results together.
+        const calls: Promise<any>[] = [
+            updateContactMutation.mutateAsync({ data: cleanedPayload, contactId }),
+        ];
+
+        if (profileAction && normalizedContactId) {
+            const isRemove = profileAction.type === 'remove';
+            calls.push(
+                updateProfilePictureMutation.mutateAsync({
+                    contactId: normalizedContactId,
+                    data: {
+                        file: isRemove ? null : (profileAction as { type: 'upload'; file: File; preview: string }).file,
+                        type: isRemove ? 'Remove' : 'Update',
+                    },
+                })
+            );
+        }
+
+        const results = await Promise.allSettled(calls);
+
+        const contactResult = results[0];
+        const profileResult = results[1]; // undefined when no profile action
+
+        // ── Contact update feedback ──
+        if (contactResult.status === 'fulfilled') {
+            toast.success(
+                `${permission === 'homeBuilder' ? t('contact.details.realtor_buyer_details_small') : t('opportunity.add_opportunity.header_contact_details')} ${t('common.updated_successfully_small')}`,
+                { duration: 3000 }
+            );
+        } else {
+            const errorData = (contactResult as PromiseRejectedResult).reason?.response?.data;
+            if (errorData?.errors) {
+                Object.entries(errorData.errors).forEach(([key, messages]) => {
+                    const message = Array.isArray(messages) ? messages[0] : (messages as string);
+                    form.setError(`custom_fields.${key}` as any, { message });
+                });
             }
-        );
+            toast.error(
+                `Failed to update ${permission === 'homeBuilder' ? t('contact.details.realtor_buyer_details') : t('opportunity.add_opportunity.header_contact_details')}: ` +
+                (errorData?.message || 'Unknown error'),
+                { duration: 3000 }
+            );
+        }
+
+        // ── Profile update feedback ──
+        if (profileResult) {
+            const isRemove = profileAction?.type === 'remove';
+            if (profileResult.status === 'fulfilled') {
+                if (isRemove) {
+                    setProfileAction(null);
+                    // Optimistically patch the cache so profile is null before the refetch
+                    // completes. Without this, the old photo flashes back during the gap
+                    // between invalidateQueries and the server response arriving.
+                    queryClient.setQueriesData(
+                        {
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'detail' &&
+                                query.queryKey[2] === normalizedContactId,
+                        },
+                        (old: any) => (old ? { ...old, profile: null } : old)
+                    );
+                    // toast.success(
+                    //     t('contact.profile_picture_removed_successfully') || 'Profile picture removed successfully',
+                    //     { duration: 3000 }
+                    // );
+                }
+                // Upload: do NOT clear profileAction here.
+                // The local preview stays visible until the contact query
+                // refetches and contact.profile has the new server URL.
+                // Clearing happens in the contact useEffect below.
+            } else {
+                const error = (profileResult as PromiseRejectedResult).reason;
+                const msg = isRemove
+                    ? (t('contact.failed_to_remove_profile_picture') || 'Failed to remove profile picture')
+                    : (t('contact.failed_to_upload_profile_picture') || 'Failed to upload profile picture');
+                toast.error(msg, { duration: 3000 });
+                console.error(isRemove ? 'Profile removal failed:' : 'Profile upload failed:', error?.response?.data || error?.message);
+            }
+        }
+
+        // ── Single invalidation after both calls settle ──
+        // The mutation hooks' own onSuccess handlers have been stripped so
+        // this is the only place that triggers refetches, preventing duplicates.
+        if (contactResult.status === 'fulfilled' || profileResult?.status === 'fulfilled') {
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[2] === normalizedContactId,
+            });
+        }
     };
 
     // Continue in Part 4 for renderDynamicField...
@@ -1363,7 +1424,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
             {/* Contact Header */}
             <ContactHeader
-                contact={contact}
+                contact={
+                    profileAction?.type === 'remove'
+                        ? { ...contact, profile: null }
+                        : profileAction?.type === 'upload'
+                            ? { ...contact, profile: profileAction.preview }
+                            : contact
+                }
                 contactTags={contactTags}
                 collapsedAll={collapsedAll}
                 setCollapsedAll={setCollapsedAll}
