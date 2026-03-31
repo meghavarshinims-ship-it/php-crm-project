@@ -39,6 +39,7 @@ class EmailSequenceService
     protected $employeeId;
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
+
         try {
             $contact = $this->getEmployeeDatas($model_type, $model_id);
             $tenantDb = \Illuminate\Support\Facades\DB::connection('tenant')->getDatabaseName();
@@ -291,7 +292,6 @@ class EmailSequenceService
                 ];
             }
         }
-        // dd($companydata);
         if (empty($companydata)) {
             return false;
         }
@@ -315,7 +315,8 @@ class EmailSequenceService
             })
             ->get();
         $employee = $this->getEmployeeData($model, $model_type, $model_id);
-        if (!$employee || (empty($employee->toemail_sequence) && empty($employee->to_phone))) {
+        if (!$employee) {
+
             foreach ($scheduledItems as $data) {
                 $step = $data->steps
                     ->where('email_sent', 0)
@@ -337,6 +338,7 @@ class EmailSequenceService
             }
             return;
         }
+
         foreach ($scheduledItems as $data) {
             $step = $data->steps
                 ->where('email_sent', 0)
@@ -349,6 +351,7 @@ class EmailSequenceService
 
             // --- Sent Limit Check & Sender Selection ---
             $sender = $this->pickAvailableSender($step->sequenceStep);
+
 
             if (!$sender) {
                 // If all senders reached their limit, skip for now.
@@ -371,7 +374,7 @@ class EmailSequenceService
                         'cc_email' => $sequenceStep->cc,
                         'bcc_email' => $sequenceStep->bcc,
                     ];
-                    // dd($emailData);
+
                     try {
                         $emailLog = $this->sendEmailToEmployee($companydata, $emailData, $employee, $sender['email']);
                         if ($emailLog && $emailLog->status == EmailLog::STATUS_SENT) {
@@ -381,9 +384,6 @@ class EmailSequenceService
                                 'email_log_id' => $emailLog->id,
                                 'updated_at' => Carbon::now('UTC')
                             ]);
-
-                            // ✅ Update contact last contacted date
-                            $employee->update(['last_contacted_at' => Carbon::now('UTC')]);
 
                             // Log the email send event
                             $this->createAuditLog($employee, 'automation email', [], [
@@ -491,6 +491,7 @@ class EmailSequenceService
 
         $tomail = $employee->toemail_sequence;
 
+
         // 1. Create the EmailLog record to track the send (Always log for history)
         $emailLog = EmailLog::create([
             'contact_id'  => $employee->contact_id,
@@ -521,6 +522,7 @@ class EmailSequenceService
                 ->first();
 
             if ($checkIntegration) {
+
                 if (preg_match('/^outlook(?:-\d+)?$/', $checkIntegration->provider)) {
                     $result = $this->sendViaOutlookIntegration($emailLog, $fromEmail, $checkIntegration);
                     if ($result['success']) {
@@ -838,7 +840,7 @@ class EmailSequenceService
                 continue;
             }
             $employee = $this->getEmployeeData($data->trigger_for, $data->module_type, $data->module_id);
-            if (!$employee || (empty($employee->toemail_sequence) && empty($employee->to_phone))) {
+            if (!$employee) {
                 foreach ($pendingSteps as $step) {
                     $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
                 }
@@ -860,8 +862,6 @@ class EmailSequenceService
                 if (!$step || !$sequenceStep) {
                     continue;
                 }
-
-                // --- Sent Limit Check & Sender Selection ---
                 $sender = $this->pickAvailableSender($sequenceStep);
 
                 if (!$sender) {
