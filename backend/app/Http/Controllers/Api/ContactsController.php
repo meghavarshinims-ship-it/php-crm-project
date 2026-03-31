@@ -429,10 +429,11 @@ class ContactsController extends Controller
         $contact = new ContactResource($contact);
 
         // 4️⃣ Trigger Contact Updated sequence - ONLY if something actually changed
-
-        try {
-            $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
-        } catch (\Exception $e) {
+        if ($contact->was_updated_in_last_request) {
+            try {
+                $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+            } catch (\Exception $e) {
+            }
         }
 
 
