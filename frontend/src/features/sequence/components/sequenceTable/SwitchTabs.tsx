@@ -1933,9 +1933,13 @@ export default function SwitchTabs() {
                                             />
 
 
-                                            {trigger.sequences.map((seq, index) => (
+                                            {trigger.sequences.map((seq, index) => {
+                                                const isAuto = trigger?.name === "Email Campaign" && trigger?.trigger_model === "Contacts" && (seq.step_order !== 1 && index !== 0);
+
+                                                return (
                                                 <div key={seq.id} className="flex flex-col items-center w-full">
                                                     {/* WAIT STEP (below each sequence) */}
+                                                    {!isAuto && (
                                                     <div className="bg-[#eee] shadow-sm border rounded-md px-2 sm:px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10 gap-4">
                                                         {/* LEFT SIDE — Wait for X Days/Hours/etc */}
                                                         <WaitDurationSelector
@@ -1958,6 +1962,7 @@ export default function SwitchTabs() {
                                                         )}
 
                                                     </div>
+                                                    )}
 
                                                     {/* SEQUENCE CARD */}
                                                     <SequenceCard
@@ -1990,7 +1995,8 @@ export default function SwitchTabs() {
 
                                                     </div>
                                                 </div>
-                                            ))}
+                                                );
+                                            })}
 
                                             {/* Append End button */}
                                             <div className="w-full flex justify-center mt-4">

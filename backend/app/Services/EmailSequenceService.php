@@ -1093,6 +1093,7 @@ class EmailSequenceService
             'name' => $sequence->name ?? 'Default Trigger',
             'title' => $sequence->trigger_event ?? 'Default Trigger',
             'trigger_model' => $sequence->trigger_model,
+            'publish_at' => $sequence->publish_at,
             'sequences' => $formattedSteps,
         ];
         return $treeData;

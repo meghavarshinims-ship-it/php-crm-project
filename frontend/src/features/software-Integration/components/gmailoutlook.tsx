@@ -186,7 +186,7 @@ export default function EmailIntegration() {
 
     // Gmail login handler - get OAuth URL and redirect
     const handleGmailLogin = async () => {
-        toast.loading("Opening Gmail login...", { id: "gmail-connect" });
+        //toast.loading("Opening Gmail login...", { id: "gmail-connect" });
 
         try {
             setGmailConnecting(true);

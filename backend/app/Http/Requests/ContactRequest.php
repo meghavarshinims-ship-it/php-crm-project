@@ -37,6 +37,18 @@ class ContactRequest extends FormRequest
                 $this->merge(['realtor_infos' => $decoded]);
             }
         }
+        
+        // Sanitize phone numbers that are just country codes (<= 4 digits) to null
+        foreach (['phone_no', 'home_phone_no', 'office_no'] as $field) {
+            if ($this->has($field) && is_string($this->input($field))) {
+                $val = trim($this->input($field));
+                $digits = preg_replace('/[^0-9]/', '', $val);
+                if (strlen($digits) <= 4) {
+                    $this->merge([$field => null]);
+                }
+            }
+        }
+
     }
 
     /**
