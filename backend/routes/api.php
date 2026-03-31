@@ -108,6 +108,7 @@ use App\Http\Controllers\Api\StripeConnectController;
 use App\Http\Controllers\Api\Stripe\StripeController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\NotificationTriggerController;
 
 use App\Http\Controllers\Api\EmailTemplateFolderController;
 use App\Http\Controllers\Api\FacebookController;
@@ -724,6 +725,9 @@ Route::prefix('v1')->group(function () {
 
             Route::post('/mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
         });
+
+        // Notification Triggers CRUD
+        Route::apiResource('notification-triggers', NotificationTriggerController::class);
 
         // Audit Logs
         //----------------------------------

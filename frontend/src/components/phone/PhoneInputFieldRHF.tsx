@@ -68,7 +68,7 @@ export function PhoneInputFieldRHF({
     <div className="relative w-full gap-2">
       <div className="flex items-center pb-1">
         <label className="mb-0.7 text-sm font-medium text-black">{label}</label>
-        {required && <span className="text-destructive">*</span>}
+        {(name === "phone_no" || name === "custom_fields.phone_no" || required) && <span className="text-destructive">*</span>}
       </div>
 
       <div>

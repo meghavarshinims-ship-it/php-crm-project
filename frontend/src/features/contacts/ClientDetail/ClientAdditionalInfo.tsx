@@ -106,6 +106,9 @@ type CallRecord = {
     };
     formatted_created_at: string;
     formatted_duration: string;
+    twilio_response?: {
+        Called: string;
+    }
 };
 
 type TransformedCall = {
@@ -141,7 +144,7 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
 
         const call: TransformedCall = {
             id: String(item.id),
-            number: item.contact?.phone_no || "",
+            number: item.twilio_response?.Called || "",
             type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? t("contact.details.primary_no") : t("contact.details.secondary_no"),
             date: formattedDate,
             time: time,
@@ -2429,6 +2432,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             searchFields={["number", "type", "date"]}
                             emptyAllMessage={
                                 !showCreationModel && (
+                                    <>
                                     <EmptyCardState
                                         imageSrc={EmptyNoCall}
                                         title={t("contact.details.calls.no_call_found")}
@@ -2454,6 +2458,22 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             }
                                         }}
                                     />
+                                    <PhoneCallPopup
+                                        open={openDialPopover}
+                                        setOpen={setOpenDialPopover}
+                                        number={selectedCallingNumber}
+                                        hangUp={hangUp}
+                                        toggleMute={toggleMute}
+                                        refreshData={() => {
+                                            queryClient.invalidateQueries({
+                                                predicate: (query) =>
+                                                    query.queryKey[0] === 'contacts' &&
+                                                    query.queryKey[1] === 'callLogs' &&
+                                                    query.queryKey[2] === contactId
+                                            });
+                                        }}
+                                    />
+                                    </>
                                 )
                             }
                             renderItem={(call: any, idx: number) => (

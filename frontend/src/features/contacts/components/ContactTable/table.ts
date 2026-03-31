@@ -19,7 +19,7 @@ export function transformContactData(rawData: ContactList[]): FormattedContact[]
         id: raw.id ?? index + 1,
         name: `${capitalize(raw.first_name || "Unknown")} ${capitalize(raw.last_name || "")}`,
         email: raw.email ?? "",
-        phone: formatPhoneNumber(raw.phone_no || raw.home_phone_no || raw.office_no || ""),
+        phone: formatPhoneNumber(raw.phone_no || raw.office_no || ""),
         tags: raw.tags && raw.tags.length > 0 ? raw.tags : [],
         agent: {
             name: raw.agent

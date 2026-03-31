@@ -3160,7 +3160,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           key={field.id}
           name={fieldName as any}
           //label={fieldLabel}
-          label={isMobile ? fieldLabel + "*" : fieldLabel}
+          label={fieldLabel}
           placeholder={fieldPlaceholder}
           onCountryCodeChange={(code) => {
             if (isMobile) setPhoneCountryCodeMobile(code)
