@@ -11,6 +11,15 @@ export const getAllsequence = async (payload:any, lang?: string) => {
 
 
 
+export const checkContactSequence = async (payload: any) => {
+  const { data } = await axios.post("email-sequences/check-contact-sequence", payload, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  return data;
+};
+
 export const sendSequence = async (payload: any) => {
  
   const { data } = await axios.post("email-sequences", payload, {
@@ -180,9 +189,9 @@ export const fetchTags = async (
   return data;
 };
 
-export const getStepTypes = async (): Promise<any[]> => {
+export const getStepTypes = async (): Promise<any> => {
   const { data } = await axios.get("/email-sequences/step-types");
-  return data?.data ?? data ?? [];
+  return data;
 };
 
 

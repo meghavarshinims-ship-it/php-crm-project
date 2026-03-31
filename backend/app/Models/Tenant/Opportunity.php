@@ -225,57 +225,122 @@ class Opportunity extends Model implements HasMedia, AuditableContract
 
     public function updateFromRequest(OpportunityRequest $request)
     {
-        $this->update($request->getOpportunityPayload());
+        $payload = $request->getOpportunityPayload();
+        $allOld = [];
+        $allNew = [];
 
+        self::disableAuditing();
+
+        // 1. Capture Native Changes
+        $oldData = $this->getRawOriginal();
+        $this->update($payload);
+
+        $systemFields = [
+            'updated_at', 'updated_by', 'updated_ip',
+            'created_at', 'created_by', 'created_ip',
+            'deleted_at', 'deleted_by', 'deleted_ip',
+            'last_stage_changed_at', 'last_status_changed_at',
+            'won_at', 'lost_at', 'record_status', 'order'
+        ];
+
+        // Normalize a value: treat null, '', 0, false as equivalent (falsy)
+        $normalize = function ($v) {
+            if (is_null($v) || $v === '' || $v === false || $v === 0 || $v === '0' || $v === 'false') {
+                return '';
+            }
+            return (string) $v;
+        };
+
+        foreach ($this->getChanges() as $field => $newVal) {
+            if (in_array($field, $systemFields)) continue;
+            $oldVal = $oldData[$field] ?? null;
+
+            if ($normalize($oldVal) === $normalize($newVal)) continue;
+
+            $allOld[$field] = $oldVal;
+            $allNew[$field] = $newVal;
+
+            if ($field === 'phone_no') {
+                $allOld['country_code'] = $oldData['country_code'] ?? null;
+                $allNew['country_code'] = $this->country_code;
+            }
+        }
+
+        // 2. Capture Additional Contacts
+        if ($request->has('additional_contact_ids')) {
+            $oldIds = $this->additionalContacts()->pluck('contacts.id')->toArray();
+            $newIds = $request->additional_contact_ids ?? [];
+            $this->additionalContacts()->sync($newIds);
+
+            sort($oldIds);
+            sort($newIds);
+            if ($oldIds != $newIds) {
+                $allOld['additional_contacts'] = $oldIds;
+                $allNew['additional_contacts'] = $newIds;
+            }
+        }
+
+        // 3. Capture Tags
+        if ($request->has('tags')) {
+            $oldTags = $this->tags()->pluck('tag_id')->toArray();
+            $newTags = $request->tags ?? [];
+            $this->tags()->sync($newTags);
+
+            sort($oldTags);
+            sort($newTags);
+            if ($oldTags != $newTags) {
+                $allOld['tags'] = $oldTags;
+                $allNew['tags'] = $newTags;
+            }
+        }
+
+        // 4. Capture Followers
+        if ($request->has('followers')) {
+            $oldFollowers = $this->followers()->pluck('follower_id')->toArray();
+            $newFollowers = $request->followers ?? [];
+            $this->followers()->sync($newFollowers);
+
+            sort($oldFollowers);
+            sort($newFollowers);
+            if ($oldFollowers != $newFollowers) {
+                $allOld['followers'] = $oldFollowers;
+                $allNew['followers'] = $newFollowers;
+            }
+        }
+
+        // 5. Attachments
         if ($request->hasFile('attachments')) {
             foreach ($request->attachments as $attachment) {
                 $this->addMedia($attachment)->toMediaCollection('attachments');
             }
-
-            $count = count($request->attachments);
-            $message = $count > 1 ? 'Attachments Uploaded' : 'Attachment Uploaded';
-
-            auditRelationChange($this, 'updated', 'attachments', null, $message, false);
         }
 
-
-        $this->load('media');
-
-
         if ($request->filled('attachments_to_delete') && is_array($request->attachments_to_delete)) {
-
             foreach ($request->attachments_to_delete as $mediaId) {
-
                 $media = $this->getMedia('attachments')->where('id', $mediaId)->first();
-
-                if ($media) {
-                    $media->delete();
-                }
+                if ($media) $media->delete();
             }
         }
 
-        $this->load('media');
+        self::enableAuditing();
 
-
-        if ($request->has('additional_contact_ids')) {
-            $old = $this->additionalContacts()->pluck('contacts.id')->toArray();
-
-            $this->additionalContacts()->sync($request->additional_contact_ids ?? []);
-
-            auditRelationChange(
-                $this,
-                'updated',
-                'additional_contacts',
-                $old,
-                $request->additional_contact_ids ?? []
-            );
+        // 6. Fire a Single Consolidated Audit
+        if (!empty($allNew)) {
+            $user = request()->user();
+            \OwenIt\Auditing\Models\Audit::create([
+                'user_id' => $user?->id,
+                'user_type' => $user ? get_class($user) : null,
+                'auditable_id' => $this->id,
+                'auditable_type' => get_class($this),
+                'event' => 'updated',
+                'old_values' => $allOld,
+                'new_values' => $allNew,
+                'url' => request()->fullUrl(),
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'contact_id' => $this->contact_id
+            ]);
         }
-        if ($request->tags) {
-            $old = $this->tags()->pluck('tag_id')->toArray();
-            $this->tags()->sync($request->tags);
-            auditRelationChange($this, 'updated', 'tags', $old, $request->tags);
-        }
-        $this->followers()->sync($request->followers);
 
         return $this;
     }

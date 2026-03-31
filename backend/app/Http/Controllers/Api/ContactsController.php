@@ -252,7 +252,7 @@ class ContactsController extends Controller
                 "first_name" => $firstName,
                 "last_name" => $lastName ?? '',
                 "email" => $contact->email,
-                "phone_no" => $contact->phone_no,
+                "phone_no" => $this->formatPhone($contact->phone_no),
                 "home_phone_no" => $contact->home_phone_no,
                 "office_no" => $contact->office_no,
                 "status" => $contact->status,
@@ -306,6 +306,22 @@ class ContactsController extends Controller
         ], 200);
     }
 
+    private function formatPhone($phone)
+    {
+        if (!$phone) {
+            return null;
+        }
+
+        // Remove spaces and special characters if needed
+        $cleanPhone = trim($phone);
+
+        // If only country code (like "91" or very short length)
+        if (strlen($cleanPhone) <= 4) {
+            return null;
+        }
+
+        return $cleanPhone;
+    }
     private function buildCursorLinks($data, $request)
     {
         return [
@@ -413,12 +429,12 @@ class ContactsController extends Controller
         $contact = new ContactResource($contact);
 
         // 4️⃣ Trigger Contact Updated sequence - ONLY if something actually changed
-        if ($contact->isUpdated) {
-            try {
-                $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
-            } catch (\Exception $e) {
-            }
+
+        try {
+            $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+        } catch (\Exception $e) {
         }
+
 
         // 5️⃣ Only fire 'Add Contact Tag' for tags that are GENUINELY NEW
         $newTagIds = is_array($request->tags) ? $request->tags : [];
@@ -595,7 +611,7 @@ class ContactsController extends Controller
 
         return apiResponse(200, "Contacts for campaign retrieved successfully", $data);
     }
-        public function getByPipelineStage(Request $request)
+    public function getByPipelineStage(Request $request)
     {
         $pipelineId = $request->query('pipeline_id');
         $stageId = $request->query('stage_id');
