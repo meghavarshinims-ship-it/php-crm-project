@@ -80,6 +80,7 @@ class EmailSequenceService
                 return;
             }
 
+
             foreach ($sequences as $seq) {
                 // Get all steps with content_setting for this sequence
                 $sequence_steps = EmailSequencesStep::where('record_status', 1)
@@ -126,11 +127,20 @@ class EmailSequenceService
 
     private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
     {
-        $sequence = EmailSequence::select('id')
-            ->active()->where('publish_at', 1)
-            ->where('trigger_event', $model)
+        if ($model == 'Email Campaign') {
+            $sequence = EmailSequence::select('id')
+                ->active()
+                ->where('publish_at', 1)
+                ->where('status', 'Active')
+                ->where('trigger_event',  $model)
+                ->get();
+        } else {
+            $sequence = EmailSequence::select('id')
+                ->active()->where('publish_at', 1)
+                ->where('trigger_event', $model)
 
-            ->get();
+                ->get();
+        }
         if ($sequence->isEmpty()) {
             return;
         }
