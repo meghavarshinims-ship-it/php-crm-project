@@ -17,7 +17,7 @@ class OpportunityDocumentsController extends Controller
         if ($request->hasFile('documents') && is_array($request->documents)) {
             foreach ($request->documents as $key => $document) {
                 $opportunity->addMedia($document)
-                    ->toMediaCollection('documents');
+                    ->toMediaCollection('attachments');
             }
         }
 
@@ -40,7 +40,7 @@ class OpportunityDocumentsController extends Controller
         $message = $count > 1 ? 'Documents Uploaded' : 'Document Uploaded';
 
         if (function_exists('auditRelationChange')) {
-            auditRelationChange($opportunity, 'updated', 'documents', null, $message, false);
+            auditRelationChange($opportunity, 'updated', 'attachments', null, $message, false);
         }
 
         $opportunity = new OpportunityResource($opportunity, 'detail');
@@ -61,7 +61,7 @@ class OpportunityDocumentsController extends Controller
         $opportunity->touch();
 
         if (function_exists('auditRelationChange')) {
-            auditRelationChange($opportunity, 'updated', 'documents', null, 'Document Deleted', false);
+            auditRelationChange($opportunity, 'updated', 'attachments', null, 'Document Deleted', false);
         }
 
         $opportunity = new OpportunityResource($opportunity, 'detail');
