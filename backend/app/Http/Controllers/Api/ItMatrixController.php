@@ -154,7 +154,7 @@ class ItMatrixController extends Controller
     public function getFields(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'company_name' => 'required|string',
+            'company_name' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
