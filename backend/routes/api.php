@@ -431,6 +431,7 @@ Route::prefix('v1')->group(function () {
 
 
         Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
+        Route::get('pipeline/{pipeline_id}/stage-timeline', [\App\Http\Controllers\Api\PipelineStageTimelineController::class, 'getTimeline']);
         Route::prefix('whatapp-sequences')->group(function () {
             Route::post('/{id}', [EmailSequenceController::class, 'whatapp']);
         });
