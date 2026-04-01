@@ -25,6 +25,8 @@ class NotificationTriggerRequest extends FormRequest
     {
         return [
             'column_name' => 'nullable|string|max:191',
+            'notification_title' => 'nullable|string|max:255',
+            'notification_description' => 'nullable|string',
             'sent_type' => 'nullable|string|max:191',
             'recursive' => 'nullable|boolean',
             'employee_id' => [
