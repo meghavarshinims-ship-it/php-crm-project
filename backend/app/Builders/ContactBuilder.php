@@ -197,6 +197,15 @@ class ContactBuilder extends Builder
         });
     }
 
+    public function whereOwner($owner)
+    {
+        return $this->whereHas('agent', function ($query) use ($owner) {
+            $query->where('first_name', 'LIKE', '%' . $owner . '%')
+                  ->orWhere('last_name', 'LIKE', '%' . $owner . '%')
+                  ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $owner . '%']);
+        });
+    }
+
     /**
      * Apply all filters with optimization
      */
@@ -257,6 +266,10 @@ class ContactBuilder extends Builder
 
         if ($filters->get('tags')) {
             $this->whereTags($filters->get('tags'));
+        }
+        
+        if ($filters->get('owner')) {
+            $this->whereOwner($filters->get('owner'));
         }
         return $this;
     }

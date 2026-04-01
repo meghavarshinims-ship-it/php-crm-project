@@ -44,6 +44,11 @@ export const updateOpportunity = async (id: number | string, payload: any) => {
   return data;
 };
 
+export const deleteOpportunity = async (id: number | string) => {
+  const { data } = await axios.delete(`/opportunities/${id}`);
+  return data;
+};
+
 export const getContact = async (lang?: string) => {
   const { data } = await axios.get(`/contacts`, { params: { lang } });
   return data.data;
