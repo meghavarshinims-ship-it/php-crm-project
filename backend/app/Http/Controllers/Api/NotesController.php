@@ -11,10 +11,11 @@ use App\Services\EmailSequenceService;
 
 class NotesController extends Controller
 {
-    
+
     protected EmailSequenceService $emailSequenceService;
 
-    public function __construct(EmailSequenceService $emailSequenceService) {        
+    public function __construct(EmailSequenceService $emailSequenceService)
+    {
         $this->emailSequenceService = $emailSequenceService;
     }
     public function index(Request $request)
@@ -22,10 +23,10 @@ class NotesController extends Controller
         $limit = min((int) $request->get('limit', config('crm.limit')), 100);
         $lang = $request->get('lang', 'en');
         $traslate = true;
-        if($lang == 'en'){
+        if ($lang == 'en') {
             $traslate = false;
         }
-        $request->merge([ 'translation' => $traslate, 'lang' => $lang ]);
+        $request->merge(['translation' => $traslate, 'lang' => $lang]);
 
         // If neither contact nor opportunity is provided, return empty
         if (!$request->contact_id && !$request->opportunity_id) {
@@ -43,10 +44,14 @@ class NotesController extends Controller
                 'updated_at',
                 'agent_id'
             ])
-            ->when($request->contact_id, fn ($q) =>
+            ->when(
+                $request->contact_id,
+                fn($q) =>
                 $q->where('contact_id', $request->contact_id)
             )
-            ->when($request->opportunity_id, fn ($q) =>
+            ->when(
+                $request->opportunity_id,
+                fn($q) =>
                 $q->where('opportunity_id', $request->opportunity_id)
             )
             // Only eager load REAL relationships
@@ -72,13 +77,25 @@ class NotesController extends Controller
         $note = Note::createFromRequest($request);
 
         $note = new NoteResource($note);
+        \App\Models\Tenant\Notification::create([
+            'related_model' => 'Note',
+            'related_model_id' => $note->id,
+            'title' => 'Note Created',
+            'description' => 'Note created successfully by ' . auth()->user()->first_name . ' ' . auth()->user()->last_name,
+            'type' => 'in_app', // Allowed ENUM: 'email', 'in_app', 'sms', 'system'
+            // Defaulting both to the target employee
+            'created_by_user_id' => auth()->user()->id,
+            'assigned_to_user_id' => $note->contact->owner_id,
+            'is_read' => 0,
+            'is_active' => 1,
+        ]);
         try {
-            $this->emailSequenceService->triggerWelcomeEmails('Notes Created','Notes',$note->id);
+            $this->emailSequenceService->triggerWelcomeEmails('Notes Created', 'Notes', $note->id);
         } catch (\Exception $e) {
             // Log the exception or handle it as needed
-            
+
         }
-       
+
 
         return apiResponse(200, "Note saved successfully", $note);
     }
@@ -101,10 +118,10 @@ class NotesController extends Controller
         $note->updateFromRequest($request);
         $note = new NoteResource($note);
         try {
-            $this->emailSequenceService->triggerWelcomeEmails('Notes Update','Notes',$note->id);
+            $this->emailSequenceService->triggerWelcomeEmails('Notes Update', 'Notes', $note->id);
         } catch (\Exception $e) {
             // Log the exception or handle it as needed
-            
+
         }
 
         return apiResponse(200, "Note updated successfully", $note);
