@@ -23,6 +23,19 @@ class ContactDocumentsController extends Controller
 
         $contact->updateContactUpdatedAt();
 
+        \App\Models\Tenant\Notification::create([
+            'related_model' => 'Contact',
+            'related_model_id' => $contact->id,
+            'title' => 'Contact Document Uploaded',
+            'description' => 'Contact document uploaded successfully by ' . auth()->user()->first_name . ' ' . auth()->user()->last_name,
+            'type' => 'in_app', // Allowed ENUM: 'email', 'in_app', 'sms', 'system'
+            // Defaulting both to the target employee
+            'created_by_user_id' => auth()->user()->id,
+            'assigned_to_user_id' => $contact->owner_id,
+            'is_read' => 0,
+            'is_active' => 1,
+        ]);
+
         $count = count($request->documents);
         $message = $count > 1 ? 'Documents Uploaded' : 'Document Uploaded';
 
@@ -36,10 +49,10 @@ class ContactDocumentsController extends Controller
     public function removeDocuments(RemoveContactDocumentRequest $request, Contact $contact)
     {
         Media::where('model_type', get_class($contact))
-                ->where('model_id', $contact->id)
-                ->where('id', $request->media_id)
-                ->first()
-                ->delete();
+            ->where('model_id', $contact->id)
+            ->where('id', $request->media_id)
+            ->first()
+            ->delete();
 
         $contact->updateContactUpdatedAt();
 
