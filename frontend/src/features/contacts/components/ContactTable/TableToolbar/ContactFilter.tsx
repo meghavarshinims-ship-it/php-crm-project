@@ -20,6 +20,7 @@ export const handleResetFilter = (setAdvancedFilters: any) => {
     phone_no: '',
     logNotes: '',
     realtor: '',
+    owner: '',
   })
 }
 
@@ -112,6 +113,16 @@ export function FilterBlock() {
                 const onlyNumbers = e.target.value.replace(/[^0-9]/g, '').slice(0, 15);
                 setAdvancedFilters({ ...advancedFilter, phone_no: onlyNumbers })
               }}
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium">{t("contact.owner", "Owner")}</label>
+            <Input
+              className="w-full mt-1 border rounded px-3 py-2 text-sm"
+              placeholder={t("contact.placeholder_owner", "Enter Owner Name")}
+              value={advancedFilter.owner}
+              onChange={(e) => { setAdvancedFilters({ ...advancedFilter, owner: e.target.value }) }}
             />
           </div>
 

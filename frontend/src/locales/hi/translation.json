@@ -3411,7 +3411,8 @@
       "notes": "नोट्स",
       "calls": "कॉल",
       "text": "टेक्स्ट",
-      "email": "ईमेल"
+      "email": "ईमेल",
+      "documents": "दस्तावेज"
     },
     "tasks": {
       "assigned_to": "सौंपा गया",

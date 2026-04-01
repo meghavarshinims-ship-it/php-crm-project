@@ -2468,7 +2468,8 @@
       "notes": "Notas",
       "calls": "Llamadas",
       "text": "Texto",
-      "email": "Correo Electrónico"
+      "email": "Correo Electrónico",
+      "documents": "Documentos"
     },
     "export_title": "Exportar",
     "import_title": "Importar",

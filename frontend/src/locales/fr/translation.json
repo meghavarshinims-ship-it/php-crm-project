@@ -3543,7 +3543,8 @@
       "notes": "Notes",
       "calls": "Appels",
       "text": "Texte",
-      "email": "E-mail"
+      "email": "E-mail",
+      "documents": "Documents"
     },
     "notes": {
       "no_notes": "Aucune note pour l'instant",

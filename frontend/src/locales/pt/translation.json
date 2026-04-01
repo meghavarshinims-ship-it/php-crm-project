@@ -3452,7 +3452,8 @@
       "notes": "Notas",
       "calls": "Chamadas",
       "text": "Texto",
-      "email": "Email"
+      "email": "Email",
+      "documents": "Documentos"
     },
     "tasks": {
       "assigned_to": "Atribuído a",

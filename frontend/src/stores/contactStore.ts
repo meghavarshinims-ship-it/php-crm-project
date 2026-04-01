@@ -16,6 +16,7 @@ interface ContactState {
         phone_no: string
         logNotes: string
         realtor: string
+        owner: string
     }
     metaData: { meta: PaginationMeta, links: PaginationLink }
     page: number
@@ -41,7 +42,7 @@ interface ContactState {
     setAddAppointment: (appointment: { contact_id: number, title: string, description: string, location: string, date: Date | undefined, time: string, meeting_link: string }) => void
     setPage: (page: number) => void
     setMetaData: (metaData: { meta: PaginationMeta, links: PaginationLink }) => void
-    setAdvancedFilters: (filters: { first_name: string, last_name: string, email: string, phone_no: string, logNotes: string, realtor: string }) => void
+    setAdvancedFilters: (filters: { first_name: string, last_name: string, email: string, phone_no: string, logNotes: string, realtor: string, owner: string }) => void
     setSelectedTags: (tags: { id: number, name: string }[]) => void
     setTag: (tag: { name: string }) => void
     setSelectedRows: (rows: FormattedContact[] | any[]) => void
@@ -70,6 +71,7 @@ export const useContactStore = create<ContactState>((set) => ({
         phone_no: '',
         logNotes: '',
         realtor: '',
+        owner: '',
     },
     metaData: {
         meta: { current_page: 1, last_page: 1, per_page: 1, total: 1 }, links: {
@@ -132,6 +134,7 @@ export const useContactStore = create<ContactState>((set) => ({
             phone_no: '',
             logNotes: '',
             realtor: '',
+            owner: '',
         },
     })),
 }))
