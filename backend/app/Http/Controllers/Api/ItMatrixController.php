@@ -154,7 +154,7 @@ class ItMatrixController extends Controller
     public function getFields(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'company_name' => 'required|string',
+            'company_name' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -166,18 +166,18 @@ class ItMatrixController extends Controller
         }
 
         try {
-            $companyName = $request->input('company_name');
-            $company = Company::where('name', $companyName)->first();
+            // $companyName = $request->input('company_name');
+            // $company = Company::where('name', $companyName)->first();
 
-            if (!$company) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Company not found'
-                ], 404);
-            }
+            // if (!$company) {
+            //     return response()->json([
+            //         'success' => false,
+            //         'message' => 'Company not found'
+            //     ], 404);
+            // }
 
-            // Switch to Tenant Database
-            $this->tenantService->switchToTenantDatabase($company);
+            // // Switch to Tenant Database
+            // $this->tenantService->switchToTenantDatabase($company);
 
             // Fetch ALL allowed contact fields from Mapping
             $dynamicFields = \App\Constants\ContactMapping::getDynamicFields();

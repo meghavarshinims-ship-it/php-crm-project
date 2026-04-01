@@ -51,6 +51,15 @@ class Opportunity extends Model implements HasMedia, AuditableContract
                 $opportunity->lost_at = now();
                 $opportunity->won_at = null;
             }
+
+            // Trigger History entry for creation
+            (new \App\Services\Tenant\OpportunityStageService())->recordStageMovement($opportunity);
+        });
+
+        static::updated(function ($opportunity) {
+            if ($opportunity->wasChanged('opportunity_stage_id')) {
+                (new \App\Services\Tenant\OpportunityStageService())->recordStageMovement($opportunity);
+            }
         });
 
         static::updating(function ($opportunity) {

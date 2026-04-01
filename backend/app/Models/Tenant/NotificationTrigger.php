@@ -15,6 +15,8 @@ class NotificationTrigger extends Model
 
     protected $fillable = [
         'column_name',
+        'notification_title',
+        'notification_description',
         'sent_type',
         'recursive',
         'employee_id',

@@ -80,6 +80,7 @@ class EmailSequenceService
                 return;
             }
 
+
             foreach ($sequences as $seq) {
                 // Get all steps with content_setting for this sequence
                 $sequence_steps = EmailSequencesStep::where('record_status', 1)
@@ -126,11 +127,20 @@ class EmailSequenceService
 
     private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
     {
-        $sequence = EmailSequence::select('id')
-            ->active()->where('publish_at', 1)
-            ->where('trigger_event', $model)
+        if ($model == 'Email Campaign') {
+            $sequence = EmailSequence::select('id')
+                ->active()
+                ->where('publish_at', 1)
+                ->where('status', 'Active')
+                ->where('trigger_event',  $model)
+                ->get();
+        } else {
+            $sequence = EmailSequence::select('id')
+                ->active()->where('publish_at', 1)
+                ->where('trigger_event', $model)
 
-            ->get();
+                ->get();
+        }
         if ($sequence->isEmpty()) {
             return;
         }
@@ -349,20 +359,16 @@ class EmailSequenceService
             }
 
 
-            // --- Sent Limit Check & Sender Selection ---
-            $sender = $this->pickAvailableSender($step->sequenceStep);
 
-
-            if (!$sender) {
-                // If all senders reached their limit, skip for now.
-                // The cron will pick it up tomorrow or when another sender is free.
-                continue;
-            }
 
             if ($step->sequenceStep->template) {
                 if (empty($employee->toemail_sequence)) {
                     $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
                 } elseif ($employee->dnd_mail == 0 && $employee->record_status == 1) {
+                    $sender = $this->pickAvailableSender($step->sequenceStep);
+                    if (!$sender) {
+                        continue;
+                    }
                     $sequenceStep = $step->sequenceStep;
                     $template = $sequenceStep->template;
 
@@ -862,15 +868,16 @@ class EmailSequenceService
                 if (!$step || !$sequenceStep) {
                     continue;
                 }
-                $sender = $this->pickAvailableSender($sequenceStep);
 
-                if (!$sender) {
-                    continue;
-                }
 
                 if ($step->sequenceStep && $step->sequenceStep->template) {
                     if (empty($employee->toemail_sequence)) {
                         $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                        continue;
+                    }
+                    $sender = $this->pickAvailableSender($sequenceStep);
+
+                    if (!$sender) {
                         continue;
                     }
                     $template = $sequenceStep->template;

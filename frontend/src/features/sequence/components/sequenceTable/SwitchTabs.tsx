@@ -276,9 +276,6 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
     );
 }
 
-
-
-
 const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }: TrigarListProps) => {
     return (
         <div className="trigger-container">
@@ -304,7 +301,6 @@ const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }:
     );
 };
 
-
 const AddTrigar = ({ setTriggerModalOpen }: AddTrigarProps) => {
     const { t } = useTranslation();
 
@@ -322,12 +318,10 @@ const AddTrigar = ({ setTriggerModalOpen }: AddTrigarProps) => {
     )
 }
 
-
 const stripHtmlTags = (str: string) => {
     if (!str) return "";
     return str.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, ' ');
 };
-
 
 const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index, isLive }: SequenceCardProps) => {
     const [actionMenuOpen, setActionMenuOpen] = useState(false);
@@ -806,9 +800,6 @@ const WorkflowSettings = ({
                                     )}
                                 </div>
                             </div>
-
-
-
                         </div>
 
                         <Label className="block text-sm font-medium mb-2 text-gray-800"> {t("sequence.include_days")}</Label>
@@ -945,13 +936,6 @@ const WorkflowSettings = ({
     );
 };
 
-
-
-
-
-
-
-
 interface ExecutionTimeSelectorProps {
     value?: string;
     onChange: (value: string) => void;
@@ -991,12 +975,6 @@ const ExecutionTimeSelector = ({ value = "", onChange, isLive }: ExecutionTimeSe
         </div>
     );
 };
-
-
-
-
-
-
 
 const reconstructAudience = (contentSetting: any) => {
     if (!contentSetting || !contentSetting.model || contentSetting.model === "null") return null;
@@ -1072,8 +1050,6 @@ export default function SwitchTabs() {
         withResolver: true,
     });
 
-
-
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
             if (isEmailCampaign && noSequences && !isSaving && !sequenceData?.publish_at) {
@@ -1095,10 +1071,6 @@ export default function SwitchTabs() {
 
     };
 
-
-
-
-
     const searchParams = useSearch<any>({ strict: false } as any);
     //const isFromList = !!searchParams?.id;
     useEffect(() => {
@@ -1106,12 +1078,6 @@ export default function SwitchTabs() {
             setSequenceId(searchParams.id);
         }
     }, [searchParams?.id]);
-
-
-
-
-
-
 
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const [selectedTrigger, setSelectedTrigger] = useState<any>(null);
@@ -1155,7 +1121,6 @@ export default function SwitchTabs() {
             setSelectedIndex(null);
         }
     };
-
 
     const handlePushLive = async () => {
         try {
@@ -1253,7 +1218,6 @@ export default function SwitchTabs() {
                 publish_at: sequenceData?.publish_at ?? publish_at,
                 record_status: sequenceData?.record_status ?? record_status,
                 trigger_model: sequenceData?.trigger_model ?? "Contacts",
-
 
             };
 
@@ -1424,7 +1388,7 @@ export default function SwitchTabs() {
             // ✅ Final Filtering for Automation Rules before API calls
             const finalSequences = enrichedSequences.map((seq: any) => {
                 const isAuto = trigger?.name === "Email Campaign" && trigger?.trigger_model === "Contacts" && seq.step_order !== 1;
-                
+
                 if (!isAuto) return seq;
 
                 // For ALL automation rules, strictly follow the requested payload
@@ -1553,7 +1517,6 @@ export default function SwitchTabs() {
                 }
             }
 
-
             return newSequenceId; // ✅ return the correct sequenceId for Push Live
 
         } catch (error) {
@@ -1564,9 +1527,6 @@ export default function SwitchTabs() {
             setIsSaving(false);
         }
     };
-
-
-
 
     // ✅ Open Add Modal
     // const handleAddNewTrigger = () => {
@@ -1595,8 +1555,6 @@ export default function SwitchTabs() {
             end_time: "00:00",
         },
     });
-
-
 
     useEffect(() => {
         const fetchSequence = async () => {
@@ -1692,7 +1650,6 @@ export default function SwitchTabs() {
                 setTitleError("⚠️ Failed to fetch sequence data.");
             }
         };
-
 
         fetchSequence();
     }, [sequenceId, i18n.language]);
@@ -1809,9 +1766,6 @@ export default function SwitchTabs() {
         setInsertPosition(null);
     };
 
-
-
-
     // ✅ Delete Sequence
     // const handleDeleteSequence = (triggerId: number, seqId: number) => {
 
@@ -1837,10 +1791,7 @@ export default function SwitchTabs() {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-
     return (
-
-
 
         <div className="space-y-3 rounded-md bg-white">
             <div className='px-0 pb-0 block sm:hidden'>
@@ -1937,64 +1888,63 @@ export default function SwitchTabs() {
                                                 const isAuto = trigger?.name === "Email Campaign" && trigger?.trigger_model === "Contacts" && (seq.step_order !== 1 && index !== 0);
 
                                                 return (
-                                                <div key={seq.id} className="flex flex-col items-center w-full">
-                                                    {/* WAIT STEP (below each sequence) */}
-                                                    {!isAuto && (
-                                                    <div className="bg-[#eee] shadow-sm border rounded-md px-2 sm:px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10 gap-4">
-                                                        {/* LEFT SIDE — Wait for X Days/Hours/etc */}
-                                                        <WaitDurationSelector
-                                                            triggerId={trigger.id}
-                                                            seq={seq}
-                                                            handleSequenceWaitChange={handleSequenceWaitChange}
+                                                    <div key={seq.id} className="flex flex-col items-center w-full">
+                                                        {/* WAIT STEP (below each sequence) */}
+                                                        {!isAuto && (
+                                                            <div className="bg-[#eee] shadow-sm border rounded-md px-2 sm:px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10 gap-4">
+                                                                {/* LEFT SIDE — Wait for X Days/Hours/etc */}
+                                                                <WaitDurationSelector
+                                                                    triggerId={trigger.id}
+                                                                    seq={seq}
+                                                                    handleSequenceWaitChange={handleSequenceWaitChange}
 
-                                                        />
+                                                                />
 
+                                                                {/* RIGHT SIDE — Execution Time */}
+                                                                {(seq.wait_for === "Days" || seq.wait_for === "Scheduled Days") && (
+                                                                    <ExecutionTimeSelector
+                                                                        value={seq.execution_time || ""}
+                                                                        isLive={!!sequenceData?.publish_at}
+                                                                        onChange={(val: any) =>
+                                                                            handleSequenceWaitChange(trigger.id, seq.id, "execution_time", val)
+                                                                        }
+                                                                    />
+                                                                )}
 
-                                                        {/* RIGHT SIDE — Execution Time */}
-                                                        {(seq.wait_for === "Days" || seq.wait_for === "Scheduled Days") && (
-                                                            <ExecutionTimeSelector
-                                                                value={seq.execution_time || ""}
-                                                                isLive={!!sequenceData?.publish_at}
-                                                                onChange={(val: any) =>
-                                                                    handleSequenceWaitChange(trigger.id, seq.id, "execution_time", val)
-                                                                }
-                                                            />
+                                                            </div>
                                                         )}
 
-                                                    </div>
-                                                    )}
+                                                        {/* SEQUENCE CARD */}
+                                                        <SequenceCard
+                                                            seq={seq}
+                                                            handleOpenSequenceDrawer={handleOpenSequenceDrawer}
+                                                            triggerId={trigger.id}
+                                                            index={index}
+                                                            isLive={!!sequenceData?.publish_at}
+                                                        />
 
-                                                    {/* SEQUENCE CARD */}
-                                                    <SequenceCard
-                                                        seq={seq}
-                                                        handleOpenSequenceDrawer={handleOpenSequenceDrawer}
-                                                        triggerId={trigger.id}
-                                                        index={index}
-                                                        isLive={!!sequenceData?.publish_at}
-                                                    />
+                                                        {/* Add button between sequences */}
+                                                        <div className="w-full flex justify-center mb-5 mt-4">
+                                                            <button
+                                                                onClick={() => {
+                                                                    console.log("sequence 👉", sequenceData);
 
-                                                    {/* Add button between sequences */}
-                                                    <div className="w-full flex justify-center mb-5 mt-4">
-                                                        <button
-                                                            onClick={() => {
-                                                                console.log("sequence 👉", sequenceData);
-
-                                                                if (!sequenceData?.publish_at) {
-                                                                    handleOpenSequenceDrawer(trigger.id, index + 1);
-                                                                }
-                                                            }}
-                                                            disabled={!!sequenceData?.publish_at}
-                                                            className={`relative z-10 border rounded-full px-2 
+                                                                    if (!sequenceData?.publish_at) {
+                                                                        handleOpenSequenceDrawer(trigger.id, index + 1);
+                                                                    }
+                                                                }}
+                                                                disabled={!!sequenceData?.publish_at}
+                                                                className={`relative z-10 border rounded-full px-2 
                                                                      ${sequenceData?.publish_at
-                                                                    ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
-                                                                    : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
-                                                        >
-                                                            <span className="text-lg font-semibold">+</span>
-                                                        </button>
+                                                                        ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
+                                                                        : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
+                                                            >
+                                                                <span className="text-lg font-semibold">+</span>
+                                                            </button>
 
 
+                                                        </div>
                                                     </div>
-                                                </div>
                                                 );
                                             })}
 
@@ -2074,7 +2024,6 @@ export default function SwitchTabs() {
 
             />
 
-
             {/* Drawer for Add/Edit */}
             {activeTriggerId && (
                 (() => {
@@ -2130,11 +2079,9 @@ export default function SwitchTabs() {
                             }
                         />
 
-
                     );
                 })()
             )}
-
 
             {/* Blocker Confirmation Dialog */}
             <AlertDialog open={blocker?.status === 'blocked'}>
