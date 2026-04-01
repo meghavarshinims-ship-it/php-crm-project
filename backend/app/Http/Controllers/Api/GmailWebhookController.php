@@ -35,6 +35,12 @@ class GmailWebhookController extends Controller
 
             // Find and configure tenant database
             $company = Company::on('mysql')->where('identifier', $tenantId)->first();
+            Log::info('Gmail webhook received', [
+                'tenant_id' => $tenantId,
+                'employee_id' => $employeeId,
+                'payload' => $request->all(),
+                'company' => $company
+            ]);
 
             if (!$company) {
 
@@ -171,21 +177,29 @@ class GmailWebhookController extends Controller
      */
     private function processGmailHistoryChange(string $emailAddress, string $historyId, $employeeId = null, $subscription = null): void
     {
+        Log::info('Entering processGmailHistoryChange', [
+            'email' => $emailAddress,
+            'history_id' => $historyId,
+            'employee_id' => $employeeId
+        ]);
 
         try {
-
-
             $accessToken = $this->getEmployeeIntegrationValue('access_token', $employeeId, $subscription);
-
             $lastHistoryId = $this->getEmployeeIntegrationValue('history_id', $employeeId, $subscription);
 
-            if (!$accessToken) {
+            Log::info('Initial integration values', [
+                'has_access_token' => !empty($accessToken),
+                'last_history_id' => $lastHistoryId
+            ]);
 
+            if (!$accessToken) {
+                Log::warning('No access token found for employee', ['employee_id' => $employeeId]);
                 // Try to find any Gmail integration if no specific employee
                 if (!$employeeId) {
-
+                    Log::info('Attempting fallback access token search');
                     $accessToken = $this->getEmployeeIntegrationValue('access_token', null, $subscription);
                     if (!$accessToken) {
+                        Log::error('No fallback access token found');
                         return;
                     }
                 } else {
@@ -195,33 +209,40 @@ class GmailWebhookController extends Controller
 
             // Check if token is expired and refresh if needed
             if ($this->isTokenExpired($employeeId, $subscription)) {
-
+                Log::info('Access token expired, attempting refresh', ['employee_id' => $employeeId]);
                 $refreshResult = $this->refreshToken($employeeId, $subscription);
                 if (!$refreshResult) {
-
+                    Log::error('Token refresh failed', ['employee_id' => $employeeId]);
                     return;
                 }
                 $accessToken = $this->getEmployeeIntegrationValue('access_token', $employeeId, $subscription);
+                Log::info('Token refreshed successfully');
             }
 
             // First, get the current profile to get a valid history ID
+            Log::info('Fetching Gmail profile to get current history ID');
             $profileResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
             ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
 
             if (!$profileResponse->successful()) {
-
+                Log::error('Failed to fetch Gmail profile', [
+                    'status' => $profileResponse->status(),
+                    'error' => $profileResponse->body()
+                ]);
                 return;
             }
 
             $profileData = $profileResponse->json();
             $currentHistoryId = $profileData['historyId'];
 
-
-
             // Use the stored history ID if available, otherwise use current - 100 for safety
             $startHistoryId = $lastHistoryId ?: (string)((int)$currentHistoryId - 100);
 
+            Log::info('Fetching Gmail history', [
+                'start_history_id' => $startHistoryId,
+                'current_history_id' => $currentHistoryId
+            ]);
 
             // Get history changes
             $historyResponse = Http::withHeaders([
@@ -239,29 +260,37 @@ class GmailWebhookController extends Controller
 
 
                 if (isset($historyData['history'])) {
-                    Log::info('access-Token', [
-                        $historyResponse->successful()
-                    ]);
+                    Log::info('Gmail history items found', ['count' => count($historyData['history'])]);
                     foreach ($historyData['history'] as $historyItem) {
                         if (isset($historyItem['messagesAdded'])) {
+                            Log::info('Messages added in history item', ['count' => count($historyItem['messagesAdded'])]);
                             foreach ($historyItem['messagesAdded'] as $messageAdded) {
-                                Log::info('Process New Message', [$accessToken, $messageAdded['message']['id'], $employeeId]);
+                                Log::info('Processing New Message from History', [
+                                    'message_id' => $messageAdded['message']['id'],
+                                    'employee_id' => $employeeId
+                                ]);
                                 $this->processNewMessage($accessToken, $messageAdded['message']['id'], $employeeId);
                             }
                         }
                     }
                 } else {
+                    Log::info('No history items found in response');
                 }
 
                 // Update last processed history ID to current for this employee
                 $this->setEmployeeIntegrationValue('history_id', $currentHistoryId, $employeeId, $subscription);
             } else {
                 $errorData = $historyResponse->json();
-
+                Log::error('Gmail history request failed', [
+                    'status' => $historyResponse->status() ?? 'unknown',
+                    'error' => $errorData
+                ]);
 
                 // If history ID is too old, reset to current and try a simple message list
                 if (isset($errorData['error']['code']) && $errorData['error']['code'] == 404) {
-
+                    Log::warning('History ID too old or 404 error, falling back to fetchRecentMessages', [
+                        'employee_id' => $employeeId
+                    ]);
                     $this->fetchRecentMessages($accessToken, $employeeId);
                     $this->setEmployeeIntegrationValue('history_id', $currentHistoryId, $employeeId, $subscription);
                 }
