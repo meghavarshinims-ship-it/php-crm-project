@@ -3427,7 +3427,8 @@
       "notes": "Notes",
       "calls": "Calls",
       "text": "Text",
-      "email": "Email"
+      "email": "Email",
+      "documents": "Documents"
     },
     "tasks": {
       "assigned_to": "Assigned To",
