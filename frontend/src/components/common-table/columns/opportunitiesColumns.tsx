@@ -2,9 +2,11 @@ import { ColumnDef } from '@tanstack/react-table'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Opportunity, Pipeline } from '@/types/opportunities'
-import { PencilLine, Share2, Trash2 } from 'lucide-react'
+import { MoreVertical, PencilLine, Share2, Trash2 } from 'lucide-react'
 import { Badge } from "@/components/ui/badge"
 import React, { useEffect, useState } from 'react'
+import { deleteOpportunity } from '@/api/Opportunity'
+import { useQueryClient } from '@tanstack/react-query'
 import DeletePipline from '@/features/opportunities/components/OpportunitiesTable/DeletePipline'
 import {
     Tooltip,
@@ -40,11 +42,22 @@ import {
     DialogHeader,
     DialogTitle
 } from "@/components/ui/dialog"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 import MultiSelect from '@/components/multi-select-db'
 import { searchopportunityEmployees, sharePipeline } from '@/api/Opportunity'
 import { toast } from 'sonner'
 import { useTranslation } from "react-i18next"
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 function DialogDemo({ open, setOpen, pipeline }: any) {
     const [multipleMembers, setMultipleMembers] = useState<any[]>([])
@@ -446,6 +459,120 @@ export const getOpportunitiesColumns = ({
                 return <div className="font-semibold text-[#64676E] text-xs min-w-[188px] w-auto">{days !== null ? days : 0}</div>;
             },
         },
+        {
+            accessorKey: 'Actions',
+            header: () => (
+                <div className="font-semibold text-black min-w-[60px]">
+                    {t("common.action", { defaultValue: "Actions" })}
+                </div>
+            ),
+            cell: ({ row }) => {
+                const opportunity = row.original;
+                const navigate = useNavigate();
+                const { identifier } = useParams({ strict: false });
+                const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab);
+                const queryClient = useQueryClient();
+                const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+                const [isDeleting, setIsDeleting] = useState(false);
+                const { t: tLocal } = useTranslation();
+
+                const handleEdit = (e: React.MouseEvent) => {
+                    e.stopPropagation();
+                    setEditOpportunityActiveTab('');
+                    debugger
+                    navigate({
+                        to: `/${identifier}/opportunities/edit/opportunity?id=${opportunity.id}&contact_id=${opportunity.contact_id ?? ''}`
+                    });
+                };
+
+                const handleDelete = async () => {
+                    setIsDeleting(true);
+                    try {
+                        await deleteOpportunity(opportunity.id);
+                        toast.success(tLocal("opportunity.opportunity_deleted", { defaultValue: "Opportunity deleted successfully" }), { duration: 3000 });
+                        setIsDeleteOpen(false);
+                        queryClient.invalidateQueries({ queryKey: ['opportunities'] });
+                    } catch (_err) {
+                        toast.error(tLocal("opportunity.opportunity_delete_failed", { defaultValue: "Failed to delete opportunity" }), { duration: 3000 });
+                    } finally {
+                        setIsDeleting(false);
+                    }
+                };
+
+                return (
+                    <div className="relative flex items-center" onClick={(e) => e.stopPropagation()}>
+                        <Popover>
+                            <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+                                <Button size="icon" variant="ghost">
+                                    <MoreVertical className="w-4 h-4" />
+                                </Button>
+                            </PopoverTrigger>
+
+                            <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+                                <div className="flex flex-col">
+                                    {/* Edit */}
+                                    <div
+                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                        onClick={handleEdit}
+                                    >
+                                        <PencilLine className="w-5 h-5 text-muted-foreground" />
+                                        <span className="text-sm text-muted-foreground font-medium text-start">
+                                            {tLocal("common.edit")}
+                                        </span>
+                                    </div>
+
+                                    {/* Delete */}
+                                    <div
+                                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setIsDeleteOpen(true);
+                                        }}
+                                    >
+                                        <Trash2 className="w-5 h-5 text-muted-foreground" />
+                                        <span className="text-sm text-muted-foreground font-medium text-start">
+                                            {tLocal("common.delete")}
+                                        </span>
+                                    </div>
+                                </div>
+                            </PopoverContent>
+                        </Popover>
+
+                        {/* Delete confirmation dialog — outside Popover so it renders in the correct portal */}
+                        <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+                            <AlertDialogContent className="bg-white">
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                        {tLocal("opportunity.delete_opportunity", { defaultValue: "Delete Opportunity" })}
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        {tLocal("opportunity.delete_opportunity_confirm", {
+                                            defaultValue: `Are you sure you want to delete "${opportunity.opportunity_name}"? This action cannot be undone.`,
+                                            name: opportunity.opportunity_name,
+                                        })}
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel disabled={isDeleting}>
+                                        {tLocal("common.cancel")}
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                        className="bg-red-600 hover:bg-red-700 text-white"
+                                        disabled={isDeleting}
+                                        onClick={handleDelete}
+                                    >
+                                        {isDeleting
+                                            ? tLocal("common.deleting", { defaultValue: "Deleting..." })
+                                            : tLocal("common.delete")}
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </div>
+                );
+            }
+        },
+
 
     ]
 } // <-- THIS IS THE MISSING CLOSING BRACE for getOpportunitiesColumns

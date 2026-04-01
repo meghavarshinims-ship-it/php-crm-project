@@ -281,19 +281,9 @@ export const useRelationships = (lang?: string) => {
 // ============================================
 
 export const useUpdateContact = () => {
-    const queryClient = useQueryClient();
-
     return useMutation({
         mutationFn: ({ data, contactId }: { data: any; contactId: number }) =>
             updateContactsBId(data, contactId),
-        onSuccess: (_, variables) => {
-            // ✅ Use predicate to invalidate ALL language variants
-            queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[2] === variables.contactId
-            });
-        },
     });
 };
 
@@ -409,26 +399,9 @@ export const useVerifyEmail = () => {
 };
 
 export const useUpdateProfilePicture = () => {
-    const queryClient = useQueryClient();
-
     return useMutation({
         mutationFn: ({ contactId, data }: { contactId: number; data: any }) =>
             updateProfilePicture(contactId, data),
-        onSuccess: (_, variables) => {
-            // ✅ Invalidate ALL language variants
-            queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'detail' &&
-                    query.queryKey[2] === variables.contactId
-            });
-            queryClient.invalidateQueries({
-                predicate: (query) =>
-                    query.queryKey[0] === 'contacts' &&
-                    query.queryKey[1] === 'activities' &&
-                    query.queryKey[2] === variables.contactId
-            });
-        },
     });
 };
 

@@ -27,6 +27,9 @@ const defaultFields = [
     "Updated On",
 ];
 
+// Columns that are always visible and cannot be toggled or reordered by the user
+const MANDATORY_FIELDS = ["Opportunity Name", "Actions"];
+
 // Field mapping for display names to API field names
 const FIELD_MAPPING: any = {
     'Opportunity Name': 'opportunity_name',
@@ -92,19 +95,24 @@ function SortableList({
 
     return (
         <div className="space-y-3">
-            {items.map((field, index) => (
+            {items
+                .filter((field) => field !== "Actions") // Actions is always shown automatically
+                .map((field) => {
+                // Recompute index relative to full items array for drag-lock logic
+                const originalIndex = items.indexOf(field);
+                return (
                 <div
                     key={field}
-                    draggable={index !== 0} // ❌ prevent dragging "Opportunity Name"
-                    onDragStart={(e) => handleDragStart(e, index)}
-                    onDragOver={(e) => handleDragOver(e, index)}
+                    draggable={originalIndex !== 0} // ❌ prevent dragging "Opportunity Name"
+                    onDragStart={(e) => handleDragStart(e, originalIndex)}
+                    onDragOver={(e) => handleDragOver(e, originalIndex)}
                     onDragEnd={handleDragEnd}
                     className={`flex items-center gap-3 p-2 rounded-md  cursor-move transition-all duration-300 ease-in-out
-            ${index === 0
+            ${originalIndex === 0
                             ? "bg-gray-200 cursor-not-allowed"
                             : "bg-white hover:shadow-md"
                         }
-            ${draggingIndex === index ? "opacity-50 scale-[0.98]" : ""}
+            ${draggingIndex === originalIndex ? "opacity-50 scale-[0.98]" : ""}
           `}
                 >
                     <GripVertical className="h-4 w-4 text-gray-400" />
@@ -113,6 +121,7 @@ function SortableList({
                             type="checkbox"
                             checked={selectedFields.includes(field)}
                             onChange={() => onToggle(field)}
+                            disabled={MANDATORY_FIELDS.includes(field)}
                             className="
                               w-5 h-5 rounded border-[1.5px] border-gray-300 bg-white
                               shadow-none appearance-none cursor-pointer
@@ -122,12 +131,14 @@ function SortableList({
                               after:flex after:items-center after:justify-center
                               after:text-[12px] after:font-bold after:text-(--crm-btn-color)
                               checked:after:opacity-100 after:opacity-0
+                              disabled:opacity-50 disabled:cursor-not-allowed
                             "
                         />
-                        <span className="text-sm font-medium"> {t(`opportunity.${FIELD_MAPPING[field] ??field.trim().toLowerCase().replace(/\s+/g, "_")}`)}</span>
+                        <span className="text-sm font-medium"> {t(`opportunity.${FIELD_MAPPING[field] ?? field.trim().toLowerCase().replace(/\s+/g, "_")}`)}</span>
                     </label>
                 </div>
-            ))}
+                );
+            })}
         </div>
     );
 }
@@ -227,7 +238,7 @@ export function ManageFieldsPanel({
     }, [isOpen])
 
     const toggleField = (field: string) => {
-        if (field === "Opportunity Name") return // Don't allow toggling required field
+        if (MANDATORY_FIELDS.includes(field)) return // Don't allow toggling mandatory fields
         setSelectedFields((prev) =>
             prev.includes(field)
                 ? prev.filter((f) => f !== field)
@@ -245,11 +256,12 @@ export function ManageFieldsPanel({
         setSelectedFields(newOrder)
     }
 
-    // Filter available fields based on search term
+    // Filter available fields based on search term, excluding mandatory fields
     const filteredAddFields = Object.entries(addFields).reduce((acc, [section, fields]: any) => {
         const filtered = fields.filter((field: string) =>
             field.toLowerCase().includes(searchTerm.toLowerCase()) &&
-            !selectedFields.includes(field)
+            !selectedFields.includes(field) &&
+            !MANDATORY_FIELDS.includes(field) // never show mandatory fields in the "Add Fields" list
         )
         if (filtered.length > 0) {
             acc[section] = filtered
@@ -273,9 +285,11 @@ export function ManageFieldsPanel({
             }
         });
 
-        // Prepare API request format
+        // Prepare API request format — exclude mandatory-only columns like "Actions" (they have no API mapping)
         const requestData = {
-            listing: allAvailableFields.map((fieldName: any) => {
+            listing: allAvailableFields
+                .filter((fieldName: any) => !MANDATORY_FIELDS.includes(fieldName) || fieldName === "Opportunity Name") // keep Opportunity Name (it IS an API field), drop Actions
+                .map((fieldName: any) => {
                 const apiFieldName =
                     FIELD_MAPPING[fieldName] ||
                     fieldName
@@ -499,6 +513,9 @@ export function getOpportunitiesColumnsFromConfig(
 ) {
     const baseColumns = getOpportunitiesColumns(baseProps)
 
+    // The Actions column is always mandatory — always appended last
+    const actionsColumn = baseColumns.find((col: any) => col.accessorKey === 'Actions')
+
     if (fieldsConfig.length === 0) {
         return baseColumns
     }
@@ -509,7 +526,7 @@ export function getOpportunitiesColumnsFromConfig(
         .sort((a, b) => a.order - b.order)
 
     // Map configuration to actual columns
-    return activeFields.map(fieldConfig => {
+    const configuredColumns = activeFields.map(fieldConfig => {
         const displayName = REVERSE_FIELD_MAPPING[fieldConfig.field]
 
         // Find the matching base column
@@ -537,4 +554,11 @@ export function getOpportunitiesColumnsFromConfig(
             ),
         }
     })
+
+    // Always append the Actions column at the end (mandatory, not configurable)
+    if (actionsColumn) {
+        configuredColumns.push(actionsColumn)
+    }
+
+    return configuredColumns
 }

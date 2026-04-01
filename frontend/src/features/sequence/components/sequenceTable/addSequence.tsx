@@ -422,6 +422,7 @@ export default function AddSequence({
 
   useEffect(() => {
     if (!open || !isEmailCampaign || isAutomationRuleUI || !selectedTrigger?.[0]?.audience?.contacts?.length || !formData.step_type) {
+      setRejectedContactsError(null);
       return;
     }
 
