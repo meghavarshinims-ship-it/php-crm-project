@@ -432,6 +432,7 @@ Route::prefix('v1')->group(function () {
 
 
         Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
+        Route::get('pipeline/{pipeline_id}/stage-timeline', [\App\Http\Controllers\Api\PipelineStageTimelineController::class, 'getTimeline']);
         Route::prefix('whatapp-sequences')->group(function () {
             Route::post('/{id}', [EmailSequenceController::class, 'whatapp']);
         });
@@ -1019,6 +1020,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/get-priority-list', [OpportunityController::class, 'getPriorityList']);
         Route::get('/opportunities_list', [OpportunityController::class, 'opportunitiesList']);
         Route::get('/edit-opportunity/{opportunity}', [OpportunityController::class, 'editOpportunity']);
+        
+        // Add Opportunity Documents
+        Route::post("opportunity-documents/{opportunity}", [\App\Http\Controllers\Api\OpportunityDocumentsController::class, "addDocuments"]);
+        Route::delete("opportunity-documents/{opportunity}", [\App\Http\Controllers\Api\OpportunityDocumentsController::class, "removeDocuments"]);
 
 
 

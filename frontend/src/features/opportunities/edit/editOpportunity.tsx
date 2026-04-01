@@ -39,6 +39,8 @@ import {
   getPipelines,
   getStatuses,
   updateOpportunity,
+  uploadOpportunityDocuments,
+  deleteOpportunityDocument,
 } from '@/api/Opportunity'
 import {
   checkCanSendCustomMessage,
@@ -86,6 +88,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import {
   MessageAttachments,
+  DocumentCard,
 } from '@/features/contacts/ClientDetail/ClientAdditionalInfo'
 import { getFileIcons } from '@/features/contacts/ClientDetail/common/CreationModel'
 import { ReplyEditor } from '@/features/contacts/ClientDetail/common/ReplyEditor'
@@ -102,6 +105,18 @@ import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import { getTaskStatusClass } from '@/lib/task-badge-utils'
 import { PhoneCountrySyncProvider } from '@/components/phone/PhoneCountrySync'
+import EmptyNoFile from '@/assets/Contact/5nofile.svg'
+import i18next from 'i18next'
+import { Upload as UploadIcon } from 'lucide-react'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 
 type Pipeline = {
@@ -133,6 +148,7 @@ const TABS_NAME: { [key: string]: string } = {
   'Email': 'opportunity.opportunity_tab.email',
   'Notes': 'opportunity.opportunity_tab.notes',
   'Tasks': 'opportunity.opportunity_tab.tasks',
+  'Documents': 'opportunity.opportunity_tab.documents',
 }
 
 type TabKey =
@@ -143,6 +159,7 @@ type TabKey =
   | 'calls'
   | 'text'
   | 'email'
+  | 'documents'
 
 const tabs: { value: TabKey; label: string }[] = [
   { value: 'opportunity details', label: 'Opportunity Details' },
@@ -152,6 +169,7 @@ const tabs: { value: TabKey; label: string }[] = [
   { value: 'email', label: 'Email' },
   { value: 'notes', label: 'Notes' },
   { value: 'tasks', label: 'Tasks' },
+  { value: 'documents', label: 'Documents' },
 ]
 
 type TaskCardProps = {
@@ -2481,8 +2499,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const industryType = usePermissionStore((state) => state.industryType)
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
-  const [removedFileData, setRemovedFileData] = useState<any>([])
-  const [files, setFiles] = useState<File[]>([])
+  // const [removedFileData, setRemovedFileData] = useState<any>([])
+  // const [files, setFiles] = useState<File[]>([])
   const { t, i18n } = useTranslation()
 
   // Validator states
@@ -2588,7 +2606,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     defaultValues: normalizeOpportunityData(data),
   })
   // const { control, watch, reset, handleSubmit } = form
-  const { control, watch, reset, handleSubmit, trigger } = form
+  const { watch, reset, handleSubmit, trigger } = form
 
   useEffect(() => {
     const subscription = watch((_value, { name }) => {
@@ -2808,19 +2826,19 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         }
       })
 
-      if (files?.length > 0) {
-        files.forEach((file: any) => {
-          if (file instanceof File || file instanceof Blob) {
-            finalPayload.append("attachments[]", file)
-          }
-        })
-      }
+      // if (files?.length > 0) {
+      //   files.forEach((file: any) => {
+      //     if (file instanceof File || file instanceof Blob) {
+      //       finalPayload.append("attachments[]", file)
+      //     }
+      //   })
+      // }
 
-      if (removedFileData?.length > 0) {
-        removedFileData.forEach((fileId: any) => {
-          finalPayload.append("attachments_to_delete[]", fileId)
-        })
-      }
+      // if (removedFileData?.length > 0) {
+      //   removedFileData.forEach((fileId: any) => {
+      //     finalPayload.append("attachments_to_delete[]", fileId)
+      //   })
+      // }
 
       await updateOpportunity(data.id, finalPayload)
       toast.success(t('opportunity.edit_opportunity.opportunity_updated_successfully'), { duration: 3000 })
@@ -3336,25 +3354,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             })}
           </div>
 
-          {/* Attachments section */}
-          <div className='col-span-2'>
-            <Label className='mb-2 ml-2 translate-y-1 text-sm'>
-              {t("opportunity.edit_opportunity.add_attachment")}
-            </Label>
-            <Controller
-              control={control}
-              name='attachments'
-              render={({ field }) => (
-                <DocumentModel
-                  field={field}
-                  attachments={data?.attachments}
-                  setFiles={setFiles}
-                  setRemovedFileData={setRemovedFileData}
-                  files={files}
-                />
-              )}
-            />
-          </div>
+
 
           {/* Submit buttons */}
           <div className='sticky bottom-0 z-20 bg-white flex flex-col sm:flex-row sm:items-center justify-end px-6 py-4 border-t gap-4'>
@@ -3407,6 +3407,273 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
 
 
+// ─── Transform opportunity attachments into grouped format (mirrors ClientAdditionalInfo) ───
+function transformOppFiles(rawData: any[], t: any) {
+  return rawData.reduce((acc, item) => {
+    const dateObj = new Date(item.date || item.created_at || Date.now())
+    const monthYear = dateObj.toLocaleString(i18next.language, { month: 'short', year: 'numeric' })
+    const properDate = monthYear.split(' ').join(', ')
+    const formattedDate = dateObj.toLocaleString(i18next.language, { month: 'short', day: '2-digit', year: 'numeric' })
+    const file = {
+      id: String(item.id),
+      name: item.file_name || item.name || '',
+      type: item.type || '',
+      url: item.url || '',
+      date: formattedDate,
+      size: item.size ? `${item.size} KB` : '',
+      status: item.error ? t('contact.details.doc_error') : t('contact.details.doc_uploaded'),
+    }
+    if (!acc[properDate]) acc[properDate] = []
+    acc[properDate].push(file)
+    return acc
+  }, {} as Record<string, any[]>)
+}
+
+// ─── Opportunity Document Upload Model (mirrors ClientAdditionalInfo CreationModel document mode) ───
+function OppDocumentUploadModel({ opportunityId, onClose, refreshData }: { opportunityId: number; onClose: () => void; refreshData: () => void }) {
+  const fileRef = useRef<HTMLInputElement | null>(null)
+  const [files, setFiles] = useState<File[]>([])
+  const [isDragging, setIsDragging] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [isSimulating, setIsSimulating] = useState(false)
+  const [disabled, setDisabled] = useState(false)
+  const { t } = useTranslation()
+
+  const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.svg', '.pdf', '.doc', '.docx', '.zip', '.csv']
+  const MAX_FILE_SIZE_MB = 250
+  const MAX_FILES = 10
+
+  const isAllowedFileType = (fileName: string) => {
+    const ext = fileName.toLowerCase().slice(fileName.lastIndexOf('.'))
+    return ALLOWED_EXTENSIONS.includes(ext)
+  }
+
+  const simulateProgress = () => {
+    setProgress(0)
+    setIsSimulating(true)
+    let current = 0
+    const totalTime = 3000
+    const interval = 200
+    const steps = totalTime / interval
+    const increment = 100 / steps
+    let elapsed = 0
+    const timer = setInterval(() => {
+      current += increment
+      elapsed += interval
+      setProgress(Math.min(100, Math.round(current)))
+      if (current >= 100) { clearInterval(timer); setIsSimulating(false) }
+    }, interval)
+  }
+
+  const processFiles = (selectedFiles: File[]) => {
+    setFiles(prev => {
+      if (prev.length >= MAX_FILES) {
+        toast.error(t('opportunity.edit_opportunity.upload_max_files_error', { count: MAX_FILES }), { duration: 3000 })
+        return prev
+      }
+      const remaining = MAX_FILES - prev.length
+      const allowed = selectedFiles.slice(0, remaining).map(file => {
+        if (!isAllowedFileType(file.name)) {
+          toast.error(`"${file.name}" is not supported. Allowed: ${ALLOWED_EXTENSIONS.join(', ')}`, { duration: 3000 })
+          setDisabled(true)
+          return Object.assign(file, { invalid: true })
+        }
+        if (file.size / 1024 / 1024 > MAX_FILE_SIZE_MB) {
+          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 3000 })
+          setDisabled(true)
+          return Object.assign(file, { invalid: true })
+        }
+        return file
+      })
+      return [...prev, ...allowed]
+    })
+    simulateProgress()
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files ? Array.from(e.target.files) : []
+    if (!selected.length) return
+    processFiles(selected)
+  }
+
+  const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault()
+    setIsDragging(false)
+    const dropped = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : []
+    if (!dropped.length) return
+    processFiles(dropped)
+  }
+
+  const handleRemoveFile = (fileToRemove: any) => {
+    setFiles(prev => {
+      const updated = prev.filter(f => f !== fileToRemove)
+      const hasInvalid = updated.some((f: any) => f.invalid)
+      setDisabled(hasInvalid)
+      return updated
+    })
+  }
+
+  const handleUpload = async () => {
+    if (files.length === 0) {
+      toast.error(t('contact.details.docs_tab.please_select_file', 'Please select at least one file'), { duration: 3000 })
+      return
+    }
+    setLoading(true)
+    try {
+      const formData = new FormData()
+      // formData.append('_method', 'PUT')
+      files.filter((f: any) => !f.invalid).forEach(file => formData.append('documents[]', file))
+      await uploadOpportunityDocuments(opportunityId, formData)
+      toast.success(t('contact.details.docs_tab.upload_success', 'Documents added successfully'), { duration: 3000 })
+      setFiles([])
+      setProgress(0)
+      refreshData()
+      onClose()
+    } catch (error) {
+      toast.error(t('contact.details.docs_tab.upload_failed', 'Failed to add documents'), { duration: 3000 })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="rounded-md p-2">
+        <p className="font-semibold text-sm pb-2">{t('contact.details.docs_tab.media_upload', 'Upload Document')}</p>
+        <label
+          htmlFor="oppFileInput"
+          onDragOver={e => { e.preventDefault(); setIsDragging(true) }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer text-center text-sm space-y-2 transition ${
+            isDragging ? 'border-indigo-500 bg-blue-100' : 'border-[var(--crm-btn-color)] bg-white'
+          }`}
+        >
+          <div className="p-2 bg-white rounded-lg mb-2">
+            <img src={uploadIcon} alt="upload" className="w-16 h-16" />
+          </div>
+          <p className="text-black font-semibold">{t('contact.details.docs_tab.drag_your_file', 'Drag & Drop your file here')}</p>
+          <p className="text-muted-foreground font-semibold text-xs">({t('contact.details.docs_tab.max_files', 'Max 10 files, 250 MB each')})</p>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 border-t border-gray-100 w-[80px]"></div>
+            <p className="text-sm text-gray-500">{t('opportunity.edit_opportunity.or', 'or')}</p>
+            <div className="flex-1 border-t border-gray-100 w-[80px]"></div>
+          </div>
+          <Button type="button" variant="outline" className="border border-gray-300" onClick={() => fileRef.current?.click()}>
+            {t('opportunity.edit_opportunity.browse_files', 'Browse Files')}
+          </Button>
+          <p className="text-sm font-semibold text-[var(--crm-btn-color)]">{t('opportunity.edit_opportunity.only_support', 'Supported formats')}: JPG, PNG, SVG, PDF, DOC, CSV, ZIP</p>
+          <input
+            id="oppFileInput"
+            type="file"
+            accept=".jpg,.jpeg,.png,.svg,.pdf,.doc,.docx,.csv,.zip"
+            className="hidden"
+            multiple
+            onChange={handleFileChange}
+            ref={fileRef}
+          />
+        </label>
+
+        {files.length > 0 && (
+          <div className="mt-4 space-y-2">
+            {isSimulating ? (
+              <div className="rounded-lg border bg-white p-3 shadow-sm">
+                <p className="mb-1 text-sm text-gray-600">Uploading... {progress}%</p>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                  <div className="h-2 rounded-full bg-[var(--crm-btn-color)] transition-all" style={{ width: `${progress}%` }} />
+                </div>
+              </div>
+            ) : (
+              files.map((file: any, idx) => (
+                <div
+                  key={idx}
+                  className={`flex items-center justify-between rounded-lg border p-3 shadow-sm ${
+                    file.invalid ? 'border-red-400 bg-red-50' : 'bg-white'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <img src={getFileIcons(file.type || file.name)} alt="" className="h-8 w-8" />
+                    <div>
+                      <p className={`text-sm font-medium ${file.invalid ? 'text-red-600' : ''}`}>{file.name}</p>
+                      <p className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'}`}>
+                        {file.size && (file.size / 1024 / 1024).toFixed(2) + ' MB'}
+                        {file.invalid && ' — not supported'}
+                      </p>
+                    </div>
+                  </div>
+                  <button onClick={() => handleRemoveFile(file)} className="text-gray-400 hover:text-red-500">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+      <div className="flex justify-end gap-3">
+        <Button variant="outline" onClick={onClose}>{t('common.cancel', 'Cancel')}</Button>
+        <Button
+          className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
+          onClick={handleUpload}
+          disabled={loading || disabled || files.filter((f: any) => !f.invalid).length === 0}
+        >
+          {loading ? (
+            <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('contact.details.docs_tab.uploading', 'Uploading...')}</>
+          ) : (
+            t('contact.details.docs_tab.upload', 'Upload')
+          )}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+// ─── Opportunity Confirm Delete Document (mirrors ConfirmDeleteDocument) ───
+function OppConfirmDeleteDocument({
+  open, setOpen, opportunityId, deleteAttachmentId, refreshData
+}: {
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  opportunityId: number;
+  deleteAttachmentId: string | number;
+  refreshData: () => void;
+}) {
+  const [loading, setLoading] = useState(false)
+  const { t } = useTranslation()
+
+  const handleDelete = async () => {
+    setLoading(true)
+    try {
+      await deleteOpportunityDocument(opportunityId, { "media_id": Number(deleteAttachmentId) })
+      toast.success(t('contact.details.docs_tab.delete_success', 'Document deleted successfully'), { duration: 3000 })
+      refreshData()
+    } catch {
+      toast.error(t('contact.details.docs_tab.delete_failed', 'Failed to delete document'), { duration: 3000 })
+    } finally {
+      setLoading(false)
+      setOpen(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{t('contact.details.docs_tab.delete_title', 'Delete Document')}</DialogTitle>
+          <DialogDescription>{t('contact.details.docs_tab.delete_confirmation', 'Are you sure you want to delete this document?')}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild><Button variant="outline">{t('common.cancel')}</Button></DialogClose>
+          <Button onClick={handleDelete} variant="destructive" disabled={loading}>
+            {loading ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('common.deleting')}</>) : t('common.delete')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 const EditOpportunities = ({ }) => {
   const { id, contact_id, tab }: any = useSearch({
     from: '/$identifier/_authenticated/opportunities/edit/opportunity',
@@ -3436,6 +3703,10 @@ const EditOpportunities = ({ }) => {
   const [searchCallLogs, setSearchCallLogs] = useState('')
   const [searchEmailLogs, setSearchEmailLogs] = useState('')
   const [opportunityData, setOpportunityData] = useState<any>(null)
+  const [openConfirmDeleteDocument, setOpenConfirmDeleteDocument] = useState(false)
+  const [deleteAttachmentId, setDeleteAttachmentId] = useState<string | number>(0)
+  const [showDocUpload, setShowDocUpload] = useState(false)
+  const [searchDocuments, setSearchDocuments] = useState('')
   const [openDialPopover, setOpenDialPopover] = useState(false)
   const [callLogsData, setCallLogsData] = useState<any>([])
   const [emailLogsData, setEmailLogsData] = useState([])
@@ -3643,16 +3914,23 @@ const EditOpportunities = ({ }) => {
     }
   }, [id, tab]); // reset whenever 'id' or 'tab' changes
 
+  // Derive documentsData from opportunityData
+  const documentsData = useMemo(() => {
+    if (!opportunityData?.attachments?.length) return {}
+    return transformOppFiles(opportunityData.attachments, t)
+  }, [opportunityData?.attachments, t])
+
   return (
     <div className='flex h-full flex-col rounded-xl p-2'>
       <Tabs
         onValueChange={(value) => {
           setShowCreationModel(false)
+          setShowDocUpload(false)
           setEditOpportunityActiveTab(value.toLocaleLowerCase() as TabKey)
         }}
         value={editOpportunityActiveTab}
       >
-        <TabsList className='sticky top-[63px] z-20 grid w-full grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-28 gap-2 border-1 border-gray-100 bg-white'>
+        <TabsList className='sticky top-[63px] z-20 grid w-full grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-32 gap-2 border-1 border-gray-100 bg-white'>
           {tabs.map(({ value, label }) => (
             <TabsTrigger
               key={value}
@@ -4172,6 +4450,79 @@ const EditOpportunities = ({ }) => {
                 </div>
               </div>
             </div>
+          </TabsContent>
+          <TabsContent
+            value='documents'
+            className='flex flex-col h-full overflow-y-auto pr-1'
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
+            {/* Header: search + upload button */}
+            {Object.keys(documentsData).length > 0 && !showDocUpload && (
+              <div className='m-2 flex flex-wrap items-center justify-between gap-3'>
+                <div className='relative'>
+                  <Input
+                    type='text'
+                    className='w-full pl-[30px] placeholder:p-0'
+                    placeholder={t('contact.details.calls.search', 'Search...')}
+                    value={searchDocuments}
+                    onChange={e => setSearchDocuments(e.target.value)}
+                  />
+                  <Search className='absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400' />
+                </div>
+                <Button
+                  className='bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] flex items-center gap-2'
+                  onClick={() => setShowDocUpload(true)}
+                >
+                  <UploadIcon className='w-4 h-4' />
+                  {t('common.upload', 'Upload')}
+                </Button>
+              </div>
+            )}
+            <div className='flex-1'>
+              {showDocUpload && (
+                <OppDocumentUploadModel
+                  opportunityId={id}
+                  onClose={() => setShowDocUpload(false)}
+                  refreshData={refreshData}
+                />
+              )}
+
+              <GroupedListRenderer
+                data={documentsData as any}
+                search={searchDocuments}
+                searchFields={['name', 'type']}
+                emptyAllMessage={
+                  !showDocUpload && (
+                    <EmptyCardState
+                      imageSrc={EmptyNoFile}
+                      title={t('contact.details.docs_tab.no_file_title', 'No documents yet')}
+                      description={t('contact.details.docs_tab.no_file_description', 'Upload documents related to this opportunity.')}
+                      primaryButton={{
+                        label: t('contact.details.docs_tab.upload', 'Upload'),
+                        onClick: () => setShowDocUpload(true),
+                      }}
+                    />
+                  )
+                }
+                renderItem={(document: any, idx: number) => (
+                  <DocumentCard
+                    key={idx}
+                    file={document}
+                    onDelete={() => {
+                      setDeleteAttachmentId(document.id)
+                      setOpenConfirmDeleteDocument(true)
+                    }}
+                  />
+                )}
+              />
+            </div>
+            <OppConfirmDeleteDocument
+              open={openConfirmDeleteDocument}
+              setOpen={setOpenConfirmDeleteDocument}
+              opportunityId={id}
+              deleteAttachmentId={deleteAttachmentId}
+              refreshData={refreshData}
+            />
           </TabsContent>
         </div>
       </Tabs>
