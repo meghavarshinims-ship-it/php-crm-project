@@ -50,8 +50,6 @@ class OpportunityDocumentsController extends Controller
 
     public function removeDocuments(RemoveOpportunityDocumentRequest $request, Opportunity $opportunity)
     {
-        $media = current_tenant_db()->table('media') ?? Media::query();
-
         Media::where('model_type', get_class($opportunity))
             ->where('model_id', $opportunity->id)
             ->where('id', $request->media_id)
