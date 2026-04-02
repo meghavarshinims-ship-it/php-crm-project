@@ -245,7 +245,7 @@ function getAuditTitle($audit)
                     if (empty($oldName) && !empty($newName)) {
                         $allChanges[] = "{$label} set to {$newName}";
                     } elseif (!empty($oldName) && empty($newName)) {
-                        $allChanges[] = "{$label} cleared (was {$oldName})";
+                        $allChanges[] = "{$label} removed";
                     } else {
                         $allChanges[] = "{$label} changed from {$oldName} to {$newName}";
                     }
@@ -259,7 +259,7 @@ function getAuditTitle($audit)
                     if (empty($oldStr) && !empty($newStr)) {
                          $allChanges[] = "{$label} set to {$newStr}";
                     } elseif (!empty($oldStr) && empty($newStr)) {
-                         $allChanges[] = "{$label} cleared (was {$oldStr})";
+                         $allChanges[] = "{$label} removed";
                     } else {
                          $allChanges[] = "{$label} changed from {$oldStr} to {$newStr}";
                     }
@@ -274,7 +274,7 @@ function getAuditTitle($audit)
                     if (empty($oldName) && !empty($newName)) {
                         $allChanges[] = "Owner set to {$newName}";
                     } elseif (!empty($oldName) && empty($newName)) {
-                        $allChanges[] = "Owner cleared (was {$oldName})";
+                        $allChanges[] = "Owner removed";
                     } else {
                         $allChanges[] = "Owner changed from {$oldName} to {$newName}";
                     }
@@ -361,7 +361,7 @@ function getAuditTitle($audit)
                         } elseif ($oldStr === '' && $newStr !== '') {
                             $allChanges[] = "{$label} set to {$newStr}";
                         } elseif ($oldStr !== '' && $newStr === '') {
-                            $allChanges[] = "{$label} cleared (was {$oldStr})";
+                            $allChanges[] = "{$label} removed";
                         } elseif ($oldStr !== '' && $newStr !== '' && $oldStr !== $newStr) {
                             $allChanges[] = "{$label} changed from {$oldStr} to {$newStr}";
                         }
@@ -683,7 +683,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     if (empty($oldFormatted) && !empty($newFormatted)) {
                         $changes[] = "{$label} set to {$newFormatted}";
                     } elseif (!empty($oldFormatted) && empty($newFormatted)) {
-                        $changes[] = "{$label} cleared (was {$oldFormatted})";
+                        $changes[] = "{$label} removed";
                     } else {
                         $changes[] = "{$label} changed from {$oldFormatted} to {$newFormatted}";
                     }
