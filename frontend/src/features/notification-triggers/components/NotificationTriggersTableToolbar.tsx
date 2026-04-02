@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { PlusCircle, Search } from 'lucide-react';
