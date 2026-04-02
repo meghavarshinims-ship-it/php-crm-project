@@ -328,14 +328,14 @@ export default function AddTrigger({
             // Validation: 24MB max size
             const maxSizeBytes = 24 * 1024 * 1024;
             if (file.size > maxSizeBytes) {
-                setFileError("File size exceeds 24MB limit.");
+                setFileError(t("sequence.file_size_exceeds_24mb_limit"));
                 setSelectedFile(null);
                 return;
             }
 
             // Validation: CSV type only
             if (!file.name.endsWith(".csv")) {
-                setFileError("Only .CSV files are allowed.");
+                setFileError(t("sequence.only_csv_files_are_allowed"));
                 setSelectedFile(null);
                 return;
             }
@@ -365,24 +365,24 @@ export default function AddTrigger({
 
         if (name === "firstName") {
             if (!value?.trim()) {
-                error = "First name is required";
+                error = t("email_account.validation.first_name_required");
             } else if (!lettersOnly.test(value.trim())) {
-                error = "Only letters allowed, no special chars/numbers";
+                error = t("sequence.only_letters_allowed_no_special_chars_numbers");
             } else if (value.length > 255) {
-                error = "Maximum length 255";
+                error = t("sequence.maximum_length_255");
             }
         } else if (name === "lastName") {
             if (value?.trim()) {
                 if (!lettersOnly.test(value.trim())) {
-                    error = "Only letters allowed, no special chars/numbers";
+                    error = t("sequence.only_letters_allowed_no_special_chars_numbers");
                 } else if (value.length > 255) {
-                    error = "Maximum length 255";
+                    error = t("sequence.maximum_length_255");
                 }
             }
         } else if (name === "email") {
             if (value?.trim()) {
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
-                    error = "Invalid email format";
+                    error = t("qmi.mail_dialog.invalid_email_format");
                 }
             }
         } else if (name === "phone") {
@@ -396,11 +396,11 @@ export default function AddTrigger({
                         if (Array.isArray(rules)) {
                             if (!rules.includes(numberPartLen)) {
                                 //error = `Phone must be ${rules.join(" or ")} digits`;
-                                error = `Please enter a valid phone no`;
+                                error = t("whatsapp.please_enter_valid_phone");
                             }
                         } else if (numberPartLen !== rules) {
                             //error = `Phone must be ${rules} digits`;
-                            error = `Please enter a valid phone no`;
+                            error = t("whatsapp.please_enter_valid_phone");
                         }
                     }
                 }
@@ -423,7 +423,7 @@ export default function AddTrigger({
             const isExactMatch = contacts.some((c: any) => c.email?.toLowerCase() === val.toLowerCase());
 
             if (isExactMatch) {
-                setManualErrors(prev => ({ ...prev, email: "The email has already been taken" }));
+                setManualErrors(prev => ({ ...prev, email: t("sequence.the_email_has_already_been_taken") }));
             }
         } catch (error: any) {
             console.error('Email check failed', error);
@@ -446,8 +446,8 @@ export default function AddTrigger({
         if (!emailVal && !phoneActuallyFilled) {
             setManualErrors(prev => ({
                 ...prev,
-                email: "Either Email or Phone is required",
-                phone: "Either Email or Phone is required"
+                email: t("sequence.either_email_or_phone_is_required"),
+                phone: t("sequence.either_email_or_phone_is_required")
             }));
             return false;
         }
@@ -471,7 +471,7 @@ export default function AddTrigger({
                 formData.append("phone_no", phoneActuallyFilled ? manualContact.phone.trim() : "");
 
                 const newContact = await createContact(formData);
-                toast.success("Contact created successfully", { duration: 3000 });
+                toast.success(t("common.contact_created_success"), { duration: 3000 });
 
                 // Add to selected list
                 setSelectedContacts(prev => [newContact, ...prev]);
@@ -481,7 +481,7 @@ export default function AddTrigger({
                 setManualContact({ firstName: "", lastName: "", email: "", phone: "" });
                 setManualErrors({ firstName: "", lastName: "", email: "", phone: "" });
             } catch (err: any) {
-                const msg = err.response?.data?.message || "Failed to create contact";
+                const msg = err.response?.data?.message || t("sequence.failed_to_create_contact");
                 toast.error(msg, { duration: 3000 });
             } finally {
                 setIsAddingManual(false);
@@ -497,10 +497,10 @@ export default function AddTrigger({
             await deleteContacts({ ids: [contactToRemove.id] });
             setManuallyAddedContacts(prev => prev.filter((_, i) => i !== index));
             setSelectedContacts(prev => prev.filter(c => c.id !== contactToRemove.id));
-            toast.success("Contact deleted successfully", { duration: 3000 });
+            toast.success(t("sequence.contact_deleted_successfully"), { duration: 3000 });
         } catch (error: any) {
             console.error('Failed to delete contact', error);
-            toast.error("Failed to delete contact from CRM", { duration: 3000 });
+            toast.error(t("sequence.failed_to_delete_contact_from_crm"), { duration: 3000 });
         }
     };
 
@@ -514,7 +514,7 @@ export default function AddTrigger({
             console.error('Contact ID missing for deletion', contactToRemove);
             // Still remove from local list so the UI stays clean
             setCsvImportedContacts(prev => prev.filter((_, i) => i !== index));
-            toast.success("Contact removed from list", { duration: 2000 });
+            toast.success(t("sequence.contact_removed_from_list"), { duration: 2000 });
             return;
         }
 
@@ -526,10 +526,10 @@ export default function AddTrigger({
             // Keep csvImportedIds in sync — this is what gets sent to bulk-store API
             setCsvImportedIds(prev => prev.filter(id => id !== removedId));
 
-            toast.success("Contact deleted successfully", { duration: 3000 });
+            toast.success(t("sequence.contact_deleted_successfully"), { duration: 3000 });
         } catch (error: any) {
             console.error('Failed to delete contact', error);
-            toast.error("Failed to delete contact from CRM", { duration: 3000 });
+            toast.error(t("sequence.failed_to_delete_contact_from_crm"), { duration: 3000 });
         }
     };
 
@@ -542,10 +542,10 @@ export default function AddTrigger({
             await deleteContacts({ ids: idsToDelete });
             setCsvImportedContacts([]);
             setCsvImportedIds([]);
-            toast.success("All imported contacts deleted successfully", { duration: 3000 });
+            toast.success(t("sequence.all_imported_contacts_deleted_successfully"), { duration: 3000 });
         } catch (error: any) {
             console.error('Failed to delete contacts', error);
-            toast.error("Failed to delete contacts from CRM", { duration: 3000 });
+            toast.error(t("sequence.failed_to_delete_contacts_from_crm"), { duration: 3000 });
         } finally {
             setLoadingAudienceData(false);
         }
@@ -598,17 +598,17 @@ export default function AddTrigger({
         let hasError = false;
 
         if (audienceSource === "crm_contacts" && selectedContacts.length === 0) {
-            newErrors.contacts = "Please select at least one contact";
+            newErrors.contacts = t("calendar.errors.contact_required");
             hasError = true;
         }
 
         if (audienceSource === "pipelines") {
             if (!selectedPipeline) {
-                newErrors.pipeline = "Please select pipeline";
+                newErrors.pipeline = t("sequence.please_select_pipeline");
                 hasError = true;
             }
             if (!selectedStage) {
-                newErrors.stage = "Please select stage";
+                newErrors.stage = t("sequence.please_select_stage");
                 hasError = true;
             }
         }
@@ -618,11 +618,11 @@ export default function AddTrigger({
 
             if (!hasExistingContacts && !selectedFile && !mappingResponse) {
                 // No file chosen and no existing contacts
-                newErrors.file = "Please upload csv file";
+                newErrors.file = t("sequence.please_upload_csv_file");
                 hasError = true;
             } else if (!hasExistingContacts && selectedFile && !mappingResponse) {
                 // File chosen but mapping not completed yet and no existing contacts
-                newErrors.file = "Please complete the contact mapping step first";
+                newErrors.file = t("sequence.please_complete_the_contact_mapping_step_first");
                 hasError = true;
             }
             // If they have existing contacts, we allow submit even if they started picking a new file but didn't map it,
@@ -673,13 +673,13 @@ export default function AddTrigger({
                 if (response.data && response.data.code === 200) {
                     finalContacts = response.data.data;
                     if (!finalContacts || finalContacts.length === 0) {
-                        toast.error("Which you selected pipeline and stage related contact is empty", { duration: 3000 });
+                        toast.error(t("sequence.which_you_selected_pipeline_and_stage_related_contact_is_empty"), { duration: 3000 });
                         setShowConfirmDialog(false);
                         return;
                     }
                 } else {
                     finalContacts = [];
-                    toast.error("Which you selected pipeline and stage related contact is empty", { duration: 3000 });
+                    toast.error(t("sequence.which_you_selected_pipeline_and_stage_related_contact_is_empty"), { duration: 3000 });
                     setShowConfirmDialog(false);
                     return;
                 }
@@ -705,7 +705,7 @@ export default function AddTrigger({
                 }
 
                 if (!finalContacts || finalContacts.length === 0) {
-                    setAudienceErrors(prev => ({ ...prev, file: "Please upload and process a CSV file first" }));
+                    setAudienceErrors(prev => ({ ...prev, file: t("sequence.please_upload_and_process_a_csv_file_first") }));
                     setShowConfirmDialog(false);
                     return;
                 }
@@ -757,15 +757,15 @@ export default function AddTrigger({
             });
 
             // Success toast based on target source
-            let successMsg = "Campaign created successfully";
+            let successMsg = t("sequence.campaign_created_successfully");
             if (audienceSource === "crm_contacts") {
-                successMsg = "Campaign created from CRM Contacts";
+                successMsg = t("sequence.campaign_created_from_crm_contacts");
             } else if (audienceSource === "pipelines") {
-                successMsg = "Campaign created from Pipeline and Opportunities";
+                successMsg = t("sequence.campaign_created_from_pipeline_opportunities");
             } else if (audienceSource === "manual") {
-                successMsg = "Campaign created from manual inputs entry";
+                successMsg = t("sequence.campaign_created_from_manual_entry");
             } else if (audienceSource === "csv") {
-                successMsg = "Campaign created from CSV Upload";
+                successMsg = t("sequence.campaign_created_from_csv_upload");
             }
             toast.success(successMsg, { duration: 3000 });
 
@@ -779,7 +779,7 @@ export default function AddTrigger({
             resetAudienceStates(); // Ensure all states are cleaned up
         } catch (error: any) {
             console.error("Submit failed", error);
-            toast.error("Failed to complete action", { duration: 3000 });
+            toast.error(t("sequence.failed_to_complete_action"), { duration: 3000 });
         } finally {
             setLoadingAudienceData(false);
         }
@@ -1075,10 +1075,10 @@ export default function AddTrigger({
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="space-y-1">
                                         <Dialog.Title className="text-sm sm:text-xl font-bold text-[#111827]">
-                                            Create New Campaign
+                                            {t('sequence.create_a_new_campaign')}
                                         </Dialog.Title>
                                         <Dialog.Description className="text-[#6B7280] text-xs sm:text-sm">
-                                            Follow the steps to configure your marketing outreach.
+                                            {t('sequence.follow_the_steps')}
                                         </Dialog.Description>
                                     </div>
 
@@ -1099,7 +1099,7 @@ export default function AddTrigger({
                                 </div>
 
                                 <div className="space-y-4 overflow-y-auto max-h-[calc(100vh-200px)]">
-                                    <h3 className="text-base font-semibold text-[#111827]">Target Audience Source</h3>
+                                    <h3 className="text-base font-semibold text-[#111827]">{t('sequence.target_audience_source')}</h3>
 
                                     <RadioGroup
                                         value={audienceSource}
@@ -1116,8 +1116,8 @@ export default function AddTrigger({
                                         )} onClick={() => setAudienceSource("crm_contacts")}>
                                             <div className="flex items-start justify-between">
                                                 <div className="space-y-1">
-                                                    <p className="font-semibold text-[14px] text-[#111827]">Select CRM Contacts</p>
-                                                    <p className="text-[12px] text-[#6B7280]">Pick specific contacts from your CRM</p>
+                                                    <p className="font-semibold text-[14px] text-[#111827]">{t('sequence.select_crm_contacts')}</p>
+                                                    <p className="text-[12px] text-[#6B7280]">{t('sequence.pick_specific_contacts')}</p>
                                                 </div>
                                                 <RadioGroupItem value="crm_contacts" id="crm_contacts" className="mt-1" />
                                             </div>
@@ -1125,12 +1125,12 @@ export default function AddTrigger({
                                             {audienceSource === "crm_contacts" && (
                                                 <div className="mt-2 pt-2 border-t border-gray-100">
                                                     <Label className="text-xs font-medium text-[#6B7280] mb-2 block">
-                                                        Select Contacts
+                                                        {t('sequence.select_contacts_label')}
                                                     </Label>
                                                     {loadingAudienceData ? (
                                                         <div className="text-xs text-gray-400 mt-2 flex items-center gap-2">
                                                             <Loader2 className="h-4 w-4 animate-spin" />
-                                                            Loading contacts...
+                                                            {t('common.loading')}
                                                         </div>
                                                     ) : (
                                                         <>
@@ -1144,7 +1144,7 @@ export default function AddTrigger({
                                                                 }}
                                                                 className={cn("z-[51] w-full", audienceErrors.contacts && "border-red-500")}
                                                                 hideLabel
-                                                                placeholder="Search and Select Contacts"
+                                                                placeholder={t('sequence.placeholder_search_and_select_contacts')}
                                                             />
                                                             {audienceErrors.contacts && (
                                                                 <p className="text-red-500 text-xs flex items-center gap-1 mt-1">
@@ -1165,8 +1165,8 @@ export default function AddTrigger({
                                         )} onClick={() => setAudienceSource("pipelines")}>
                                             <div className="flex items-start justify-between">
                                                 <div className="space-y-1">
-                                                    <p className="font-semibold text-[14px] text-[#111827]">Pipeline Opportunities</p>
-                                                    <p className="text-[12px] text-[#6B7280]">Target contacts from a pipeline/stage</p>
+                                                    <p className="font-semibold text-[14px] text-[#111827]">{t('sequence.pipeline_opportunities')}</p>
+                                                    <p className="text-[12px] text-[#6B7280]">{t('sequence.target_contacts_from_a_pipeline_stage')}</p>
                                                 </div>
                                                 <RadioGroupItem value="pipelines" id="pipelines" className="mt-1" />
                                             </div>
@@ -1174,25 +1174,25 @@ export default function AddTrigger({
                                             {audienceSource === "pipelines" && (
                                                 <div className="mt-2 pt-2 border-t border-gray-100 grid grid-cols-2 gap-4">
                                                     <div className="space-y-2">
-                                                        <Label className="text-xs font-medium text-[#6B7280]">Select Pipeline</Label>
+                                                        <Label className="text-xs font-medium text-[#6B7280]">{t('opportunity.add_opportunity.placeholder_pipeline')}</Label>
                                                         <Select value={selectedPipeline} onValueChange={(val) => {
                                                             setSelectedPipeline(val);
                                                             setAudienceErrors(prev => ({ ...prev, pipeline: "" }));
                                                         }}>
                                                             <SelectTrigger className={cn("w-full bg-white", audienceErrors.pipeline && "border-red-500")}>
-                                                                <SelectValue placeholder="Select Pipeline" />
+                                                                <SelectValue placeholder={t('opportunity.add_opportunity.placeholder_pipeline')} />
                                                             </SelectTrigger>
                                                             <SelectContent className="z-[51]">
                                                                 {loadingAudienceData ? (
-                                                                    <SelectItem value="loading" disabled>Loading...</SelectItem>
+                                                                    <SelectItem value="loading" disabled>{t('common.loading')}</SelectItem>
                                                                 ) : (
-                                                                pipelines.map(p => (
-                                                                    <SelectItem key={p.id} value={String(p.id)} title={p.name}>
-                                                                        <span className="block truncate max-w-[200px] sm:max-w-[220px]">
-                                                                            {p.name}
-                                                                        </span>
-                                                                    </SelectItem>
-                                                                ))
+                                                                    pipelines.map(p => (
+                                                                        <SelectItem key={p.id} value={String(p.id)} title={p.name}>
+                                                                            <span className="block truncate max-w-[200px] sm:max-w-[220px]">
+                                                                                {p.name}
+                                                                            </span>
+                                                                        </SelectItem>
+                                                                    ))
                                                                 )}
                                                             </SelectContent>
                                                         </Select>
@@ -1204,13 +1204,13 @@ export default function AddTrigger({
                                                         )}
                                                     </div>
                                                     <div className="space-y-2">
-                                                        <Label className="text-xs font-medium text-[#6B7280]">Select Stage</Label>
+                                                        <Label className="text-xs font-medium text-[#6B7280]">{t('opportunity.add_opportunity.placeholder_stage')}</Label>
                                                         <Select value={selectedStage} onValueChange={(val) => {
                                                             setSelectedStage(val);
                                                             setAudienceErrors(prev => ({ ...prev, stage: "" }));
                                                         }} disabled={!selectedPipeline}>
                                                             <SelectTrigger className={cn("w-full bg-white", audienceErrors.stage && "border-red-500")}>
-                                                                <SelectValue placeholder="Select Stage" />
+                                                                <SelectValue placeholder={t('opportunity.add_opportunity.placeholder_stage')} />
                                                             </SelectTrigger>
                                                             <SelectContent className="z-[51]">
                                                                 {stages.map(s => (
@@ -1241,14 +1241,14 @@ export default function AddTrigger({
                                             <div className="flex items-start justify-between">
                                                 <div className="space-y-1">
                                                     <div className="flex items-center gap-2">
-                                                        <p className="font-semibold text-[14px] text-[#111827]">CSV Upload</p>
+                                                        <p className="font-semibold text-[14px] text-[#111827]">{t('sequence.csv_upload')}</p>
                                                         {csvImportedContacts.length > 0 && (
                                                             <span className="text-[10px] bg-[#5B5BD6]/10 text-[#5B5BD6] px-2 py-0.5 rounded-full font-bold">
-                                                                {csvImportedContacts.length} Imported
+                                                                {csvImportedContacts.length} {t('sequence.imported')}
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <p className="text-[12px] text-[#6B7280]">Import a list from a .CSV file</p>
+                                                    <p className="text-[12px] text-[#6B7280]">{t('sequence.import_a_list_from_a_csv_file')}</p>
                                                 </div>
                                                 <RadioGroupItem value="csv" id="csv" className="mt-1" />
                                             </div>
@@ -1259,10 +1259,10 @@ export default function AddTrigger({
                                                     {(loadingAudienceData || csvImportedContacts.length > 0) && (
                                                         <div className="mt-2 p-4 rounded-xl border border-[#D1E0FF] bg-white shadow-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
                                                             <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
-                                                                <p className="text-[14px] font-bold text-[#111827]">Successfully Imported Contacts</p>
+                                                                <p className="text-[14px] font-bold text-[#111827]">{t('sequence.successfully_imported_contacts')}</p>
                                                                 <div className="flex items-center gap-3">
                                                                     <span className="text-[11px] font-bold bg-[#5B5BD6]/10 text-[#5B5BD6] px-2 py-0.5 rounded-full">
-                                                                        {csvImportedIds.length || csvImportedContacts.length} Total
+                                                                        {csvImportedIds.length || csvImportedContacts.length} {t('common.total')}
                                                                     </span>
                                                                     {(csvImportedIds.length > 0 || csvImportedContacts.length > 0) && (
                                                                         <button
@@ -1272,7 +1272,7 @@ export default function AddTrigger({
                                                                             }}
                                                                             className="text-[11px] text-red-500 hover:text-red-600 hover:underline font-semibold"
                                                                         >
-                                                                            Clear All
+                                                                            {t('report.clear_all')}
                                                                         </button>
                                                                     )}
                                                                 </div>
@@ -1281,7 +1281,7 @@ export default function AddTrigger({
                                                             {loadingAudienceData && csvImportedContacts.length === 0 ? (
                                                                 <div className="p-8 text-center bg-gray-50 rounded-lg">
                                                                     <Loader2 className="h-6 w-6 animate-spin mx-auto text-[#5B5BD6] mb-2" />
-                                                                    <p className="text-xs text-gray-500 font-medium">Fetching imported contact details...</p>
+                                                                    <p className="text-xs text-gray-500 font-medium">{t('sequence.fetching_imported_contact_details')}</p>
                                                                 </div>
                                                             ) : (
                                                                 <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
@@ -1315,7 +1315,7 @@ export default function AddTrigger({
                                                     )}
 
                                                     <div className="flex items-center justify-between">
-                                                        <p className="text-[12px] text-[#4B5563]">Upload a .CSV file — rows will be converted to contacts</p>
+                                                        <p className="text-[12px] text-[#4B5563]">{t('sequence.upload_csv_file')}</p>
                                                         <button
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
@@ -1323,7 +1323,7 @@ export default function AddTrigger({
                                                             }}
                                                             className="text-[12px] text-[#5B5BD6] font-medium hover:underline"
                                                         >
-                                                            Sample CSV Download
+                                                            {t('sequence.sample_csv_download')}
                                                         </button>
                                                     </div>
 
@@ -1333,7 +1333,7 @@ export default function AddTrigger({
                                                             className="bg-[#EDF2FE] text-[#5B5BD6] px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer hover:bg-[#E0E7FF] transition-colors"
                                                             onClick={(e) => e.stopPropagation()}
                                                         >
-                                                            Choose file
+                                                            {t('sequence.choose_file')}
                                                         </Label>
                                                         <input
                                                             id="csv-upload"
@@ -1365,16 +1365,16 @@ export default function AddTrigger({
                                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                                                                     </svg>
                                                                 </span>
-                                                                File uploaded — header mapping ready on next step
+                                                                {t('sequence.file_uploaded_header_mapping_ready_on_next_step')}
                                                             </p>
                                                             <Button
                                                                 variant="default"
                                                                 onClick={handleContactMappingClick}
                                                                 disabled={isUploading}
                                                                 className="text-[12px] font-medium disabled:opacity-50"
-                                                                title="Map CSV columns to database fields"
+                                                                title={t('sequence.map_csv_columns_to_database_fields')}
                                                             >
-                                                                {isUploading ? "Uploading..." : mappingResponse ? "Edit Mapping" : "Contact Mapping"}
+                                                                {isUploading ? "Uploading..." : mappingResponse ? t('sequence.edit_mapping') : t('sequence.contact_mapping')}
                                                             </Button>
                                                         </div>
                                                     )}
@@ -1388,14 +1388,14 @@ export default function AddTrigger({
 
                                                     {/* Notes Section - Only appears for CSV Upload */}
                                                     <div className="mt-4 p-4 rounded-xl border border-[#D1E0FF] bg-[#F0F7FF]" onClick={(e) => e.stopPropagation()}>
-                                                        <p className="text-[14px] font-semibold text-[#1E3A8A] mb-3">Before uploading:</p>
+                                                        <p className="text-[14px] font-semibold text-[#1E3A8A] mb-3">{t('sequence.before_uploading')}</p>
                                                         <ul className="space-y-2">
                                                             {[
-                                                                "Maximum file size is 24 MB",
-                                                                "Ensure your CSV file has headers in the first row",
-                                                                "Remove any special characters from column names",
-                                                                "Include country code before phone numbers (e.g., +1, +91)",
-                                                                "Make sure email addresses and phone numbers are properly formatted"
+                                                                t('sequence.maximum_file_size_is_24_mb'),
+                                                                t('upload.file_upload.info.points.headers'),
+                                                                t('upload.file_upload.info.points.no_special_chars'),
+                                                                t('upload.file_upload.info.points.country_code'),
+                                                                t('upload.file_upload.info.points.proper_email_phone')
                                                             ].map((note, index) => (
                                                                 <li key={index} className="flex items-start gap-2 text-[12px] text-[#1E40AF]">
                                                                     <span className="mt-1.5 w-1 h-1 rounded-full bg-[#1E40AF] shrink-0" />
@@ -1415,14 +1415,14 @@ export default function AddTrigger({
                                             <div className="flex items-start justify-between">
                                                 <div className="space-y-1">
                                                     <div className="flex items-center gap-2">
-                                                        <p className="font-semibold text-[14px] text-[#111827]">Manual Entry</p>
+                                                        <p className="font-semibold text-[14px] text-[#111827]">{t('sequence.manual_entry')}</p>
                                                         {manuallyAddedContacts.length > 0 && (
                                                             <span className="text-[10px] bg-[#5B5BD6]/10 text-[#5B5BD6] px-2 py-0.5 rounded-full font-bold">
-                                                                {manuallyAddedContacts.length} Created
+                                                                {manuallyAddedContacts.length} {t('bulk_actions.table.columns.created_at')}
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <p className="text-[12px] text-[#6B7280]">Type contact details directly</p>
+                                                    <p className="text-[12px] text-[#6B7280]">{t('sequence.type_contact_details_directly')}</p>
                                                 </div>
                                                 <RadioGroupItem value="manual" id="manual" className="mt-1" />
                                             </div>
@@ -1432,7 +1432,7 @@ export default function AddTrigger({
                                                     {/* Manually Added List */}
                                                     {manuallyAddedContacts.length > 0 && (
                                                         <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
-                                                            <p className="text-[12px] font-semibold text-[#374151] mb-1">Manually Added Contacts ({manuallyAddedContacts.length})</p>
+                                                            <p className="text-[12px] font-semibold text-[#374151] mb-1">{t('sequence.manually_added_contacts')} ({manuallyAddedContacts.length})</p>
                                                             {manuallyAddedContacts.map((contact, idx) => (
                                                                 <div key={idx} className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-gray-200 shadow-sm hover:border-[#5B5BD6]/30 transition-all">
                                                                     <div className="flex flex-col gap-0.5">
@@ -1462,10 +1462,10 @@ export default function AddTrigger({
 
                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 w-full">
                                                         <div className="space-y-1.5">
-                                                            <Label className="text-[12px] font-medium text-[#4B5563]">First Name <span className="text-red-500">*</span></Label>
+                                                            <Label className="text-[12px] font-medium text-[#4B5563]">{t('common.first_name')} <span className="text-red-500">*</span></Label>
                                                             <Input
                                                                 className={cn("h-9 bg-white text-xs focus-visible:ring-[#5B5BD6]/20", manualErrors.firstName && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}
-                                                                placeholder="Enter First Name"
+                                                                placeholder={t("contact.placeholder_first_name")}
                                                                 value={manualContact.firstName}
                                                                 onChange={(e) => setManualContact(prev => ({ ...prev, firstName: e.target.value }))}
                                                                 onBlur={() => validateManualField("firstName", manualContact.firstName)}
@@ -1475,10 +1475,10 @@ export default function AddTrigger({
                                                         </div>
 
                                                         <div className="space-y-1.5">
-                                                            <Label className="text-[12px] font-medium text-[#4B5563]">Last Name</Label>
+                                                            <Label className="text-[12px] font-medium text-[#4B5563]">{t('common.last_name')}</Label>
                                                             <Input
                                                                 className={cn("h-9 bg-white text-xs focus-visible:ring-[#5B5BD6]/20", manualErrors.lastName && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}
-                                                                placeholder="Enter Last Name"
+                                                                placeholder={t("contact.placeholder_last_name")}
                                                                 value={manualContact.lastName}
                                                                 onChange={(e) => setManualContact(prev => ({ ...prev, lastName: e.target.value }))}
                                                                 onBlur={() => validateManualField("lastName", manualContact.lastName)}
@@ -1488,10 +1488,10 @@ export default function AddTrigger({
                                                         </div>
 
                                                         <div className="space-y-1.5">
-                                                            <Label className="text-[12px] font-medium text-[#4B5563]">Email</Label>
+                                                            <Label className="text-[12px] font-medium text-[#4B5563]">{t('common.email')}</Label>
                                                             <Input
                                                                 className={cn("h-9 bg-white text-xs focus-visible:ring-[#5B5BD6]/20", manualErrors.email && "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30")}
-                                                                placeholder="Enter Email"
+                                                                placeholder={t("contact.details.realtor_email_placeholder")}
                                                                 type="email"
                                                                 value={manualContact.email}
                                                                 onChange={(e) => {
@@ -1507,7 +1507,7 @@ export default function AddTrigger({
                                                         </div>
 
                                                         <div className="space-y-1.5">
-                                                            <Label className="text-[12px] font-medium text-[#4B5563]">Phone No</Label>
+                                                            <Label className="text-[12px] font-medium text-[#4B5563]">{t('contact.phone_no')}</Label>
                                                             <div onClick={(e) => e.stopPropagation()}>
                                                                 <PhoneInput
                                                                     country={'in'}
@@ -1541,7 +1541,7 @@ export default function AddTrigger({
                                                             disabled={isAddingManual}
                                                             className="h-9 bg-[#F0F7FF] text-[#5B5BD6] hover:bg-[#E0E7FF] border-none shadow-none text-xs font-semibold px-6"
                                                         >
-                                                            {isAddingManual ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add contacts"}
+                                                            {isAddingManual ? <Loader2 className="h-4 w-4 animate-spin" /> : t("sequence.add_contacts")}
                                                         </Button>
                                                     </div>
                                                 </div>
@@ -1565,7 +1565,7 @@ export default function AddTrigger({
                                         }}
                                         className="text-[#6B7280] font-medium hover:text-[#111827] transition-colors"
                                     >
-                                        Back
+                                        {t("whatsapp_business.back")}
                                     </Button>
                                     <Button
                                         onClick={handleFinalSave}
@@ -1573,7 +1573,7 @@ export default function AddTrigger({
                                         className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white px-4 py-2 h-[36px] rounded-md font-medium transition-all"
                                     >
                                         {loadingAudienceData && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                        {isSubmitted ? "Update" : "Submit"}
+                                        {isSubmitted ? t("common.update") : t("common.submit")}
                                     </Button>
                                 </div>
                             </>
@@ -1607,14 +1607,14 @@ export default function AddTrigger({
                                     onClick={() => setShowConfirmDialog(false)}
                                     className="px-4 py-2 border-gray-200 text-gray-600 hover:bg-gray-50 h-[36px]"
                                 >
-                                    Cancel
+                                    {t("common.cancel")}
                                 </Button>
                                 <Button
                                     onClick={handleActualSubmit}
                                     disabled={loadingAudienceData}
                                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white px-6 py-2 h-[36px]"
                                 >
-                                    {loadingAudienceData ? <Loader2 className="w-4 h-4 animate-spin" /> : "Confirm"}
+                                    {loadingAudienceData ? <Loader2 className="w-4 h-4 animate-spin" /> : t("common.confirm")}
                                 </Button>
                             </div>
                         </div>
@@ -1645,13 +1645,13 @@ export default function AddTrigger({
                                     onClick={() => setShowModuleChangeAlert(false)}
                                     className="px-4 py-2 border-gray-200 text-gray-600 hover:bg-gray-50 h-[36px]"
                                 >
-                                    Close
+                                    {t("common.close")}
                                 </Button>
                                 <Button
                                     onClick={handleConfirmModuleChange}
                                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white px-6 py-2 h-[36px]"
                                 >
-                                    Okay
+                                    {t("common.ok")}
                                 </Button>
                             </div>
                         </div>
@@ -1685,7 +1685,7 @@ export default function AddTrigger({
                                     onClick={() => setShowManualEntryCloseAlert(false)}
                                     className="px-4 py-2 border-gray-200 text-gray-500 hover:bg-gray-50 h-[36px]"
                                 >
-                                    Close
+                                    {t("common.close")}
                                 </Button>
                                 {/* No = delete contacts */}
                                 <Button
@@ -1711,7 +1711,7 @@ export default function AddTrigger({
                                     }}
                                     className="px-5 py-2 border-red-200 text-red-500 hover:bg-red-50 h-[36px]"
                                 >
-                                    No
+                                    {t("common.no")}
                                 </Button>
                                 {/* OK = keep contacts, just navigate */}
                                 <Button
@@ -1722,7 +1722,7 @@ export default function AddTrigger({
                                     }}
                                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white px-6 py-2 h-[36px]"
                                 >
-                                    OK
+                                    {t("common.ok")}
                                 </Button>
                             </div>
                         </div>

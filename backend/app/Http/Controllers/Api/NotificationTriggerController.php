@@ -7,21 +7,35 @@ use App\Http\Requests\NotificationTriggerRequest;
 use App\Models\Tenant\NotificationTrigger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Resources\NotificationTriggerResource;
 
 class NotificationTriggerController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $triggers = NotificationTrigger::with('employee')->latest()->get();
-        return response()->json($triggers);
+        $limit = min((int) $request->get('limit', config('crm.limit')), 100);
+        $lang = $request->get('lang', 'en');
+        $traslate = true;
+        if ($lang == 'en') {
+            $traslate = false;
+        }
+        $request->merge(['translation' => $traslate, 'lang' => $lang]);
+
+        $triggers = NotificationTrigger::query()
+            ->with(['employee:id,first_name,last_name'])
+            ->latest()
+            ->paginate($limit);
+
+        return apiResponse(
+            200,
+            'Notification Triggers retrieved successfully',
+            NotificationTriggerResource::collection($triggers)
+        );
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(NotificationTriggerRequest $request)
     {
         $data = $request->validated();
@@ -32,25 +46,24 @@ class NotificationTriggerController extends Controller
 
         $trigger = NotificationTrigger::create($data);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Notification Trigger created successfully.',
-            'data' => $trigger->load('employee')
-        ]);
+        return apiResponse(
+            200,
+            'Notification Trigger created successfully',
+            new NotificationTriggerResource($trigger->load('employee'))
+        );
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show($id)
     {
         $trigger = NotificationTrigger::with('employee')->findOrFail($id);
-        return response()->json($trigger);
+        
+        return apiResponse(
+            200,
+            'Notification Trigger retrieved successfully',
+            new NotificationTriggerResource($trigger)
+        );
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(NotificationTriggerRequest $request, $id)
     {
         $trigger = NotificationTrigger::findOrFail($id);
@@ -61,16 +74,13 @@ class NotificationTriggerController extends Controller
 
         $trigger->update($data);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Notification Trigger updated successfully.',
-            'data' => $trigger->load('employee')
-        ]);
+        return apiResponse(
+            200,
+            'Notification Trigger updated successfully',
+            new NotificationTriggerResource($trigger->load('employee'))
+        );
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy($id)
     {
         $trigger = NotificationTrigger::findOrFail($id);
@@ -81,9 +91,9 @@ class NotificationTriggerController extends Controller
         
         $trigger->delete();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Notification Trigger deleted successfully.'
-        ]);
+        return apiResponse(
+            200,
+            'Notification Trigger deleted successfully'
+        );
     }
 }

@@ -181,15 +181,15 @@ export function SearchableSelect({
           {showTooltip ? <Tooltip>
             <TooltipTrigger asChild>
               <span className="truncate">
-                {selectedOption ? selectedOption.label : placeholder}
+                {selectedOption ? String(selectedOption.label) : placeholder}
               </span>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{selectedOption ? selectedOption.label : placeholder}</p>
+              <p>{selectedOption ? String(selectedOption.label) : placeholder}</p>
             </TooltipContent>
           </Tooltip> :
-            <span className="truncate text-gray-500 font-normal">
-              {selectedOption ? selectedOption.label : placeholder}
+            <span className="truncate font-medium">
+              {selectedOption ? String(selectedOption.label) : placeholder}
             </span>
           }
           <ChevronDown className='ml-2 h-4 w-4 shrink-0 opacity-100 text-black' />
@@ -277,7 +277,7 @@ export function SearchableSelect({
                               //value === option.value ? 'opacity-100' : 'opacity-0'
                             )}
                           />
-                          {option.label}
+                          {String(option.label)}
                         </CommandItem>
                       ))}
                     </CommandGroup>

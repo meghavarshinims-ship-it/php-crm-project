@@ -126,7 +126,7 @@ export function FilterBlock() {
             />
           </div>
 
-          <div>
+          <div className='hidden'>
             <label className="text-sm font-medium">{t("contact.logs")}</label>
             <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"

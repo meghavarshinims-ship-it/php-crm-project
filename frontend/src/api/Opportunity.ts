@@ -44,6 +44,18 @@ export const updateOpportunity = async (id: number | string, payload: any) => {
   return data;
 };
 
+export const uploadOpportunityDocuments = async (id: number | string, formData: FormData) => {
+  const { data } = await axios.post(`/opportunity-documents/${id}`, formData);
+  return data;
+};
+
+export const deleteOpportunityDocument = async (id: number | string, body: any) => {
+  const { data } = await axios.delete(`/opportunity-documents/${id}`, {
+    data: body,
+  });
+  return data;
+};
+
 export const deleteOpportunity = async (id: number | string) => {
   const { data } = await axios.delete(`/opportunities/${id}`);
   return data;
@@ -379,4 +391,9 @@ export const checkPipelineNameExists = async (name: string) => {
     console.error('Error checking pipeline name:', error);
     return false;
   }
+};
+
+export const getPipelineStageTimeline = async (pipelineId: number | string) => {
+  const { data } = await axios.get(`/pipeline/${pipelineId}/stage-timeline`);
+  return data;
 };

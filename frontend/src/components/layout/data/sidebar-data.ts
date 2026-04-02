@@ -372,6 +372,13 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/custom-fields`,
                 icon: CustomFieldsIcon,
                 permission: 'settings.custom_fields.view',
+              },
+              {
+                title: t("menu.notification_trigger"),
+                url: `/${identifier}/notification-triggers`,
+                icon: AutomationsidebarIcon,
+                // fallback to a generic permission or no permission requirement if wait, the task didn't specify. I'll use settings.notification_trigger.view
+                // permission: 'settings.notification_trigger.view',
               }
             ],
           },

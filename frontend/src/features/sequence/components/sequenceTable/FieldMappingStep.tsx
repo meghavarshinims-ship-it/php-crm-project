@@ -1,4 +1,4 @@
-// c:\xampp\htdocs\crm\frontend\src\features\sequence\components\sequenceTable\FieldMappingStep.tsx
+// FieldMappingStep.tsx
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle, Loader2 } from 'lucide-react';

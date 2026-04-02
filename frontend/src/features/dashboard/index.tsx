@@ -14,6 +14,7 @@ import { RecentActivity } from './components/recent-activity'
 import { OpenTasks } from './components/open-tasks'
 import { LeadSourceReportView } from './components/lead-source-report'
 import { MetricCardWithFilter } from './components/MetricCardWithFilter'
+// import { PipelineTimelineCard } from './components/pipeline-timeline-card'
 import { ColumnDef } from '@tanstack/react-table'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -1437,6 +1438,8 @@ export default function Dashboard() {
               />
             </Card>
           </div>
+
+          {/* <PipelineTimelineCard /> */}
         </Main>
       </div>
     </>
