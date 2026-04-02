@@ -731,6 +731,10 @@ Route::prefix('v1')->group(function () {
         // Notification Triggers CRUD
         Route::apiResource('notification-triggers', NotificationTriggerController::class);
 
+        // Report Schedules CRUD
+        Route::apiResource('report-schedules', \App\Http\Controllers\Api\ReportScheduleController::class);
+        Route::patch('report-schedules/{report_schedule}/toggle-status', [\App\Http\Controllers\Api\ReportScheduleController::class, 'toggleStatus']);
+
         // Audit Logs
         //----------------------------------
         Route::get("activities/{contact}", [AuditsController::class, "getContactAuditLogs"]);
