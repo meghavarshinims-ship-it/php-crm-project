@@ -3,7 +3,7 @@ import { CirclePlus, Search } from "lucide-react"
 import { useCallback, useEffect, useRef, useState, useMemo } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { getPipelines, getByIdPipelines } from "@/api/Opportunity"
+import { getByIdPipelines, getPipelineByPage } from "@/api/Opportunity"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { usePermissionStore } from "@/stores/permissionStore"
 import SwitchView from "./SwitchView"
@@ -52,6 +52,10 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
     const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
     const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
     const [selectedPipelineDetails, setSelectedPipelineDetails] = useState<{ id: string; name: string } | null>(null);
+    const [pipelinePage, setPipelinePage] = useState(1);
+    const [hasNextPipelinePage, setHasNextPipelinePage] = useState(false);
+    const [isFetchingMorePipelines, setIsFetchingMorePipelines] = useState(false);
+    const [currentPipelineQuery, setCurrentPipelineQuery] = useState("");
 
     // Fetch details for the selected pipeline if not found in current lists
     useEffect(() => {
@@ -93,15 +97,36 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
 
     const handlePipelineSearch = useCallback(async (query: string) => {
         setIsSearchingPipelines(true);
+        setCurrentPipelineQuery(query);
+        setPipelinePage(1);
         try {
-            const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
-            setPipelineSearchResults(res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+            const res = await getPipelineByPage(1, { name: query, limit: 10 }, i18n.language);
+            setPipelineSearchResults(res.data.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+            setHasNextPipelinePage(res.links.next !== null);
         } catch (error) {
             console.error("Failed to search pipelines", error);
         } finally {
             setIsSearchingPipelines(false);
         }
     }, [i18n.language]);
+
+    const handleLoadMorePipelines = useCallback(async () => {
+        if (isFetchingMorePipelines || !hasNextPipelinePage) return;
+
+        setIsFetchingMorePipelines(true);
+        const nextPage = pipelinePage + 1;
+        try {
+            const res = await getPipelineByPage(nextPage, { name: currentPipelineQuery, limit: 10 }, i18n.language);
+            const newResults = res.data.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() }));
+            setPipelineSearchResults(prev => [...prev, ...newResults]);
+            setPipelinePage(nextPage);
+            setHasNextPipelinePage(res.links.next !== null);
+        } catch (error) {
+            console.error("Failed to load more pipelines", error);
+        } finally {
+            setIsFetchingMorePipelines(false);
+        }
+    }, [isFetchingMorePipelines, hasNextPipelinePage, pipelinePage, currentPipelineQuery, i18n.language]);
 
 
 
@@ -312,6 +337,9 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                             placeholder={t("opportunity.switch_tab.select_a_pipeline")}
                             searchPlaceholder={t("common.search_pipeline")}
                             className="w-full sm:w-[180px]"
+                            hasNextPage={hasNextPipelinePage}
+                            onScrollEnd={handleLoadMorePipelines}
+                            isFetchingNextPage={isFetchingMorePipelines}
                         />
                     )}
 
