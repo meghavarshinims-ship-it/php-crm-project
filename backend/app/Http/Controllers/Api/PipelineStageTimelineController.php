@@ -121,4 +121,61 @@ class PipelineStageTimelineController extends Controller
             'data' => $data
         ]);
     }
+
+    /**
+     * Get aggregated stage-level summary for a specific pipeline.
+     * Aligned with industry-standard CRMs like Zoho / HubSpot.
+     */
+    public function getSummary($pipeline_id)
+    {
+        $pipeline = Pipline::with(['stages' => function ($query) {
+            $query->orderBy('order', 'asc');
+        }])->findOrFail($pipeline_id);
+
+        // Fetch strictly the columns we need to prevent memory exhaustion
+        $histories = OpportunityStageHistory::where('pipline_id', $pipeline_id)
+            ->get(['opportunity_stage_id', 'opportunity_id', 'entered_at', 'exited_at']);
+
+        $now = now();
+        $stageSummary = [];
+
+        foreach ($pipeline->stages as $stage) {
+            $stageId = $stage->id;
+            
+            // Get all ledger entries precisely mapped to this specific Stage
+            $stageEntries = $histories->where('opportunity_stage_id', $stageId);
+            
+            $totalDays = 0;
+            $uniqueOpportunities = [];
+
+            foreach ($stageEntries as $entry) {
+                // Tracking unique opportunities utilizing an associative map array for memory speed
+                $uniqueOpportunities[$entry->opportunity_id] = true;
+                
+                $enteredAt = \Carbon\Carbon::parse($entry->entered_at);
+                $exitedAt = $entry->exited_at ? \Carbon\Carbon::parse($entry->exited_at) : clone $now;
+                
+                // Calculate precise difference in fractional days, max floored at 0
+                $seconds = $exitedAt->getTimestamp() - $enteredAt->getTimestamp();
+                $diffDays = max(0, $seconds / 86400); 
+                
+                $totalDays += $diffDays;
+            }
+
+            $totalOppCount = count($uniqueOpportunities);
+            $avgDays = $totalOppCount > 0 ? ($totalDays / $totalOppCount) : 0;
+
+            $stageSummary[] = [
+                'stage_name' => $stage->name,
+                'total_opportunities' => $totalOppCount,
+                'total_days' => round($totalDays, 2),
+                'average_days' => round($avgDays, 2)
+            ];
+        }
+
+        return response()->json([
+            'pipeline_id' => $pipeline->id,
+            'stage_summary' => $stageSummary
+        ]);
+    }
 }

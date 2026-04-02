@@ -1780,27 +1780,6 @@ function createCalendarAppointmentFromTask(Task $task, $timezone = null)
             $appointment->contacts()->sync($contactIdsToAttach);
         }
 
-        // Create Notification
-        try {
-            Notification::create([
-                'title'               => 'New Calendar Appointment Created from task '.$task->title,
-                'description'         => "A task was created for this  '{$task->title}'.",
-                'related_model'       => 'CalendarAppointment',
-                'related_model_id'    => $appointment->id,
-                'type'                => 'in_app',
-                'created_by_user_id'  => $task->created_by ?? null,
-                'assigned_to_user_id' => $employee->id,
-                'is_read'             => false,
-                'is_email_sent'       => false,
-                'is_active'           => true,
-            ]);
-        } catch (\Exception $notifException) {
-            return [
-                'success' => false,
-                'data'    => null,
-                'message' => "Failed to create notification: ".$notifException->getMessage()
-            ];
-        }
 
         // Send emails
         // try {

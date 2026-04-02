@@ -433,6 +433,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
         Route::get('pipeline/{pipeline_id}/stage-timeline', [\App\Http\Controllers\Api\PipelineStageTimelineController::class, 'getTimeline']);
+        Route::get('pipeline/{pipeline_id}/stage-summary', [\App\Http\Controllers\Api\PipelineStageTimelineController::class, 'getSummary']);
         Route::prefix('whatapp-sequences')->group(function () {
             Route::post('/{id}', [EmailSequenceController::class, 'whatapp']);
         });
@@ -729,6 +730,10 @@ Route::prefix('v1')->group(function () {
 
         // Notification Triggers CRUD
         Route::apiResource('notification-triggers', NotificationTriggerController::class);
+
+        // Report Schedules CRUD
+        Route::apiResource('report-schedules', \App\Http\Controllers\Api\ReportScheduleController::class);
+        Route::patch('report-schedules/{report_schedule}/toggle-status', [\App\Http\Controllers\Api\ReportScheduleController::class, 'toggleStatus']);
 
         // Audit Logs
         //----------------------------------

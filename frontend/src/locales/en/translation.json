@@ -357,6 +357,24 @@
     "continue": "Continue",
     "select_pipeline": "Select Pipeline"
   },
+  "notification_trigger": {
+    "title": "Notification Triggers",
+    "description": "Manage your automated notification and email triggers.",
+    "add_trigger": "Add Trigger",
+    "edit_trigger": "Edit Trigger",
+    "trigger_title_placeholder": "Enter Trigger Title",
+    "column_name": "Column Name",
+    "column_name_placeholder": "Enter Column Name",
+    "sent_type": "Sent Type",
+    "employee": "Employee",
+    "days": "Days",
+    "days_placeholder": "Enter Days",
+    "recursive": "Recursive",
+    "description_placeholder": "Enter Description",
+    "created_success": "Notification Trigger created successfully",
+    "updated_success": "Notification Trigger updated successfully",
+    "deleted_success": "Notification Trigger deleted successfully"
+  },
   "import_export": {
     "export": "Export",
     "import": "Import",
@@ -574,7 +592,8 @@
     "customFields": "Custom Fields",
     "archestimely": "Arches Timely",
     "spendio": "Spendio",
-    "service_request": "Service Requests"
+    "service_request": "Service Requests",
+    "notification_trigger": "Notification Trigger"
   },
   "contact": {
     "change_status": "Change Status",

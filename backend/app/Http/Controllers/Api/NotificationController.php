@@ -173,14 +173,18 @@ public function index(Request $request)
                 ? trim($assigned->first_name . ' ' . $assigned->last_name)
                 : 'User';
 
-          if ($item->created_by_user_id == $user->id) {
-    // ✅ creator view
-            $description = 'Task has been created for ' . $assignedName . '.';
-            } elseif ($item->assigned_to_user_id == $user->id) {
-                // ✅ assigned user view
-                $description = $creatorName . ' assigned a task to you: "' . $taskTitle . '"';
+            if ($item->related_model === 'Task') {
+                if ($item->created_by_user_id == $user->id) {
+                    // ✅ creator view
+                    $description = 'Task has been created for ' . $assignedName . '.';
+                } elseif ($item->assigned_to_user_id == $user->id) {
+                    // ✅ assigned user view
+                    $description = $creatorName . ' assigned a task to you: "' . $taskTitle . '"';
+                } else {
+                    $description = $taskTitle;
+                }
             } else {
-                $description = $taskTitle;
+                $description = $item->description;
             }
 
             if ($translate && $description) {
@@ -217,6 +221,54 @@ public function index(Request $request)
             $table = $model->getTable();
 
             $schema = Schema::connection('tenant');
+
+            // Special handling for Task, MessageLog, EmailLog: get related_data from the linked contact or assigned employee
+            if (in_array($item->related_model, ['Task', 'MessageLog', 'EmailLog'])) {
+                try {
+                    $relatedRecord = $modelClass::on('tenant')->find($item->related_model_id);
+                    if ($relatedRecord) {
+                        $contact = null;
+                        
+                        // Try contact_id first (Task, EmailLog)
+                        if (!empty($relatedRecord->contact_id)) {
+                            $contact = \App\Models\Tenant\Contact::on('tenant')->find($relatedRecord->contact_id);
+                        } 
+                        // Try loggable_id (MessageLog)
+                        elseif (!empty($relatedRecord->loggable_id)) {
+                            $relatedType = $relatedRecord->loggable_type ?? '';
+                            if (str_contains($relatedType, 'Contact')) {
+                                $contact = \App\Models\Tenant\Contact::on('tenant')->find($relatedRecord->loggable_id);
+                            }
+                        }
+
+                        if ($contact) {
+                            $relatedData = [
+                                'first_name' => $contact->first_name,
+                                'last_name'  => $contact->last_name,
+                                'profile'    => $contact->profile ?? null,
+                                'contact_id' => $contact->id,
+                            ];
+                        }
+                    }
+
+                } catch (\Throwable $notifE) {
+                    \Log::warning('Failed to fetch related data for notification', [
+                        'notification_id' => $item->id,
+                        'model'           => $item->related_model,
+                        'model_id'        => $item->related_model_id,
+                        'error'           => $notifE->getMessage(),
+                    ]);
+                }
+
+                return [
+                    'id'               => $item->id,
+                    'description'      => $description,
+                    'created_at'       => refactorDateTimezoneHuman($item->created_at),
+                    'related_model'    => $item->related_model,
+                    'related_model_id' => $item->related_model_id,
+                    'related_data'     => $relatedData,
+                ];
+            }
 
             if (!$schema->hasColumn($table, 'first_name') || !$schema->hasColumn($table, 'last_name')) {
                 return [
