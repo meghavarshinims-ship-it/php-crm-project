@@ -47,7 +47,7 @@ export const deleteNotificationTrigger = async (id: string | number) => {
 
 export const getMatrixFields = async () => {
     try {
-        const response = await axios.get('/it-matrix/get-fields');
+        const response = await axios.post('/it-matrix/get-fields');
         return response.data;
     } catch (error) {
         throw error;

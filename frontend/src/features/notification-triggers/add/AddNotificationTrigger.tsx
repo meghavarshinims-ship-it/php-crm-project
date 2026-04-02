@@ -58,11 +58,14 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
             try {
                 // Fetch matrix fields
                 const fieldsRes = await getMatrixFields();
-                if (fieldsRes && typeof fieldsRes === 'object') {
-                    const fieldsArr = Object.entries(fieldsRes).map(([value, label]) => ({
-                        label: label as string,
-                        value
-                    }));
+                const fields = fieldsRes.data || fieldsRes;
+                if (fields && typeof fields === 'object') {
+                    const fieldsArr = Object.entries(fields)
+                        .filter(([_, label]) => typeof label === 'string' || typeof label === 'number')
+                        .map(([value, label]) => ({
+                            label: String(label),
+                            value
+                        }));
                     setMatrixFields(fieldsArr);
                 }
             } catch (e) {
