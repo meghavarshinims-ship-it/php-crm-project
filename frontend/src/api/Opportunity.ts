@@ -392,3 +392,8 @@ export const checkPipelineNameExists = async (name: string) => {
     return false;
   }
 };
+
+export const getPipelineStageTimeline = async (pipelineId: number | string) => {
+  const { data } = await axios.get(`/pipeline/${pipelineId}/stage-timeline`);
+  return data;
+};
