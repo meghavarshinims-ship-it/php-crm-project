@@ -188,7 +188,7 @@ export function SearchableSelect({
               <p>{selectedOption ? selectedOption.label : placeholder}</p>
             </TooltipContent>
           </Tooltip> :
-            <span className="truncate text-gray-500 font-normal">
+            <span className="truncate font-medium">
               {selectedOption ? selectedOption.label : placeholder}
             </span>
           }

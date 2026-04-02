@@ -152,6 +152,25 @@ class TasksController extends Controller
                         // $taskResource = new TaskResource($task);
                     }
                 }
+
+                // Create Notification for the task
+                try {
+                    \App\Models\Tenant\Notification::create([
+                        'title'               => 'New Task Created: ' . $task->title,
+                        'description'         => "A task was created for this '{$task->title}'.",
+                        'related_model'       => 'Task',
+                        'related_model_id'    => $task->id,
+                        'type'                => 'in_app',
+                        'created_by_user_id'  => $task->created_by ?? null,
+                        'assigned_to_user_id' => $request->assigned_to,
+                        'is_read'             => false,
+                        'is_email_sent'       => false,
+                        'is_active'           => true,
+                    ]);
+                } catch (\Exception $e) {
+                    // Log but don't fail the request
+                }
+
                 return apiResponse(
                     200,
                     "Task and appointment created successfully",

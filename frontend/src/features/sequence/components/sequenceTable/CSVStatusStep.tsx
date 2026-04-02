@@ -37,7 +37,7 @@ export const CSVStatusStep: React.FC<CSVStatusStepProps> = ({
             const response = await api.contacts.getBulkActionStats(uploadId, { lang: i18n.language });
             const data = response.data.data as unknown as BulkActionStatsResponse;
             setStats(data);
-            
+
             if (data.totals.processing_status === 'completed' || data.totals.processing_status === 'failed') {
                 setIsPolling(false);
             }
@@ -130,13 +130,12 @@ export const CSVStatusStep: React.FC<CSVStatusStepProps> = ({
             header: () => <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.status')}</p>,
             cell: ({ row }) => (
                 <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${
-                        row.original.status === 'success'
-                            ? 'bg-green-100 text-green-800'
-                            : row.original.status === 'warning'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-red-100 text-red-800'
-                    }`}
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${row.original.status === 'success'
+                        ? 'bg-green-100 text-green-800'
+                        : row.original.status === 'warning'
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-red-100 text-red-800'
+                        }`}
                 >
                     {row.original.status}
                 </span>
@@ -193,13 +192,13 @@ export const CSVStatusStep: React.FC<CSVStatusStepProps> = ({
         <div className="space-y-4">
             <div className="flex justify-between items-center bg-gray-50 p-4 rounded-xl border border-gray-100">
                 <div>
-                    <h3 className="text-lg font-bold text-gray-900">Contact Import Status</h3>
-                    <p className="text-sm text-gray-500">Checking CSV data for any validation issues</p>
+                    <h3 className="text-lg font-bold text-gray-900">{t('sequence.contact_import_status')}</h3>
+                    <p className="text-sm text-gray-500">{t('sequence.checking_csv_data_for_any_validation_issues')}</p>
                 </div>
                 {isPolling && (
                     <div className="flex items-center gap-2 text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full text-xs font-semibold animate-pulse">
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        Processing...
+                        {t('billing.processing')}
                     </div>
                 )}
             </div>
@@ -207,10 +206,10 @@ export const CSVStatusStep: React.FC<CSVStatusStepProps> = ({
             {stats && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {[
-                        { label: 'Total Rows', value: stats.totals.total_rows, color: 'text-gray-900', bg: 'bg-gray-100' },
-                        { label: 'Success', value: stats.totals.success_count, color: 'text-green-600', bg: 'bg-green-50' },
-                        { label: 'Warnings', value: stats.totals.warning_count, color: 'text-yellow-600', bg: 'bg-yellow-50' },
-                        { label: 'Errors', value: stats.totals.error_count, color: 'text-red-600', bg: 'bg-red-50' }
+                        { label: t('bulk_actions.stats.cards.total_rows'), value: stats.totals.total_rows, color: 'text-gray-900', bg: 'bg-gray-100' },
+                        { label: t('bulk_actions.stats.cards.success'), value: stats.totals.success_count, color: 'text-green-600', bg: 'bg-green-50' },
+                        { label: t('bulk_actions.stats.cards.warning'), value: stats.totals.warning_count, color: 'text-yellow-600', bg: 'bg-yellow-50' },
+                        { label: t('bulk_actions.stats.cards.error'), value: stats.totals.error_count, color: 'text-red-600', bg: 'bg-red-50' }
                     ].map((card, i) => (
                         <div key={i} className={`p-3 rounded-xl border border-gray-100 ${card.bg}`}>
                             <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1">{card.label}</p>
@@ -225,11 +224,10 @@ export const CSVStatusStep: React.FC<CSVStatusStepProps> = ({
                     <button
                         key={tab}
                         onClick={() => setActiveTab(tab as any)}
-                        className={`pb-2 px-1 text-xs font-bold transition-all ${
-                            activeTab === tab 
-                                ? 'text-[#5B5BD6] border-b-2 border-[#5B5BD6]'
-                                : 'text-gray-400 hover:text-gray-600'
-                        }`}
+                        className={`pb-2 px-1 text-xs font-bold transition-all ${activeTab === tab
+                            ? 'text-[#5B5BD6] border-b-2 border-[#5B5BD6]'
+                            : 'text-gray-400 hover:text-gray-600'
+                            }`}
                     >
                         {tab.toUpperCase()} {stats ? `(${tab === 'all' ? stats.totals.total_rows : (stats.totals as any)[`${tab}_count`] || 0})` : ''}
                     </button>
@@ -263,11 +261,11 @@ export const CSVStatusStep: React.FC<CSVStatusStepProps> = ({
             <div className="flex justify-between pt-4 border-t">
                 {onBack && (
                     <Button variant="outline" onClick={onBack} disabled={isPolling} className="h-9 px-6 font-semibold">
-                        Back to Mapping
+                        {t("sequence.back_to_mapping")}
                     </Button>
                 )}
                 <div className="flex gap-3">
-                    <Button 
+                    <Button
                         className="bg-[#5B5BD6] hover:bg-[#4A4AB1] text-white h-9 px-8 font-bold shadow-md"
                         onClick={handleConfirmImport}
                         disabled={isPolling || stats?.totals?.success_count === 0}

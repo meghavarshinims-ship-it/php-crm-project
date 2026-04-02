@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/button";
 import { X, PencilLine, AlertCircle, Braces } from "lucide-react";
 import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from "@tanstack/react-router";
-
-
 import {
   Select,
   SelectContent,
@@ -27,17 +25,6 @@ import MultiSelect from "@/components/multi-select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command"
 import { getTemplateTags } from "@/api/sequenceApi";
-
-
-
-
-
-
-
-
-
-
-
 
 export interface SequenceFormData {
   system_type?: string | null;
@@ -74,51 +61,35 @@ export interface SequenceFormData {
   validated_contacts?: number[] | null;
 }
 
-
 export interface EmailTemplate {
-
-
   id?: number;
   name: string;
   subject: string;
   html_content: string;
   email_template_folder_id?: number | null;
-
-
   // Optional created/updated audit fields
   created_at?: string;
   updated_at?: string;
-
-
   // Folder reference (from API response)
   emailTemplateFolder?: {
     id: number;
     name: string;
   };
-
-
   // Updated by user info
   updated_by?: {
     id: number;
     first_name: string;
   };
-
-
   // Additional fields needed for POST payload
   text_content?: string;
   variables?: Record<string, any>;
   category?: string;
   is_active?: boolean;
-
-
   header_id?: number | null;
   use_default_header?: boolean;
   use_default_footer?: boolean;
   preview_text?: string
 }
-
-
-
 
 export interface FullSequenceData extends SequenceFormData {
   action_name: string;
@@ -145,9 +116,6 @@ interface WhatsAppTemplate {
   preview_text: string;
 }
 
-
-
-
 interface AddSequenceProps {
   open: boolean;
   onClose: (open: boolean) => void;
@@ -155,9 +123,7 @@ interface AddSequenceProps {
   editData?: Partial<SequenceFormData> | null;
   index?: number;
   selectedTrigger?: any
-
 }
-
 
 /**
  * Small Edit dialog for editing a template's HTML (demo).
@@ -165,7 +131,6 @@ interface AddSequenceProps {
  */
 const truncate = (text: string, max = 50) =>
   text.length > max ? text.slice(0, max) + "…" : text;
-
 
 function EditTemplateDialog({
   open,
@@ -183,11 +148,6 @@ function EditTemplateDialog({
   const [loading, setLoading] = useState(false);
   const [template, setTemplate] = useState<EmailTemplate | null>(null);
   const [html, setHtml] = useState("");
-
-
-
-
-
 
   useEffect(() => {
     let mounted = true;
@@ -220,14 +180,8 @@ function EditTemplateDialog({
     };
   }, [templateId]);
 
-
-
-
-
-
   const saveTemplate = async () => {
     if (!template) return;
-
 
     const payload: any = {
       id: undefined,
@@ -245,10 +199,8 @@ function EditTemplateDialog({
       // tag_id:template.tag_id ||[]
     };
 
-
     try {
       let updatedTemplate;
-
 
       // create or update
       if (!template.category || template.category !== "Email Sequences") {
@@ -259,16 +211,13 @@ function EditTemplateDialog({
         updatedTemplate = await updateExistingtemplate(payload, template.id);
       }
 
-
       // refresh parent list
       await fetchTemplates();
-
 
       // 🔥 CALL onSave so parent gets updated template
       if (onSave && updatedTemplate) {
         onSave(updatedTemplate);  // <--- THIS REMOVES THE WARNING
       }
-
 
       onClose();
     } catch (error) {
@@ -276,9 +225,6 @@ function EditTemplateDialog({
     }
   };
   const { t } = useTranslation();
-
-
-
 
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
@@ -291,7 +237,6 @@ function EditTemplateDialog({
               <X />
             </button>
           </div>
-
 
           <div>
             {loading ? (
@@ -310,8 +255,6 @@ function EditTemplateDialog({
                     error={false}
                   />
                 </div>
-
-
                 <div className="flex justify-end gap-2 mt-3">
                   <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
                   <Button onClick={saveTemplate}>{t("common.save")}</Button>
@@ -326,7 +269,6 @@ function EditTemplateDialog({
     </Dialog.Root>
   );
 }
-
 
 export default function AddSequence({
   open,
@@ -441,7 +383,7 @@ export default function AddSequence({
             const valueLower = (formData.step_type ?? "").toLowerCase().trim();
             const isEmailType = valueLower === "send email" || valueLower === "sendemail";
             const reqField = isEmailType ? "an email" : "a phone number";
-            setRejectedContactsError(`${rejectedCount} contacts rejected. Please add ${reqField} to proceed. `);
+            setRejectedContactsError(`${rejectedCount} ${t('contacts_rejected_please_add')} ${reqField} ${t('to_proceed')}. `);
           } else {
             setRejectedContactsError(null);
           }
@@ -458,11 +400,6 @@ export default function AddSequence({
       isMounted = false;
     };
   }, [formData.step_type, open, isEmailCampaign, isAutomationRuleUI, selectedTrigger]);
-
-
-
-
-
 
   // Fetch step types from API
   const fetchStepTypes = async () => {
@@ -539,7 +476,6 @@ export default function AddSequence({
       return;
     }
 
-
     getTempletById(selectedId)
       .then((d) => {
         setTemplateData(d);
@@ -549,7 +485,6 @@ export default function AddSequence({
         setTemplateData(null);
       });
   }, [mode, selectedId, templateData]);
-
 
   const getApprovedWhatsappTemplates = async () => {
     try {
@@ -568,19 +503,6 @@ export default function AddSequence({
     }
   };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
   // const handleEmailChange = (e: any) => {
   //   let value = e.target.value;
   //   if (forbiddenChars.test(value)) {
@@ -594,14 +516,8 @@ export default function AddSequence({
   //   }
   // };
 
-
   // Fetch templates list on mount
   // 1️⃣ Move this OUTSIDE useEffect so saveTemplate can call it
-
-
-
-
-
 
   // when editData changes (open editor to edit existing step)
   useEffect(() => {
@@ -878,24 +794,18 @@ export default function AddSequence({
 
   }, [formData.template, formData.step_type, whatsappTemplates, templates]);
 
-
-
-
   const handleEmailListChange = (key: "cc" | "bcc", value: string) => {
     if (forbiddenChars.test(value)) {
       value = value.replace(forbiddenChars, "");
     }
     handleChange(key, value);
 
-
     const emails = value
       .split(",")
       .map((email) => email.trim())
       .filter((email) => email.length > 0);
 
-
     const invalidEmails = emails.filter((email) => !emailPattern.test(email));
-
 
     if (invalidEmails.length > 0) {
       setErrors((prev: any) => ({ ...prev, [key]: t("sequence.invalid_email") }));
@@ -903,7 +813,6 @@ export default function AddSequence({
       setErrors((prev: any) => ({ ...prev, [key]: "" }));
     }
   };
-
 
   const handleChange = async (field: keyof SequenceFormData, value: string) => {
     // When the user manually changes step_type, reset all template-related state
@@ -960,41 +869,28 @@ export default function AddSequence({
     setErrors((prev) => ({ ...prev, sent_limit: "" }));
   };
 
-
-
-
-
-
-
-
-
   const validate = () => {
     const newErrors: Record<string, string> = {};
-
 
     if (!formData.actionName.trim()) {
       newErrors.actionName = t("sequence.action_name_valid");
     }
 
-
     if (!formData.wait_for && !isAutomationRuleUI) {
       newErrors.wait_for = t("sequence.wait_unit_valid");
     }
-
 
     if (!formData.wait_for_duration && !isAutomationRuleUI) {
       newErrors.wait_for_duration = t("sequence.wait_duration_valid");
     }
 
     if (isAutomationRuleUI && !formData.trigger_keyword?.trim()) {
-      newErrors.trigger_keyword = "Trigger keyword is required";
+      newErrors.trigger_keyword = t("sequence.trigger_keyword_is_required");
     }
-
 
     if (!formData.step_type) {
       newErrors.step_type = t("sequence.step_type_valid");
     }
-
 
     // ✅ ONLY validate template name for EMAIL
     if (
@@ -1020,17 +916,12 @@ export default function AddSequence({
       }
     }
 
-
     return newErrors;
   };
-
 
   const extractData = <T,>(res: any): T => {
     return res?.data ?? res;
   };
-
-
-
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1086,7 +977,7 @@ export default function AddSequence({
           templateIdToUse = createdTemplate.id;
         } catch (err: any) {
           console.error("❌ Error creating email template:", err);
-          const apiError = err.response?.data?.errors?.name?.[0] || err.response?.data?.message || "Failed to create email template";
+          const apiError = err.response?.data?.errors?.name?.[0] || err.response?.data?.message || t("sequence.failed_to_create_email_template");
           setErrors((prev) => ({ ...prev, templates: apiError }));
           setSaving(false);
           return; // Stop execution to let user fix the error
@@ -1175,11 +1066,6 @@ export default function AddSequence({
     }
   };
 
-
-
-
-
-
   // SMS has no template dropdown — only Email and WhatsApp use templates
   const activeTemplates = isWhatsAppStep ? whatsappTemplates : isEmailStep ? templates : [];
 
@@ -1189,8 +1075,6 @@ export default function AddSequence({
     );
   console.log("filteredTemplates=======", filteredTemplates)
 
-
-
   useEffect(() => {
     if (!templateData && textRef.current) {
       textRef.current.innerHTML =
@@ -1199,10 +1083,6 @@ export default function AddSequence({
           : "&nbsp;";
     }
   }, [templateData]);
-
-
-
-
 
   return (
     <>
@@ -1218,7 +1098,7 @@ export default function AddSequence({
               {/* Step Type */}
               <div>
                 <Dialog.Title className="text-lg font-semibold leading-none">
-                  {isAutomationRuleUI ? "Add Automation Rule" : (editData ? t("sequence.button_edit_action") : t("sequence.label_action"))}
+                  {isAutomationRuleUI ? t("sequence.add_automation_rule") : (editData ? t("sequence.button_edit_action") : t("sequence.label_action"))}
                 </Dialog.Title>
                 {!isAutomationRuleUI && (
                   <Dialog.Description className="text-xs text-gray-500 mb-0 mt-2">
@@ -1231,11 +1111,9 @@ export default function AddSequence({
               </button>
             </div>
 
-
             {/* Form */}
             <form onSubmit={handleSubmit}>
               <div className="flex-1 flex gap-5 flex-col overflow-y-auto pr-2 max-h-[calc(100vh-10px)] pl-1">
-
 
                 <div>
                   <Label className="text-sm font-medium mb-1 block">
@@ -1286,7 +1164,7 @@ export default function AddSequence({
                       <AlertCircle className='h-4 w-4 shrink-0 mt-0.5' />
                       {errors.step_type === "Can you integrate the Email or Twilio account configuration" ? (
                         <span className="leading-relaxed">
-                          Can you integrate the Email or Twilio account{" "}
+                          {t("sequence.can_you_integrate_the_email_or_twilio_or_whatsapp_account_configuration")}{" "}
                           <span
                             className="underline cursor-pointer hover:text-red-700 font-semibold"
                             onClick={(e) => {
@@ -1295,7 +1173,7 @@ export default function AddSequence({
                               navigate({ to: `/${id}/integrations` });
                             }}
                           >
-                            learn more
+                            {t("common.learn_more")}
                           </span>
                         </span>
                       ) : (
@@ -1316,7 +1194,7 @@ export default function AddSequence({
                             navigate({ to: `/${id}/contact` });
                           }}
                         >
-                          Learn More
+                          {t("common.learn_more")}
                         </span>
                       </span>
                     </div>
@@ -1419,15 +1297,14 @@ export default function AddSequence({
                   </div>
                 )}
 
-
                 {/* Action Name */}
                 <div>
                   <Label className="text-sm font-medium mb-1 block">
-                    {isAutomationRuleUI ? "Rule Name" : t("sequence.label_action_name")} <span className="text-red-500">*</span>
+                    {isAutomationRuleUI ? t("sequence.rule_name_label") : t("sequence.label_action_name")} <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     type="text"
-                    placeholder={isAutomationRuleUI ? "Rule Name" : t("sequence.placeholder_action_name")}
+                    placeholder={isAutomationRuleUI ? t("sequence.rule_name_placeholder") : t("sequence.placeholder_action_name")}
                     value={formData.actionName}
                     onChange={(e) => handleChange("actionName", e.target.value)}
                     className={`w-full ${errors.actionName ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
@@ -1444,17 +1321,17 @@ export default function AddSequence({
                   <>
                     <div>
                       <Label className="text-sm font-medium mb-1 block">
-                        Match Type <span className="text-red-500">*</span>
+                        {t("sequence.match_type_label")} <span className="text-red-500">*</span>
                       </Label>
                       <Select value={formData.match_type || "Contains Keyword"} onValueChange={(val) => handleChange("match_type", val)}>
                         <SelectTrigger className="w-full bg-white border border-gray-300 rounded-md px-2 py-1">
-                          <SelectValue placeholder="Select Match Type" />
+                          <SelectValue placeholder={t("sequence.match_type_placeholder")} />
                         </SelectTrigger>
                         <SelectContent className="z-[111111]">
                           <SelectGroup>
-                            <SelectItem value="Contains Keyword">Contains Keyword</SelectItem>
-                            <SelectItem value="Exact Match">Exact Match</SelectItem>
-                            <SelectItem value="Regex Pattern">Regex Pattern</SelectItem>
+                            <SelectItem value="Contains Keyword">{t("sequence.contains_keyword")}</SelectItem>
+                            <SelectItem value="Exact Match">{t("sequence.exact_match")}</SelectItem>
+                            <SelectItem value="Regex Pattern">{t("sequence.regex_pattern")}</SelectItem>
                           </SelectGroup>
                         </SelectContent>
                       </Select>
@@ -1462,11 +1339,11 @@ export default function AddSequence({
 
                     <div>
                       <Label className="text-sm font-medium mb-1 block">
-                        Trigger Keyword <span className="text-red-500">*</span>
+                        {t("sequence.trigger_keyword_label")} <span className="text-red-500">*</span>
                       </Label>
                       <Input
                         type="text"
-                        placeholder="ex: seperate commos,"
+                        placeholder={t("sequence.trigger_keyword_placeholder")}
                         value={formData.trigger_keyword || ""}
                         onChange={(e) => handleChange("trigger_keyword", e.target.value)}
                         className={`w-full ${errors.trigger_keyword ? "border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30" : ""}`}
@@ -1502,11 +1379,6 @@ export default function AddSequence({
                   </div>
                 )}
 
-
-
-
-
-
                 {/* From Name */}
                 {!isEmailStep && (
                   <div>
@@ -1527,7 +1399,6 @@ export default function AddSequence({
                   }
                 </div>} */}
 
-
                 {/* CC / BCC toggles */}
                 {isEmailStep && !isAutomationRuleUI && <div className="flex gap-2">
                   <Button type="button" variant="outline" onClick={() => setShowCc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"}`}>
@@ -1537,7 +1408,6 @@ export default function AddSequence({
                     {t("sequence.bcc")}
                   </Button>
                 </div>}
-
 
                 {showCc && (
                   <div className="transition-all">
@@ -1551,7 +1421,6 @@ export default function AddSequence({
                     }
                   </div>
                 )}
-
 
                 {showBcc && (
                   <div className="transition-all">
@@ -1591,7 +1460,6 @@ export default function AddSequence({
                       }
                     </div>
 
-
                     <div>
                       <Label className="text-sm font-medium mb-1 block">{t("sequence.wait_duration")} <span className="text-red-500">*</span></Label>
                       <Input
@@ -1618,7 +1486,6 @@ export default function AddSequence({
                         </p>
                       }
                     </div>
-
 
                     {(formData.wait_for === "Days" || formData.wait_for === "Scheduled Days") && (
                       <div className="flex flex-col">
@@ -1937,14 +1804,12 @@ export default function AddSequence({
                     }
                   </Button>
 
-
                 </div>
               </div>
             </form>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-
 
       {/* Edit Template Dialog */}
       <EditTemplateDialog
@@ -1963,7 +1828,6 @@ export default function AddSequence({
           if (templateData?.id === updated.id) setTemplateData(updated);
         }}
       />
-
 
     </>
   );
