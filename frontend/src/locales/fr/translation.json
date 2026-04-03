@@ -2554,20 +2554,20 @@
       "square_feet": "Pieds Carrés"
     },
     "beds": {
+      "3": "3 Chambres",
+      "4": "4 Chambres",
       "label": "Chambres",
       "less_than_3": "<3 Chambres",
-      "3": "3 Chambres",
       "3_5": "3.5 Chambres",
-      "4": "4 Chambres",
       "4_5": "4.5 Chambres",
       "5_plus": "5+ Chambres"
     },
     "baths": {
+      "3": "3 Salles de Bain",
+      "4": "4 Salles de Bain",
       "label": "Salles de Bain",
       "less_than_3": "<3 Salles de Bain",
-      "3": "3 Salles de Bain",
       "3_5": "3.5 Salles de Bain",
-      "4": "4 Salles de Bain",
       "4_5": "4.5 Salles de Bain",
       "5_plus": "5+ Salles de Bain"
     },
@@ -4694,5 +4694,48 @@
     "success_msg": "Demande de service créée avec succès",
     "failed_msg": "Échec de la création de la demande de service",
     "no_data_description": "Aucune demande de service trouvée. Cliquez sur le bouton ci-dessus pour en créer une."
+  },
+  "report_schedule": {
+    "title": "Report Schedule",
+    "add_new": "Add New Schedule",
+    "delete_title": "Delete Report Schedule",
+    "delete_confirmation": "Are you sure you want to delete this report schedule?",
+    "fields": {
+      "report_type": "Report Type",
+      "duration_type": "Duration Type",
+      "send_via": "Send Via",
+      "next_run_at": "Next Run At",
+      "status": "Status",
+      "recipients": "Recipients",
+      "is_active": "Active"
+    },
+    "placeholder": {
+      "report_type": "Select Report Type",
+      "duration_type": "Select Duration Type",
+      "send_via": "Select Send Via",
+      "recipients": "Select Recipients"
+    },
+    "types": {
+      "opportunity": "Opportunity"
+    },
+    "durations": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "send": {
+      "email": "Email",
+      "notification": "Notification",
+      "both": "Both"
+    },
+    "messages": {
+      "created_success": "Report schedule created successfully",
+      "updated_success": "Report schedule updated successfully",
+      "deleted": "Report schedule deleted successfully",
+      "delete_failed": "Failed to delete report schedule",
+      "status_updated": "Schedule status toggled",
+      "status_update_failed": "Failed to toggle status"
+    }
   }
 }

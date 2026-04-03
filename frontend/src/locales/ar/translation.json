@@ -2548,20 +2548,20 @@
       "square_feet": "قدم مربع"
     },
     "beds": {
+      "3": "٣ غرف",
+      "4": "٤ غرف",
       "label": "غرف النوم",
       "less_than_3": "أقل من ٣ غرف",
-      "3": "٣ غرف",
       "3_5": "٣.٥ غرف",
-      "4": "٤ غرف",
       "4_5": "٤.٥ غرف",
       "5_plus": "٥ غرف فأكثر"
     },
     "baths": {
+      "3": "٣ حمّامات",
+      "4": "٤ حمّامات",
       "label": "الحمّامات",
       "less_than_3": "أقل من ٣ حمّامات",
-      "3": "٣ حمّامات",
       "3_5": "٣.٥ حمّامات",
-      "4": "٤ حمّامات",
       "4_5": "٤.٥ حمّامات",
       "5_plus": "٥ حمّامات فأكثر"
     },
@@ -2941,20 +2941,20 @@
         "square_feet": "المساحة (قدم مربع)"
       },
       "beds": {
+        "3": "٣ غرف",
+        "4": "٤ غرف",
         "label": "غرف النوم",
         "less_than_3": "أقل من ٣ غرف",
-        "3": "٣ غرف",
         "3_5": "٣٫٥ غرف",
-        "4": "٤ غرف",
         "4_5": "٤٫٥ غرف",
         "5_plus": "٥+ غرف"
       },
       "baths": {
+        "3": "٣ حمامات",
+        "4": "٤ حمامات",
         "label": "الحمامات",
         "less_than_3": "أقل من ٣ حمامات",
-        "3": "٣ حمامات",
         "3_5": "٣٫٥ حمامات",
-        "4": "٤ حمامات",
         "4_5": "٤٫٥ حمامات",
         "5_plus": "٥+ حمامات"
       },
@@ -4883,5 +4883,48 @@
     "success_msg": "تم إنشاء طلب الخدمة بنجاح",
     "failed_msg": "فشل في إنشاء طلب الخدمة",
     "no_data_description": "لم يتم العثور على طلبات خدمة. انقر فوق الزر أعلاه للإنشاء."
+  },
+  "report_schedule": {
+    "title": "Report Schedule",
+    "add_new": "Add New Schedule",
+    "delete_title": "Delete Report Schedule",
+    "delete_confirmation": "Are you sure you want to delete this report schedule?",
+    "fields": {
+      "report_type": "Report Type",
+      "duration_type": "Duration Type",
+      "send_via": "Send Via",
+      "next_run_at": "Next Run At",
+      "status": "Status",
+      "recipients": "Recipients",
+      "is_active": "Active"
+    },
+    "placeholder": {
+      "report_type": "Select Report Type",
+      "duration_type": "Select Duration Type",
+      "send_via": "Select Send Via",
+      "recipients": "Select Recipients"
+    },
+    "types": {
+      "opportunity": "Opportunity"
+    },
+    "durations": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "send": {
+      "email": "Email",
+      "notification": "Notification",
+      "both": "Both"
+    },
+    "messages": {
+      "created_success": "Report schedule created successfully",
+      "updated_success": "Report schedule updated successfully",
+      "deleted": "Report schedule deleted successfully",
+      "delete_failed": "Failed to delete report schedule",
+      "status_updated": "Schedule status toggled",
+      "status_update_failed": "Failed to toggle status"
+    }
   }
 }
