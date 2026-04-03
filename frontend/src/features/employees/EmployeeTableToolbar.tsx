@@ -15,8 +15,8 @@ import { useTranslation } from "react-i18next";
 // };
 
 const EmployeeTableToolbar = React.memo(() => {
-     const { t } = useTranslation();
-     const statusList = [t('common.all'), t('common.active'), t('common.inactive')];
+    const { t } = useTranslation();
+    const statusList = [t('common.all'), t('common.active'), t('common.inactive')];
     const permission = usePermissionStore((state) => state.permissions);
 
     const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore();
@@ -116,7 +116,7 @@ const EmployeeTableToolbar = React.memo(() => {
                                     onClick={handleAddemployee}
                                     variant="default"
                                 >
-                                    <img src="/images/Employee/AddIcon.svg" alt="AddIcon" /><span className="hidden sm:block">{t('common.add')}</span>  
+                                    <img src="/images/Employee/AddIcon.svg" alt="AddIcon" /><span className="hidden sm:block">{t('common.add')}</span>
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top" align="center">
@@ -133,7 +133,7 @@ const EmployeeTableToolbar = React.memo(() => {
                                 }}
                                 className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
                                 aria-label={t("employee.import_employees")}
-                            >   
+                            >
                                 <Download className="w-4 h-4" />
                             </button>
                         </TooltipTrigger>
@@ -141,11 +141,11 @@ const EmployeeTableToolbar = React.memo(() => {
                             <p>{t('employee.import_employees')}</p>
                         </TooltipContent>
                     </Tooltip>
-                    
-                   <Tooltip>
+
+                    <Tooltip>
                         <TooltipTrigger asChild>
                             <button
-                                onClick={() => handleExport("CSV",searchInput,statusFilter, t)}
+                                onClick={() => handleExport("CSV", searchInput, statusFilter, t)}
                                 className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
                                 aria-label="Export employees"
                             >
@@ -166,7 +166,7 @@ const EmployeeTableToolbar = React.memo(() => {
                                 </svg>
                             </button>
                         </TooltipTrigger>
-                        <TooltipContent side="top" align="center">
+                        <TooltipContent side="top" align="end" sideOffset={4}>
                             <p>{t('employee.export_employees')}</p>
                         </TooltipContent>
                     </Tooltip>
