@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { CommonTable } from "@/components/common-table/CommonTable";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
 import { ColumnDef, getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
-import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
+// import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
 import { useTranslation } from "react-i18next";
 import { getNotificationTriggers } from "@/api/notificationTriggers";
 import { getNotificationTriggerColumns, NotificationTrigger } from "@/components/common-table/columns/notificationTriggerColumns";
@@ -27,17 +27,17 @@ function TableContentSkeleton() {
 
 const NotificationTriggersList = () => {
     const [data, setData] = useState<NotificationTrigger[]>([]);
-    const [search, setSearch] = useState("");
-    const debouncedSearch = useDebounce(search, 500);
+    // const [search, setSearch] = useState("");
+    // const debouncedSearch = useDebounce(search, 500);
     const [page, setPage] = useState(1);
     const [loading, setLoading] = useState(false);
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false }) as any;
 
-    const filters = useMemo(() => ({
-        search: debouncedSearch,
-    }), [debouncedSearch]);
+    // const filters = useMemo(() => ({
+    //     search: debouncedSearch,
+    // }), [debouncedSearch]);
 
     const onStatusChangeSuccess = (id: number, newStatus: number | boolean) => {
         setData(prev => prev.map(item => item.id === id ? { ...item, record_status: newStatus } : item));
@@ -66,7 +66,8 @@ const NotificationTriggersList = () => {
         <React.Fragment>
             <Card className="w-full rounded-none shadow-none border-none bg-white py-0 pt-1">
                 <CardContent className="p-0">
-                    <NotificationTriggersTableToolbar search={search} setSearch={setSearch} />
+                    {/* <NotificationTriggersTableToolbar search={search} setSearch={setSearch} /> */}
+                    <NotificationTriggersTableToolbar />
                     {loading ? (
                         <div className="border rounded-md">
                             <div className="bg-[#F3F4F8] h-[50px] border-b">
@@ -85,7 +86,8 @@ const NotificationTriggersList = () => {
                             onRowClick={(row) => navigate({ to: `/${identifier}/notification-triggers/edit/${row.id}` })}
                             emptyState={
                                 <p className="text-center text-gray-500 py-6 text-[15px]">
-                                    {t('common.no_results_found')} {search && `"${search}"`}
+                                    {/* {t('common.no_results_found')} {search && `"${search}"`} */}
+                                    {t('common.no_results_found')}
                                 </p>
                             }
                         />
@@ -98,7 +100,7 @@ const NotificationTriggersList = () => {
                 page={page}
                 setPage={setPage}
                 moduleKey="notification_triggers"
-                filters={filters}
+                filters={{ limit: 25 }}
                 usePageMeta={true}
                 onLoadingChange={setLoading}
                 onPageData={setData}
