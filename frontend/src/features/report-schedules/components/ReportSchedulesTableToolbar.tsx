@@ -15,7 +15,7 @@ export default function ReportSchedulesTableToolbar({ search, setSearch }: Toolb
     const { identifier } = useParams({ strict: false }) as any;
 
     return (
-        <div className="flex flex-col md:flex-row justify-between items-center border-b border-[#E2E8F0] py-2 px-0">
+        <div className="flex flex-col xl:flex-row justify-between items-center border-b border-[#E2E8F0] py-2 px-0">
             <div className="flex w-full items-center">
                 <div className="relative w-full md:w-64 max-w-sm mr-auto">
                     {setSearch && (

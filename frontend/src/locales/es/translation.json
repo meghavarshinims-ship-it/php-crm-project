@@ -4627,6 +4627,7 @@
     "delete_title": "Delete Report Schedule",
     "delete_confirmation": "Are you sure you want to delete this report schedule?",
     "fields": {
+      "report_name": "Report Name",
       "report_type": "Report Type",
       "duration_type": "Duration Type",
       "send_via": "Send Via",
@@ -4636,6 +4637,7 @@
       "is_active": "Active"
     },
     "placeholder": {
+      "report_name": "Enter Report Name",
       "report_type": "Select Report Type",
       "duration_type": "Select Duration Type",
       "send_via": "Select Send Via",
