@@ -19,8 +19,9 @@ const validateFolderName = (
   max = 50
 ): string | undefined => {
   if (!value.trim()) return `${label} is required`;
-  if (value.length < min) return `${label} must be at least ${min} characters`;
-  if (value.length > max) return `${label} cannot exceed ${max} characters`;
+  const lengthWithoutSpaces = value.replace(/\s/g, "").length;
+  if (lengthWithoutSpaces < min) return `${label} must be at least ${min} characters`;
+  if (lengthWithoutSpaces > max) return `${label} cannot exceed ${max} characters`;
   if (!folderNameRegex.test(value)) return `${label} cannot contain special characters`;
   return undefined;
 };
@@ -61,7 +62,7 @@ export default function EditFolderDialog({ open, onClose, folder }: EditFolderDi
     }
 
     if (folder) {
-      updateFolder({ id: folder.id, payload: { name } })
+      updateFolder({ id: folder.id, payload: { name: name.trim() } })
     }
 
     onClose()

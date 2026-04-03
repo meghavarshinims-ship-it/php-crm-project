@@ -636,9 +636,13 @@ export default function ViewScheduleModal({
                                             <label className="text-sm font-medium">{t("calendar.description")}</label>
                                         </div>
                                         <div className="min-w-0 w-full overflow-y-auto max-h-[200px] pr-2 custom-scrollbar">
-                                            <p className="text-sm text-gray-600 whitespace-pre-line">
+                                            <div
+                                                className="text-sm text-gray-600 rich-text-content"
+                                                dangerouslySetInnerHTML={{ __html: data.additional_info || "" }}
+                                            />
+                                            {/* <p className="text-sm text-gray-600 whitespace-pre-line">
                                                 {data.additional_info}
-                                            </p>
+                                            </p> */}
                                         </div>
                                     </div>
                                 )}

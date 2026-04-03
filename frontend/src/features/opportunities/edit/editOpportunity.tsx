@@ -3546,9 +3546,8 @@ function OppDocumentUploadModel({ opportunityId, onClose, refreshData }: { oppor
           onDragOver={e => { e.preventDefault(); setIsDragging(true) }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer text-center text-sm space-y-2 transition ${
-            isDragging ? 'border-indigo-500 bg-blue-100' : 'border-[var(--crm-btn-color)] bg-white'
-          }`}
+          className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer text-center text-sm space-y-2 transition ${isDragging ? 'border-indigo-500 bg-blue-100' : 'border-[var(--crm-btn-color)] bg-white'
+            }`}
         >
           <div className="p-2 bg-white rounded-lg mb-2">
             <img src={uploadIcon} alt="upload" className="w-16 h-16" />
@@ -3588,9 +3587,8 @@ function OppDocumentUploadModel({ opportunityId, onClose, refreshData }: { oppor
               files.map((file: any, idx) => (
                 <div
                   key={idx}
-                  className={`flex items-center justify-between rounded-lg border p-3 shadow-sm ${
-                    file.invalid ? 'border-red-400 bg-red-50' : 'bg-white'
-                  }`}
+                  className={`flex items-center justify-between rounded-lg border p-3 shadow-sm ${file.invalid ? 'border-red-400 bg-red-50' : 'bg-white'
+                    }`}
                 >
                   <div className="flex items-center gap-3">
                     <img src={getFileIcons(file.type || file.name)} alt="" className="h-8 w-8" />
@@ -3743,11 +3741,11 @@ const EditOpportunities = ({ }) => {
   const hasData = (tab: TabKey): boolean => {
     switch (tab) {
       case 'notes':
-        return notesData.length > 0;
+        return Object.keys(notesData).length > 0;
       case 'tasks':
         return Object.keys(taskData).length > 0;
       case 'calls':
-        return callLogsData.length > 0;
+        return Object.keys(callLogsData).length > 0;
       case 'text':
         return messageLogsData.length > 0;
       case 'email':
@@ -3966,44 +3964,50 @@ const EditOpportunities = ({ }) => {
             className='flex h-full w-full flex-col gap-4'
           >
             <div className='m-2 flex items-center justify-between'>
-              <div className='relative'>
-                <Input
-                  type='text'
-                  className='w-full pl-[30px] placeholder:p-0'
-                  placeholder={t('common.search')}
-                  value={searchTasks}
-                  onChange={(e) => setSearchTasks(e.target.value)}
-                />
-                {/* {searchTasks.length === 0 && ( */}
-                <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                {/* )} */}
-              </div>
-              {!showCreationModel ? (
-                <Button
-                  className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                  onClick={() => setShowCreationModel(true)}
-                >
-                  <img
-                    src={'/images/ClientInfoIcons/task.svg'}
-                    alt={'Add Task'}
-                    className='h-4 w-4 brightness-0 contrast-200 invert'
+              {hasData('tasks') && (
+                <div className='relative'>
+                  <Input
+                    type='text'
+                    className='w-full pl-[30px] placeholder:p-0'
+                    placeholder={t('common.search')}
+                    value={searchTasks}
+                    onChange={(e) => setSearchTasks(e.target.value)}
                   />
-                  {t("opportunity.edit_opportunity.add_task")}
-                </Button>
+                  {/* {searchTasks.length === 0 && ( */}
+                  <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                  {/* )} */}
+                </div>
+              )}
+              {!showCreationModel ? (
+                <div className={`${!hasData('tasks') ? 'ml-auto' : ''}`}>
+                  <Button
+                    className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                    onClick={() => setShowCreationModel(true)}
+                  >
+                    <img
+                      src={'/images/ClientInfoIcons/task.svg'}
+                      alt={'Add Task'}
+                      className='h-4 w-4 brightness-0 contrast-200 invert'
+                    />
+                    {t("opportunity.edit_opportunity.add_task")}
+                  </Button>
+                </div>
               ) : (
-                <Button
-                  className='border-[1.5px] border-gray-400 px-6'
-                  variant='outline'
-                  onClick={() => {
-                    setShowCreationModel(false)
-                    setEditMode(false);
-                    setSelectedTask(null);
-                    setSelectedNoteId(null);
-                  }}
-                >
-                  <XCircle className='h-4 w-4 text-black-500' />
-                  {t("common.discard")}
-                </Button>
+                <div className={`${!hasData('tasks') ? 'ml-auto' : ''}`}>
+                  <Button
+                    className='border-[1.5px] border-gray-400 px-6'
+                    variant='outline'
+                    onClick={() => {
+                      setShowCreationModel(false)
+                      setEditMode(false);
+                      setSelectedTask(null);
+                      setSelectedNoteId(null);
+                    }}
+                  >
+                    <XCircle className='h-4 w-4 text-black-500' />
+                    {t("common.discard")}
+                  </Button>
+                </div>
               )}
             </div>
             <div className='flex-1 mx-2'>
@@ -4071,39 +4075,45 @@ const EditOpportunities = ({ }) => {
             className='flex h-full w-full flex-col gap-4'
           >
             <div className='m-2 flex items-center justify-between'>
-              <div className='relative'>
-                <Input
-                  type='text'
-                  className='w-full pl-[30px] placeholder:p-0'
-                  placeholder={t('common.search')}
-                  value={searchNotes}
-                  onChange={(e) => setSearchNotes(e.target.value)}
-                />
-                {/* {searchNotes.length === 0 && ( */}
-                <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                {/* )} */}
-              </div>
-              {!showCreationModel ? (
-                <Button
-                  className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                  onClick={() => setShowCreationModel(true)}
-                >
-                  <img
-                    src={'/images/ClientInfoIcons/notes.svg'}
-                    alt={'Add Notes'}
-                    className='h-4 w-4 brightness-0 contrast-200 invert'
+              {hasData('notes') && (
+                <div className='relative'>
+                  <Input
+                    type='text'
+                    className='w-full pl-[30px] placeholder:p-0'
+                    placeholder={t('common.search')}
+                    value={searchNotes}
+                    onChange={(e) => setSearchNotes(e.target.value)}
                   />
-                  {t("common.add_note")}
-                </Button>
+                  {/* {searchNotes.length === 0 && ( */}
+                  <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                  {/* )} */}
+                </div>
+              )}
+              {!showCreationModel ? (
+                <div className={`${!hasData('notes') ? 'ml-auto' : ''}`}>
+                  <Button
+                    className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                    onClick={() => setShowCreationModel(true)}
+                  >
+                    <img
+                      src={'/images/ClientInfoIcons/notes.svg'}
+                      alt={'Add Notes'}
+                      className='h-4 w-4 brightness-0 contrast-200 invert'
+                    />
+                    {t("common.add_note")}
+                  </Button>
+                </div>
               ) : (
-                <Button
-                  className='border-[1.5px] border-gray-400 px-6'
-                  variant='outline'
-                  onClick={() => { setShowCreationModel(false); setEditMode(false); setSelectedTask(null); setSelectedNoteId(null); }}
-                >
-                  <XCircle className='h-4 w-4 text-black-500' />
-                  {t("common.discard")}
-                </Button>
+                <div className={`${!hasData('notes') ? 'ml-auto' : ''}`}>
+                  <Button
+                    className='border-[1.5px] border-gray-400 px-6'
+                    variant='outline'
+                    onClick={() => { setShowCreationModel(false); setEditMode(false); setSelectedTask(null); setSelectedNoteId(null); }}
+                  >
+                    <XCircle className='h-4 w-4 text-black-500' />
+                    {t("common.discard")}
+                  </Button>
+                </div>
               )}
             </div>
             <div className='flex-1 pr-1'>
@@ -4166,107 +4176,111 @@ const EditOpportunities = ({ }) => {
             className='flex h-full w-full flex-col gap-4'
           >
             <div className='m-2 flex items-center justify-between'>
-              <div className='relative'>
-                <Input
-                  type='text'
-                  className='w-full pl-[30px] placeholder:p-0'
-                  placeholder={t('common.search')}
-                  value={searchCallLogs}
-                  onChange={(e) => setSearchCallLogs(e.target.value)}
-                />
-                {/* {searchCallLogs.length === 0 && ( */}
-                <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                {/* )} */}
-              </div>
-              <Popover
-                open={openNumberListPopover}
-                onOpenChange={setOpenNumberListPopover}
-              >
-                {/* <PopoverTrigger asChild disabled={!twilioStatus}> */}
-
-                <PopoverTrigger asChild>
-                  <Button className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                    onClick={() => {
-                      if (!twilioStatus) {
-                        setOpenTwilioPopup(true);
-                        return;
-                      }
-                      setOpenNumberListPopover(true);
-                    }}
-                    disabled={!opportunityData?.contact?.phone_no}
-                  >
-                    <PhoneIcon className='h-5 w-5' />
-                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? t('phone.no_numbers') : t('common.dial_now') : t('contact.details.calls.connect_twilio')}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className='w-auto p-0'
-                  side='bottom'
-                  align='end'
+              {hasData('calls') && (
+                <div className='relative'>
+                  <Input
+                    type='text'
+                    className='w-full pl-[30px] placeholder:p-0'
+                    placeholder={t('common.search')}
+                    value={searchCallLogs}
+                    onChange={(e) => setSearchCallLogs(e.target.value)}
+                  />
+                  {/* {searchCallLogs.length === 0 && ( */}
+                  <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                  {/* )} */}
+                </div>
+              )}
+              <div className={`${!hasData('calls') ? 'ml-auto' : ''}`}>
+                <Popover
+                  open={openNumberListPopover}
+                  onOpenChange={setOpenNumberListPopover}
                 >
-                  <div className='flex flex-col gap-2'>
-                    <div
-                      className='py-5 flex h-full cursor-pointer items-center justify-between gap-2 px-4 py-2 hover:bg-[#F3F4F8]'
+                  {/* <PopoverTrigger asChild disabled={!twilioStatus}> */}
+
+                  <PopoverTrigger asChild>
+                    <Button className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
                       onClick={() => {
-                        setOpenDialPopover(true)
-                        setOpenNumberListPopover(false)
-                        setSelectedCallingNumber(
-                          opportunityData?.contact?.phone_no?.replace(/\D/g, '')
-                        )
-                        // handleMakeCall("91" + opportunityData?.contact?.phone_no?.replace(/\D/g, ""), refreshData)
-                        makeCall(
-                          '+' + contactDataById.phone_no?.replace(/\D/g, ''),
-                          identifier,
-                          refreshData,
-                          contactDataById.id,
-                          twilioConfig.TWILIO_FROM
-                        )
+                        if (!twilioStatus) {
+                          setOpenTwilioPopup(true);
+                          return;
+                        }
+                        setOpenNumberListPopover(true);
                       }}
+                      disabled={!opportunityData?.contact?.phone_no}
                     >
-                      <span className='text-muted-foreground text-xs font-semibold'>
-                        {t("common.primary_no")}
-                      </span>
-                      <span className='text-xs font-semibold'>
-                        {opportunityData?.contact?.phone_no}
-                      </span>
+                      <PhoneIcon className='h-5 w-5' />
+                      {twilioStatus ? (!opportunityData?.contact?.phone_no) ? t('phone.no_numbers') : t('common.dial_now') : t('contact.details.calls.connect_twilio')}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    className='w-auto p-0'
+                    side='bottom'
+                    align='end'
+                  >
+                    <div className='flex flex-col gap-2'>
+                      <div
+                        className='py-5 flex h-full cursor-pointer items-center justify-between gap-2 px-4 py-2 hover:bg-[#F3F4F8]'
+                        onClick={() => {
+                          setOpenDialPopover(true)
+                          setOpenNumberListPopover(false)
+                          setSelectedCallingNumber(
+                            opportunityData?.contact?.phone_no?.replace(/\D/g, '')
+                          )
+                          // handleMakeCall("91" + opportunityData?.contact?.phone_no?.replace(/\D/g, ""), refreshData)
+                          makeCall(
+                            '+' + contactDataById.phone_no?.replace(/\D/g, ''),
+                            identifier,
+                            refreshData,
+                            contactDataById.id,
+                            twilioConfig.TWILIO_FROM
+                          )
+                        }}
+                      >
+                        <span className='text-muted-foreground text-xs font-semibold'>
+                          {t("common.primary_no")}
+                        </span>
+                        <span className='text-xs font-semibold'>
+                          {opportunityData?.contact?.phone_no}
+                        </span>
+                      </div>
+                      {/* {opportunityData?.contact?.office_no && (
+                    <>
+                      <hr className='mx-4 my-0' />
+                      <div
+                        className='flex h-full cursor-pointer items-center justify-between gap-2 px-4 py-2 hover:bg-[#F3F4F8]'
+                        onClick={() => {
+                          setOpenDialPopover(true)
+                          setOpenNumberListPopover(false)
+                          setSelectedCallingNumber(
+                            opportunityData?.contact?.phone_no?.replace(
+                              /\D/g,
+                              ''
+                            )
+                          )
+                          // handleMakeCall(opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)
+                          makeCall(
+                            '+' +
+                            contactDataById.office_no?.replace(/\D/g, ''),
+                            identifier,
+                            refreshData,
+                            contactDataById.id,
+                            twilioConfig.TWILIO_FROM
+                          )
+                        }}
+                      >
+                        <span className='text-muted-foreground text-xs font-semibold'>
+                          Work No:
+                        </span>
+                        <span className='text-xs font-semibold'>
+                          {opportunityData?.contact?.office_no}
+                        </span>
+                      </div>
+                    </>
+                  )} */}
                     </div>
-                    {/* {opportunityData?.contact?.office_no && (
-                      <>
-                        <hr className='mx-4 my-0' />
-                        <div
-                          className='flex h-full cursor-pointer items-center justify-between gap-2 px-4 py-2 hover:bg-[#F3F4F8]'
-                          onClick={() => {
-                            setOpenDialPopover(true)
-                            setOpenNumberListPopover(false)
-                            setSelectedCallingNumber(
-                              opportunityData?.contact?.phone_no?.replace(
-                                /\D/g,
-                                ''
-                              )
-                            )
-                            // handleMakeCall(opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)
-                            makeCall(
-                              '+' +
-                              contactDataById.office_no?.replace(/\D/g, ''),
-                              identifier,
-                              refreshData,
-                              contactDataById.id,
-                              twilioConfig.TWILIO_FROM
-                            )
-                          }}
-                        >
-                          <span className='text-muted-foreground text-xs font-semibold'>
-                            Work No:
-                          </span>
-                          <span className='text-xs font-semibold'>
-                            {opportunityData?.contact?.office_no}
-                          </span>
-                        </div>
-                      </>
-                    )} */}
-                  </div>
-                </PopoverContent>
-              </Popover>
+                  </PopoverContent>
+                </Popover>
+              </div>
               <PhoneCallPopup
                 open={openDialPopover}
                 setOpen={setOpenDialPopover}
@@ -4393,18 +4407,20 @@ const EditOpportunities = ({ }) => {
             className='flex h-full w-full flex-col gap-4'
           >
             <div className='m-2 flex items-center justify-between'>
-              <div className='relative'>
-                <Input
-                  type='text'
-                  className='w-full pl-[30px] placeholder:p-0'
-                  placeholder={t('common.search')}
-                  value={searchEmailLogs}
-                  onChange={(e) => setSearchEmailLogs(e.target.value)}
-                />
-                {/* {searchEmailLogs.length === 0 && ( */}
-                <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                {/* )} */}
-              </div>
+              {hasData('email') && (
+                <div className='relative'>
+                  <Input
+                    type='text'
+                    className='w-full pl-[30px] placeholder:p-0'
+                    placeholder={t('common.search')}
+                    value={searchEmailLogs}
+                    onChange={(e) => setSearchEmailLogs(e.target.value)}
+                  />
+                  {/* {searchEmailLogs.length === 0 && ( */}
+                  <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                  {/* )} */}
+                </div>
+              )}
               {(hasData('email') || showCreationModel) && fromEmailAccounts.some((acc: any) => acc.isActive > 0) && (
                 !showCreationModel ? (
                   <Button

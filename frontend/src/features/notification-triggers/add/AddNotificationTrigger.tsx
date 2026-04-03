@@ -220,8 +220,8 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
                         <SelectTrigger className='w-full'><SelectValue placeholder="Select Sent Type" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="Notification">Notification</SelectItem>
-                            <SelectItem value="Email">Email</SelectItem>
-                            <SelectItem value="SMS">SMS</SelectItem>
+                            {/* <SelectItem value="Email">Email</SelectItem>
+                            <SelectItem value="SMS">SMS</SelectItem> */}
                         </SelectContent>
                     </Select>
                 </div>
@@ -238,6 +238,12 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
                     </Select>
                 </div>
 
+
+                <div className="col-span-12 md:col-span-6 lg:col-span-4 flex items-center gap-2 mt-8">
+                    <Checkbox id="recursive" checked={formData.recursive} onCheckedChange={handleCheckboxChange} />
+                    <Label htmlFor="recursive" className="cursor-pointer">{t('notification_trigger.recursive')}</Label>
+                </div>
+
                 <div className="col-span-12 md:col-span-6 lg:col-span-4 flex flex-col gap-2">
                     <Label>{t('notification_trigger.days')}</Label>
                     <Input 
@@ -247,11 +253,6 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
                         onChange={handleChange} 
                         placeholder={t('notification_trigger.days_placeholder') || 'Enter Days'} 
                     />
-                </div>
-
-                <div className="col-span-12 md:col-span-6 lg:col-span-4 flex items-center gap-2 mt-8">
-                    <Checkbox id="recursive" checked={formData.recursive} onCheckedChange={handleCheckboxChange} />
-                    <Label htmlFor="recursive" className="cursor-pointer">{t('notification_trigger.recursive')}</Label>
                 </div>
 
                 <div className="col-span-12 lg:col-span-8 flex flex-col gap-2">
