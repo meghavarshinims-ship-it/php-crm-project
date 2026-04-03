@@ -53,7 +53,9 @@ class SendScheduledReports extends Command
                                     if (in_array($schedule->send_via, ['email', 'both'])) {
                                         $emailAddr = $employee->work_email ?? $employee->email;
                                         if ($emailAddr) {
-                                            Mail::to($emailAddr)->send(new ReportMail($data));
+                                            $employeeName = trim(($employee->first_name ?? '') . ' ' . ($employee->last_name ?? ''));
+                                            $employeeName = $employeeName ?: 'User';
+                                            Mail::to($emailAddr)->send(new ReportMail($data, $employeeName));
                                         }
                                     }
 

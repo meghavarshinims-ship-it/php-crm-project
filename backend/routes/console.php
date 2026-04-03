@@ -12,3 +12,6 @@ Schedule::command('process-import-opportunity-jobs')->withoutOverlapping()->ever
 Schedule::command('process:ai-mail-summary')->withoutOverlapping()->everyMinute();
 Schedule::command('process-contact-upload-jobs')->withoutOverlapping()->everyFiveMinutes();
 Schedule::command('imap:sync-communications')->withoutOverlapping()->everyTwoMinutes();
+
+// Report Scheduling (checks for any pending reports based on next_run_at)
+Schedule::command('reports:send-scheduled')->withoutOverlapping()->everyMinute();
