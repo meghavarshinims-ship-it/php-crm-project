@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use App\Helpers\DynamicTranslator;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Log;
 
 class NotificationController extends Controller
 {
@@ -91,280 +92,301 @@ class NotificationController extends Controller
     //         }
     // }
 
-public function index(Request $request)
-{
-    $limit = (int) $request->get('limit', 10);
-    $user  = $request->user();
+    public function index(Request $request)
+    {
+        $limit = (int) $request->get('limit', 10);
+        $user  = $request->user();
 
-    $lang      = $request->get('lang', 'en');
-    $translate = $request->boolean('translation', false);
+        $lang      = $request->get('lang', 'en');
+        $translate = $request->boolean('translation', false);
 
-    try {
-
-        /**
-         * STEP 1: FETCH (NO PAGINATION)
-         */
-        $notifications = Notification::query()
-            ->where('is_active', true)
-            ->where(function ($q) use ($user) {
-                $q->where('assigned_to_user_id', $user->id)
-                  ->orWhere('created_by_user_id', $user->id);
-            })
-            ->applyFilters($request->all())
-            ->orderByDesc('created_at')
-            ->get();
-
-        /**
-         * STEP 2: FILTER INVALID RELATED MODELS
-         */
-        $filtered = $notifications->filter(function ($item) {
-            if (!$item->related_model || !$item->related_model_id) {
-                return false;
-            }
-
-            $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
-
-            return class_exists($modelClass)
-                && $modelClass::on('tenant')->whereKey($item->related_model_id)->exists();
-        })->values();
-
-        /**
-         * STEP 3: UNREAD COUNT
-         */
-        $totalUnread = $filtered->filter(function ($item) use ($user) {
-            return !$item->is_read && (
-                $item->assigned_to_user_id == $user->id ||
-                $item->created_by_user_id == $user->id
-            );
-        })->count();
-
-        /**
-         * 🚀 NEW: Preload employees (FIX N+1 + ensure names work)
-         */
-        $employeeIds = $filtered
-            ->pluck('created_by_user_id')
-            ->merge($filtered->pluck('assigned_to_user_id'))
-            ->filter()
-            ->unique();
-
-        $employees = \App\Models\Tenant\Employee::on('tenant')
-            ->select('id', 'first_name', 'last_name')
-            ->whereIn('id', $employeeIds)
-            ->get()
-            ->keyBy('id');
-
-        /**
-         * STEP 4: TRANSFORM (LIGHTWEIGHT)
-         */
-        $transformed = $filtered->map(function ($item) use ($translate, $lang, $user, $employees) {
+        try {
 
             /**
-             * ✅ NEW: Build smart description using employee names
+             * STEP 1: FETCH (NO PAGINATION)
              */
-            $taskTitle = trim(preg_replace('/^.*?[\'"](.+?)[\'"].*$/', '$1', $item->description));
-            $creator  = $employees[$item->created_by_user_id] ?? null;
-            $assigned = $employees[$item->assigned_to_user_id] ?? null;
+            $notifications = Notification::query()
+                ->where('is_active', true)
+                ->where(function ($q) use ($user) {
+                    $q->where('assigned_to_user_id', $user->id)
+                        ->orWhere('created_by_user_id', $user->id);
+                })
+                ->applyFilters($request->all())
+                ->orderByDesc('created_at')
+                ->get();
 
-            $creatorName  = $creator
-                ? trim($creator->first_name . ' ' . $creator->last_name)
-                : 'Someone';
-
-            $assignedName = $assigned
-                ? trim($assigned->first_name . ' ' . $assigned->last_name)
-                : 'User';
-
-            if ($item->related_model === 'Task') {
-                if ($item->created_by_user_id == $user->id) {
-                    // ✅ creator view
-                    $description = 'Task has been created for ' . $assignedName . '.';
-                } elseif ($item->assigned_to_user_id == $user->id) {
-                    // ✅ assigned user view
-                    $description = $creatorName . ' assigned a task to you: "' . $taskTitle . '"';
-                } else {
-                    $description = $taskTitle;
+            /**
+             * STEP 2: FILTER INVALID RELATED MODELS
+             */
+            $filtered = $notifications->filter(function ($item) {
+                if (!$item->related_model || !$item->related_model_id) {
+                    return false;
                 }
-            } else {
-                $description = $item->description;
-            }
 
-            if ($translate && $description) {
-                $description = DynamicTranslator::auto_translate($description, $lang);
-            }
+                $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
 
-            $relatedData = null;
+                return class_exists($modelClass)
+                    && $modelClass::on('tenant')->whereKey($item->related_model_id)->exists();
+            })->values();
 
-            if (!$item->related_model || !$item->related_model_id) {
-                return [
-                    'id'           => $item->id,
-                    'description'  => $description,
-                    'created_at'   => refactorDateTimezoneHuman($item->created_at),
-                    'related_data' => null,
-                    'related_model'    => $item->related_model,
-                    'related_model_id' => $item->related_model_id,
-                ];
-            }
+            /**
+             * STEP 3: UNREAD COUNT
+             */
+            $totalUnread = $filtered->filter(function ($item) use ($user) {
+                return !$item->is_read && (
+                    $item->assigned_to_user_id == $user->id ||
+                    $item->created_by_user_id == $user->id
+                );
+            })->count();
 
-            $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
+            /**
+             * 🚀 NEW: Preload employees (FIX N+1 + ensure names work)
+             */
+            $employeeIds = $filtered
+                ->pluck('created_by_user_id')
+                ->merge($filtered->pluck('assigned_to_user_id'))
+                ->filter()
+                ->unique();
 
-            if (!class_exists($modelClass)) {
-                return [
-                    'id'           => $item->id,
-                    'description'  => $description,
-                    'created_at'   => refactorDateTimezoneHuman($item->created_at),
-                    'related_data' => null,
-                    'related_model'    => $item->related_model,
-                    'related_model_id' => $item->related_model_id,
-                ];
-            }
+            $employees = \App\Models\Tenant\Employee::on('tenant')
+                ->select('id', 'first_name', 'last_name')
+                ->whereIn('id', $employeeIds)
+                ->get()
+                ->keyBy('id');
 
-            $model = new $modelClass;
-            $table = $model->getTable();
+            /**
+             * STEP 4: TRANSFORM (LIGHTWEIGHT)
+             */
+            $transformed = $filtered->map(function ($item) use ($translate, $lang, $user, $employees) {
 
-            $schema = Schema::connection('tenant');
+                /**
+                 * ✅ NEW: Build smart description using employee names
+                 */
+                $taskTitle = trim(preg_replace('/^.*?[\'"](.+?)[\'"].*$/', '$1', $item->description));
+                $creator  = $employees[$item->created_by_user_id] ?? null;
+                $assigned = $employees[$item->assigned_to_user_id] ?? null;
 
-            // Special handling for Task, MessageLog, EmailLog: get related_data from the linked contact or assigned employee
-            if (in_array($item->related_model, ['Task', 'MessageLog', 'EmailLog'])) {
-                try {
-                    $relatedRecord = $modelClass::on('tenant')->find($item->related_model_id);
-                    if ($relatedRecord) {
-                        $contact = null;
-                        
-                        // Try contact_id first (Task, EmailLog)
-                        if (!empty($relatedRecord->contact_id)) {
-                            $contact = \App\Models\Tenant\Contact::on('tenant')->find($relatedRecord->contact_id);
-                        } 
-                        // Try loggable_id (MessageLog)
-                        elseif (!empty($relatedRecord->loggable_id)) {
-                            $relatedType = $relatedRecord->loggable_type ?? '';
-                            if (str_contains($relatedType, 'Contact')) {
-                                $contact = \App\Models\Tenant\Contact::on('tenant')->find($relatedRecord->loggable_id);
+                $creatorName  = $creator
+                    ? trim($creator->first_name . ' ' . $creator->last_name)
+                    : 'Someone';
+
+                $assignedName = $assigned
+                    ? trim($assigned->first_name . ' ' . $assigned->last_name)
+                    : 'User';
+
+                if ($item->related_model === 'Task') {
+                    if ($item->created_by_user_id == $user->id) {
+                        // ✅ creator view
+                        $description = 'Task has been created for ' . $assignedName . '.';
+                    } elseif ($item->assigned_to_user_id == $user->id) {
+                        // ✅ assigned user view
+                        $description = $creatorName . ' assigned a task to you: "' . $taskTitle . '"';
+                    } else {
+                        $description = $taskTitle;
+                    }
+                } elseif ($item->related_model === 'Note') {
+                    if ($item->created_by_user_id == $user->id) {
+                        // ✅ creator view
+                        $description = 'Note has been created for ' . $assignedName . '.';
+                    } elseif ($item->assigned_to_user_id == $user->id) {
+                        // ✅ assigned user view
+                        $description = $creatorName . ' added a note for you.';
+                    } else {
+                        $description = $item->description;
+                    }
+                } elseif ($item->related_model === 'Contact') {
+                    if ($item->title === 'Contact Document Uploaded') {
+                        if ($item->created_by_user_id == $user->id) {
+                            // ✅ creator view
+                            $description = 'Document uploaded for ' . $assignedName . '.';
+                        } elseif ($item->assigned_to_user_id == $user->id) {
+                            // ✅ assigned user view
+                            $description = $creatorName . ' uploaded a document for you.';
+                        } else {
+                            $description = $item->description;
+                        }
+                    } else {
+                        $description = $item->description;
+                    }
+                } else {
+                    $description = $item->description;
+                }
+
+                if ($translate && $description) {
+                    $description = DynamicTranslator::auto_translate($description, $lang);
+                }
+
+                $relatedData = null;
+
+                if (!$item->related_model || !$item->related_model_id) {
+                    return [
+                        'id'           => $item->id,
+                        'description'  => $description,
+                        'created_at'   => refactorDateTimezoneHuman($item->created_at),
+                        'related_data' => null,
+                        'related_model'    => $item->related_model,
+                        'related_model_id' => $item->related_model_id,
+                    ];
+                }
+
+                $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
+
+                if (!class_exists($modelClass)) {
+                    return [
+                        'id'           => $item->id,
+                        'description'  => $description,
+                        'created_at'   => refactorDateTimezoneHuman($item->created_at),
+                        'related_data' => null,
+                        'related_model'    => $item->related_model,
+                        'related_model_id' => $item->related_model_id,
+                    ];
+                }
+
+                $model = new $modelClass;
+                $table = $model->getTable();
+
+                $schema = Schema::connection('tenant');
+
+                // Special handling for Task, MessageLog, EmailLog, Note: get related_data from the linked contact or assigned employee
+                if (in_array($item->related_model, ['Task', 'MessageLog', 'EmailLog', 'Note'])) {
+                    try {
+                        $relatedRecord = $modelClass::on('tenant')->find($item->related_model_id);
+                        if ($relatedRecord) {
+                            $contact = null;
+
+                            // Try contact_id first (Task, EmailLog)
+                            if (!empty($relatedRecord->contact_id)) {
+                                $contact = \App\Models\Tenant\Contact::on('tenant')->find($relatedRecord->contact_id);
+                            }
+                            // Try loggable_id (MessageLog)
+                            elseif (!empty($relatedRecord->loggable_id)) {
+                                $relatedType = $relatedRecord->loggable_type ?? '';
+                                if (str_contains($relatedType, 'Contact')) {
+                                    $contact = \App\Models\Tenant\Contact::on('tenant')->find($relatedRecord->loggable_id);
+                                }
+                            }
+
+                            if ($contact) {
+                                $relatedData = [
+                                    'first_name' => $contact->first_name,
+                                    'last_name'  => $contact->last_name,
+                                    'profile'    => $contact->profile ?? null,
+                                    'contact_id' => $contact->id,
+                                ];
                             }
                         }
-
-                        if ($contact) {
-                            $relatedData = [
-                                'first_name' => $contact->first_name,
-                                'last_name'  => $contact->last_name,
-                                'profile'    => $contact->profile ?? null,
-                                'contact_id' => $contact->id,
-                            ];
-                        }
+                    } catch (\Throwable $notifE) {
+                        \Log::warning('Failed to fetch related data for notification', [
+                            'notification_id' => $item->id,
+                            'model'           => $item->related_model,
+                            'model_id'        => $item->related_model_id,
+                            'error'           => $notifE->getMessage(),
+                        ]);
                     }
 
-                } catch (\Throwable $notifE) {
-                    \Log::warning('Failed to fetch related data for notification', [
+                    return [
+                        'id'               => $item->id,
+                        'description'      => $description,
+                        'created_at'       => refactorDateTimezoneHuman($item->created_at),
+                        'related_model'    => $item->related_model,
+                        'related_model_id' => $item->related_model_id,
+                        'related_data'     => $relatedData,
+                    ];
+                }
+
+                if (!$schema->hasColumn($table, 'first_name') || !$schema->hasColumn($table, 'last_name')) {
+                    return [
+                        'id'           => $item->id,
+                        'description'  => $description,
+                        'created_at'   => refactorDateTimezoneHuman($item->created_at),
+                        'related_model'    => $item->related_model,
+                        'related_model_id' => $item->related_model_id,
+                        'related_data'     => null,
+                    ];
+                }
+
+                $select = ['id', 'first_name', 'last_name'];
+
+                if ($schema->hasColumn($table, 'profile_picture')) {
+                    $select[] = 'profile_picture';
+                }
+
+                if ($schema->hasColumn($table, 'contact_id')) {
+                    $select[] = 'contact_id';
+                }
+
+                try {
+                    $record = $modelClass::on('tenant')->select($select)->find($item->related_model_id);
+
+                    if ($record) {
+                        $profile = null;
+
+                        if (!empty($record->profile_picture)) {
+                            $profile = $record->profile_picture;
+                        } elseif (!empty($record->contact_id)) {
+                            $contact = \App\Models\Tenant\Contact::on('tenant')->find($record->contact_id);
+                            $profile = $contact?->profile;
+                        }
+
+                        $relatedData = [
+                            'first_name' => $record->first_name,
+                            'last_name'  => $record->last_name,
+                            'profile'    => $profile,
+                            'contact_id' => $item->related_model === 'Contact' ? $record->id : ($record->contact_id ?? null),
+                        ];
+                    }
+                } catch (\Throwable $e) {
+                    \Log::warning('Failed to fetch related_data for notification', [
                         'notification_id' => $item->id,
-                        'model'           => $item->related_model,
-                        'model_id'        => $item->related_model_id,
-                        'error'           => $notifE->getMessage(),
+                        'related_model'   => $item->related_model,
+                        'related_model_id' => $item->related_model_id,
+                        'error'           => $e->getMessage(),
                     ]);
                 }
 
                 return [
-                    'id'               => $item->id,
-                    'description'      => $description,
-                    'created_at'       => refactorDateTimezoneHuman($item->created_at),
-                    'related_model'    => $item->related_model,
-                    'related_model_id' => $item->related_model_id,
-                    'related_data'     => $relatedData,
-                ];
-            }
-
-            if (!$schema->hasColumn($table, 'first_name') || !$schema->hasColumn($table, 'last_name')) {
-                return [
                     'id'           => $item->id,
                     'description'  => $description,
                     'created_at'   => refactorDateTimezoneHuman($item->created_at),
                     'related_model'    => $item->related_model,
                     'related_model_id' => $item->related_model_id,
-                    'related_data'     => null,
+                    'related_data' => $relatedData,
                 ];
-            }
+            });
 
-            $select = ['id', 'first_name', 'last_name'];
+            /**
+             * STEP 5: MANUAL PAGINATION (CORRECT)
+             */
+            $page   = LengthAwarePaginator::resolveCurrentPage();
+            $total  = $transformed->count();
+            $items  = $transformed->slice(($page - 1) * $limit, $limit)->values();
 
-            if ($schema->hasColumn($table, 'profile_picture')) {
-                $select[] = 'profile_picture';
-            }
+            $paginated = new \Illuminate\Pagination\LengthAwarePaginator(
+                $items,
+                $total,
+                $limit,
+                $page,
+                [
+                    'path'  => request()->url(),
+                    'query' => request()->query(),
+                ]
+            );
 
-            if ($schema->hasColumn($table, 'contact_id')) {
-                $select[] = 'contact_id';
-            }
+            return apiResponse(
+                200,
+                'Notifications fetched successfully',
+                $paginated,
+                ['total_unread' => $totalUnread]
+            );
+        } catch (\Throwable $e) {
+            \Log::error('Failed fetching lite notifications', [
+                'error'   => $e->getMessage(),
+                'user_id' => $user->id ?? null,
+            ]);
 
-            try {
-                $record = $modelClass::on('tenant')->select($select)->find($item->related_model_id);
-
-                if ($record) {
-                    $profile = null;
-
-                    if (!empty($record->profile_picture)) {
-                        $profile = $record->profile_picture;
-                    } elseif (!empty($record->contact_id)) {
-                        $contact = \App\Models\Tenant\Contact::on('tenant')->find($record->contact_id);
-                        $profile = $contact?->profile;
-                    }
-
-                    $relatedData = [
-                        'first_name' => $record->first_name,
-                        'last_name'  => $record->last_name,
-                        'profile'    => $profile,
-                        'contact_id' => $record->contact_id ?? null,
-                    ];
-                }
-
-            } catch (\Throwable $e) {
-                \Log::warning('Failed to fetch related_data for notification', [
-                    'notification_id' => $item->id,
-                    'related_model'   => $item->related_model,
-                    'related_model_id'=> $item->related_model_id,
-                    'error'           => $e->getMessage(),
-                ]);
-            }
-
-            return [
-                'id'           => $item->id,
-                'description'  => $description,
-                'created_at'   => refactorDateTimezoneHuman($item->created_at),
-                'related_model'    => $item->related_model,
-                'related_model_id' => $item->related_model_id,
-                'related_data' => $relatedData,
-            ];
-        });
-
-        /**
-         * STEP 5: MANUAL PAGINATION (CORRECT)
-         */
-        $page   = LengthAwarePaginator::resolveCurrentPage();
-        $total  = $transformed->count();
-        $items  = $transformed->slice(($page - 1) * $limit, $limit)->values();
-
-        $paginated = new \Illuminate\Pagination\LengthAwarePaginator(
-            $items,
-            $total,
-            $limit,
-            $page,
-            [
-                'path'  => request()->url(),
-                'query' => request()->query(),
-            ]
-        );
-
-        return apiResponse(
-            200,
-            'Notifications fetched successfully',
-            $paginated,
-            ['total_unread' => $totalUnread]
-        );
-
-    } catch (\Throwable $e) {
-        \Log::error('Failed fetching lite notifications', [
-            'error'   => $e->getMessage(),
-            'user_id'=> $user->id ?? null,
-        ]);
-
-        return apiResponse(500, 'Failed to fetch notifications');
+            return apiResponse(500, 'Failed to fetch notifications');
+        }
     }
-}
 
 
     public function notificationCount(Request $request)
@@ -377,7 +399,7 @@ public function index(Request $request)
                 ->where('is_read', false)
                 ->where(function ($q) use ($user) {
                     $q->where('assigned_to_user_id', $user->id)
-                    ->orWhere('created_by_user_id', $user->id);
+                        ->orWhere('created_by_user_id', $user->id);
                 })
                 ->whereNotNull('related_model')
                 ->whereNotNull('related_model_id')
@@ -400,7 +422,6 @@ public function index(Request $request)
                     'count' => $count
                 ]
             );
-
         } catch (\Throwable $e) {
             \Log::error('Failed fetching notification count', [
                 'error' => $e->getMessage(),
@@ -468,7 +489,7 @@ public function index(Request $request)
             Notification::where('is_active', true)
                 ->where(function ($q) use ($user) {
                     $q->where('assigned_to_user_id', $user->id)
-                      ->orWhere('created_by_user_id', $user->id);
+                        ->orWhere('created_by_user_id', $user->id);
                 })
                 ->update(['is_read' => true]);
 

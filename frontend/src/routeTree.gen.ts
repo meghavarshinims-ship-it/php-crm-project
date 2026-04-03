@@ -53,11 +53,13 @@ import { Route as IdentifierAuthenticatedSequenceIndexRouteImport } from './rout
 import { Route as IdentifierAuthenticatedSalesMonthReportIndexRouteImport } from './routes/$identifier/_authenticated/sales-month-report/index'
 import { Route as IdentifierAuthenticatedRouteIndexRouteImport } from './routes/$identifier/_authenticated/route/index'
 import { Route as IdentifierAuthenticatedResellerIndexRouteImport } from './routes/$identifier/_authenticated/reseller/index'
+import { Route as IdentifierAuthenticatedReportSchedulesIndexRouteImport } from './routes/$identifier/_authenticated/report-schedules/index'
 import { Route as IdentifierAuthenticatedQmiIndexRouteImport } from './routes/$identifier/_authenticated/qmi/index'
 import { Route as IdentifierAuthenticatedProductsIndexRouteImport } from './routes/$identifier/_authenticated/products/index'
 import { Route as IdentifierAuthenticatedPhoneIndexRouteImport } from './routes/$identifier/_authenticated/phone/index'
 import { Route as IdentifierAuthenticatedOpportunityConversionReportIndexRouteImport } from './routes/$identifier/_authenticated/opportunity-conversion-report/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexRouteImport } from './routes/$identifier/_authenticated/opportunities/index'
+import { Route as IdentifierAuthenticatedNotificationTriggersIndexRouteImport } from './routes/$identifier/_authenticated/notification-triggers/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexRouteImport } from './routes/$identifier/_authenticated/my-profile/index'
 import { Route as IdentifierAuthenticatedMediaStorageIndexRouteImport } from './routes/$identifier/_authenticated/media-storage/index'
 import { Route as IdentifierAuthenticatedMarketingIndexRouteImport } from './routes/$identifier/_authenticated/marketing/index'
@@ -98,6 +100,7 @@ import { Route as IdentifierAuthenticatedSettingsAppearanceRouteImport } from '.
 import { Route as IdentifierAuthenticatedSettingsAccountRouteImport } from './routes/$identifier/_authenticated/settings/account'
 import { Route as IdentifierAuthenticatedSequenceSwitchTabsRouteImport } from './routes/$identifier/_authenticated/sequence/switchTabs'
 import { Route as IdentifierAuthenticatedSequenceCreateRouteImport } from './routes/$identifier/_authenticated/sequence/create'
+import { Route as IdentifierAuthenticatedReportSchedulesAddRouteImport } from './routes/$identifier/_authenticated/report-schedules/add'
 import { Route as IdentifierAuthenticatedLotEditLotRouteImport } from './routes/$identifier/_authenticated/lot/editLot'
 import { Route as IdentifierAuthenticatedContactsClientDetailRouteImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactRouteImport } from './routes/$identifier/_authenticated/contacts/addContact'
@@ -113,6 +116,7 @@ import { Route as IdentifierAuthenticatedCommunityIdIndexRouteImport } from './r
 import { Route as IdentifierAuthenticatedCalendarIdIndexRouteImport } from './routes/$identifier/_authenticated/calendar/$id/index'
 import { Route as IdentifierAuthenticatedBillingIdIndexRouteImport } from './routes/$identifier/_authenticated/billing/$id/index'
 import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdRouteImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
+import { Route as IdentifierAuthenticatedReportSchedulesEditScheduleIdRouteImport } from './routes/$identifier/_authenticated/report-schedules/edit/$scheduleId'
 import { Route as IdentifierAuthenticatedQmiEditQmiIDRouteImport } from './routes/$identifier/_authenticated/qmi/edit/$qmiID'
 import { Route as IdentifierAuthenticatedQmiAddqmiAddRouteImport } from './routes/$identifier/_authenticated/qmi/Addqmi/add'
 import { Route as IdentifierAuthenticatedProductsEditIdRouteImport } from './routes/$identifier/_authenticated/products/edit/$id'
@@ -120,6 +124,8 @@ import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineRouteImport } 
 import { Route as IdentifierAuthenticatedOpportunitiesEditOpportunityRouteImport } from './routes/$identifier/_authenticated/opportunities/edit/opportunity'
 import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineRouteImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
 import { Route as IdentifierAuthenticatedOpportunitiesAddOpportunityRouteImport } from './routes/$identifier/_authenticated/opportunities/add/opportunity'
+import { Route as IdentifierAuthenticatedNotificationTriggersEditTriggerIdRouteImport } from './routes/$identifier/_authenticated/notification-triggers/edit/$triggerId'
+import { Route as IdentifierAuthenticatedNotificationTriggersAddAddRouteImport } from './routes/$identifier/_authenticated/notification-triggers/add/add'
 import { Route as IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRouteImport } from './routes/$identifier/_authenticated/home-designs/edit/$homeDesignId'
 import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdRouteImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
 import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddRouteImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
@@ -364,6 +370,12 @@ const IdentifierAuthenticatedResellerIndexRoute =
     path: '/reseller/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedReportSchedulesIndexRoute =
+  IdentifierAuthenticatedReportSchedulesIndexRouteImport.update({
+    id: '/report-schedules/',
+    path: '/report-schedules/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedQmiIndexRoute =
   IdentifierAuthenticatedQmiIndexRouteImport.update({
     id: '/qmi/',
@@ -392,6 +404,12 @@ const IdentifierAuthenticatedOpportunitiesIndexRoute =
   IdentifierAuthenticatedOpportunitiesIndexRouteImport.update({
     id: '/opportunities/',
     path: '/opportunities/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedNotificationTriggersIndexRoute =
+  IdentifierAuthenticatedNotificationTriggersIndexRouteImport.update({
+    id: '/notification-triggers/',
+    path: '/notification-triggers/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const IdentifierAuthenticatedMyProfileIndexRoute =
@@ -634,6 +652,12 @@ const IdentifierAuthenticatedSequenceCreateRoute =
     path: '/sequence/create',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedReportSchedulesAddRoute =
+  IdentifierAuthenticatedReportSchedulesAddRouteImport.update({
+    id: '/report-schedules/add',
+    path: '/report-schedules/add',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedLotEditLotRoute =
   IdentifierAuthenticatedLotEditLotRouteImport.update({
     id: '/lot/editLot',
@@ -724,6 +748,12 @@ const IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute =
     path: '/view-template/view/$templateViewId',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedReportSchedulesEditScheduleIdRoute =
+  IdentifierAuthenticatedReportSchedulesEditScheduleIdRouteImport.update({
+    id: '/report-schedules/edit/$scheduleId',
+    path: '/report-schedules/edit/$scheduleId',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedQmiEditQmiIDRoute =
   IdentifierAuthenticatedQmiEditQmiIDRouteImport.update({
     id: '/qmi/edit/$qmiID',
@@ -764,6 +794,18 @@ const IdentifierAuthenticatedOpportunitiesAddOpportunityRoute =
   IdentifierAuthenticatedOpportunitiesAddOpportunityRouteImport.update({
     id: '/opportunities/add/opportunity',
     path: '/opportunities/add/opportunity',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedNotificationTriggersEditTriggerIdRoute =
+  IdentifierAuthenticatedNotificationTriggersEditTriggerIdRouteImport.update({
+    id: '/notification-triggers/edit/$triggerId',
+    path: '/notification-triggers/edit/$triggerId',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedNotificationTriggersAddAddRoute =
+  IdentifierAuthenticatedNotificationTriggersAddAddRouteImport.update({
+    id: '/notification-triggers/add/add',
+    path: '/notification-triggers/add/add',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute =
@@ -846,6 +888,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
+  '/$identifier/report-schedules/add': typeof IdentifierAuthenticatedReportSchedulesAddRoute
   '/$identifier/sequence/create': typeof IdentifierAuthenticatedSequenceCreateRoute
   '/$identifier/sequence/switchTabs': typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
@@ -886,11 +929,13 @@ export interface FileRoutesByFullPath {
   '/$identifier/marketing': typeof IdentifierAuthenticatedMarketingIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
+  '/$identifier/notification-triggers': typeof IdentifierAuthenticatedNotificationTriggersIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/opportunity-conversion-report': typeof IdentifierAuthenticatedOpportunityConversionReportIndexRoute
   '/$identifier/phone': typeof IdentifierAuthenticatedPhoneIndexRoute
   '/$identifier/products': typeof IdentifierAuthenticatedProductsIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
+  '/$identifier/report-schedules': typeof IdentifierAuthenticatedReportSchedulesIndexRoute
   '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
   '/$identifier/route': typeof IdentifierAuthenticatedRouteIndexRoute
   '/$identifier/sales-month-report': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
@@ -910,6 +955,8 @@ export interface FileRoutesByFullPath {
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   '/$identifier/home-designs/edit/$homeDesignId': typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute
+  '/$identifier/notification-triggers/add/add': typeof IdentifierAuthenticatedNotificationTriggersAddAddRoute
+  '/$identifier/notification-triggers/edit/$triggerId': typeof IdentifierAuthenticatedNotificationTriggersEditTriggerIdRoute
   '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
@@ -917,6 +964,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/products/edit/$id': typeof IdentifierAuthenticatedProductsEditIdRoute
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
+  '/$identifier/report-schedules/edit/$scheduleId': typeof IdentifierAuthenticatedReportSchedulesEditScheduleIdRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/billing/$id': typeof IdentifierAuthenticatedBillingIdIndexRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
@@ -961,6 +1009,7 @@ export interface FileRoutesByTo {
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
+  '/$identifier/report-schedules/add': typeof IdentifierAuthenticatedReportSchedulesAddRoute
   '/$identifier/sequence/create': typeof IdentifierAuthenticatedSequenceCreateRoute
   '/$identifier/sequence/switchTabs': typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   '/$identifier/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
@@ -1001,11 +1050,13 @@ export interface FileRoutesByTo {
   '/$identifier/marketing': typeof IdentifierAuthenticatedMarketingIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
+  '/$identifier/notification-triggers': typeof IdentifierAuthenticatedNotificationTriggersIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/opportunity-conversion-report': typeof IdentifierAuthenticatedOpportunityConversionReportIndexRoute
   '/$identifier/phone': typeof IdentifierAuthenticatedPhoneIndexRoute
   '/$identifier/products': typeof IdentifierAuthenticatedProductsIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
+  '/$identifier/report-schedules': typeof IdentifierAuthenticatedReportSchedulesIndexRoute
   '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
   '/$identifier/route': typeof IdentifierAuthenticatedRouteIndexRoute
   '/$identifier/sales-month-report': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
@@ -1025,6 +1076,8 @@ export interface FileRoutesByTo {
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   '/$identifier/home-designs/edit/$homeDesignId': typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute
+  '/$identifier/notification-triggers/add/add': typeof IdentifierAuthenticatedNotificationTriggersAddAddRoute
+  '/$identifier/notification-triggers/edit/$triggerId': typeof IdentifierAuthenticatedNotificationTriggersEditTriggerIdRoute
   '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
@@ -1032,6 +1085,7 @@ export interface FileRoutesByTo {
   '/$identifier/products/edit/$id': typeof IdentifierAuthenticatedProductsEditIdRoute
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
+  '/$identifier/report-schedules/edit/$scheduleId': typeof IdentifierAuthenticatedReportSchedulesEditScheduleIdRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/billing/$id': typeof IdentifierAuthenticatedBillingIdIndexRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
@@ -1082,6 +1136,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
   '/$identifier/_authenticated/contacts/clientDetail': typeof IdentifierAuthenticatedContactsClientDetailRoute
   '/$identifier/_authenticated/lot/editLot': typeof IdentifierAuthenticatedLotEditLotRoute
+  '/$identifier/_authenticated/report-schedules/add': typeof IdentifierAuthenticatedReportSchedulesAddRoute
   '/$identifier/_authenticated/sequence/create': typeof IdentifierAuthenticatedSequenceCreateRoute
   '/$identifier/_authenticated/sequence/switchTabs': typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   '/$identifier/_authenticated/settings/account': typeof IdentifierAuthenticatedSettingsAccountRoute
@@ -1122,11 +1177,13 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/marketing/': typeof IdentifierAuthenticatedMarketingIndexRoute
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
+  '/$identifier/_authenticated/notification-triggers/': typeof IdentifierAuthenticatedNotificationTriggersIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/opportunity-conversion-report/': typeof IdentifierAuthenticatedOpportunityConversionReportIndexRoute
   '/$identifier/_authenticated/phone/': typeof IdentifierAuthenticatedPhoneIndexRoute
   '/$identifier/_authenticated/products/': typeof IdentifierAuthenticatedProductsIndexRoute
   '/$identifier/_authenticated/qmi/': typeof IdentifierAuthenticatedQmiIndexRoute
+  '/$identifier/_authenticated/report-schedules/': typeof IdentifierAuthenticatedReportSchedulesIndexRoute
   '/$identifier/_authenticated/reseller/': typeof IdentifierAuthenticatedResellerIndexRoute
   '/$identifier/_authenticated/route/': typeof IdentifierAuthenticatedRouteIndexRoute
   '/$identifier/_authenticated/sales-month-report/': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
@@ -1146,6 +1203,8 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   '/$identifier/_authenticated/home-designs/edit/$homeDesignId': typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute
+  '/$identifier/_authenticated/notification-triggers/add/add': typeof IdentifierAuthenticatedNotificationTriggersAddAddRoute
+  '/$identifier/_authenticated/notification-triggers/edit/$triggerId': typeof IdentifierAuthenticatedNotificationTriggersEditTriggerIdRoute
   '/$identifier/_authenticated/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/_authenticated/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
@@ -1153,6 +1212,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/products/edit/$id': typeof IdentifierAuthenticatedProductsEditIdRoute
   '/$identifier/_authenticated/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/_authenticated/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
+  '/$identifier/_authenticated/report-schedules/edit/$scheduleId': typeof IdentifierAuthenticatedReportSchedulesEditScheduleIdRoute
   '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   '/$identifier/_authenticated/billing/$id/': typeof IdentifierAuthenticatedBillingIdIndexRoute
   '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
@@ -1201,6 +1261,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
     | '/$identifier/lot/editLot'
+    | '/$identifier/report-schedules/add'
     | '/$identifier/sequence/create'
     | '/$identifier/sequence/switchTabs'
     | '/$identifier/settings/account'
@@ -1241,11 +1302,13 @@ export interface FileRouteTypes {
     | '/$identifier/marketing'
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
+    | '/$identifier/notification-triggers'
     | '/$identifier/opportunities'
     | '/$identifier/opportunity-conversion-report'
     | '/$identifier/phone'
     | '/$identifier/products'
     | '/$identifier/qmi'
+    | '/$identifier/report-schedules'
     | '/$identifier/reseller'
     | '/$identifier/route'
     | '/$identifier/sales-month-report'
@@ -1265,6 +1328,8 @@ export interface FileRouteTypes {
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
     | '/$identifier/home-designs/edit/$homeDesignId'
+    | '/$identifier/notification-triggers/add/add'
+    | '/$identifier/notification-triggers/edit/$triggerId'
     | '/$identifier/opportunities/add/opportunity'
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
@@ -1272,6 +1337,7 @@ export interface FileRouteTypes {
     | '/$identifier/products/edit/$id'
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
+    | '/$identifier/report-schedules/edit/$scheduleId'
     | '/$identifier/view-template/view/$templateViewId'
     | '/$identifier/billing/$id'
     | '/$identifier/calendar/$id'
@@ -1316,6 +1382,7 @@ export interface FileRouteTypes {
     | '/$identifier/contacts/addContact'
     | '/$identifier/contacts/clientDetail'
     | '/$identifier/lot/editLot'
+    | '/$identifier/report-schedules/add'
     | '/$identifier/sequence/create'
     | '/$identifier/sequence/switchTabs'
     | '/$identifier/settings/account'
@@ -1356,11 +1423,13 @@ export interface FileRouteTypes {
     | '/$identifier/marketing'
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
+    | '/$identifier/notification-triggers'
     | '/$identifier/opportunities'
     | '/$identifier/opportunity-conversion-report'
     | '/$identifier/phone'
     | '/$identifier/products'
     | '/$identifier/qmi'
+    | '/$identifier/report-schedules'
     | '/$identifier/reseller'
     | '/$identifier/route'
     | '/$identifier/sales-month-report'
@@ -1380,6 +1449,8 @@ export interface FileRouteTypes {
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
     | '/$identifier/home-designs/edit/$homeDesignId'
+    | '/$identifier/notification-triggers/add/add'
+    | '/$identifier/notification-triggers/edit/$triggerId'
     | '/$identifier/opportunities/add/opportunity'
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
@@ -1387,6 +1458,7 @@ export interface FileRouteTypes {
     | '/$identifier/products/edit/$id'
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
+    | '/$identifier/report-schedules/edit/$scheduleId'
     | '/$identifier/view-template/view/$templateViewId'
     | '/$identifier/billing/$id'
     | '/$identifier/calendar/$id'
@@ -1436,6 +1508,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/contacts/addContact'
     | '/$identifier/_authenticated/contacts/clientDetail'
     | '/$identifier/_authenticated/lot/editLot'
+    | '/$identifier/_authenticated/report-schedules/add'
     | '/$identifier/_authenticated/sequence/create'
     | '/$identifier/_authenticated/sequence/switchTabs'
     | '/$identifier/_authenticated/settings/account'
@@ -1476,11 +1549,13 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/marketing/'
     | '/$identifier/_authenticated/media-storage/'
     | '/$identifier/_authenticated/my-profile/'
+    | '/$identifier/_authenticated/notification-triggers/'
     | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/opportunity-conversion-report/'
     | '/$identifier/_authenticated/phone/'
     | '/$identifier/_authenticated/products/'
     | '/$identifier/_authenticated/qmi/'
+    | '/$identifier/_authenticated/report-schedules/'
     | '/$identifier/_authenticated/reseller/'
     | '/$identifier/_authenticated/route/'
     | '/$identifier/_authenticated/sales-month-report/'
@@ -1500,6 +1575,8 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/employees/Addemployee/add'
     | '/$identifier/_authenticated/employees/edit/$employeeId'
     | '/$identifier/_authenticated/home-designs/edit/$homeDesignId'
+    | '/$identifier/_authenticated/notification-triggers/add/add'
+    | '/$identifier/_authenticated/notification-triggers/edit/$triggerId'
     | '/$identifier/_authenticated/opportunities/add/opportunity'
     | '/$identifier/_authenticated/opportunities/add/pipeline'
     | '/$identifier/_authenticated/opportunities/edit/opportunity'
@@ -1507,6 +1584,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/products/edit/$id'
     | '/$identifier/_authenticated/qmi/Addqmi/add'
     | '/$identifier/_authenticated/qmi/edit/$qmiID'
+    | '/$identifier/_authenticated/report-schedules/edit/$scheduleId'
     | '/$identifier/_authenticated/view-template/view/$templateViewId'
     | '/$identifier/_authenticated/billing/$id/'
     | '/$identifier/_authenticated/calendar/$id/'
@@ -1841,6 +1919,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedResellerIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/report-schedules/': {
+      id: '/$identifier/_authenticated/report-schedules/'
+      path: '/report-schedules'
+      fullPath: '/$identifier/report-schedules'
+      preLoaderRoute: typeof IdentifierAuthenticatedReportSchedulesIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/qmi/': {
       id: '/$identifier/_authenticated/qmi/'
       path: '/qmi'
@@ -1874,6 +1959,13 @@ declare module '@tanstack/react-router' {
       path: '/opportunities'
       fullPath: '/$identifier/opportunities'
       preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/notification-triggers/': {
+      id: '/$identifier/_authenticated/notification-triggers/'
+      path: '/notification-triggers'
+      fullPath: '/$identifier/notification-triggers'
+      preLoaderRoute: typeof IdentifierAuthenticatedNotificationTriggersIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
     '/$identifier/_authenticated/my-profile/': {
@@ -2156,6 +2248,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedSequenceCreateRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/report-schedules/add': {
+      id: '/$identifier/_authenticated/report-schedules/add'
+      path: '/report-schedules/add'
+      fullPath: '/$identifier/report-schedules/add'
+      preLoaderRoute: typeof IdentifierAuthenticatedReportSchedulesAddRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/lot/editLot': {
       id: '/$identifier/_authenticated/lot/editLot'
       path: '/lot/editLot'
@@ -2261,6 +2360,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/report-schedules/edit/$scheduleId': {
+      id: '/$identifier/_authenticated/report-schedules/edit/$scheduleId'
+      path: '/report-schedules/edit/$scheduleId'
+      fullPath: '/$identifier/report-schedules/edit/$scheduleId'
+      preLoaderRoute: typeof IdentifierAuthenticatedReportSchedulesEditScheduleIdRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/qmi/edit/$qmiID': {
       id: '/$identifier/_authenticated/qmi/edit/$qmiID'
       path: '/qmi/edit/$qmiID'
@@ -2308,6 +2414,20 @@ declare module '@tanstack/react-router' {
       path: '/opportunities/add/opportunity'
       fullPath: '/$identifier/opportunities/add/opportunity'
       preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/notification-triggers/edit/$triggerId': {
+      id: '/$identifier/_authenticated/notification-triggers/edit/$triggerId'
+      path: '/notification-triggers/edit/$triggerId'
+      fullPath: '/$identifier/notification-triggers/edit/$triggerId'
+      preLoaderRoute: typeof IdentifierAuthenticatedNotificationTriggersEditTriggerIdRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/notification-triggers/add/add': {
+      id: '/$identifier/_authenticated/notification-triggers/add/add'
+      path: '/notification-triggers/add/add'
+      fullPath: '/$identifier/notification-triggers/add/add'
+      preLoaderRoute: typeof IdentifierAuthenticatedNotificationTriggersAddAddRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
     '/$identifier/_authenticated/home-designs/edit/$homeDesignId': {
@@ -2403,6 +2523,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
+  IdentifierAuthenticatedReportSchedulesAddRoute: typeof IdentifierAuthenticatedReportSchedulesAddRoute
   IdentifierAuthenticatedSequenceCreateRoute: typeof IdentifierAuthenticatedSequenceCreateRoute
   IdentifierAuthenticatedSequenceSwitchTabsRoute: typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
   IdentifierAuthenticatedStripeConnect_responseRoute: typeof IdentifierAuthenticatedStripeConnect_responseRoute
@@ -2436,11 +2557,13 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedMarketingIndexRoute: typeof IdentifierAuthenticatedMarketingIndexRoute
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
+  IdentifierAuthenticatedNotificationTriggersIndexRoute: typeof IdentifierAuthenticatedNotificationTriggersIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   IdentifierAuthenticatedOpportunityConversionReportIndexRoute: typeof IdentifierAuthenticatedOpportunityConversionReportIndexRoute
   IdentifierAuthenticatedPhoneIndexRoute: typeof IdentifierAuthenticatedPhoneIndexRoute
   IdentifierAuthenticatedProductsIndexRoute: typeof IdentifierAuthenticatedProductsIndexRoute
   IdentifierAuthenticatedQmiIndexRoute: typeof IdentifierAuthenticatedQmiIndexRoute
+  IdentifierAuthenticatedReportSchedulesIndexRoute: typeof IdentifierAuthenticatedReportSchedulesIndexRoute
   IdentifierAuthenticatedResellerIndexRoute: typeof IdentifierAuthenticatedResellerIndexRoute
   IdentifierAuthenticatedRouteIndexRoute: typeof IdentifierAuthenticatedRouteIndexRoute
   IdentifierAuthenticatedSalesMonthReportIndexRoute: typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
@@ -2459,6 +2582,8 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedEmployeesAddemployeeAddRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   IdentifierAuthenticatedEmployeesEditEmployeeIdRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute: typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute
+  IdentifierAuthenticatedNotificationTriggersAddAddRoute: typeof IdentifierAuthenticatedNotificationTriggersAddAddRoute
+  IdentifierAuthenticatedNotificationTriggersEditTriggerIdRoute: typeof IdentifierAuthenticatedNotificationTriggersEditTriggerIdRoute
   IdentifierAuthenticatedOpportunitiesAddOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   IdentifierAuthenticatedOpportunitiesAddPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   IdentifierAuthenticatedOpportunitiesEditOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
@@ -2466,6 +2591,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedProductsEditIdRoute: typeof IdentifierAuthenticatedProductsEditIdRoute
   IdentifierAuthenticatedQmiAddqmiAddRoute: typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   IdentifierAuthenticatedQmiEditQmiIDRoute: typeof IdentifierAuthenticatedQmiEditQmiIDRoute
+  IdentifierAuthenticatedReportSchedulesEditScheduleIdRoute: typeof IdentifierAuthenticatedReportSchedulesEditScheduleIdRoute
   IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
   IdentifierAuthenticatedBillingIdIndexRoute: typeof IdentifierAuthenticatedBillingIdIndexRoute
   IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
@@ -2493,6 +2619,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsClientDetailRoute,
     IdentifierAuthenticatedLotEditLotRoute:
       IdentifierAuthenticatedLotEditLotRoute,
+    IdentifierAuthenticatedReportSchedulesAddRoute:
+      IdentifierAuthenticatedReportSchedulesAddRoute,
     IdentifierAuthenticatedSequenceCreateRoute:
       IdentifierAuthenticatedSequenceCreateRoute,
     IdentifierAuthenticatedSequenceSwitchTabsRoute:
@@ -2558,6 +2686,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedMediaStorageIndexRoute,
     IdentifierAuthenticatedMyProfileIndexRoute:
       IdentifierAuthenticatedMyProfileIndexRoute,
+    IdentifierAuthenticatedNotificationTriggersIndexRoute:
+      IdentifierAuthenticatedNotificationTriggersIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
       IdentifierAuthenticatedOpportunitiesIndexRoute,
     IdentifierAuthenticatedOpportunityConversionReportIndexRoute:
@@ -2567,6 +2697,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
     IdentifierAuthenticatedProductsIndexRoute:
       IdentifierAuthenticatedProductsIndexRoute,
     IdentifierAuthenticatedQmiIndexRoute: IdentifierAuthenticatedQmiIndexRoute,
+    IdentifierAuthenticatedReportSchedulesIndexRoute:
+      IdentifierAuthenticatedReportSchedulesIndexRoute,
     IdentifierAuthenticatedResellerIndexRoute:
       IdentifierAuthenticatedResellerIndexRoute,
     IdentifierAuthenticatedRouteIndexRoute:
@@ -2603,6 +2735,10 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedEmployeesEditEmployeeIdRoute,
     IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute:
       IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute,
+    IdentifierAuthenticatedNotificationTriggersAddAddRoute:
+      IdentifierAuthenticatedNotificationTriggersAddAddRoute,
+    IdentifierAuthenticatedNotificationTriggersEditTriggerIdRoute:
+      IdentifierAuthenticatedNotificationTriggersEditTriggerIdRoute,
     IdentifierAuthenticatedOpportunitiesAddOpportunityRoute:
       IdentifierAuthenticatedOpportunitiesAddOpportunityRoute,
     IdentifierAuthenticatedOpportunitiesAddPipelineRoute:
@@ -2617,6 +2753,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedQmiAddqmiAddRoute,
     IdentifierAuthenticatedQmiEditQmiIDRoute:
       IdentifierAuthenticatedQmiEditQmiIDRoute,
+    IdentifierAuthenticatedReportSchedulesEditScheduleIdRoute:
+      IdentifierAuthenticatedReportSchedulesEditScheduleIdRoute,
     IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute:
       IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute,
     IdentifierAuthenticatedBillingIdIndexRoute:

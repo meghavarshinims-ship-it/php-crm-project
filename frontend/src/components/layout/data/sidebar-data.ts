@@ -305,6 +305,12 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: SalesmonthreportsidebarIcon,
                 permission: 'reports.opportunity_conversion.view',
               },
+              {
+                title: t("menu.report_schedule", "Report Schedule"),
+                url: `/${identifier}/report-schedules`,
+                icon: AutomationsidebarIcon,
+                // permission: 'reports.report_schedule.view',
+              },
             ],
           },
           {

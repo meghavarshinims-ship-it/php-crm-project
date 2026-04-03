@@ -26,6 +26,7 @@ class NotificationTriggerController extends Controller
 
         $triggers = NotificationTrigger::query()
             ->with(['employee:id,first_name,last_name'])
+            ->applyFilters($request->all())
             ->latest()
             ->paginate($limit);
 
