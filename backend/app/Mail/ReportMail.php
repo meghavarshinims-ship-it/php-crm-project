@@ -12,10 +12,12 @@ class ReportMail extends Mailable implements ShouldQueue
     use Queueable, SerializesModels;
 
     public $reportData;
+    public $recipientName;
 
-    public function __construct(array $reportData)
+    public function __construct(array $reportData, string $recipientName = 'User')
     {
         $this->reportData = $reportData;
+        $this->recipientName = $recipientName;
     }
 
     public function build()
