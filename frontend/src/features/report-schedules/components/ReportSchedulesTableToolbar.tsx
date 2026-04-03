@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search } from "lucide-react";
+import { PlusCircle, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "@tanstack/react-router";
 
@@ -34,8 +34,8 @@ export default function ReportSchedulesTableToolbar({ search, setSearch }: Toolb
                     className="w-full md:w-auto shadow-none" 
                     onClick={() => navigate({ to: `/${identifier}/report-schedules/add` })}
                 >
-                    <Plus className="mr-2 h-4 w-4" />
-                    {t("report_schedule.add_new")}
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    {t("common.add")}
                 </Button>
             </div>
         </div>
