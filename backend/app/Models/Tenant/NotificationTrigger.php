@@ -4,6 +4,7 @@ namespace App\Models\Tenant;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Builders\NotificationTriggerBuilder;
 
 class NotificationTrigger extends Model
 {
@@ -36,5 +37,13 @@ class NotificationTrigger extends Model
     public function employee()
     {
         return $this->belongsTo(Employee::class, 'employee_id');
+    }
+
+    /**
+     * Use custom builder for filtering.
+     */
+    public function newEloquentBuilder($query)
+    {
+        return new NotificationTriggerBuilder($query);
     }
 }

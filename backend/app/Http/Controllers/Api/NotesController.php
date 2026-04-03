@@ -76,19 +76,29 @@ class NotesController extends Controller
     {
         $note = Note::createFromRequest($request);
 
-        $note = new NoteResource($note);
-        \App\Models\Tenant\Notification::create([
-            'related_model' => 'Note',
-            'related_model_id' => $note->id,
-            'title' => 'Note Created',
-            'description' => 'Note created successfully by ' . auth()->user()->first_name . ' ' . auth()->user()->last_name,
-            'type' => 'in_app', // Allowed ENUM: 'email', 'in_app', 'sms', 'system'
-            // Defaulting both to the target employee
-            'created_by_user_id' => auth()->user()->id,
-            'assigned_to_user_id' => $note->contact->owner_id,
-            'is_read' => 0,
-            'is_active' => 1,
-        ]);
+        $noteResource = new NoteResource($note);
+
+        // Determine assigned user from contact or opportunity
+        $assignedToUserId = null;
+        if ($note->contact_id) {
+            $assignedToUserId = $note->contact?->owner_id;
+        } elseif ($note->opportunity_id) {
+            $assignedToUserId = $note->opportunity?->owner_id;
+        }
+
+        if ($assignedToUserId) {
+            \App\Models\Tenant\Notification::create([
+                'related_model' => 'Note',
+                'related_model_id' => $note->id,
+                'title' => 'Note Created',
+                'description' => 'Note created successfully by ' . auth()->user()->first_name . ' ' . auth()->user()->last_name,
+                'type' => 'in_app', // Allowed ENUM: 'email', 'in_app', 'sms', 'system'
+                'created_by_user_id' => auth()->user()->id,
+                'assigned_to_user_id' => $assignedToUserId,
+                'is_read' => 0,
+                'is_active' => 1,
+            ]);
+        }
         try {
             $this->emailSequenceService->triggerWelcomeEmails('Notes Created', 'Notes', $note->id);
         } catch (\Exception $e) {
@@ -97,7 +107,7 @@ class NotesController extends Controller
         }
 
 
-        return apiResponse(200, "Note saved successfully", $note);
+        return apiResponse(200, "Note saved successfully", $noteResource);
     }
 
     /**
@@ -116,7 +126,30 @@ class NotesController extends Controller
     public function update(NoteRequest $request, Note $note)
     {
         $note->updateFromRequest($request);
-        $note = new NoteResource($note);
+        $noteResource = new NoteResource($note);
+
+        // Determine assigned user from contact or opportunity
+        $assignedToUserId = null;
+        if ($note->contact_id) {
+            $assignedToUserId = $note->contact?->owner_id;
+        } elseif ($note->opportunity_id) {
+            $assignedToUserId = $note->opportunity?->owner_id;
+        }
+
+        if ($assignedToUserId) {
+            \App\Models\Tenant\Notification::create([
+                'related_model' => 'Note',
+                'related_model_id' => $note->id,
+                'title' => 'Note Updated',
+                'description' => 'Note updated successfully by ' . auth()->user()->first_name . ' ' . auth()->user()->last_name,
+                'type' => 'in_app', // Allowed ENUM: 'email', 'in_app', 'sms', 'system'
+                'created_by_user_id' => auth()->user()->id,
+                'assigned_to_user_id' => $assignedToUserId,
+                'is_read' => 0,
+                'is_active' => 1,
+            ]);
+        }
+
         try {
             $this->emailSequenceService->triggerWelcomeEmails('Notes Update', 'Notes', $note->id);
         } catch (\Exception $e) {
@@ -124,7 +157,7 @@ class NotesController extends Controller
 
         }
 
-        return apiResponse(200, "Note updated successfully", $note);
+        return apiResponse(200, "Note updated successfully", $noteResource);
     }
 
     /**
