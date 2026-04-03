@@ -15,7 +15,7 @@ class ReportScheduleController extends Controller
     {
         return ApiResponse::send(function () use ($request) {
             $limit = $request->input('limit', 10);
-            $search = $request->input('search');
+            $search = $request->input('q');
 
             $query = ReportSchedule::query();
 
