@@ -4,6 +4,7 @@ import { toast } from '@/lib/toast-utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useTranslation } from "react-i18next";
@@ -22,6 +23,7 @@ export default function AddReportSchedule({ type = 'add' }: { type?: string }) {
     const { t } = useTranslation();
 
     const [formData, setFormData] = useState({
+        report_name: '',
         report_type: '',
         duration_type: '',
         send_via: '',
@@ -29,6 +31,7 @@ export default function AddReportSchedule({ type = 'add' }: { type?: string }) {
         is_active: true
     });
 
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const [loading, setLoading] = useState(false);
     const [pageLoading, setPageLoading] = useState(type === 'edit' && !!scheduleId);
     const [employees, setEmployees] = useState<{ label: string; value: string }[]>([]);
@@ -58,6 +61,7 @@ export default function AddReportSchedule({ type = 'add' }: { type?: string }) {
                     const res = await getReportScheduleById(scheduleId);
                     const data = res.data || res;
                     setFormData({
+                        report_name: data.report_name || '',
                         report_type: data.report_type || '',
                         duration_type: data.duration_type || '',
                         send_via: data.send_via || '',
@@ -74,22 +78,40 @@ export default function AddReportSchedule({ type = 'add' }: { type?: string }) {
         }
     }, [scheduleId, t]);
 
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+        if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
+    };
+
     const handleSelectChange = (name: string, value: string) => {
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
     };
 
     const handleMultiSelectChange = (name: string, value: string[]) => {
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
     };
 
     const handleCheckboxChange = (checked: boolean) => {
         setFormData(prev => ({ ...prev, is_active: checked }));
     };
 
+    const validateForm = () => {
+        const newErrors: Record<string, string> = {};
+        if (!formData.report_name) newErrors.report_name = t('form.validation.required', { field: t('report_schedule.fields.report_name', 'Report Name') });
+        if (!formData.report_type) newErrors.report_type = t('form.validation.required', { field: t('report_schedule.fields.report_type', 'Report Type') });
+        if (!formData.duration_type) newErrors.duration_type = t('form.validation.required', { field: t('report_schedule.fields.duration_type', 'Duration Type') });
+        if (!formData.send_via) newErrors.send_via = t('form.validation.required', { field: t('report_schedule.fields.send_via', 'Send Via') });
+        if (!formData.recipients || formData.recipients.length === 0) newErrors.recipients = t('form.validation.required', { field: t('report_schedule.fields.recipients', 'Recipients') });
+        
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
     const onSubmit = async () => {
-        if (!formData.report_type) return toast.error(t('form.validation.required', { field: 'Report Type' }), { duration: 3000 });
-        if (!formData.duration_type) return toast.error(t('form.validation.required', { field: 'Duration Type' }), { duration: 3000 });
-        if (!formData.send_via) return toast.error(t('form.validation.required', { field: 'Send Via' }), { duration: 3000 });
+        if (!validateForm()) return;
         
         try {
             setLoading(true);
@@ -129,6 +151,10 @@ export default function AddReportSchedule({ type = 'add' }: { type?: string }) {
                         <Skeleton className="h-4 w-24" />
                         <Skeleton className="h-10 w-full" />
                     </div>
+                    <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
+                        <Skeleton className="h-4 w-24" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
                 </CardContent>
             </Card>
         );
@@ -139,20 +165,37 @@ export default function AddReportSchedule({ type = 'add' }: { type?: string }) {
             <CardContent className="grid grid-cols-12 gap-6 p-6">
                 
                 <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
+                    <Label>{t('report_schedule.fields.report_name', 'Report Name')} <span className="text-red-500">*</span></Label>
+                    <Input 
+                        name="report_name" 
+                        value={formData.report_name} 
+                        onChange={handleInputChange} 
+                        placeholder={t('report_schedule.placeholder.report_name', 'Enter Report Name')} 
+                        className={errors.report_name ? "border-red-500" : ""}
+                    />
+                    {errors.report_name && <span className="text-red-500 text-xs">{errors.report_name}</span>}
+                </div>
+
+                <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
                     <Label>{t('report_schedule.fields.report_type', 'Report Type')} <span className="text-red-500">*</span></Label>
                     <Select value={formData.report_type} onValueChange={(val) => handleSelectChange('report_type', val)}>
-                        <SelectTrigger className='w-full'><SelectValue placeholder={t('report_schedule.placeholder.report_type', 'Select Report Type')} /></SelectTrigger>
+                        <SelectTrigger className={`w-full ${errors.report_type ? "border-red-500" : ""}`}>
+                            <SelectValue placeholder={t('report_schedule.placeholder.report_type', 'Select Report Type')} />
+                        </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="opportunity">{t('report_schedule.types.opportunity', 'Opportunity')}</SelectItem>
                             {/* Add more types if needed */}
                         </SelectContent>
                     </Select>
+                    {errors.report_type && <span className="text-red-500 text-xs">{errors.report_type}</span>}
                 </div>
 
                 <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
                     <Label>{t('report_schedule.fields.duration_type', 'Duration Type')} <span className="text-red-500">*</span></Label>
                     <Select value={formData.duration_type} onValueChange={(val) => handleSelectChange('duration_type', val)}>
-                        <SelectTrigger className='w-full'><SelectValue placeholder={t('report_schedule.placeholder.duration_type', 'Select Duration Type')} /></SelectTrigger>
+                        <SelectTrigger className={`w-full ${errors.duration_type ? "border-red-500" : ""}`}>
+                            <SelectValue placeholder={t('report_schedule.placeholder.duration_type', 'Select Duration Type')} />
+                        </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="daily">{t('report_schedule.durations.daily', 'Daily')}</SelectItem>
                             <SelectItem value="weekly">{t('report_schedule.durations.weekly', 'Weekly')}</SelectItem>
@@ -160,28 +203,35 @@ export default function AddReportSchedule({ type = 'add' }: { type?: string }) {
                             <SelectItem value="yearly">{t('report_schedule.durations.yearly', 'Yearly')}</SelectItem>
                         </SelectContent>
                     </Select>
+                    {errors.duration_type && <span className="text-red-500 text-xs">{errors.duration_type}</span>}
                 </div>
 
                 <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
                     <Label>{t('report_schedule.fields.send_via', 'Send Via')} <span className="text-red-500">*</span></Label>
                     <Select value={formData.send_via} onValueChange={(val) => handleSelectChange('send_via', val)}>
-                        <SelectTrigger className='w-full'><SelectValue placeholder={t('report_schedule.placeholder.send_via', 'Select Send Via')} /></SelectTrigger>
+                        <SelectTrigger className={`w-full ${errors.send_via ? "border-red-500" : ""}`}>
+                            <SelectValue placeholder={t('report_schedule.placeholder.send_via', 'Select Send Via')} />
+                        </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="email">{t('report_schedule.send.email', 'Email')}</SelectItem>
                             <SelectItem value="notification">{t('report_schedule.send.notification', 'Notification')}</SelectItem>
                             <SelectItem value="both">{t('report_schedule.send.both', 'Both')}</SelectItem>
                         </SelectContent>
                     </Select>
+                    {errors.send_via && <span className="text-red-500 text-xs">{errors.send_via}</span>}
                 </div>
 
                 <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
-                    <Label>{t('report_schedule.fields.recipients', 'Recipients')}</Label>
-                    <SearchableMultiSelect 
-                        options={employees}
-                        value={formData.recipients}
-                        onValueChange={(val) => handleMultiSelectChange('recipients', val)}
-                        placeholder={t('report_schedule.placeholder.recipients', 'Select Recipients')}
-                    />
+                    <Label>{t('report_schedule.fields.recipients', 'Recipients')} <span className="text-red-500">*</span></Label>
+                    <div className={errors.recipients ? "border border-red-500 rounded-md" : ""}>
+                        <SearchableMultiSelect 
+                            options={employees}
+                            value={formData.recipients}
+                            onValueChange={(val) => handleMultiSelectChange('recipients', val)}
+                            placeholder={t('report_schedule.placeholder.recipients', 'Select Recipients')}
+                        />
+                    </div>
+                    {errors.recipients && <span className="text-red-500 text-xs">{errors.recipients}</span>}
                 </div>
 
                 <div className="col-span-12 flex items-center gap-2 mt-4">

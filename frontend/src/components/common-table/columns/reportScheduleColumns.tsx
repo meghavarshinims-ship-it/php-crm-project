@@ -12,6 +12,7 @@ import { deleteReportSchedule, toggleReportScheduleStatus } from '@/api/reportSc
 export interface ReportSchedule {
     id: number;
     tenant_id: number;
+    report_name?: string;
     report_type: string;
     duration_type: string;
     send_via: string;
@@ -28,6 +29,15 @@ export const getReportScheduleColumns = ({
     const { t } = useTranslation();
 
     return [
+        {
+            accessorKey: 'report_name',
+            header: () => <div className="pl-2 font-semibold">{t('report_schedule.fields.report_name', 'Report Name')}</div>,
+            cell: ({ row }) => (
+                <div className="flex items-center gap-4 pl-2 font-semibold text-sm">
+                    {row.original.report_name || '-'}
+                </div>
+            ),
+        },
         {
             accessorKey: 'report_type',
             header: () => <div className="pl-2 font-semibold">{t('report_schedule.fields.report_type', 'Report Type')}</div>,
