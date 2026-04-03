@@ -7,24 +7,32 @@ use App\Models\Tenant\ReportSchedule;
 use App\Http\Requests\ReportScheduleRequest;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Helpers\ApiResponse;
 
 class ReportScheduleController extends Controller
 {
     public function index(Request $request)
     {
-        $limit = $request->input('limit', 10);
-        $search = $request->input('search');
+        return ApiResponse::send(function () use ($request) {
+            $limit = $request->input('limit', 10);
+            $search = $request->input('search');
 
-        $query = ReportSchedule::query();
+            $query = ReportSchedule::query();
 
-        if ($search) {
-            $query->where('report_name', 'like', "%{$search}%")
-                  ->orWhere('report_type', 'like', "%{$search}%");
-        }
+            if ($search) {
+                $query->where('report_name', 'like', "%{$search}%")
+                      ->orWhere('report_type', 'like', "%{$search}%");
+            }
 
-        $schedules = $query->paginate($limit);
+            return $query->paginate($limit);
+        });
+    }
 
-        return response()->json($schedules);
+    public function show($id)
+    {
+        return ApiResponse::send(function () use ($id) {
+            return ReportSchedule::findOrFail($id);
+        }, 'Report schedule retrieved successfully');
     }
 
     public function store(ReportScheduleRequest $request)

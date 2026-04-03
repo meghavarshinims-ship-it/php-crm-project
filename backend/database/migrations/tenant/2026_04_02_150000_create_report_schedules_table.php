@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('report_schedules', function (Blueprint $table) {
             $table->id();
-            $table->string('report_name'); // added report name
             $table->string('report_type'); // e.g., opportunity
             $table->string('duration_type'); // daily, weekly, monthly, yearly
             $table->string('send_via'); // email, notification, both
