@@ -9,6 +9,7 @@ class ReportSchedule extends Model
     protected $connection = 'tenant';
 
     protected $fillable = [
+        'report_name',
         'report_type',
         'duration_type',
         'send_via',

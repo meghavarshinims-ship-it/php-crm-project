@@ -10,10 +10,21 @@ use Illuminate\Http\Request;
 
 class ReportScheduleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $schedules = ReportSchedule::all();
-        return response()->json(['data' => $schedules]);
+        $limit = $request->input('limit', 10);
+        $search = $request->input('search');
+
+        $query = ReportSchedule::query();
+
+        if ($search) {
+            $query->where('report_name', 'like', "%{$search}%")
+                  ->orWhere('report_type', 'like', "%{$search}%");
+        }
+
+        $schedules = $query->paginate($limit);
+
+        return response()->json($schedules);
     }
 
     public function store(ReportScheduleRequest $request)
