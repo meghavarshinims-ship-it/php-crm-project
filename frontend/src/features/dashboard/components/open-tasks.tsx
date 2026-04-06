@@ -165,9 +165,9 @@ export function OpenTasks() {
             <SelectValue placeholder="Select" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="today" className="text-xs">{t("dashboard.today")}</SelectItem>
-            <SelectItem value="overdue" className="text-xs">{t("dashboard.overdue")}</SelectItem>
-            <SelectItem value="upcoming" className="text-xs">{t("dashboard.upcoming")}</SelectItem>
+            <SelectItem value="today" className="text-xs cursor-pointer">{t("dashboard.today")}</SelectItem>
+            <SelectItem value="overdue" className="text-xs cursor-pointer">{t("dashboard.overdue")}</SelectItem>
+            <SelectItem value="upcoming" className="text-xs cursor-pointer">{t("dashboard.upcoming")}</SelectItem>
           </SelectContent>
         </Select>
       </CardHeader>

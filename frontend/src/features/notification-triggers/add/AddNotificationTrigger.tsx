@@ -36,6 +36,8 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
         notification_description: ''
     });
 
+    const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
     const [loading, setLoading] = useState(false);
     const [pageLoading, setPageLoading] = useState(type === 'edit' && !!triggerId);
     const [employees, setEmployees] = useState<{ label: string; value: string }[]>([]);
@@ -106,10 +108,12 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (formErrors[name]) setFormErrors(prev => ({ ...prev, [name]: '' }));
     };
 
     const handleSelectChange = (name: string, value: string) => {
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (formErrors[name]) setFormErrors(prev => ({ ...prev, [name]: '' }));
     };
 
     const handleCheckboxChange = (checked: boolean) => {
@@ -118,8 +122,12 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
 
     const onSubmit = async () => {
         // Basic validation
-        if (!formData.notification_title) return toast.error(t('form.validation.required', { field: t('notification_trigger.title') }), { duration: 3000 });
-        if (!formData.column_name) return toast.error(t('form.validation.required', { field: t('notification_trigger.column_name') }), { duration: 3000 });
+        const errors: Record<string, string> = {};
+        if (!formData.notification_title) errors.notification_title = t('form.validation.required', { field: t('notification_trigger.title') }) || `${t('notification_trigger.title')} is required`;
+        if (!formData.column_name) errors.column_name = t('form.validation.required', { field: t('notification_trigger.column_name') }) || `${t('notification_trigger.column_name')} is required`;
+        
+        setFormErrors(errors);
+        if (Object.keys(errors).length > 0) return;
         
         try {
             setLoading(true);
@@ -200,7 +208,9 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
                         value={formData.notification_title} 
                         onChange={handleChange} 
                         placeholder={t('notification_trigger.trigger_title_placeholder') || 'Enter Trigger Title'} 
+                        className={formErrors.notification_title ? "border-red-500 focus-visible:ring-red-500" : ""}
                     />
+                    {formErrors.notification_title && <span className="text-xs text-red-500">{formErrors.notification_title}</span>}
                 </div>
 
                 <div className="col-span-12 md:col-span-6 lg:col-span-4 flex flex-col gap-2">
@@ -211,7 +221,9 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
                         onValueChange={(val) => handleSelectChange('column_name', val)}
                         placeholder={t('notification_trigger.column_name_placeholder') || 'Select Column Name'} 
                         searchPlaceholder={t('common.search_placeholder') || 'Search...'}
+                        className={formErrors.column_name ? "border-red-500 focus:ring-red-500" : ""}
                     />
+                    {formErrors.column_name && <span className="text-xs text-red-500">{formErrors.column_name}</span>}
                 </div>
 
                 <div className="col-span-12 md:col-span-6 lg:col-span-4 flex flex-col gap-2">
@@ -220,8 +232,8 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
                         <SelectTrigger className='w-full'><SelectValue placeholder="Select Sent Type" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="Notification">Notification</SelectItem>
-                            <SelectItem value="Email">Email</SelectItem>
-                            <SelectItem value="SMS">SMS</SelectItem>
+                            {/* <SelectItem value="Email">Email</SelectItem>
+                            <SelectItem value="SMS">SMS</SelectItem> */}
                         </SelectContent>
                     </Select>
                 </div>
@@ -238,6 +250,12 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
                     </Select>
                 </div>
 
+
+                <div className="col-span-12 md:col-span-6 lg:col-span-4 flex items-center gap-2 mt-8">
+                    <Checkbox id="recursive" checked={formData.recursive} onCheckedChange={handleCheckboxChange} />
+                    <Label htmlFor="recursive" className="cursor-pointer">{t('notification_trigger.recursive')}</Label>
+                </div>
+
                 <div className="col-span-12 md:col-span-6 lg:col-span-4 flex flex-col gap-2">
                     <Label>{t('notification_trigger.days')}</Label>
                     <Input 
@@ -247,11 +265,6 @@ export default function AddNotificationTrigger({ type = 'add' }: { type?: string
                         onChange={handleChange} 
                         placeholder={t('notification_trigger.days_placeholder') || 'Enter Days'} 
                     />
-                </div>
-
-                <div className="col-span-12 md:col-span-6 lg:col-span-4 flex items-center gap-2 mt-8">
-                    <Checkbox id="recursive" checked={formData.recursive} onCheckedChange={handleCheckboxChange} />
-                    <Label htmlFor="recursive" className="cursor-pointer">{t('notification_trigger.recursive')}</Label>
                 </div>
 
                 <div className="col-span-12 lg:col-span-8 flex flex-col gap-2">

@@ -1,5 +1,4 @@
 import { Button } from '@/components/ui/button';
-import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { PlusCircle, Search } from 'lucide-react';
@@ -16,7 +15,7 @@ const NotificationTriggersTableToolbar = ({ search, setSearch }: ToolbarProps) =
     const { t } = useTranslation();
 
     return (
-        <CardHeader className="flex flex-col md:flex-row justify-between items-center border-b border-[#E2E8F0] py-2 px-0">
+        <div className="flex flex-col md:flex-row justify-between items-center border-b border-[#E2E8F0] py-2 px-0">
             <div className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4 w-full items-center justify-between">
                 <div className="relative w-full md:w-64 max-w-sm">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -35,7 +34,7 @@ const NotificationTriggersTableToolbar = ({ search, setSearch }: ToolbarProps) =
                     {t('common.add')}
                 </Button>
             </div>
-        </CardHeader>
+        </div>
     );
 };
 
