@@ -69,7 +69,7 @@ const EmployeeTableToolbar = React.memo(() => {
                         //     if (e.key === "Enter") setSearchedValue(searchInput);
                         // }}
                         onChange={e => setSearchInput(e.target.value)}
-                        className="pl-10 pr-4 h-10 border border-gray-300 rounded-md w-full text-sm"
+                        className="h-[36px] pl-10 pr-4 border border-gray-300 rounded-md w-full text-sm"
                     />
                 </div>
 
@@ -77,7 +77,7 @@ const EmployeeTableToolbar = React.memo(() => {
                 <div className="relative w-full sm:w-auto" ref={menuRef}>
                     <Button
                         variant="outline"
-                        className="h-10 w-full sm:w-auto flex items-center justify-between text-sm bg-white"
+                        className="h-[36px] w-full sm:w-auto flex items-center justify-between text-sm bg-white"
                         onClick={() => setStatusMenuOpen(prev => !prev)}
                     >
                         {statusFilter === "" ? t('common.status') : statusFilter}
