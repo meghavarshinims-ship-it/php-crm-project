@@ -220,7 +220,7 @@ function getAuditTitle($audit)
                     if (empty($oldStr) && !empty($newStr)) {
                          $allChanges[] = "{$label} set to {$newStr}";
                     } elseif (!empty($oldStr) && empty($newStr)) {
-                         $allChanges[] = "{$label} cleared (was {$oldStr})";
+                         $allChanges[] = "{$label} removed";
                     } else {
                          $allChanges[] = "{$label} changed from {$oldStr} to {$newStr}";
                     }
@@ -245,7 +245,7 @@ function getAuditTitle($audit)
                     if (empty($oldName) && !empty($newName)) {
                         $allChanges[] = "{$label} set to {$newName}";
                     } elseif (!empty($oldName) && empty($newName)) {
-                        $allChanges[] = "{$label} cleared (was {$oldName})";
+                        $allChanges[] = "{$label} removed";
                     } else {
                         $allChanges[] = "{$label} changed from {$oldName} to {$newName}";
                     }
@@ -259,7 +259,7 @@ function getAuditTitle($audit)
                     if (empty($oldStr) && !empty($newStr)) {
                          $allChanges[] = "{$label} set to {$newStr}";
                     } elseif (!empty($oldStr) && empty($newStr)) {
-                         $allChanges[] = "{$label} cleared (was {$oldStr})";
+                         $allChanges[] = "{$label} removed";
                     } else {
                          $allChanges[] = "{$label} changed from {$oldStr} to {$newStr}";
                     }
@@ -274,9 +274,25 @@ function getAuditTitle($audit)
                     if (empty($oldName) && !empty($newName)) {
                         $allChanges[] = "Owner set to {$newName}";
                     } elseif (!empty($oldName) && empty($newName)) {
-                        $allChanges[] = "Owner cleared (was {$oldName})";
+                        $allChanges[] = "Owner removed";
                     } else {
                         $allChanges[] = "Owner changed from {$oldName} to {$newName}";
+                    }
+                    break;
+                case 'industry':
+                case 'industry_id':
+                case 'business_industry_id':
+                    $oldIndustry = $rawOld ? \App\Models\Tenant\Industry::on('tenant')->find($rawOld) : null;
+                    $newIndustry = $rawNew ? \App\Models\Tenant\Industry::on('tenant')->find($rawNew) : null;
+                    $oldName = $oldIndustry ? $oldIndustry->name : $rawOld;
+                    $newName = $newIndustry ? $newIndustry->name : $rawNew;
+                    $label = 'Industry';
+                    if (empty($oldName) && !empty($newName)) {
+                        $allChanges[] = "{$label} set to {$newName}";
+                    } elseif (!empty($oldName) && empty($newName)) {
+                        $allChanges[] = "{$label} removed";
+                    } else {
+                        $allChanges[] = "{$label} changed from {$oldName} to {$newName}";
                     }
                     break;
                 default:
@@ -361,7 +377,7 @@ function getAuditTitle($audit)
                         } elseif ($oldStr === '' && $newStr !== '') {
                             $allChanges[] = "{$label} set to {$newStr}";
                         } elseif ($oldStr !== '' && $newStr === '') {
-                            $allChanges[] = "{$label} cleared (was {$oldStr})";
+                            $allChanges[] = "{$label} removed";
                         } elseif ($oldStr !== '' && $newStr !== '' && $oldStr !== $newStr) {
                             $allChanges[] = "{$label} changed from {$oldStr} to {$newStr}";
                         }
@@ -683,7 +699,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     if (empty($oldFormatted) && !empty($newFormatted)) {
                         $changes[] = "{$label} set to {$newFormatted}";
                     } elseif (!empty($oldFormatted) && empty($newFormatted)) {
-                        $changes[] = "{$label} cleared (was {$oldFormatted})";
+                        $changes[] = "{$label} removed";
                     } else {
                         $changes[] = "{$label} changed from {$oldFormatted} to {$newFormatted}";
                     }
@@ -1242,6 +1258,7 @@ function preloadAuditLookups()
         'statuses'  => \App\Models\Tenant\OpportunityStatus::pluck('status', 'id')->toArray(),
         'sources'   => \App\Models\Tenant\LeadSource::pluck('name', 'id')->toArray(),
         'homeRequirements'=> \App\Models\Tenant\HomeRequirement::pluck('name', 'id')->toArray(),
+        'industries'      => \App\Models\Tenant\Industry::pluck('name', 'id')->toArray(),
     ];
 }
 
@@ -1282,6 +1299,12 @@ function mapFieldValue($field, $value, $lookups)
         case 'opportunity_stage_id':
             return collect($value)->map(function ($id) use ($lookups) {
                 return $lookups['stages'][$id] ?? $lookups['stages'][(int)$id] ?? $id;
+            })->implode(', ');
+        case 'industry':
+        case 'industry_id':
+        case 'business_industry_id':
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['industries'][$id] ?? $lookups['industries'][(int)$id] ?? $id;
             })->implode(', ');
         case 'pipline_id':
         case 'opportunity_pipeline_id':

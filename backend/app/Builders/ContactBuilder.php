@@ -53,14 +53,16 @@ class ContactBuilder extends Builder
             elseif ($hasSpecialChars) {
                 $query->orWhere('first_name', 'LIKE', '%' . $search . '%')
                     ->orWhere('last_name', 'LIKE', '%' . $search . '%')
-                    ->orWhere('email', 'LIKE', '%' . $search . '%');
+                    ->orWhere('email', 'LIKE', '%' . $search . '%')
+                    ->orWhere('phone_no', 'LIKE', '%' . $search . '%');
             }
 
             // Strategy 5: Phone number search (indexed, numeric only)
             if ($this->isNumericSearch($search)) {
                 $cleanPhone = preg_replace('/[^0-9]/', '', $search);
-                if (strlen($cleanPhone) >= 3) {
-                    $query->orWhere('phone_no', 'LIKE', $cleanPhone . '%');
+                if (strlen($cleanPhone) >= 2) {
+                    $query->orWhere('phone_no', 'LIKE', '%' . $cleanPhone . '%')
+                          ->orWhere('phone_no', 'LIKE', '%' . $search . '%');
                 }
             }
         });
@@ -120,7 +122,7 @@ class ContactBuilder extends Builder
     private function isNumericSearch($search)
     {
         $cleanSearch = str_replace(['+', '-', '(', ')', ' '], '', $search);
-        return ctype_digit($cleanSearch) && strlen($cleanSearch) >= 3;
+        return ctype_digit($cleanSearch) && strlen($cleanSearch) >= 2;
     }
 
     public function whereSearchName($search)
@@ -177,10 +179,11 @@ class ContactBuilder extends Builder
 
     public function wherePhoneNo($phoneNo)
     {
-        // Optimization: Remove non-numeric chars and use prefix search for index
+        // Optimization: Remove non-numeric chars and allow partial match
         $cleanPhone = preg_replace('/[^0-9]/', '', $phoneNo);
         if (!empty($cleanPhone)) {
-             $this->where('phone_no', 'LIKE', $cleanPhone . '%');
+             $this->where('phone_no', 'LIKE', '%' . $cleanPhone . '%')
+                  ->orWhere('phone_no', 'LIKE', '%' . $phoneNo . '%');
         }
     }
 
