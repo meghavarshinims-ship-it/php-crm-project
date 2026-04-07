@@ -53,7 +53,7 @@ import {
 
 
 import { getPipelines } from "@/api/Opportunity";
-import { getMatrix, getRevenueTask, getLeadReports, getSalesPipeline, getFilteredMetrics } from '@/api/Dashboard'
+import { getMatrix, getRevenueTask, getLeadReports, getSalesPipeline, getFilteredMetrics, getPipelineStageSummary } from '@/api/Dashboard'
 import { getWhatsAppStatus } from '@/api/whatsapp';
 import { getTwilioDetails } from '@/api/twilio';
 import { useConnectionStatusStore } from '@/stores/connectionStatus';
@@ -64,6 +64,7 @@ import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 import { NotificationPopup } from "@/components/notifications/notification-popup"
 import { CustomCalendar } from "./components/DashboardCalendar";
 import { SearchableSelect } from "@/components/ui/searchable-dropdown";
+import { Info } from "lucide-react";
 
 interface CalendarFormValues {
   type: string;
@@ -187,6 +188,63 @@ const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
   return null;
 };
 
+const FUNNEL_COLORS = [
+  "#4A49E4E6", // New Lead (Blue)
+  "#6BBF76E6", // Contacted (Green)
+  "#26B9C7E6", // Qualified (Teal)
+  "#F79A27E6", // Proposal Sent (Orange)
+  "#F15A29E6", // Negotiation (Red-Orange)
+  "#E13D3EE6", // Contract Sent (Red)
+  "#9D47AEE6", // Review (Purple)
+  "#663CCDE6", // Approved (Deep Purple)
+  "#315FE0E6", // Signed (Deep Blue)
+  "#0C8075E6", // Win (Dark Green)
+];
+
+// STATIC_AVG_DAYS is removed in favor of real API data
+
+const FunnelSegment = ({
+  topWidth,
+  bottomWidth,
+  height,
+  yOffset,
+  fill,
+  label,
+  value,
+  totalStages
+}: {
+  topWidth: number,
+  bottomWidth: number,
+  height: number,
+  yOffset: number,
+  fill: string,
+  label: string,
+  value: number,
+  totalStages: number
+}) => {
+  const points = [
+    `${(500 - topWidth) / 2},${yOffset}`,
+    `${(500 + topWidth) / 2},${yOffset}`,
+    `${(500 + bottomWidth) / 2},${yOffset + height - (totalStages > 1 ? 5 : 0)}`,
+    `${(500 - bottomWidth) / 2},${yOffset + height - (totalStages > 1 ? 5 : 0)}`,
+  ].join(" ");
+
+  return (
+    <g>
+      <polygon points={points} fill={fill} />
+      <text
+        x="250"
+        y={yOffset + height / 2 + 5}
+        textAnchor="middle"
+        fill="white"
+        style={{ fontSize: "13px", fontWeight: "500", textShadow: "0px 1px 2px rgba(0,0,0,0.2)" }}
+      >
+        {truncate(label, 25)} <tspan style={{ fontWeight: "700", fontSize: "15px" }}>${value?.toLocaleString() ?? "0"}</tspan>
+      </text>
+    </g>
+  );
+};
+
 
 type RevenueClosed = {
   total_closed_revenue: string;
@@ -269,6 +327,19 @@ type SalesPipelineData = {
     total_leads: number;
     total_revenue: string;
   };
+};
+
+type FunnelStage = {
+  pipeline: string;
+  total_leads: number;
+  total_revenue: number;
+};
+
+type StageSummaryItem = {
+  stage_name: string;
+  total_opportunities: number;
+  total_days: number;
+  average_days: number;
 };
 
 
@@ -411,6 +482,41 @@ export default function Dashboard() {
 
   const [openSalesFromDate, setfromDateSalesOpen] = useState(false);
   const [openSalesToDate, setToDateSalesOpen] = useState(false);
+
+
+  // Pipeline Overview Funnel State
+  const [selectedFunnelPipeline, setSelectedFunnelPipeline] = useState<string>("");
+  const [funnelData, setFunnelData] = useState<FunnelStage[]>([]);
+  const [funnelTotal, setFunnelTotal] = useState({ total_leads: 0, total_revenue: "0" });
+  const [isFunnelLoading, setIsFunnelLoading] = useState(false);
+  const [funnelSearchResults, setFunnelSearchResults] = useState<{ label: string; value: string }[]>([]);
+  const [isSearchingFunnelPipelines, setIsSearchingFunnelPipelines] = useState(false);
+  const [stageSummary, setStageSummary] = useState<StageSummaryItem[]>([]);
+
+  useEffect(() => {
+    if (pipelineData && pipelineData.length > 0) {
+      const options = pipelineData.map((p) => ({ label: truncate(p.name), value: p.id.toString() }));
+      setFunnelSearchResults(options);
+
+      // Select first pipeline by default if none selected
+      if (!selectedFunnelPipeline || selectedFunnelPipeline === "all") {
+        setSelectedFunnelPipeline(pipelineData[0].id.toString());
+      }
+    }
+  }, [pipelineData, t]);
+
+  const handleFunnelPipelineSearch = useCallback(async (query: string) => {
+    setIsSearchingFunnelPipelines(true);
+    try {
+      const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
+      const options = res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() }));
+      setFunnelSearchResults(options);
+    } catch (error) {
+      console.error("Failed to search pipelines", error);
+    } finally {
+      setIsSearchingFunnelPipelines(false);
+    }
+  }, [i18n.language, t]);
 
 
 
@@ -641,6 +747,38 @@ export default function Dashboard() {
     return conversionRate?.this_period_conversion_rate ?? 0;
   };
 
+  const fetchFunnelData = async (pipeline_id: string) => {
+    try {
+      setIsFunnelLoading(true);
+      const res = await getSalesPipeline('', '', pipeline_id, i18n.language);
+      setFunnelData(res.sales_pipeline?.data || []);
+      setFunnelTotal(res.sales_pipeline?.total || { total_leads: 0, total_revenue: "0" });
+    } catch (error) {
+      handleApiError(error, "Failed to fetch funnel data");
+    } finally {
+      setIsFunnelLoading(false);
+    }
+  };
+
+  const fetchStageSummary = async (pipeline_id: string) => {
+    if (pipeline_id === 'all') {
+      setStageSummary([]);
+      return;
+    }
+    try {
+      const res = await getPipelineStageSummary(pipeline_id, i18n.language);
+      setStageSummary(res.stage_summary || []);
+    } catch (error) {
+      console.error("Failed to fetch stage summary", error);
+    }
+  };
+
+
+  useEffect(() => {
+    fetchFunnelData(selectedFunnelPipeline);
+    fetchStageSummary(selectedFunnelPipeline);
+  }, [selectedFunnelPipeline, i18n.language]);
+
   // Fetch on mount
   useEffect(() => {
     fetchMatrix();
@@ -804,7 +942,7 @@ export default function Dashboard() {
             <ProfileDropdown />
           </div>
         </Header>
-        <Main className='bg-white pl-4'>
+        <Main className='bg-white pl-4 pr-4'>
           <div className='mb-5 flex items-start justify-between'>
             <div className='flex flex-col'>
               <p className='text-slate-500'>{t("dashboard.welcome")}</p>
@@ -855,8 +993,8 @@ export default function Dashboard() {
             <MetricCardWithFilter
               title={t("dashboard.conversionRate")}
               value={`${conversionMetric !== null
-                  ? conversionMetric
-                  : getConversionMetricValue(dashMetrics?.metrics?.conversion_rate)
+                ? conversionMetric
+                : getConversionMetricValue(dashMetrics?.metrics?.conversion_rate)
                 }%`} loading={conversionLoading}
               defaultValue="0%"
               bgColor="#ECF6FE"
@@ -1332,7 +1470,7 @@ export default function Dashboard() {
 
 
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 px-4 sm:px-0 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 px-0 sm:px-0 items-stretch">
             {/* Task Card (Equal Width) */}
             <div className="lg:col-span-1 h-[560px]">
               <OpenTasks />
@@ -1353,7 +1491,7 @@ export default function Dashboard() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
             {/* Won Percentage Card (1/3 width) */}
-            <Card className='shadow-none rounded-[8px] col-span-12 lg:col-span-4 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] h-[560px] flex flex-col'>
+            <Card className='shadow-none rounded-[8px] col-span-12 lg:col-span-4 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] max-h-[560px] flex flex-col'>
               <CardHeader className="px-4 sm:px-6 flex-shrink-0">
                 <CardTitle className='text-slate-500 font-medium'>{t("dashboard.leadSource")}</CardTitle>
               </CardHeader>
@@ -1420,8 +1558,114 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
+
+            <Card className="shadow-none rounded-[8px] col-span-12 lg:col-span-8 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] max-h-full md:max-h-full lg:max-h-[560px] flex flex-col overflow-hidden px-4 sm:px-6 gap-5">
+              <CardHeader className="px-0 pt-0 pb-0 flex-shrink-0 flex flex-col sm:flex-row items-start sm:items-center justify-between border-none">
+                <div className="w-full">
+                  <CardTitle className="text-[#111322] text-[16px] font-bold">Pipeline Overview</CardTitle>
+                  <TooltipProvider>
+                    <ShadTooltip>
+                      <TooltipTrigger asChild>
+                        <CardDescription className="text-[18px] truncate text-gray-800 w-fit xl:w-[140px] 2xl:w-fit">
+                          ${funnelTotal.total_revenue}
+                        </CardDescription>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" align="start">${funnelTotal.total_revenue}</TooltipContent>
+                    </ShadTooltip>
+                  </TooltipProvider>
+                </div>
+                <div className="flex flex-col space-y-1">
+                  <span className="text-[12px] font-medium text-gray-500">Pipeline</span>
+                  <SearchableSelect
+                    value={selectedFunnelPipeline}
+                    onValueChange={(val) => {
+                      setSelectedFunnelPipeline(val || "all");
+                    }}
+                    onSearch={handleFunnelPipelineSearch}
+                    searchResults={funnelSearchResults}
+                    isLoading={isSearchingFunnelPipelines}
+                    options={funnelSearchResults}
+                    placeholder={funnelSearchResults[0]?.label || t("common.all")}
+                    searchPlaceholder={t("common.search_pipeline")}
+                    className="w-[250px] sm:w-[240px] bg-white h-10"
+                    showTooltip={true}
+                  />
+                </div>
+              </CardHeader>
+              <CardContent className="px-0 flex-1 flex flex-col lg:flex-row pb-2 gap-6 overflow-hidden">
+                <div className="flex-1 sm:flex-[0.65] md:flex-1 lg:flex-[0.65] flex flex-col items-center justify-center relative min-h-[410px] max-h-[410px] md:min-h-[510px] md:max-h-[510px] lg:min-h-full lg:max-h-full">
+                  {isFunnelLoading ? (
+                    <div className="flex justify-center items-center">
+                      <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                  ) : funnelData.length > 0 ? (
+                    <>
+                      <svg viewBox="0 0 500 450" className="w-full h-full">
+                        {funnelData.slice(0, 15).map((stage, index) => {
+                          const totalStages = Math.min(funnelData.length, 15);
+                          const segmentHeight = 400 / totalStages;
+                          const topWidth = 500 - (250 * index) / totalStages;
+                          const bottomWidth = 500 - (250 * (index + 1)) / totalStages;
+                          return (
+                            <FunnelSegment
+                              key={index}
+                              topWidth={topWidth}
+                              bottomWidth={bottomWidth}
+                              height={segmentHeight}
+                              yOffset={index * segmentHeight}
+                              fill={FUNNEL_COLORS[index % FUNNEL_COLORS.length]}
+                              label={stage.pipeline}
+                              value={stage.total_revenue}
+                              totalStages={totalStages}
+                            />
+                          );
+                        })}
+                      </svg>
+                      {funnelData.length > 15 && (
+                        <div className="absolute bottom-0 left-0 flex items-center gap-1.5 text-gray-500 bg-white/80 p-1 rounded-md">
+                          <Info className="w-5 h-5" />
+                          <span className="text-[13px]">Only the first 15 items appear</span>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <EmptyCardState
+                      imageSrc={showEmptyIconPipeline}
+                      title={t("dashboard.noDataFound")}
+                    />
+                  )}
+                </div>
+
+                <div className="flex-1 sm:flex-[0.35] md:flex-1 lg:flex-[0.35] flex flex-col pt-4 overflow-y-auto pr-2 custom-scrollbar">
+                  <h3 className="text-[#111322] text-[12px] sm:text-sm font-bold mb-4">Avg. Length of Sales Stages</h3>
+                  <div className="space-y-4 min-h-[200px]">
+                    {(stageSummary.length > 0 ? stageSummary : funnelData).map((item: any, index) => {
+                      const label = item.stage_name || item.pipeline || "";
+                      const avgDays = "average_days" in item
+                        ? `${item.average_days} days on average`
+                        : "";
+
+                      if (!label) return null;
+
+                      return (
+                        <div key={index} className="flex items-start gap-3">
+                          <div className="w-[3px] h-10 rounded-full" style={{ backgroundColor: FUNNEL_COLORS[index % FUNNEL_COLORS.length] }} />
+                          <div className="flex flex-col">
+                            <span className="text-[#111322] font-semibold text-sm">{label}</span>
+                            {avgDays && <span className="text-gray-500 text-[12px]">{avgDays}</span>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
             {/* Lead Source Report Card (2/3 width) */}
-            <Card className="shadow-none rounded-[8px] col-span-12 lg:col-span-8 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] h-[560px] flex flex-col overflow-hidden px-6">
+            <Card className="shadow-none rounded-[8px] col-span-12 lg:col-span-12 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] max-h-[560px] flex flex-col overflow-hidden px-4 sm:px-6">
               <LeadSourceReportView
                 columns={columns}
                 data={leadData}
