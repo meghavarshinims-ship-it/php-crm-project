@@ -1,7 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { Check, EllipsisVertical, Loader2, PencilLine, X } from 'lucide-react';
+import { Check, EllipsisVertical, Loader2, PencilLine, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from "react-i18next";
@@ -59,11 +59,14 @@ export const getNotificationTriggerColumns = ({
             cell: ({ row }) => {
                 const isActive = row.original.record_status === 1 || row.original.record_status === true;
                 return (
-                    <div className="text-xs text-muted-foreground flex items-center gap-1">
-                        <span
-                            className={`w-2 h-2 rounded-full ${isActive ? "bg-green-500" : "bg-red-500"
-                                }`}
-                        ></span>
+                    // <div className="text-xs text-muted-foreground flex items-center gap-1">
+                    //     <span
+                    //         className={`w-2 h-2 rounded-full ${isActive ? "bg-green-500" : "bg-red-500"
+                    //             }`}
+                    //     ></span>
+                    //     {isActive ? t("common.active") : t("common.inactive")}
+                    // </div>
+                    <div className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${isActive ? "bg-[#E3F8EA] text-[#2AAE6C]" : "bg-[#FDE9EA] text-[#ED4C5C]"}`}>
                         {isActive ? t("common.active") : t("common.inactive")}
                     </div>
                 );
@@ -154,7 +157,7 @@ export const getNotificationTriggerColumns = ({
                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-red-500"
                                         onClick={() => setDeleteDialogOpen(true)}
                                     >
-                                        <X className="w-5 h-5 text-red-500" />
+                                        <Trash2 className="w-5 h-5 text-red-500" />
                                         {t("common.delete")}
                                     </button>
 

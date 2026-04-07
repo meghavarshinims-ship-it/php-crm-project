@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { AlertCircle } from 'lucide-react'
 
 export default function AddNotificationTrigger({
   type = 'add',
@@ -300,13 +301,14 @@ export default function AddNotificationTrigger({
               'Enter Trigger Title'
             }
             className={
-              formErrors.notification_title ? 'border-red-500' : ''
+              formErrors.notification_title ? 'border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : ''
             }
           />
           {formErrors.notification_title && (
-            <span className='text-xs text-red-500'>
+            <p className='text-destructive flex items-start gap-1 text-xs'>
+              <AlertCircle className='h-4 w-4' />
               {formErrors.notification_title}
-            </span>
+            </p>
           )}
         </div>
 
@@ -325,13 +327,14 @@ export default function AddNotificationTrigger({
             }
             searchPlaceholder={t('common.search_placeholder') || 'Search...'}
             className={
-              formErrors.column_name ? 'border-red-500' : ''
+              formErrors.column_name ? 'border-red-500 focus-visible:ring-4 focus-visible:ring-red-500/30' : ''
             }
           />
           {formErrors.column_name && (
-            <span className='text-xs text-red-500'>
+            <p className='text-destructive flex items-start gap-1 text-xs'>
+              <AlertCircle className='h-4 w-4' />
               {formErrors.column_name}
-            </span>
+            </p>
           )}
         </div>
 
