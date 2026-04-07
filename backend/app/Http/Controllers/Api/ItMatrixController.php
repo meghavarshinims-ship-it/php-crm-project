@@ -155,6 +155,7 @@ class ItMatrixController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'company_name' => 'nullable|string',
+            'type'         => 'nullable|string'
         ]);
 
         if ($validator->fails()) {
@@ -180,7 +181,8 @@ class ItMatrixController extends Controller
             // $this->tenantService->switchToTenantDatabase($company);
 
             // Fetch ALL allowed contact fields from Mapping
-            $dynamicFields = \App\Constants\ContactMapping::getDynamicFields();
+            $filterType = $request->input('type');
+            $dynamicFields = \App\Constants\ContactMapping::getDynamicFields($filterType);
 
             return response()->json([
                 'success' => true,

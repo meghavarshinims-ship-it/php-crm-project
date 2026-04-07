@@ -15,3 +15,4 @@ Schedule::command('imap:sync-communications')->withoutOverlapping()->everyTwoMin
 
 // Report Scheduling (checks for any pending reports based on next_run_at)
 Schedule::command('reports:send-scheduled')->withoutOverlapping()->everyMinute();
+Schedule::command('notifications:process-reminders')->withoutOverlapping()->everyMinute();
