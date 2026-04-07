@@ -131,7 +131,7 @@ export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldD
         placeholder: trimmedPlaceholder,
         required: data.is_required || false,
         value: "",
-        industry_type: ["homeBuilder"],
+        industry_type: [],
         selection_type: data.field_type === 'dropdown_multiple' ? 'multiple' : 'single',
         options: needsOptions ? options.filter(opt => opt.name.trim()).map(o => o.name) : undefined
       },
