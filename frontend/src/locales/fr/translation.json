@@ -4695,6 +4695,24 @@
     "failed_msg": "Échec de la création de la demande de service",
     "no_data_description": "Aucune demande de service trouvée. Cliquez sur le bouton ci-dessus pour en créer une."
   },
+  "notification_trigger": {
+    "title": "Déclencheurs de notification",
+    "description": "Message de notification",
+    "add_trigger": "Ajouter un déclencheur",
+    "edit_trigger": "Modifier le déclencheur",
+    "trigger_title_placeholder": "Entrer le titre du déclencheur",
+    "column_name": "Étapes des transactions",
+    "column_name_placeholder": "Sélectionner les étapes des transactions",
+    "sent_type": "Type d'envoi",
+    "employee": "Employé",
+    "days": "Jours",
+    "days_placeholder": "Entrer les jours",
+    "recursive": "Récursif",
+    "description_placeholder": "Entrer le message de notification",
+    "created_success": "Déclencheur de notification créé avec succès",
+    "updated_success": "Déclencheur de notification mis à jour avec succès",
+    "deleted_success": "Déclencheur de notification supprimé avec succès"
+  },
   "report_schedule": {
     "title": "Report Schedule",
     "add_new": "Add New Schedule",

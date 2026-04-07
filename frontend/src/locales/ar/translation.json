@@ -4884,6 +4884,24 @@
     "failed_msg": "فشل في إنشاء طلب الخدمة",
     "no_data_description": "لم يتم العثور على طلبات خدمة. انقر فوق الزر أعلاه للإنشاء."
   },
+  "notification_trigger": {
+    "title": "مشغلات الإشعارات",
+    "description": "رسالة الإشعار",
+    "add_trigger": "إضافة مشغل",
+    "edit_trigger": "تعديل المشغل",
+    "trigger_title_placeholder": "أدخل عنوان المشغل",
+    "column_name": "مراحل الصفقات",
+    "column_name_placeholder": "اختر مراحل الصفقات",
+    "sent_type": "نوع الإرسال",
+    "employee": "الموظف",
+    "days": "الأيام",
+    "days_placeholder": "أدخل الأيام",
+    "recursive": "متكرر",
+    "description_placeholder": "أدخل رسالة الإشعار",
+    "created_success": "تم إنشاء مشغل الإشعارات بنجاح",
+    "updated_success": "تم تحديث مشغل الإشعارات بنجاح",
+    "deleted_success": "تم حذف مشغل الإشعارات بنجاح"
+  },
   "report_schedule": {
     "title": "Report Schedule",
     "add_new": "Add New Schedule",

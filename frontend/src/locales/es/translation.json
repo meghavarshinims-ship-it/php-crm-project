@@ -4621,6 +4621,24 @@
     "failed_msg": "No se pudo crear la solicitud de servicio",
     "no_data_description": "No se encontraron solicitudes de servicio. Haga clic en el botón de arriba para crear uno."
   },
+  "notification_trigger": {
+    "title": "Activadores de notificación",
+    "description": "Mensaje de notificación",
+    "add_trigger": "Añadir activador",
+    "edit_trigger": "Editar activador",
+    "trigger_title_placeholder": "Ingrese el título del activador",
+    "column_name": "Etapas del negocio",
+    "column_name_placeholder": "Seleccionar etapas del negocio",
+    "sent_type": "Tipo de envío",
+    "employee": "Empleado",
+    "days": "Días",
+    "days_placeholder": "Ingrese los días",
+    "recursive": "Recursivo",
+    "description_placeholder": "Ingrese el mensaje de notificación",
+    "created_success": "Activador de notificación creado con éxito",
+    "updated_success": "Activador de notificación actualizado con éxito",
+    "deleted_success": "Activador de notificación eliminado con éxito"
+  },
   "report_schedule": {
     "title": "Report Schedule",
     "add_new": "Add New Schedule",
