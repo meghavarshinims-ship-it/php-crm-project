@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { PlusCircle, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "@tanstack/react-router";
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 
 interface ToolbarProps {
     search?: string;
@@ -25,18 +26,27 @@ export default function ReportSchedulesTableToolbar({ search, setSearch }: Toolb
                                 placeholder={t('common.search_placeholder', 'Search...')}
                                 value={search || ''}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="pl-9 bg-white border-0 shadow-sm w-full md:w-[250px]"
+                                className="pl-10 pr-4 h-[36px] border border-gray-300 rounded-md w-full text-sm"
                             />
                         </>
                     )}
                 </div>
-                <Button 
-                    className="w-full md:w-auto shadow-none" 
-                    onClick={() => navigate({ to: `/${identifier}/report-schedules/add` })}
-                >
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    {t("common.add")}
-                </Button>
+                <TooltipProvider delayDuration={150}>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                className="w-full md:w-auto shadow-none"
+                                onClick={() => navigate({ to: `/${identifier}/report-schedules/add` })}
+                            >
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                {t("common.add")}
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="end" sideOffset={4}>
+                            <p>{t("report_schedule.add_new")}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
             </div>
         </div>
     );

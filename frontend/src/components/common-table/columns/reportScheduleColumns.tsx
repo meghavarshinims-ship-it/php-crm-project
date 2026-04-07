@@ -1,13 +1,14 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { Check, EllipsisVertical, Loader2, PencilLine, X } from 'lucide-react';
+import { Check, EllipsisVertical, Loader2, PencilLine, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from "react-i18next";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from '@/lib/toast-utils';
 import { deleteReportSchedule, toggleReportScheduleStatus } from '@/api/reportScheduleApi';
+import { formatDate } from '@/lib/utils';
 
 export interface ReportSchedule {
     id: number;
@@ -62,7 +63,7 @@ export const getReportScheduleColumns = ({
             header: () => <div className="font-semibold">{t('report_schedule.fields.next_run_at', 'Next Run At')}</div>,
             cell: ({ row }) => {
                 const date = row.original.next_run_at;
-                return <div className="text-xs text-muted-foreground">{date ? new Date(date).toLocaleString() : '-'}</div>;
+                return <div className="text-xs text-muted-foreground">{formatDate(date)}</div>;
             },
         },
         {
@@ -162,7 +163,7 @@ export const getReportScheduleColumns = ({
                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-red-500"
                                         onClick={() => setDeleteDialogOpen(true)}
                                     >
-                                        <X className="w-5 h-5 text-red-500" />
+                                        <Trash2 className="w-5 h-5 text-red-500" />
                                         {t("common.delete")}
                                     </button>
 
