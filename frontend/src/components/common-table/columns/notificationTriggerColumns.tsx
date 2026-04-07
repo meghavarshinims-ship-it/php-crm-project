@@ -59,7 +59,11 @@ export const getNotificationTriggerColumns = ({
             cell: ({ row }) => {
                 const isActive = row.original.record_status === 1 || row.original.record_status === true;
                 return (
-                    <div className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${isActive ? "bg-[#E3F8EA] text-[#2AAE6C]" : "bg-[#FDE9EA] text-[#ED4C5C]"}`}>
+                    <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <span
+                            className={`w-2 h-2 rounded-full ${isActive ? "bg-green-500" : "bg-red-500"
+                                }`}
+                        ></span>
                         {isActive ? t("common.active") : t("common.inactive")}
                     </div>
                 );

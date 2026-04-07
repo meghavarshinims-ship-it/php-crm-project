@@ -4650,6 +4650,24 @@
     "failed_msg": "Falha ao criar solicitação de serviço",
     "no_data_description": "Nenhuma solicitação de serviço encontrada. Clique no botão acima para criar uma."
   },
+  "notification_trigger": {
+    "title": "Gatilhos de Notificação",
+    "description": "Mensagem de Notificação",
+    "add_trigger": "Adicionar Gatilho",
+    "edit_trigger": "Editar Gatilho",
+    "trigger_title_placeholder": "Insira o título do gatilho",
+    "column_name": "Etapas do Negócio",
+    "column_name_placeholder": "Selecionar etapas do negócio",
+    "sent_type": "Tipo de Envio",
+    "employee": "Funcionário",
+    "days": "Dias",
+    "days_placeholder": "Insira os dias",
+    "recursive": "Recursivo",
+    "description_placeholder": "Insira a mensagem de notificação",
+    "created_success": "Gatilho de notificação criado com sucesso",
+    "updated_success": "Gatilho de notificação atualizado com sucesso",
+    "deleted_success": "Gatilho de notificação excluído com sucesso"
+  },
   "report_schedule": {
     "title": "Report Schedule",
     "add_new": "Add New Schedule",

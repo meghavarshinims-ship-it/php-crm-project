@@ -4613,6 +4613,24 @@
     "failed_msg": "सेवा अनुरोध बनाने में विफल",
     "no_data_description": "कोई सेवा अनुरोध नहीं मिला। बनाने के लिए ऊपर दिए गए बटन पर क्लिक करें।"
   },
+  "notification_trigger": {
+    "title": "अधिसूचना ट्रिगर",
+    "description": "अधिसूचना संदेश",
+    "add_trigger": "ट्रिगर जोड़ें",
+    "edit_trigger": "ट्रिگر संपादित करें",
+    "trigger_title_placeholder": "ट्रिगर शीर्षक दर्ज करें",
+    "column_name": "सौदों के चरण",
+    "column_name_placeholder": "सौदों के चरण चुनें",
+    "sent_type": "भेजने का प्रकार",
+    "employee": "कर्मचारी",
+    "days": "दिन",
+    "days_placeholder": "दिन दर्ज करें",
+    "recursive": "पुनरावर्ती",
+    "description_placeholder": "अधिसूचना संदेश दर्ज करें",
+    "created_success": "अधिसूचना ट्रिगर सफलतापूर्वक बनाया गया",
+    "updated_success": "अधिसूचना ट्रिगर सफलतापूर्वक अपडेट किया गया",
+    "deleted_success": "अधिसूचना ट्रिगर सफलतापूर्वक हटा दिया गया"
+  },
   "report_schedule": {
     "title": "Report Schedule",
     "add_new": "Add New Schedule",
