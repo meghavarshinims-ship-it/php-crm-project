@@ -92,3 +92,11 @@ export const getDomainLogoBySubdomain = async (subdomain: string) => {
     return null; // or throw error if you want to handle it outside
   }
 };
+
+export const getPipelineStageSummary = async (pipeline_id: string, lang?: string) => {
+  const { data } = await axios.get(`/pipeline/${pipeline_id}/stage-summary`, {
+    params: { lang },
+  });
+  // If the API response already contains the pipeline_id and stage_summary at the top level
+  return data.stage_summary ? data : data.data;
+};
